@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: da
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ To flag, der skal vælges til, sletter også repository-images. Begge kontroller
 - `--orphaned-repos` er grov. Den sletter alle images, som ingen konfigurationsfil i `~/.config/rediacc/` nævner, herunder forks lavet af andre værktøjer.
 - `--prune-unknown` er målrettet og det rigtige valg til rutineoprydning. Den sletter kun images, der ikke findes i nogen af de konfigurationsfiler og ikke har nogen forkmarkering i maskinens tilstandsspejl.
 
-Et image, som en konfiguration nævner, slettes aldrig, og det gør det image, som en konfigureret fork stammer fra, heller ikke. Vil du fjerne sådan et overordnet image, så slet først dets forks: kørslen nævner dem. `--force` afslutter kun fristen for arkiverede images. Flaget springer ingen spørgsmål over. For en konfiguration, der er gemt på kontoserveren, læses både serverens kopi og den lokale fil, så en lokal ændring, der endnu ikke er uploadet, tæller også. En konfiguration, der ikke kan læses, gør, at kørslen afvises, også med `--force`, og kommandoen afslutter med en kode, der ikke er nul.
+Et image, som en konfiguration nævner, slettes aldrig, og det gør det image, som en konfigureret fork stammer fra, heller ikke. Vil du fjerne sådan et overordnet image, så slet først dets forks: kørslen nævner dem. Imaget fra et slettet repository fjernes kun på den maskine, hvor det blev slettet. På en anden maskine bliver det liggende, uanset hvad `--force` eller `--grace-days` siger, og kørslen nævner kommandoen, der sletter det dér: `rdc repo admin orphan delete <guid>@<machine>`. Det samme gælder, når den arkiverede post ikke oplyser, hvor repository'et blev slettet. `--force` afslutter kun fristen for arkiverede images. Flaget springer ingen spørgsmål over. For en konfiguration, der er gemt på kontoserveren, læses både serverens kopi og den lokale fil, så en lokal ændring, der endnu ikke er uploadet, tæller også. En konfiguration, der ikke kan læses, gør, at kørslen afvises, også med `--force`, og kommandoen afslutter med en kode, der ikke er nul.
 
 Lige før hver sletning læses maskinen og alle konfigurationer igen. Et image, der i mellemtiden er blevet monteret, gendannet eller registreret, springes over, og kørslen siger hvorfor. Kan en konfiguration ikke længere læses undervejs, stopper kørslen, rapporterer, hvad den har slettet, og hvad den har ladet ligge, også i JSON, og afslutter med kode 1.
 
@@ -57,6 +57,15 @@ Repositories, der er oprettet, før tilstandsspejlet fandtes, og som ikke er mon
 Når en fork startes med `rdc repo up`, registreres det, at den er en fork, og `--prune-unknown` sletter aldrig en registreret fork. Kun et repository, som en konfiguration nævner, kan startes på denne måde. Et originalt repository er kun beskyttet af en konfiguration, som denne computer kan læse. Når et image på listen hører til en konfiguration på en anden computer, må du ikke køre kommandoen her uden `--dry-run`: kørslen kan slette det image.
 
 Kørslen viser GUID, størrelse og alder for hvert image og de konfigurationer, den har læst. Konfigurationer på andre computere er ikke blandt dem, så et image, som en af dem bruger, kan stå på listen.
+
+### Fjern det, som push har gemt
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Et push til en anden maskine gemmer en kopi af imaget på begge maskiner, så næste push kun sender forskellen. `--push-bases` viser disse kopier og fjerner intet andet. Kun en kopi, der med sikkerhed er sådan en, fjernes: Maskinen eller en konfiguration har registreret det pågældende push. En kopi, som nogen har åbnet som app, bliver liggende, og det samme gør alt, som kørslen ikke er sikker på. Den viser først, hvor meget plads der kan frigøres, og spørger. Næste push af disse apps sender hele imaget én gang. En AI og en kørsel i webkonsollen får kun listen.
 
 ## Config prune
 
@@ -86,7 +95,7 @@ Aktive ressourcer, adgangsoplysninger, kontoblokken og kendte værter røres ald
 
 - **Flere konfigurationer.** Begge flag læser alle konfigurationsfiler på computeren, så et repository i `production.json` overlever en prune mod `staging.json`. En forældet konfiguration mister den beskyttelse.
 - **Arkiverede poster.** Et repository, der er fjernet med `--archive-config`, kan gendannes med `rdc repo admin archive restore <guid>`. Efter 90 dage sletter begge prune-kommandoer posten, medmindre den har den eneste kopi af sin disknøgle. En sådan post forsvinder kun, når en person sletter den permanent med `rdc repo admin archive purge <guid>`.
-- **Frist for images.** Begge flag lader et arkiveret repositorys image ligge på maskinen i 7 dage, medmindre `--force` er angivet. `--grace-days` går forud for `defaults.pruneGraceDays`, som går forud for 7. Sæt standarden med `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Det forkorter ikke de 90 dage. Når urene på computeren og maskinen ikke viser det samme, tæller den tidligste tid.
+- **Frist for images.** Begge flag lader et arkiveret repositorys image ligge på den maskine, hvor det blev slettet, i 7 dage, medmindre `--force` er angivet. `--grace-days` går forud for `defaults.pruneGraceDays`, som går forud for 7. Sæt standarden med `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Det forkorter ikke de 90 dage. Når urene på computeren og maskinen ikke viser det samme, tæller den tidligste tid.
 - **Hele maskiner og datastores.** `rdc machine deprovision` og `rdc datastore delete` afvises, så længe de indeholder et image, som den aktuelle konfiguration ikke nævner, så længe en slettet app stadig gemmes der, eller når der ikke kan hentes en liste over images. `--force` ændrer ikke på det. En maskine, der er væk eller ikke længere svarer, fjerner du fra konfigurationen med `rdc machine remove`, som ikke ødelægger noget.
 
 ## Relateret

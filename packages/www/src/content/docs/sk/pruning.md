@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sk
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Dva voliteľné prepínače odstraňujú aj obrazy repozitárov. Oba najprv kont
 - `--orphaned-repos` je hrubý nástroj. Odstráni každý obraz, ktorý neuvádza žiadny konfiguračný súbor v `~/.config/rediacc/`, vrátane forkov vytvorených inými nástrojmi.
 - `--prune-unknown` je presný a je vhodný na bežné upratovanie. Odstraňuje iba obrazy, ktoré nie sú v žiadnom z týchto konfiguračných súborov a nemajú značku forku v zrkadle stavu stroja.
 
-Obraz, ktorý uvádza niektorá konfigurácia, sa nikdy neodstráni, a rovnako ani obraz, z ktorého pochádza fork zapísaný v konfigurácii. Ak chcete takýto rodičovský obraz odstrániť, najprv odstráňte jeho forky: príkaz ich vymenuje. `--force` iba ukončí dodatočnú lehotu archivovaných obrazov. Žiadnu otázku nepreskočí. Pri konfigurácii uloženej na serveri účtov sa číta kópia na serveri aj lokálny súbor, takže sa počíta aj lokálna úprava, ktorá ešte nie je nahraná. Ak sa niektorá konfigurácia nedá prečítať, príkaz sa odmietne, aj s `--force`, a skončí s nenulovým kódom.
+Obraz, ktorý uvádza niektorá konfigurácia, sa nikdy neodstráni, a rovnako ani obraz, z ktorého pochádza fork zapísaný v konfigurácii. Ak chcete takýto rodičovský obraz odstrániť, najprv odstráňte jeho forky: príkaz ich vymenuje. Obraz odstráneného repozitára sa maže len na stroji, kde bol repozitár odstránený. Na inom stroji zostane, nech `--force` alebo `--grace-days` hovoria čokoľvek, a príkaz uvedie, ktorým príkazom ho tam odstránite: `rdc repo admin orphan delete <guid>@<machine>`. To isté platí, keď archivovaný záznam neuvádza, kde bol repozitár odstránený. `--force` iba ukončí dodatočnú lehotu archivovaných obrazov. Žiadnu otázku nepreskočí. Pri konfigurácii uloženej na serveri účtov sa číta kópia na serveri aj lokálny súbor, takže sa počíta aj lokálna úprava, ktorá ešte nie je nahraná. Ak sa niektorá konfigurácia nedá prečítať, príkaz sa odmietne, aj s `--force`, a skončí s nenulovým kódom.
 
 Tesne pred každým odstránením sa stroj aj všetky konfigurácie prečítajú znova. Obraz, ktorý bol medzitým pripojený, obnovený alebo zaregistrovaný, sa preskočí a príkaz uvedie dôvod. Ak sa v priebehu niektorá konfigurácia už nedá prečítať, príkaz sa zastaví, oznámi, čo odstránil a čo ponechal, aj vo formáte JSON, a skončí s kódom 1.
 
@@ -57,6 +57,15 @@ Repozitáre vytvorené pred zavedením zrkadla stavu, ktoré odvtedy neboli znov
 Spustením forku cez `rdc repo up` sa zaznamená, že ide o fork, a `--prune-unknown` zaznamenaný fork nikdy neodstráni. Takto sa dá spustiť iba repozitár, ktorý uvádza niektorá konfigurácia. Pôvodný repozitár chráni len konfigurácia, ktorú tento počítač dokáže prečítať. Ak niektorý obraz v zozname patrí ku konfigurácii na inom počítači, nespúšťajte tu príkaz bez `--dry-run`: spustenie môže tento obraz odstrániť.
 
 Príkaz vypíše GUID, veľkosť a vek každého obrazu a konfigurácie, ktoré prečítal. Konfigurácie na iných počítačoch medzi nimi nie sú, takže v zozname môže byť aj obraz, ktorý niektorá z nich používa.
+
+### Odstránenie toho, čo po sebe nechali operácie push
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Push na iný stroj ponechá kópiu obrazu na oboch strojoch, takže ďalší push pošle len rozdiel. `--push-bases` tieto kópie vypíše a nič iné neodstráni. Odstráni sa len kópia, ktorá ňou určite je: stroj alebo niektorá konfigurácia má o danom push záznam. Kópia, ktorú niekto otvoril ako aplikáciu, zostane, rovnako ako všetko, čím si príkaz nie je istý. Najprv vypíše, koľko miesta sa uvoľní, a opýta sa. Ďalší push týchto aplikácií pošle raz celý obraz. AI a spustenie vo webovej konzole dostanú iba zoznam.
 
 ## Prečistenie konfigurácie
 
@@ -86,7 +95,7 @@ Aktívnych zdrojov, prihlasovacích údajov, bloku účtu a známych hostiteľov
 
 - **Viac konfigurácií.** Oba prepínače čítajú všetky konfiguračné súbory v počítači, takže repozitár v `production.json` prežije prečistenie voči `staging.json`. Zastaraná konfigurácia túto ochranu stráca.
 - **Archivované záznamy.** Repozitár odstránený s `--archive-config` sa dá obnoviť príkazom `rdc repo admin archive restore <guid>`. Po 90 dňoch oba prečisťovacie príkazy záznam odstránia, ak neuchováva jedinú kópiu svojho kľúča disku. Takýto záznam zmizne, iba keď ho človek natrvalo odstráni príkazom `rdc repo admin archive purge <guid>`.
-- **Dodatočná lehota pre obrazy.** Oba prepínače ponechajú obraz archivovaného repozitára na stroji 7 dní, pokiaľ nezadáte `--force`. `--grace-days` má prednosť pred `defaults.pruneGraceDays` a tá má prednosť pred hodnotou 7. Predvolenú hodnotu nastavíte príkazom `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. 90 dní to neskracuje. Ak sa hodiny počítača a stroja líšia, platí skorší čas.
+- **Dodatočná lehota pre obrazy.** Oba prepínače ponechajú obraz archivovaného repozitára na stroji, kde bol odstránený, 7 dní, pokiaľ nezadáte `--force`. `--grace-days` má prednosť pred `defaults.pruneGraceDays` a tá má prednosť pred hodnotou 7. Predvolenú hodnotu nastavíte príkazom `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. 90 dní to neskracuje. Ak sa hodiny počítača a stroja líšia, platí skorší čas.
 - **Celé stroje a dátové úložiská.** `rdc machine deprovision` a `rdc datastore delete` sa odmietnu, kým je vnútri obraz, ktorý aktuálna konfigurácia neuvádza, kým sa tam ešte uchováva odstránená aplikácia, alebo keď sa obrazy nedajú vypísať. `--force` na tom nič nemení. Stroj, ktorý už neexistuje alebo už neodpovedá, sa z konfigurácie odstráni príkazom `rdc machine remove`, ktorý nič neničí.
 
 ## Súvisiace

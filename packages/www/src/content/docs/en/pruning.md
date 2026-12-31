@@ -56,6 +56,15 @@ Starting a fork with `rdc repo up` records that it is a fork, and `--prune-unkno
 
 The run lists the GUID, size and age of each image and the configs it read. Configs on other computers are not among them, so an image one of those uses can be on the list.
 
+### Remove what pushes have kept
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+A push to another machine keeps a copy of the image on both machines, so that the next push sends only the difference. `--push-bases` lists these copies and removes nothing else. Only a copy that is certainly one is removed: the machine or a config has a record of the push. A copy that somebody has opened as an app stays, and so does everything the run is not sure about. It lists the room first and asks. The next push of these apps sends the whole image once. An AI and a run in the web console only get the list.
+
 ## Config prune
 
 `rdc config prune` works only on the local config file, with no SSH. It cleans three buckets:

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: hu
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Két, külön megadható kapcsoló az adattár-lemezképeket is törli. Mindkett
 - Az `--orphaned-repos` durva. Töröl minden olyan lemezképet, amelyet a `~/.config/rediacc/` egyetlen konfigurációs fájlja sem nevez meg, a más eszközökkel készített forkokat is.
 - A `--prune-unknown` célzott, ez a rendszeres takarításhoz ajánlott. Csak azokat a lemezképeket törli, amelyek e konfigurációs fájlok egyikében sem szerepelnek, és a gép állapottükrében nincs forkjelölésük.
 
-A valamelyik konfigurációban megnevezett lemezkép soha nem törlődik, és az a lemezkép sem, amelyből egy konfigurált fork származik. Egy ilyen szülő lemezképének eltávolításához előbb törölje a forkjait: a futás megnevezi őket. A `--force` csak az archivált lemezképek türelmi idejét zárja le. Egyetlen kérdést sem hagy ki. A fiókkiszolgálón tárolt konfigurációnál a rendszer a kiszolgálón lévő példányt és a helyi fájlt is beolvassa, így a még fel nem töltött helyi módosítás is számít. Ha egy konfiguráció nem olvasható, a rendszer elutasítja a futást, a `--force` kapcsolóval is, és a parancs nullától eltérő kóddal lép ki.
+A valamelyik konfigurációban megnevezett lemezkép soha nem törlődik, és az a lemezkép sem, amelyből egy konfigurált fork származik. Egy ilyen szülő lemezképének eltávolításához előbb törölje a forkjait: a futás megnevezi őket. A törölt adattár lemezképe csak azon a gépen törlődik, amelyen az adattárat törölték. Más gépen megmarad, bármit mondjon is a `--force` vagy a `--grace-days`, a futás pedig megnevezi a parancsot, amely ott törli: `rdc repo admin orphan delete <guid>@<machine>`. Ugyanez érvényes, ha az archivált bejegyzés nem mondja meg, hol törölték az adattárat. A `--force` csak az archivált lemezképek türelmi idejét zárja le. Egyetlen kérdést sem hagy ki. A fiókkiszolgálón tárolt konfigurációnál a rendszer a kiszolgálón lévő példányt és a helyi fájlt is beolvassa, így a még fel nem töltött helyi módosítás is számít. Ha egy konfiguráció nem olvasható, a rendszer elutasítja a futást, a `--force` kapcsolóval is, és a parancs nullától eltérő kóddal lép ki.
 
 Közvetlenül minden törlés előtt a rendszer újra beolvassa a gépet és az összes konfigurációt. Az időközben felcsatolt, visszaállított vagy regisztrált lemezkép kimarad, és a futás megmondja, miért. Ha menet közben egy konfiguráció már nem olvasható, a futás leáll, jelenti, mit törölt és mit hagyott meg, JSON formátumban is, és 1-es kóddal lép ki.
 
@@ -57,6 +57,15 @@ Az állapottükör létezése előtt létrehozott és azóta újra nem csatolt a
 Ha egy forkot az `rdc repo up` paranccsal indít el, a rendszer feljegyzi, hogy az fork, és a `--prune-unknown` soha nem töröl feljegyzett forkot. Így csak olyan adattár indítható, amelyet valamelyik konfiguráció megnevez. Az eredeti adattárat csak olyan konfiguráció védi, amelyet ez a számítógép be tud olvasni. Ha a listán szereplő valamelyik lemezkép egy másik számítógépen lévő konfigurációhoz tartozik, itt ne futtassa a parancsot `--dry-run` nélkül: a futás törölheti azt a lemezképet.
 
 A futás felsorolja minden lemezkép GUID-ját, méretét és korát, valamint a beolvasott konfigurációkat. A más számítógépeken lévő konfigurációk nincsenek köztük, ezért a listán olyan lemezkép is szerepelhet, amelyet valamelyikük használ.
+
+### Amit a push műveletek megtartottak, annak eltávolítása
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Egy másik gépre küldött push mindkét gépen megtart egy másolatot a lemezképről, így a következő push csak a különbséget küldi el. A `--push-bases` felsorolja ezeket a másolatokat, és semmi mást nem távolít el. Csak olyan másolat törlődik, amely biztosan ilyen: a gépen vagy valamelyik konfigurációban nyoma van a pushnak. Az a másolat, amelyet valaki alkalmazásként megnyitott, megmarad, és megmarad minden, amiben a futás nem biztos. Előbb felsorolja a felszabadítható helyet, és rákérdez. Ezeknek az alkalmazásoknak a következő pushja egyszer a teljes lemezképet elküldi. A mesterséges intelligencia és a webkonzolban indított futás csak a listát kapja meg.
 
 ## Konfiguráció takarítása
 
@@ -86,7 +95,7 @@ Az aktív erőforrásokhoz, a hitelesítő adatokhoz, a fiókblokkhoz és az ism
 
 - **Több konfiguráció.** Mindkét kapcsoló a számítógép minden konfigurációs fájlját beolvassa, így a `production.json` fájlban lévő adattár megmarad, ha a takarítás a `staging.json` alapján fut. Elavult konfigurációnál ez a védelem elvész.
 - **Archivált bejegyzések.** Az `--archive-config` kapcsolóval eltávolított adattár az `rdc repo admin archive restore <guid>` paranccsal visszaállítható. 90 nap után mindkét takarítóparancs törli a bejegyzést, kivéve, ha az a lemezkulcsa egyetlen másolatát őrzi. Az ilyen bejegyzés csak akkor törlődik, ha egy személy véglegesen törli az `rdc repo admin archive purge <guid>` paranccsal.
-- **A lemezképek türelmi ideje.** Mindkét kapcsoló 7 napig a gépen hagyja az archivált adattár lemezképét, hacsak nem adja meg a `--force` kapcsolót. A `--grace-days` elsőbbséget élvez a `defaults.pruneGraceDays` beállítással szemben, az pedig a 7 nappal szemben. Az alapértéket az `rdc config field set --pointer /defaults/pruneGraceDays --new 14` paranccsal állíthatja be. Ez nem rövidíti le a 90 napot. Ha a számítógép és a gép órája eltér, a korábbi időpont számít.
+- **A lemezképek türelmi ideje.** Mindkét kapcsoló 7 napig azon a gépen hagyja, amelyen törölték, az archivált adattár lemezképét, hacsak nem adja meg a `--force` kapcsolót. A `--grace-days` elsőbbséget élvez a `defaults.pruneGraceDays` beállítással szemben, az pedig a 7 nappal szemben. Az alapértéket az `rdc config field set --pointer /defaults/pruneGraceDays --new 14` paranccsal állíthatja be. Ez nem rövidíti le a 90 napot. Ha a számítógép és a gép órája eltér, a korábbi időpont számít.
 - **Teljes gépek és datastore-ok.** Az `rdc machine deprovision` és az `rdc datastore delete` parancsot a rendszer elutasítja, amíg van bennük olyan lemezkép, amelyet az aktuális konfiguráció nem nevez meg, amíg egy törölt alkalmazást még ott tartanak, vagy ha a lemezképek nem listázhatók. A `--force` ezen nem változtat. A már nem létező vagy nem válaszoló gépet az `rdc machine remove` paranccsal veheti ki a konfigurációból. Ez a parancs semmit sem semmisít meg.
 
 ## Kapcsolódó oldalak

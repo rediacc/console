@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sv
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Två valfria flaggor tar även bort repositoryavbildningar. Båda kontrollerar f
 - `--orphaned-repos` är grov. Den tar bort alla avbildningar som ingen konfigurationsfil i `~/.config/rediacc/` namnger, inklusive forkar som skapats av andra verktyg.
 - `--prune-unknown` är precis och det rätta valet för rutinstädning. Den tar bara bort avbildningar som inte finns i någon av de konfigurationsfilerna och som inte har någon forkmarkering i maskinens tillståndsspegel.
 
-En avbildning som en konfiguration nämner raderas aldrig, och det gör inte heller den avbildning som en konfigurerad fork härstammar från. Vill du ta bort avbildningen av ett sådant original tar du först bort dess forkar: körningen namnger dem. `--force` avslutar bara respittiden för arkiverade avbildningar. Flaggan hoppar inte över någon fråga. För en konfiguration som lagras på kontoservern läses både serverns kopia och den lokala filen, så en lokal ändring som ännu inte har laddats upp räknas också. En konfiguration som inte kan läsas gör att körningen nekas, även med `--force`, och kommandot avslutas med en felkod skild från noll.
+En avbildning som en konfiguration nämner raderas aldrig, och det gör inte heller den avbildning som en konfigurerad fork härstammar från. Vill du ta bort avbildningen av ett sådant original tar du först bort dess forkar: körningen namnger dem. Avbildningen av ett raderat repository tas bara bort på den maskin där det raderades. På en annan maskin ligger den kvar, vad `--force` eller `--grace-days` än säger, och körningen anger kommandot som raderar den där: `rdc repo admin orphan delete <guid>@<machine>`. Detsamma gäller när den arkiverade posten inte anger var repositoryt raderades. `--force` avslutar bara respittiden för arkiverade avbildningar. Flaggan hoppar inte över någon fråga. För en konfiguration som lagras på kontoservern läses både serverns kopia och den lokala filen, så en lokal ändring som ännu inte har laddats upp räknas också. En konfiguration som inte kan läsas gör att körningen nekas, även med `--force`, och kommandot avslutas med en felkod skild från noll.
 
 Precis före varje borttagning läses maskinen och alla konfigurationer igen. En avbildning som under tiden har monterats, återställts eller registrerats hoppas över, och körningen säger varför. Om en konfiguration inte längre kan läsas mitt i körningen stoppar den, rapporterar vad den har tagit bort och vad den har lämnat kvar, även i JSON, och avslutas med kod 1.
 
@@ -57,6 +57,15 @@ Repositoryn som skapades innan tillståndsspegeln fanns och som inte har montera
 När en fork startas med `rdc repo up` registreras att den är en fork, och `--prune-unknown` tar aldrig bort en registrerad fork. Bara ett repository som en konfiguration namnger kan startas på det här sättet. Ett ursprungligt repository skyddas endast av en konfiguration som den här datorn kan läsa. När en avbildning i listan tillhör en konfiguration på en annan dator, kör då inte kommandot här utan `--dry-run`: körningen kan ta bort den avbildningen.
 
 Körningen listar GUID, storlek och ålder för varje avbildning samt de konfigurationer den läste. Konfigurationer på andra datorer finns inte bland dem, så en avbildning som någon av dem använder kan stå på listan.
+
+### Ta bort det som push har sparat
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+En push till en annan maskin sparar en kopia av avbildningen på båda maskinerna, så att nästa push bara skickar skillnaden. `--push-bases` listar de här kopiorna och tar inte bort något annat. Bara en kopia som säkert är en sådan tas bort: maskinen eller en konfiguration har en uppgift om den pushen. En kopia som någon har öppnat som app ligger kvar, liksom allt som körningen inte är säker på. Den listar först utrymmet och frågar. Nästa push av de här apparna skickar hela avbildningen en gång. En AI och en körning i webbkonsolen får bara listan.
 
 ## Rensning av konfigurationen
 
@@ -86,7 +95,7 @@ Aktiva resurser, inloggningsuppgifter, kontoblocket och kända värdar rörs ald
 
 - **Flera konfigurationer.** Båda flaggorna läser alla konfigurationsfiler på datorn, så ett repository i `production.json` överlever en rensning mot `staging.json`. En inaktuell konfiguration förlorar det skyddet.
 - **Arkiverade poster.** Ett repository som tagits bort med `--archive-config` kan återställas med `rdc repo admin archive restore <guid>`. Efter 90 dagar tar båda rensningskommandona bort posten, om den inte innehåller den enda kopian av sin disknyckel. En sådan post försvinner först när en person tar bort den permanent med `rdc repo admin archive purge <guid>`.
-- **Respittid för avbildningar.** Båda flaggorna låter avbildningen av ett arkiverat repository ligga kvar på maskinen i 7 dagar, om inte `--force` anges. `--grace-days` går före `defaults.pruneGraceDays`, som går före 7. Ställ in standardvärdet med `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Det förkortar inte de 90 dagarna. När datorns och maskinens klockor inte visar samma tid räknas den tidigare tiden.
+- **Respittid för avbildningar.** Båda flaggorna låter avbildningen av ett arkiverat repository ligga kvar i 7 dagar på den maskin där det raderades, om inte `--force` anges. `--grace-days` går före `defaults.pruneGraceDays`, som går före 7. Ställ in standardvärdet med `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Det förkortar inte de 90 dagarna. När datorns och maskinens klockor inte visar samma tid räknas den tidigare tiden.
 - **Hela maskiner och datalager.** `rdc machine deprovision` och `rdc datastore delete` nekas så länge en avbildning i dem inte nämns i den aktuella konfigurationen, så länge en borttagen app fortfarande sparas där, eller när avbildningarna inte kan listas. `--force` ändrar inte på det. En maskin som är borta eller inte längre svarar tar du bort ur konfigurationen med `rdc machine remove`, som inte förstör något.
 
 ## Relaterat

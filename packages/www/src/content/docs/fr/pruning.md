@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: fr
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Deux options facultatives suppriment aussi des images de dépôts. Les deux vér
 - `--orphaned-repos` est grossière. Elle supprime toute image qu'aucun fichier de configuration de `~/.config/rediacc/` ne nomme, forks créés par d'autres outils compris.
 - `--prune-unknown` est chirurgicale, et c'est le choix pour le nettoyage courant. Elle ne supprime que les images qui ne figurent dans aucun de ces fichiers de configuration et ne portent aucune marque de fork dans le miroir d'état de la machine.
 
-Une image qu'une configuration nomme n'est jamais supprimée, pas plus que l'image dont descend un fork configuré. Pour retirer une telle image parente, supprimez d'abord ses forks : l'exécution les nomme. `--force` met seulement fin au délai de grâce des images archivées. Elle ne saute aucune question. Pour une configuration stockée sur le serveur de compte, la copie du serveur et le fichier local sont lus tous les deux : une modification locale pas encore envoyée compte donc aussi. Une configuration illisible fait refuser l'exécution, avec `--force` aussi, et la commande se termine avec un code non nul.
+Une image qu'une configuration nomme n'est jamais supprimée, pas plus que l'image dont descend un fork configuré. Pour retirer une telle image parente, supprimez d'abord ses forks : l'exécution les nomme. L'image d'un dépôt supprimé n'est retirée que sur la machine où il a été supprimé. Sur une autre machine, elle reste, quoi que disent `--force` ou `--grace-days`, et l'exécution indique la commande qui l'y supprime : `rdc repo admin orphan delete <guid>@<machine>`. Il en va de même quand l'entrée archivée ne dit pas où le dépôt a été supprimé. `--force` met seulement fin au délai de grâce des images archivées. Elle ne saute aucune question. Pour une configuration stockée sur le serveur de compte, la copie du serveur et le fichier local sont lus tous les deux : une modification locale pas encore envoyée compte donc aussi. Une configuration illisible fait refuser l'exécution, avec `--force` aussi, et la commande se termine avec un code non nul.
 
 Juste avant chaque suppression, la machine et toutes les configurations sont relues. Une image montée, restaurée ou enregistrée entre-temps est sautée, et l'exécution dit pourquoi. Quand une configuration ne peut plus être lue en cours de route, l'exécution s'arrête, indique ce qu'elle a supprimé et ce qu'elle a laissé, en JSON aussi, et se termine avec 1.
 
@@ -57,6 +57,15 @@ Les dépôts créés avant l'existence du miroir d'état et non remontés depuis
 Démarrer un fork avec `rdc repo up` enregistre qu'il s'agit d'un fork, et `--prune-unknown` ne supprime jamais un fork enregistré. Seul un dépôt qu'une configuration nomme peut être démarré ainsi. Un dépôt d'origine n'est protégé que par une configuration que cet ordinateur peut lire. Lorsqu'une image de la liste appartient à une configuration d'un autre ordinateur, n'exécutez pas ici la commande sans `--dry-run` : l'exécution peut supprimer cette image.
 
 L'exécution liste le GUID, la taille et l'âge de chaque image, ainsi que les configurations qu'elle a lues. Les configurations d'autres ordinateurs n'en font pas partie : une image que l'une d'elles utilise peut donc figurer dans la liste.
+
+### Retirer ce que les push ont conservé
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Un push vers une autre machine conserve une copie de l'image sur les deux machines, pour que le push suivant n'envoie que la différence. `--push-bases` liste ces copies et ne retire rien d'autre. Seule une copie qui en est une à coup sûr est retirée : la machine ou une configuration garde la trace du push. Une copie que quelqu'un a ouverte comme application reste, tout comme ce dont l'exécution n'est pas sûre. Elle liste d'abord l'espace concerné et demande confirmation. Le push suivant de ces applications envoie une fois l'image entière. Une IA et une exécution dans la console web n'obtiennent que la liste.
 
 ## Nettoyage de la configuration
 
@@ -86,7 +95,7 @@ Les ressources actives, les identifiants, le bloc de compte et les hôtes connus
 
 - **Plusieurs configurations.** Les deux options lisent tous les fichiers de configuration de l'ordinateur : un dépôt dans `production.json` survit donc à un nettoyage lancé avec `staging.json`. Une configuration périmée perd cette protection.
 - **Entrées archivées.** Un dépôt supprimé avec `--archive-config` peut être restauré avec `rdc repo admin archive restore <guid>`. Après 90 jours, les deux commandes de nettoyage suppriment l'entrée, sauf si elle détient la seule copie de sa clé de disque. Une telle entrée ne disparaît que lorsqu'une personne la supprime définitivement avec `rdc repo admin archive purge <guid>`.
-- **Délai de grâce des images.** Les deux options laissent l'image d'un dépôt archivé sur la machine pendant 7 jours, sauf si `--force` est donné. `--grace-days` l'emporte sur `defaults.pruneGraceDays`, qui l'emporte sur 7. Définissez la valeur par défaut avec `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Cela ne raccourcit pas les 90 jours. Quand les horloges de l'ordinateur et de la machine diffèrent, c'est la plus en retard qui compte.
+- **Délai de grâce des images.** Les deux options laissent l'image d'un dépôt archivé sur la machine où il a été supprimé pendant 7 jours, sauf si `--force` est donné. `--grace-days` l'emporte sur `defaults.pruneGraceDays`, qui l'emporte sur 7. Définissez la valeur par défaut avec `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Cela ne raccourcit pas les 90 jours. Quand les horloges de l'ordinateur et de la machine diffèrent, c'est la plus en retard qui compte.
 - **Machines et datastores entiers.** `rdc machine deprovision` et `rdc datastore delete` sont refusés tant qu'une image qui s'y trouve n'est pas nommée par la configuration actuelle, tant qu'une application supprimée y est encore conservée, ou quand les images ne peuvent pas être listées. `--force` n'y change rien. Une machine qui a disparu ou ne répond plus se retire de la configuration avec `rdc machine remove`, qui ne détruit rien.
 
 ## Voir aussi

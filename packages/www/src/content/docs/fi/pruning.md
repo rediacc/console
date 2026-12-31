@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: fi
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Kaksi erikseen valittavaa valitsinta poistaa myös säilöjen levykuvia. Molemma
 - `--orphaned-repos` on karkea. Se poistaa jokaisen levykuvan, jota mikään hakemiston `~/.config/rediacc/` konfiguraatiotiedosto ei nimeä, myös muilla työkaluilla tehdyt haaraumat.
 - `--prune-unknown` on tarkka ja oikea valinta tavalliseen siivoukseen. Se poistaa vain ne levykuvat, joita ei ole missään noista konfiguraatiotiedostoista ja joilla ei ole haaraumamerkintää koneen tilapeilissä.
 
-Konfiguraatiossa nimettyä levykuvaa ei koskaan poisteta, eikä myöskään levykuvaa, josta konfiguroitu haarauma on peräisin. Jos haluat poistaa tällaisen emosäilön levykuvan, poista ensin sen haaraumat: ajo nimeää ne. `--force` vain päättää arkistoitujen levykuvien lisäajan. Se ei ohita yhtään kysymystä. Tilipalvelimelle tallennetusta konfiguraatiosta luetaan sekä palvelimen kopio että paikallinen tiedosto, joten myös paikallinen muutos, jota ei ole vielä lähetetty, otetaan huomioon. Jos konfiguraatiota ei voi lukea, ajo hylätään myös `--force`-valitsimella, ja komento päättyy nollasta poikkeavaan koodiin.
+Konfiguraatiossa nimettyä levykuvaa ei koskaan poisteta, eikä myöskään levykuvaa, josta konfiguroitu haarauma on peräisin. Jos haluat poistaa tällaisen emosäilön levykuvan, poista ensin sen haaraumat: ajo nimeää ne. Poistetun säilön levykuva poistetaan vain siltä koneelta, jolla säilö poistettiin. Muulla koneella se jää paikalleen, sanoivatpa `--force` tai `--grace-days` mitä tahansa, ja ajo nimeää komennon, joka poistaa sen siellä: `rdc repo admin orphan delete <guid>@<machine>`. Sama koskee tilannetta, jossa arkistoitu merkintä ei kerro, missä säilö poistettiin. `--force` vain päättää arkistoitujen levykuvien lisäajan. Se ei ohita yhtään kysymystä. Tilipalvelimelle tallennetusta konfiguraatiosta luetaan sekä palvelimen kopio että paikallinen tiedosto, joten myös paikallinen muutos, jota ei ole vielä lähetetty, otetaan huomioon. Jos konfiguraatiota ei voi lukea, ajo hylätään myös `--force`-valitsimella, ja komento päättyy nollasta poikkeavaan koodiin.
 
 Juuri ennen jokaista poistoa kone ja kaikki konfiguraatiot luetaan uudelleen. Levykuva, joka on sillä välin liitetty, palautettu tai rekisteröity, ohitetaan, ja ajo kertoo syyn. Jos jotakin konfiguraatiota ei enää voi lukea kesken ajon, ajo pysähtyy, raportoi mitä se poisti ja mitä jätti, myös JSON-muodossa, ja päättyy koodiin 1.
 
@@ -57,6 +57,15 @@ Ennen tilapeilin olemassaoloa luodut säilöt, joita ei ole sen jälkeen liitett
 Haarauman käynnistäminen komennolla `rdc repo up` kirjaa, että kyseessä on haarauma, eikä `--prune-unknown` koskaan poista kirjattua haaraumaa. Vain säilö, jonka jokin konfiguraatio nimeää, voidaan käynnistää näin. Alkuperäistä säilöä suojaa vain konfiguraatio, jonka tämä tietokone pystyy lukemaan. Kun luettelossa oleva levykuva kuuluu toisella tietokoneella olevaan konfiguraatioon, älä aja komentoa täällä ilman valitsinta `--dry-run`: ajo voi poistaa kyseisen levykuvan.
 
 Ajo luettelee jokaisen levykuvan GUID-tunnuksen, koon ja iän sekä lukemansa konfiguraatiot. Muiden tietokoneiden konfiguraatiot eivät ole niiden joukossa, joten luettelossa voi olla levykuva, jota jokin niistä käyttää.
+
+### Poista se, mitä push-siirrot ovat säilyttäneet
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Push toiselle koneelle jättää levykuvasta kopion molemmille koneille, jotta seuraava push lähettää vain erot. `--push-bases` luettelee nämä kopiot eikä poista mitään muuta. Vain varmasti tällainen kopio poistetaan: koneella tai jossakin konfiguraatiossa on merkintä kyseisestä pushista. Kopio, jonka joku on avannut sovelluksena, jää paikalleen, samoin kaikki, mistä ajo ei ole varma. Se luettelee ensin vapautuvan tilan ja kysyy. Näiden sovellusten seuraava push lähettää koko levykuvan kerran. Tekoäly ja verkkokonsolissa tehty ajo saavat vain luettelon.
 
 ## Konfiguraation siivous
 
@@ -86,7 +95,7 @@ Aktiivisiin resursseihin, tunnistetietoihin, tililohkoon ja tunnettuihin isänti
 
 - **Useita konfiguraatioita.** Molemmat valitsimet lukevat jokaisen tietokoneella olevan konfiguraatiotiedoston, joten tiedostossa `production.json` oleva säilö säilyy, kun siivous ajetaan konfiguraatiolla `staging.json`. Vanhentunut konfiguraatio ei anna tätä suojaa.
 - **Arkistoidut merkinnät.** Valitsimella `--archive-config` poistetun säilön voi palauttaa komennolla `rdc repo admin archive restore <guid>`. 90 päivän jälkeen molemmat siivouskomennot poistavat merkinnän, paitsi jos siinä on sen levyavaimen ainoa kopio. Tällainen merkintä poistuu vain, kun ihminen poistaa sen pysyvästi komennolla `rdc repo admin archive purge <guid>`.
-- **Levykuvien lisäaika.** Kumpikin valitsin jättää arkistoidun säilön levykuvan koneelle 7 päiväksi, ellei `--force`-valitsinta anneta. `--grace-days` menee asetuksen `defaults.pruneGraceDays` edelle, ja se puolestaan arvon 7 edelle. Aseta oletus komennolla `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Se ei lyhennä 90 päivän aikaa. Jos tietokoneen ja koneen kellot poikkeavat toisistaan, aikaisempi aika ratkaisee.
+- **Levykuvien lisäaika.** Kumpikin valitsin jättää arkistoidun säilön levykuvan sille koneelle, jolla säilö poistettiin, 7 päiväksi, ellei `--force`-valitsinta anneta. `--grace-days` menee asetuksen `defaults.pruneGraceDays` edelle, ja se puolestaan arvon 7 edelle. Aseta oletus komennolla `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Se ei lyhennä 90 päivän aikaa. Jos tietokoneen ja koneen kellot poikkeavat toisistaan, aikaisempi aika ratkaisee.
 - **Kokonaiset koneet ja tietovarastot.** `rdc machine deprovision` ja `rdc datastore delete` hylätään, jos nykyinen konfiguraatio ei nimeä jotakin sisällä olevaa levykuvaa, jos poistettu sovellus on yhä säilytettynä siellä tai jos levykuvia ei voi luetella. `--force` ei muuta tätä. Kone, jota ei enää ole tai joka ei enää vastaa, poistetaan konfiguraatiosta komennolla `rdc machine remove`, joka ei tuhoa mitään.
 
 ## Aiheeseen liittyvää

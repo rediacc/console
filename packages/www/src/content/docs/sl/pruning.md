@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sl
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Dve izbirni zastavici izbrišeta tudi slike repozitorijev. Obe najprej preverita
 - `--orphaned-repos` je grob. Izbriše vsako sliko, ki je ne navaja nobena konfiguracijska datoteka v `~/.config/rediacc/`, vključno s forki, ki so jih naredila druga orodja.
 - `--prune-unknown` je natančen in prava izbira za redno čiščenje. Izbriše samo slike, ki niso v nobeni od teh konfiguracijskih datotek in nimajo oznake forka v zrcalu stanja na stroju.
 
-Slika, ki jo navaja katera od konfiguracij, se nikoli ne izbriše, prav tako ne slika, iz katere izhaja fork, zabeležen v konfiguraciji. Če želite odstraniti sliko, iz katere izhaja fork, najprej izbrišite njene forke: zagon jih navede. `--force` samo konča odlog za arhivirane slike. Nobenega vprašanja ne preskoči. Pri konfiguraciji, shranjeni na strežniku uporabniških računov, se prebereta strežniška kopija in lokalna datoteka, zato šteje tudi lokalna sprememba, ki še ni naložena. Konfiguracija, ki je ni mogoče prebrati, povzroči zavrnitev zagona, tudi z `--force`, ukaz pa se konča z neničelno izhodno kodo.
+Slika, ki jo navaja katera od konfiguracij, se nikoli ne izbriše, prav tako ne slika, iz katere izhaja fork, zabeležen v konfiguraciji. Če želite odstraniti sliko, iz katere izhaja fork, najprej izbrišite njene forke: zagon jih navede. Slika izbrisanega repozitorija se odstrani samo na stroju, na katerem je bil izbrisan. Na drugem stroju ostane, ne glede na to, kaj pravita `--force` ali `--grace-days`, zagon pa navede ukaz, ki jo tam izbriše: `rdc repo admin orphan delete <guid>@<machine>`. Enako velja, kadar arhivirani vnos ne pove, kje je bil repozitorij izbrisan. `--force` samo konča odlog za arhivirane slike. Nobenega vprašanja ne preskoči. Pri konfiguraciji, shranjeni na strežniku uporabniških računov, se prebereta strežniška kopija in lokalna datoteka, zato šteje tudi lokalna sprememba, ki še ni naložena. Konfiguracija, ki je ni mogoče prebrati, povzroči zavrnitev zagona, tudi z `--force`, ukaz pa se konča z neničelno izhodno kodo.
 
 Tik pred vsakim brisanjem se stroj in vse konfiguracije znova preberejo. Slika, ki je bila medtem priklopljena, obnovljena ali registrirana, se preskoči, zagon pa pove, zakaj. Če katere od konfiguracij med zagonom ni več mogoče prebrati, se zagon ustavi, poroča, kaj je izbrisal in kaj je pustil, tudi v obliki JSON, in se konča z izhodno kodo 1.
 
@@ -57,6 +57,15 @@ Repozitoriji, ustvarjeni pred obstojem zrcala stanja in od takrat ne znova prikl
 Če fork zaženete z `rdc repo up`, se zabeleži, da je fork, `--prune-unknown` pa zabeleženega forka nikoli ne izbriše. Na ta način je mogoče zagnati samo repozitorij, ki ga navaja katera od konfiguracij. Izvirni repozitorij ščiti samo konfiguracija, ki jo ta računalnik lahko prebere. Kadar slika na seznamu pripada konfiguraciji na drugem računalniku, ukaza tukaj ne zaženite brez `--dry-run`: tak zagon lahko to sliko izbriše.
 
 Zagon izpiše GUID, velikost in starost vsake slike ter konfiguracije, ki jih je prebral. Konfiguracij na drugih računalnikih ni med njimi, zato je na seznamu lahko slika, ki jo uporablja katera od njih.
+
+### Odstranite, kar so obdržale operacije push
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Push na drug stroj obdrži kopijo slike na obeh strojih, zato naslednji push pošlje samo razliko. `--push-bases` izpiše te kopije in ne odstrani ničesar drugega. Odstrani se samo kopija, ki to zagotovo je: stroj ali katera od konfiguracij ima zapis o tem pushu. Kopija, ki jo je nekdo odprl kot aplikacijo, ostane, prav tako vse, o čemer zagon ni prepričan. Najprej izpiše, koliko prostora se sprosti, in vpraša. Naslednji push teh aplikacij enkrat pošlje celotno sliko. Umetna inteligenca in zagon v spletni konzoli dobita samo seznam.
 
 ## Čiščenje konfiguracije
 
@@ -86,7 +95,7 @@ Aktivni viri, poverilnice, blok uporabniškega računa in znani gostitelji vedno
 
 - **Več konfiguracij.** Obe zastavici prebereta vsako konfiguracijsko datoteko v računalniku, zato repozitorij v `production.json` preživi čiščenje s konfiguracijo `staging.json`. Zastarela konfiguracija to zaščito izgubi.
 - **Arhivirani vnosi.** Repozitorij, odstranjen z `--archive-config`, lahko obnovite z `rdc repo admin archive restore <guid>`. Po 90 dneh oba ukaza za čiščenje vnos izbrišeta, razen če hrani edino kopijo svojega ključa diska. Tak vnos izgine šele, ko ga človek trajno izbriše z `rdc repo admin archive purge <guid>`.
-- **Odlog za slike.** Obe zastavici pustita sliko arhiviranega repozitorija na stroju 7 dni, razen če je podana `--force`. `--grace-days` prevlada nad `defaults.pruneGraceDays`, ta pa nad 7. Privzeto vrednost nastavite z `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. To ne skrajša 90 dni. Če se uri računalnika in stroja razlikujeta, šteje zgodnejša.
+- **Odlog za slike.** Obe zastavici pustita sliko arhiviranega repozitorija na stroju, na katerem je bil izbrisan, 7 dni, razen če je podana `--force`. `--grace-days` prevlada nad `defaults.pruneGraceDays`, ta pa nad 7. Privzeto vrednost nastavite z `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. To ne skrajša 90 dni. Če se uri računalnika in stroja razlikujeta, šteje zgodnejša.
 - **Celi stroji in shrambe podatkov.** `rdc machine deprovision` in `rdc datastore delete` sta zavrnjena, dokler je v njih slika, ki je trenutna konfiguracija ne navaja, dokler je tam še shranjena izbrisana aplikacija ali kadar slik ni mogoče izpisati. `--force` tega ne spremeni. Stroj, ki ga ni več ali se ne odziva več, odstranite iz konfiguracije z `rdc machine remove`, ki ničesar ne uniči.
 
 ## Povezane strani

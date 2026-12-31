@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: de
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Zwei Opt-in-Flags löschen auch Repository-Images. Beide prüfen zuerst: Ein Rep
 - `--orphaned-repos` ist grob. Es löscht jedes Image, das keine Config-Datei unter `~/.config/rediacc/` nennt, auch Forks, die von anderen Werkzeugen erstellt wurden.
 - `--prune-unknown` ist chirurgisch und die Wahl für die routinemäßige Bereinigung. Es löscht nur Images, die in keiner dieser Config-Dateien stehen und im State-Mirror der Maschine keine Fork-Markierung tragen.
 
-Ein Image, das eine Config nennt, wird nie gelöscht, und auch nicht das Image, von dem ein konfigurierter Fork abstammt. Um ein solches Eltern-Image zu entfernen, löschen Sie zuerst seine Forks: Der Lauf nennt sie. `--force` beendet nur die Kulanzfrist archivierter Images. Es überspringt keine Rückfrage. Von einer Config, die auf dem Account-Server gespeichert ist, werden sowohl die Kopie des Servers als auch die lokale Datei gelesen, sodass auch eine noch nicht hochgeladene lokale Änderung zählt. Eine Config, die sich nicht lesen lässt, führt dazu, dass der Lauf abgelehnt wird, auch mit `--force`, und der Befehl endet mit einem Wert ungleich null.
+Ein Image, das eine Config nennt, wird nie gelöscht, und auch nicht das Image, von dem ein konfigurierter Fork abstammt. Um ein solches Eltern-Image zu entfernen, löschen Sie zuerst seine Forks: Der Lauf nennt sie. Das Image eines gelöschten Repositorys wird nur auf der Maschine entfernt, auf der es gelöscht wurde. Auf einer anderen Maschine bleibt es, ganz gleich, was `--force` oder `--grace-days` sagen, und der Lauf nennt den Befehl, der es dort löscht: `rdc repo admin orphan delete <guid>@<machine>`. Dasselbe gilt, wenn der archivierte Eintrag nicht angibt, wo das Repository gelöscht wurde. `--force` beendet nur die Kulanzfrist archivierter Images. Es überspringt keine Rückfrage. Von einer Config, die auf dem Account-Server gespeichert ist, werden sowohl die Kopie des Servers als auch die lokale Datei gelesen, sodass auch eine noch nicht hochgeladene lokale Änderung zählt. Eine Config, die sich nicht lesen lässt, führt dazu, dass der Lauf abgelehnt wird, auch mit `--force`, und der Befehl endet mit einem Wert ungleich null.
 
 Unmittelbar vor jedem Löschen werden die Maschine und jede Config erneut gelesen. Ein Image, das inzwischen eingebunden, wiederhergestellt oder registriert wurde, wird übersprungen, und der Lauf sagt, warum. Lässt sich eine Config mittendrin nicht mehr lesen, stoppt der Lauf, meldet, was er gelöscht und was er belassen hat, auch in JSON, und endet mit 1.
 
@@ -57,6 +57,15 @@ Repositories, die angelegt wurden, bevor es den State-Mirror gab, und seither ni
 Wird ein Fork mit `rdc repo up` gestartet, wird festgehalten, dass er ein Fork ist, und `--prune-unknown` löscht einen so festgehaltenen Fork nie. Nur ein Repository, das eine Config nennt, lässt sich auf diese Weise starten. Ein ursprüngliches Repository wird nur durch eine Config geschützt, die dieser Computer lesen kann. Gehört ein Image auf der Liste zu einer Config auf einem anderen Computer, führen Sie den Befehl hier nicht ohne `--dry-run` aus: Der Lauf kann dieses Image löschen.
 
 Der Lauf listet GUID, Größe und Alter jedes Images sowie die gelesenen Configs auf. Configs auf anderen Computern gehören nicht dazu, sodass ein Image, das eine davon nutzt, auf der Liste stehen kann.
+
+### Entfernen, was Pushes aufbewahrt haben
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Ein Push auf eine andere Maschine behält auf beiden Maschinen eine Kopie des Images, damit der nächste Push nur den Unterschied überträgt. `--push-bases` listet diese Kopien auf und entfernt nichts anderes. Entfernt wird nur eine Kopie, die sicher eine solche ist: Die Maschine oder eine Config hat einen Eintrag über den Push. Eine Kopie, die jemand als App geöffnet hat, bleibt, ebenso alles, bei dem sich der Lauf nicht sicher ist. Er listet zuerst den Speicherplatz auf und fragt nach. Der nächste Push dieser Apps überträgt das ganze Image einmal. Eine KI und ein Lauf in der Web-Konsole erhalten nur die Liste.
 
 ## Config-Bereinigung
 
@@ -86,7 +95,7 @@ Aktive Ressourcen, Credentials, der Account-Block und Known Hosts werden nie ber
 
 - **Mehrere Configs.** Beide Flags lesen jede Config-Datei auf dem Computer, sodass ein Repository in `production.json` eine Bereinigung gegen `staging.json` übersteht. Eine veraltete Config verliert diesen Schutz.
 - **Archivierte Einträge.** Ein Repository, das mit `--archive-config` entfernt wurde, lässt sich mit `rdc repo admin archive restore <guid>` wiederherstellen. Nach 90 Tagen löschen beide Bereinigungsbefehle den Eintrag, es sei denn, er enthält die einzige Kopie seines Datenträgerschlüssels. Ein solcher Eintrag verschwindet nur, wenn ihn eine Person mit `rdc repo admin archive purge <guid>` endgültig löscht.
-- **Kulanzfrist für Images.** Beide Flags lassen das Image eines archivierten Repositorys 7 Tage auf der Maschine, außer `--force` wird angegeben. `--grace-days` hat Vorrang vor `defaults.pruneGraceDays`, das Vorrang vor 7 hat. Den Standard setzen Sie mit `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Die 90 Tage verkürzt das nicht. Gehen die Uhren von Computer und Maschine unterschiedlich, zählt die Uhr, die nachgeht.
+- **Kulanzfrist für Images.** Beide Flags lassen das Image eines archivierten Repositorys 7 Tage auf der Maschine, auf der es gelöscht wurde, außer `--force` wird angegeben. `--grace-days` hat Vorrang vor `defaults.pruneGraceDays`, das Vorrang vor 7 hat. Den Standard setzen Sie mit `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Die 90 Tage verkürzt das nicht. Gehen die Uhren von Computer und Maschine unterschiedlich, zählt die Uhr, die nachgeht.
 - **Ganze Maschinen und Datastores.** `rdc machine deprovision` und `rdc datastore delete` werden abgelehnt, solange ein Image darin nicht von der aktuellen Config genannt wird, solange dort noch eine gelöschte App aufbewahrt wird oder wenn sich die Images nicht auflisten lassen. `--force` ändert daran nichts. Eine Maschine, die nicht mehr existiert oder nicht mehr antwortet, entfernen Sie mit `rdc machine remove` aus der Config, was nichts zerstört.
 
 ## Verwandte Themen

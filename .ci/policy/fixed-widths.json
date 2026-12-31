@@ -98,6 +98,14 @@
     },
     {
       "file": ".ci/rediacc_ci/security/audit.py",
+      "match": "AUDIT_PARALLELISM = 8",
+      "width": 8,
+      "kind": "io",
+      "limit": "the npm registry's audit endpoint, two questions for each lockfile and a pause before the second",
+      "reason": "Each worker waits for one `npm audit --package-lock-only`, whose time is the answer of the registry: thirteen lockfiles took 5 s side by side, so the width bounds requests in flight and not local cores."
+    },
+    {
+      "file": ".ci/rediacc_ci/security/audit.py",
       "match": "FETCH_PARALLELISM = 8",
       "width": 8,
       "kind": "io",

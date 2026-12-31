@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: nl
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Twee opties die u zelf moet opgeven, verwijderen ook images van repository's. Be
 - `--orphaned-repos` is grofmazig. De optie verwijdert elke image die door geen enkel configuratiebestand in `~/.config/rediacc/` wordt genoemd, inclusief forks die met andere tools zijn gemaakt.
 - `--prune-unknown` werkt gericht en is de keuze voor routinematig opschonen. De optie verwijdert alleen images die in geen van die configuratiebestanden staan en in de state mirror van de machine niet als fork zijn gemarkeerd.
 
-Een image die een configuratie noemt, wordt nooit verwijderd, en de image waarvan een geconfigureerde fork afstamt ook niet. Wilt u zo'n bovenliggende image verwijderen, verwijder dan eerst de forks ervan: de opdracht noemt ze. `--force` beëindigt alleen de respijtperiode van gearchiveerde images. De optie slaat geen enkele vraag over. Van een configuratie die op de accountserver is opgeslagen, worden zowel de kopie op de server als het lokale bestand gelezen, dus een lokale wijziging die nog niet is geüpload, telt ook. Bij een configuratie die niet gelezen kan worden, wordt de opdracht geweigerd, ook met `--force`, en eindigt ze met een exitcode die niet nul is.
+Een image die een configuratie noemt, wordt nooit verwijderd, en de image waarvan een geconfigureerde fork afstamt ook niet. Wilt u zo'n bovenliggende image verwijderen, verwijder dan eerst de forks ervan: de opdracht noemt ze. De image van een verwijderde repository wordt alleen weggehaald op de machine waar die is verwijderd. Op een andere machine blijft de image staan, wat `--force` of `--grace-days` ook zeggen, en de uitvoering noemt de opdracht die haar daar verwijdert: `rdc repo admin orphan delete <guid>@<machine>`. Hetzelfde geldt als de gearchiveerde vermelding niet zegt waar de repository is verwijderd. `--force` beëindigt alleen de respijtperiode van gearchiveerde images. De optie slaat geen enkele vraag over. Van een configuratie die op de accountserver is opgeslagen, worden zowel de kopie op de server als het lokale bestand gelezen, dus een lokale wijziging die nog niet is geüpload, telt ook. Bij een configuratie die niet gelezen kan worden, wordt de opdracht geweigerd, ook met `--force`, en eindigt ze met een exitcode die niet nul is.
 
 Vlak voor elke verwijdering worden de machine en alle configuraties opnieuw gelezen. Een image die intussen is aangekoppeld, hersteld of geregistreerd, wordt overgeslagen, en de opdracht meldt waarom. Kan een configuratie halverwege niet meer worden gelezen, dan stopt de opdracht, meldt ze wat ze heeft verwijderd en wat ze heeft laten staan, ook in JSON, en eindigt ze met exitcode 1.
 
@@ -57,6 +57,15 @@ Repository's die zijn aangemaakt voordat de state mirror bestond en sindsdien ni
 Een fork starten met `rdc repo up` legt vast dat het een fork is, en `--prune-unknown` verwijdert nooit een vastgelegde fork. Alleen een repository die door een configuratie wordt genoemd, kan op deze manier worden gestart. Een oorspronkelijke repository wordt alleen beschermd door een configuratie die deze computer kan lezen. Hoort een image op de lijst bij een configuratie op een andere computer, voer de opdracht dan hier niet uit zonder `--dry-run`: de uitvoering kan die image verwijderen.
 
 De uitvoering toont de GUID, grootte en leeftijd van elke image en de gelezen configuraties. Configuraties op andere computers zitten daar niet bij, dus een image die door een daarvan wordt gebruikt, kan op de lijst staan.
+
+### Verwijderen wat pushes hebben bewaard
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Een push naar een andere machine bewaart een kopie van de image op beide machines, zodat de volgende push alleen het verschil verstuurt. `--push-bases` toont deze kopieën en verwijdert niets anders. Alleen een kopie die dat zeker is, wordt verwijderd: de machine of een configuratie heeft de push geregistreerd. Een kopie die iemand als app heeft geopend, blijft staan, net als alles waarover de uitvoering niet zeker is. Eerst wordt de ruimte getoond en om bevestiging gevraagd. De volgende push van deze apps verstuurt de hele image één keer. Een AI en een uitvoering in de webconsole krijgen alleen de lijst.
 
 ## De configuratie opschonen
 
@@ -86,7 +95,7 @@ Actieve resources, inloggegevens, het accountblok en bekende hosts worden nooit 
 
 - **Meerdere configuraties.** Beide opties lezen elk configuratiebestand op de computer, dus een repository in `production.json` overleeft het opschonen met `staging.json`. Een verouderde configuratie biedt die bescherming niet.
 - **Gearchiveerde vermeldingen.** Een repository die met `--archive-config` is verwijderd, kan worden hersteld met `rdc repo admin archive restore <guid>`. Na 90 dagen verwijderen beide opschoonopdrachten de vermelding, tenzij ze de enige kopie van haar schijfsleutel bevat. Zo'n vermelding verdwijnt alleen als een mens haar definitief verwijdert met `rdc repo admin archive purge <guid>`.
-- **Respijtperiode voor images.** Beide opties laten de image van een gearchiveerde repository 7 dagen op de machine staan, tenzij `--force` is opgegeven. `--grace-days` gaat voor `defaults.pruneGraceDays`, en die gaat voor 7. Stel de standaard in met `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Dat verkort de 90 dagen niet. Als de klokken van de computer en de machine verschillen, telt de vroegste tijd.
+- **Respijtperiode voor images.** Beide opties laten de image van een gearchiveerde repository 7 dagen staan op de machine waar die is verwijderd, tenzij `--force` is opgegeven. `--grace-days` gaat voor `defaults.pruneGraceDays`, en die gaat voor 7. Stel de standaard in met `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Dat verkort de 90 dagen niet. Als de klokken van de computer en de machine verschillen, telt de vroegste tijd.
 - **Hele machines en datastores.** `rdc machine deprovision` en `rdc datastore delete` worden geweigerd zolang er een image in staat die de huidige configuratie niet noemt, zolang daar nog een verwijderde app wordt bewaard, of als de images niet kunnen worden opgevraagd. `--force` verandert daar niets aan. Een machine die niet meer bestaat of niet meer antwoordt, haalt u uit de configuratie met `rdc machine remove`, dat niets vernietigt.
 
 ## Gerelateerd

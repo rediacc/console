@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ro
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Două opțiuni, care trebuie cerute explicit, șterg și imagini de depozit. Am�
 - `--orphaned-repos` este grosieră. Șterge toate imaginile pe care nu le numește niciun fișier de configurație din `~/.config/rediacc/`, inclusiv forkurile făcute de alte instrumente.
 - `--prune-unknown` este precisă și este alegerea pentru curățarea de rutină. Șterge numai imaginile care nu apar în niciunul dintre acele fișiere de configurație și nu au marcaj de fork în oglinda de stare a sistemului.
 
-O imagine numită de o configurație nu este ștearsă niciodată, și nici imaginea din care provine un fork configurat. Ca să eliminați imaginea unui asemenea depozit părinte, ștergeți mai întâi forkurile lui: rularea le numește. `--force` doar încheie perioada de grație a imaginilor arhivate. Nu sare peste nicio întrebare. Pentru o configurație stocată pe serverul de conturi se citesc atât copia de pe server, cât și fișierul local, deci contează și o modificare locală care nu a fost încă încărcată. O configurație care nu poate fi citită duce la refuzul rulării, chiar și cu `--force`, iar comanda se încheie cu un cod diferit de zero.
+O imagine numită de o configurație nu este ștearsă niciodată, și nici imaginea din care provine un fork configurat. Ca să eliminați imaginea unui asemenea depozit părinte, ștergeți mai întâi forkurile lui: rularea le numește. Imaginea unui depozit șters este eliminată numai pe sistemul pe care a fost șters. Pe alt sistem rămâne, indiferent ce spun `--force` sau `--grace-days`, iar rularea numește comanda care o șterge acolo: `rdc repo admin orphan delete <guid>@<machine>`. La fel se întâmplă când intrarea arhivată nu spune unde a fost șters depozitul. `--force` doar încheie perioada de grație a imaginilor arhivate. Nu sare peste nicio întrebare. Pentru o configurație stocată pe serverul de conturi se citesc atât copia de pe server, cât și fișierul local, deci contează și o modificare locală care nu a fost încă încărcată. O configurație care nu poate fi citită duce la refuzul rulării, chiar și cu `--force`, iar comanda se încheie cu un cod diferit de zero.
 
 Chiar înainte de fiecare ștergere, sistemul și toate configurațiile sunt citite din nou. O imagine montată, restaurată sau înregistrată între timp este omisă, iar rularea spune de ce. Când o configurație nu mai poate fi citită pe parcurs, rularea se oprește, raportează ce a șters și ce a lăsat, și în JSON, și se încheie cu codul 1.
 
@@ -57,6 +57,15 @@ Depozitele create înainte să existe oglinda de stare și nemontate de atunci a
 Pornirea unui fork cu `rdc repo up` înregistrează că este un fork, iar `--prune-unknown` nu șterge niciodată un fork înregistrat. Numai un depozit pe care o configurație îl numește poate fi pornit astfel. Un depozit original este protejat numai de o configurație pe care acest calculator o poate citi. Când o imagine din listă aparține unei configurații de pe alt calculator, nu rulați comanda aici fără `--dry-run`: rularea poate șterge acea imagine.
 
 Rularea listează GUID-ul, dimensiunea și vechimea fiecărei imagini, precum și configurațiile citite. Configurațiile de pe alte calculatoare nu sunt printre ele, așa că în listă poate apărea o imagine folosită de una dintre acestea.
+
+### Eliminarea a ceea ce au păstrat operațiunile push
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Un push către alt sistem păstrează o copie a imaginii pe ambele sisteme, astfel încât următorul push să trimită doar diferența. `--push-bases` listează aceste copii și nu elimină nimic altceva. Se elimină numai o copie care este sigur una: sistemul sau o configurație are o înregistrare a acelui push. O copie pe care cineva a deschis-o ca aplicație rămâne, la fel ca tot ce rularea nu știe sigur. Mai întâi listează spațiul și cere confirmare. Următorul push al acestor aplicații trimite o dată întreaga imagine. Un AI și o rulare din consola web primesc doar lista.
 
 ## Curățarea configurației
 
@@ -86,7 +95,7 @@ Resursele active, datele de autentificare, blocul de cont și gazdele cunoscute 
 
 - **Mai multe configurații.** Ambele opțiuni citesc toate fișierele de configurație de pe calculator, așa că un depozit din `production.json` supraviețuiește unei curățări făcute cu `staging.json`. O configurație învechită pierde această protecție.
 - **Intrări arhivate.** Un depozit eliminat cu `--archive-config` poate fi restaurat cu `rdc repo admin archive restore <guid>`. După 90 de zile, ambele comenzi de curățare șterg intrarea, cu excepția cazului în care conține singura copie a cheii sale de disc. O astfel de intrare dispare numai când o persoană o șterge definitiv cu `rdc repo admin archive purge <guid>`.
-- **Perioada de grație pentru imagini.** Ambele opțiuni păstrează pe sistem imaginea unui depozit arhivat timp de 7 zile, dacă nu se transmite `--force`. `--grace-days` are prioritate față de `defaults.pruneGraceDays`, care are prioritate față de 7. Setați valoarea implicită cu `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Nu scurtează cele 90 de zile. Când ceasurile calculatorului și al sistemului diferă, contează ora mai timpurie.
+- **Perioada de grație pentru imagini.** Ambele opțiuni păstrează imaginea unui depozit arhivat, pe sistemul pe care a fost șters, timp de 7 zile, dacă nu se transmite `--force`. `--grace-days` are prioritate față de `defaults.pruneGraceDays`, care are prioritate față de 7. Setați valoarea implicită cu `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Nu scurtează cele 90 de zile. Când ceasurile calculatorului și al sistemului diferă, contează ora mai timpurie.
 - **Sisteme și datastore-uri întregi.** `rdc machine deprovision` și `rdc datastore delete` sunt refuzate cât timp o imagine din interior nu este numită de configurația curentă, cât timp o aplicație ștearsă este încă păstrată acolo sau când imaginile nu pot fi listate. `--force` nu schimbă acest lucru. Un sistem care nu mai există sau nu mai răspunde este scos din configurație cu `rdc machine remove`, care nu distruge nimic.
 
 ## Pagini conexe

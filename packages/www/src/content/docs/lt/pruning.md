@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: lt
-sourceHash: "c377df4a50f5cf2d"
+sourceHash: "8d7de9d11a4b86ba"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -39,7 +39,7 @@ Dvi papildomos parinktys taip pat ištrina saugyklų atvaizdus. Abi pirmiausia p
 - `--orphaned-repos` valo grubiai. Ji ištrina kiekvieną atvaizdą, kurio neįvardija nė vienas `~/.config/rediacc/` konfigūracijos failas, įskaitant kitų įrankių sukurtas atšakas.
 - `--prune-unknown` valo tiksliai ir tinka įprastam valymui. Ji ištrina tik tuos atvaizdus, kurių nėra nė viename iš tų konfigūracijos failų ir kurie įrenginio būsenos veidrodyje neturi atšakos žymos.
 
-Atvaizdas, kurį įvardija kuri nors konfigūracija, niekada neištrinamas, kaip ir atvaizdas, iš kurio kilusi konfigūracijoje įrašyta atšaka. Norėdami pašalinti tokį pirminį atvaizdą, pirmiausia ištrinkite jo atšakas: paleidimas jas įvardija. `--force` tik užbaigia archyvuotų atvaizdų lengvatinį laikotarpį. Ji nepraleidžia jokio klausimo. Kai konfigūracija saugoma paskyrų serveryje, skaitoma ir serverio kopija, ir vietinis failas, todėl įskaitomas ir dar neįkeltas vietinis pakeitimas. Jei kurios nors konfigūracijos perskaityti nepavyksta, paleidimas atmetamas, net su `--force`, o komanda baigiasi nenuliniu kodu.
+Atvaizdas, kurį įvardija kuri nors konfigūracija, niekada neištrinamas, kaip ir atvaizdas, iš kurio kilusi konfigūracijoje įrašyta atšaka. Norėdami pašalinti tokį pirminį atvaizdą, pirmiausia ištrinkite jo atšakas: paleidimas jas įvardija. Ištrintos saugyklos atvaizdas pašalinamas tik tame įrenginyje, kuriame ji buvo ištrinta. Kitame įrenginyje jis lieka, kad ir ką sakytų `--force` ar `--grace-days`, o paleidimas įvardija komandą, kuri jį ten ištrina: `rdc repo admin orphan delete <guid>@<machine>`. Tas pats galioja, kai archyvuotame įraše nenurodyta, kur saugykla buvo ištrinta. `--force` tik užbaigia archyvuotų atvaizdų lengvatinį laikotarpį. Ji nepraleidžia jokio klausimo. Kai konfigūracija saugoma paskyrų serveryje, skaitoma ir serverio kopija, ir vietinis failas, todėl įskaitomas ir dar neįkeltas vietinis pakeitimas. Jei kurios nors konfigūracijos perskaityti nepavyksta, paleidimas atmetamas, net su `--force`, o komanda baigiasi nenuliniu kodu.
 
 Prieš pat kiekvieną trynimą įrenginys ir visos konfigūracijos perskaitomi iš naujo. Atvaizdas, kuris tuo metu buvo prijungtas, atkurtas ar užregistruotas, praleidžiamas, o paleidimas nurodo kodėl. Kai vykdymo viduryje kurios nors konfigūracijos perskaityti nebepavyksta, paleidimas sustoja, praneša, ką ištrynė ir ką paliko, taip pat ir JSON formatu, ir baigiasi kodu 1.
 
@@ -57,6 +57,15 @@ Saugyklos, sukurtos prieš atsirandant būsenos veidrodžiui ir nuo tada iš nau
 Paleidus atšaką su `rdc repo up` įrašoma, kad tai atšaka, o `--prune-unknown` įrašytos atšakos niekada neištrina. Taip galima paleisti tik saugyklą, kurią įvardija kuri nors konfigūracija. Pradinę saugyklą apsaugo tik konfigūracija, kurią šis kompiuteris gali perskaityti. Kai sąraše esantis atvaizdas priklauso konfigūracijai kitame kompiuteryje, čia nevykdykite komandos be `--dry-run`: vykdymas gali ištrinti tą atvaizdą.
 
 Paleidimas išvardija kiekvieno atvaizdo GUID, dydį bei amžių ir perskaitytas konfigūracijas. Kitų kompiuterių konfigūracijų tarp jų nėra, todėl sąraše gali būti atvaizdas, kurį naudoja viena iš jų.
+
+### Pašalinkite tai, ką paliko push operacijos
+
+```bash
+rdc machine prune server-1 --push-bases --dry-run
+rdc machine prune server-1 --push-bases
+```
+
+Atliekant push į kitą įrenginį, atvaizdo kopija lieka abiejuose įrenginiuose, todėl kitas push siunčia tik skirtumą. `--push-bases` išvardija šias kopijas ir nieko kito nepašalina. Pašalinama tik ta kopija, kuri tikrai yra tokia: įrenginys ar kuri nors konfigūracija turi įrašą apie tą push. Kopija, kurią kas nors atidarė kaip programėlę, lieka, kaip ir viskas, dėl ko paleidimas nėra tikras. Pirmiausia išvardijama atlaisvinama vieta ir paklausiama. Kitas šių programėlių push vieną kartą nusiunčia visą atvaizdą. Dirbtinis intelektas ir paleidimas žiniatinklio konsolėje gauna tik sąrašą.
 
 ## Konfigūracijos išvalymas
 
@@ -86,7 +95,7 @@ Aktyvūs ištekliai, prisijungimo duomenys, paskyros blokas ir žinomi serveriai
 
 - **Kelios konfigūracijos.** Abi parinktys skaito kiekvieną konfigūracijos failą kompiuteryje, todėl saugykla, esanti `production.json`, išlieka valant pagal `staging.json`. Pasenusi konfigūracija šios apsaugos netenka.
 - **Archyvuoti įrašai.** Saugyklą, pašalintą su `--archive-config`, galima atkurti komanda `rdc repo admin archive restore <guid>`. Po 90 dienų abi išvalymo komandos įrašą ištrina, nebent jame yra vienintelė jo disko rakto kopija. Toks įrašas dingsta tik tada, kai žmogus jį negrįžtamai ištrina komanda `rdc repo admin archive purge <guid>`.
-- **Lengvatinis laikotarpis atvaizdams.** Abi parinktys archyvuotos saugyklos atvaizdą įrenginyje palieka 7 dienoms, nebent nurodyta `--force`. `--grace-days` turi viršenybę prieš `defaults.pruneGraceDays`, o ši prieš 7. Numatytąją reikšmę nustatykite komanda `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Ji nesutrumpina 90 dienų. Kai kompiuterio ir įrenginio laikrodžiai skiriasi, galioja ankstesnis laikas.
+- **Lengvatinis laikotarpis atvaizdams.** Abi parinktys archyvuotos saugyklos atvaizdą įrenginyje, kuriame ji buvo ištrinta, palieka 7 dienoms, nebent nurodyta `--force`. `--grace-days` turi viršenybę prieš `defaults.pruneGraceDays`, o ši prieš 7. Numatytąją reikšmę nustatykite komanda `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Ji nesutrumpina 90 dienų. Kai kompiuterio ir įrenginio laikrodžiai skiriasi, galioja ankstesnis laikas.
 - **Ištisi įrenginiai ir duomenų talpyklos.** `rdc machine deprovision` ir `rdc datastore delete` atmetamos, kol viduje yra atvaizdas, kurio neįvardija dabartinė konfigūracija, kol ten dar saugoma ištrinta programa arba kai atvaizdų nepavyksta išvardyti. `--force` to nekeičia. Įrenginys, kurio nebėra arba kuris nebeatsako, iš konfigūracijos pašalinamas su `rdc machine remove`, kuri nieko nesunaikina.
 
 ## Susiję puslapiai
