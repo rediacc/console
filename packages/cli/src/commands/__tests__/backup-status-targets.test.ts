@@ -13,6 +13,12 @@ const mockWarn = vi.hoisted(() => vi.fn());
 const mockInfo = vi.hoisted(() => vi.fn());
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => {
+      process.exitCode = code;
+    },
+    notChecked: (code: number) => {
+      process.exitCode = code;
+    },
     info: mockInfo,
     success: vi.fn(),
     warn: mockWarn,

@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'f5b1c785ba108ce5';
+export const CLI_CONTRACT_VERSION = 'e059736918d5eb81';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "f5b1c785ba108ce5",
+  "version": "e059736918d5eb81",
   "languages": [
     "en"
   ],
@@ -15282,14 +15282,14 @@ export const CLI_CONTRACT: CliContract = {
           "long": "template",
           "valueTaking": true,
           "variadic": false,
-          "mandatory": true,
+          "mandatory": false,
           "defaultValue": null,
           "kinds": [
             "template"
           ],
           "tier": "common",
           "descriptionKey": "commands.repo.admin.template.apply.templateOption",
-          "label": "Template to apply"
+          "label": "Built-in template to apply. This or --file is needed"
         },
         {
           "flags": "--file <path>",
@@ -15301,7 +15301,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "path",
           "tier": "advanced",
           "descriptionKey": "commands.repo.admin.template.fileOption",
-          "label": "Path to custom template JSON file ({\"version\":\"2\",\"files\":{\"Rediaccfile\":\"...\",\"docker-compose.yml\":\"...\"}}): overrides the built-in template name"
+          "label": "Path to custom template JSON file ({\"version\":\"2\",\"files\":{\"Rediaccfile\":\"...\",\"docker-compose.yml\":\"...\"}}). It needs no --template, and with both the file is taken"
         },
         {
           "flags": "--debug",
@@ -15337,6 +15337,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "template",
+            "file"
+          ]
+        }
+      ],
       "reversibility": {
         "class": "U",
         "touches": "target",
@@ -25944,6 +25953,10 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "user"
     },
     {
+      "code": "NOT_CHECKED",
+      "origin": "environment"
+    },
+    {
       "code": "NOT_FOUND",
       "origin": "user"
     },
@@ -25984,6 +25997,10 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "user"
     },
     {
+      "code": "PROBLEMS_FOUND",
+      "origin": "environment"
+    },
+    {
       "code": "RENET_BUILD_UNVERIFIED",
       "origin": "environment"
     },
@@ -26001,6 +26018,10 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "RENET_UPLOAD_REFUSED_IN_EXECUTOR",
+      "origin": "environment"
+    },
+    {
+      "code": "REPAIR_FAILED",
       "origin": "environment"
     },
     {

@@ -33,7 +33,7 @@
       "titleKey": "console.animations.cmd.backup-snapshot.step.record.title",
       "detailKey": "console.animations.cmd.backup-snapshot.step.record.detail",
       "emits": ["step_claim"],
-      "internal": ["recordBackupRun", "recordBackupRunFailed"]
+      "internal": ["recordSnapshotRun", "recordBackupRunFailed"]
     }
   ],
   "data": {

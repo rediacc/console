@@ -15,6 +15,7 @@ import type {
 } from '../../services/backup/backup-schedule-coverage.js';
 import { failedVerifyRepos, formatSpan } from '../../services/backup/backup-schedule-coverage.js';
 import { configService } from '../../services/config/config-resources.js';
+import { sayMachineHealth } from '../../services/core/found-problems.js';
 import { outputService } from '../../services/core/output.js';
 import { setExitCode } from '../../services/core/request-context.js';
 import { getExecutor } from '../../services/executor/executor-factory.js';
@@ -501,9 +502,7 @@ async function renderHealthFromJob(
   );
 
   // Set before the print, so the JSON envelope of an unhealthy machine says success:false.
-  if (health.exitCode !== 0) {
-    setExitCode(health.exitCode);
-  }
+  sayMachineHealth(health.exitCode, health.findings);
   if (format === 'json') {
     outputService.print(
       {

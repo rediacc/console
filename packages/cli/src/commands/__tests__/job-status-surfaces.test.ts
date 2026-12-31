@@ -184,6 +184,29 @@ describe('repo status freeze and route switch lines (PLAN-ai-security-fixes-mobi
     expect(lines[1]).toContain('"fork":"mail:blue"');
   });
 
+  it('the text view names a hold with its reason, or with its state when nobody could read it', () => {
+    out.format = 'table';
+    const holdLine = (hold: Record<string, unknown>) => {
+      out.info.mockClear();
+      printRepoStatusRecord(JSON.stringify({ name: 'mail', jobs: [], route_hold: hold }), 'mail');
+      return out.info.mock.calls.map((c) => String(c[0]));
+    };
+    expect(holdLine({ held: true, state: 'held', reason: 'install' })).toEqual([
+      'commands.repo.route.statusHeld {"reason":"install"}',
+    ]);
+    expect(holdLine({ held: true, state: 'unreadable' })).toEqual([
+      'commands.repo.route.statusHeld {"reason":"unreadable"}',
+    ]);
+    expect(holdLine({ held: false })).toEqual([]);
+  });
+
+  it('JSON output carries the hold as a field', () => {
+    out.format = 'json';
+    const hold = { held: true, state: 'held', reason: 'person' };
+    printRepoStatusRecord(JSON.stringify({ name: 'mail', jobs: [], route_hold: hold }), 'mail');
+    expect(out.print.mock.calls[0][0]).toMatchObject({ route_hold: hold });
+  });
+
   it('a repository in neither state adds no line, and JSON output adds none', () => {
     out.format = 'table';
     printRepoStatusRecord(JSON.stringify({ name: 'mail', jobs: [] }), 'mail');

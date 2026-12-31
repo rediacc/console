@@ -31,13 +31,14 @@ vi.mock('../../services/account/subscription-auth.js', () => ({
   getSubscriptionServerUrl: () => 'https://acct.example',
 }));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
+const output = vi.hoisted(() => ({ format: 'table', print: vi.fn() }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
     info: mockInfo,
     success: mockSuccess,
     warn: mockWarn,
     error: vi.fn(),
-    print: vi.fn(),
+    print: output.print,
   },
 }));
 vi.mock('../../services/config/config-resources.js', () => {
@@ -62,7 +63,7 @@ vi.mock('../../utils/errors.js', () => {
   class ValidationError extends Error {}
   return {
     ValidationError,
-    getOutputFormat: () => 'table',
+    getOutputFormat: () => output.format,
     handleError: (error: unknown) => {
       throw error;
     },
@@ -386,6 +387,25 @@ describe('backup purge', () => {
     expect(deleteCalls()).toHaveLength(0);
     expect(mockInfo).toHaveBeenCalledWith('status.cancelled');
     expect(configWrites).toEqual([]);
+  });
+
+  it('with nothing stored a script reads that nothing was changed', async () => {
+    mockFetch.mockImplementation((path: string) => {
+      if (path === '/account/api/v1/backups/usage') return Promise.resolve({ lineages: [] });
+      if (path.includes('/backups/manifests')) return Promise.resolve({ manifests: [] });
+      return answerStatus(path);
+    });
+    output.print.mockClear();
+    output.format = 'json';
+    try {
+      await run(['shop', '-y']);
+    } finally {
+      output.format = 'table';
+    }
+    expect(deleteCalls()).toHaveLength(0);
+    expect(output.print.mock.calls).toEqual([
+      [expect.objectContaining({ lineageGuid: LINEAGE, snapshots: 0, changed: false }), 'json'],
+    ]);
   });
 
   it('typing the repository name confirms the purge', async () => {

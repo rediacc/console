@@ -139,6 +139,8 @@ export interface ForkPlan {
   keyState: ForkKeyState;
   /** Phases timed before the orchestration started (the network-ID floor read, the machine connection). */
   timeline: TimelineStep[];
+  /** The fork is held like its parent and has no address, as renet reports it while the fork is made. */
+  routeHeld?: boolean;
   /**
    * Mount path of the datastore the PARENT is recorded on (#74), undefined for a
    * repo on a machine's implicit default.
@@ -226,7 +228,7 @@ function forkLegOptions(
     eventsMode: true,
     quietSpinners: true,
     deferIdentityRefresh: true,
-    onEvent: createForkEventHandler(renetSteps),
+    onEvent: createForkEventHandler(renetSteps, plan),
   };
 }
 
@@ -248,7 +250,7 @@ async function executeUpLeg(plan: ForkPlan, renetSteps: TimelineStep[]): Promise
     skipRouterRestart: plan.options.skipRouterRestart,
     eventsMode: true,
     quietSpinners: true,
-    onEvent: createForkEventHandler(renetSteps),
+    onEvent: createForkEventHandler(renetSteps, plan),
   });
 
   if (!upResult.success) {

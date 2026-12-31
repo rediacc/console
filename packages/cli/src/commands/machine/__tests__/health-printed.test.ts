@@ -23,7 +23,16 @@ vi.mock('../../../utils/guid-resolver.js', () => ({
 }));
 vi.mock('../../../services/core/output.js', () => {
   const say = (line: string) => w.lines.push(line);
-  return { outputService: { info: say, warn: say, error: say, success: say } };
+  return {
+    outputService: {
+      info: say,
+      warn: say,
+      error: say,
+      success: say,
+      found: vi.fn(),
+      notChecked: vi.fn(),
+    },
+  };
 });
 vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {

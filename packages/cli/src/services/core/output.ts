@@ -245,8 +245,8 @@ class OutputService {
    * For a command that still prints its data (per-machine rows, a verdict) when it
    * fails; a command with nothing to print throws a CliExitError instead.
    */
-  fail(exitCode: number, message: string): void {
-    this.state.failure = { exitCode, message };
+  fail(exitCode: number, message: string, how: { code?: string; next?: NextAction } = {}): void {
+    this.state.failure = { exitCode, message, ...how };
     setExitCode(exitCode);
   }
 
@@ -257,6 +257,27 @@ class OutputService {
   partLeft(message: string, next: NextAction): void {
     this.state.failure = { exitCode: EXIT_CODES.PART_LEFT, message, code: 'PART_LEFT', next };
     setExitCode(EXIT_CODES.PART_LEFT);
+  }
+
+  /** The command has looked, and something is not well. `message` names the field of the answer that says what, and `next` the way on. */
+  found(exitCode: number, message: string, next?: NextAction): void {
+    this.fail(exitCode, message, { code: 'PROBLEMS_FOUND', next });
+  }
+
+  /** The command could not look, or not everywhere, so its answer is no verdict. */
+  notChecked(exitCode: number, message: string): void {
+    this.fail(exitCode, message, { code: 'NOT_CHECKED' });
+  }
+
+  /** A repair has run, and not every part of it worked. */
+  repairFailed(exitCode: number, message: string): void {
+    this.fail(exitCode, message, { code: 'REPAIR_FAILED' });
+  }
+
+  /** The name that the running command gave its own ending, or undefined when it gave none for this exit code. */
+  recordedCode(exitCode: number): string | undefined {
+    const { failure } = this.state;
+    return failure?.exitCode === exitCode ? failure.code : undefined;
   }
 
   /**

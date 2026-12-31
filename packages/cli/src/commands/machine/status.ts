@@ -59,6 +59,7 @@ type RepoNameResolver = (
   serverRepoName?: string
 ) => { name: string; source: RepoNameSource };
 
+import { sayHealthDrift } from '../../services/core/found-problems.js';
 import { setExitCode, writeStderr, writeStdout } from '../../services/core/request-context.js';
 import { lineageFacts, reportLineage, reportStartProblems } from '../lost-fork-marks.js';
 import { reportRunsElsewhere } from '../runs-elsewhere.js';
@@ -1055,7 +1056,7 @@ async function renderStatusFromJob(
   // --strict: exit non-zero when any container has crossed the health-drift threshold. Lets CI scripts gate deploys on post-deploy convergence without hand-parsing the JSON.
   // Exit code 2 matches the precedent in machine/health.ts (0 = clean, 1 = warn, 2 = error). Set before the document prints, so its JSON envelope says success:false.
   const strictDrift = options.strict ? (listResult.health_drift?.entries.length ?? 0) : 0;
-  if (strictDrift > 0) setExitCode(2);
+  sayHealthDrift(strictDrift);
 
   if (format === 'table') {
     renderTableMode(

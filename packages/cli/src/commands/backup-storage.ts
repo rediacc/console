@@ -16,6 +16,7 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { ownersByStream } from '../services/backup/backup-lines.js';
 import { recordBackupRun } from '../services/backup/backup-runs-state.js';
+import { sayStoreVerify } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode, writeStderr } from '../services/core/request-context.js';
 import { planStep } from '../services/jobs/steps.js';
@@ -502,7 +503,7 @@ function registerBackupVerify(backup: Command): void {
             const format = getOutputFormat();
             const clean = verdict.missing.length === 0 && verdict.corrupt.length === 0;
             // An empty or unclean verdict fails the run; set before the print so the JSON envelope says success:false.
-            if (verdict.checked === 0 || !clean) setExitCode(1);
+            sayStoreVerify(verdict);
             outputService.print(verdict, format === 'table' ? 'json' : format);
             // A lineage with no stored chunks verified nothing: it is not recorded or reported as verified.
             if (verdict.checked === 0) {

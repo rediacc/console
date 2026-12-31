@@ -48,12 +48,12 @@ export const sameGuid = (a: unknown, b: string): boolean =>
 const isTime = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value));
 
-/** The answer that proves the week of `guid`, or undefined: without an `until` for this very repository there is none. */
+/** The answer that proves the week of `guid`, or undefined: without an `until` for this very repository there is none. An answer is the last thing that a call says. */
 export function readKeepAnswer(
   output: string | undefined,
   guid: string
 ): DeleteKeepAnswer | undefined {
-  const found = objectsIn(output).find((o) => isTime(o.until) && sameGuid(o.guid, guid));
+  const found = objectsIn(output).findLast((o) => isTime(o.until) && sameGuid(o.guid, guid));
   return found as DeleteKeepAnswer | undefined;
 }
 
@@ -61,7 +61,7 @@ export function readKeepAnswer(
 export function readNowAnswer(
   output: string | undefined
 ): DeleteEndAnswer | { name: string; deleted: true; now: true } | undefined {
-  const found = objectsIn(output).find((o) => o.now === true);
+  const found = objectsIn(output).findLast((o) => o.now === true);
   return found as DeleteEndAnswer | undefined;
 }
 
@@ -70,7 +70,7 @@ export function readUndeleteAnswer(
   output: string | undefined,
   guid: string
 ): UndeleteAnswer | undefined {
-  const found = objectsIn(output).find((o) => Array.isArray(o.needs) && sameGuid(o.guid, guid));
+  const found = objectsIn(output).findLast((o) => Array.isArray(o.needs) && sameGuid(o.guid, guid));
   return found as UndeleteAnswer | undefined;
 }
 

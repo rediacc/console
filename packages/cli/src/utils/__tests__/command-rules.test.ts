@@ -184,6 +184,12 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
   },
   { path: 'repo create', rule: 1, argv: ['shop', '-m', 'm'], message: '--machine needs --size.' },
   {
+    path: 'repo admin template apply',
+    rule: 0,
+    argv: ['shop'],
+    message: 'Pass at least one of --template, --file.',
+  },
+  {
     path: 'repo push',
     rule: 0,
     argv: ['shop'],

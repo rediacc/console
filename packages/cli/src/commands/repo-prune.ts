@@ -277,6 +277,7 @@ async function handleMachineSurvey(options: PruneOptions): Promise<void> {
   const mounted = parseRepositoryListOutput(listed.stdout ?? '[]').filter((r) => r.mounted);
   if (mounted.length === 0) {
     outputService.info(t('commands.repo.prune.noMountedRepos'));
+    renderRecords([], true);
     return;
   }
 

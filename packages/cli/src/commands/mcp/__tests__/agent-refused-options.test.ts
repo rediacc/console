@@ -64,7 +64,7 @@ const CLASSIFIED: Record<string, Site> = {
   },
   // `repo admin archive purge` is refused to an agent whole and is no MCP tool; `config prune` is one.
   'repo-archive-purge.ts': {
-    sites: 3,
+    sites: 4,
     refuses: [{ command: 'config prune', option: 'purge-archived' }],
   },
   'backup-restore-lineage.ts': {

@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   warn: vi.fn(),
   info: vi.fn(),
   setExitCode: vi.fn(),
+  /** Whether the ending was called a finding or not checked. */
+  ending: vi.fn(),
   getRepository: vi.fn(),
   sftpExec: vi.fn(),
   format: { value: 'json' },
@@ -30,6 +32,14 @@ vi.mock('../../services/account/subscription-auth.js', () => ({
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mocks.fetch }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => {
+      mocks.ending('found');
+      mocks.setExitCode(code);
+    },
+    notChecked: (code: number) => {
+      mocks.ending('not checked');
+      mocks.setExitCode(code);
+    },
     info: mocks.info,
     success: vi.fn(),
     warn: mocks.warn,
@@ -349,6 +359,27 @@ describe('backup check', () => {
     expect(calls().some((c) => c.functionName === 'backup_restore_path')).toBe(false);
     expect(verificationPosts()).toHaveLength(0);
     expect(mocks.setExitCode).toHaveBeenCalledWith(1);
+  });
+
+  const empty = [{ path: 'empty', type: 'file', size: 0 }];
+  const cutOff = JSON.stringify({ source: 'chunk-store', entries: empty, truncated: true });
+  it.each([
+    ['another size', { restore: { success: true, stdout: restorePath(7) } }, 'found'],
+    ['no file with content', { browse: { success: true, stdout: listing(empty) } }, 'found'],
+    ['a listing that was cut off', { browse: { success: true, stdout: cutOff } }, 'not checked'],
+    ['no listing', { browse: { success: false, exitCode: 18, stdout: '' } }, 'not checked'],
+    ['a machine that failed', { browse: { success: false, exitCode: 255 } }, 'not checked'],
+    ['no file came back', { restore: { success: false, exitCode: 1 } }, 'not checked'],
+  ])('%s: whether somebody has looked', async (_what, answers, ending) => {
+    script(answers);
+    await run(['check', 'shop']);
+    expect(mocks.ending.mock.calls).toEqual([[ending]]);
+  });
+
+  it('a named file that the listing does not have is found to be missing', async () => {
+    await run(['check', 'shop', '--path', 'etc/gone']);
+    expect(printed()).toMatchObject({ status: 'failed', path: 'etc/gone' });
+    expect(mocks.ending.mock.calls).toEqual([['found']]);
   });
 
   it('a snapshot with no index never depends on the datastore lookup', async () => {

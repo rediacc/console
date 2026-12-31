@@ -185,6 +185,7 @@ vi.mock('../../utils/errors.js', async (orig) => ({
 import { Command } from 'commander';
 import { setCommandJobDeps } from '../../services/jobs/command-job.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
+import { readKeepAnswer } from '../../services/repo/deleted-week.js';
 import { SliceIntentRecorder } from '../../services/serve/sliced-config.js';
 import { registerRepoCreateDeleteCommands } from '../repo-create-delete.js';
 import { settleDelete } from '../repo-create-delete-teardown.js';
@@ -713,6 +714,13 @@ describe('--now', () => {
     expectNothingSettled();
   });
 
+  it('the end of the week is read from its own line, the last one that has it', () => {
+    const kept = example('delete_keep') as { guid: string; until: string };
+    const lines = [{ ...kept, until: '2030-01-01T00:00:00Z' }, kept, { until: 'soon' }];
+    const output = lines.map((line) => JSON.stringify(line)).join('\n');
+    expect(readKeepAnswer(output, kept.guid)?.until).toBe(kept.until);
+  });
+
   it('sets no mark when the machine did not do it', async () => {
     h.answers.repository_deleted_list = list(NOTHING_ASIDE);
     h.answers.repository_delete = failed('x', JSON.stringify(example('refusal')));
@@ -1206,6 +1214,14 @@ describe('a copy goes at once, as ever', () => {
     }
     expect(h.archived).toEqual(['shop:latest', 'shop:latest']);
     expect(orphaned()).toEqual([]);
+  });
+
+  it('is settled by a success in words alone: a delete at once gives no JSON unless it is asked for it', async () => {
+    const said = 'Repository deleted successfully';
+    h.answers.repository_delete = { ...ok(undefined, 'repository_delete'), stdout: said };
+    await run('-y');
+    expect(called()).toEqual(['repository_delete']);
+    expect(h.archived).toEqual(['shop:latest']);
   });
 
   it('an AI may do so', async () => {

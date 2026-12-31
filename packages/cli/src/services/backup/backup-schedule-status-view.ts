@@ -6,8 +6,8 @@
 
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { getOutputFormat } from '../../utils/errors.js';
+import { sayBackupStatus, sayNoStrategy } from '../core/found-problems.js';
 import { outputService } from '../core/output.js';
-import { setExitCode } from '../core/request-context.js';
 import {
   buildScheduleStatusRows,
   type ExpectedScheduleUnit,
@@ -39,14 +39,22 @@ export function renderBackupScheduleStatus(
     outputService.warn(
       `No backup strategy is bound to ${machineName}, so this config schedules nothing there. Bind one with: rdc backup strategy bind <name> -m ${machineName}. Timers of a strategy that was bound before run on until: rdc backup schedule -m ${machineName}`
     );
-    setExitCode(1);
+    sayNoStrategy(machineName);
+    if (getOutputFormat() !== 'table') outputService.print([], getOutputFormat());
     return rows;
   }
   // Set before the rows print, so a JSON envelope carrying them says success:false.
   const stopped = stoppedIn(rows, targets);
   const timers = sayWhatTimersLeaveOut(machineName, rows, targets);
   const code = Math.max(scheduleStatusExitCode(rows), timers, stopped.length > 0 ? 1 : 0);
-  if (code !== 0) setExitCode(code);
+  sayBackupStatus(code, {
+    unreadUnits: rows.some((r) => r.unread),
+    unreadTimers: timers === 2,
+    notScheduled: rows.some((r) => !r.scheduled),
+    missed: rows.some((r) => r.missed),
+    stopped: stopped.length > 0,
+    leftOut: (targets?.leftOut ?? []).length > 0,
+  });
   // One row per destination store of each unit's strategy: the store, its newest snapshot, last verify and clean-up state ride beside the unit's own columns.
   outputService.print(
     expandStatusRows(

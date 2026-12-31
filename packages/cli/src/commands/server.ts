@@ -8,9 +8,9 @@
 import { join } from 'node:path';
 import { Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { sayServerStatus } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
-import { setExitCode } from '../services/core/request-context.js';
 import { serverBundle } from '../services/server/bundle/build.js';
 import { MANIFEST_FILE } from '../services/server/bundle/manifest.js';
 import { licenceMint } from '../services/server/bundle/offline.js';
@@ -162,7 +162,7 @@ function registerStatus(server: Command): void {
   ).action(async (domain: string, flags: LocatorFlags) => {
     try {
       const result = await serverStatus(liveServerDeps(), { domain, ...flags });
-      if (result.health !== 200) setExitCode(1);
+      sayServerStatus(result.health);
       if (isMachineReadable()) {
         outputService.print(result, 'json');
       } else {

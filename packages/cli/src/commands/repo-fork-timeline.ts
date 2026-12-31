@@ -60,8 +60,11 @@ function handleStepDoneEvent(
   });
 }
 
-/** Create an event handler for streaming renet events during fork/up legs. */
-export function createForkEventHandler(allSteps: TimelineStep[]): (event: RenetEvent) => void {
+/** Create an event handler for streaming renet events during fork/up legs. A fork that is held is noted on the plan. */
+export function createForkEventHandler(
+  allSteps: TimelineStep[],
+  plan?: Pick<ForkPlan, 'routeHeld'>
+): (event: RenetEvent) => void {
   // step_start arrival times anchor the end-of-run waterfall chart.
   const stepStarts = new Map<string, number>();
   return (event: RenetEvent) => {
@@ -79,6 +82,9 @@ export function createForkEventHandler(allSteps: TimelineStep[]): (event: RenetE
         handleStepDoneEvent(event, allSteps, startedAtMs);
         break;
       }
+      case 'run_data':
+        if (plan && event.key === 'routeHeld' && event.value === true) plan.routeHeld = true;
+        break;
       case 'output':
         if (
           event.msg &&
@@ -146,6 +152,10 @@ export function finishTimeline(
  * reads back as the tool call's output. A terminal keeps the human timeline and prints no table.
  */
 export function printForkResult(plan: ForkPlan): void {
+  // The fact alone: an AI reads the line too, and a command that opens the fork would read like an order.
+  if (plan.routeHeld) {
+    outputService.warn(t('commands.repo.fork.routeHeld', { repository: plan.forkKey }));
+  }
   const format = getOutputFormat();
   if (!isMachineReadable(format)) return;
   outputService.print(
@@ -154,6 +164,7 @@ export function printForkResult(plan: ForkPlan): void {
       repositoryGuid: plan.repositoryGuid,
       machine: plan.options.machine,
       parent: plan.parent,
+      ...(plan.routeHeld && { routeHeld: true }),
     },
     format
   );

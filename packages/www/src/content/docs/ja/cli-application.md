@@ -7,7 +7,7 @@ order: 2
 language: ja
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "32e66d68ff2f930c"
+sourceHash: "f7403205c155c747"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3787,7 +3787,7 @@ rdc repo admin template apply <ref> [options]
 
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
-| `--template <name>` | {{t:cli.commands.repo.admin.template.apply.templateOption}} | {{t:cliReference.optionLabels.yes}} | - |
+| `--template <name>` | {{t:cli.commands.repo.admin.template.apply.templateOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--file <path>` | {{t:cli.commands.repo.admin.template.fileOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-router-restart` | {{t:cli.options.skipRouterRestart}} | {{t:cliReference.optionLabels.no}} | - |

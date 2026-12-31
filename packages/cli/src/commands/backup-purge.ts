@@ -372,6 +372,7 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
   // The usage and manifests reads answer empty for an unknown lineage, but the DELETE answers 404 for one with neither: say so instead of sending a DELETE that cannot succeed.
   if (snapshots === 0 && before.storedBytes === 0 && before.chunkCount === 0) {
     outputService.info(t('commands.backup.purge.nothingStored', { name: repoKey }));
+    if (format !== 'table') outputService.print({ ...plan, changed: false }, format);
     return;
   }
 

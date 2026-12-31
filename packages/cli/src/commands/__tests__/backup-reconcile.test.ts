@@ -20,6 +20,8 @@ const outputFormat = vi.hoisted(() => ({ value: 'json' }));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => mockSetExitCode(code),
+    notChecked: (code: number) => mockSetExitCode(code),
     info: mockInfo,
     warn: mockWarn,
     print: mockPrint,

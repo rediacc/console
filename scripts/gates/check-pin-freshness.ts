@@ -1,4 +1,10 @@
 #!/usr/bin/env tsx
+import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import process from 'node:process';
 /**
  * check:ci-pin-freshness -- every registry leaf that has an upstream source and no
  * freshness gate of its own is compared with that upstream, and a stale one is red
@@ -100,12 +106,7 @@
  *   npx tsx scripts/gates/check-pin-freshness.ts             # the check, network
  *   npx tsx scripts/gates/check-pin-freshness.ts --selftest  # fixture controls and mutants, offline
  */
-import fs from 'node:fs';
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
-import os from 'node:os';
-import path from 'node:path';
-import process from 'node:process';
+import { WK_GH_API_BASE } from '../../packages/shared/src/config/well-known.generated.js';
 import { emitFinding } from '../ci-runner/findings.js';
 import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
@@ -1049,7 +1050,7 @@ async function selftest(): Promise<number> {
       '404 OF A SEARCH: a search that always answers with a list is asked again after a 404, and any other 404 stays an answer',
       clearsByItself(404, 'https://packages.msys2.org/api/search?query=rsync&qtype=binpkg') &&
         !clearsByItself(404, 'https://packages.msys2.org/package/rsync') &&
-        !clearsByItself(404, 'https://api.github.com/repos/x/y/releases') &&
+        !clearsByItself(404, `${WK_GH_API_BASE}/repos/x/y/releases`) &&
         !clearsByItself(403, 'https://packages.msys2.org/api/search')
     );
     add(

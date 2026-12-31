@@ -61,6 +61,9 @@ export interface RenetEvent {
   attempt?: number;
   max_attempts?: number;
   reason?: string;
+  /** `run_data`: one real value of the run, under its name. */
+  key?: string;
+  value?: string | number | boolean;
 }
 
 /**

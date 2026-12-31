@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setCurrentOutputFormat } from '../../services/core/output-format.js';
 import { planStep, toTicketSteps } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 
@@ -247,6 +248,21 @@ describe('job dismiss', () => {
     await run('list', '--all');
     const [rows] = out.print.mock.calls[0];
     expect(rows).toEqual([expect.objectContaining({ id: JOB_ID, state: 'expired:dismissed' })]);
+  });
+
+  it('a script reads which tickets were dismissed, and that nothing was changed the second time', async () => {
+    addTicket();
+    setCurrentOutputFormat('json');
+    try {
+      await run('dismiss', JOB_ID);
+      await run('dismiss', JOB_ID);
+    } finally {
+      setCurrentOutputFormat('table');
+    }
+    expect(out.print.mock.calls).toEqual([
+      [{ dismissed: [JOB_ID], changed: true }, 'json'],
+      [{ dismissed: [], changed: false }, 'json'],
+    ]);
   });
 
   it('keeps the reason of a ticket that was already given up on', async () => {

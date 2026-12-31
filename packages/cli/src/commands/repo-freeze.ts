@@ -22,6 +22,13 @@ export interface FreezeStatus {
   pausedCount?: number;
 }
 
+/** The hold of a repository: while it stands, the repository has no address and no certificate is requested for it (renet HoldAnswer). */
+export interface RouteHoldStatus {
+  held?: boolean;
+  state?: string;
+  reason?: string;
+}
+
 /** `repository thaw` answers with what it resumed (renet pkg/repository ThawResult). */
 interface ThawResult {
   wasFrozen?: boolean;
@@ -76,6 +83,11 @@ export function freezeLine(status: FreezeStatus): string {
   return status.maintenancePage
     ? t('commands.repo.freeze.statusPage', vars)
     : t('commands.repo.freeze.status', vars);
+}
+
+/** The text line of a hold, as `repo status` prints it. An AI reads this line too, so it states the fact and names no command that opens the app. */
+export function routeHoldLine(hold: RouteHoldStatus): string {
+  return t('commands.repo.route.statusHeld', { reason: hold.reason ?? hold.state ?? '-' });
 }
 
 /** A repository's label in a route line: its name when renet or the config knows one, else its GUID. */

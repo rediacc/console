@@ -113,6 +113,11 @@ const NOT_BUG_CODES = [
   'BUSY',
   // The work is done, and something of it is left elsewhere.
   'PART_LEFT',
+  // The command has looked and something is not well, or it could not look.
+  'PROBLEMS_FOUND',
+  'NOT_CHECKED',
+  // A repair has run, and not every part of it worked.
+  'REPAIR_FAILED',
   'DETACHED',
   'EXECUTION_ERROR',
   'GENERAL_ERROR',

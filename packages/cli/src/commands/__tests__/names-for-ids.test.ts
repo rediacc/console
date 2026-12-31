@@ -27,6 +27,7 @@ vi.mock('../../services/core/output.js', () => {
   return {
     outputService: {
       ...{ info: say, warn: say, error: say, success: say, report: say },
+      ...{ found: vi.fn(), notChecked: vi.fn() },
       print: (data: unknown) => {
         w.printed.push(data);
         w.said += `${JSON.stringify(data)}\n`;

@@ -35,6 +35,8 @@ vi.mock('../../utils/errors.js', async (orig) => ({
 vi.mock('../_validate.js', () => ({ assertMachineExists: async () => undefined }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => mocks.setExitCode(code),
+    notChecked: (code: number) => mocks.setExitCode(code),
     print: mocks.print,
     info: mocks.info,
     success: mocks.success,

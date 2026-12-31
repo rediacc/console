@@ -166,6 +166,7 @@ export async function renderBrowseListing(
   }
   if (listing.entries.length === 0) {
     outputService.info(t('commands.backup.browse.empty', { name: ctx.repo }));
+    if (getOutputFormat() !== 'table') outputService.print([], getOutputFormat());
     return;
   }
 

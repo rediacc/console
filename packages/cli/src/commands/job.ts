@@ -39,12 +39,11 @@ import {
   jobsWithinLimits,
   machineJobsNotCovered,
 } from '../services/jobs/covered-jobs.js';
-import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
+import { parseWaitTimeoutMs } from '../services/jobs/duration.js';
 import { type WaitOutcome, waitForJob } from '../services/jobs/job-wait.js';
 import { openEndOf } from '../services/jobs/open-end.js';
 import { openTicketStore, sshWaitDeps } from '../services/jobs/remote-deps.js';
 import { outstandingSteps, type StepRunReport } from '../services/jobs/run-job.js';
-import { pendingStepNames } from '../services/jobs/steps.js';
 import type { Ticket } from '../services/jobs/ticket-store.js';
 import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
@@ -57,7 +56,14 @@ import {
   readWithinLimits,
   withJobConnection,
 } from './job-reading.js';
-import { toListRow, withAppName } from './job-rows.js';
+import {
+  printDismissed,
+  ticketStateLabel,
+  toListRow,
+  toTicketRow,
+  withAppName,
+  withSilence,
+} from './job-rows.js';
 
 /** Default GC horizon: one week, matching renet's own default. */
 const DEFAULT_GC_HOURS = 168;
@@ -100,10 +106,6 @@ function resolveJobTarget(
   return { machine, jobId };
 }
 
-function ticketStateLabel(ticket: Ticket): string {
-  return ticket.expiredReason ? `expired:${ticket.expiredReason}` : ticket.state;
-}
-
 /**
  * A ticket whose start never confirmed a job id (`rdc job list` shows its request id): the
  * machine has no job to ask about, so the answer comes from the ticket alone.
@@ -113,29 +115,6 @@ function joblessTicketMessage(ticket: Ticket): string {
     requestId: ticket.requestId,
     machine: ticket.machine ?? '-',
     state: ticketStateLabel(ticket),
-  });
-}
-
-/** The rows `rdc job list` prints without `-m`: this config's tickets. */
-function toTicketRow(ticket: Ticket) {
-  return {
-    id: ticket.jobId ?? ticket.requestId,
-    state: ticketStateLabel(ticket),
-    verb: ticket.verb ?? ticket.function ?? '-',
-    repo: ticket.repo ?? '-',
-    machine: ticket.machine ?? '-',
-    age: formatAge(ticket.startedAt),
-    stepsPending: pendingStepNames(ticket).length,
-  };
-}
-
-/** The rows, with how long ago a machine last answered when one does not answer now. */
-function withSilence(tickets: Ticket[]) {
-  const rows = tickets.map(toTicketRow);
-  if (!tickets.some((ticket) => ticket.unreached)) return rows;
-  return rows.map((row, index) => {
-    const { unreached, lastCheckedAt, startedAt } = tickets[index];
-    return { ...row, noAnswerFor: unreached ? formatAge(lastCheckedAt ?? startedAt) : '-' };
   });
 }
 
@@ -588,6 +567,7 @@ async function runJobDismiss(ids: string[], options: JobCommandOptions): Promise
 
   if (targets.length === 0) {
     outputService.info(t('commands.job.dismiss.none'));
+    printDismissed([]);
     return;
   }
 
@@ -604,6 +584,7 @@ async function runJobDismiss(ids: string[], options: JobCommandOptions): Promise
   }
   store.compactIfNeeded();
   outputService.success(t('commands.job.dismiss.dismissed', { count: targets.length }));
+  printDismissed(targets);
 }
 
 /** Remove finished jobs and their logs. Running jobs are never collected. */

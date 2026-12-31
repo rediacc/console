@@ -233,7 +233,7 @@
     "review": {
       "by": "re-review-1231",
       "at": "2026-12-31",
-      "sourceHash": "a6fc11933f99e7951f4a92471f8736964c7d4dbf4a1f0b8abcef8a8515b4c3f0"
+      "sourceHash": "816197877dc60ccae50ce3257a6290d32d2cfc34fa73cfa43677b247875b8831"
     }
   },
   "machine infra push": {
@@ -257,9 +257,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1230",
-      "at": "2026-12-30",
-      "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
     }
   },
   "machine infra set": {
@@ -283,9 +283,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1230",
-      "at": "2026-12-30",
-      "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
     }
   },
   "machine infra show": {
@@ -309,9 +309,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1230",
-      "at": "2026-12-30",
-      "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
     }
   },
   "machine infra tls clear": {
@@ -335,9 +335,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1230",
-      "at": "2026-12-30",
-      "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
     }
   },
   "machine infra tls push": {
@@ -361,9 +361,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1230",
-      "at": "2026-12-30",
-      "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
     }
   },
   "machine infra tls status": {
@@ -387,9 +387,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1230",
-      "at": "2026-12-30",
-      "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
     }
   },
   "machine list": {
@@ -522,9 +522,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1229",
-      "at": "2026-12-29",
-      "sourceHash": "02e3effe104f4bb5c649cc0d34046d68119b1351592ffeb868514c509372aafb"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "70b20c4108d40cb94e5cacf5c9aa232e9c9dac89d5a00f7fa95637ada5861909"
     }
   },
   "machine restart-services": {
@@ -631,9 +631,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1230",
-      "at": "2026-12-30",
-      "sourceHash": "d6987809d283911c2f604f6376b4fe98cbc441e91c40d32d2cfd969996455035"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "229b0d430e3ffcf11bc0d3ecc3af02746b65bb3314a49968258f905130a5cd7a"
     }
   }
 }

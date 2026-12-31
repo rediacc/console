@@ -1,5 +1,5 @@
 {
-  "version": "f5b1c785ba108ce5",
+  "version": "e059736918d5eb81",
   "languages": [
     "en"
   ],
@@ -15274,14 +15274,14 @@
           "long": "template",
           "valueTaking": true,
           "variadic": false,
-          "mandatory": true,
+          "mandatory": false,
           "defaultValue": null,
           "kinds": [
             "template"
           ],
           "tier": "common",
           "descriptionKey": "commands.repo.admin.template.apply.templateOption",
-          "label": "Template to apply"
+          "label": "Built-in template to apply. This or --file is needed"
         },
         {
           "flags": "--file <path>",
@@ -15293,7 +15293,7 @@
           "format": "path",
           "tier": "advanced",
           "descriptionKey": "commands.repo.admin.template.fileOption",
-          "label": "Path to custom template JSON file ({\"version\":\"2\",\"files\":{\"Rediaccfile\":\"...\",\"docker-compose.yml\":\"...\"}}): overrides the built-in template name"
+          "label": "Path to custom template JSON file ({\"version\":\"2\",\"files\":{\"Rediaccfile\":\"...\",\"docker-compose.yml\":\"...\"}}). It needs no --template, and with both the file is taken"
         },
         {
           "flags": "--debug",
@@ -15329,6 +15329,15 @@
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "template",
+            "file"
+          ]
+        }
+      ],
       "reversibility": {
         "class": "U",
         "touches": "target",
@@ -25936,6 +25945,10 @@
       "origin": "user"
     },
     {
+      "code": "NOT_CHECKED",
+      "origin": "environment"
+    },
+    {
       "code": "NOT_FOUND",
       "origin": "user"
     },
@@ -25976,6 +25989,10 @@
       "origin": "user"
     },
     {
+      "code": "PROBLEMS_FOUND",
+      "origin": "environment"
+    },
+    {
       "code": "RENET_BUILD_UNVERIFIED",
       "origin": "environment"
     },
@@ -25993,6 +26010,10 @@
     },
     {
       "code": "RENET_UPLOAD_REFUSED_IN_EXECUTOR",
+      "origin": "environment"
+    },
+    {
+      "code": "REPAIR_FAILED",
       "origin": "environment"
     },
     {

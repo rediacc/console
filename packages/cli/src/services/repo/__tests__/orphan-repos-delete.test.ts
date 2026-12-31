@@ -108,6 +108,36 @@ describe('deleteRepoImageByGuid', () => {
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
+  it('a week without a readable end is a failure that names the list, and retires nothing', async () => {
+    answer({ success: true }, { success: true, exitCode: 0, stdout: '{"until":"soon"}' });
+    const result = await deleteRepoImageByGuid('m1', GUID);
+    expect(result).toMatchObject({ success: false, exitCode: 1 });
+    expect(result.error).toContain('prune.keepNotKnown');
+    expect(called()).toEqual(['repository_delete_keep', 'repository_deleted_list']);
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(mocks.marks).toEqual([]);
+  });
+
+  it.each([
+    ['has the disk', false, true],
+    ['says that the app is in its place', true, false],
+  ])(
+    'without a readable end the list of the machine decides: it %s',
+    async (_what, lives, success) => {
+      const until = '2027-01-01T20:15:00Z';
+      const entry = { guid: GUID, until, earliestEnd: until, datastore: WK_DATASTORE_PATH };
+      const list = { deleted: [entry], error: null, lives };
+      answer(
+        { success: true, exitCode: 0, stdout: JSON.stringify(list) },
+        { success: true, exitCode: 0 }
+      );
+      const result = await deleteRepoImageByGuid('m1', GUID);
+      expect(result.success).toBe(success);
+      expect(result.keptUntil).toBe(success ? until : undefined);
+      expect(mocks.fetch).toHaveBeenCalledTimes(success ? 1 : 0);
+    }
+  );
+
   it('any other refusal deletes nothing', async () => {
     answer({ success: true }, refusal('busy'));
     expect(await deleteRepoImageByGuid('m1', GUID)).toMatchObject({ success: false });

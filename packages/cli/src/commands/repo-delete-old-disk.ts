@@ -91,6 +91,10 @@ export async function deleteOldDisk(ref: string, options: OldDiskOptions): Promi
   const older = await find(meant, options.debug);
   if (!older) {
     outputService.success(t('commands.repo.delete.oldDisk.none', about));
+    const format = getOutputFormat();
+    if (format !== 'table') {
+      outputService.print({ ...about, guid, oldDisk: false, changed: false }, format);
+    }
     return;
   }
   const { earliestEnd, lastWriteHere, lastWriteAside, datastore } = older;

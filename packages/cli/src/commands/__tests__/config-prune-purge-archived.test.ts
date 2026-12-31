@@ -77,6 +77,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
     setArchivedAside: () => Promise.resolve(),
   },
 }));
+vi.mock('../repo-archive-backups.js', () => ({
+  storedBackupsOf: () => Promise.resolve({ is: 'none' }),
+}));
 vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => mocks.agent }));
 vi.mock('../../utils/prompt.js', () => ({
   askTyped: (question: string) => {

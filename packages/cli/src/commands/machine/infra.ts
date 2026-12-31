@@ -245,6 +245,10 @@ function registerCertCache(infra: Command, program: Command): void {
 
         if (entries.length === 0) {
           outputService.info(t('commands.machine.infra.tls.status.noCache'));
+        }
+        // One document for all domains, also when there is none.
+        if (format !== 'table') {
+          outputService.print(certificateRows(entries), format);
           return;
         }
 
@@ -303,6 +307,22 @@ function registerCertCache(infra: Command, program: Command): void {
         handleError(error);
       }
     });
+}
+
+type CertStatus = Awaited<
+  ReturnType<typeof import('../../services/account/cert-cache.js').getCertStatus>
+>;
+
+/** Every cached certificate name with its expiry, and where the cache of its domain comes from. */
+function certificateRows(entries: CertStatus): object[] {
+  return entries.flatMap(({ baseDomain, updatedAt, sourceMachine, certs }) =>
+    Object.entries(certs)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([domain, expiry]) => ({
+        ...{ domain, expires: utcTime(expiry), baseDomain },
+        ...{ updatedAt: utcTime(updatedAt), machine: sourceMachine },
+      }))
+  );
 }
 
 /** Register `machine infra {set,show,push}` + `machine infra tls {pull,push,status,clear}`. */

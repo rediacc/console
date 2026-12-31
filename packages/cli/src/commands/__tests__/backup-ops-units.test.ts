@@ -5,6 +5,7 @@
  */
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setCurrentOutputFormat } from '../../services/core/output-format.js';
 
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
@@ -78,7 +79,7 @@ vi.mock('../../services/machine/machine-connection.js', () => ({
 }));
 
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn() },
+  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), print: vi.fn() },
 }));
 vi.mock('../../utils/errors.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
@@ -143,6 +144,29 @@ describe('backup cancel', () => {
       },
     });
     expect(machine.commands).toEqual([]);
+  });
+});
+
+describe('backup cancel -o json', () => {
+  it.each([
+    [
+      'cancelled rediacc-backup-nightly.service\n',
+      { cancelled: ['rediacc-backup-nightly.service'], notRunning: [], changed: true },
+    ],
+    ['', { cancelled: [], notRunning: ['nightly'], changed: false }],
+  ])('is one document (%j)', async (stdout, answer) => {
+    const { outputService } = await import('../../services/core/output.js');
+    vi.mocked(outputService.print).mockClear();
+    jobs.runCommandJob.mockResolvedValue({ kind: 'finished', result: { success: true, stdout } });
+    setCurrentOutputFormat('json');
+    try {
+      await rdcBackup('cancel', 'nightly', '-m', 'm1');
+    } finally {
+      setCurrentOutputFormat('table');
+    }
+    expect(vi.mocked(outputService.print).mock.calls).toEqual([
+      [{ machine: 'm1', ...answer }, 'json'],
+    ]);
   });
 });
 

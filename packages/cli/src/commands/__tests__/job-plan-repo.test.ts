@@ -159,6 +159,7 @@ const { registerExtendedRepoCommands } = await import('../repo-extended.js');
 const { registerRepoMaintenanceCommands } = await import('../repo-maintenance.js');
 await import('../repo-delta.js');
 const { Command } = await import('commander');
+const { commandRules } = await import('../../utils/command-rules.js');
 const { setOutputFormat } = await import('../../utils/errors.js');
 
 type Executed = {
@@ -617,26 +618,42 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(store.tickets().map((ticket) => ticket.verb)).toEqual(['repo resize']);
     });
 
-    it('repo admin template apply makes one job carrying the template', async () => {
-      const file = join(dir, 'tmpl.json');
-      writeFileSync(file, '{}');
-      await runVerb(
-        extended,
-        'admin',
-        'template',
-        'apply',
-        'shop:latest',
-        '--template',
-        'x',
-        '--file',
-        file
-      );
+    // With a name beside it, the file is taken: the website shows the command that way.
+    it.each([[[]], [['--template', 'x']]])(
+      'repo admin template apply with a file and %j makes one job carrying the file',
+      async (named) => {
+        const file = join(dir, 'tmpl.json');
+        writeFileSync(file, '{"version":"2"}');
+        const argv = ['admin', 'template', 'apply', 'shop:latest', ...named, '--file', file];
+        await runVerb(extended, ...argv);
 
-      expect(executed.map((o) => o.functionName)).toEqual(['repository_template_apply']);
-      expect(stepNames(executed[0])).toEqual([]);
-      // The app and its template are all that the engine takes.
-      const tmpl = Buffer.from('{}').toString('base64');
-      expect(executed[0].params).toEqual({ repository: 'shop:latest', tmpl });
+        expect(executed.map((o) => o.functionName)).toEqual(['repository_template_apply']);
+        expect(stepNames(executed[0])).toEqual([]);
+        // The app and its template are all that the engine takes.
+        const tmpl = Buffer.from('{"version":"2"}').toString('base64');
+        expect(executed[0].params).toEqual({ repository: 'shop:latest', tmpl });
+        const said = vi.mocked(outputService.success).mock.calls.flat().join();
+        expect(said).toContain('{"repository":"shop:latest","machine":"m1"}');
+      }
+    );
+
+    it('repo admin template apply needs a name or a file, and its rule names both', () => {
+      const [repo, admin] = [new Command('repo'), new Command('admin')];
+      extended(repo, admin);
+      const named = (parent: CommandT, name: string) =>
+        parent.commands.find((c) => c.name() === name) as CommandT;
+      const apply = named(named(admin, 'template'), 'apply');
+      expect(commandRules(apply)).toEqual([{ kind: 'anyOf', names: ['template', 'file'] }]);
+    });
+
+    it('a machine that refuses a template: its sentence and its exit code are passed on', async () => {
+      answer = { ...FAILED, exitCode: 7, error: 'the app is closed for a move' };
+      const argv = ['admin', 'template', 'apply', 'shop:latest', '--template', 'app-postgres'];
+      await runVerb(extended, ...argv);
+
+      const [refused] = vi.mocked(renderLocalExecutionFailure).mock.calls[0];
+      expect(refused).toMatchObject({ exitCode: 7, error: 'the app is closed for a move' });
+      expect(vi.mocked(outputService.success)).not.toHaveBeenCalled();
     });
 
     it.each([

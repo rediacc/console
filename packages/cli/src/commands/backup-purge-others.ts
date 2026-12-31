@@ -131,12 +131,14 @@ export async function guestsOf(lineage: string): Promise<GuestSnapshots[]> {
   }
 }
 
-/** A repository's own snapshots that do not lie under its GUID: a purge of it deletes them too. */
+/** A repository's own snapshots that do not lie under its GUID. Throws when the account server cannot say it. */
+export const listEarlier = (repositoryGuid: string): Promise<GuestSnapshots[]> =>
+  guests((r) => r.repositoryGuid === repositoryGuid && r.lineageGuid !== repositoryGuid);
+
+/** The same for a purge, which deletes them too. */
 export async function earlierOf(name: string, repositoryGuid: string): Promise<GuestSnapshots[]> {
   try {
-    return await guests(
-      (r) => r.repositoryGuid === repositoryGuid && r.lineageGuid !== repositoryGuid
-    );
+    return await listEarlier(repositoryGuid);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     outputService.warn(t('commands.backup.purge.elsewhereUnknown', { name, reason }));

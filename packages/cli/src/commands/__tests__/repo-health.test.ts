@@ -18,7 +18,13 @@ const out = vi.hoisted(() => ({
 const exitCodes = vi.hoisted(() => [] as number[]);
 const job = vi.hoisted(() => ({ runCommandJob: vi.fn() }));
 
-vi.mock('../../services/core/output.js', () => ({ outputService: out }));
+vi.mock('../../services/core/output.js', () => ({
+  outputService: {
+    ...out,
+    found: (code: number) => exitCodes.push(code),
+    notChecked: (code: number) => exitCodes.push(code),
+  },
+}));
 vi.mock('../../i18n/index.js', () => ({ t: (k: string) => k }));
 vi.mock('../../services/core/request-context.js', () => ({
   setExitCode: (c: number) => exitCodes.push(c),

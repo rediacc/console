@@ -145,14 +145,16 @@ function onlyTicket() {
   return tickets[0];
 }
 
-const SNAPSHOT_STEPS = ['recordBackupRun', 'recordBackupRunFailed'] as const;
+const SNAPSHOT_STEPS = ['recordSnapshotRun', 'recordBackupRunFailed'] as const;
+const STORED = { guid: 'g-shop', status: 'stored', snapshotId: 'snap-42' };
+const says = (record: object) => ({ ...FINISHED, stdout: `${JSON.stringify(record)}\n` });
 const VERIFY_STEPS = [
   'reportVerifyVerdict',
   'recordVerifyVerdict',
   'recordVerifyVerdictFailed',
 ] as const;
 
-describe('backup snapshot (a finalizer pair: recordBackupRun, recordBackupRunFailed)', () => {
+describe('backup snapshot (a finalizer pair: recordSnapshotRun, recordBackupRunFailed)', () => {
   it('under --background returns at the job start, with nothing recorded', async () => {
     answer = BACKGROUND;
     await runBackup(['snapshot', 'shop']);
@@ -165,16 +167,36 @@ describe('backup snapshot (a finalizer pair: recordBackupRun, recordBackupRunFai
     expect(ticket.stepsDone).toEqual([]);
   });
 
-  it('control: followed, the stored run is recorded exactly once', async () => {
+  it('control: followed, the stored run is recorded exactly once, with its id', async () => {
+    answer = says(STORED);
     await runBackup(['snapshot', 'shop']);
 
     expect(mockRecordBackupRun).toHaveBeenCalledTimes(1);
     expect(mockRecordBackupRun).toHaveBeenCalledWith(
       'shop',
-      expect.objectContaining({ kind: 'snapshot', status: 'stored' }),
+      expect.objectContaining({ kind: 'snapshot', status: 'stored', snapshotId: 'snap-42' }),
       false
     );
-    expect(onlyTicket().stepsDone).toEqual(['recordBackupRun']);
+    expect(onlyTicket().stepsDone).toEqual(['recordSnapshotRun']);
+  });
+
+  it.each([
+    ['without a changed cell', says({ guid: 'g-shop', status: 'unchanged' }), 'unchanged'],
+    [
+      'that skipped the app: the record of the run before stays',
+      says({ guid: 'g-shop', status: 'skipped' }),
+      undefined,
+    ],
+    ['without a record of its own', FINISHED, 'unknown'],
+  ])('records what the machine answered of a run %s', async (_what, finished, status) => {
+    answer = finished;
+    const run = runBackup(['snapshot', 'shop']);
+    if (status === 'unknown') await expect(run).rejects.toThrow('snapshot.noAnswer');
+    else await run;
+    const recorded = mockRecordBackupRun.mock.calls.map(
+      ([, record]) => (record as { status: string }).status
+    );
+    expect(recorded).toEqual(status === undefined ? [] : [status]);
   });
 
   it('a failed snapshot records `failed`, and the renet quota refusal records `quota-refused`', async () => {
@@ -197,6 +219,7 @@ describe('backup snapshot (a finalizer pair: recordBackupRun, recordBackupRunFai
   });
 
   it('control: --dry-run plans no step and records nothing', async () => {
+    answer = says({ guid: 'g', status: 'planned' });
     await runBackup(['snapshot', 'shop', '--dry-run']);
 
     expect(executed[0].jobSteps ?? []).toEqual([]);

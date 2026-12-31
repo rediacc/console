@@ -21,6 +21,8 @@ vi.mock('../../services/account/subscription-auth.js', () => ({
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => mockSetExitCode(code),
+    notChecked: (code: number) => mockSetExitCode(code),
     info: vi.fn(),
     success: vi.fn(),
     warn: vi.fn(),

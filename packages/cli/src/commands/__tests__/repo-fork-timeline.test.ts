@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import catalog from '../../i18n/locales/en/cli.json' with { type: 'json' };
 import { setCurrentOutputFormat } from '../../services/core/output-format.js';
+import type { RenetEvent } from '../../services/executor/executor-factory.js';
 import type { TimelineStep } from '../../utils/timeline.js';
-import { createForkEventHandler } from '../repo-fork-timeline.js';
+import type { ForkPlan } from '../repo-fork.js';
+import { createForkEventHandler, printForkResult } from '../repo-fork-timeline.js';
 
 vi.mock('../../i18n/index.js', () => ({ t: (key: string) => key }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { setTimelineRendered: vi.fn() },
+  outputService: {
+    setTimelineRendered: vi.fn(),
+    warn: (line: string) => out.stderr.push(line),
+    print: (data: unknown) => out.stdout.push(JSON.stringify(data)),
+  },
 }));
 
 const out = vi.hoisted(() => ({
@@ -69,5 +76,46 @@ describe('fork timeline progress stream', () => {
     createForkEventHandler([])({ type: 'output', msg: 'plain chatter' });
     expect(out.stdout).toEqual([]);
     expect(out.stderr).toEqual([]);
+  });
+});
+
+describe('a fork that is held', () => {
+  /** What a fork prints for the events that renet sent while it was made. */
+  function answer(format: 'json' | 'table', events: RenetEvent[]): Record<string, unknown> {
+    out.stdout.length = 0;
+    out.stderr.length = 0;
+    setCurrentOutputFormat(format);
+    const plan: Pick<ForkPlan, 'forkKey' | 'repositoryGuid' | 'parent' | 'options' | 'routeHeld'> =
+      { forkKey: 'mail:try', repositoryGuid: 'g-2', parent: 'mail', options: { machine: 'm1' } };
+    const handle = createForkEventHandler([], plan);
+    for (const event of events) handle(event);
+    printForkResult(plan as ForkPlan);
+    return out.stdout.length > 0
+      ? (JSON.parse(out.stdout.join('')) as Record<string, unknown>)
+      : {};
+  }
+  afterEach(() => setCurrentOutputFormat('table'));
+  const held: RenetEvent = { type: 'run_data', key: 'routeHeld', value: true };
+
+  it('is said on stderr, and as a field in JSON', () => {
+    expect(answer('json', [held])).toMatchObject({ repository: 'mail:try', routeHeld: true });
+    expect(out.stderr).toEqual(['commands.repo.fork.routeHeld']);
+    answer('table', [held]);
+    expect(out.stdout).toEqual([]);
+    expect(out.stderr).toEqual(['commands.repo.fork.routeHeld']);
+  });
+
+  it('control: another value of the run says nothing', () => {
+    const other: RenetEvent = { type: 'run_data', key: 'networkId', value: 2816 };
+    expect(answer('json', [other, { ...held, value: false }])).not.toHaveProperty('routeHeld');
+    expect(out.stderr).toEqual([]);
+  });
+
+  it('the English lines state a fact and name no command, since an AI reads them too', () => {
+    const repo = catalog.commands.repo;
+    for (const line of [repo.fork.routeHeld, repo.route.statusHeld]) {
+      expect(line).toContain('no address');
+      expect(line).not.toMatch(/rdc |renet |lift|--/);
+    }
   });
 });

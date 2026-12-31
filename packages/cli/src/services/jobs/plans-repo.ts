@@ -77,7 +77,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-shared',
     timeout: '24h',
     box: 'J4',
-    steps: ['recordBackupRun', 'recordBackupRunFailed'],
+    steps: ['recordSnapshotRun', 'recordBackupRunFailed'],
   },
   'backup restore': {
     form: 'single',

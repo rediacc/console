@@ -9,7 +9,6 @@
  */
 
 import { t } from '../i18n/index.js';
-import type { BackupRunRecord } from '../services/backup/backup-runs-state.js';
 import { configService } from '../services/config/config-resources.js';
 import {
   archiveKeyOf,
@@ -28,6 +27,7 @@ import { ambiguous, CliExitError, notFound, stateMismatch } from '../utils/cli-e
 import { ValidationError } from '../utils/errors.js';
 import { isOpsVmMachine, isOpsVmPlacement, isTestServer } from '../utils/ops-vm.js';
 import { personOnly } from '../utils/person-only.js';
+import { type StoredBackups, storedBackupsOf } from './repo-archive-backups.js';
 
 export interface ArchivePurgeOptions {
   all?: boolean;
@@ -85,9 +85,21 @@ async function lastKeyHolders(
   return new Set(going.filter((r) => r.credential && !held.has(r.credential)));
 }
 
+/** What the storage has for the last holder of a key, behind its line in the list. */
+function storedWords(backups: StoredBackups): string {
+  switch (backups.is) {
+    case 'none':
+      return t('commands.repo.admin.archive.purge.listedNone');
+    case 'stored':
+      return t('commands.repo.admin.archive.purge.listedStored', { newest: backups.newest });
+    case 'unknown':
+      return t('commands.repo.admin.archive.purge.listedUnknown', { reason: backups.reason });
+  }
+}
+
 /**
- * Ask a person before many records go: each is listed by name and GUID, the last holder of a disk key is marked, and the
- * number has to be typed. `--yes` answers only when no last key is among them.
+ * Ask a person before many records go: each is listed by name and GUID, the last holder of a disk key is marked, with what the storage
+ * says of its backups, and the number has to be typed. `--yes` answers only when no last key is among them.
  */
 export async function confirmPurgeAll(
   going: readonly ArchivedRepository[],
@@ -103,7 +115,7 @@ export async function confirmPurgeAll(
     // A report, since the number that is asked for below makes sense only with this list, also with --quiet.
     outputService.report(
       last.has(record)
-        ? t('commands.repo.admin.archive.purge.listedLastKey', about)
+        ? `${t('commands.repo.admin.archive.purge.listedLastKey', about)}  ${storedWords(await storedBackupsOf(record))}`
         : t('commands.repo.admin.archive.purge.listed', about)
     );
   }
@@ -204,51 +216,78 @@ async function otherKeyHolder(
   return archived ? shortArchived(archived) : undefined;
 }
 
-/** The recorded outcomes that mean a backup of the repository exists; a restore names the copy it made, not a backup of it. */
-const BACKUP_PROOFS: ReadonlySet<string> = new Set([
-  'snapshot stored',
-  'backup ok',
-  'verify verified',
-]);
-
-/**
- * When this config last recorded a good backup of the record's repository, or undefined. The runs are keyed by name, so
- * a run after the deletion belongs to a later repository of that name and says nothing about this one.
- */
-async function recordedBackupAt(record: ArchivedRepository): Promise<string | undefined> {
-  const runs = (await configService.getCurrent())?.state?.backupRuns as
-    | Record<string, BackupRunRecord>
-    | undefined;
-  const run = runs?.[shortArchived(record)] ?? runs?.[`${record.name}:${record.tag}`];
-  if (!run || !BACKUP_PROOFS.has(`${run.kind} ${run.status}`)) return undefined;
-  if (run.lastRunAt > record.deletedAt) return undefined;
-  return run.lastRunAt.slice(0, 10);
+/** The question before one record goes, and what a person has to type for it, where a yes is not enough. */
+interface PurgeQuestion {
+  text: string;
+  typed?: string;
+  /** A person or a check cleans up after a test: `--yes` answers, though the storage has backups. */
+  yesIsEnough?: boolean;
 }
 
-/** The question before one record goes: which one, and what is lost with its disk key. */
+/**
+ * The disk key is the only thing that opens a backup, and nobody can make it again. So the storage is asked before the last holder of a key
+ * goes. With a backup there, or without an answer, the name has to be typed.
+ */
 async function purgeOneQuestion(
   record: ArchivedRepository,
-  archive: readonly ArchivedRepository[]
-): Promise<string> {
+  archive: readonly ArchivedRepository[],
+  isTest: boolean
+): Promise<PurgeQuestion> {
+  const name = shortArchived(record);
   const about = {
-    name: shortArchived(record),
+    name,
     guid: record.repositoryGuid,
     deletedAt: record.deletedAt.slice(0, 10),
   };
+  if (!record.credential)
+    return { text: t('commands.repo.admin.archive.purge.confirmNoKey', about) };
   const holder = await otherKeyHolder(record, archive);
-  if (holder) return t('commands.repo.admin.archive.purge.confirmKeyHeld', { ...about, holder });
-  const backupAt = await recordedBackupAt(record);
-  return backupAt
-    ? t('commands.repo.admin.archive.purge.confirmBackup', { ...about, backupAt })
-    : t('commands.repo.admin.archive.purge.confirmUnknown', about);
+  if (holder) {
+    return { text: t('commands.repo.admin.archive.purge.confirmKeyHeld', { ...about, holder }) };
+  }
+  const backups = await storedBackupsOf(record);
+  switch (backups.is) {
+    case 'none':
+      return { text: t('commands.repo.admin.archive.purge.confirmNone', about) };
+    case 'stored':
+      return {
+        text: t('commands.repo.admin.archive.purge.confirmStored', {
+          ...about,
+          newest: backups.newest,
+        }),
+        typed: name,
+        yesIsEnough: isTest,
+      };
+    case 'unknown':
+      return {
+        text: t('commands.repo.admin.archive.purge.confirmUnknown', {
+          ...about,
+          reason: backups.reason,
+        }),
+        typed: name,
+      };
+  }
 }
 
-async function confirmed(question: string, options: ArchivePurgeOptions): Promise<boolean> {
-  if (options.yes) return true;
+/** Whether a person typed the name. An AI cannot, at no terminal. */
+async function typesName(question: string, name: string, saidYes: boolean): Promise<boolean> {
+  if (isAiAsking()) throw purgeRefusal(`rdc repo admin archive purge ${name}`);
+  if (saidYes) outputService.report(t('commands.repo.admin.archive.purge.yesNotEnoughOne'));
+  const { askTyped } = await import('../utils/prompt.js');
+  return (await askTyped(question)) === name;
+}
+
+async function confirmed(
+  { text, typed, yesIsEnough }: PurgeQuestion,
+  { yes = false, keptDisks = false }: ArchivePurgeOptions
+): Promise<boolean> {
+  if (yes && (typed === undefined || yesIsEnough)) return true;
+  const question = withKeptDisks(text, keptDisks);
   const { askConfirm } = await import('../utils/prompt.js');
-  if (await askConfirm(question)) return true;
-  outputService.info(t('status.cancelled'));
-  return false;
+  const goes =
+    typed === undefined ? await askConfirm(question) : await typesName(question, typed, yes);
+  if (!goes) outputService.info(t('status.cancelled'));
+  return goes;
 }
 
 /** The records of the one archived repository `ref` names, one for each machine that keeps a disk of it; none or several are refused before anything is asked. */
@@ -281,8 +320,8 @@ async function purgeOne(ref: string, options: ArchivePurgeOptions): Promise<void
     assertPersonPurges(`rdc repo admin archive purge ${ref}`);
   }
   if (!options.keptDisks) await assertNotKept(records);
-  const question = await purgeOneQuestion(record, archive);
-  if (!(await confirmed(withKeptDisks(question, options.keptDisks === true), options))) return;
+  const question = await purgeOneQuestion(record, archive, !areTests.includes(false));
+  if (!(await confirmed(question, options))) return;
   await configService.purgeArchivedRepositories(records);
   outputService.success(
     t('commands.repo.admin.archive.purge.success', {

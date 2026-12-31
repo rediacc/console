@@ -2,6 +2,7 @@ import { type HealthFinding, withFix } from '@rediacc/shared/services/machine/fi
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
+import { sayRepoHealth, sayRepoHealthNotRun } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import type { ExecuteResult } from '../services/executor/executor-factory.js';
@@ -94,7 +95,7 @@ export function renderRepoHealthReport(
   const exitCode = REPO_HEALTH_LEVEL_EXIT[report.level];
   const files = report.files ?? [];
   // Set before the print, so the JSON envelope of an unhealthy repo says success:false.
-  if (exitCode !== 0) setExitCode(exitCode);
+  sayRepoHealth(exitCode);
   if (format === 'json') {
     outputService.print(
       {
@@ -134,7 +135,7 @@ export function renderRepoHealthFailure(
   repository: string,
   format: OutputFormat
 ): number {
-  setExitCode(REPO_HEALTH_FAILURE_EXIT);
+  sayRepoHealthNotRun(REPO_HEALTH_FAILURE_EXIT);
   if (format === 'json') {
     outputService.print(
       {

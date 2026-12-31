@@ -224,7 +224,15 @@ vi.mock('../../utils/local-execution-failures.js', () => ({
   renderLocalExecutionFailure: mockRenderFailure,
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), print: vi.fn(), error: vi.fn() },
+  outputService: {
+    found: (code: number) => mockSetExitCode(code),
+    notChecked: (code: number) => mockSetExitCode(code),
+    info: vi.fn(),
+    success: vi.fn(),
+    warn: vi.fn(),
+    print: vi.fn(),
+    error: vi.fn(),
+  },
 }));
 vi.mock('../../utils/errors.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),

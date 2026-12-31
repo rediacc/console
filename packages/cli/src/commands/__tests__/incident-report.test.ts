@@ -17,7 +17,14 @@ vi.mock('../../i18n/index.js', () => ({
     vars ? `${key} ${JSON.stringify(vars)}` : key,
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { print: m.print, info: m.info, success: m.success, warn: m.warn },
+  outputService: {
+    found: (code: number) => m.setExitCode(code),
+    notChecked: (code: number) => m.setExitCode(code),
+    print: m.print,
+    info: m.info,
+    success: m.success,
+    warn: m.warn,
+  },
 }));
 vi.mock('../../services/core/request-context.js', () => ({ setExitCode: m.setExitCode }));
 vi.mock('../../utils/errors.js', () => ({

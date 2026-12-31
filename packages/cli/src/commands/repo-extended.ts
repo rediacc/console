@@ -8,6 +8,7 @@ import { type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { notRunningYet } from '../services/repo/never-started.js';
 import { probeRepoMounted } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
+import { anyOf, rulesOn } from '../utils/command-rules.js';
 import { handleError, PreconditionValidationError, ValidationError } from '../utils/errors.js';
 import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -472,13 +473,13 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
       }
     });
 
-  // repo admin template apply <ref> --template <name>. The old `-r/--repository` collapses into the positional ref, and the old `--name` (which meant the TEMPLATE, not the repo, on a tree where --name means the repo everywhere else) becomes the honest `--template`.
+  // repo admin template apply <ref> --template <name> | --file <path>. With both, the file is taken. The old `-r/--repository` collapses into the positional ref, and the old `--name` (which meant the TEMPLATE, not the repo, on a tree where --name means the repo everywhere else) becomes the honest `--template`.
   template
     .command('apply')
     .summary(t('commands.repo.admin.template.apply.descriptionShort'))
     .description(t('commands.repo.admin.template.apply.description'))
     .argument('<ref>', t('options.repoRef'))
-    .requiredOption('--template <name>', t('commands.repo.admin.template.apply.templateOption'))
+    .option('--template <name>', t('commands.repo.admin.template.apply.templateOption'))
     .option('--file <path>', t('commands.repo.admin.template.fileOption'))
     .option('--debug', t('options.debug'))
     .option('--skip-router-restart', t('options.skipRouterRestart'))
@@ -486,20 +487,18 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
       async (
         ref: string,
         options: {
-          template: string;
+          template?: string;
           file?: string;
           debug?: boolean;
           skipRouterRestart?: boolean;
         }
       ) => {
         try {
-          const templateName = options.template;
           const resolved = await resolveRepoRef(ref);
 
           let tmplBase64: string;
 
           if (options.file) {
-            // File mode (backward compat): read local JSON file
             let fileContent: string;
             try {
               fileContent = readFileSync(options.file, 'utf-8');
@@ -510,7 +509,8 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
             }
             tmplBase64 = Buffer.from(fileContent).toString('base64');
           } else {
-            // Embedded mode: look up template by name
+            // One of the two is there: the rule of this command says so.
+            const templateName = options.template ?? '';
             const { TEMPLATES } = await import('../templates/embedded.generated.js');
             const embedded = TEMPLATES[templateName] as (typeof TEMPLATES)[string] | undefined;
             if (!embedded) {
@@ -543,7 +543,10 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
                 repository: ref,
                 machine: resolved.machineName,
               }),
-              completed: t('commands.repo.admin.template.completed'),
+              completed: t('commands.repo.admin.template.completed', {
+                repository: ref,
+                machine: resolved.machineName,
+              }),
               failed: t('commands.repo.admin.template.failed'),
             }
           );
@@ -552,4 +555,5 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
         }
       }
     );
+  rulesOn(template, 'apply', [anyOf(['template', 'file'])]);
 }

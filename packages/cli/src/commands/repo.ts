@@ -35,8 +35,10 @@ import { registerRepoForkCommand } from './repo-fork.js';
 import {
   type FreezeStatus,
   freezeLine,
+  type RouteHoldStatus,
   type RouteSwitchStatus,
   registerRepoFreezeCommands,
+  routeHoldLine,
   routeSwitchLine,
 } from './repo-freeze.js';
 import { registerRepoGpuCommands } from './repo-gpu.js';
@@ -188,15 +190,21 @@ export function printRepoStatusRecord(stdout: string | undefined, repoName: stri
   }
 }
 
-/** The freeze and route switch lines of a `repository_status` record, empty when the repository is in neither. */
+/** The freeze, hold and route switch lines of a `repository_status` record, empty when the repository is in none. */
 export function statusStateLines(record: unknown): string[] {
   if (!record || typeof record !== 'object') return [];
-  const { freeze, route_switch: routeSwitch } = record as {
+  const {
+    freeze,
+    route_hold: routeHold,
+    route_switch: routeSwitch,
+  } = record as {
     freeze?: FreezeStatus;
+    route_hold?: RouteHoldStatus;
     route_switch?: RouteSwitchStatus;
   };
   const lines: string[] = [];
   if (freeze?.frozen) lines.push(freezeLine(freeze));
+  if (routeHold?.held) lines.push(routeHoldLine(routeHold));
   if (routeSwitch?.parent_guid) lines.push(routeSwitchLine(routeSwitch));
   return lines;
 }

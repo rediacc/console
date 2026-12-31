@@ -14,15 +14,17 @@ import {
   parseCpuLimitPercent,
   readCapBytesPerSecond,
 } from '../services/backup/backup-strategy-validate.js';
+import { shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { planStep } from '../services/jobs/steps.js';
+import { stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { formatBytes } from '../utils/format.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertNamesTheApp } from './backup-named.js';
-import { parseVerifyVerdict } from './backup-storage-parser.js';
+import { readSnapshotEnd, type SnapshotEnd } from './backup-storage-parser.js';
 import { asideByBackupLine } from './containers-aside.js';
 
 /**
@@ -105,9 +107,7 @@ export function snapshotUploadParams(options: {
 }
 
 /** The fields of renet's BackupSnapshotRecord that the summary reads. */
-interface SnapshotRecord {
-  status: string;
-  snapshotId?: string;
+interface SnapshotRecord extends SnapshotEnd {
   imageBytes?: number;
   rehashReason?: string;
   /** Why a run failed or was refused; a refused commit names the account's reason here. */
@@ -132,7 +132,7 @@ interface SnapshotRecord {
  * `identity-changed` status, or the account's `licence-uuid-mismatch` refusal of the commit.
  */
 function isIdentityRefusal(result: { stdout?: string; stderr?: string; error?: string }): boolean {
-  const record = parseVerifyVerdict(result.stdout) as SnapshotRecord | undefined;
+  const record: SnapshotRecord | undefined = readSnapshotEnd(result.stdout);
   if (record?.status === 'identity-changed') return true;
   return [record?.reason, result.error, result.stderr].some((text) =>
     text?.includes('licence-uuid-mismatch')
@@ -141,12 +141,13 @@ function isIdentityRefusal(result: { stdout?: string; stderr?: string; error?: s
 
 /** A run that skipped the repository for a fault fails, and its record says why. */
 function wasSkipped(stdout: string | undefined): boolean {
-  return (parseVerifyVerdict(stdout) as SnapshotRecord | undefined)?.skipKind !== undefined;
+  const record: SnapshotRecord | undefined = readSnapshotEnd(stdout);
+  return record?.skipKind !== undefined;
 }
 
 /** Said whatever became of the backup: these containers do not run now. */
 function sayContainersAside(stdout: string | undefined, name: string): void {
-  const record = parseVerifyVerdict(stdout) as SnapshotRecord | undefined;
+  const record: SnapshotRecord | undefined = readSnapshotEnd(stdout);
   const line = asideByBackupLine(record?.containersAside, name);
   if (line && getOutputFormat() === 'table') outputService.warn(line);
 }
@@ -168,10 +169,23 @@ function skippedLine(record: SnapshotRecord, name: string): string | undefined {
   }
 }
 
-/** Print the record renet emitted: the object under json, a short summary in a table. A missing record prints nothing, so a successful run never turns into a crash. */
+/** Print the record renet emitted: the object under json, a short summary in a table. Without one nobody knows whether a backup was stored, and that is an error. */
 function printSnapshotRecord(stdout: string | undefined, name: string): void {
-  const record = parseVerifyVerdict(stdout) as SnapshotRecord | undefined;
-  if (!record) return;
+  const record: SnapshotRecord | undefined = readSnapshotEnd(stdout);
+  if (!record) {
+    const app = shortName(name);
+    throw stateMismatch(t('commands.backup.snapshot.noAnswer', { app }), {
+      next: {
+        summary: t('commands.backup.snapshot.noAnswerNext'),
+        options: [
+          {
+            description: t('commands.backup.snapshot.noAnswerList'),
+            run: `rdc backup manifests ${app}`,
+          },
+        ],
+      },
+    });
+  }
   const format = getOutputFormat();
   if (format !== 'table') {
     outputService.print(record, format);
@@ -285,11 +299,7 @@ export function registerBackupSnapshot(backup: Command): void {
                 steps: options.dryRun
                   ? []
                   : [
-                      planStep('recordBackupRun', {
-                        repo: repoKey,
-                        kind: 'snapshot',
-                        status: 'stored',
-                      }),
+                      planStep('recordSnapshotRun', { repo: repoKey }),
                       planStep('recordBackupRunFailed', {
                         repo: repoKey,
                         kind: 'snapshot',

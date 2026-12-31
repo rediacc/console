@@ -845,6 +845,10 @@ describe('the app lives on the machine where an older disk of it is aside', () =
   it('control: without an older disk nothing is asked, and a lone deleted disk is not taken for one', async () => {
     await run('delete', HERE, '--old-disk');
     expect(said.join()).toContain('oldDisk.none');
+    const { outputService } = await import('../../services/core/output.js');
+    expect(vi.mocked(outputService.print).mock.calls.at(-1)?.[0]).toMatchObject({
+      ...{ oldDisk: false, changed: false },
+    });
     h.disks.set(`${NEW}/${SHOP}`, 'kept');
     expect(await failureOf('delete', HERE, '--old-disk')).toMatchObject({ code: 'STATE_MISMATCH' });
     expect(functions()).not.toContain('repository_delete_end');

@@ -475,7 +475,11 @@ export function createCli(): Command {
       recordCommand({ argv: process.argv.slice(2), exitCode: outcome.exitCode });
       // JSON mode carries the hint as the envelope's `next` option, so stderr stays clean for the parser.
       if (getOutputFormat() !== 'json')
-        printFeedbackHint({ argv: process.argv.slice(2), exitCode: outcome.exitCode });
+        printFeedbackHint({
+          argv: process.argv.slice(2),
+          exitCode: outcome.exitCode,
+          code: outputService.recordedCode(outcome.exitCode),
+        });
 
       const scope = currentRequestTelemetry();
       if (scope?.open && scope.open.spanKey === ctx?.spanKey) scope.open = undefined;

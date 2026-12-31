@@ -17,7 +17,13 @@ const m = vi.hoisted(() => ({
 
 vi.mock('../../i18n/index.js', () => ({ t: (k: string) => k }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: m.print, warn: vi.fn(), print: m.print, report: vi.fn() },
+  outputService: {
+    found: (code: number) => m.setExitCode(code),
+    info: m.print,
+    warn: vi.fn(),
+    print: m.print,
+    report: vi.fn(),
+  },
 }));
 vi.mock('../../services/core/request-context.js', async (orig) => ({
   ...(await orig<typeof import('../../services/core/request-context.js')>()),

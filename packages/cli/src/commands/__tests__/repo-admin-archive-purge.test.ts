@@ -3,6 +3,7 @@
  * every archived record with its disk key. These pin that a name deletes exactly its record, that nothing is deleted
  * without a name or `--all`, what the question says is lost, and that an agent is refused.
  */
+import { WK_ACCOUNT_DEV_PORT } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,6 +26,8 @@ const mocks = vi.hoisted(() => ({
   agent: false,
   answer: true,
   typed: '3',
+  stored: { is: 'none' } as object,
+  config: {} as { account?: object; machines?: object },
   questions: [] as string[],
   said: [] as string[],
   quiet: false,
@@ -42,8 +45,9 @@ vi.mock('../../services/config/config-base.js', () => ({
     }
     getCurrent() {
       // A machine that keeps no deleted disk and has nothing living, so nothing holds a key back.
-      const resources = { machines: { m1: {} } };
-      return Promise.resolve({ version: 1, state: mocks.state, resources });
+      const { account, machines = { m1: {} } } = mocks.config;
+      const resources = { machines };
+      return Promise.resolve({ version: 1, state: mocks.state, resources, account });
     }
     getResourceState() {
       return Promise.resolve({
@@ -63,6 +67,10 @@ vi.mock('../../services/repo/deleted-week.js', async (orig) => ({
 }));
 vi.mock('../../services/repo/repo-mount-check.js', () => ({
   listRepoGuids: () => Promise.resolve(new Set()),
+}));
+// What the storage says: repo-archive-backups.test.ts.
+vi.mock('../repo-archive-backups.js', () => ({
+  storedBackupsOf: () => Promise.resolve(mocks.stored),
 }));
 vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => mocks.agent }));
 vi.mock('../../utils/prompt.js', () => ({
@@ -120,6 +128,8 @@ beforeEach(() => {
   mocks.agent = false;
   mocks.answer = true;
   mocks.typed = '3';
+  mocks.stored = { is: 'none' };
+  mocks.config = {};
   Object.assign(mocks, { questions: [], said: [], saidBefore: [], quiet: false, meanwhile: [] });
 });
 
@@ -265,50 +275,68 @@ describe('the question of a purge', () => {
     expect(left()).toHaveLength(3);
   });
 
-  it('says when this config recorded a backup of it', async () => {
-    mocks.state = {
-      backupRuns: {
-        shop: { kind: 'snapshot', status: 'stored', lastRunAt: '2026-11-30T03:00:00.000Z' },
-      },
-    };
-    await purge('shop');
+  it('with a backup in the storage only the typed name goes on, and --yes does not', async () => {
+    mocks.stored = { is: 'stored', newest: '2026-11-30' };
+    mocks.typed = 'yes';
+    await purge('shop', '--yes');
     expect(mocks.questions[0]).toContain('2026-11-30');
-  });
-
-  it.each([
-    ['nothing recorded', {}],
-    [
-      'a failed run',
-      { shop: { kind: 'snapshot', status: 'failed', lastRunAt: '2026-11-30T03:00:00.000Z' } },
-    ],
-    [
-      'a restore, which names a copy and no backup',
-      { shop: { kind: 'restore', status: 'ok', lastRunAt: '2026-11-30T03:00:00.000Z' } },
-    ],
-    [
-      'a run of a later repository of the same name',
-      { shop: { kind: 'snapshot', status: 'stored', lastRunAt: '2026-12-05T03:00:00.000Z' } },
-    ],
-  ])('says that the config does not know of backups: %s', async (_why, backupRuns) => {
-    mocks.state = { backupRuns };
+    expect(mocks.questions[0]).toContain('Type shop');
+    expect(mocks.saidBefore.join()).toContain('--yes does not answer');
+    expect(left()).toHaveLength(3);
+    mocks.typed = 'shop';
     await purge('shop');
-    expect(mocks.questions[0]).toContain('does not know');
+    expect(left()).toEqual([BLOG, SHOP_OLD]);
   });
 
-  it('does not take a backup of the app for one of its fork under `latest`', async () => {
+  it('a storage that cannot be asked is no "no": the name has to be typed', async () => {
+    mocks.stored = { is: 'unknown', reason: 'HTTP 502' };
+    await purge('shop', '--yes');
+    expect(mocks.questions[0]).toContain('HTTP 502');
+    expect(left()).toHaveLength(3);
+    mocks.typed = 'shop';
+    await purge('shop', '--yes');
+    expect(left()).toEqual([BLOG, SHOP_OLD]);
+  });
+
+  it('an AI that may clean up after a test types no name', async () => {
+    const machines = { m1: { ip: '192.168.111.11' } };
+    mocks.config = {
+      account: { accountServer: `http://localhost:${WK_ACCOUNT_DEV_PORT}` },
+      machines,
+    };
+    mocks.agent = true;
+    mocks.archive = [{ ...row(SHOP, 'shop'), placement: { machine: 'm1' } } as Row];
+    mocks.stored = { is: 'unknown', reason: 'HTTP 502' };
+    await expect(purge('shop', '--yes')).rejects.toThrow('rdc repo admin archive purge shop');
+    expect(left()).toEqual([SHOP]);
+    mocks.stored = { is: 'stored', newest: '2026-11-30' };
+    await purge('shop', '--yes');
+    expect(left()).toEqual([]);
+  });
+
+  it('what this config recorded of its own runs decides nothing', async () => {
     const run = { kind: 'snapshot', status: 'stored', lastRunAt: '2026-11-30T03:00:00.000Z' };
-    mocks.archive = [
-      { ...row(SHOP, 'desk', 'latest', 'k'), grandGuid: BLOG, parentGuid: BLOG } as Row,
-    ];
-    mocks.state = { backupRuns: { desk: run } };
-    await purge(SHOP);
-    expect(mocks.questions[0]).toContain('does not know');
-    mocks.archive = [
-      { ...row(SHOP, 'desk', 'latest', 'k'), grandGuid: BLOG, parentGuid: BLOG } as Row,
-    ];
-    mocks.state = { backupRuns: { 'desk:latest': run } };
-    await purge(SHOP);
-    expect(mocks.questions[1]).toContain('2026-11-30');
+    mocks.state = { backupRuns: { shop: run } };
+    mocks.answer = false;
+    await purge('shop');
+    expect(mocks.questions[0]).toContain('has no backup of it');
+    expect(mocks.questions[0]).not.toContain('2026-11-30');
+  });
+
+  it('a record without a disk key loses none, and nobody is asked about backups', async () => {
+    mocks.archive = [{ ...row(SHOP, 'shop'), credential: undefined } as unknown as Row];
+    mocks.stored = { is: 'unknown', reason: 'HTTP 502' };
+    await purge('shop', '--yes');
+    expect(mocks.questions).toEqual([]);
+    expect(left()).toEqual([]);
+  });
+
+  it('--all says of each last key what the storage has', async () => {
+    mocks.stored = { is: 'unknown', reason: 'HTTP 502' };
+    mocks.typed = '';
+    await purge('--all');
+    expect(mocks.saidBefore.filter((text) => text.includes('HTTP 502'))).toHaveLength(3);
+    expect(left()).toHaveLength(3);
   });
 
   it('does not claim a lost key when another repository holds the same one', async () => {

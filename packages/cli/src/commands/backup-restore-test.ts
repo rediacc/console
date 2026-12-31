@@ -21,6 +21,7 @@ import { otherLineageOf, storesHolding } from '../services/backup/backup-lines.j
 import { HOME_STORE, storeParam } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
 import { targetFloor } from '../services/config/network-id-discovery.js';
+import { sayRestoreTest } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
@@ -462,6 +463,6 @@ export async function runRestoreTest(
 
   const result = buildResult(plan, copy, verdict, answer?.verificationState, cleanup);
   const format = getOutputFormat();
-  if (result.status !== 'proven') setExitCode(1);
+  sayRestoreTest(result);
   outputService.print(result, format === 'table' ? 'json' : format);
 }

@@ -1,5 +1,6 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
+import { sayEvidenceVerify, sayReportVerify } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { ForensicsClient } from '../services/forensics/client.js';
@@ -82,7 +83,7 @@ async function runReportVerify(
   deps: VerifyDeps
 ): Promise<void> {
   const verdict = await verifyReportFile(deps.client(), file, options.id);
-  if (!verdict.valid) setExitCode(1);
+  sayReportVerify(verdict);
   if (getOutputFormat() === 'json') {
     outputService.print(verdict, 'json');
   } else if (verdict.valid) {
@@ -115,7 +116,7 @@ export async function runForensicsVerify(
     options.since === undefined && options.until === undefined ? undefined : parseWindow(options);
   const report = await verifyEvidenceDir(dir, window, trustedKeys(options, deps));
   // Set before the print, so the JSON envelope of a failed verification says success:false.
-  if (!report.clean) setExitCode(1);
+  sayEvidenceVerify(report);
   if (getOutputFormat() === 'json') {
     outputService.print(report, 'json');
   } else {

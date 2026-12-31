@@ -30,6 +30,8 @@ vi.mock('../../i18n/index.js', () => ({
 }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => m.setExitCode(code),
+    notChecked: (code: number) => m.setExitCode(code),
     info: vi.fn(),
     success: vi.fn(),
     warn: vi.fn(),

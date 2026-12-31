@@ -3441,11 +3441,11 @@
       "path": "repo admin template apply",
       "purpose": "Applies a template to a repository.",
       "notFor": [],
-      "signature": "<ref> --template <name>",
-      "example": "rdc repo admin template apply <ref> --template <name>",
+      "signature": "<ref> [--template <name>]",
+      "example": "rdc repo admin template apply <ref> [--template <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin template apply <ref> --template <name>",
+        "line": "rdc repo admin template apply <ref> [--template <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [

@@ -20,6 +20,7 @@ import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { chooseLine, type NamedRepository, sayWhose } from '../services/backup/backup-lines.js';
 import { storeParam } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
+import { sayBackupCheck } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
@@ -279,6 +280,12 @@ async function recordVerdict(
   };
 }
 
+/** What is printed, and whether anybody could look (sayBackupCheck). */
+interface Checked {
+  result: CheckResult;
+  isChecked: boolean;
+}
+
 /** The listing has nothing to read back: no non-empty file, or the named path is not a file in it. */
 function noFileResult(
   repo: string,
@@ -301,12 +308,13 @@ function noFileResult(
 async function runBackupCheck(
   repoRef: string,
   options: { path?: string; debug?: boolean }
-): Promise<CheckResult> {
+): Promise<Checked> {
   const target = await resolveTarget(repoRef, options.debug);
   const { repoKey, snapshotId } = target;
-  const noIndex = (): CheckResult => {
+  const notChecked = (result: CheckResult): Checked => ({ result, isChecked: false });
+  const noIndex = (): Checked => {
     outputService.warn(t('commands.backup.check.noIndex', { name: repoKey, snapshot: snapshotId }));
-    return { repo: repoKey, snapshotId, status: 'no-index', reason: REASON_NO_INDEX };
+    return notChecked({ repo: repoKey, snapshotId, status: 'no-index', reason: REASON_NO_INDEX });
   };
   if (!target.hasIndex) return noIndex();
   outputService.info(t('commands.backup.check.starts', { name: repoKey }));
@@ -316,17 +324,25 @@ async function runBackupCheck(
   const browsed = await browseSnapshot(target, wantedPath ?? '');
   if (browsed.kind === 'no-index') return noIndex();
   if (browsed.kind === 'failed') {
-    return { repo: repoKey, snapshotId, status: 'failed', reason: browsed.reason };
+    return notChecked({ repo: repoKey, snapshotId, status: 'failed', reason: browsed.reason });
   }
   const file = chooseFile(browsed.listing, wantedPath);
-  if (!file) return noFileResult(repoKey, snapshotId, wantedPath);
+  // A listing that was cut off does not say that the file is missing.
+  if (!file) {
+    const result = noFileResult(repoKey, snapshotId, wantedPath);
+    return { result, isChecked: !browsed.listing.truncated };
+  }
 
   const base = { repo: repoKey, snapshotId, path: file.path, size: file.size };
   const restored = await restoreOneFile(target, file);
   if (restored.written === undefined) {
-    return { ...base, status: 'failed', reason: restored.error ?? REASON_RESTORE_FAILED };
+    return notChecked({
+      ...base,
+      status: 'failed',
+      reason: restored.error ?? REASON_RESTORE_FAILED,
+    });
   }
-  return recordVerdict(base, restored.written);
+  return { result: await recordVerdict(base, restored.written), isChecked: true };
 }
 
 /** The datastore mount the scratch directory lives under. */
@@ -349,9 +365,9 @@ export function registerBackupCheck(backup: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (repoRef: string, options: { path?: string; debug?: boolean }) => {
       try {
-        const result = await runBackupCheck(repoRef, options);
+        const { result, isChecked } = await runBackupCheck(repoRef, options);
         const format = getOutputFormat();
-        if (result.status !== 'proven') setExitCode(1);
+        sayBackupCheck(result, isChecked);
         outputService.print(result, format === 'table' ? 'json' : format);
       } catch (error) {
         handleError(error);

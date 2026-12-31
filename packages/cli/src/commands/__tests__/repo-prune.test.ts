@@ -248,4 +248,11 @@ describe('repo prune execution', () => {
     expect(mockExecute.mock.calls[1][0].params).toEqual({ name: 'g1' });
     expect(mockExecute.mock.calls[2][0].params).toEqual({ name: 'g3' });
   });
+
+  it('a machine without a mounted app is an empty list for a script', async () => {
+    outputFormat.value = 'json';
+    mockExecute.mockResolvedValueOnce({ success: true, stdout: '[]' });
+    await run('-m', 'm1');
+    expect(out.print.mock.calls).toEqual([[[], 'json']]);
+  });
 });

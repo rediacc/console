@@ -9,7 +9,13 @@ vi.mock('../../utils/agent-environment.js', async (original) => ({
   isAgentEnvironment: () => mocks.isAi,
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), print: mocks.print },
+  outputService: {
+    repairFailed: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    print: mocks.print,
+  },
 }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () => Promise.reject(new Error(`the motto ${VALUE} was refused`)),

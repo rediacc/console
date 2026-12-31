@@ -15,6 +15,7 @@ vi.mock('../../services/core/output.js', () => ({
 // Which repository a bare name means: backup-ways-on.test.ts and backup-named.test.ts.
 vi.mock('../backup-named.js', () => ({ assertNamesTheApp: () => Promise.resolve() }));
 vi.mock('../../services/core/request-context.js', () => ({ setExitCode: vi.fn() }));
+vi.mock('../../services/config/short-name.js', () => ({ shortName: (name: string) => name }));
 vi.mock('../../services/backup/backup-runs-state.js', () => ({ recordBackupRun: vi.fn() }));
 vi.mock('../../utils/errors.js', () => ({
   ValidationError: class ValidationError extends Error {},
@@ -135,12 +136,26 @@ describe('backup snapshot prints the record renet emits', () => {
     expect(outputService.print).toHaveBeenCalledWith(record, 'json');
   });
 
-  it('a missing record still exits 0 and prints nothing', async () => {
-    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: '' });
-    await expect(snapshot()).resolves.toBeUndefined();
+  it.each([
+    ['nothing', ''],
+    ['no answer of a backup', '{"status":"stored"}\n'],
+    ['a stored backup without its id', '{"guid":"g1","status":"stored"}\n'],
+    ['a word that nobody knows', '{"guid":"g1","status":"fine"}\n'],
+  ])('output with %s is an error that names the list of the backups', async (_what, stdout) => {
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
+    const error: unknown = await snapshot().catch((e: unknown) => e);
+    expect(String(error)).toContain('commands.backup.snapshot.noAnswer');
+    expect(JSON.stringify(error)).toContain('rdc backup manifests shop');
     expect(outputService.print).not.toHaveBeenCalled();
     expect(outputService.info).not.toHaveBeenCalled();
-    expect(setExitCode).not.toHaveBeenCalled();
+  });
+
+  it('the record is read from its own line', async () => {
+    const stdout = `{"status":"one"}\n${JSON.stringify(record)}\n{"status":"two"}\n`;
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
+    state.format = 'json';
+    await snapshot();
+    expect(outputService.print).toHaveBeenCalledWith(record, 'json');
   });
 
   it('a quota refusal keeps exit 16 and prints no record', async () => {

@@ -13,13 +13,14 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
+import { sayRepoRepair } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../services/executor/job-client.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import type { OutputFormat } from '../types/index.js';
-import { getOutputFormat, handleError } from '../utils/errors.js';
+import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -259,8 +260,16 @@ async function repairRepo(
   outputService.info(t(starts, { name }));
   const outcome = await runRepoRepair(options, inWindow, deps);
   // Set before the print, so the JSON envelope of a failed repair says success:false.
-  if (outcome.exitCode !== 0) setExitCode(outcome.exitCode);
+  sayRepoRepair(outcome.exitCode, outcome.report);
   printOutcome(outcome, name, getOutputFormat());
+}
+
+/** The JSON answer of a run that ended with an error. A wrong ref keeps the name of the exit code; anything else is a failed repair. */
+function printNotRepaired(ref: string, error: unknown): void {
+  const message = errorTextForReader(error instanceof Error ? error.message : String(error));
+  if (error instanceof ValidationError) setExitCode(2);
+  else outputService.repairFailed(2, message);
+  outputService.print({ repository: ref, error: message, exitCode: 2 }, 'json');
 }
 
 export function registerRepoRepairCommand(repo: Command): void {
@@ -279,11 +288,7 @@ export function registerRepoRepairCommand(repo: Command): void {
         await repairRepo(ref, options);
       } catch (error) {
         if (getOutputFormat() === 'json') {
-          const message = errorTextForReader(
-            error instanceof Error ? error.message : String(error)
-          );
-          setExitCode(2);
-          outputService.print({ repository: ref, error: message, exitCode: 2 }, 'json');
+          printNotRepaired(ref, error);
           return;
         }
         handleError(error);

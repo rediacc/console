@@ -136,6 +136,7 @@ const HARMLESS: Record<string, string> = {
   convergeAfterSetup: 'makes the machine follow the config as it is now',
   settleSetupFailed: 'refreshes the router',
   recordBackupRun: 'a run recorded since stays (recordBackupRun)',
+  recordSnapshotRun: 'a run recorded since stays (recordBackupRun)',
   recordBackupRunFailed: 'a run recorded since stays (recordBackupRun)',
   recordVerifyVerdict: 'a run recorded since stays (recordBackupRun)',
   recordVerifyVerdictFailed: 'a run recorded since stays (recordBackupRun)',

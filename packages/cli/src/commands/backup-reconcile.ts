@@ -10,8 +10,8 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { sayReconcileCheck } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { appNamer } from '../utils/names-at-hand.js';
 import { resolveLineage } from './backup-storage-browse.js';
@@ -151,11 +151,6 @@ async function reportCheck(res: ReconcileResponse): Promise<void> {
   if (hasDrift(res) && table) outputService.warn(t('commands.backup.reconcile.driftFound'));
 }
 
-/** Whether `--check` fails: drift, or a lineage it never compared. */
-function checkFails(res: ReconcileResponse): boolean {
-  return hasDrift(res) || res.lineages.some((l) => l.skipped);
-}
-
 async function runReconcile(repoRef: string | undefined, options: ReconcileOptions) {
   const dryRun = isDryRun(options);
   const lineageGuid = repoRef ? await resolveLineage(repoRef) : undefined;
@@ -166,7 +161,11 @@ async function runReconcile(repoRef: string | undefined, options: ReconcileOptio
   });
 
   // The exit code is set before the result prints, so a JSON envelope of a failed check says success:false.
-  if (options.check && checkFails(res)) setExitCode(1);
+  if (options.check)
+    sayReconcileCheck(
+      hasDrift(res),
+      res.lineages.some((l) => l.skipped)
+    );
   await reportResult(res, dryRun);
 
   if (options.check) await reportCheck(res);

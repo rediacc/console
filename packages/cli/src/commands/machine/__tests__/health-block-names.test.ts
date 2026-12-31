@@ -25,7 +25,10 @@ vi.mock('../../../services/jobs/steps.js', () => ({
 vi.mock('../../../services/core/output.js', () => {
   const line = (text: string) => seen.lines.push(text);
   const print = (data: Record<string, unknown>) => seen.printed.push(data);
-  return { outputService: { info: line, warn: line, error: line, success: line, print } };
+  const ending = { found: vi.fn(), notChecked: vi.fn() };
+  return {
+    outputService: { info: line, warn: line, error: line, success: line, print, ...ending },
+  };
 });
 vi.mock('../../../utils/errors.js', async (orig) => ({
   ...(await orig<typeof import('../../../utils/errors.js')>()),

@@ -2,10 +2,11 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ isAi: true, stderr: [] as string[] }));
+const h = vi.hoisted(() => ({ isAi: true, isLimited: false, stderr: [] as string[] }));
 vi.mock('../../../utils/ai-asking.js', () => ({ isAiAsking: () => h.isAi }));
 vi.mock('../../core/request-context.js', async (orig) => ({
   ...(await orig<object>()),
+  areNamesHidden: () => h.isLimited,
   writeStderr: (text: string) => void h.stderr.push(text),
 }));
 
@@ -31,7 +32,7 @@ const failed = (more: Partial<ExecuteResult>): ExecuteResult => ({
 
 const argv = process.argv;
 beforeEach(() => {
-  Object.assign(h, { isAi: true, stderr: [] });
+  Object.assign(h, { isAi: true, isLimited: false, stderr: [] });
   vi.stubEnv('REDIACC_DEBUG', '');
 });
 afterEach(() => {
@@ -67,6 +68,13 @@ describe('the words themselves', () => {
   it('a person reads them', () => {
     h.isAi = false;
     expect(machineWords(WORDS, NOT_UNDERSTOOD)).toBe(WORDS);
+  });
+
+  it('a connection with limits hears that there is a reason, and an AI with limits its kind', () => {
+    Object.assign(h, { isAi: false, isLimited: true });
+    expect(machineWords(WORDS, NOT_UNDERSTOOD)).toBe('the reason is not given to this connection');
+    h.isAi = true;
+    expect(machineWords(WORDS, NOT_UNDERSTOOD)).toContain('was not understood');
   });
 
   it('--debug has them on stderr, and the answer stays without them', () => {

@@ -27,6 +27,7 @@ import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-executio
 import { warnWithoutApps } from '../services/serve/apps-at-hand.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { cancelBackup } from './backup-cancel.js';
 import {
   deployedStrategyUnits,
   repoUnitOf,
@@ -204,76 +205,6 @@ async function startBackupUnits(
     return;
   }
   renderLocalExecutionFailure(outcome.result, `Backup failed on ${machineName}`);
-}
-
-/**
- * `backup cancel`: ONE `backup-cancel` job stops every scheduled unit of the strategies (base, `.ds.`, `.repo.`) and
- * their ad-hoc units. renet stops only the units systemd has loaded and prints `cancelled <unit>.service` for each one
- * that was running, which is where the per-strategy messages come from.
- */
-async function cancelBackup(
-  machineName: string,
-  strategyFilter?: string,
-  debug?: boolean
-): Promise<void> {
-  const localConfig = await configService.getLocalConfig();
-  const machine = localConfig.machines[machineName];
-  if (!machine) {
-    throw new Error(`Machine "${machineName}" not found`);
-  }
-
-  const boundNames = machine.backupStrategies ?? [];
-  const toCheck = strategyFilter ? [strategyFilter] : boundNames;
-
-  if (toCheck.length === 0) {
-    throw new Error(`No backup strategies bound to "${machineName}"`);
-  }
-
-  const unitsOf = new Map<string, string[]>();
-  for (const name of toCheck) {
-    const unitNames = new Set([name, ...(await strategyUnitNames(machineName, name))]);
-    unitsOf.set(name, [
-      ...[...unitNames].map((u) => `rediacc-backup-${u}`),
-      `rediacc-backup-${name}-adhoc`,
-    ]);
-  }
-  const units = [...new Set([...unitsOf.values()].flat())];
-
-  const outcome = await runCommandJob(
-    'backup cancel',
-    {
-      functionName: 'backup-cancel',
-      machineName,
-      commandKind: { name: 'backup-cancel', args: { units } },
-      debug,
-      captureOutput: true,
-    },
-    []
-  );
-  if (outcome.kind === 'pending') {
-    const code = pendingExitCode(outcome);
-    if (code !== undefined) setExitCode(code);
-    return;
-  }
-  if (!outcome.result.success) {
-    renderLocalExecutionFailure(outcome.result, `Cancelling the backups failed on ${machineName}`);
-    return;
-  }
-  const stopped = new Set(
-    (outcome.result.stdout ?? '')
-      .split('\n')
-      .map((line) => /^cancelled (.+)\.service$/.exec(line.trim())?.[1])
-      .filter((u): u is string => u !== undefined)
-  );
-  for (const [name, names] of unitsOf) {
-    const cancelled = names.filter((u) => stopped.has(u));
-    for (const unit of cancelled) {
-      outputService.success(t('commands.backup.cancel.cancelled', { name: `${unit}.service` }));
-    }
-    if (cancelled.length === 0) {
-      outputService.info(t('commands.backup.cancel.notRunning', { name }));
-    }
-  }
 }
 
 /** Where the timers on the machine and the config differ. Status never fails on this read, and says when it could not be made. */

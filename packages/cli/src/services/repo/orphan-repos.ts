@@ -34,9 +34,13 @@ import {
   machineStatusJob,
   parseMachineStatus,
 } from '../machine/machine-status.js';
+import type { DeleteKeepAnswer } from './deleted-contract.js';
 import {
   earliestEnd,
+  entryOf,
   IS_A_COPY,
+  keptAnswerOf,
+  listDeleted,
   readKeepAnswer,
   readRefusal,
   saysWeekUnknown,
@@ -132,6 +136,17 @@ export async function classifyMachineRepos(
   });
 }
 
+/** What the list of the machine says of a disk whose delete gave no readable answer. Undefined when it does not have it, or cannot say. */
+async function keptByTheList(machine: string, guid: string): Promise<DeleteKeepAnswer | undefined> {
+  try {
+    const list = await listDeleted(machine, { repository: guid });
+    const entry = list.lives === true ? undefined : entryOf(list, guid);
+    return entry && keptAnswerOf(entry);
+  } catch {
+    return undefined;
+  }
+}
+
 /** `keptUntil`: the machine keeps it, until then at the earliest. */
 type ImageDeleteResult = ExecuteResult & { keptUntil?: string };
 
@@ -159,13 +174,21 @@ export async function deleteRepoImageByGuid(
     });
   // An older renet does not know this function and deletes nothing. Only one that knows it can say that this is a copy.
   let result = await call('repository_delete_keep');
+  let isCopy = false;
   if (saysWeekUnknown(result.error, result.stderr, result.stdout)) throw weekUnknown(machineName);
   if (!result.success && readRefusal(result)?.code === IS_A_COPY) {
+    isCopy = true;
     result = await call('repository_delete');
   }
   if (!result.success) return result;
+  const kept =
+    readKeepAnswer(result.stdout, guid) ??
+    (isCopy ? undefined : await keptByTheList(machineName, guid));
+  if (kept === undefined && !isCopy) {
+    const error = t('services.prune.keepNotKnown', { guid, machine: machineName });
+    return { ...result, success: false, exitCode: 1, error };
+  }
   await settleDeletedRepoLicense(guid, guid);
-  const kept = readKeepAnswer(result.stdout, guid);
   if (kept === undefined) return result;
   const keptUntil = utcTime(earliestEnd(kept));
   // Its record can be an old one of this config, which would else expire while the disk lies there.

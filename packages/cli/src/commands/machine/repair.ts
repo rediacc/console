@@ -24,8 +24,8 @@ import {
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { configService } from '../../services/config/config-resources.js';
+import { sayMachineRepair } from '../../services/core/found-problems.js';
 import { outputService } from '../../services/core/output.js';
-import { setExitCode } from '../../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
 import { machineConnections } from '../../services/machine/machine-connection.js';
@@ -579,7 +579,7 @@ export function registerRepairCommand(machine: Command): void {
         outputService.info(t(starts, { name }));
         const outcome = await runMachineRepair(name, windowSpec, options, realDeps(name));
         // Set before the print, so the JSON envelope of a failed repair says success:false.
-        if (outcome.exitCode !== 0) setExitCode(outcome.exitCode);
+        sayMachineRepair(outcome.exitCode, outcome.actions, outcome.findings);
         renderRepairOutcome(outcome, getOutputFormat());
       } catch (error) {
         handleError(error);

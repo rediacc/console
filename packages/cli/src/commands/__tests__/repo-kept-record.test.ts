@@ -136,6 +136,9 @@ vi.mock('../backup-purge-others.js', () => ({
   warnOfGuests: vi.fn(),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('../repo-archive-backups.js', () => ({
+  storedBackupsOf: () => Promise.resolve({ is: 'none' }),
+}));
 vi.mock('../../utils/agent-guard.js', async (orig) => ({
   ...(await orig<object>()),
   isAgentEnvironment: () => h.agent,

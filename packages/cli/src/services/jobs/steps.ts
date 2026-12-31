@@ -112,6 +112,13 @@ const DEFINITIONS: StepDefinition[] = [
     },
   },
   {
+    name: 'recordSnapshotRun',
+    on: 'success',
+    needsOutput: true,
+    params: ['repo'],
+    load: async () => (await import('../backup/snapshot-run-record.js')).recordSnapshotRun,
+  },
+  {
     // `status` replaces `failed` (backup verify records `mismatch`); `quotaExit` is the exit code that records `quota-refused` (backup snapshot's renet quota refusal).
     name: 'recordBackupRunFailed',
     on: 'failure',

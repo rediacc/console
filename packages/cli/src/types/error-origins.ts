@@ -51,6 +51,11 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   UNREACHABLE: 'environment',
   // The work is done, and what is left is for the person to settle (outputService.partLeft).
   PART_LEFT: 'user',
+  // The command has looked and something is not well (outputService.found), or it could not look (outputService.notChecked).
+  PROBLEMS_FOUND: 'environment',
+  NOT_CHECKED: 'environment',
+  // A repair has run, and not every part of it worked (outputService.repairFailed).
+  REPAIR_FAILED: 'environment',
   // A push that sends a stored own SSH key was refused without consent (services/config/stored-key-consent.ts): the operator passes --allow-stored-key.
   STORED_KEY_CONSENT_REQUIRED: 'user',
   // An executor refused a command that asks before it acts, because the request was not confirmed (services/serve/command-dispatch.ts): the caller confirms it, or passes --yes.

@@ -18,6 +18,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../core/output.js', () => ({
   outputService: {
+    found: vi.fn(),
+    notChecked: vi.fn(),
     print: mocks.print,
     info: mocks.info,
     warn: mocks.warn,
