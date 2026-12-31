@@ -14,7 +14,7 @@ const OLDER = '44444444-4444-4444-8444-444444444444';
 
 const mocks = vi.hoisted(() => ({
   images: [] as string[],
-  archived: [] as { repositoryGuid: string; deletedAt: string }[],
+  archived: [] as object[],
   deletes: [] as string[],
   jobs: 0,
   format: 'table',
@@ -111,7 +111,13 @@ beforeEach(() => {
   mocks.jobs = 0;
   mocks.format = 'table';
   mocks.images = [LIVE, EXPIRED, FOREIGN];
-  mocks.archived = [{ repositoryGuid: EXPIRED, deletedAt: '2020-01-01T00:00:00.000Z' }];
+  mocks.archived = [
+    {
+      repositoryGuid: EXPIRED,
+      deletedAt: '2020-01-01T00:00:00.000Z',
+      placement: { machine: 'prod' },
+    },
+  ];
   mocks.others = {};
   mocks.machine = {};
   mocks.afterDelete = () => undefined;

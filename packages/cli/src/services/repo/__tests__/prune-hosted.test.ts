@@ -54,6 +54,10 @@ const FOREIGN = 'of-another-team';
 const ALL = [LIVE, EXPIRED, RECENT, FOREIGN];
 const daysAgo = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
 const guids = (items: { guid: string }[]) => items.map((item) => item.guid);
+/** Where the images of these tests lie, and where they were deleted. */
+const ON_M1 = { placement: { machine: 'm1' } };
+const judge = (images: string[], options: object = {}) =>
+  analyzePrune(images, { machine: 'm1', ...options });
 
 const hosted = <T>(fn: () => Promise<T>) =>
   runInRequestContext({ output: createOutputState(), stdout: [], stderr: [] }, fn);
@@ -63,8 +67,8 @@ beforeEach(() => {
   mocks.repos = () => Promise.resolve([{ name: 'app', config: { repositoryGuid: LIVE } }]);
   mocks.archived = () =>
     Promise.resolve([
-      { repositoryGuid: EXPIRED, deletedAt: daysAgo(30) },
-      { repositoryGuid: RECENT, deletedAt: daysAgo(1) },
+      { ...ON_M1, repositoryGuid: EXPIRED, deletedAt: daysAgo(30) },
+      { ...ON_M1, repositoryGuid: RECENT, deletedAt: daysAgo(1) },
     ]);
   mocks.others = {};
   mocks.defaults = {};
@@ -72,7 +76,7 @@ beforeEach(() => {
 
 describe('a hosted prune', () => {
   it('deletes only what this config archived, past its grace time, and names the rest', async () => {
-    const result = await hosted(() => analyzePrune(ALL));
+    const result = await hosted(() => judge(ALL));
     expect(guids(result.orphaned)).toEqual([EXPIRED]);
     expect(result.protected.find((item) => item.guid === FOREIGN)?.reason).toBe(
       'not known to this config'
@@ -82,13 +86,13 @@ describe('a hosted prune', () => {
   });
 
   it('no flag widens that', async () => {
-    const result = await hosted(() => analyzePrune(ALL, { force: true, graceDays: 0 }));
+    const result = await hosted(() => judge(ALL, { force: true, graceDays: 0 }));
     expect(guids(result.orphaned)).toEqual([EXPIRED]);
     expect(JSON.stringify(result.protected)).not.toContain('--force');
   });
 
   it('control: a longer grace time asked for is kept, and nothing unknown means no sentence', async () => {
-    const result = await hosted(() => analyzePrune([LIVE, EXPIRED], { graceDays: 60 }));
+    const result = await hosted(() => judge([LIVE, EXPIRED], { graceDays: 60 }));
     expect(result.orphaned).toEqual([]);
     expect(mocks.warn).not.toHaveBeenCalled();
   });
@@ -99,8 +103,8 @@ describe('a config that cannot be read', () => {
 
   it.each(['archived', 'repos'] as const)('stops the prune: %s', async (part) => {
     mocks[part] = broken;
-    await expect(analyzePrune(ALL)).rejects.toThrow(/no image can be judged: bad archive/);
-    await expect(hosted(() => analyzePrune(ALL))).rejects.toThrow(/bad archive/);
+    await expect(judge(ALL)).rejects.toThrow(/no image can be judged: bad archive/);
+    await expect(hosted(() => judge(ALL))).rejects.toThrow(/bad archive/);
   });
 });
 
@@ -111,15 +115,11 @@ describe('control: a prune on a computer with several configs', () => {
         resources: { repositories: { x: { tags: { latest: { repositoryGuid: FOREIGN } } } } },
       },
     };
-    expect(guids((await analyzePrune(ALL)).orphaned)).toEqual([EXPIRED]);
+    expect(guids((await judge(ALL)).orphaned)).toEqual([EXPIRED]);
     mocks.others = {};
-    expect(guids((await analyzePrune(ALL)).orphaned)).toEqual([EXPIRED, FOREIGN]);
+    expect(guids((await judge(ALL)).orphaned)).toEqual([EXPIRED, FOREIGN]);
     // --force ends the grace time.
-    expect(guids((await analyzePrune(ALL, { force: true })).orphaned)).toEqual([
-      EXPIRED,
-      RECENT,
-      FOREIGN,
-    ]);
+    expect(guids((await judge(ALL, { force: true })).orphaned)).toEqual([EXPIRED, RECENT, FOREIGN]);
   });
 });
 
@@ -129,14 +129,14 @@ describe('what the configs of a computer say', () => {
   });
   const remote = { remote: { apiUrl: 'https://eu.example', storeId: 's', configId: 'c' } };
   const reasonOf = async (guid: string, options = {}) =>
-    (await analyzePrune([guid], options)).protected.at(0)?.reason;
+    (await judge([guid], options)).protected.at(0)?.reason;
 
   it('an image only the local file of a remote config names, not uploaded yet, is kept', async () => {
     mocks.others = { team: { ...remote, ...naming(FOREIGN) } };
     mocks.pull.mockResolvedValue({ config: {} });
     expect(await reasonOf(FOREIGN, { force: true })).toContain('exists in team');
     // Control: neither copy names this one.
-    expect(guids((await analyzePrune([EXPIRED])).orphaned)).toEqual([EXPIRED]);
+    expect(guids((await judge([EXPIRED])).orphaned)).toEqual([EXPIRED]);
   });
 
   it('a remote config is pulled: its cached file, or a bare pointer, does not decide', async () => {
@@ -146,7 +146,7 @@ describe('what the configs of a computer say', () => {
     );
     expect(await reasonOf(FOREIGN)).toContain('exists in team');
     mocks.pull.mockRejectedValue(new Error('offline'));
-    await expect(analyzePrune([FOREIGN], { force: true })).rejects.toThrow(/team \(offline\)/);
+    await expect(judge([FOREIGN], { force: true })).rejects.toThrow(/team \(offline\)/);
   });
 
   it('compares GUIDs without case, and keeps the grand of a configured fork', async () => {
@@ -165,7 +165,7 @@ describe('what the configs of a computer say', () => {
     const archivedAgo = (days: number) => {
       // Read once, before the clocks below: a later reading makes the archive some milliseconds younger than its day.
       const deletedAt = daysAgo(days);
-      mocks.archived = () => Promise.resolve([{ repositoryGuid: EXPIRED, deletedAt }]);
+      mocks.archived = () => Promise.resolve([{ ...ON_M1, repositoryGuid: EXPIRED, deletedAt }]);
     };
     archivedAgo(30);
     expect(await reasonOf(EXPIRED, { machineNow: Date.now() - 29 * day + minute })).toContain(
@@ -180,14 +180,15 @@ describe('what the configs of a computer say', () => {
   });
 
   it('a delete date in the future is not expired', async () => {
-    mocks.archived = () => Promise.resolve([{ repositoryGuid: EXPIRED, deletedAt: daysAgo(-3) }]);
+    mocks.archived = () =>
+      Promise.resolve([{ ...ON_M1, repositoryGuid: EXPIRED, deletedAt: daysAgo(-3) }]);
     expect(await reasonOf(EXPIRED, { graceDays: 0 })).toContain('archived 0d ago');
   });
 
   it.each([-1, Number.NaN])('refuses a grace time of %s, configured or asked for', async (days) => {
-    await expect(analyzePrune(ALL, { graceDays: days })).rejects.toThrow('--grace-days');
+    await expect(judge(ALL, { graceDays: days })).rejects.toThrow('--grace-days');
     mocks.defaults = { pruneGraceDays: days };
-    await expect(analyzePrune(ALL)).rejects.toThrow('--grace-days');
+    await expect(judge(ALL)).rejects.toThrow('--grace-days');
   });
 
   it('a sealed config that lists no sealed repository holds none; any other stops the run', async () => {
@@ -195,10 +196,10 @@ describe('what the configs of a computer say', () => {
       other: { encryption: { mode: 'keyring', encryptedFields: fields } },
     });
     mocks.others = sealed({ '/credentials/ssh/privateKey': {} });
-    expect(guids((await analyzePrune([FOREIGN])).orphaned)).toEqual([FOREIGN]);
+    expect(guids((await judge([FOREIGN])).orphaned)).toEqual([FOREIGN]);
     for (const fields of [undefined, { '/resources/repositories/x/tags/latest/credential': {} }]) {
       mocks.others = sealed(fields);
-      await expect(analyzePrune([FOREIGN])).rejects.toThrow(/sealed/);
+      await expect(judge([FOREIGN])).rejects.toThrow(/sealed/);
     }
   });
 });

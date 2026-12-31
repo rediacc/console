@@ -79,7 +79,7 @@ function enforceOrphanDelete(guid: string, machine: string, isFork: boolean): Pr
 async function handleOrphanDelete(ref: string, options: OrphanDeleteOptions): Promise<void> {
   const { guid, machine } = parseOrphanRef(ref);
   await assertMachineExists(machine);
-  const rows = await classifyMachineRepos(machine, { debug: options.debug });
+  const rows = await classifyMachineRepos(machine, { debug: options.debug, isNamed: true });
   const row = rows.find((r) => r.guid.toLowerCase() === guid);
   if (!row) {
     throw notFound(t('commands.repo.admin.orphan.delete.notOnMachine', { guid, machine }));
@@ -140,7 +140,7 @@ async function deleteOrphan(
   const result = await deleteJudgedImage(
     machine,
     guid,
-    { forceAvailable: false, forceDeleteMounted: options.forceDeleteMounted },
+    { isNamed: true, forceAvailable: false, forceDeleteMounted: options.forceDeleteMounted },
     { debug: options.debug }
   );
   if ('skipped' in result) {

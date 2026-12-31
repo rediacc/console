@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   agent: false,
   confirm: true,
   deleteFails: false,
+  archived: [] as object[],
   others: {} as Record<string, unknown>,
 }));
 
@@ -62,7 +63,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
       { name: 'base', config: { repositoryGuid: KNOWN } },
       { name: 'app:dev', config: { repositoryGuid: FORK, grandGuid: GRAND } },
     ],
-    listArchivedRepositories: async () => [],
+    listArchivedRepositories: async () => mocks.archived,
   },
 }));
 vi.mock('../../adapters/config-file-storage.js', () => ({
@@ -107,6 +108,7 @@ beforeEach(() => {
   mocks.agent = false;
   mocks.confirm = true;
   mocks.deleteFails = false;
+  mocks.archived = [];
   mocks.others = {};
   process.exitCode = undefined;
   vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
@@ -159,6 +161,13 @@ describe('repo admin orphan delete', () => {
     expect(process.exitCode).toBeUndefined();
     // The image is gone, so its licence leaves the account's counts too.
     expect(retired).toEqual([`/account/api/v1/licenses/repos/${ORPHAN}/retire`]);
+  });
+
+  it('deletes an image of an app that was deleted on another machine, since it is named with this one', async () => {
+    const placement = { machine: 'elsewhere' };
+    mocks.archived = [{ repositoryGuid: ORPHAN, placement, deletedAt: new Date().toISOString() }];
+    await run('delete', `${ORPHAN}@hostinger`, '--yes');
+    expect(deletes()).toEqual([{ functionName: 'repository_delete', repository: ORPHAN }]);
   });
 
   it('refuses a GUID the config names, before any delete', async () => {

@@ -125,10 +125,18 @@ async function candidatesOf(status: ListResult, forms: PruneForms): Promise<Repo
 }
 
 /** The disks that would go, by the same judgement as the run. */
-async function lookAtDisks(status: ListResult, forms: PruneForms): Promise<GoingDisk[]> {
+async function lookAtDisks(
+  machine: string,
+  status: ListResult,
+  forms: PruneForms
+): Promise<GoingDisk[]> {
   const repos = await candidatesOf(status, forms);
   const guids = repos.map(({ name }) => name);
-  const common: AnalyzeOptions = { quietUnknown: true, machineNow: machineClock(status) };
+  const common: AnalyzeOptions = {
+    machine,
+    quietUnknown: true,
+    machineNow: machineClock(status),
+  };
   const { force, graceDays } = forms;
   const { orphaned } = await analyzePrune(guids, { ...common, force, graceDays });
   const isShortened = force === true || graceDays !== undefined;
@@ -226,7 +234,7 @@ async function lookAtForms(machine: string, forms: PruneForms): Promise<Look> {
     return unread(machine, error);
   }
   // A config that cannot be read refuses the run here, before anything has changed.
-  const going = await lookAtDisks(status, forms);
+  const going = await lookAtDisks(machine, status, forms);
   // On a machine without any repository the run ends before it comes to the records.
   const records = getRepositories(status).length > 0 ? await sayRecords(forms) : [];
   const disks = new Set(going.map(({ repo }) => repo.name));

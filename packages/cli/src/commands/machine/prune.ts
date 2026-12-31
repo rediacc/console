@@ -279,7 +279,7 @@ async function pruneUnknownRepos(
       (r) =>
         classifyRepoType({ is_fork: Boolean(r.is_fork) }, configLookup.get(r.name)) === 'unknown'
     ),
-    { ...options, machineNow: machineClock(listResult) }
+    { ...options, machine: machineName, machineNow: machineClock(listResult) }
   );
   addToReport(report, analysis);
 
@@ -334,12 +334,13 @@ function addToReport(report: PruneReport, analysis: PruneAnalysis): void {
 /** Judge the unknown images against every config this run can read (`analyzePrune`), and name each one that stays. */
 async function judgeUnknown<T extends { name: string }>(
   unknown: T[],
-  options: PruneOptions & { machineNow?: number }
+  options: PruneOptions & { machine: string; machineNow?: number }
 ): Promise<{ orphans: T[]; analysis: PruneAnalysis }> {
   const { analyzePrune } = await import('../../services/repo/prune.js');
   const analysis = await analyzePrune(
     unknown.map((r) => r.name),
     {
+      machine: options.machine,
       force: options.force,
       graceDays: options.graceDays,
       quietUnknown: options.orphanedRepos,
@@ -388,6 +389,7 @@ async function pruneOrphanedRepos(
   }
 
   const analysis = await analyzePrune(deployedGuids, {
+    machine: machineName,
     force: options.force,
     graceDays: options.graceDays,
     machineNow: machineClock(listResult),

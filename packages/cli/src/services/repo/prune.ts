@@ -8,6 +8,7 @@
  */
 
 import { hasRemoteConfig, isSealed } from '@rediacc/shared/config-schema';
+import { repoHomeOf } from '@rediacc/shared/config-slices';
 import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
@@ -15,6 +16,7 @@ import type { ArchivedRepository, RdcConfig } from '../../types/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
+import { isSameServer, type Server, serverOf } from '../config/same-server.js';
 import { shortArchived } from '../config/short-name.js';
 import { outputService } from '../core/output.js';
 import { currentRequestConfig, currentRequestContext } from '../core/request-context.js';
@@ -41,6 +43,10 @@ export interface PruneAnalysis {
 }
 
 export interface AnalyzeOptions {
+  /** The machine that has the images. An archived one goes only where it was deleted. */
+  machine: string;
+  /** The caller named this one image and this machine, so it may go though it was deleted on another one. */
+  isNamed?: boolean;
   /** End the grace time of archived images now. Nothing else: an image a config names stays. */
   force?: boolean;
   graceDays?: number;
@@ -65,6 +71,8 @@ interface ConfigScanResult {
   archived: Map<string, Date | null>;
   /** GUID -> the configs whose archive has it. */
   archivedIn: Map<string, Set<string>>;
+  /** GUID -> where each archived record of it says that it was deleted; undefined for a record that does not say. */
+  deletedOn: Map<string, (Server | undefined)[]>;
   /** Grand GUID of configured forks -> those forks, as `name:tag in config`: lineages a config still names. */
   lineages: Map<string, Set<string>>;
   /** GUID of an image -> its entry, as `name:tag`. */
@@ -76,15 +84,26 @@ interface ConfigScanResult {
 
 const keyOf = (guid: string): string => guid.toLowerCase();
 
+/** The server where a repository of `config` was deleted, by its archived record. */
+function placeOf(
+  record: Partial<ArchivedRepository>,
+  config: RdcConfig | null
+): Server | undefined {
+  const machine = record.asideOn ?? repoHomeOf(record.placement, config?.state);
+  return machine === undefined ? undefined : serverOf(config, machine);
+}
+
 /** Record an archive entry, keeping the most recent readable deletedAt when several records name the GUID. */
 function recordArchived(
-  { archived, archivedIn }: ConfigScanResult,
-  record: { repositoryGuid?: string; deletedAt?: string },
-  name: string
+  { archived, archivedIn, deletedOn }: ConfigScanResult,
+  record: Partial<ArchivedRepository>,
+  name: string,
+  config: RdcConfig | null
 ): void {
   if (!record.repositoryGuid) return;
   const guid = keyOf(record.repositoryGuid);
   archivedIn.set(guid, (archivedIn.get(guid) ?? new Set()).add(name));
+  deletedOn.set(guid, [...(deletedOn.get(guid) ?? []), placeOf(record, config)]);
   const at = new Date(record.deletedAt ?? '');
   const known = archived.get(guid) ?? null;
   if (Number.isNaN(at.getTime())) archived.set(guid, known);
@@ -142,10 +161,11 @@ async function scanCurrentConfig(scan: ConfigScanResult, name: string): Promise<
   for (const repo of await readCurrent(() => configService.listRepositories())) {
     recordNamed(scan, repo.config, repo.name, name);
   }
+  const config = await readCurrent(() => configService.getCurrent());
   for (const record of await readCurrent(() => configService.listArchivedRepositories())) {
-    recordArchived(scan, record, name);
+    recordArchived(scan, record, name, config);
   }
-  recordBases(scan, await readCurrent(() => configService.getCurrent()));
+  recordBases(scan, config);
 }
 
 /**
@@ -179,7 +199,7 @@ function recordCopy(scan: ConfigScanResult, config: RdcConfig, name: string): vo
     }
   }
   for (const record of config.resources?.deletedRepositories ?? []) {
-    recordArchived(scan, record, name);
+    recordArchived(scan, record, name, config);
   }
   recordBases(scan, config);
 }
@@ -204,6 +224,7 @@ async function scanConfigs(): Promise<ConfigScanResult> {
     guidSources: new Map(),
     archived: new Map(),
     archivedIn: new Map(),
+    deletedOn: new Map(),
     lineages: new Map(),
     names: new Map(),
     bases: new Map(),
@@ -290,6 +311,35 @@ function heldByGrace(
   return `archived ${daysAgo}d ago (grace period: ${graceDays}d, ${remedy})`;
 }
 
+/** What decides about an archived image. */
+interface ArchivedImage {
+  guid: string;
+  machine: string;
+  /** The server of `machine`. */
+  here: Server;
+  places: readonly (Server | undefined)[];
+  isNamed: boolean;
+  /** Why it stays until its grace time is over. */
+  grace: string | undefined;
+}
+
+/**
+ * Why an archived image stays, or undefined when it may go. A delete speaks for the machine that it ran on. The same image on
+ * another one stays until somebody names it there, whatever flag is given, since nobody has deleted that one.
+ */
+function heldAsArchived(image: ArchivedImage): string | undefined {
+  const { guid, machine, here, places, isNamed, grace } = image;
+  // In two configs one name can be two servers, so the address has to be the same as well.
+  if (places.some((one) => one && one.ip === here.ip && isSameServer(one, here))) return grace;
+  const command = `rdc repo admin orphan delete ${guid}@${machine}`;
+  const there = places.find((one) => one !== undefined);
+  if (there !== undefined) {
+    const place = there.machine;
+    return isNamed ? undefined : t('services.prune.deletedElsewhere', { place, command });
+  }
+  return grace ?? (isNamed ? undefined : t('services.prune.placeNotSaid', { command }));
+}
+
 /** Why an image a config names stays, or undefined when none names it. */
 function heldByName(guid: string, scan: ConfigScanResult): string | undefined {
   const current = configService.getCurrentName();
@@ -308,8 +358,9 @@ function heldByName(guid: string, scan: ConfigScanResult): string | undefined {
  *
  * Safety model:
  * 1. In a config's active repos, or the grand of a configured fork -> protected, --force or not
- * 2. In any config's deletedRepositories within grace period, or without a readable date -> protected unless --force
- * 3. Otherwise -> orphaned (delete)
+ * 2. In any config's deletedRepositories, but deleted on another machine, or nobody can say where -> protected, --force or not
+ * 3. Deleted on this machine within grace period, or without a readable date -> protected unless --force
+ * 4. Otherwise -> orphaned (delete)
  *
  * A hosted run reads one config, while the machine may hold images of other configs and teams: there only an image this
  * config archived itself, past its grace time, is an orphan, and `force` does not end that time.
@@ -318,10 +369,13 @@ function heldByName(guid: string, scan: ConfigScanResult): string | undefined {
  */
 export async function analyzePrune(
   remoteGuids: string[],
-  options: AnalyzeOptions = {}
+  options: AnalyzeOptions
 ): Promise<PruneAnalysis> {
   const hosted = currentRequestContext() !== undefined;
-  const graceDays = resolveGraceDays(options, await configService.getCurrent(), hosted);
+  const config = await configService.getCurrent();
+  const { machine, isNamed = false } = options;
+  const here = serverOf(config, machine);
+  const graceDays = resolveGraceDays(options, config, hosted);
   const force = !hosted && options.force === true;
   const forceAvailable = !hosted && options.forceAvailable !== false;
   const scan = await scanConfigs();
@@ -332,7 +386,9 @@ export async function analyzePrune(
     const named = heldByName(guid, scan);
     if (named !== undefined) return named;
     if (archivedAt === undefined) return hosted ? NOT_KNOWN : undefined;
-    return force ? undefined : heldByGrace(archivedAt, graceDays, { forceAvailable, now });
+    const grace = force ? undefined : heldByGrace(archivedAt, graceDays, { forceAvailable, now });
+    const places = scan.deletedOn.get(keyOf(guid)) ?? [];
+    return heldAsArchived({ guid, machine, here, places, isNamed, grace });
   };
 
   const analysis: PruneAnalysis = { orphaned: [], protected: [], configsRead: scan.configsRead };

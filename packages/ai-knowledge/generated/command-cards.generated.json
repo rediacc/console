@@ -2578,7 +2578,7 @@
       "sourcesHash": "6392c07202164caab5be3a367bc68d93cbe65d20c2fde4518b513ec3ff5bd0b7"
     },
     "machine prune": {
-      "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images that no config on this computer names: a copy at once, anything else after at least seven days. Check --dry-run first. A hosted run ends no image. --push-bases lists the base copies that pushes have kept there; an AI and a hosted run get that list only, and a person removes.",
+      "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images no config here names: a copy at once, others after seven days or more, a deleted app's only on the machine where it was deleted. Check --dry-run first. A hosted run ends no image. --push-bases lists base copies of pushes; an AI and a hosted run get that list only, and a person removes.",
       "for": ["prune a machine", "clean orphaned resources"],
       "notFor": [],
       "questions": [
@@ -2601,9 +2601,9 @@
       "review": {
         "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "8327a195e19f045e6c452d9e8a117a4f784e6fceadd1f0e5ae733652bdf6f6a8"
+        "sourceHash": "69fd0c4ab28e0cfe129499a73d1964503c7a190f0b466ff1b58e700927d753bd"
       },
-      "sourcesHash": "03be42413223c658bd2ecfa996358eb4d24bb77dcaffc6136c4dba9a05bc7dcc"
+      "sourcesHash": "c42885ffffc7d7fbeeaeefe923d39538b0d8998925815395aa77f42e2e10199c"
     },
     "machine remove": {
       "purpose": "Removes a machine from the config only and frees its place in the plan, unless the config has that server under another name too; the machine itself keeps running. Deleted apps that it still keeps are named: without the machine in the config they cannot be brought back from here.",

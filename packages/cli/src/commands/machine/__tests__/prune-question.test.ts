@@ -15,7 +15,7 @@ const LEFTOVERS =
 
 const mocks = vi.hoisted(() => ({
   images: [] as Record<string, unknown>[],
-  archived: [] as { repositoryGuid: string; deletedAt: string }[],
+  archived: [] as object[],
   expired: [] as unknown[],
   others: {} as Record<string, unknown>,
   /** What happened, in order: looks, the question, the job and the deletes. */
@@ -254,7 +254,8 @@ describe('what the force options take in addition', () => {
   it.each([[['--force']], [['--grace-days', '0']]])(
     '%j: the disks whose time in the archive is not over',
     async (flags) => {
-      mocks.archived = [{ repositoryGuid: APP, deletedAt: new Date().toISOString() }];
+      const placement = { machine: 'prod' };
+      mocks.archived = [{ repositoryGuid: APP, placement, deletedAt: new Date().toISOString() }];
       await prune('--orphaned-repos');
       expect(mocks.question).not.toContain(APP.slice(0, 8));
       expect(mocks.question).not.toContain('not over yet');
@@ -377,7 +378,8 @@ it('a service names the archived entries that it can drop', async () => {
 it('a service names no disk, since it deletes none, and hands the question to the caller', async () => {
   mocks.answer = undefined;
   // One that this config has archived itself, and its time is over.
-  mocks.archived = [{ repositoryGuid: COPY, deletedAt: '2020-01-01T00:00:00.000Z' }];
+  const placement = { machine: 'prod' };
+  mocks.archived = [{ repositoryGuid: COPY, placement, deletedAt: '2020-01-01T00:00:00.000Z' }];
   mocks.look = looked(LEFTOVERS);
   const context = { output: createOutputState(), stdout: [], stderr: [] as string[] };
   const run = runInRequestContext(context, () => prune('--orphaned-repos', '--prune-unknown'));

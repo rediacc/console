@@ -98,6 +98,7 @@ const doc = RdcConfigSchema.parse({
       },
       {
         repositoryGuid: guid(8),
+        placement: { machine: 'prod' },
         name: 'older',
         tag: 'latest',
         credential: 'pass-8',
@@ -648,7 +649,7 @@ describe('the delete of a fork', () => {
 describe('a deleting command sees what protects an image', () => {
   it('machine prune protects the live and the recently archived repositories', async () => {
     const { result } = await onSlice('machine prune', { positionals: { name: 'prod' } }, () =>
-      analyzePrune([2, 3, 5, 6, 7, 8, 30].map(guid), { graceDays: 30 })
+      analyzePrune([2, 3, 5, 6, 7, 8, 30].map(guid), { machine: 'prod', graceDays: 30 })
     );
     // 8 was archived by this config more than 30 days ago; 30 is unknown to it and may be another config's.
     expect(result.orphaned.map((item) => item.guid)).toEqual([guid(8)]);

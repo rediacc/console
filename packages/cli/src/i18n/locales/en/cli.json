@@ -6249,6 +6249,8 @@
       "keepNotKnown": "\"{{machine}}\" gave no readable answer of the delete of {{guid}}, so it is not known whether it is kept. The deleted apps of the machine: rdc repo deleted list -m {{machine}}",
       "setAside": "{{guid}} is set aside on \"{{machine}}\" and not deleted before {{when}}. Its space is not free until then.",
       "noOrphaned": "No orphaned entries found",
+      "deletedElsewhere": "it was deleted on \"{{place}}\", and not here. To delete it here too: {{command}}",
+      "placeNotSaid": "its archived record does not say where it was deleted. To delete it here: {{command}}",
       "lastKeysKept": "{{count}} archived record(s) older than 90 days stay, because each holds the only copy of a disk key:",
       "lastKeysPurge": "The command beside a record deletes it for good, with that key.",
       "serviceKeepsImages": "this service cannot read every config that may name the image, so it deletes none; run 'rdc machine prune <machine> --orphaned-repos' with rdc on a computer"

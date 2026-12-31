@@ -7,7 +7,7 @@ order: 2
 language: ko
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "da6a052784b408c0"
+sourceHash: "5cb86ebd591a4371"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1159,6 +1159,7 @@ rdc machine prune <name> [options]
 - remove stale snapshots on a machine
 - free space on a server
 - garbage collect a machine
+- what have pushes left on a server
 
 **{{t:cliReference.cardLabels.for}}**
 

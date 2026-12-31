@@ -95,10 +95,11 @@ export async function archivedNames(): Promise<Map<string, string>> {
 
 /**
  * Read the machine's repository images and judge each one. Read-only: one `list all` probe, then config reads.
+ * `isNamed`: the caller means one image, by its GUID and this machine.
  */
 export async function classifyMachineRepos(
   machineName: string,
-  options: { debug?: boolean } = {}
+  options: { debug?: boolean; isNamed?: boolean } = {}
 ): Promise<MachineRepoVerdict[]> {
   const status = await fetchMachineStatus(machineName, {
     sections: ['repositories', 'system'],
@@ -108,7 +109,12 @@ export async function classifyMachineRepos(
   if (repos.length === 0) return [];
   const analysis = await analyzePrune(
     repos.map((r) => r.name),
-    { forceAvailable: false, machineNow: machineClock(status) }
+    {
+      machine: machineName,
+      isNamed: options.isNamed,
+      forceAvailable: false,
+      machineNow: machineClock(status),
+    }
   );
   const orphaned = new Map(analysis.orphaned.map((c) => [c.guid, c.reason]));
   const protectedReasons = new Map(analysis.protected.map((c) => [c.guid, c.reason]));
@@ -201,7 +207,7 @@ export async function deleteRepoImageByGuid(
 }
 
 /** How a caller judged an image, so the same judgement is made again before the delete. */
-export interface DeleteJudgement extends AnalyzeOptions {
+export interface DeleteJudgement extends Omit<AnalyzeOptions, 'machine'> {
   forceDeleteMounted?: boolean;
   /** `--prune-unknown`: an image the machine records as a fork stays. */
   keepForks?: boolean;
@@ -235,6 +241,7 @@ async function whyKeep(
   // The configs come last, so nothing but the delete follows their reading.
   const analysis = await analyzePrune([guid], {
     ...judgement,
+    machine: machineName,
     quietUnknown: true,
     machineNow: machineClock(status),
   });
