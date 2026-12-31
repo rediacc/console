@@ -28,6 +28,11 @@ export const CONSOLE_AUDIT_TYPES = [
   // Emitted by the AI assistant plans, not by the console exec path.
   'console.ai.approval',
   'console.ai.mode',
+  // Who may read a chat of another member, and that it ended.
+  'console.ai.shared',
+  'console.ai.share_ended',
+  // A recipe whose steps one passkey tap allowed.
+  'console.recipe_grant',
   'console.feedback.sent',
   'console.feedback.declined',
   // Forensics investigation (PLAN-forensics-investigation D3, D4).
@@ -172,6 +177,39 @@ const aiMode = z.strictObject({
     previous: z.enum(['ask', 'auto', 'skip']).optional(),
     source: z.enum(['user', 'judge']),
     method: stepUpMethod.nullable(),
+  }),
+});
+
+const conversation = {
+  conversationId: z.string().min(1).max(200),
+  granteeUserId: z.string().min(1).max(200),
+};
+
+const aiShared = z.strictObject({
+  ...envelope,
+  type: z.literal('console.ai.shared'),
+  data: z.strictObject({ ...conversation, access: z.enum(['read', 'reply']) }),
+});
+
+const aiShareEnded = z.strictObject({
+  ...envelope,
+  type: z.literal('console.ai.share_ended'),
+  data: z.strictObject({
+    ...conversation,
+    /** The owner of the chat took it back, an owner or admin of the organization did, or the member left it. */
+    by: z.enum(['owner', 'admin', 'self']),
+  }),
+});
+
+const recipeGrant = z.strictObject({
+  ...envelope,
+  type: z.literal('console.recipe_grant'),
+  data: z.strictObject({
+    recipeHash: digest,
+    stepCount: z.number().int().min(1),
+    pathKeys: z.array(z.string().min(1).max(200)),
+    expiresAt: z.iso.datetime(),
+    method: stepUpMethod,
   }),
 });
 
@@ -357,6 +395,9 @@ export const ConsoleAuditEventSchema = z.discriminatedUnion('type', [
   reveal,
   aiApproval,
   aiMode,
+  aiShared,
+  aiShareEnded,
+  recipeGrant,
   feedbackSent,
   feedbackDeclined,
   forensicsOpen,

@@ -43,6 +43,15 @@ const DATA: Record<(typeof CONSOLE_AUDIT_TYPES)[number], Record<string, unknown>
   'console.reveal': { pathKey: 'repo secret list', method: 'password' },
   'console.ai.approval': { pathKey: 'repo up', decision: 'approved' },
   'console.ai.mode': { mode: 'ask', previous: 'auto', source: 'judge', method: null },
+  'console.ai.shared': { conversationId: 'c-1', granteeUserId: 'u-2', access: 'read' },
+  'console.ai.share_ended': { conversationId: 'c-1', granteeUserId: 'u-2', by: 'self' },
+  'console.recipe_grant': {
+    recipeHash: 'a'.repeat(64),
+    stepCount: 2,
+    pathKeys: ['repo create', 'repo up'],
+    expiresAt: '2026-11-23T11:00:00.000Z',
+    method: 'passkey',
+  },
   'console.feedback.sent': { feedbackId: 'f-1' },
   'console.feedback.declined': { runId: 'run-1', pathKey: 'repo up' },
   'console.forensics.open': {
