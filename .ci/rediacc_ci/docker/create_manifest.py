@@ -30,6 +30,8 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
+import time
 
 from rediacc_ci import log
 from rediacc_ci.well_known import IMAGE_REGISTRY
@@ -229,15 +231,33 @@ def _bash_reason(exc: OSError) -> str:
     return "command not found"
 
 
+# Waits before the next try, in seconds: the registry has named a source as not found one second after its push had ended (run 52992325995).
+SOURCE_WAITS_S = (3.0, 6.0, 12.0)
+
+
+def _created(manifest_tag: str, sources: list[str], sleep=time.sleep) -> bool:
+    """One `imagetools create`, repeated while the registry does not know a source yet. Any other failure ends it at once."""
+    argv = ["buildx", "imagetools", "create", "-t", manifest_tag, *sources]
+    for wait in (*SOURCE_WAITS_S, None):
+        with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as err:
+            rc = _docker(argv, line=DOCKER_CREATE_LINE, stderr=err)
+            err.seek(0)
+            said = err.read()
+        sys.stderr.write(said)
+        if rc == 0:
+            return True
+        if wait is None or not any(s + ": not found" in said for s in sources):
+            return False
+        log.warn("The registry does not know a source yet; asking again in %d s" % wait)
+        sleep(wait)
+    return False
+
+
 def create_manifest(manifest_tag: str, sources: list[str]) -> bool:
     """`create_manifest()` (:124-140). False is the twin's `return 1`."""
     log.step("Creating manifest: %s" % manifest_tag)
 
-    created = _docker(
-        ["buildx", "imagetools", "create", "-t", manifest_tag, *sources],
-        line=DOCKER_CREATE_LINE,
-    )
-    if created != 0:
+    if not _created(manifest_tag, sources):
         log.error("Failed to create manifest: %s" % manifest_tag)
         return False
 

@@ -423,6 +423,34 @@ def test_the_registry_override_reaches_the_argv() -> None:
     assert "ghcr.io/other/api:1-amd64" in recorded("a-registry-override")[3]
 
 
+@pytest.mark.parametrize(
+    ("answers", "created", "waits"),
+    [
+        (["ERROR: r/api:1-arm64: not found", ""], True, [3.0]),
+        (["ERROR: r/api:1-arm64: not found"] * 4, False, [3.0, 6.0, 12.0]),
+        (["ERROR: unauthorized"], False, []),
+        (["ERROR: r/other:1: not found"], False, []),
+    ],
+)
+def test_a_source_the_registry_does_not_know_yet_is_asked_for_again(
+    monkeypatch, capsys, answers, created, waits
+) -> None:
+    said = iter(answers)
+
+    def docker(_args, *, stderr, **_line):
+        text = next(said)
+        stderr.write(text)
+        return 1 if text else 0
+
+    monkeypatch.setattr(port, "_docker", docker)
+    slept: list[float] = []
+    sources = ["r/api:1-amd64", "r/api:1-arm64"]
+    assert port._created("r/api:1", sources, sleep=slept.append) is created
+    assert slept == waits
+    assert next(said, None) is None
+    assert answers[0] in capsys.readouterr().err
+
+
 def test_a_failing_create_stops_before_the_latest_manifest() -> None:
     """`set -e` at the top level: no summary, no verification, exit 1."""
     returncode, _, stderr, calls = recorded("a-failing-create")
@@ -557,8 +585,8 @@ def test_a_planted_dropped_arch_is_caught_only_by_the_call_log(tmp_path: pathlib
     """
     source = PORT_FILE.read_text(encoding="utf-8")
     plant = source.replace(
-        '        ["buildx", "imagetools", "create", "-t", manifest_tag, *sources],',
-        '        ["buildx", "imagetools", "create", "-t", manifest_tag, *sources[:1]],',
+        '    argv = ["buildx", "imagetools", "create", "-t", manifest_tag, *sources]',
+        '    argv = ["buildx", "imagetools", "create", "-t", manifest_tag, *sources[:1]]',
     )
     assert plant != source, "the plant did not apply; the control is broken, not the gate"
 
