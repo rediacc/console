@@ -77,6 +77,12 @@ describe('a licence error', () => {
     expect(read(functionName, { stderr: LICENSE, error })).toMatchObject({ reason: 'missing' });
   });
 
+  it('is read in an install, whose text alone says that the copy has no licence', () => {
+    const error = 'command failed: exit status 10';
+    const said = read('repository_install', { stdout: LICENSE, error });
+    expect(said).toMatchObject({ reason: 'missing' });
+  });
+
   it('control: the lines of another call are read', () => {
     expect(read('repository_fork', { stderr: LICENSE })).toMatchObject({ reason: 'missing' });
   });
