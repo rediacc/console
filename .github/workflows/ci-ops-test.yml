@@ -322,7 +322,9 @@ jobs:
       # (private/renet/docs/NETWORK_ISOLATION.md): TestEBPF_Bind6DualStackReachableFromV4
       # fails if a future change re-introduces a [::] -> specific-v6
       # rewrite that breaks v4 healthchecks.
+      # On one leg: it is the same test on each of the seven, and it took over 8 of their 20 minutes (run 52887715494).
       - name: "Test: eBPF socket-isolation behavior"
+        if: matrix.shard == 1
         run: |
           cd private/renet
           sudo env "PATH=$PATH" "GOPATH=$(go env GOPATH)" "GOCACHE=$(go env GOCACHE)" \

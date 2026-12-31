@@ -108,8 +108,6 @@ const JOB_BUDGET_CAPS = [
   { job: 'Renet embed assets', budgetMin: 20 },
   // #641f4f0e (2026-10-06, deferral DEFAULT executed): main-only, it promotes the whole edge channel (1,123 objects and growing) where a PR promotes its own (69); main measured 11.2-14.6 min for a month, then cancelled twice at 15.7 (run 37394654719).
   { job: 'Validate Promotion', budgetMin: 20 },
-  // Provisional like its row in check-lane-budget.ts (#9f92c43e, expires there 2026-12-30): the weekly trace rotation runs a third of the gates under strace; its timeout-minutes in ci.yml is 45.
-  { job: 'Trace rotation', budgetMin: 45 },
 ];
 
 /** The one-line reason recorded for a job that ended failed, timed out, stuck or cancelled. */
@@ -1917,8 +1915,18 @@ const monitor = async ({ github, context, core }) => {
           for (const v of verdicts.filter((x) => x.infra && !x.retry)) {
             console.log(`Infra stall NOT retried: ${v.reason}`);
           }
-          if (await forceCancel(budgetMsg, { preamble: budgetMsg, cause: CANCEL_CAUSE_BUDGET }))
+          // Operator ruling ASKED:2026-12-31T04:33Z ("Yes, let them go on"): a job over its limit does not take the others down. It ends red at its own `timeout-minutes`, which check:ci-lane-budget holds at the budget or below, and the others report. Only a run over its own budget still cancels.
+          if (budgetMessages.every((m) => m.job)) {
+            for (const m of budgetMessages) {
+              core.error(
+                `${m.text}. The job ends at its timeout-minutes, and the other jobs go on.`
+              );
+            }
+          } else if (
+            await forceCancel(budgetMsg, { preamble: budgetMsg, cause: CANCEL_CAUSE_BUDGET })
+          ) {
             return;
+          }
         }
       }
     }

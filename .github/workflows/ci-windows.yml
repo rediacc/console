@@ -73,55 +73,15 @@ jobs:
         env:
           REDIACC_AGENT: '1'
         run: |
-          set -u
           WINPID=$(cat "/proc/$$/winpid")
           renet process-ancestry --pid "$WINPID" --keys REDIACC_AGENT | jq -c .
-          # The chain from inside a nested call like the one below: Git Bash can end the shell in between, and then the walk ends below this shell.
-          NESTED=$(bash -c "REDIACC_ALLOW_GRAND_REPO='*' node -e 'require(\"node:child_process\").spawnSync(\"renet\", [\"process-ancestry\", \"--pid\", String(process.pid), \"--keys\", \"REDIACC_AGENT,REDIACC_ALLOW_GRAND_REPO\"], { stdio: \"inherit\" })'")
-          echo "$NESTED" | jq -c .
-          echo "$NESTED" | jq -e '.ancestors[0].env.REDIACC_ALLOW_GRAND_REPO == "*"' > /dev/null || { echo "the nested call does not show the override"; exit 1; }
-          RDC="node packages/cli/dist/cli-bundle.cjs"
-          OUT=$(bash -c "REDIACC_ALLOW_GRAND_REPO='*' $RDC --config winguard term connect guard-probe -c 'echo reached'" 2>&1) && { echo "injected override was honored"; exit 1; }
-          echo "$OUT"
-          # Both override refusals (verified-ancestry and unverifiable-origin) name the machine and say the override is not accepted.
-          echo "$OUT" | tr -d '\134' | grep -qF 'Direct machine access to "guard-probe"' || { echo "no machine-access refusal"; exit 1; }
-          echo "$OUT" | grep -qE "not accepted|origin could not be verified" || { echo "refusal did not reject the injected override"; exit 1; }
+          bash .ci/scripts/quality/windows-injected-override.sh
 
       # Git Bash ends the program that opened its window, and so does this step: the shell in it is a person's, and its chain ends there.
       # An agent started from it is told to open a new terminal. A person without an agent is not refused: the command goes on, and fails later for want of a key or at the closed port.
       - name: "Guard: in a window whose opener has ended, an agent is told what to do and a person is not refused"
         run: |
-          set -u
-          node packages/cli/dist/cli-bundle.cjs config init winwindow
-          node packages/cli/dist/cli-bundle.cjs --config winwindow machine add closed-port --ip 127.0.0.1 --user probe --port 1
-          cat > window.mjs <<'JS'
-          import { spawn, spawnSync } from 'node:child_process';
-          import { appendFileSync, writeFileSync } from 'node:fs';
-          const [opener] = process.argv.slice(2);
-          if (opener) {
-            const env = { ...process.env, REDIACC_ALLOW_GRAND_REPO: '*' };
-            spawn(process.execPath, ['window.mjs'], { detached: true, stdio: 'ignore', env }).unref();
-          } else {
-            await new Promise((done) => setTimeout(done, 3000)); // the opener has ended by then
-            const connect = ['packages/cli/dist/cli-bundle.cjs', '--config', 'winwindow', 'term', 'connect', 'closed-port', '-c', 'echo reached'];
-            const run = (command, args, more) => {
-              const { stdout, stderr } = spawnSync(command, args, { encoding: 'utf8', timeout: 90000, env: { ...process.env, ...more } });
-              return `${stdout}${stderr}`;
-            };
-            writeFileSync('chain.txt', run('renet', ['process-ancestry', '--pid', String(process.pid), '--keys', 'REDIACC_AGENT,REDIACC_ALLOW_GRAND_REPO'], {}));
-            writeFileSync('agent.txt', run(process.execPath, connect, { REDIACC_AGENT: '1' }));
-            writeFileSync('person.txt', run(process.execPath, connect, {}));
-            appendFileSync('window-done.txt', 'done');
-          }
-          JS
-          node window.mjs open
-          for _ in $(seq 100); do [ -e window-done.txt ] && break; sleep 2; done
-          head -c 2000 chain.txt agent.txt person.txt
-          [ -e window-done.txt ] || { echo "the window did not answer"; exit 1; }
-          jq -e '.end == "parent_gone" and (.ancestors | length) == 1' chain.txt > /dev/null || { echo "the opener is still there"; exit 1; }
-          grep -qF "open a new terminal and set it there" agent.txt || { echo "the agent is not told what to do"; exit 1; }
-          [ -s person.txt ] || { echo "the person got no answer"; exit 1; }
-          if grep -qF "Direct machine access" person.txt; then echo "a person without an agent is refused"; exit 1; fi
+          bash .ci/scripts/quality/windows-orphan-window.sh
 
       - name: "Smoke: config init, machine add and scan-keys against a closed port"
         run: |

@@ -336,7 +336,7 @@ def _tracing_jobs_without_tools(text: str) -> tuple[int, list[str]]:
     return len(tracing), lacking
 
 
-@pytest.mark.parametrize("name", ["ci.yml", "ci-quality.yml"])
+@pytest.mark.parametrize("name", ["ci-quality.yml"])
 def test_every_job_that_traces_gates_installs_their_tools_first(name: str) -> None:
     text = pathlib.Path(paths.from_root(".github", "workflows", name)).read_text(encoding="utf-8")
     assert _tracing_jobs_without_tools(text) == (1, [])

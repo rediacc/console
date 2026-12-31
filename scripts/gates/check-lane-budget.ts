@@ -286,14 +286,6 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
       '#641f4f0e (2026-10-06, deferral DEFAULT executed): main promotes the whole edge channel (1,123 objects, growing), main measured 11.2-14.6 min for a month and 15.7 twice (run 37394654719); timeout 20',
   },
   {
-    job: 'trace-rotation',
-    p90Minutes: 40,
-    timeoutMinutes: 45,
-    expires: '2027-01-13',
-    ruling:
-      'BLOCKER: tip red repair #9f92c43e (lead d778be9d, 2026-12-16), NOT an operator ruling: the cap is PROVISIONAL and expires 2027-01-13 (review finding 65851242.1; moved once from 2026-12-30 on 2026-12-31, because the job runs on main alone and branch 1121-1 has not merged, the operator is asked), after which the gate is red until the job is measured, ruled on or the row removed. ci.yml job trace-rotation (ebb0fa3303, W3.3 of PLAN-ciquick-cpu) runs only on the weekly schedule and on a dispatch, never on a pull request or push, and traces a third of the estate under strace (trace-honest.ts --rotation auto --mode both --sparse-top 10). It cannot fit 15: the tracked trace ledger prices the costliest of the three buckets at 1192 s (about 20 min) of serial trace time, before the sparse rebuilds, the www and CLI builds and the setup. timeout 45 and p90 40 stay what the commit set; the job has no measured run (no sampled PR run carries it), so the cap is revisited after 10 measured scheduled runs',
-  },
-  {
     job: 'test-e2e-k8s-ceph',
     p90Minutes: 20,
     timeoutMinutes: 25,
@@ -366,12 +358,6 @@ export interface JobP90Seed {
 }
 // The 2026-11-15 refresh measured every earlier seed; a new call site with no measured run adds one here with its derivation and ruling.
 export const JOB_P90_SEEDS: readonly JobP90Seed[] = [
-  {
-    label: 'Trace rotation',
-    minutes: 40,
-    derivation:
-      'tip red repair #9f92c43e (trace-rotation, ci.yml, added by ebb0fa3303 on 2026-12-11, scheduled and workflow_dispatch only): the job has never run in a sampled run, since no pull request or push carries it and the 2026-12-13 scheduled run (49119701067) was red. The tracked trace ledger prices the costliest rotation bucket at 1192 s (about 20 min) of serial trace time (buckets 1192, 1132 and 1192 s over 98, 98 and 100 gates), before the sparse rebuilds of the ten costliest gates, the CLI and www builds and the setup. The seed is the 40-minute cap of its JOB_BUDGET_CAPS row, an upper bound and not a measurement, under timeout-minutes 45. Replace it with the p90 of the first refresh that samples a scheduled run holding the job.',
-  },
   {
     label: 'Windows / Windows lane',
     minutes: 6.2,

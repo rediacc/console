@@ -1601,7 +1601,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/scripts/lib | 1 | .sh 1 |
 | .ci/scripts/ops | 1 | .ts 1 |
 | .ci/scripts/private/license-mint | 3 | .go 1, .mod 1, .sum 1 |
-| .ci/scripts/quality | 183 | .py 181, .json 1, .mjs 1 |
+| .ci/scripts/quality | 186 | .py 181, .mjs 2, .sh 2, .json 1 |
 | .ci/scripts/quality/lib | 1 | .py 1 |
 | .ci/scripts/security | 2 | .py 2 |
 | .ci/scripts/test | 2 | .sh 1, .ts 1 |
@@ -1681,7 +1681,7 @@ Scans: every `.github/workflows/*.yml` that calls a reusable workflow, folded to
 | `cd-release-edge.yml` | 6 | `edge-record` | - |
 | `ci.yml` | 0 | `duplicate-run` | - |
 | `ci.yml` | 1 | `initialize` | - |
-| `ci.yml` | 2 | `breakpoint-lifecycle`, `build-devcontainer`, `build-renet`, `cancel-watchdog`, `cd-preflight`, `check-release-state`, `label-guide`, `plan-groups`, `quality`, `run-sh-tests`, `trace-rotation` | `ci-build-docker.yml`, `ci-build-renet.yml`, `ci-quality.yml` |
+| `ci.yml` | 2 | `breakpoint-lifecycle`, `build-devcontainer`, `build-renet`, `cancel-watchdog`, `cd-preflight`, `check-release-state`, `label-guide`, `plan-groups`, `quality`, `run-sh-tests` | `ci-build-docker.yml`, `ci-build-renet.yml`, `ci-quality.yml` |
 | `ci.yml` | 3 | `build-cli`, `build-docker-fast`, `e2e-dependency-probe`, `ops-tests`, `package-tests`, `review-gate`, `tests`, `windows-lane` | `ci-build-cli.yml`, `ci-build-docker.yml`, `ci-ops-test.yml`, `ci-windows.yml`, `ct-e2e-probe.yml`, `ct-tests.yml` |
 | `ci.yml` | 4 | `build-docker`, `elite-run-test`, `update-flow-test` | `ci-build-docker.yml`, `ct-update-flow.yml` |
 | `ci.yml` | 5 | `stage-artifacts`, `stage-artifacts-release` | `cd-stage.yml` |

@@ -12,8 +12,6 @@ The K=5 ledger is the ledger (deleted in commit:936280cd35)
 
 from __future__ import annotations
 
-import pytest
-
 from rediacc_ci.ci import assert_ci_complete as port
 from rediacc_ci.tests import differential as diff
 
@@ -29,7 +27,7 @@ def all_green() -> dict[str, str]:
 
 
 # Jobs the retired twin never knew, because they were added to the port after its answers were frozen. Their env keys are removed from the twin's side (its goldens are keyed by the env it saw) and the one line the port adds for each is accounted for explicitly, never by loosening the byte comparison.
-PORT_ONLY_JOBS = ("PLAN_GROUPS", "TRACE_ROTATION")
+PORT_ONLY_JOBS = ("PLAN_GROUPS",)
 TWIN_BLIND = (*("RESULT_%s" % job for job in PORT_ONLY_JOBS), "GITHUB_EVENT_NAME")
 
 
@@ -299,15 +297,3 @@ def test_plan_groups_stays_hard_on_a_pointer_bump_pull_request() -> None:
     rc, _out, err = port_only(env)
     assert rc == 1
     assert "✗ PLAN_GROUPS: failure (hard-required" in err
-
-
-@pytest.mark.parametrize(
-    ("verdict", "rc"), [("success", 0), ("skipped", 0), ("failure", 1), ("", 1)]
-)
-def test_trace_rotation_is_soft_on_every_event(verdict: str, rc: int) -> None:
-    """The weekly job is skipped on a pull request and a push, and a failed or missing result is still red. The twin predates it, so the port is driven alone."""
-    for event in ("pull_request", "schedule"):
-        env = {**all_green(), "GITHUB_EVENT_NAME": event, "RESULT_TRACE_ROTATION": verdict}
-        code, _out, err = port_only(env)
-        assert code == rc, (event, err)
-        assert ("TRACE_ROTATION: %s (soft-required" % (verdict or "<unset>") in err) == bool(rc)

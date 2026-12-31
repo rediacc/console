@@ -1922,11 +1922,11 @@ jobs:
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
-    # One leg runs the gates, one the suite of rdc (11m49 of the gates leg in run 52767197253, which reached the 20 minutes), the others a third of the portal suite each. The suite needs 1,320 to 1,850 s of CPU time (measured 2026-12-26 on a workstation); on a runner the whole of it was cut after 11m34 in run 52009317304, and one half of it took 12.5 minutes in run 52449196660, over the 12 of a job.
+    # One leg runs the gates, one the suite of rdc (11m49 of the gates leg in run 52767197253, which reached the 20 minutes), one the hook guards against their own mutants (12m06 of the gates leg in run 52887715494, which was cut at 20), the others a third of the portal suite each. The suite needs 1,320 to 1,850 s of CPU time (measured 2026-12-26 on a workstation); on a runner the whole of it was cut after 11m34 in run 52009317304, and one half of it took 12.5 minutes in run 52449196660, over the 12 of a job.
     strategy:
       fail-fast: false
       matrix:
-        part: [gates, rdc, 1, 2, 3]
+        part: [gates, hooks, rdc, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -1970,14 +1970,14 @@ jobs:
           build-packages: 'true'
 
       - name: Load gate toolchain pins
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.part == 'gates' || matrix.part == 'hooks') }}
         run: |
           PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain pairs >> "$GITHUB_ENV"
           PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain report
 
       # The tutorial healthcheck headroom gate imports yaml, so this lane installs it at the pin the pins step above exports.
       - name: PyYAML for the tutorial healthcheck gate
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.part == 'gates' || matrix.part == 'hooks') }}
         run: |
           for attempt in 1 2 3; do python3 -m pip install --user --disable-pip-version-check "PyYAML==${PYYAML_VERSION}" && break; [ "$attempt" = 3 ] && exit 1; sleep 10; done
           python3 -c "import yaml; print('PyYAML', yaml.__version__)"
@@ -1987,7 +1987,7 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.account_portal
 
       - name: Account portal unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part != 'gates' && matrix.part != 'rdc' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part != 'gates' && matrix.part != 'hooks' && matrix.part != 'rdc' }}
         run: npm run check:ci-test-account-web -- --shard=${{ matrix.part }}/3
 
       - name: Check config-migration runner + fixtures
@@ -2114,13 +2114,13 @@ jobs:
 
       # The suites of the guards judge commands such as `git checkout main` in this checkout, which has one commit and no branch `main`. Commits and trees only, as in quality-branch.
       - name: The branch main and its history, for the suites of the hook guards
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'hooks' }}
         run: git fetch --no-tags --no-recurse-submodules --filter=blob:none --unshallow origin +refs/heads/main:refs/remotes/origin/main +refs/heads/main:refs/heads/main
 
       # The same file's hook arm: every hook guard that declares DEFECT or
       # MUTANTS, planted into a scratch copy, must turn its own suite red.
       - name: Guard mutations (hook guards)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'hooks' }}
         run: npm run check:ci-guard-mutations-hooks
 
       # A tutorial app healthcheck sized while watching a fast machine aborts the

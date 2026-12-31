@@ -1,6 +1,6 @@
 """The CI time budget verdict in `.ci/scripts/ci/watchdog-monitor.cjs` (operator spec W, `agent/plans/_done/PLAN-ci-time-budget.md` T1.1-T1.5, T4.2, T4.3): every job finishes in 15 minutes or less (two ruled caps: E2E K8s Ceph 25, E2E K8s Multinode 30), and the whole pipeline in ~35 minutes (D-W1).
 
-P4 split the one mode switch in two (#a631eaf1): the PER-JOB budget is enforced (a live job over its budget force-cancels the run through `forceCancel`), and the RUN-level budget stays report-only until the wall-time p90 is at or under 35. A job cancelled at or past its budget was killed by its own timeout and is never auto-retried (T4.3).
+P4 split the one mode switch in two (#a631eaf1): the PER-JOB budget is enforced (a live job over its budget is named and ends at its own `timeout-minutes`, and since the operator ruling ASKED:2026-12-31T04:33Z it takes no other job down), and the RUN-level budget stays report-only until the wall-time p90 is at or under 35. A job cancelled at or past its budget was killed by its own timeout and is never auto-retried (T4.3).
 
 `evaluateBudget` is the pure decision function this suite drives directly, the same way `evaluateSupersession` and `evaluateCancelExemption` are already driven elsewhere in this family -- NOT a mirror of the boolean, but the exported function itself, so a reordered branch or a renamed field fails here rather than in a copy that agrees with itself by construction.
 
@@ -673,23 +673,20 @@ def _live(name: str, minutes: float) -> dict:
 PR_RUN = {"status": "in_progress", "event": "pull_request", "startedAgoMin": 20}
 
 
-def test_monitor_per_job_over_budget_force_cancels_with_the_annotation(gate, tmp_path):
+def test_monitor_per_job_over_budget_is_named_and_cancels_nothing(gate, tmp_path):
     trace = run_monitor(gate, tmp_path, [_live(LEG, 16)], PR_RUN)
-    gate.assert_eq(trace["actions"].count("force-cancel"), 1, "one force-cancel request")
-    reason = trace["outputs"].get("by_design_reason", "")
-    gate.assert_contains(
-        reason,
-        "CI BUDGET VIOLATION: '%s' ran 16.0m (budget 15m)" % LEG,
-        "the roster annotation carries the T4.2 text",
-    )
-    gate.assert_eq(trace["outputs"].get("by_design_kind"), "pipeline-cancelled", "run cancelled")
+    _assert_left_running_without_retry(gate, trace)
     entries = trace["budget"]["violations"]
     gate.assert_eq(
         [(e["name"], e["enforced"]) for e in entries], [(LEG, True)], "JSON records it enforced"
     )
-    gate.assert_contains(entries[0]["message"], "CI BUDGET VIOLATION: '", "with the same text")
+    gate.assert_contains(
+        entries[0]["message"],
+        "CI BUDGET VIOLATION: '%s' ran 16.0m (budget 15m)" % LEG,
+        "with the T4.2 text",
+    )
     gate.assert_eq(trace["budget"]["jobMode"], "enforce", "and names the per-job mode")
-    gate.log_pass("a live job over budget force-cancels the run with the T4.2 annotation")
+    gate.log_pass("a live job over budget is named, and the run goes on")
 
 
 def test_monitor_rollback_report_mode_cancels_nothing(gate, tmp_path):
@@ -739,7 +736,6 @@ def test_monitor_scheduled_run_is_recorded_never_cancelled(gate, tmp_path):
     run = {"status": "in_progress", "event": "schedule", "startedAgoMin": 40}
     trace = run_monitor(gate, tmp_path, [_live(LEG, 16)], run)
     gate.assert_not_contains(" ".join(trace["actions"]), "cancel", "a scheduled run never cancels")
-    gate.assert_eq(trace["outputs"].get("by_design_kind"), "left-uncancelled", "recorded as such")
     gate.assert_eq(trace["outputs"].get("continue"), "true", "and monitoring continues")
     kinds = sorted(e["kind"] for e in trace["budget"]["violations"])
     gate.assert_eq(kinds, ["job", "run"], "both overruns are in budget-violations.json")
@@ -1026,17 +1022,11 @@ def test_with_the_label_a_first_failure_leaves_the_other_jobs_running(gate, tmp_
     gate.log_pass("with the label a first failure cancels nothing and is still annotated (2 legs)")
 
 
-def test_the_label_does_not_hold_back_a_live_job_over_its_budget(gate, tmp_path):
-    """Budgets are enforced under the label: the fixture of the first monitor case, plus the label, still force-cancels with the T4.2 text."""
+def test_a_live_job_over_its_budget_goes_the_same_way_under_the_label(gate, tmp_path):
+    """The label answers for a job that failed. A job over its limit cancels nothing with it or without it."""
     trace = run_monitor(gate, tmp_path, [_live(LEG, 16)], PR_RUN, labels=[[HOLD]])
-    gate.assert_eq(trace["actions"], ["force-cancel"], "a live job at 16m of 15 cancels the run")
-    gate.assert_contains(
-        trace["outputs"].get("by_design_reason", ""),
-        "CI BUDGET VIOLATION: '%s' ran 16.0m (budget 15m)" % LEG,
-        "with the budget annotation",
-    )
-    gate.assert_eq(trace["outputs"].get("by_design_kind"), "pipeline-cancelled", "run cancelled")
-    gate.log_pass("the label does not exempt a live job over its budget")
+    _assert_left_running_without_retry(gate, trace)
+    gate.log_pass("the label changes nothing for a live job over its budget")
 
 
 def test_control_the_label_holds_a_job_inside_its_budget_and_a_failure_beside_it(gate, tmp_path):
@@ -1288,6 +1278,15 @@ def _assert_cancelled_without_retry(gate, trace: dict) -> None:
     gate.assert_eq(trace["outputs"].get("pending_rerun"), None, "no pending rerun handed on")
 
 
+def _assert_left_running_without_retry(gate, trace):
+    """A job over its limit ends at its own timeout-minutes; nothing else is cancelled and nothing runs again (operator ruling ASKED:2026-12-31T04:33Z)."""
+    gate.assert_eq(trace["actions"], [], "neither a cancel nor a rerun")
+    gate.assert_eq(trace["outputs"].get("continue"), "true", "and the other jobs are watched on")
+    gate.assert_contains(
+        trace["stdout"] + json.dumps(trace), "the other jobs go on", "the annotation says so"
+    )
+
+
 def test_infra_step_classifier_on_the_observed_and_the_test_steps(gate):
     verdict = _node_eval(
         gate,
@@ -1380,11 +1379,11 @@ def test_monitor_live_overrun_in_set_up_job_is_retried(gate, tmp_path):
     gate.log_pass("a live overrun stuck in 'Set up job' at attempt 1 holds a rerun")
 
 
-def test_monitor_runner_step_stall_at_the_attempt_cap_cancels(gate, tmp_path):
+def test_monitor_runner_step_stall_at_the_attempt_cap_is_not_retried(gate, tmp_path):
     run = dict(PR_RUN, attempt=2)
     trace = run_monitor(gate, tmp_path, [_stalled_live(PROBE_LEG, "Complete job")], run)
-    _assert_cancelled_without_retry(gate, trace)
-    gate.log_pass("a runner-owned stall at attempt 2 (MAX_ATTEMPTS) cancels without retry")
+    _assert_left_running_without_retry(gate, trace)
+    gate.log_pass("a runner-owned stall at attempt 2 (MAX_ATTEMPTS) is not run again")
 
 
 def test_runner_steps_are_an_overridable_parameter(gate):
@@ -1457,31 +1456,31 @@ def test_monitor_live_infra_stall_at_attempt_1_is_retried_not_cancelled(gate, tm
     gate.log_pass("a live overrun in 'Setup KVM Host' at attempt 1 holds a rerun, cancels nothing")
 
 
-def test_control_live_infra_stall_cancels_when_the_classifier_is_disabled(gate, tmp_path):
+def test_control_live_infra_stall_is_not_retried_when_the_classifier_is_disabled(gate, tmp_path):
     mutant = _mutant(gate, tmp_path)
     trace = run_monitor(
         gate, tmp_path, [_stalled_live(PROBE_LEG, "Setup KVM Host")], PR_RUN, watchdog=mutant
     )
-    _assert_cancelled_without_retry(gate, trace)
-    gate.log_pass("CONTROL: with isInfraStep disabled the same fixture cancels the pipeline")
+    _assert_left_running_without_retry(gate, trace)
+    gate.log_pass("CONTROL: with isInfraStep disabled the same fixture holds no rerun")
 
 
-def test_monitor_live_infra_stall_at_attempt_2_cancels_without_retry(gate, tmp_path):
+def test_monitor_live_infra_stall_at_attempt_2_is_not_retried(gate, tmp_path):
     run = dict(PR_RUN, attempt=2)
     trace = run_monitor(gate, tmp_path, [_stalled_live(PROBE_LEG, "Setup KVM Host")], run)
-    _assert_cancelled_without_retry(gate, trace)
+    _assert_left_running_without_retry(gate, trace)
     gate.assert_contains(trace["stdout"], "already at attempt 2/2", "the cap is the reason")
-    gate.log_pass("at attempt 2 (MAX_ATTEMPTS) an infra stall cancels without retry")
+    gate.log_pass("at attempt 2 (MAX_ATTEMPTS) an infra stall is not run again")
 
 
-def test_monitor_live_infra_stall_with_a_newer_run_cancels_without_retry(gate, tmp_path):
+def test_monitor_live_infra_stall_with_a_newer_run_is_not_retried(gate, tmp_path):
     run = dict(PR_RUN, newerRun=True)
     trace = run_monitor(gate, tmp_path, [_stalled_live(PROBE_LEG, "Setup KVM Host")], run)
-    _assert_cancelled_without_retry(gate, trace)
+    _assert_left_running_without_retry(gate, trace)
     gate.log_pass("a superseded head is never re-run for an infra stall")
 
 
-def test_monitor_live_infra_stall_under_no_auto_retry_cancels(gate, tmp_path):
+def test_monitor_live_infra_stall_under_no_auto_retry_is_not_retried(gate, tmp_path):
     trace = run_monitor(
         gate,
         tmp_path,
@@ -1489,29 +1488,29 @@ def test_monitor_live_infra_stall_under_no_auto_retry_cancels(gate, tmp_path):
         PR_RUN,
         labels=[["no-auto-retry"]],
     )
-    _assert_cancelled_without_retry(gate, trace)
-    gate.log_pass("the no-auto-retry label keeps an infra stall on the cancel path")
+    _assert_left_running_without_retry(gate, trace)
+    gate.log_pass("the no-auto-retry label keeps an infra stall without a rerun")
 
 
-def test_monitor_live_test_step_overrun_at_attempt_1_cancels_without_retry(gate, tmp_path):
+def test_monitor_live_test_step_overrun_at_attempt_1_is_not_retried(gate, tmp_path):
     """T4.3 preserved. Its control is the infra case above: the same job, attempt and minutes, only the step differs."""
     trace = run_monitor(gate, tmp_path, [_stalled_live(PROBE_LEG, "Run E2E Tests")], PR_RUN)
-    _assert_cancelled_without_retry(gate, trace)
-    gate.log_pass("a live overrun in a test step at attempt 1 still cancels without retry")
+    _assert_left_running_without_retry(gate, trace)
+    gate.log_pass("a live overrun in a test step at attempt 1 is not run again")
 
 
-def test_monitor_live_mixed_infra_and_test_overruns_cancel(gate, tmp_path):
+def test_monitor_live_mixed_infra_and_test_overruns_are_not_retried(gate, tmp_path):
     jobs = [
         _stalled_live(PROBE_LEG, "Setup KVM Host"),
         _stalled_live("E2E Dependency Probe / E2E Probe (04)", "Run E2E Tests"),
     ]
     trace = run_monitor(gate, tmp_path, jobs, PR_RUN)
-    _assert_cancelled_without_retry(gate, trace)
-    gate.log_pass("one test-step overrun beside an infra stall keeps the pipeline cancel")
+    _assert_left_running_without_retry(gate, trace)
+    gate.log_pass("one test-step overrun beside an infra stall holds no rerun")
 
 
-def test_monitor_pending_rerun_still_cancels_a_later_test_step_overrun(gate, tmp_path):
-    """Review 8aaf3a8e.1: a generation that inherits a pending rerun (an infra hold, or a transient classification) skipped enforcement entirely, so a test-step overrun arriving later was recorded as enforced and never cancelled."""
+def test_monitor_pending_rerun_still_names_a_later_test_step_overrun(gate, tmp_path):
+    """Review 8aaf3a8e.1: a generation that inherits a pending rerun (an infra hold, or a transient classification) skipped this branch entirely, so a test-step overrun arriving later was recorded as enforced and named nowhere."""
     trace = run_monitor(
         gate,
         tmp_path,
@@ -1519,8 +1518,8 @@ def test_monitor_pending_rerun_still_cancels_a_later_test_step_overrun(gate, tmp
         PR_RUN,
         WATCHDOG_PENDING_RERUN="true",
     )
-    _assert_cancelled_without_retry(gate, trace)
-    gate.log_pass("a pending rerun does not shield a later test-step overrun from the cancel")
+    _assert_left_running_without_retry(gate, trace)
+    gate.log_pass("a pending rerun does not hide a later test-step overrun")
 
 
 def test_monitor_pending_rerun_keeps_holding_for_a_later_infra_stall(gate, tmp_path):
