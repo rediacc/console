@@ -91,7 +91,12 @@ def test_a_read_only_command_told_to_change_no_machine_builds_no_renet(
 ):
     _world(tmp_path, monkeypatch, binary=binary)
     built = []
-    monkeypatch.setattr(local_common, "ensure_renet_built", lambda _env=None: not built.append(1))
+
+    def build(_env=None):
+        built.append(1)
+        return True
+
+    monkeypatch.setattr(local_common, "ensure_renet_built", build)
     monkeypatch.setenv("REDIACC_NO_PROVISION", hold)
     assert local_common.prepare_cli(argv=argv) is True
     assert bool(built) is builds
