@@ -682,6 +682,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
 
   const { text: stdout, bytes: stdoutBytes } = joinStdout(context.stdout);
   const stderr = runInRequestContext(context, () => spoken(context.stderr.join('\n')));
+  const reason = runInRequestContext(context, () => spoken(printedReason(stdout)));
   const common = {
     stdout,
     ...(stdoutBytes ? { stdoutBytes } : {}),
@@ -708,7 +709,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   }
 
   const failure = withWriteFailure(
-    toFailure(outcome.error, lastResult, Date.now() - started, stderr),
+    toFailure(outcome.error, lastResult, Date.now() - started, stderr.trim() || reason),
     context.config?.writeFailure
   );
   // A BUSY refusal is a structured result: the code, and the jobs that hold the scope with their attach commands.
@@ -771,6 +772,17 @@ function withRequestedExit(result: ExecuteResult, requested: number | undefined)
   return { ...result, success: false, exitCode: requested };
 }
 
+/** The message of the failure in the JSON answer a command printed (utils/errors.ts outputJsonError), or an empty text. */
+function printedReason(stdout: string): string {
+  try {
+    const answer = JSON.parse(stdout) as { errors?: { message?: unknown }[] | null } | null;
+    const message = answer?.errors?.[0]?.message;
+    return typeof message === 'string' ? message.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Turn however the command died into an ExecuteResult.
  *
@@ -778,6 +790,8 @@ function withRequestedExit(result: ExecuteResult, requested: number | undefined)
  * its message and, on a laptop, would have exited with that code. A
  * CommanderError is bad argv (a missing required option), which is the caller's
  * fault and worth saying plainly. Anything else is a genuine throw.
+ *
+ * `said` is what the command wrote about it: its stderr, else the message of the JSON answer it printed.
  *
  * A failed machine call reports through its own ExecuteResult, which carries the
  * renet error code and guidance, so that is preferred over anything reconstructed
@@ -787,7 +801,7 @@ function toFailure(
   error: unknown,
   lastResult: ExecuteResult | undefined,
   durationMs: number,
-  stderr: string
+  said: string
 ): ExecuteResult {
   if (lastResult && !lastResult.success) return lastResult;
 
@@ -806,7 +820,7 @@ function toFailure(
     return {
       success: error.code === 0,
       exitCode: error.code,
-      error: error.code === 0 ? undefined : stderr.trim() || error.message,
+      error: error.code === 0 ? undefined : said || error.message,
       ...namedFields,
       durationMs,
     };
@@ -817,7 +831,7 @@ function toFailure(
     return {
       success: false,
       exitCode: 1,
-      error: stderr.trim() || error.message,
+      error: said || error.message,
       durationMs,
     };
   }
