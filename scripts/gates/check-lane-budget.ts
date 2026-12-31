@@ -273,11 +273,10 @@ export function expiredCapFindings(caps: readonly JobCap[], now: Date): string[]
 export const JOB_BUDGET_CAPS: readonly JobCap[] = [
   {
     job: 'test-e2e-backup-browse-at',
-    p90Minutes: 40,
+    p90Minutes: 30,
     timeoutMinutes: 45,
-    expires: '2026-12-30',
     ruling:
-      '#a74699b5 operator ruling ASKED:2026-10-25T19:08Z ("Cap it at 45 min"): suite 26 holds a 30-minute per-test ceiling, so the job cannot fit 15; timeout 45 (.github/workflows/ct-tests.yml). p90 40 is provisional until 2026-12-30 (expires): .ci/config/lane-durations.json holds no measured row for this full-suite-only job yet, so the cap is revisited after 10 measured runs',
+      '#a74699b5 operator ruling ASKED:2026-10-25T19:08Z ("Cap it at 45 min"): suite 26 holds a 30-minute per-test ceiling, so the job cannot fit 15; timeout 45 (.github/workflows/ct-tests.yml). p90 30: .ci/config/lane-durations.json holds the measured 29.3 for this full-suite-only job',
   },
   {
     job: 'validate-promote',
@@ -290,9 +289,9 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
     job: 'trace-rotation',
     p90Minutes: 40,
     timeoutMinutes: 45,
-    expires: '2026-12-30',
+    expires: '2027-01-13',
     ruling:
-      'BLOCKER: tip red repair #9f92c43e (lead d778be9d, 2026-12-16), NOT an operator ruling: the cap is PROVISIONAL and expires 2026-12-30 (review finding 65851242.1), after which the gate is red until the job is measured, ruled on or the row removed. ci.yml job trace-rotation (ebb0fa3303, W3.3 of PLAN-ciquick-cpu) runs only on the weekly schedule and on a dispatch, never on a pull request or push, and traces a third of the estate under strace (trace-honest.ts --rotation auto --mode both --sparse-top 10). It cannot fit 15: the tracked trace ledger prices the costliest of the three buckets at 1192 s (about 20 min) of serial trace time, before the sparse rebuilds, the www and CLI builds and the setup. timeout 45 and p90 40 stay what the commit set; the job has no measured run (no sampled PR run carries it), so the cap is revisited after 10 measured scheduled runs',
+      'BLOCKER: tip red repair #9f92c43e (lead d778be9d, 2026-12-16), NOT an operator ruling: the cap is PROVISIONAL and expires 2027-01-13 (review finding 65851242.1; moved once from 2026-12-30 on 2026-12-31, because the job runs on main alone and branch 1121-1 has not merged, the operator is asked), after which the gate is red until the job is measured, ruled on or the row removed. ci.yml job trace-rotation (ebb0fa3303, W3.3 of PLAN-ciquick-cpu) runs only on the weekly schedule and on a dispatch, never on a pull request or push, and traces a third of the estate under strace (trace-honest.ts --rotation auto --mode both --sparse-top 10). It cannot fit 15: the tracked trace ledger prices the costliest of the three buckets at 1192 s (about 20 min) of serial trace time, before the sparse rebuilds, the www and CLI builds and the setup. timeout 45 and p90 40 stay what the commit set; the job has no measured run (no sampled PR run carries it), so the cap is revisited after 10 measured scheduled runs',
   },
   {
     job: 'test-e2e-k8s-ceph',

@@ -73,13 +73,10 @@ function ledgerAt(file: string): FirstSeenLedger {
       const doc = load();
       if (Date.parse(doc[key] ?? '') > 0) return;
       doc[key] = new Date(ms).toISOString();
-      // tree-write: safe the ledger is under ~/.cache, or under a folder of a control, never the tracked tree
       fs.mkdirSync(path.dirname(file), { recursive: true });
       // Written beside the target and renamed over it (review 10b1d669.2), so a concurrent reader never sees half a file.
       const tmp = `${file}.${process.pid}.tmp`;
-      // tree-write: safe the ledger is under ~/.cache, or under a folder of a control, never the tracked tree
       fs.writeFileSync(tmp, `${JSON.stringify(doc, null, 2)}\n`);
-      // tree-write: safe the ledger is under ~/.cache, or under a folder of a control, never the tracked tree
       fs.renameSync(tmp, file);
     },
   };
