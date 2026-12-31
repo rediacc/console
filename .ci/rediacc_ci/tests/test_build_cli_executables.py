@@ -33,6 +33,8 @@ import subprocess
 import sys
 import typing
 
+import pytest
+
 from rediacc_ci import paths
 from rediacc_ci.build import build_cli_executables as port
 from rediacc_ci.tests import differential as diff
@@ -1387,3 +1389,25 @@ def test_a_macho_without_enough_room_is_refused_and_left_untouched(tmp_path) -> 
         assert run.returncode != 0
         assert "no header slack" in run.stderr
         assert after == image, "a refused binary must stay byte-identical"
+
+
+def test_a_doctor_that_hangs_is_named_and_ends(tmp_path, monkeypatch) -> None:
+    """Five runs lost the macOS builds to the limit of the job, whose log ended at the doctor without a word."""
+    binary = tmp_path / "rdc"
+    binary.write_text("#!/bin/sh\nexec sleep 9\n")
+    binary.chmod(0o755)
+    monkeypatch.setattr(port, "DOCTOR_LIMIT_S", 0.3)
+    with pytest.raises(port.RefusalError, match="Doctor did not answer"):
+        port._doctor(str(binary))
+
+
+@pytest.mark.parametrize(("platform", "store"), [("darwin", "file"), ("linux", "")])
+def test_the_doctor_of_a_mac_uses_no_keychain_in_an_empty_home(
+    tmp_path, monkeypatch, platform: str, store: str
+) -> None:
+    binary = tmp_path / "rdc"
+    binary.write_text('#!/bin/sh\nprintf "%s" "$REDIACC_SECRET_STORE"\n')
+    binary.chmod(0o755)
+    monkeypatch.delenv("REDIACC_SECRET_STORE", raising=False)
+    monkeypatch.setattr(port.sys, "platform", platform)
+    assert port._doctor(str(binary)) == (store, 0)

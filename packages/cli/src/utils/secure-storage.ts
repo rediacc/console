@@ -274,6 +274,17 @@ class SecretToolStorage extends Backend {
 //
 // LEGACY ENTRIES. Before the armour, the value was stored as given. Every value this CLI stored is base64 text (a slot secret), which can never start with `rdc-b64.`: neither `-` nor `.` is in the base64 alphabet. A head without the marker is therefore a legacy entry and is returned as it is; the next write replaces it with the armoured form.
 
+/** The longest any one `security` call may take. macOS asks in a window when the Keychain is locked or when there is none (a home folder without one), and over SSH or in CI nobody answers. Long enough for a person to type a password. */
+export const KEYCHAIN_TIMEOUT_MS = 60_000;
+
+/** Ends the operation when a `security` call hit its limit. Such a call says nothing about the item, so it is neither "absent" nor "removed". */
+function endAtKeychainLimit(error: unknown): void {
+  if ((error as { code?: unknown }).code !== 'ETIMEDOUT') return;
+  const seconds = KEYCHAIN_TIMEOUT_MS / 1000;
+  const detail = `no answer within ${seconds} seconds; the Keychain may be locked, or this home folder has none`;
+  throw new ToolFailure('security', false, detail, true);
+}
+
 const KEYCHAIN_ARMOUR = /^rdc-b64\.(\d+)\.([A-Za-z0-9+/=]*)$/;
 /** Base64 characters per Keychain item. With the longest key (200) the command line stays under 3400 bytes. */
 const KEYCHAIN_PART_CHARS = 3072;
@@ -305,10 +316,11 @@ class KeychainStorage extends Backend {
       const printed = execFileSync(
         'security',
         ['find-generic-password', '-a', key, '-s', keychainService(part), '-w'],
-        QUIET
+        { ...QUIET, timeout: KEYCHAIN_TIMEOUT_MS }
       );
       return printed.endsWith('\n') ? printed.slice(0, -1) : printed;
-    } catch {
+    } catch (error) {
+      endAtKeychainLimit(error);
       return null;
     }
   }
@@ -347,8 +359,9 @@ class KeychainStorage extends Backend {
       ]);
       try {
         // One command per process: `security -i` exits with the result of its last command.
-        execFileSync('security', ['-i'], fed(line));
+        execFileSync('security', ['-i'], { ...fed(line), timeout: KEYCHAIN_TIMEOUT_MS });
       } catch (error) {
+        endAtKeychainLimit(error);
         throw toolFailure('security', error);
       }
     }
@@ -361,9 +374,10 @@ class KeychainStorage extends Backend {
         execFileSync(
           'security',
           ['delete-generic-password', '-a', key, '-s', keychainService(part)],
-          QUIET
+          { ...QUIET, timeout: KEYCHAIN_TIMEOUT_MS }
         );
-      } catch {
+      } catch (error) {
+        endAtKeychainLimit(error);
         if (part > 0) return;
       }
     }
