@@ -15,6 +15,7 @@ import time
 from functools import partial
 from types import SimpleNamespace
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -23,6 +24,7 @@ from rediacc_ci.core import bao_env
 from rediacc_ci.ops import bao_door, bao_entries
 from rediacc_ci.tests import test_ops_bao_door as door_helper
 from rediacc_ci.tests.test_ops_bao_door import VALUE, WHY
+from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, BENCH_ORIGIN, PRODUCT_DOMAIN
 
 
 def _seed(word: str) -> str:
@@ -47,7 +49,8 @@ PERSONS = {
     },
     "member": {"address": "member@" + VALUE, "password": VALUE + "-member"},
 }
-HOST = "bench-eu.rediacc.cloud"
+HOST = str(urlsplit(BENCH_ORIGIN).hostname)
+SERVING = str(urlsplit(ACCOUNT_DEFAULT_ORIGIN).hostname)
 OWNER, MEMBER, ROOT = "bench-eu/owner", "bench-eu/member", "bench-eu/root"
 KEY, CHECK = "rediacc-login", "rediacc-login-check"
 WRITES = ("edit", "create")
@@ -188,16 +191,16 @@ def test_make_gives_one_entry_per_person_and_host(bench):
     assert made == {ROOT, OWNER, MEMBER, "bench-us/root", "bench-asia/root"}
     assert len(bench.items()) == 6
     owner = bench.entry(OWNER)
-    assert owner["name"] == "Rediacc bench-eu.rediacc.cloud, owner"
+    assert owner["name"] == "Rediacc %s, owner" % HOST
     assert owner["type"] == 1
     assert owner["login"] == {
         "username": PERSONS["owner"]["address"],
         "password": PERSONS["owner"]["password"],
         "totp": PERSONS["owner"]["totp"],
-        "uris": [{"uri": "https://bench-eu.rediacc.cloud/", "match": 1}],
+        "uris": [{"uri": "https://%s/" % HOST, "match": 1}],
     }
     root = bench.entry(ROOT)
-    assert root["name"] == "Rediacc bench-eu.rediacc.cloud"
+    assert root["name"] == "Rediacc " + HOST
     assert root["login"]["password"] == VALUE + "-BENCH_ROOT_PASSWORD_EU"
     assert root["login"]["username"] == VALUE + "-ROOT_EMAIL"
     assert bench.entry(MEMBER)["login"]["totp"] is None
@@ -220,7 +223,7 @@ def test_the_production_door_adds_the_regions_and_the_test_door_never_asks_for_t
     assert bench.writes() == ["create"] * 3
     assert bench.entry("eu/root")["login"]["password"] == VALUE + "-ROOT_PASSWORD"
     assert bench.entry("us/root")["login"]["uris"] == [
-        {"uri": "https://us.rediacc.cloud/", "match": 1}
+        {"uri": "https://us.%s/" % PRODUCT_DOMAIN, "match": 1}
     ]
 
 
@@ -518,7 +521,7 @@ def test_a_child_that_hangs_is_ended_and_the_logins_are_named(bench, monkeypatch
     said = bench.open("--entries", "make", rc=3)
     assert time.monotonic() - began < 60
     assert left in said
-    assert "Rediacc bench-eu.rediacc.cloud; Rediacc bench-eu.rediacc.cloud, owner; " in said
+    assert "Rediacc %s; Rediacc %s, owner; " % (HOST, HOST) in said
     assert "`bw %s` gave no answer" % verb in said
     assert bench.rig.bw_verbs()[-1] == "lock"
 
@@ -566,7 +569,7 @@ def test_a_production_password_needs_its_own_word(bench):
     bench.open("--entries", "make", door="production")
     bench.put("ROOT_PASSWORD", VALUE + "-second")
     said = bench.open(door="production")
-    assert "Rediacc eu.rediacc.cloud: password differs, written only with" in said
+    assert "Rediacc %s: password differs, written only with" % SERVING in said
     assert bench.writes() == []
     bench.open("--entries", "update-all", door="production")
     assert bench.writes() == ["edit"] * 3
@@ -586,7 +589,7 @@ def _git(root: Any, *argv: str) -> None:
 
 
 def _edit(root: Any) -> None:
-    text = (root / "regions.json").read_text().replace("eu.rediacc.cloud", "eu.example.org")
+    text = (root / "regions.json").read_text().replace(SERVING, "eu.example.org")
     (root / "regions.json").write_text(text)
 
 
@@ -626,7 +629,9 @@ def test_make_refuses_regions_that_the_development_branch_does_not_hold(bench, t
     assert bao_env.read_window("test") is None
 
 
-@pytest.mark.parametrize("host", ["eu.example.org", "example.org/x.rediacc.cloud", "rediacc.cloud"])
+@pytest.mark.parametrize(
+    "host", ["eu.example.org", "example.org/x." + PRODUCT_DOMAIN, PRODUCT_DOMAIN]
+)
 def test_a_serving_host_outside_the_product_domain_gets_no_entry(bench, monkeypatch, host):
     text = bao_entries.committed_regions()
     doc = json.loads(text)
