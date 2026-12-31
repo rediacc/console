@@ -31,6 +31,7 @@ import { z } from 'zod';
 import { t } from '../../i18n/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { machineTextForReader } from '../../utils/text-for-ai.js';
+import { programLines } from '../core/foreign-text.js';
 import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStdout } from '../core/request-context.js';
 import { beginningOf } from '../redact/shortened.js';
@@ -717,13 +718,12 @@ export function createEventLineReader(
   const splitter = createLineSplitter((line: string): void => {
     // Advance for EVERY complete line, blank or not, so the ordinal tracks the same newline count JobLogCursor does. The two must stay in lockstep for a resume to dedupe against the right line.
     lineNumber += 1;
-    const trimmed = line.trim();
-    if (!trimmed) return;
+    if (!line.trim()) return;
 
     try {
-      onEvent(JSON.parse(trimmed) as RenetEvent, lineNumber);
+      onEvent(JSON.parse(line) as RenetEvent, lineNumber);
     } catch {
-      writeStdout(`${lineWithinLimits(line)}\n`);
+      writeStdout(`${lineWithinLimits(programLines(line))}\n`);
     }
   });
 

@@ -16,6 +16,7 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { ownersByStream } from '../services/backup/backup-lines.js';
 import { recordBackupRun } from '../services/backup/backup-runs-state.js';
+import { programLines } from '../services/core/foreign-text.js';
 import { sayStoreVerify } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode, writeStderr } from '../services/core/request-context.js';
@@ -552,7 +553,7 @@ function registerBackupVerify(backup: Command): void {
           if (!result.success && result.state !== 'running') {
             // On stderr, so a JSON run keeps exactly one document (the failure envelope) on stdout.
             const records = result.stdout?.trim();
-            if (records) writeStderr(`${records}\n`);
+            if (records) writeStderr(`${programLines(records)}\n`);
             renderLocalExecutionFailure(
               result,
               result.error ?? t('commands.backup.verify.failed', { name: repoKey })

@@ -13,6 +13,7 @@ import {
   sftpUploadFile,
   sftpUploadPaths,
 } from '../remote/sync/index.js';
+import { displayName } from '../remote/sync/rsync-skipped.js';
 import type { SyncProgress } from '../remote/types/index.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
@@ -372,7 +373,7 @@ async function syncUpload(ref: string, options: SyncUploadOptions): Promise<void
             exclude: options.exclude,
             verify: options.verify,
             onProgress: (file) => {
-              spinner.text = `Uploading: ${file}`;
+              spinner.text = `Uploading: ${displayName(file)}`;
             },
           }),
         sshKeyDiagnostic(ctx.details.privateKey),
@@ -481,7 +482,7 @@ async function syncDownload(
           sftpDownloadTransfer(isFileMode, ctx, localPath, {
             verify: options.verify,
             onProgress: (file) => {
-              spinner.text = `Downloading: ${file}`;
+              spinner.text = `Downloading: ${displayName(file)}`;
             },
           }),
         sshKeyDiagnostic(ctx.details.privateKey)

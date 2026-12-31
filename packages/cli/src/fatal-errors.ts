@@ -1,5 +1,6 @@
 /** The last handlers of the process: an error nothing caught ends rdc once, and always ends it. */
 
+import { plainWords } from './services/core/foreign-text.js';
 import { writeStderr } from './services/core/request-context.js';
 import { printFeedbackHint } from './services/feedback/hint.js';
 import { recordCommand } from './services/feedback/ring.js';
@@ -27,7 +28,7 @@ export function installFatalErrorHandlers(): void {
     const argv = process.argv.slice(2);
     const errorMessage = error instanceof Error ? error.message : String(error);
     // Said first: the hint alone names no reason.
-    attempt(() => writeStderr(`${errorMessage}\n`));
+    attempt(() => writeStderr(`${plainWords(errorMessage)}\n`));
     attempt(() =>
       recordCommand({
         argv,

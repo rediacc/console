@@ -39,6 +39,7 @@ import { holdPrfHalf } from '../../adapters/remote-config-adapter.js';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
+import { plainWords } from '../core/foreign-text.js';
 import type {
   ActionRequestPoll,
   ActionRequestServer,
@@ -182,10 +183,12 @@ export function announceTap(
   deps: Pick<TapDeps, 'write' | 'qr'>
 ): void {
   deps.write(t('errors.approval.needsTap', { reasons: reasons.join(', ') }));
-  deps.write(t('errors.approval.approveAt', { url: raised.approveUrl }));
-  const qr = deps.qr ?? ((url: string) => qrLinesFor(url, process.stderr));
-  for (const line of qr(raised.approveUrl)) deps.write(line);
-  deps.write(t('errors.approval.matchCode', { code: raised.request.matchCode }));
+  // The link and the code are the words of the server, in the terminal of the person who decides by them.
+  const url = plainWords(raised.approveUrl);
+  deps.write(t('errors.approval.approveAt', { url }));
+  const qr = deps.qr ?? ((link: string) => qrLinesFor(link, process.stderr));
+  for (const line of qr(url)) deps.write(line);
+  deps.write(t('errors.approval.matchCode', { code: plainWords(raised.request.matchCode) }));
 }
 
 /**

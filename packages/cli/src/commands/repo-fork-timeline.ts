@@ -5,6 +5,7 @@
 
 import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../i18n/index.js';
+import { plainEvent, programLines } from '../services/core/foreign-text.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
 import { writeProgress } from '../services/core/progress-output.js';
@@ -67,7 +68,8 @@ export function createForkEventHandler(
 ): (event: RenetEvent) => void {
   // step_start arrival times anchor the end-of-run waterfall chart.
   const stepStarts = new Map<string, number>();
-  return (event: RenetEvent) => {
+  return (said: RenetEvent) => {
+    const event = plainEvent(said);
     switch (event.type) {
       case 'log':
         handleLogEvent(event);
@@ -90,7 +92,7 @@ export function createForkEventHandler(
           event.msg &&
           (event.msg.includes('✔') || event.msg.includes('✗') || event.msg.includes('Error'))
         ) {
-          writeProgress(`  ${event.msg}`);
+          writeProgress(`  ${programLines(event.msg)}`);
         }
         break;
     }

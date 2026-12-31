@@ -1,4 +1,5 @@
 import type { RsyncChanges } from './rsync.js';
+import { displayName } from './rsync-skipped.js';
 
 /**
  * Formats changes summary for display
@@ -91,7 +92,7 @@ export function formatDetailedChanges(
     const displayItems = items.slice(0, maxItems);
 
     for (const item of displayItems) {
-      lines.push(`  ${colorFn(prefix)} ${item}`);
+      lines.push(`  ${colorFn(prefix)} ${displayName(item)}`);
     }
 
     if (items.length > maxItems) {

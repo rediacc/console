@@ -11,6 +11,7 @@ import {
   type RsyncExecutorOptions,
   rsyncUnusableReason,
 } from '../remote/sync/index.js';
+import { displayName } from '../remote/sync/rsync-skipped.js';
 import { writeStdout } from '../services/core/request-context.js';
 import type { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
 import { askBeforeLoss } from '../utils/output-target.js';
@@ -317,7 +318,7 @@ export async function handleDryRun(
     0;
   if (hasRemoteChanges) lines.push(formatChangesSummary(remoteChanges));
   lines.push(t('commands.sync.status.localOnly', { count: localOnly.length }));
-  for (const name of localOnly.slice(0, LOCAL_ONLY_SHOWN)) lines.push(`  ${name}`);
+  for (const name of localOnly.slice(0, LOCAL_ONLY_SHOWN)) lines.push(`  ${displayName(name)}`);
   if (localOnly.length > LOCAL_ONLY_SHOWN) {
     lines.push(
       t('commands.sync.status.localOnlyMore', { count: localOnly.length - LOCAL_ONLY_SHOWN })

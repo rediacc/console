@@ -257,6 +257,7 @@ class LocalExecutorService {
     const stderrPump = createQuietStderrPump({
       echoAll: shouldEchoRelayLive(options),
       functionName: options.functionName,
+      isAnswer: options.passthroughOutput,
     });
     const execStart = Date.now();
     const exitCode = await sftp.execStreaming(command, {

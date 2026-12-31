@@ -21,6 +21,7 @@ import { withoutHubUser } from '../../../utils/hub-user-in-text.js';
 import { namesAtHand } from '../../../utils/names-at-hand.js';
 import { machineTextForReader } from '../../../utils/text-for-ai.js';
 import { getDoneLine } from '../../../utils/timeline.js';
+import { plainEvent } from '../../core/foreign-text.js';
 import { hearNotice } from '../../core/notices.js';
 import { outputService } from '../../core/output.js';
 import { currentRequestContext, writeStderr } from '../../core/request-context.js';
@@ -87,12 +88,13 @@ class DaemonUnavailable extends Error {}
  * function past the cognitive-complexity gate.
  */
 export function routeLogEvent(
-  event: RenetEvent,
+  heard: RenetEvent,
   remember: (line: string) => void,
   echoAll: boolean
 ): void {
+  const event = plainEvent(heard);
   if (event.type !== 'log' || !event.msg) {
-    renderJobEvent(event);
+    renderJobEvent(heard);
     return;
   }
   // `echoAll`, not `debugEnabled()` alone. THE SECOND HALF OF THE SAME BUG: the direct path was fixed to honour `--debug` and this one was not, and `repo up` routes HERE, through the daemon. So `rdc repo up --debug` still withheld renet's info-level lines and the concurrent-fork-isolation suite still could not find "restored from checkpoint" in its own --debug log. Fixing the

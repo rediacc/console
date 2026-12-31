@@ -1,5 +1,6 @@
 import { withoutHubUser } from '../../utils/hub-user-in-text.js';
 import { isAiAtTerminal, machineTextForReader } from '../../utils/text-for-ai.js';
+import { programText } from '../core/foreign-text.js';
 import { writeStderr } from '../core/request-context.js';
 import { createAnswerFilter } from './coded-answer.js';
 import { isQuietLogrusLine, writeWrappedToStderr } from './output-lines.js';
@@ -22,9 +23,14 @@ const WITHHELD_LIMIT = 200;
  *
  * Spinner and progress repaints carry no newline, so a tail without one is
  * passed straight through -- holding it would freeze the animation on screen.
+ *
+ * Every chunk is cleaned at the door, unless `isAnswer` says that the program's own bytes are what was asked for (`repo exec`).
  */
-export function createQuietStderrPump(options: { echoAll?: boolean; functionName?: string } = {}) {
+export function createQuietStderrPump(
+  options: { echoAll?: boolean; functionName?: string; isAnswer?: boolean } = {}
+) {
   const echoAll = options.echoAll ?? false;
+  const shown = options.isAnswer ? (chunk: string): string => chunk : programText();
   const withheld: string[] = [];
   const answers = createAnswerFilter(options.functionName);
   let pending = '';
@@ -45,7 +51,7 @@ export function createQuietStderrPump(options: { echoAll?: boolean; functionName
 
   return {
     write(chunk: string): void {
-      const lines = (pending + chunk).split('\n');
+      const lines = (pending + shown(chunk)).split('\n');
       pending = lines.pop() ?? '';
       for (const line of lines) showOrKeep(line);
       // An AI watches no animation and gets whole lines.

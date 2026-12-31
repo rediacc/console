@@ -15,6 +15,7 @@ import {
   splitOptional,
 } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
+import { programLines } from '../services/core/foreign-text.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
 import { writeProgress } from '../services/core/progress-output.js';
@@ -384,7 +385,7 @@ async function showBackupStatus(
   const lines = (journal.result.stdout ?? '').trim();
   // The journal is free-form log text, not part of the status document this command returns, so under
   // -o json|yaml|csv it stays on stderr and stdout carries only the machine-readable document.
-  writeProgress(`${lines || '(no logs)'}\n`);
+  writeProgress(`${programLines(lines) || '(no logs)'}\n`);
 }
 
 bindStepHandler('seedStrategyRetention', async ({ machine, params }) => {

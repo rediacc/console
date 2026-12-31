@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type ora from 'ora';
 import { t } from '../i18n/index.js';
 import { warnSkippedEntries } from '../remote/sync/index.js';
+import { plainWords } from '../services/core/foreign-text.js';
 import { writeProgress } from '../services/core/progress-output.js';
 import { setExitCode, writeStderr, writeStdout } from '../services/core/request-context.js';
 import { formatBytes } from './repo-sync-helpers.js';
@@ -42,7 +43,7 @@ export function displaySyncResult(
     if (result.errors.length > 0) {
       writeStderr(`${t('commands.sync.errors')}\n`);
       for (const err of result.errors) {
-        writeStderr(`  ${err}\n`);
+        writeStderr(`  ${plainWords(err)}\n`);
       }
     }
     setExitCode(1);

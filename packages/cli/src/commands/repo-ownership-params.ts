@@ -1,6 +1,6 @@
 import { t } from '../i18n/index.js';
+import { writeNames } from '../services/core/names-on-stdout.js';
 import { outputService } from '../services/core/output.js';
-import { writeStdout } from '../services/core/request-context.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 
 /**
@@ -50,7 +50,7 @@ export function renderRootOwnedDryRun(
     );
     return;
   }
-  if (entries.length > 0) writeStdout(`${entries.join('\n')}\n`);
+  if (entries.length > 0) writeNames(`${entries.join('\n')}\n`);
   outputService.info(
     t('commands.repo.admin.ownership.rootOwnedDryRunSummary', {
       count: entries.length,

@@ -1,4 +1,5 @@
 import type { Ora } from 'ora';
+import { plainWords } from '../services/core/foreign-text.js';
 import { writeStderr } from '../services/core/request-context.js';
 import { getOutputFormat } from './errors.js';
 
@@ -50,7 +51,7 @@ export function startSpinner(text: string): Ora | null {
  */
 export function updateSpinnerText(text: string): boolean {
   if (!currentSpinner) return false;
-  currentSpinner.text = text;
+  currentSpinner.text = plainWords(text);
   return true;
 }
 

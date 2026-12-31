@@ -7,6 +7,7 @@
 import { getOutputFormat } from '../../utils/errors.js';
 import { machineTextForReader } from '../../utils/text-for-ai.js';
 import { formatStepDoneLine, getActiveLabel } from '../../utils/timeline.js';
+import { plainWords, programLines, programText } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
 import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
@@ -107,7 +108,7 @@ export function echoRenetFailure(
   const output = machineTextForReader(combined.trim());
   if (!output) return false;
   writeStderr(`\n--- renet output (exit code ${exitCode}) ---\n`);
-  writeStderr(`${output}\n`);
+  writeStderr(`${programLines(output)}\n`);
   writeStderr('---\n\n');
   return true;
 }
@@ -247,7 +248,7 @@ function handleEventsStdout(onEvent: (event: RenetEvent) => void): StdoutHandler
       const event = JSON.parse(trimmed) as RenetEvent;
       onEvent(event);
     } catch {
-      writeStdout(`${lineWithinLimits(line)}\n`);
+      writeStdout(`${lineWithinLimits(programLines(line))}\n`);
     }
   });
   return (data: Buffer) => splitter.push(data);
@@ -266,11 +267,11 @@ function renderStepEvent(
 ): void {
   if (parsed.step_start && typeof parsed.step_start === 'object') {
     const s = parsed.step_start as { name?: string };
-    if (s.name) write(`⠋ ${getActiveLabel(s.name)}...`);
+    if (s.name) write(`⠋ ${getActiveLabel(plainWords(s.name))}...`);
   } else if (parsed.step_done && typeof parsed.step_done === 'object') {
     const s = parsed.step_done as { name?: string; duration_ms?: number; detail?: string };
     if (s.name && s.duration_ms != null) {
-      write(formatStepDoneLine(s.name, s.duration_ms, s.detail));
+      write(formatStepDoneLine(plainWords(s.name), s.duration_ms, plainWords(s.detail ?? '')));
     }
   }
 }
@@ -354,7 +355,9 @@ export function createStdoutHandler(
     return () => {};
   }
   if (options.debug) {
-    return (data: Buffer) => writeStdout(data);
+    // The output of `repo exec` is the answer itself; anything else is progress.
+    const shown = options.passthroughOutput ? (data: Buffer) => data : programText();
+    return (data: Buffer) => writeStdout(shown(data));
   }
   // Opt-in, per command: only the verbs whose output IS the answer ask for it, so every other command keeps the step-detection handler unchanged.
   if (options.passthroughOutput) {

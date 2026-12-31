@@ -1,7 +1,7 @@
 /** What the machine prints while it cancels backups: the lines that are its answer, and the rest, which a person follows live. */
 
-import { stripVTControlCharacters } from 'node:util';
 import { isAgentCaller } from '../services/backup/strategy-cover-guard.js';
+import { plainWords } from '../services/core/foreign-text.js';
 import { currentRequestContext, writeStderr } from '../services/core/request-context.js';
 import { isQuietLogrusLine } from '../services/executor/output-lines.js';
 import type { RenetEvent } from '../services/executor/types.js';
@@ -56,7 +56,7 @@ const isAnswer = (line: string): boolean => ENDED.test(line) || ENDED_WITH_ERROR
 export function showCancelLine(event: RenetEvent): void {
   if (event.type !== 'output') return;
   for (const raw of (event.msg ?? '').split('\n')) {
-    const line = stripVTControlCharacters(raw).trimEnd();
+    const line = plainWords(raw).trimEnd();
     if (!line || isAnswer(line) || line.startsWith(SAID_BEFORE) || isQuietLogrusLine(line)) {
       continue;
     }

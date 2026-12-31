@@ -149,6 +149,27 @@ describe('requestTap', () => {
     expect(tap?.approval.nonce).toBe(tap?.receipt.nonce);
   });
 
+  it('the link and the code of the server are shown without a sequence that drives the terminal', async () => {
+    const { server } = stubServer([
+      async (r) => ({ status: 'consumed', receipt: await receiptFor(r.stepDigest, 'req-1') }),
+    ]);
+    const raise = async (body: RaiseActionRequest) => {
+      const { request, approveUrl } = await server.raise(body);
+      const matchCode = `${request.matchCode}\u001b[2J`;
+      return {
+        request: { ...request, matchCode },
+        approveUrl: `${approveUrl}\u001b]0;title\u0007`,
+      };
+    };
+    const { d, lines } = deps({ ...server, raise });
+    d.qr = (url) => [`QR of ${url}`];
+    const tap = await requestTap({ entry: DELETE, run: RUN, requester: REQUESTER }, d);
+
+    expect(lines.filter((line) => /\p{Cc}/u.test(line))).toEqual([]);
+    expect(lines).toContain('QR of https://portal.example/account/approve/req-1');
+    expect(lines).toContain(`Match code: ${await actionMatchCode(tap?.digest ?? '', 'req-1')}`);
+  });
+
   it('a declined request exits non-zero with the decline reason, and the command never dispatches', async () => {
     const { server } = stubServer([async () => ({ status: 'declined' })]);
     const dispatch = vi.fn();

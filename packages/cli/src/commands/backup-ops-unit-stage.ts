@@ -4,6 +4,7 @@ import {
   ALERT_UNIT_SUFFIX,
   VERIFY_UNIT_SUFFIX,
 } from '../services/backup/backup-schedule-verify.js';
+import { programText } from '../services/core/foreign-text.js';
 import { outputService } from '../services/core/output.js';
 import { writeStderr } from '../services/core/request-context.js';
 import { shellQuote } from '../utils/shell-quote.js';
@@ -172,9 +173,10 @@ export async function stageAdhocUnit(
     outputService.info(`Writing ${adhocUnit}.service:\n${sanitizeBackupOutput(content)}`);
   }
 
+  const clean = programText();
   const exitCode = await sftp.execStreaming(
     `sudo tee ${shellQuote(`${SYSTEMD_DIR}/${adhocUnit}.service`)} > /dev/null && sudo systemctl daemon-reload`,
-    { stdin: content, onStdout: () => {}, onStderr: (data) => writeStderr(data) }
+    { stdin: content, onStdout: () => {}, onStderr: (data) => writeStderr(clean(data)) }
   );
   if (exitCode !== 0) {
     throw new Error(`Failed to stage the ad-hoc backup unit for "${name}" (exit ${exitCode})`);

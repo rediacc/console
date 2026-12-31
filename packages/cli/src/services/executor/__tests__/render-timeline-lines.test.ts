@@ -40,7 +40,7 @@ afterEach(() => setOutputFormat('table'));
 
 describe.each([
   ['a job replay', renderJobEvent],
-  ['a proxied run', renderEvent],
+  ['a proxied run', (event: RenetEvent) => renderEvent(event)],
 ])('%s', (_name, render) => {
   it('draws the byte counts of a step_progress event', async () => {
     const out = await captured(() => render(PROGRESS));
@@ -54,7 +54,7 @@ describe.each([
 
   it('moves both to stderr under -o json', async () => {
     setOutputFormat('json');
-    const out = await captured(() => [PROGRESS, RETRY].forEach(render));
+    const out = await captured(() => [PROGRESS, RETRY].forEach((event) => render(event)));
     expect(out.stdout).toBe('');
     expect(out.stderr).toContain('attempt 2 of 3');
   });

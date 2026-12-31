@@ -1,6 +1,7 @@
-/** The report for people. Names, sizes and paths come from the source, so control characters are removed first. */
+/** The report for people. Names, sizes and paths come from the source, so only their plain words are shown. */
 
 import { t } from '../../i18n/index.js';
+import { plainWords } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
 import type { AppReport, ImportReport } from './types.js';
 
@@ -13,17 +14,13 @@ export function humanSize(bytes: number | null): string {
   return bytes < MIB ? '< 1 MiB' : `${Math.round(bytes / MIB)} MiB`;
 }
 
-/** Text from the source keeps its line breaks and loses every other control character. */
-const clean = (text: string): string =>
-  text.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, '');
-
-const say = (text: string): void => outputService.report(clean(text));
+const say = (text: string): void => outputService.report(text);
 
 const label = (key: string, params?: Record<string, string | number>): string =>
   t(`commands.repo.importCheck.label.${key}`, params);
 
 function block(text: string): void {
-  for (const line of clean(text).trimEnd().split('\n')) outputService.print(`      ${line}`);
+  for (const line of plainWords(text).trimEnd().split('\n')) outputService.print(`      ${line}`);
 }
 
 /** Printed where a fact could not be read. */
@@ -79,7 +76,7 @@ const verdictLine = (app: AppReport): string =>
 
 function renderApp(app: AppReport): void {
   outputService.print('');
-  outputService.report(outputService.bold(clean(verdictLine(app))));
+  outputService.report(verdictLine(app), (line) => outputService.bold(line));
   for (const r of app.reasons.slice(1)) say(`  ${r.message}`);
   if (app.verdict === 'cannot-move') {
     for (const refusal of app.acceptance.afterChanges) say(`  - ${refusal}`);

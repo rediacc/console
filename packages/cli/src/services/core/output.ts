@@ -6,6 +6,7 @@ import type CliTable3 from 'cli-table3';
 import { stringify as yamlStringify } from 'yaml';
 import { exitCodeName, isRetryableExitCode, type NextAction } from '../../types/errors.js';
 import { EXIT_CODES, type OutputFormat } from '../../types/index.js';
+import { plainWords, programLines } from './foreign-text.js';
 import { isMachineReadable } from './output-format.js';
 import { answerWithinLimits } from './outside-names.js';
 import {
@@ -101,7 +102,7 @@ function fitColumnWidths(
         c.header.length,
         ...items.map((it) => {
           const v = it[c.key];
-          return v === null || v === undefined ? 0 : String(v).length;
+          return v === null || v === undefined ? 0 : plainWords(String(v)).length;
         })
       ) + CELL_PADDING
   );
@@ -166,6 +167,9 @@ export function wrapProse(text: string, width: number): string[] {
   return text.split('\n').flatMap((paragraph) => wrapParagraph(paragraph, width));
 }
 
+/** Prose without a colour of its own. */
+const unpainted = (line: string): string => line;
+
 class OutputService {
   private readonly ttyColor: boolean;
   /** Used when no request context is active: the CLI, one command per process. */
@@ -206,14 +210,17 @@ class OutputService {
    * Not wrapped when a request context is active: that buffer feeds the JSON
    * envelope consumed by the console and MCP, where inserted newlines would be
    * data corruption rather than layout.
+   *
+   * The message can hold words of a machine, so it is cleaned before rdc puts its own colour on it.
    */
   private writeProse(message: string, paint: (line: string) => string): void {
     const context = currentRequestContext();
+    const words = plainWords(message);
     if (context) {
-      context.stderr.push(message);
+      context.stderr.push(words);
       return;
     }
-    for (const line of wrapProse(message, terminalWidth())) {
+    for (const line of wrapProse(words, terminalWidth())) {
       notifyStderr(`${line}\n`);
       console.error(paint(line));
     }
@@ -405,7 +412,7 @@ class OutputService {
     // colWidths must be OMITTED, not passed as undefined, when the table already fits. cli-table3 reads options.colWidths[0] unconditionally, so an explicit undefined throws "Cannot read properties of undefined (reading '0')" and takes down every table narrow enough to need no shrinking - which is most of them.
     const widths = fitColumnWidths(cols, items, terminalWidth(), whole);
     const table = new Table({
-      head: cols.map((c) => this.bold(c.header)),
+      head: cols.map((c) => this.bold(plainWords(c.header))),
       style: {
         head: [],
         border: [],
@@ -418,10 +425,7 @@ class OutputService {
     for (const item of items) {
       const row = cols.map((col) => {
         const value = item[col.key];
-        if (col.format) {
-          return col.format(value);
-        }
-        return formatValue(value);
+        return plainWords(col.format ? col.format(value) : formatValue(value));
       });
       table.push(row);
     }
@@ -476,20 +480,22 @@ class OutputService {
   /**
    * A line of a command's primary result in prose form (a status report, a cost estimate): stdout, so a pipe or a
    * redirect captures it. Progress, notes and warnings stay on `info`/`warn` (stderr). Plain text, wrapped to the
-   * terminal as `info` is, and not suppressed by `--quiet`, which silences progress and not the result.
+   * terminal as `info` is, and not suppressed by `--quiet`, which silences progress and not the result. `paint` colours
+   * a line once it is clean.
    */
-  report(message: string): void {
+  report(message: string, paint: (line: string) => string = unpainted): void {
     if (isMachineReadable()) {
       // Under a machine-readable -o, stdout carries only the data; prose there would corrupt it, so it goes where info goes.
-      this.writeProse(message, (line) => line);
+      this.writeProse(message, unpainted);
       return;
     }
     const context = currentRequestContext();
+    const words = plainWords(message);
     if (context) {
-      context.stdout.push(message);
+      context.stdout.push(words);
       return;
     }
-    for (const line of wrapProse(message, terminalWidth())) this.writeOut(line);
+    for (const line of wrapProse(words, terminalWidth())) this.writeOut(paint(line));
   }
 
   dim(text: string): string {
@@ -502,7 +508,8 @@ class OutputService {
 
   print(data: unknown, format: OutputFormat = 'table'): void {
     if (typeof data === 'string') {
-      this.writeOut(data);
+      // A text for a person has the colours of rdc in it already. A document for a program stays as it is.
+      this.writeOut(isMachineReadable() ? data : programLines(data));
       return;
     }
 

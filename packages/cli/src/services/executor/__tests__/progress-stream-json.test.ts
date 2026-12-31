@@ -74,13 +74,13 @@ describe('the renet execute step detector under -o json', () => {
 describe('the proxy renderer under -o json', () => {
   it('control: a table run draws the step timeline on stdout', async () => {
     setOutputFormat('table');
-    const out = await captured(() => STEP_EVENTS.forEach(renderEvent));
+    const out = await captured(() => STEP_EVENTS.forEach((event) => renderEvent(event)));
     expect(out.stdout).toContain('Repository deleted');
   });
 
   it('moves the step timeline to stderr, leaving stdout empty', async () => {
     setOutputFormat('json');
-    const out = await captured(() => STEP_EVENTS.forEach(renderEvent));
+    const out = await captured(() => STEP_EVENTS.forEach((event) => renderEvent(event)));
     expect(out.stdout).toBe('');
     expect(out.stderr).toContain('Repository deleted');
   });

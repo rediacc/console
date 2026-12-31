@@ -32,6 +32,7 @@ import {
   type StepRetryFields,
 } from '../../utils/timeline.js';
 import { configService } from '../config/config-resources.js';
+import { plainEvent, programLines, programText } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
 import { isMachineReadable } from '../core/output-format.js';
 import { lineWithinLimits } from '../core/outside-names.js';
@@ -373,6 +374,7 @@ async function followJobLogsOnce(
   const streaming = (async (): Promise<FollowOutcome> => {
     try {
       const sftp = await lease.ensure();
+      const clean = programText();
       let stderr = '';
       const exitCode = await sftp.execStreaming(command, {
         onStdout: (data) => {
@@ -382,7 +384,7 @@ async function followJobLogsOnce(
         },
         onStderr: (data) => {
           stderr += data.toString();
-          if (options.debug && !stopped) writeStderr(data);
+          if (options.debug && !stopped) writeStderr(clean(data));
         },
       });
 
@@ -498,7 +500,8 @@ export async function replayJobLogs(
  *
  * What renet says has the names of this config where they have been read (names-at-hand.ts). `--debug` shows it as it came.
  */
-export function renderJobEvent(event: RenetEvent): void {
+export function renderJobEvent(said: RenetEvent): void {
+  const event = plainEvent(plainOutput(said));
   const line = jobEventLine(withNames(event));
   if (!line) return;
 
@@ -510,6 +513,12 @@ export function renderJobEvent(event: RenetEvent): void {
   }
 
   writeStdout(event.type === 'output' ? line.text : lineWithinLimits(line.text));
+}
+
+/** Output here is progress beside a command of rdc. What was asked for itself goes through `passthroughJobRenderer`. */
+function plainOutput(event: RenetEvent): RenetEvent {
+  if (event.type !== 'output' || !event.msg) return event;
+  return { ...event, msg: programLines(event.msg) };
 }
 
 /** The event with names in the words of renet. Each event is a whole line, so none waits for another. */
@@ -535,7 +544,8 @@ function isStepEvent(event: RenetEvent): boolean {
 /**
  * The `--debug` renderer: every log line, whatever its level, reaches STDERR (renderJobEvent keeps error and warning only), and steps and renet's output lines follow stdout in text mode but move to stderr under `-o json`, where stdout belongs to the one envelope.
  */
-export function renderJobEventDebug(event: RenetEvent): void {
+export function renderJobEventDebug(said: RenetEvent): void {
+  const event = plainEvent(plainOutput(said));
   if (event.type === 'log') {
     if (event.msg) writeStderr(`${withoutHubUser(event.msg)}\n`);
     return;
@@ -577,7 +587,7 @@ export function passthroughJobRenderer(
 }
 
 function writeStepToStderr(event: RenetEvent): void {
-  const line = jobEventLine(event);
+  const line = jobEventLine(plainEvent(event));
   if (line) writeStderr(line.text);
 }
 

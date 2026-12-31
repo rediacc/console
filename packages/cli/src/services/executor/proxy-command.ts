@@ -27,7 +27,10 @@ import {
   type StepProgressFields,
   type StepRetryFields,
 } from '../../utils/timeline.js';
+import { plainEvent, plainWords, programLines } from '../core/foreign-text.js';
+import { writeNames } from '../core/names-on-stdout.js';
 import { outputService } from '../core/output.js';
+import { answersItself } from '../core/own-answer.js';
 import { exitProcess, writeStderr, writeStdout, yesGiven } from '../core/request-context.js';
 import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
 import type { ProxyCommandOutcome } from './proxy-client.js';
@@ -233,9 +236,10 @@ const asLine = (msg = ''): string => (msg.endsWith('\n') ? msg : `${msg}\n`);
  * The events ARE renet's events, forwarded verbatim, so they go through the same
  * timeline helpers. An operator watching `rdc --proxy repo up` sees the same
  * steps ticking over in the same shapes as `rdc repo up`; the only difference is
- * where the SSH happened.
+ * where the SSH happened. The output of a program that was asked for itself (`repo exec`) is printed as it is.
  */
-export function renderEvent(event: RenetEvent): void {
+export function renderEvent(said: RenetEvent, isAnswerOfRdc = true): void {
+  const event = plainEvent(said);
   // Under `-o json` stdout is the one envelope, so the step timeline goes to stderr.
   const writeStep = getOutputFormat() === 'json' ? writeStderr : writeStdout;
   switch (event.type) {
@@ -260,7 +264,7 @@ export function renderEvent(event: RenetEvent): void {
       }
       break;
     case 'output':
-      writeStdout(asLine(event.msg));
+      writeStdout(asLine(isAnswerOfRdc ? programLines(event.msg ?? '') : event.msg));
       break;
   }
 }
@@ -297,8 +301,10 @@ export async function runCommandThroughProxy(
   const positionals = positionalsFromCommand(entry, actionCommand);
   const machine = targetMachine(entry, params, positionals);
 
+  const isAnswerOfRdc = answersItself(entry);
+  const render = (event: RenetEvent) => renderEvent(event, isAnswerOfRdc);
   const run = (confirmed: boolean) =>
-    client.run(commandPath, params, positionals, renderEvent, machine ? { machine } : undefined, {
+    client.run(commandPath, params, positionals, render, machine ? { machine } : undefined, {
       background,
       confirmed,
     });
@@ -306,7 +312,10 @@ export async function runCommandThroughProxy(
   if (!outcome) return exitProcess(0);
 
   const ticketed = Boolean(outcome.running && outcome.jobId && outcome.machine);
-  writeOutcome(ticketed && getOutputFormat() === 'json' ? withoutCapturedOutput(outcome) : outcome);
+  writeOutcome(
+    ticketed && getOutputFormat() === 'json' ? withoutCapturedOutput(outcome) : outcome,
+    isAnswerOfRdc
+  );
   if (ticketed && outcome.jobId && outcome.machine) {
     writeTicket(outcome.jobId, outcome.machine, commandPath);
   }
@@ -346,14 +355,18 @@ function writeTicket(jobId: string, machine: string, verb: string): void {
 }
 
 /** Print what the command produced at the executor, the way it would have printed locally. */
-function writeOutcome(outcome: ProxyCommandOutcome): void {
-  // Whatever the command printed at the executor is printed here, verbatim, so `rdc --proxy repo status` shows what `rdc repo status` shows.
+function writeOutcome(outcome: ProxyCommandOutcome, isAnswerOfRdc: boolean): void {
+  // Whatever the command printed at the executor is printed here, so `rdc --proxy repo status` shows what `rdc repo status` shows. A list of file
+  // names came raw, and is cleaned here when this is a terminal (names-on-stdout.ts).
   // Bytes are written exactly as the executor captured them: no newline, no re-encoding.
   if (outcome.stdoutBytes) writeStdout(outcome.stdoutBytes);
-  else if (outcome.stdout) writeStdout(`${outcome.stdout}\n`);
-  if (outcome.stderr) writeStderr(`${outcome.stderr}\n`);
+  else if (outcome.stdout) (isAnswerOfRdc ? writeNames : writeStdout)(`${outcome.stdout}\n`);
+  if (outcome.stderr) {
+    // What a program wrote for `repo exec` or `repo logs` is the answer itself; anything else is progress.
+    writeStderr(`${isAnswerOfRdc ? programLines(outcome.stderr) : outcome.stderr}\n`);
+  }
 
   // Renet's raw capture is deliberately NOT carried or printed. A local run drops every renet line that is not a step (or that a captureOutput verb did not choose to print itself), so printing the capture put renet's own JSON (the machine probe's repository list) on the stdout of `repo up` and `repo down`. What a verb wants shown is in `outcome.stdout` (what its action body printed) or arrives live as `output` events (passthroughOutput verbs).
 
-  if (outcome.error) writeStderr(`${outcome.error}\n`);
+  if (outcome.error) writeStderr(`${plainWords(outcome.error)}\n`);
 }

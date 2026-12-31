@@ -104,11 +104,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "92ddb7263fa460119650a8a07600e36f46b419dfb7a6691fc1fd2a2fa6b3f843"
+        "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
       },
-      "sourcesHash": "8a4399cfa8cf5be40a85b46da3f1f4f01959e11ec641291d86dada5ba1fa3c5a"
+      "sourcesHash": "11129e2ffb2224b50b04bc17065cc5a1effbe235a4775731305d2a4392a74b31"
     },
     "backup cancel": {
       "purpose": "Cancels a backup that is currently running on a remote machine.",
@@ -131,11 +131,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "9061ea210ceb5636f97e90ac51677e03b44afc88470edeb9701dad9939af13e6"
+        "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
       },
-      "sourcesHash": "5d1f7088d45418abe9726ae7f3c2fde8f3fcb955220ca2439a080120ac0525ca"
+      "sourcesHash": "c609ed75d9f7c892c57f0fd18b141662db946566c9606ce7c287c485a3057a5b"
     },
     "backup check": {
       "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
@@ -244,11 +244,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "92ddb7263fa460119650a8a07600e36f46b419dfb7a6691fc1fd2a2fa6b3f843"
+        "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
       },
-      "sourcesHash": "65636903b92302d4adb9f0e11fffcc4eab3cba16b6b25259a48ff0fbceba726f"
+      "sourcesHash": "cfdfb65e8137900058f224832c20a3e02f6b67497882cb04a45ec0aa724854f3"
     },
     "backup reconcile": {
       "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
@@ -386,11 +386,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "9061ea210ceb5636f97e90ac51677e03b44afc88470edeb9701dad9939af13e6"
+        "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
       },
-      "sourcesHash": "100fc0898c0e7dc35193358502a5e5e49790bbc82692b70ecf4f54a59dbd696a"
+      "sourcesHash": "b69f1ecfc0603ef9175a33ab8eb25801de6f7ba301f7d9d648a91adb00b7e63b"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
@@ -413,11 +413,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "9061ea210ceb5636f97e90ac51677e03b44afc88470edeb9701dad9939af13e6"
+        "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
       },
-      "sourcesHash": "b1464f1e2547c04bf72443c684538c5b797783fb27126a5e7bef970c17c69a88"
+      "sourcesHash": "1898fae1989d8b3aaded1592640e2b041b5bcfa6b94f0c8a7aa91ed70cbc0b52"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -467,11 +467,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "9061ea210ceb5636f97e90ac51677e03b44afc88470edeb9701dad9939af13e6"
+        "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
       },
-      "sourcesHash": "af27771278d1e94ac3075387efbb2e73911a8b1dd1dba51ee6c416f344d6a58a"
+      "sourcesHash": "1125f844415cf6e75290ca5cf60ae63613a04a3501f6892add03ed833820915e"
     },
     "backup store key remove": {
       "purpose": "Removes the delete key of one own backup store from the config. Backups go on. The key stays valid at the storage provider until it is deleted there. Only a person does it.",
@@ -786,11 +786,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "92ddb7263fa460119650a8a07600e36f46b419dfb7a6691fc1fd2a2fa6b3f843"
+        "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
       },
-      "sourcesHash": "f97db64a4f1d65be402c6723f67b2e31226886a003d0493ecaca343a8b200b4c"
+      "sourcesHash": "d936d2f9df9537be309b46760230fe7c5605a5620b89c594efadfa17c17124dc"
     },
     "backup verify": {
       "purpose": "Verifies a repository's backup anchor against the backup store.",
@@ -813,11 +813,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1231",
+        "by": "re-review-1231n",
         "at": "2026-12-31",
-        "sourceHash": "92ddb7263fa460119650a8a07600e36f46b419dfb7a6691fc1fd2a2fa6b3f843"
+        "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
       },
-      "sourcesHash": "aa7926757698286ff741d23ce2492f6a61b650975a7f7d28a9a6979cfd442fc3"
+      "sourcesHash": "90734a0b7a0224bd367ccb8d6b0b98ad82a6ea9784a7caefd16aa96135c49037"
     },
     "blueprint install": {
       "purpose": "Installs a tested app in a new repository of its own and tests it. Nobody can reach it until blueprint publish. After a failure everything that was made is removed again. Only an app of the list can be installed.",
@@ -3392,11 +3392,11 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-22",
-        "sourceHash": "0ccf0cea0f4993af2d82f6b74a227d3f3639468c7d5494dfbb56aaeb18ffb012"
+        "by": "re-review-1231n",
+        "at": "2026-12-31",
+        "sourceHash": "a3ff32de56e983c4c4ec174c6aafd2f2b8a5cdea286f57778d192354ce6d361e"
       },
-      "sourcesHash": "90c2621bfc881f137f2836506909952096c9f3ea105b79e62692ee1c2874a671"
+      "sourcesHash": "f37d710d136ee1d5388606ab62cc353384cbf6e7bb58a8fa6607cb334bf6e2d7"
     },
     "repo down": {
       "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. With autostart on, the machine starts it again within minutes. --all with --machine stops every repository there, forks as well.",

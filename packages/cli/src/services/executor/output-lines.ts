@@ -17,6 +17,7 @@
  */
 
 import { debugEnabled } from '../../utils/debug.js';
+import { programLines } from '../core/foreign-text.js';
 import { terminalWidth, wrapProse } from '../core/output.js';
 import { writeStderr } from '../core/request-context.js';
 
@@ -82,7 +83,9 @@ export function cleanRelayLine(line: string): string | undefined {
  * below and shreds the layout.
  */
 export function writeWrappedToStderr(line: string): void {
-  for (const row of wrapProse(line, terminalWidth())) writeStderr(`${row}\n`);
+  for (const row of wrapProse(programLines(line), terminalWidth())) {
+    writeStderr(`${programLines(row)}\n`);
+  }
 }
 
 /**

@@ -1,4 +1,5 @@
 import { DEFAULTS } from '@rediacc/shared/config';
+import { programLines } from '../services/core/foreign-text.js';
 import { outputService } from '../services/core/output.js';
 import { answerWithinLimits, lineWithinLimits } from '../services/core/outside-names.js';
 import {
@@ -135,7 +136,7 @@ export function renderLocalExecutionFailure(
 
   outputService.error(message);
   if (outputTail) {
-    writeStderr(`--- renet output ---\n${outputTail}\n---\n`);
+    writeStderr(`--- renet output ---\n${programLines(outputTail)}\n---\n`);
   }
   if (isAgentEnvironment()) {
     exitProcess(exitCode);

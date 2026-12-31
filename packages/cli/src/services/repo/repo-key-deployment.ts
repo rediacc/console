@@ -12,6 +12,7 @@ import { debugLog } from '../../utils/debug.js';
 import { REPO_KEY_COMMENT } from '../../utils/ssh-keygen.js';
 import { configService } from '../config/config-resources.js';
 import { confirmConfigSaved } from '../config/save-before-machine.js';
+import { plainWords } from '../core/foreign-text.js';
 import { writeStderr } from '../core/request-context.js';
 import { buildAuthorizedKeysRewrite } from '../machine/authorized-keys-rewrite.js';
 import { machineConnections } from '../machine/machine-connection.js';
@@ -141,7 +142,7 @@ export async function deployRepoKeyIfNeeded(
   } catch (error) {
     // Log visibly, silent failures here cause hard-to-debug connection issues
     writeStderr(
-      `Warning: failed to deploy SSH key for ${repoName}: ${error instanceof Error ? error.message : String(error)}\n`
+      `Warning: failed to deploy SSH key for ${repoName}: ${plainWords(error instanceof Error ? error.message : String(error))}\n`
     );
   }
 }
@@ -265,7 +266,7 @@ export async function removeRepoKeyIfDeployed(
     await remove().catch(remove);
   } catch (error) {
     writeStderr(
-      `Warning: failed to remove SSH key for ${repoName} from ${machineName}: ${error instanceof Error ? error.message : String(error)}\n`
+      `Warning: failed to remove SSH key for ${repoName} from ${machineName}: ${plainWords(error instanceof Error ? error.message : String(error))}\n`
     );
   }
 }
@@ -296,7 +297,7 @@ async function giveMissingKeys(machineName: string): Promise<void> {
     await giveKeysToReposOn(machineName);
   } catch (error) {
     writeStderr(
-      `Warning: repos on ${machineName} without an SSH key of their own got none: ${error instanceof Error ? error.message : String(error)}\n`
+      `Warning: repos on ${machineName} without an SSH key of their own got none: ${plainWords(error instanceof Error ? error.message : String(error))}\n`
     );
   }
 }
@@ -351,7 +352,7 @@ async function deployOneKey(
     return true;
   } catch (error) {
     writeStderr(
-      `Warning: failed to deploy SSH key for ${name} to ${machineName}: ${error instanceof Error ? error.message : String(error)}\n`
+      `Warning: failed to deploy SSH key for ${name} to ${machineName}: ${plainWords(error instanceof Error ? error.message : String(error))}\n`
     );
     return false;
   }

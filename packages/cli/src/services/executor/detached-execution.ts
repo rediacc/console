@@ -26,6 +26,7 @@ import { VERSION } from '../../version.js';
 import { clusterKubeconfigRemotePath } from '../cluster/cluster-target.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import type { configService } from '../config/config-resources.js';
+import { plainWords } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
 import { currentRequestContext, writeStderr, writeStdout } from '../core/request-context.js';
 import {
@@ -276,7 +277,7 @@ class JobRun {
     this.ticket.append('started', { jobId, state: 'running' });
     this.options.onJobStarted?.(jobId, this.options.machineName, overlaps);
     for (const overlap of overlaps) {
-      for (const line of overlapWarningLines(overlap)) writeStderr(`${line}\n`);
+      for (const line of overlapWarningLines(overlap)) writeStderr(`${plainWords(line)}\n`);
     }
   }
 

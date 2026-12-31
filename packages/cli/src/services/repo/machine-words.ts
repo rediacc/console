@@ -11,6 +11,7 @@ import { CliExitError } from '../../utils/cli-exit-error.js';
 import { debugEnabled } from '../../utils/debug.js';
 import { namesAtHand } from '../../utils/names-at-hand.js';
 import { ownArgs } from '../../utils/own-args.js';
+import { plainWords } from '../core/foreign-text.js';
 import { NOT_SAID } from '../core/outside-names.js';
 import { areNamesHidden, currentRequestContext, writeStderr } from '../core/request-context.js';
 import type { ExecuteResult } from '../executor/types.js';
@@ -84,7 +85,7 @@ export const readsTheWords = (): boolean => !isAiAsking() && !areNamesHidden();
  */
 export function machineWords(words: string, fault?: Fault): string {
   if (!isAiAsking()) return areNamesHidden() ? NOT_SAID : namesAtHand(words);
-  if (isDebugAsked()) writeStderr(`[DEBUG] ${words}\n`);
+  if (isDebugAsked()) writeStderr(`[DEBUG] ${plainWords(words)}\n`);
   if (!fault) return t('commands.repo.delete.wordsForPerson');
   return KINDS[fault.kind]('code' in fault ? fault.code : '');
 }

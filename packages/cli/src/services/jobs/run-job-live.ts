@@ -5,6 +5,7 @@
 
 import { hostname } from 'node:os';
 import { shellQuote } from '../../utils/shell-quote.js';
+import { plainWords } from '../core/foreign-text.js';
 import { assertJobId } from '../executor/job-client.js';
 import { createStepObservationCollector, type LogLimits, LogTooLongError } from './observed-log.js';
 import {
@@ -157,7 +158,7 @@ export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunner
   return {
     claim: liveClaimExec(observer),
     observer,
-    warn: (line) => writeStderr(`${line}\n`),
+    warn: (line) => writeStderr(`${plainWords(line)}\n`),
     readLog: async (machine, jobId, limits) => {
       const [{ JobLogCursor }, { connectForJobs, replayJobLogs }] = await Promise.all([
         import('../executor/job-client.js'),
