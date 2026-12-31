@@ -22,4 +22,4 @@ Body-Sig: 91f64028b79aa914
 Anchor: in-diff
 Claim: The enforced-run test's title says a job beside the run 'changes nothing', but the 'mixed' case only asserts trace["actions"].count("force-cancel") == 1, which does not name the cancelled target, so a run that is not cancelled while the over-limit job is cancelled instead would still pass if the trace records no target.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | force-cancel is an action on the whole run only, .ci/scripts/ci/watchdog-monitor.cjs:1927; there is no cancel of a single job | d778be9d 2026-12-31T06:24:52Z
