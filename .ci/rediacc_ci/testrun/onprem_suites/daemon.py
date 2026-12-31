@@ -10,7 +10,14 @@ import pathlib
 from typing import TYPE_CHECKING
 
 from rediacc_ci.testrun.onprem_scenarios import TIMEOUT_RC
-from rediacc_ci.testrun.onprem_suites import Result, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import (
+    Result,
+    failed,
+    passed,
+    reached_without_engine,
+    said,
+    scenario,
+)
 
 if TYPE_CHECKING:
     import subprocess
@@ -80,12 +87,21 @@ def _repo_list(ctx: Context, token: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _served(ctx: Context, done: subprocess.CompletedProcess[str]) -> bool:
+    """Whether the daemon carried the command out: the listing came, or the container machine was reached and has no renet."""
+    return done.returncode == 0 or reached_without_engine(ctx, done.stdout + done.stderr)
+
+
 @scenario("daemon", "repo_list_through_daemon")
 def repo_list_through_daemon(ctx: Context) -> Result:
     done = _repo_list(ctx, "executor")
-    if done.returncode != 0:
+    if not _served(ctx, done):
         return failed(
-            "proxied repo list exited %d: %s" % (done.returncode, done.stderr.strip()[-200:]),
+            "proxied repo list exited %d: %s" % (done.returncode, said(done)), done.returncode
+        )
+    if done.returncode != 0:
+        return passed(
+            "the daemon reached the container machine over SSH; renet is not installed there",
             done.returncode,
         )
     return passed(code=done.returncode)
@@ -107,7 +123,7 @@ def config_write_through_daemon(ctx: Context) -> Result:
     )
     if added.returncode != 0:
         return failed(
-            "proxied machine add exited %d: %s" % (added.returncode, added.stderr.strip()[-200:]),
+            "proxied machine add exited %d: %s" % (added.returncode, said(added)),
             added.returncode,
         )
     listed = ctx.rdc("--output", "json", "machine", "list", token=token, proxy=proxy)
@@ -119,16 +135,14 @@ def config_write_through_daemon(ctx: Context) -> Result:
         return failed(
             "the written machine is not in the next proxied machine list", listed.returncode
         )
-    if refused.returncode in (0, TIMEOUT_RC) or PASSKEY_MARK not in refused.stderr:
+    if refused.returncode in (0, TIMEOUT_RC) or PASSKEY_MARK not in refused.stdout + refused.stderr:
         return failed(
-            "proxied machine remove was not refused for the passkey: %s"
-            % refused.stderr.strip()[-200:],
+            "proxied machine remove was not refused for the passkey: %s" % said(refused),
             refused.returncode,
         )
     if removed.returncode != 0:
         return failed(
-            "machine remove on the host exited %d: %s"
-            % (removed.returncode, removed.stderr.strip()[-200:]),
+            "machine remove on the host exited %d: %s" % (removed.returncode, said(removed)),
             removed.returncode,
         )
     return passed(code=0)
@@ -137,13 +151,14 @@ def config_write_through_daemon(ctx: Context) -> Result:
 @scenario("daemon", "other_org_token_refused")
 def other_org_token_refused(ctx: Context) -> Result:
     own = _repo_list(ctx, "executor")
-    if own.returncode != 0:
+    if not _served(ctx, own):
         return failed(
-            "the control (own org) exited %d, so a refusal below proves nothing" % own.returncode,
+            "the control (own org) exited %d, so a refusal below proves nothing: %s"
+            % (own.returncode, said(own)),
             own.returncode,
         )
     other = _repo_list(ctx, "other")
-    if other.returncode == 0:
+    if _served(ctx, other):
         return failed("the token of another org was served", other.returncode)
     if other.returncode == TIMEOUT_RC:
         return failed(

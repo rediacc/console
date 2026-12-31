@@ -145,7 +145,8 @@ def certificate_numbers_apply(ctx: Context) -> Result:
     # A certificate from before the number of new machines names none; the plan's own rule applies then.
     named = ctx.value("ONPREM_LICENCE_NEW_MACHINES")
     new_at_once = int(named) if named else min(covered, NEW_AT_ONCE_MAX)
-    machines = numbers_of(read_status(ctx, {"Authorization": "Bearer " + ctx.token("executor")}))
+    # A person of the organization asks; the daemon's own token carries no license scope.
+    machines = numbers_of(read_status(ctx, {"Authorization": "Bearer " + ctx.token("caller")}))
     want(machines.get("covered"), covered, "machines covered")
     want(machines.get("newAtOnce"), new_at_once, "new machines at once")
     return passed("%d covered, %d new at once" % (covered, new_at_once))

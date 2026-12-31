@@ -15,7 +15,7 @@ import secrets
 import signal
 from typing import TYPE_CHECKING
 
-from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, said, scenario
 
 if TYPE_CHECKING:
     import subprocess
@@ -33,10 +33,6 @@ STALLED_COMMAND_TIMEOUT_S = 90
 
 def _name(prefix: str) -> str:
     return "%s-%s" % (prefix, secrets.token_hex(3))
-
-
-def _tail(done: subprocess.CompletedProcess[str]) -> str:
-    return (done.stderr.strip() or done.stdout.strip())[-200:]
 
 
 def _daemon(ctx: Context) -> dict:
@@ -73,7 +69,7 @@ def device2_home(ctx: Context) -> str:
         if done.returncode != 0:
             raise RuntimeError(
                 "enrolling the second device (%s) exited %d: %s"
-                % (step[1], done.returncode, _tail(done))
+                % (step[1], done.returncode, said(done))
             )
     marker.write_text("1\n", encoding="utf-8")
     return str(home)
@@ -83,7 +79,7 @@ def version_count(ctx: Context, home: str) -> int:
     """How many versions the store holds for the config, read by the second device."""
     done = ctx.rdc("--output", "json", "vault", "versions", home=home)
     if done.returncode != 0:
-        raise RuntimeError("vault versions exited %d: %s" % (done.returncode, _tail(done)))
+        raise RuntimeError("vault versions exited %d: %s" % (done.returncode, said(done)))
     versions = cli_data(done.stdout)
     if isinstance(versions, list):
         return len(versions)
@@ -98,7 +94,7 @@ def listed_repos(ctx: Context, home: str) -> set[str]:
     if done.returncode != 0:
         raise RuntimeError(
             "the second device's read of its repositories exited %d: %s"
-            % (done.returncode, _tail(done))
+            % (done.returncode, said(done))
         )
     data = cli_data(done.stdout)
     entries = data.get("value") if isinstance(data, dict) else None
@@ -122,7 +118,7 @@ def check_new_versions(
     before = version_count(ctx, home)
     done = action()
     if done.returncode != 0:
-        return failed("%s exited %d: %s" % (what, done.returncode, _tail(done)), done.returncode)
+        return failed("%s exited %d: %s" % (what, done.returncode, said(done)), done.returncode)
     added = version_count(ctx, home) - before
     if added != expected:
         return failed(
@@ -156,7 +152,7 @@ def _remove(ctx: Context, ref: str) -> subprocess.CompletedProcess[str]:
     return removed if removed.returncode != 0 or ":" in ref else _end_week(ctx, ref)
 
 
-@scenario("writeback", "create_pushes_one_version")
+@scenario("writeback", "create_pushes_one_version", needs_engine=True)
 def create_pushes_one_version(ctx: Context) -> Result:
     home, name = device2_home(ctx), _name("wb-create")
     result = check_new_versions(
@@ -170,19 +166,19 @@ def create_pushes_one_version(ctx: Context) -> Result:
     removed = _remove(ctx, name)
     if removed.returncode != 0:
         return failed(
-            "cleanup: repo delete exited %d: %s" % (removed.returncode, _tail(removed)),
+            "cleanup: repo delete exited %d: %s" % (removed.returncode, said(removed)),
             removed.returncode,
         )
     return result
 
 
-@scenario("writeback", "delete_pushes_one_version")
+@scenario("writeback", "delete_pushes_one_version", needs_engine=True)
 def delete_pushes_one_version(ctx: Context) -> Result:
     home, name = device2_home(ctx), _name("wb-delete")
     made = _create(ctx, name)
     if made.returncode != 0:
         return failed(
-            "setup: repo create exited %d: %s" % (made.returncode, _tail(made)), made.returncode
+            "setup: repo create exited %d: %s" % (made.returncode, said(made)), made.returncode
         )
     result = check_new_versions(
         ctx, home, lambda: _delete(ctx, name), EXPECTED_VERSIONS, "served repo delete"
@@ -192,19 +188,19 @@ def delete_pushes_one_version(ctx: Context) -> Result:
     ended = _end_week(ctx, name)
     if result.ok and ended.returncode != 0:
         return failed(
-            "cleanup: repo delete --now exited %d: %s" % (ended.returncode, _tail(ended)),
+            "cleanup: repo delete --now exited %d: %s" % (ended.returncode, said(ended)),
             ended.returncode,
         )
     return result
 
 
-@scenario("writeback", "fork_pushes_one_version")
+@scenario("writeback", "fork_pushes_one_version", needs_engine=True)
 def fork_pushes_one_version(ctx: Context) -> Result:
     home, name, tag = device2_home(ctx), _name("wb-fork"), "t1"
     made = _create(ctx, name)
     if made.returncode != 0:
         return failed(
-            "setup: repo create exited %d: %s" % (made.returncode, _tail(made)), made.returncode
+            "setup: repo create exited %d: %s" % (made.returncode, said(made)), made.returncode
         )
     result = check_new_versions(
         ctx,
@@ -219,13 +215,13 @@ def fork_pushes_one_version(ctx: Context) -> Result:
         removed = _remove(ctx, ref)
         if removed.returncode != 0 and result.ok:
             result = failed(
-                "cleanup: repo delete %s exited %d: %s" % (ref, removed.returncode, _tail(removed)),
+                "cleanup: repo delete %s exited %d: %s" % (ref, removed.returncode, said(removed)),
                 removed.returncode,
             )
     return result
 
 
-@scenario("writeback", "racing_pushes_keep_both_edits")
+@scenario("writeback", "racing_pushes_keep_both_edits", needs_engine=True)
 def racing_pushes_keep_both_edits(ctx: Context) -> Result:
     home, name, laptop = device2_home(ctx), _name("wb-race"), _name("wb-laptop")
 
@@ -241,7 +237,11 @@ def racing_pushes_keep_both_edits(ctx: Context) -> Result:
     if created.returncode != 0 or added.returncode != 0:
         return failed(
             "the racing commands exited %d (served create) and %d (laptop edit): %s"
-            % (created.returncode, added.returncode, _tail(created) or _tail(added)),
+            % (
+                created.returncode,
+                added.returncode,
+                said(created if created.returncode else added),
+            ),
             created.returncode or added.returncode,
         )
     machines = ctx.rdc("--output", "json", "machine", "list", home=home)
@@ -255,10 +255,10 @@ def racing_pushes_keep_both_edits(ctx: Context) -> Result:
     removed = _remove(ctx, name)
     if unplugged.returncode != 0:
         problems.append(
-            "cleanup: machine remove exited %d: %s" % (unplugged.returncode, _tail(unplugged))
+            "cleanup: machine remove exited %d: %s" % (unplugged.returncode, said(unplugged))
         )
     if removed.returncode != 0:
-        problems.append("cleanup: repo delete exited %d: %s" % (removed.returncode, _tail(removed)))
+        problems.append("cleanup: repo delete exited %d: %s" % (removed.returncode, said(removed)))
     if problems:
         return failed("; ".join(problems), 0)
     return passed(code=0)
@@ -272,14 +272,14 @@ def pause_account(ctx: Context) -> Callable[[], object]:
         done = ctx.exec(["docker", "pause", ACCOUNT_CONTAINER])
         if done.returncode != 0:
             raise RuntimeError(
-                "docker pause %s failed: %s" % (ACCOUNT_CONTAINER, _tail(done))
+                "docker pause %s failed: %s" % (ACCOUNT_CONTAINER, said(done))
             ) from None
         return lambda: ctx.exec(["docker", "unpause", ACCOUNT_CONTAINER])
     ctx.signal_group(pgid, signal.SIGSTOP)
     return lambda: ctx.signal_group(pgid, signal.SIGCONT)
 
 
-@scenario("writeback", "account_unreachable_fails_without_a_host_job")
+@scenario("writeback", "account_unreachable_fails_without_a_host_job", needs_engine=True)
 def account_unreachable_fails_without_a_host_job(ctx: Context) -> Result:
     home, name = device2_home(ctx), _name("wb-down")
     resume = pause_account(ctx)

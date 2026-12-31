@@ -902,6 +902,8 @@ class Stack:
                 raise StackError(
                     "--entry node needs --from-source: the image bundles the on-premise entry"
                 )
+            # The server in the image runs as root. SQLite gives the files beside a database the owner of the database, so a file of this user stays one that a scenario can write to.
+            self.layout.sqlite.touch(mode=0o600)
             self.record_container(ACCOUNT_CONTAINER)
             # `-e NAME` with no value: docker copies NAME from its own environment, so no key sits on argv.
             passthrough = [

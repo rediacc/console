@@ -19,6 +19,8 @@ from rediacc_ci.well_known import PRODUCT_DOMAIN
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 EXECUTOR = "tok-executor-value"
 REFUSAL = "Editing the config is blocked in agent environments.\nAlternatives:\n  rdc config edit --dump --redacted"
+# What rdc.sh writes to stderr before every command, a refused one included.
+START = "Starting CLI (config onprem-stack)"
 VERSIONS_ARGS = ["--output", "json", "vault", "versions"]
 
 
@@ -54,7 +56,9 @@ class FakeStore(onprem_stack.Runtime):
             return done(argv, 1 if (agent and self.dump_refused) else 0, "{}", "")
         mutating = args[:3] in (["config", "edit", "--apply"], ["config", "field", "rotate"])
         if mutating and agent and not self.admit_agent_edit:
-            return done(argv, 1, "", "" if self.silent_refusal else self.refusal_text)
+            error = {"code": "VALIDATION_ERROR", "message": self.refusal_text}
+            said = "" if self.silent_refusal else json.dumps({"success": False, "errors": [error]})
+            return done(argv, 1, said, START)
         if mutating:
             self.versions += 1
             return done(argv)
@@ -144,7 +148,7 @@ def test_a_silent_refusal_fails(store: FakeStore, home: pathlib.Path) -> None:
     store.silent_refusal = True
     verdict = _run(_ctx(store, home), "apply_refused_for_an_agent")
     assert verdict["ok"] is False
-    assert "nothing on stderr" in verdict["detail"]
+    assert "without an error: " + START in verdict["detail"]
 
 
 def test_a_store_that_moved_under_a_refusal_fails() -> None:

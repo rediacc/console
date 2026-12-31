@@ -1030,6 +1030,23 @@ def test_image_run_publishes_the_loopback_port_and_reaches_the_blob_store_by_nam
     assert "CONFIG_R2_ENDPOINT=http://%s:9000" % mod.RUSTFS_CONTAINER in argv
 
 
+def test_the_image_server_finds_a_database_file_of_this_user(layout: mod.Layout) -> None:
+    """The server in the image is root. SQLite keeps the owner of a file it finds, and a scenario moves dates in that file."""
+    seen: list[tuple[int, int, int]] = []
+
+    class Watching(FakeRuntime):
+        def run(self, argv, *args, **kwargs):
+            if argv[:2] == ["docker", "run"] and mod.IMAGE in argv:
+                now = layout.sqlite.stat()
+                seen.append((now.st_size, now.st_uid, now.st_mode & 0o777))
+            return super().run(argv, *args, **kwargs)
+
+    layout.dir.mkdir(parents=True, exist_ok=True)
+    layout.sqlite.write_text("of an earlier run", encoding="utf-8")
+    assert mod.main(["up"], runtime=Watching(), root=layout.root) == 0
+    assert seen == [(0, os.getuid(), 0o600)]
+
+
 def test_the_image_stack_names_its_portal_and_a_source_stack_has_none(layout: mod.Layout) -> None:
     rt = FakeRuntime()
     assert mod.main(["up"], runtime=rt, root=layout.root) == 0

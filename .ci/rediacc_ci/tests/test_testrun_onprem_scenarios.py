@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -54,7 +55,8 @@ class FakeRuntime(onprem_stack.Runtime):
             return done(argv, 1, "", "forbidden")
         joined = " ".join(argv)
         if "--proxy" in argv and "machine remove" in joined and self.proxied_remove:
-            return done(argv, 1, "", self.proxied_remove)
+            error = {"code": "PASSKEY_REQUIRED", "message": self.proxied_remove}
+            return done(argv, 1, json.dumps({"success": False, "errors": [error]}), "Starting CLI")
         for key, rc in self.rdc_rc.items():
             if key in joined:
                 return done(argv, rc, self.stdout.get(key, ""), "failure text" if rc else "")
@@ -208,6 +210,109 @@ def test_a_raising_scenario_is_a_failed_verdict_and_the_rest_still_run(
 
 
 @pytest.mark.usefixtures("scratch")
+@pytest.mark.usefixtures("scratch")
+@pytest.mark.parametrize(
+    "error", [sqlite3.OperationalError("attempt to write"), TypeError("tok-value-1"), KeyError("k")]
+)
+def test_no_exception_of_a_scenario_ends_the_run(
+    rt: FakeRuntime,
+    stack_env: pathlib.Path,
+    lines: list[dict],
+    capsys: pytest.CaptureFixture[str],
+    error: Exception,
+) -> None:
+    def raises(ctx: mod.Context) -> Result:
+        ctx.remember("tok-value-1")
+        raise error
+
+    onprem_suites.scenario("s", "raises")(raises)
+    onprem_suites.scenario("s", "after")(lambda _ctx: passed())
+    assert _main(rt, stack_env, lines, "--suite", "s") == 1
+    assert [line["ok"] for line in lines] == [False, True]
+    assert type(error).__name__ in lines[0]["detail"]
+    trace = capsys.readouterr().err
+    assert "in raises" in trace
+    assert "tok-value-1" not in trace + lines[0]["detail"]
+
+
+@pytest.mark.usefixtures("scratch")
+def test_an_interrupt_ends_the_run(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict]
+) -> None:
+    def interrupted(_ctx: mod.Context) -> Result:
+        raise KeyboardInterrupt
+
+    onprem_suites.scenario("s", "interrupted")(interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        _main(rt, stack_env, lines, "--suite", "s")
+
+
+def test_a_long_detail_keeps_its_start_and_its_end() -> None:
+    assert mod.shorten("x" * mod.DETAIL_LIMIT) == "x" * mod.DETAIL_LIMIT
+    cut = mod.shorten("repo create exited 1: " + "x" * mod.DETAIL_LIMIT + " no datastore")
+    assert len(cut) == mod.DETAIL_LIMIT
+    assert cut.startswith("repo create exited 1: ")
+    assert cut.endswith(" no datastore")
+
+
+@pytest.mark.usefixtures("scratch")
+def test_a_verdict_carries_the_end_of_a_long_reason(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict]
+) -> None:
+    onprem_suites.scenario("s", "long")(lambda _ctx: failed("x" * 2000 + " no datastore"))
+    _main(rt, stack_env, lines, "--suite", "s")
+    assert lines[0]["detail"].endswith(" no datastore")
+
+
+@pytest.mark.parametrize(
+    ("out", "err", "expected"),
+    [
+        ('{"errors":[{"code":"A","message":"m"}]}', "Starting CLI", "A: m"),
+        ('{"errors":[]}', "progress", 'progress | {"errors":[]}'),
+        ("plain", "", "plain"),
+        ("", "x" * 500 + "end", "x" * 197 + "end"),
+        ("", "", "it printed nothing"),
+    ],
+)
+def test_said_names_the_error_before_the_progress(out: str, err: str, expected: str) -> None:
+    assert onprem_suites.said(done(["rdc"], 1, out, err)) == expected
+
+
+@pytest.mark.usefixtures("scratch")
+@pytest.mark.parametrize(("machines", "ran"), [("container", False), ("vm", True)])
+def test_a_scenario_that_makes_an_app_fails_by_name_on_the_container_machine(
+    rt: FakeRuntime,
+    stack_env: pathlib.Path,
+    lines: list[dict],
+    machines: str,
+    ran: bool,
+) -> None:
+    calls: list[str] = []
+
+    def makes_an_app(ctx: mod.Context) -> Result:
+        calls.append(ctx.target)
+        return passed()
+
+    onprem_suites.scenario("s", "makes", needs_engine=True)(makes_an_app)
+    _set_machines(stack_env, machines)
+    assert _main(rt, stack_env, lines, "--suite", "s") == (0 if ran else 1)
+    assert calls == (["onprem"] if ran else [])
+    assert ran or lines[0]["detail"] == mod.NEEDS_ENGINE
+
+
+def test_every_scenario_that_makes_an_app_says_so() -> None:
+    """On the container machine `repo create` fails for want of renet, which a scenario that looks for a refusal must not take for one."""
+    suites = onprem_suites.load_all()
+    marked = {"%s/%s" % (n, s.name) for n in suites for s in suites[n].values() if s.needs_engine}
+    assert marked == {
+        "local-mcp/fork_write_admitted",
+        "local-mcp/grand_write_refused_without_opt_in",
+        "local-mcp/grand_write_admitted_with_opt_in",
+        *("orphan/" + name for name in suites["orphan"]),
+        *("writeback/" + name for name in suites["writeback"]),
+    }
+
+
 def test_token_values_never_reach_a_verdict(
     rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict]
 ) -> None:
@@ -416,6 +521,42 @@ def test_the_refusal_scenario_needs_its_control_to_pass(
     assert "control" in verdict["detail"]
 
 
+@pytest.mark.parametrize(
+    ("machines", "answer", "listed", "refused"),
+    [
+        ("container", "renet is not installed on onprem-1, and this", True, True),
+        ("vm", "renet is not installed on onprem-1, and this", False, False),
+        ("container", "the session ended", False, False),
+    ],
+)
+def test_the_daemon_may_find_no_renet_on_the_container_machine_only(
+    rt: FakeRuntime,
+    stack_env: pathlib.Path,
+    lines: list[dict],
+    machines: str,
+    answer: str,
+    listed: bool,
+    refused: bool,
+) -> None:
+    _set_machines(stack_env, machines)
+    rt.rdc_rc["repo list"] = 12
+    rt.stdout["repo list"] = json.dumps({"errors": [{"code": "X", "message": answer}]})
+    rt.other_token_refused = True
+    _main(rt, stack_env, lines, "--suite", "daemon")
+    assert _verdict(lines, "repo_list_through_daemon")["ok"] is listed
+    assert _verdict(lines, "other_org_token_refused")["ok"] is refused
+
+
+def test_another_orgs_token_that_reaches_the_container_machine_was_served(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict]
+) -> None:
+    _set_machines(stack_env, "container")
+    rt.rdc_rc["repo list"] = 12
+    rt.stdout["repo list"] = "renet is not installed on onprem-1"
+    _main(rt, stack_env, lines, "--suite", "daemon")
+    assert "another org was served" in _verdict(lines, "other_org_token_refused")["detail"]
+
+
 def test_a_wildcard_listener_fails_the_loopback_default(
     rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict]
 ) -> None:
@@ -517,11 +658,15 @@ def test_an_https_body_that_only_mentions_daemon_fails(
 NO_RENET = "renet is not installed on onprem-1; run 'rdc machine setup onprem-1'"
 
 
+def _set_machines(stack_env: pathlib.Path, machines: str) -> None:
+    with stack_env.open("a", encoding="utf-8") as handle:
+        handle.write("ONPREM_MACHINES=%s\n" % machines)
+
+
 def _repo_list_verdict(
     rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict], machines: str
 ) -> dict:
-    with stack_env.open("a", encoding="utf-8") as handle:
-        handle.write("ONPREM_MACHINES=%s\n" % machines)
+    _set_machines(stack_env, machines)
     rt.rdc_rc["repo list"] = 1
     rt.stdout["repo list"] = NO_RENET
     rt.stdout["config current"] = "Active config: onprem-stack"

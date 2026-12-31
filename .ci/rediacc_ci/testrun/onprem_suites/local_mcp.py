@@ -14,7 +14,14 @@ import pathlib
 import secrets
 from typing import TYPE_CHECKING
 
-from rediacc_ci.testrun.onprem_suites import Result, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import (
+    Result,
+    failed,
+    passed,
+    reached_without_engine,
+    said,
+    scenario,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -217,7 +224,7 @@ def _with_grand(ctx: Context, prefix: str, body: Callable[[str], Result]) -> Res
     made = _create(ctx, name)
     if made.returncode != 0:
         return failed(
-            "setup: repo create exited %d: %s" % (made.returncode, _tail(made.stderr)),
+            "setup: repo create exited %d: %s" % (made.returncode, said(made)),
             made.returncode,
         )
     result = body(name)
@@ -225,7 +232,7 @@ def _with_grand(ctx: Context, prefix: str, body: Callable[[str], Result]) -> Res
         removed = _delete(ctx, ref)
         if removed.returncode != 0 and ref == name and result.ok:
             result = failed(
-                "cleanup: repo delete exited %d: %s" % (removed.returncode, _tail(removed.stderr)),
+                "cleanup: repo delete exited %d: %s" % (removed.returncode, said(removed)),
                 removed.returncode,
             )
     return result
@@ -244,10 +251,14 @@ def tools_list_matches_parity_snapshot(ctx: Context) -> Result:
 def read_tool_answers(ctx: Context) -> Result:
     machine = _machine(ctx) if ctx.target == "onprem" else BENCH_MACHINE
     call = drive(ctx, [("repo_list", {"machine": machine})])["calls"][0]
+    if reached_without_engine(ctx, json.dumps(call["envelope"])):
+        return passed(
+            "the tool reached the container machine over SSH; renet is not installed there"
+        )
     return check_success(call, "repo_list") or passed()
 
 
-@scenario("local-mcp", "fork_write_admitted")
+@scenario("local-mcp", "fork_write_admitted", needs_engine=True)
 def fork_write_admitted(ctx: Context) -> Result:
     def body(name: str) -> Result:
         calls = drive(
@@ -266,7 +277,7 @@ def fork_write_admitted(ctx: Context) -> Result:
     return _with_grand(ctx, "lm-fork", body)
 
 
-@scenario("local-mcp", "grand_write_refused_without_opt_in")
+@scenario("local-mcp", "grand_write_refused_without_opt_in", needs_engine=True)
 def grand_write_refused_without_opt_in(ctx: Context) -> Result:
     def body(name: str) -> Result:
         call = drive(ctx, [("repo_up", {"ref": name})])["calls"][0]
@@ -277,7 +288,7 @@ def grand_write_refused_without_opt_in(ctx: Context) -> Result:
     return _with_grand(ctx, "lm-refuse", body)
 
 
-@scenario("local-mcp", "grand_write_admitted_with_opt_in")
+@scenario("local-mcp", "grand_write_admitted_with_opt_in", needs_engine=True)
 def grand_write_admitted_with_opt_in(ctx: Context) -> Result:
     def body(name: str) -> Result:
         call = drive(ctx, [("repo_up", {"ref": name})], opt_in=name)["calls"][0]

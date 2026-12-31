@@ -8,7 +8,7 @@ A suite is a module under `rediacc_ci/testrun/onprem_suites/` registering named 
 
     {"suite":"smoke","scenario":"account_health","target":"onprem","ok":true,"code":200,"detail":""}
 
-Exit 0 when every verdict is `ok`, 1 otherwise, 2 for a usage error. Diagnostics go to stderr. A scenario that raises a KeyError (a key the env file lacks), OSError, ValueError, RuntimeError or SubprocessError is a failed verdict carrying the exception's type and message, never a crash that drops the verdicts after it (any other exception is a bug in the scenario and propagates); the secrets the stack holds (token values) are scrubbed from every detail.
+Exit 0 when every verdict is `ok`, 1 otherwise, 2 for a usage error. Diagnostics go to stderr. A scenario that raises is a failed verdict carrying the exception's type and message, with its traceback on stderr, and the scenarios after it still run; the secrets the stack holds (token values) are scrubbed from both. A detail that is too long keeps its start and its end.
 
 `--compare bench` (D49, the parity tier) runs each selected scenario that names both targets on the stack AND against `./rdc.sh --config eu-bench`, prints one `{"compare": ...}` line per scenario with both verdicts, and fails on any pair whose `ok` or `code` differ. A scenario that names only `onprem` prints `{"compare":..., "skipped": "onprem only"}`; it counts as neither a match nor a mismatch. A comparison with no scenario in common is a failure, since an empty comparison proves nothing.
 """
@@ -21,19 +21,26 @@ import os
 import pathlib
 import subprocess
 import sys
-from typing import TYPE_CHECKING
+import traceback
+from typing import TYPE_CHECKING, Self
 
 from rediacc_ci import log, paths
 from rediacc_ci.testrun import onprem_stack, onprem_suites
-from rediacc_ci.testrun.onprem_suites import Result, Scenario
+from rediacc_ci.testrun.onprem_suites import Result, Scenario, failed, on_container
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import TracebackType
 
 SELF = "rediacc_ci.testrun.onprem_scenarios"
 DEFAULT_ENV = pathlib.Path(onprem_stack.STATE_DIR) / onprem_stack.ENV_NAME
 BENCH_CONFIG = "eu-bench"
-DETAIL_LIMIT = 300
+DETAIL_LIMIT = 600
+DETAIL_HEAD = 150
+DETAIL_CUT = " ... "
+NEEDS_ENGINE = (
+    "it makes an app, and the container machine has no renet; a stack with `--machines vm` runs it"
+)
 COMMAND_TIMEOUT_S = 300
 TIMEOUT_RC = 124
 
@@ -207,6 +214,13 @@ class Context:
         self.rt.kill_group(pgid)
 
 
+def shorten(text: str) -> str:
+    """At most DETAIL_LIMIT characters: the start, which names the step, and the end, where a command says why it failed."""
+    if len(text) <= DETAIL_LIMIT:
+        return text
+    return text[:DETAIL_HEAD] + DETAIL_CUT + text[DETAIL_HEAD + len(DETAIL_CUT) - DETAIL_LIMIT :]
+
+
 def verdict_line(scenario: Scenario, result: Result, ctx: Context) -> dict:
     return {
         "suite": scenario.suite,
@@ -214,16 +228,37 @@ def verdict_line(scenario: Scenario, result: Result, ctx: Context) -> dict:
         "target": ctx.target,
         "ok": result.ok,
         "code": result.code,
-        "detail": ctx.scrub(result.detail)[:DETAIL_LIMIT],
+        "detail": shorten(ctx.scrub(result.detail)),
     }
+
+
+class _Held:
+    """Keeps the exception a scenario raises, so that the next one runs. An interrupt passes."""
+
+    error: Exception | None = None
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self, _kind: object, error: BaseException | None, _trace: TracebackType | None
+    ) -> bool:
+        if not isinstance(error, Exception):
+            return False
+        self.error = error
+        return True
 
 
 def run_scenario(scenario: Scenario, ctx: Context) -> dict:
     """One verdict line. An exception is a failed verdict naming it."""
-    try:
+    if scenario.needs_engine and on_container(ctx):
+        return verdict_line(scenario, failed(NEEDS_ENGINE), ctx)
+    result = failed("the scenario gave no result")
+    with _Held() as held:
         result = scenario.run(ctx)
-    except (KeyError, OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
-        result = Result(False, None, "%s: %s" % (type(exc).__name__, exc))
+    if held.error is not None:
+        print(ctx.scrub("".join(traceback.format_exception(held.error))), file=sys.stderr)
+        result = failed("%s: %s" % (type(held.error).__name__, held.error))
     return verdict_line(scenario, result, ctx)
 
 

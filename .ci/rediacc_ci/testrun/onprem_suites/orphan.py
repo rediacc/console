@@ -17,7 +17,7 @@ import sys
 import tempfile
 from typing import TYPE_CHECKING
 
-from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, said, scenario
 
 if TYPE_CHECKING:
     import subprocess
@@ -27,10 +27,6 @@ if TYPE_CHECKING:
 REPO_SIZE = "1G"
 GUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 EXECUTOR_REASON = "executor"
-
-
-def _tail(done: subprocess.CompletedProcess[str]) -> str:
-    return (done.stderr.strip() or done.stdout.strip())[-200:]
 
 
 def _daemon(ctx: Context) -> dict:
@@ -92,7 +88,7 @@ def tool_events(ctx: Context) -> tuple[list[dict], str]:
         env={"PYTHONPATH": str(ctx.root / ".ci"), "PATH": "/usr/bin:/bin:/usr/local/bin"},
     )
     if done.returncode != 0:
-        raise RuntimeError("executor_orphans exited %d: %s" % (done.returncode, _tail(done)))
+        raise RuntimeError("executor_orphans exited %d: %s" % (done.returncode, said(done)))
     return [json.loads(line) for line in done.stdout.splitlines() if line.strip()], done.stderr
 
 
@@ -114,7 +110,7 @@ def listing_marks(ctx: Context, events_file: pathlib.Path, guid: str) -> str | N
         str(events_file),
     )
     if done.returncode != 0:
-        raise RuntimeError("repo admin orphan list exited %d: %s" % (done.returncode, _tail(done)))
+        raise RuntimeError("repo admin orphan list exited %d: %s" % (done.returncode, said(done)))
     rows = cli_data(done.stdout)
     for row in rows if isinstance(rows, list) else []:
         if str(row.get("guid", "")).lower() == guid and row.get("verdict") == "orphaned":
@@ -138,12 +134,12 @@ def settle(ctx: Context, guid: str) -> str:
         return "the planted image %s was not removed (exit %d): %s" % (
             guid,
             done.returncode,
-            _tail(done),
+            said(done),
         )
     return ""
 
 
-@scenario("orphan", "planted_orphan_is_named_by_tool_and_listing")
+@scenario("orphan", "planted_orphan_is_named_by_tool_and_listing", needs_engine=True)
 def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
     name = "orph-%s" % secrets.token_hex(3)
     machine = ctx.value("ONPREM_MACHINE_NAME")
@@ -152,7 +148,7 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
     )
     if made.returncode != 0:
         return failed(
-            "setup: repo create exited %d: %s" % (made.returncode, _tail(made)), made.returncode
+            "setup: repo create exited %d: %s" % (made.returncode, said(made)), made.returncode
         )
     listed = ctx.rdc("--output", "json", "repo", "list", "--machine", machine)
     guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
@@ -164,7 +160,7 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
         ctx.rdc("repo", "delete", name, "--now", "--yes")
         return failed(
             "planting: dropping the config entry exited %d: %s"
-            % (dropped.returncode, _tail(dropped)),
+            % (dropped.returncode, said(dropped)),
             dropped.returncode,
         )
     try:

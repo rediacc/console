@@ -44,7 +44,10 @@ class FakeServer(onprem_stack.Runtime):
     def news(self) -> int:
         return sum(self.state(m) == "new" for m in self.ages)
 
-    def http_get(self, _url, _headers=None, _insecure_tls=False):
+    def http_get(self, _url, headers=None, _insecure_tls=False):
+        # The daemon's token has no `license:read`.
+        if headers == {"Authorization": "Bearer tok-executor"}:
+            return 403, "{}"
         rows = [{"machineId": m, "state": self.state(m)} for m in self.ages]
         view = {"covered": self.covered, "newAtOnce": self.new_at_once, "machines": rows}
         view |= {"newMachines": self.news(), "allWaitFrom": self.all_wait_from}
@@ -100,14 +103,14 @@ def server(monkeypatch: pytest.MonkeyPatch) -> FakeServer:
 
 
 def verdict(server: FakeServer, tmp_path: pathlib.Path, name: str, **env: str) -> dict:
-    token = tmp_path / "token"
-    token.write_text("tok-executor", encoding="utf-8")
+    for owner in ("executor", "caller"):
+        (tmp_path / owner).write_text("tok-" + owner, encoding="utf-8")
     values = {
         "ONPREM_ACCOUNT_PORT": "4910",
         "ONPREM_ACCOUNT_URL": "http://127.0.0.1:4910",
         "ONPREM_ACCOUNT_SQLITE": str(tmp_path / "account.db"),
-        "ONPREM_EXECUTOR_TOKEN_FILE": str(token),
-        "ONPREM_CALLER_TOKEN_FILE": str(token),
+        "ONPREM_EXECUTOR_TOKEN_FILE": str(tmp_path / "executor"),
+        "ONPREM_CALLER_TOKEN_FILE": str(tmp_path / "caller"),
         "ONPREM_LICENCE_CERT_ID": "cert-1",
         "ONPREM_LICENCE_MACHINES": "2",
         "ONPREM_LICENCE_NEW_MACHINES": "2",

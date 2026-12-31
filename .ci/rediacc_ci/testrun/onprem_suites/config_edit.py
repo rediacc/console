@@ -11,7 +11,15 @@ import pathlib
 import tempfile
 from typing import TYPE_CHECKING
 
-from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import (
+    Result,
+    cli_data,
+    errors_of,
+    failed,
+    passed,
+    said,
+    scenario,
+)
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
@@ -29,15 +37,11 @@ HOSTED_ONLY_MARKS = (PRODUCT_DOMAIN, "/account/")
 APPLY_FILE = "config-edit-probe.jsonc"
 
 
-def _tail(done: subprocess.CompletedProcess[str]) -> str:
-    return (done.stderr.strip() or done.stdout.strip())[-200:]
-
-
 def latest_version(ctx: Context) -> int:
     """The newest version the store holds for the config, read outside the agent environment."""
     done = ctx.rdc("--output", "json", "vault", "versions")
     if done.returncode != 0:
-        raise RuntimeError("vault versions exited %d: %s" % (done.returncode, _tail(done)))
+        raise RuntimeError("vault versions exited %d: %s" % (done.returncode, said(done)))
     versions = cli_data(done.stdout)
     if not isinstance(versions, list) or not versions:
         raise RuntimeError("vault versions did not print a non-empty JSON list")
@@ -45,15 +49,15 @@ def latest_version(ctx: Context) -> int:
 
 
 def assert_refused(done: subprocess.CompletedProcess[str], what: str) -> Result | None:
-    """A failed Result unless `done` exited non-zero with a message on stderr that names no hosted-only page."""
+    """A failed Result unless `done` exited non-zero with an error in its envelope and names no hosted-only page. The start lines of rdc.sh are on stderr whatever happens, so they are no error."""
     if done.returncode == 0:
         return failed("%s was admitted for an agent, expected a refusal" % what, 0)
-    if not done.stderr.strip():
+    if not errors_of(done.stdout):
         return failed(
-            "%s was refused (exit %d) with nothing on stderr" % (what, done.returncode),
+            "%s was refused (exit %d) without an error: %s" % (what, done.returncode, said(done)),
             done.returncode,
         )
-    hosted = [mark for mark in HOSTED_ONLY_MARKS if mark in done.stderr]
+    hosted = [mark for mark in HOSTED_ONLY_MARKS if mark in done.stdout + done.stderr]
     if hosted:
         return failed(
             "the %s refusal names a hosted-only page (%s)" % (what, ", ".join(hosted)),
@@ -113,7 +117,7 @@ def redacted_dump_allowed_for_an_agent(ctx: Context) -> Result:
     if done.returncode != 0:
         return failed(
             "config edit --dump --redacted exited %d for an agent: %s"
-            % (done.returncode, _tail(done)),
+            % (done.returncode, said(done)),
             done.returncode,
         )
     return passed(code=done.returncode)

@@ -43,6 +43,7 @@ class FakeStack(onprem_stack.Runtime):
         self.admit_without_opt_in = False
         self.ignore_opt_in = False
         self.driver_rc = 0
+        self.error = ""
 
     def listing(self) -> list[dict]:
         if self.tools_override is not None:
@@ -52,6 +53,9 @@ class FakeStack(onprem_stack.Runtime):
         return [*snapshot, local_only]
 
     def call(self, name: str, args: dict, env: dict) -> dict:
+        if self.error:
+            errors = [{"code": "LOCAL_EXECUTION_FAILED", "message": self.error}]
+            return {"name": name, "isError": True, "envelope": {"success": False, "errors": errors}}
         grand = args.get("ref", "")
         if name == "repo_up" and ":" not in grand:
             opted = grand in env.get(local_mcp.GRAND_VAR, "").split(",") and not self.ignore_opt_in
@@ -202,6 +206,24 @@ def test_a_driver_that_fails_or_negotiates_an_old_era_is_a_failed_verdict(
     verdict = _run(_ctx(stack, home), "read_tool_answers")
     assert verdict["ok"] is False
     assert "era" in verdict["detail"]
+
+
+@pytest.mark.parametrize(
+    ("error", "machines", "ok"),
+    [
+        ("renet is not installed on onprem-1; run it", "container", True),
+        ("renet is not installed on onprem-1; run it", "vm", False),
+        ("renet is not installed on onprem-10", "vm", False),
+        ("connection refused", "container", False),
+    ],
+)
+def test_the_read_tool_may_find_no_renet_on_the_container_machine_only(
+    stack: FakeStack, home: pathlib.Path, error: str, machines: str, ok: bool
+) -> None:
+    ctx = _ctx(stack, home)
+    ctx.env["ONPREM_MACHINES"] = machines
+    stack.error = error
+    assert _run(ctx, "read_tool_answers")["ok"] is ok
 
 
 def test_the_bench_read_names_the_bench_machine(stack: FakeStack, home: pathlib.Path) -> None:
