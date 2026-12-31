@@ -567,6 +567,22 @@ def test_check_tells_wrong_from_waiting(world, capsys):
     assert "owner yes" in out
 
 
+def test_check_ends_with_the_wait_when_the_server_asks_for_one_beside_a_waiting_role(
+    world, capsys, monkeypatch
+):
+    assert drive(world, "apply", "--write") == bp.WAITING
+    capsys.readouterr()
+
+    def later(*_a):
+        raise bp.LaterError("the server asks for a wait until 2027-01-15 12:00 UTC")
+
+    monkeypatch.setattr(bp.Run, "held_role", later)
+    assert drive(world, "check") == bp.WAITING
+    said = capsys.readouterr()
+    assert "admin no" not in said.out
+    assert "2027-01-15 12:00 UTC" in said.out + said.err
+
+
 def test_check_and_rotate_need_no_login_of_root(world, capsys, monkeypatch):
     make_all(world, capsys)
     monkeypatch.delenv("REDIACC_BWS_PROFILES")

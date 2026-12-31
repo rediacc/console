@@ -27,7 +27,6 @@ EXIT. 0 done (`check`: every person is right), 1 a failure or a person that is w
 from __future__ import annotations
 
 import argparse
-import contextlib
 import dataclasses
 import json
 import os
@@ -488,6 +487,7 @@ class Run:
             expect("GET /portal/me", status, me)
             user = str((me.get("user") or {}).get("id"))
             route = "%s/abuse/users/%s/extra-free-orgs" % (ADMIN_API, quote(user))
+            # The server sets the count, so a run after a break allows no second one.
             status, answer = self.root_elevated().post(route, {"count": 1})
             expect("POST /admin/abuse/users/:id/extra-free-orgs", status, answer)
             bench_store.create_org(account, ORG)
@@ -674,11 +674,16 @@ class Run:
         """Until when the role of the person waits, asked of the owner."""
         if PERSONS[key].role != "admin" or "owner" not in self.persons:
             return None
-        with contextlib.suppress(LoginError):
+        try:
             owner = self.bound("owner", ORG)
             row = self.listed(owner, ORG_API + "/members", "members", key)
             if row and row.get("role") == "member":
                 return self.held_role(owner, str(row.get("userId")))
+        except LaterError:
+            # The server is busy with a wait of its own: the run ends with its time, not with a verdict on the person.
+            raise
+        except LoginError:
+            pass
         return None
 
     def verdict(self, key: str) -> tuple[str, str]:
