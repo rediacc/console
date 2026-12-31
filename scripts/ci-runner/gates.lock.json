@@ -15141,6 +15141,7 @@
       ".ci/scripts/docs/process-cast-markers.mjs",
       ".ci/scripts/ops/bench-ai-smoke.ts",
       ".ci/scripts/quality/lint-rule-liveness.mjs",
+      ".ci/scripts/quality/windows-origin.mjs",
       ".ci/scripts/test/smoke-test-preview.ts",
       ".ci/tutorials/apps/heartbeat/app/heartbeat.mjs",
       ".github/actions/profiler/index.js",
@@ -15173,6 +15174,7 @@
       "packages/provisioning/*.ts",
       "packages/shared/**/*.ts",
       "packages/shared/*.ts",
+      "packages/shared/src/**",
       "packages/www/astro.config.mjs",
       "packages/www/public/scripts/**",
       "packages/www/scripts/**",
@@ -15535,6 +15537,7 @@
       ".ci/scripts/docs/process-cast-markers.mjs",
       ".ci/scripts/ops/bench-ai-smoke.ts",
       ".ci/scripts/quality/lint-rule-liveness.mjs",
+      ".ci/scripts/quality/windows-origin.mjs",
       ".ci/scripts/test/smoke-test-preview.ts",
       ".ci/tutorials/apps/heartbeat/app/heartbeat.mjs",
       ".github/actions/profiler/index.js",
@@ -15566,6 +15569,7 @@
       "packages/provisioning/*.ts",
       "packages/shared/**/*.ts",
       "packages/shared/*.ts",
+      "packages/shared/src/**",
       "packages/www/astro.config.mjs",
       "packages/www/public/scripts/**",
       "packages/www/scripts/**",
@@ -18210,6 +18214,7 @@
       ".ci/scripts/lib/toolchain.sh",
       ".ci/scripts/ops/bench-ai-smoke.ts",
       ".ci/scripts/quality/lint-rule-liveness.mjs",
+      ".ci/scripts/quality/windows-origin.mjs",
       ".ci/scripts/test/**",
       ".ci/tutorials/**",
       ".claude/hooks/chain-head.sh",
@@ -18249,6 +18254,7 @@
       "packages/provisioning/*.ts",
       "packages/shared/**/*.ts",
       "packages/shared/*.ts",
+      "packages/shared/src/**",
       "packages/www/astro.config.mjs",
       "packages/www/public/install.sh",
       "packages/www/public/scripts/**",
@@ -18289,12 +18295,6 @@
       "scripts/**",
       "vitest.config.mjs",
       "workers/**"
-    ],
-    "lists": [
-      "",
-      ".ci",
-      ".ci/rediacc_ci",
-      ".ci/rediacc_ci/quality"
     ],
     "names": [
       "**"
@@ -18949,6 +18949,7 @@
       ".ci/scripts/docs/process-cast-markers.mjs",
       ".ci/scripts/ops/bench-ai-smoke.ts",
       ".ci/scripts/quality/lint-rule-liveness.mjs",
+      ".ci/scripts/quality/windows-origin.mjs",
       ".ci/scripts/test/smoke-test-preview.ts",
       ".ci/tutorials/apps/heartbeat/app/heartbeat.mjs",
       ".github/actions/profiler/index.js",
