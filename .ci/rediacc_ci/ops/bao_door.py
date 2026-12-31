@@ -1,7 +1,7 @@
 """Open the secret safe (OpenBao) for the agents on this computer for a limited time, close it, or ask which door is open.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test [--minutes N] [--why TEXT]
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open production --why TEXT [--minutes N]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test [--minutes N] [--why TEXT] [--entries show|update|update-all|make]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open production --why TEXT [--minutes N] [--entries ...]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door close [test|production]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door status
 
@@ -17,9 +17,9 @@ THE WINDOW is `$XDG_RUNTIME_DIR/rediacc/bao-door-<door>.json`, 0600 in a 0700 di
 
 THE LOG `~/.config/rediacc/bao-door.log` gets one JSON line per opening (door, purpose, start, end) before the window is written. An opening that cannot be logged is undone.
 
-THE SEAM `Seams.sync` is called with the environment that holds the open vault session and with the window, after the door is open and before the vault is locked. It is empty: nothing is built there yet.
+THE LOGINS. With `--entries` and another word than `off`, `Seams.sync` gets the environment, the window and the word after the door is open (`rediacc_ci.ops.bao_entries`). It opens the vault a second time when there is something to compare.
 
-Exit 0 done, 1 a refusal or a failure, 2 a usage error.
+Exit 0 done, 1 a refusal or a failure, 2 a usage error, 3 the door is open but the entries in Bitwarden are not finished, 4 the door is open and the entries are finished but the vault could not be locked.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import log
 from rediacc_ci.core import bao_env
-from rediacc_ci.ops import bao_policies
+from rediacc_ci.ops import bao_entries, bao_policies
 from rediacc_ci.ops import repo_credential_escrow as escrow
 
 if TYPE_CHECKING:
@@ -49,6 +49,7 @@ if TYPE_CHECKING:
 ENTRY = "OpenBao door opener"
 OPENER_POLICY = "door-opener"
 WHY_MIN = 12
+UNFINISHED, UNLOCKED = 3, 4
 DOORS = tuple(bao_env.DOOR_POLICIES)
 LOG_FILE = "bao-door.log"
 
@@ -66,13 +67,17 @@ class Seams:
     agent: Callable[[], bool]
     terminal: Callable[[], bool]
     bw: tuple[str, ...] = ("bw",)
-    sync: Callable[[dict[str, str], dict], None] | None = None
+    sync: Callable[[Mapping[str, str], dict, str], None] | None = None
 
 
 def default_seams() -> Seams:
     env = os.environ
     return Seams(
-        env=env, redirects=env, agent=lambda: escrow.is_agent(env), terminal=sys.stdin.isatty
+        env=env,
+        redirects=env,
+        agent=lambda: escrow.is_agent(env),
+        terminal=sys.stdin.isatty,
+        sync=bao_entries.sync,
     )
 
 
@@ -89,9 +94,6 @@ class OpenerVault(escrow.Vault):
         if not isinstance(token, str) or not bao_env.TOKEN_RE.fullmatch(token.strip()):
             raise escrow.EscrowError("the password of the entry is not an OpenBao token")
         return token.strip()
-
-    def session_env(self) -> dict[str, str]:
-        return self._child_env()
 
 
 # ------------------------------------------------------------------ this computer
@@ -384,12 +386,15 @@ def _limit(doc: dict, door: str) -> int:
     return seconds
 
 
-def open_door(seams: Seams, doc: dict, door: str, seconds: int, why: str, entry: str) -> int:
+def open_door(seams: Seams, doc: dict, args: argparse.Namespace, seconds: int) -> int:
+    door, why = args.door, args.why
     if seams.agent():
         raise bao_env.RefusalError(AGENT_REFUSAL)
     if not seams.terminal():
         raise bao_env.RefusalError("refused: stdin is not a terminal, and a person opens the safe")
     bao_policies.refuse_redirected(seams.redirects, "open")
+    if args.entries == "make":
+        bao_entries.committed_regions()
     env = seams.env
     window: dict | None = None
     with one_opening(runtime_dir(env)):
@@ -397,12 +402,10 @@ def open_door(seams: Seams, doc: dict, door: str, seconds: int, why: str, entry:
         vault = OpenerVault({k: v for k, v in env.items() if k != "BW_SESSION"}, seams.bw)
         try:
             with vault.opened():
-                opener = vault.opener(entry)
-                if seams.sync is not None:
-                    window = grant(doc, door, opener, seconds, why, env)
-                    seams.sync(vault.session_env(), window)
-            if window is None:
-                window = grant(doc, door, opener, seconds, why, env)
+                opener = vault.opener(args.entry)
+            window = grant(doc, door, opener, seconds, why, env)
+            if seams.sync is not None and args.entries != "off":
+                seams.sync(env, window, args.entries)
         except BaseException:
             log.error(
                 "no door was opened"
@@ -423,6 +426,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     one.add_argument("--why", default="", help="the purpose; production wants 12 characters")
     one.add_argument("--minutes", type=int, help="shorter than the limit of the door")
     one.add_argument("--entry", default=ENTRY, help="the Bitwarden entry, by exact name or id")
+    one.add_argument(
+        "--entries",
+        choices=bao_entries.MODES,
+        default="off",
+        help="the logins in Bitwarden: off (default); show what differs; update the passwords of the benches; update-all, with production logins, user names and codes; make the missing entries and update. Exit code 3: the door is open but the entries are not finished; 4: they are finished but the vault could not be locked, run `bw lock` by hand",
+    )
     shut = verbs.add_parser("close", help="revoke at once; both doors without a name")
     shut.add_argument("door", choices=DOORS, nargs="?")
     verbs.add_parser("status", help="which door is open, and until when")
@@ -458,11 +467,13 @@ def main(argv: list[str], seams: Seams | None = None) -> int:
         if not 0 < seconds <= limit:
             log.error("the %s door opens for 1 to %d minutes" % (args.door, limit // 60))
             return 2
-        return open_door(seams, doc, args.door, seconds, args.why, args.entry)
+        return open_door(seams, doc, args, seconds)
     except (bao_env.RefusalError, escrow.EscrowError) as exc:
         for line in str(exc).splitlines():
             log.error(line)
-        return 1
+        if isinstance(exc, bao_entries.NotDoneError):
+            return UNFINISHED
+        return UNLOCKED if isinstance(exc, bao_entries.VaultOpenError) else 1
     except KeyboardInterrupt:
         log.error("stopped; `status` says which door is open")
         return 1

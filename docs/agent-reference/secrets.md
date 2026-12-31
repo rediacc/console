@@ -53,6 +53,30 @@ PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door close          # both doors; o
 
 **The switch.** While `classes.doors.enforced` is `false`, the old file is read when both doors are closed. With `true` it is not read any more, and a closed door is a refusal that names the command. The switch does not delete the file or revoke its token; both are done by hand. The admin token and `bao-init.json` stay readable for every process of the user until they leave this computer.
 
+### The logins in Bitwarden
+
+A person can bring the logins of our own systems in their vault into step with the store while a door opens. There is one entry per person and host: the root login of each bench and each stored test person (`BENCH_PERSONS_<REGION>`), and through the production door the root login of each region too. A normal opening does not look at them.
+
+```
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries show     # change nothing, print what differs and what is missing
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries make     # make the missing entries, and update
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries update   # write new passwords of the benches
+```
+
+`--entries update-all` also writes production logins, user names and codes. The other words name such a change and leave it. The production door takes the same words.
+
+**The second question.** The store is read while the vault is locked. When there is something to compare, `bw` asks for the master password again, and the vault is open for at most 60 seconds; each `bw` gets the time that is left. What was not reached is named, and the same command goes on with it. `bw` hands over only the entries with "rediacc" in the name, the user name, the host of an address or the notes.
+
+**Whose an entry is.** Only an entry with the field `rediacc-login` is written, and only `make` creates one. Any other entry stays as it is, also with the same name or address. Nothing is deleted. Two entries with the same key are both left alone, and so is an entry with a passkey. An entry in the trash is named, and `make` creates no second one until it is put back or deleted for good.
+
+**What a write changes** is the password, the code and the user name where they differ, and the field `rediacc-login-check`. The entry is read again after each write, and any other difference stops the run. Bitwarden keeps the old password in the history of the entry.
+
+**The hosts.** Each host has to be one of the product domain. `make` refuses a `regions.json` that is not committed or differs from the development branch on `origin`, fetched just then, before any door opens.
+
+**A login changed by hand** stays, because nobody can tell which side is newer. When the store is right, delete the entry for good and run `make`. When Bitwarden is right, the store needs the new value.
+
+**Exit codes.** 3: the door is open, but the entries are not finished, and one line names them. 4: the entries are finished, but the vault could not be locked; run `bw lock` by hand. 1: a refusal or another failure, as for every opening.
+
 ### Set up the opener, once
 
 First the policies and the token roles go live, from the main checkout after the push:

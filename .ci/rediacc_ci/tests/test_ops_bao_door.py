@@ -5,6 +5,7 @@ Everything is fake. OpenBao is an in-memory stand-in behind `bao_client.request`
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import signal
@@ -119,20 +120,48 @@ class FakeBao:
 
 
 FAKE_BW = r"""
-import json, os, pathlib, sys
+import base64, json, os, pathlib, signal, sys, time
 home = pathlib.Path(os.environ['FAKE_BW_DIR'])
 db = json.loads((home / 'vault.json').read_text())
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 with open(home / 'calls.jsonl', 'a') as log:
-    log.write(json.dumps({'verb': args[0], 'argv': sys.argv[1:], 'session': os.environ.get('BW_SESSION', '')}) + '\n')
+    leaks = [k for k, v in os.environ.items() if 'SENTINEL' in v]
+    log.write(json.dumps({'verb': args[0], 'argv': sys.argv[1:], 'session': os.environ.get('BW_SESSION', ''), 'leaks': leaks}) + '\n')
 if args[0] in db['fail']:
     print('planted failure quoting ' + db['quote'], file=sys.stderr); sys.exit(1)
+if db.get('hang') == args[0]: time.sleep(120)
 opened = os.environ.get('BW_SESSION') == db['session']
 if args[0] == 'status': print(json.dumps({'status': 'unlocked' if opened else 'locked'}))
 elif args[0] == 'unlock': print(db['session'])
 elif args[0] == 'lock': print('Your vault is locked.')
+elif args[0] == 'sync' and opened: print('Syncing complete.')
+elif args[0] == 'list' and opened:
+    # As the real one: a search looks at the name, the user name, the hosts and the notes, not at the fields.
+    trash = '--trash' in sys.argv
+    def text(i):
+        login = i.get('login') or {}
+        return ' '.join(str(x) for x in (i['name'], i.get('notes'), login.get('username'), *(u['uri'] for u in login.get('uris') or []))).lower()
+    print(json.dumps([i for i in db['items'] if bool(i.get('deletedDate')) == trash and args[2] in text(i)]))
+elif args[0] in ('edit', 'create') and opened:
+    # `after` is planted: what a write changes besides. `stop` interrupts the caller once the write stands.
+    item = json.loads(base64.b64decode(sys.stdin.read()))
+    if args[0] == 'create':
+        item = {**item, 'id': 'made-%d' % len(db['items']), 'object': 'item', 'passwordHistory': None}
+    else:
+        old = next(i for i in db['items'] if i['id'] == args[2])
+        history = old.get('passwordHistory') or []
+        if old['login']['password'] != item['login']['password']:
+            history = [{'lastUsedDate': 'now', 'password': old['login']['password']}, *history][:5]
+            item['login']['passwordRevisionDate'] = 'now'
+        item['passwordHistory'] = history
+        db['items'].remove(old)
+    item['revisionDate'] = 'now'
+    db['items'].append({**item, **db.get('after', {})})
+    (home / 'vault.json').write_text(json.dumps(db))
+    if db.get('stop'): os.kill(os.getppid(), signal.SIGINT)
+    print(json.dumps(item))
 elif args[0] == 'get' and opened:
-    found = [i for i in db['items'] if args[2] == i['id'] or args[2].lower() in i['name'].lower()]
+    found = [i for i in db['items'] if args[2] == i['id']] or [i for i in db['items'] if args[2].lower() in i['name'].lower()]
     if len(found) != 1: print('Not found.', file=sys.stderr); sys.exit(1)
     print(json.dumps(found[0]))
 else: sys.exit(1)
@@ -198,8 +227,9 @@ class Rig:
         self.write_map(_map(True))
 
 
-@pytest.fixture
-def rig(tmp_path, monkeypatch, capfd):
+@contextlib.contextmanager
+def rigged(tmp_path, monkeypatch, capfd):
+    """The rig, for the tests here and in `test_ops_bao_entries`."""
     config = tmp_path / "root" / ".ci" / "config"
     config.mkdir(parents=True)
     (tmp_path / "xdg" / "rediacc").mkdir(parents=True, mode=0o700)
@@ -237,6 +267,12 @@ def rig(tmp_path, monkeypatch, capfd):
     text = one.said + argvs + (log.read_text() if log.is_file() else "")
     for hidden in ("hvs.", SESSION, VALUE):
         assert hidden not in text
+
+
+@pytest.fixture
+def rig(tmp_path, monkeypatch, capfd):
+    with rigged(tmp_path, monkeypatch, capfd) as one:
+        yield one
 
 
 # ------------------------------------------------------------------ opening
@@ -404,24 +440,26 @@ def test_a_wide_directory_is_refused_before_the_vault_is_asked(rig):
     assert rig.bw_calls() == []
 
 
-def test_the_seam_gets_the_open_session_before_the_lock(rig):
+def test_the_seam_is_called_with_the_vault_locked_and_only_when_asked_for(rig):
     seen = []
 
-    def sync(session_env, window):
-        seen.append((session_env["BW_SESSION"], window["door"], rig.bw_verbs()[-1]))
+    def sync(_env, window, mode):
+        seen.append((window["door"], mode, rig.bw_verbs()[-1]))
 
     rig.sync = sync
-    assert rig.main("open", "production", "--why", WHY) == 0
-    assert seen == [(SESSION, "production", "get")]
+    assert rig.main("open", "test") == 0
+    assert rig.main("open", "test", "--entries", "off") == 0
+    assert rig.main("open", "production", "--why", WHY, "--entries", "show") == 0
+    assert seen == [("production", "show", "lock")]
     assert rig.bw_verbs()[-1] == "lock"
 
 
 def test_a_seam_that_fails_leaves_the_vault_locked_and_says_the_door_is_open(rig):
-    def sync(_env, _window):
+    def sync(_env, _window, _mode):
         raise escrow.EscrowError("planted")
 
     rig.sync = sync
-    assert rig.main("open", "test") == 1
+    assert rig.main("open", "test", "--entries", "show") == 1
     assert rig.bw_verbs()[-1] == "lock"
     said = rig.heard()
     assert "test: open until" in said
@@ -429,13 +467,13 @@ def test_a_seam_that_fails_leaves_the_vault_locked_and_says_the_door_is_open(rig
 
 
 def test_a_stop_signal_after_the_unlock_locks_the_vault(rig):
-    def sync(_env, _window):
+    def sync(_env, _window, _mode):
         os.kill(os.getpid(), signal.SIGTERM)
         time.sleep(5)
 
     rig.sync = sync
     before = signal.getsignal(signal.SIGTERM)
-    assert rig.main("open", "test") == 1
+    assert rig.main("open", "test", "--entries", "show") == 1
     assert rig.bw_verbs()[-1] == "lock"
     assert signal.getsignal(signal.SIGTERM) == before
 

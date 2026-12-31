@@ -30,6 +30,7 @@ import argparse
 import dataclasses
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -130,12 +131,17 @@ def new_password() -> str:
 # ── refusals before any request ──────────────────────────────────────────
 
 
+def on_product_domain(host: str) -> bool:
+    """Whether HOST is a bare host name under the product domain."""
+    return bool(re.fullmatch(r"[a-z0-9.-]+", host)) and host.endswith("." + PRODUCT_DOMAIN)
+
+
 def bench_server(region: str) -> str:
     """The bench origin of `region`. The host is judged here again, so a regions.json with a production host in a bench row is refused too."""
     server = login_bench.target_for(region).server
     host = urlsplit(server).hostname or ""
     serving = {str(row["domain"]) for row in regions.rows()}
-    if host in serving or not (host.startswith("bench-") and host.endswith("." + PRODUCT_DOMAIN)):
+    if host in serving or not (host.startswith("bench-") and on_product_domain(host)):
         raise LoginError(
             "test persons live on a bench only: the bench row of %s in regions.json names %s"
             % (region, host),

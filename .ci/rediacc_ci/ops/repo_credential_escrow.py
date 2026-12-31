@@ -447,8 +447,13 @@ class Vault:
         return {**self._env, "BW_SESSION": self._session} if self._session else dict(self._env)
 
     def _run(
-        self, *args: str, stdin: str | None = None, own_group: bool = False
+        self,
+        *args: str,
+        stdin: str | None = None,
+        own_group: bool = False,
+        timeout: float | None = None,
     ) -> subprocess.CompletedProcess[str]:
+        timeout = BW_TIMEOUT if timeout is None else timeout
         try:
             return subprocess.run(
                 [*self._bw, "--nointeraction", *args],
@@ -457,11 +462,11 @@ class Vault:
                 capture_output=True,
                 text=True,
                 check=False,
-                timeout=BW_TIMEOUT,
+                timeout=timeout,
                 start_new_session=own_group,
             )
         except subprocess.TimeoutExpired:
-            raise EscrowError("`bw %s` gave no answer in %d s" % (args[0], BW_TIMEOUT)) from None
+            raise EscrowError("`bw %s` gave no answer in %d s" % (args[0], timeout)) from None
         except OSError as exc:
             raise EscrowError(
                 "the Bitwarden CLI `bw` cannot be started: %s" % type(exc).__name__
@@ -551,8 +556,10 @@ class Vault:
                 "fetching the vault's latest state failed: %s" % _bw_reason(proc.stderr)
             )
 
-    def search(self, word: str) -> list[Item]:
-        found = self._json("searching the vault", "list", "items", "--search", word)
+    def search(self, word: str, *, trash: bool = False) -> list[Item]:
+        """The entries that hold WORD in the name, the user name, the host of an address or the notes; `bw` does not look into fields. Without `trash` the trash and the archive are left out."""
+        where = ("--trash",) if trash else ()
+        found = self._json("searching the vault", "list", "items", "--search", word, *where)
         if not isinstance(found, list):
             raise EscrowError("searching the vault failed: `bw` gave no list")
         return found
@@ -563,12 +570,26 @@ class Vault:
             raise EscrowError("reading the entry failed: `bw` gave another item")
         return doc
 
-    def edit(self, item: Item) -> None:
+    def _write(self, item: Item, *args: str) -> str:
         # The form `bw encode` makes. ASCII JSON, so no character is changed on the way.
         body = base64.b64encode(json.dumps(item).encode("ascii")).decode("ascii")
-        proc = self._run("edit", "item", item["id"], stdin=body)
+        proc = self._run(*args, stdin=body)
         if proc.returncode != 0:
             raise EscrowError("writing the entry failed: %s" % _bw_reason(proc.stderr))
+        return proc.stdout
+
+    def edit(self, item: Item) -> None:
+        self._write(item, "edit", "item", item["id"])
+
+    def create(self, item: Item) -> str:
+        """Make ITEM and return its id."""
+        try:
+            made = json.loads(self._write(item, "create", "item"))["id"]
+        except (ValueError, TypeError, KeyError):
+            made = None
+        if not isinstance(made, str) or not made:
+            raise EscrowError("the entry was made, but `bw` did not say which one it is")
+        return made
 
 
 # The local file.

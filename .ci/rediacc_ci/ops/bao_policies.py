@@ -324,13 +324,18 @@ def development_branch(root: str) -> str:
 
 
 def refuse_unreviewed() -> None:
-    """Raises RefusalError unless the map is the committed one and HEAD holds the map, the policies and the roles of the development branch's tip on `origin`, fetched here."""
+    """Raises RefusalError unless the map is the committed one and HEAD holds the map, the policies and the roles of the development branch."""
+    reviewed_text(bao_env.MAP_REL, *("%s/%s" % (bao_map.POLICY_DIR_REL, n) for n in FOLDERS))
+
+
+def reviewed_text(rel: str, *more: str) -> str:
+    """The text of the file REL. Raises RefusalError unless it is the committed one and HEAD holds REL and MORE as the development branch's tip on `origin` does, fetched here."""
     root = bao_env.root()
-    committed = _at_head(root, bao_env.MAP_REL)
-    if committed is None or committed != _on_disk(root, bao_env.MAP_REL):
+    committed = _at_head(root, rel)
+    if committed is None or committed != _on_disk(root, rel):
         raise bao_env.RefusalError(
             "%s is not the committed one. Commit the change after its review, then run this again"
-            % bao_env.MAP_REL
+            % rel
         )
     if spike.git(root, "symbolic-ref", "--quiet", "HEAD").returncode != 0:
         raise bao_env.RefusalError(
@@ -352,10 +357,7 @@ def refuse_unreviewed() -> None:
             "fetching %s from origin failed, so nothing says what was reviewed: %s"
             % (branch, fetched.stderr.strip() or "exit %d" % fetched.returncode)
         )
-    folders = ["%s/%s" % (bao_map.POLICY_DIR_REL, name) for name in FOLDERS]
-    diff = spike.git(
-        root, "diff-tree", "-r", "--name-only", tip, "HEAD", "--", bao_env.MAP_REL, *folders
-    )
+    diff = spike.git(root, "diff-tree", "-r", "--name-only", tip, "HEAD", "--", rel, *more)
     if diff.returncode != 0:
         raise bao_env.RefusalError(
             "HEAD cannot be compared with origin/%s: %s" % (branch, diff.stderr.strip())
@@ -365,6 +367,7 @@ def refuse_unreviewed() -> None:
             "HEAD differs from origin/%s, fetched just now, in %s. Pull when that branch is newer; push the change there for its review when it was made here. Then run this again"
             % (branch, ", ".join(diff.stdout.splitlines()))
         )
+    return committed
 
 
 def apply(doc: dict, token: str, want: dict[str, str], *, write: bool) -> int:
