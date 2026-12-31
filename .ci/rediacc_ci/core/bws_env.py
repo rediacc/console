@@ -1451,6 +1451,8 @@ def fill(
             print(
                 "rediacc_ci.core.bws_env: no token; %d optional name(s) left unset: %s"
                 % (len(g_opt), " ".join(s[1] for s in g_opt)),
+                *source.no_token(environ),
+                sep="\n",
                 file=err,
             )
             continue

@@ -5,7 +5,7 @@
 
 WHAT IT DOES. For each kind it first RENEWS the token with itself (`auth/token/renew-self`, which resets a periodic token's period). A token that is already expired or revoked answers 403, and only then is a RE-MINT with the admin token tried: an orphan periodic token carrying the policy the map's `local_tokens` names for the kind is created, proved with `lookup-self` (the period and the policy must be the ones asked for), and only then written. `--remint` skips the renewal and mints a fresh token for every selected kind, revoking the old one once the new file is in place. `--dry-run` contacts nothing and writes nothing: it prints what each kind would do.
 
-NOTHING IS PRINTED, NOTHING TRAVELS ON ARGV. The tokens come from the 0600 files (read through `rediacc_ci.core.bao_env.read_token`, which refuses a group- or world-readable file or directory) and go to OpenBao over HTTPS in the `X-Vault-Token` header; there is no token flag, no environment override and no stdin path, and any argument shaped like a token or named `--token`/`--value` is refused before anything runs. The output is one line per kind: `<kind> renewed|re-minted|would renew|would re-mint|REFUSED: <reason>`, with no token and no fragment of one.
+NOTHING IS PRINTED, NOTHING TRAVELS ON ARGV. The tokens come from the 0600 files (read through `rediacc_ci.core.bao_env.file_token`, which refuses a group- or world-readable file or directory) and go to OpenBao over HTTPS in the `X-Vault-Token` header; there is no token flag, no environment override and no stdin path, and any argument shaped like a token or named `--token`/`--value` is refused before anything runs. The output is one line per kind: `<kind> renewed|re-minted|would renew|would re-mint|REFUSED: <reason>`, with no token and no fragment of one.
 
 ATOMIC AND 0600. A new token is written to a temporary file made with `O_EXCL` at mode 0600 in the token directory, fsynced, and moved over the old file with `os.replace`, so a reader sees the old token or the new one, never a half-written file. A `.tmp` file a crash left behind is removed before the next write.
 
@@ -170,7 +170,8 @@ def revoke(doc: dict, old_token: str) -> bool:
 
 def rotate_one(doc: dict, kind: str, *, remint: bool, dry_run: bool, period: str) -> str:
     try:
-        current = bao_env.read_token(kind)
+        # The file itself: with a door open, `read_token` answers the window's token, which cannot be renewed.
+        current = bao_env.file_token(kind)
     except bao_env.RefusalError as exc:
         if not remint and not dry_run:
             # A missing or unreadable file is re-minted only when asked: an unreadable mode is the operator's to look at.

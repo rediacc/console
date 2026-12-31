@@ -124,6 +124,21 @@ def test_a_live_token_is_renewed_with_itself_and_its_file_is_not_rewritten(rig, 
     assert before == {k: (cfg / ("bao-%s-token" % k)).stat().st_ino for k in POLICY}
 
 
+def test_an_open_door_is_not_taken_for_the_token_file(rig, capsys, tmp_path, monkeypatch):
+    mod, fake, cfg = rig
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path / "run"))
+    window = tmp_path / "run" / "rediacc" / "bao-door-production.json"
+    window.parent.mkdir(parents=True, mode=0o700)
+    doc = {"token": _tok("w"), "accessor": "a", "addr": "http://127.0.0.1:9", "end": 4e9}
+    window.write_text(json.dumps(doc))
+    window.chmod(0o600)
+    assert bao_env.read_token("release") == _tok("w")
+    assert mod.main(["--kind", "release"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["release renewed"]
+    assert [c[2] for c in fake.calls] == [_tok("r")]
+    assert _file(cfg, "release") == _tok("r")
+
+
 def test_nothing_the_script_prints_holds_a_token(rig, capsys):
     mod, fake, _cfg = rig
     del fake.live[_tok("r")]

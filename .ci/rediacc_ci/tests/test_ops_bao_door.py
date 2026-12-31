@@ -540,6 +540,18 @@ def test_with_the_switch_on_a_profile_is_refused_until_a_door_opens(rig):
     assert child["BENCH_X"] == VALUE
 
 
+def test_with_the_switch_on_missing_optional_names_say_how_a_door_opens(rig):
+    rig.enforce()
+    table = {"p": {"optional": ["BENCH_X"]}}
+    child, _ = bws_env.fill(
+        ["p"], dict(os.environ), table, lambda _n: bao_env.OpenBaoSource(), sys.stderr
+    )
+    assert "BENCH_X" not in child
+    said = rig.heard()
+    assert "1 optional name(s) left unset: BENCH_X" in said
+    assert "open test" in said
+
+
 def test_a_switch_that_is_no_yes_or_no_counts_as_on(rig):
     doc = _map()
     doc["classes"]["doors"]["enforced"] = "false"
