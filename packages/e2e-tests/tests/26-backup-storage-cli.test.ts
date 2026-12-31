@@ -1101,6 +1101,7 @@ test.describe
 
         // `backup retention set` deletes backups, so it waits for a person's passkey. This step is about what the sweep keeps.
         const usage = await cli.runJson<CliEnvelope<BackupUsage>>(['backup', 'usage']);
+        expect(usage.result.code, `backup usage: ${usage.result.stderr}`).toBe(0);
         const lineage = {
           subscriptionId: usage.json?.data?.subscriptionId,
           lineageGuid: repo.guid,

@@ -218,9 +218,23 @@ const procReader: ProcReader = {
   kind: (pid) => linuxKind(procEntry(pid)),
 };
 
+/** One process with its witnessed variables, hidden when this user may not read them, or null when it shows not even its name. */
+function lookAt(pid: number, read: ProcReader): AncestorEnv | null {
+  const env = read.environ(pid);
+  const kind = read.kind(pid);
+  if (!env) return kind === 'unknown' ? null : { pid, kind, env: new Map(), hidden: true };
+  return {
+    pid,
+    kind,
+    env: new Map([...env].filter(([key]) => WITNESS_KEYS.includes(key))),
+    hidden: false,
+  };
+}
+
 /**
  * Linux walk: read /proc/<pid>/environ at each level, filtered to the
  * witness keys for shape parity with the helper-based platforms.
+ * Another user's process still shows its name and its parent, so the walk goes on above it.
  */
 export function walkAncestorsLinux(
   start: number = process.pid,
@@ -233,11 +247,11 @@ export function walkAncestorsLinux(
     if (ancestors.length === MAX_WALK_DEPTH) {
       return { available: true, ancestors, reachesTop: false };
     }
-    const env = read.environ(pid);
-    if (!env) break; // Can't read — stop walk (permission denied, etc.)
-
-    const filtered = new Map([...env].filter(([key]) => WITNESS_KEYS.includes(key)));
-    ancestors.push({ pid, kind: read.kind(pid), env: filtered, hidden: false });
+    const entry = lookAt(pid, read);
+    if (!entry || (entry.hidden && pid === start)) {
+      return { available: true, ancestors, reachesTop: false };
+    }
+    ancestors.push(entry);
 
     pid = read.parent(pid);
   }
@@ -324,7 +338,7 @@ export function isAgentByAncestry(): boolean {
  * 1. Find the agent boundary: the highest process with an agent env var. Without one there is no agent, and the override counts.
  * 2. The override has to be in the boundary's environment, else it was set at or below it.
  * 3. The process that started the boundary has to be known: it was read, it has a name, and it is no service manager. Otherwise the origin is unverified, and an unverified override does not count.
- * 4. When that process hides its variables, it can be the agent's own shell. The next one that shows them has to hold the override: it had it before the marker.
+ * 4. When that process hides its variables, it can be the agent's own shell. The next one that shows them has to be a program and hold the override: it had it before the marker.
  */
 export function judgeOrigin(chain: AncestryResult, overrideVar: string): OverrideOrigin {
   const { available, ancestors, reachesTop } = chain;
@@ -337,7 +351,8 @@ export function judgeOrigin(chain: AncestryResult, overrideVar: string): Overrid
   if (above.at(0)?.kind !== 'program') return 'unverified';
   if (!above[0].hidden) return 'person';
   const shown = above.find((a) => !a.hidden);
-  if (!shown) return 'unverified'; // Nobody above the agent shows a variable, so nothing is a witness.
+  // Nobody above the agent shows a variable, or a service manager does: then nothing is a witness.
+  if (shown?.kind !== 'program') return 'unverified';
   return shown.env.has(overrideVar) ? 'person' : 'unverified';
 }
 

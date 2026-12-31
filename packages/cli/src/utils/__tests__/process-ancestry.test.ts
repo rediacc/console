@@ -549,6 +549,35 @@ describe('an origin that cannot be verified', () => {
     expect(judgeOrigin(walkStandIn(processes), OVERRIDE_VAR_GRAND)).toBe('unverified');
   });
 
+  it('an agent above a process that this user cannot read is found', () => {
+    // A process of another user shows its name and its parent only.
+    const cleared: StandIn[] = [
+      { name: 'rdc', env: SET },
+      { name: 'sudo', closed: true },
+    ];
+    const agent = inAgent({}, { name: 'claude' }, { name: 'zsh' }, sessionManager);
+    expect(judgeOrigin(walkStandIn([...cleared, ...agent]), OVERRIDE_VAR_GRAND)).toBe('agent');
+    // Control: a person's own sudo, with no agent above it.
+    const own = [...cleared, { name: 'zsh' }, sessionManager];
+    expect(judgeOrigin(walkStandIn(own), OVERRIDE_VAR_GRAND)).toBe('person');
+  });
+
+  it('a process that shows not even its name ends the walk before the top', () => {
+    const invisible: StandIn = { name: '', kind: 'unknown', closed: true };
+    const below = [{ name: 'rdc', env: SET }, { name: 'zsh' }];
+    expect(judgeOrigin(walkStandIn([...below, invisible]), OVERRIDE_VAR_GRAND)).toBe('unverified');
+    expect(judgeOrigin(walkStandIn([...below, sessionManager]), OVERRIDE_VAR_GRAND)).toBe('person');
+  });
+
+  it('above a hidden process, a service manager that holds the override is no witness', () => {
+    const above = (kind: StandIn['kind']): StandIn[] =>
+      inAgent(SET, { name: 'zsh', closed: true }, { name: 'x', env: SET, kind });
+    expect(judgeOrigin(walkStandIn(above('service-manager')), OVERRIDE_VAR_GRAND)).toBe(
+      'unverified'
+    );
+    expect(judgeOrigin(walkStandIn(above('program')), OVERRIDE_VAR_GRAND)).toBe('person');
+  });
+
   it('control: a chain of just the longest walk is judged', () => {
     const processes = [
       ...inAgent(SET, { name: 'claude', env: SET }),
