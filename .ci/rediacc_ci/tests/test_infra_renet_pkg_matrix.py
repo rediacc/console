@@ -15,10 +15,12 @@ Every case drives the module with captured command output (dnf5, dnf4 and zypper
 from __future__ import annotations
 
 import argparse
+import functools
 from typing import TYPE_CHECKING
 
 import pytest
 
+from rediacc_ci import proc
 from rediacc_ci.infra import obs_mirror
 from rediacc_ci.infra import renet_pkg_matrix as m
 from rediacc_ci.well_known import CEPH_IMAGE_REPO, ETC_DIR
@@ -533,6 +535,46 @@ def test_scope_prefix_match_needs_a_directory_entry() -> None:
 def test_scope_full_ci_label_forces_a_hit() -> None:
     assert m.scope_decision("pull_request", "bump-none,full-ci", [], None)[0]
     assert not m.scope_decision("pull_request", "full-ci-maybe", [], None)[0]
+
+
+def _scope_with_fetches(
+    monkeypatch: pytest.MonkeyPatch, codes: list[int], changed: str
+) -> tuple[int, int]:
+    """(rc of `scope` on a PR that moves only the engine pointer, fetches made); each fetch ends with the next code of `codes`."""
+    made: list[list[str]] = []
+
+    def fake_run(argv: list[str], **_kw: object) -> proc.Result:
+        made.append(argv)
+        rc = codes[len(made) - 1]
+        return proc.Result(argv, rc, "", "fatal: unable to access: reset by peer" if rc else "")
+
+    def fake_git(args: list[str], cwd: object) -> str:
+        if args[0] == "rev-parse":
+            return "abc\n"
+        return "private/renet\n" if cwd == m.ROOT else changed
+
+    monkeypatch.setattr(proc, "run", fake_run)
+    without_pause = functools.partial(proc.retry_command, sleep=lambda _s: None)
+    monkeypatch.setattr(proc, "retry_command", without_pause)
+    monkeypatch.setattr(m, "_git", fake_git)
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    return m.cmd_scope(argparse.Namespace(event="pull_request", labels="")), len(made)
+
+
+def test_scope_asks_again_when_a_fetch_is_dropped(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _scope_with_fetches(monkeypatch, [128, 0], "README.md\n") == (0, 2)
+    assert "hit=false" in capsys.readouterr().out
+
+
+def test_scope_runs_the_matrix_when_the_engine_commit_stays_unread(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _scope_with_fetches(monkeypatch, [128, 128, 128], "") == (0, 3)
+    out = capsys.readouterr().out
+    assert "hit=true" in out
+    assert "reset by peer" in out
 
 
 def test_a_failed_command_leads_with_renets_error_not_the_usage_text() -> None:

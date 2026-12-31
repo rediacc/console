@@ -80,7 +80,7 @@ import sys
 import uuid
 from typing import TYPE_CHECKING
 
-from rediacc_ci import log
+from rediacc_ci import log, proc
 from rediacc_ci.core import pins
 from rediacc_ci.dev import git_bounded
 from rediacc_ci.infra import obs_mirror
@@ -874,8 +874,16 @@ def _git(args: Sequence[str], cwd: pathlib.Path) -> str:
     ).stdout
 
 
+def fetch_error(sha: str, sub: pathlib.Path) -> str:
+    """Why `sha` could not be fetched into the submodule after three tries, or "" when it is there. One dropped connection reds no job."""
+    argv = ["git", "fetch", "--quiet", "--depth=1", "origin", sha]
+    got = proc.retry_command(argv, cwd=sub, timeout=git_bounded.GIT_TIMEOUT_S)
+    return "" if got.ok else f"{got.describe()}: {' '.join(got.stderr.split())[-300:]}"
+
+
 def cmd_scope(args: argparse.Namespace) -> int:
     renet_changed: list[str] | None = None
+    unread = ""
     console_changed: list[str] = []
     if args.event == "pull_request":
         # On pull_request the checkout is the merge commit, whose first parent is the base branch tip.
@@ -884,9 +892,13 @@ def cmd_scope(args: argparse.Namespace) -> int:
             old = _git(["rev-parse", f"HEAD^1:{RENET_SUBMODULE}"], ROOT).strip()
             new = _git(["rev-parse", f"HEAD:{RENET_SUBMODULE}"], ROOT).strip()
             sub = ROOT / RENET_SUBMODULE
-            _git(["fetch", "--quiet", "--depth=1", "origin", old], sub)
-            renet_changed = _git(["diff", "--name-only", old, new], sub).split()
+            unread = fetch_error(old, sub)
+            if not unread:
+                renet_changed = _git(["diff", "--name-only", old, new], sub).split()
     hit, reason = scope_decision(args.event, args.labels, console_changed, renet_changed)
+    if unread and not hit:
+        # What changed in the engine is unknown, so the matrix runs.
+        hit, reason = True, f"the engine commit of the base could not be read: {unread}"
     print(f"renet pkg scope: hit={str(hit).lower()} ({reason})", flush=True)
     out = os.environ.get("GITHUB_OUTPUT", "")
     if out:
