@@ -137,9 +137,12 @@ describe('hasAgentEnvVar', () => {
 
 describe('walkAncestors (Linux /proc)', () => {
   it.skipIf(!isLinux)('returns at least the current process', () => {
-    const ancestors = walkAncestors();
-    expect(ancestors.length).toBeGreaterThan(0);
+    const { ancestors, reachesTop } = walkAncestorsLinux();
     expect(ancestors[0].pid).toBe(process.pid);
+    expect(reachesTop).toBe(true);
+    // getParentPid has no parent for process 1, and the walk ends before it asks.
+    expect(getParentPid(1)).toBeNull();
+    expect(getParentPid(ancestors.at(-1)?.pid ?? 0)).toBeLessThanOrEqual(1);
   });
 
   it.skipIf(!isLinux)('only reports witnessed keys, never the full environment', () => {
