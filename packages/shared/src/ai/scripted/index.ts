@@ -1,6 +1,5 @@
 /** The deterministic AI scripts CI uses in place of a real provider (C42, AP13). */
 export {
-  SCRIPTED_PROVIDER_ERROR_CODE,
   type ScriptModelPart,
   scriptModelSteps,
   scriptNdjson,

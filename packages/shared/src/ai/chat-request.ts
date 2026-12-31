@@ -12,7 +12,7 @@
 
 import { z } from 'zod';
 import { AiAskedFormSchema, AiFormAnswerRecordSchema } from './form.js';
-import { AI_RUN_SUMMARY_MAX } from './seal.js';
+import { AI_REPLY_ERROR_FIELDS, AI_RUN_SUMMARY_MAX } from './seal.js';
 
 /** The most runs one earlier reply carries: the 12 tool steps of a turn, with headroom. */
 export const AI_CHAT_RUNS_MAX = 50;
@@ -38,11 +38,8 @@ export const AI_CHAT_RUN_FIELDS = {
   summary: z.string().min(1).max(AI_RUN_SUMMARY_MAX).optional(),
 };
 
-/** Why an earlier assistant reply failed, as its stream's `error` event said. */
-export const AI_CHAT_REPLY_ERROR_FIELDS = {
-  code: z.string().min(1).max(100).optional(),
-  message: z.string().max(2000),
-};
+/** The `error` code of a call whose key the provider did not accept; the event names the profile. */
+export const AI_PROVIDER_KEY_REFUSED = 'AI_PROVIDER_KEY_REFUSED';
 
 /**
  * The form card fields of a history message (agent/plans/PLAN-ai-ask-form.md D8): the form an
@@ -59,7 +56,7 @@ export const AI_CHAT_FORM_FIELDS = {
 export const AiChatRunSchema = z.strictObject(AI_CHAT_RUN_FIELDS);
 
 /** A reply error as the account route takes it. */
-export const AiChatReplyErrorSchema = z.strictObject(AI_CHAT_REPLY_ERROR_FIELDS);
+export const AiChatReplyErrorSchema = z.strictObject(AI_REPLY_ERROR_FIELDS);
 
 type AiChatRun = z.infer<typeof AiChatRunSchema>;
 

@@ -6,7 +6,6 @@ import { AI_DONT_ASK_HOURS } from '@rediacc/shared/ai/approval-card';
 import { AiCallerSchema } from '@rediacc/shared/ai/caller-facts';
 import {
   AI_CHAT_FORM_FIELDS,
-  AI_CHAT_REPLY_ERROR_FIELDS,
   AI_CHAT_RUN_FIELDS,
   AI_CHAT_RUNS_MAX,
 } from '@rediacc/shared/ai/chat-request';
@@ -14,6 +13,7 @@ import { AiAskedQuestionsSchema, AiQuestionAnswerRecordSchema } from '@rediacc/s
 import {
   AI_AUTHOR_NAME_MAX,
   AI_REPLY_CALL_FIELDS,
+  AI_REPLY_ERROR_FIELDS,
   AI_REPLY_STEP_CALLS_MAX,
   AI_REPLY_STEP_FIELDS,
   AI_REPLY_STEPS_MAX,
@@ -76,7 +76,7 @@ const ProfileNameSchema = z.string().min(1).max(128);
  * (shared `ai/chat-request.ts`), not strict here, so a field a newer account relays is dropped.
  */
 const ChatRunSchema = z.object(AI_CHAT_RUN_FIELDS);
-const ChatReplyErrorSchema = z.object(AI_CHAT_REPLY_ERROR_FIELDS);
+const ChatReplyErrorSchema = z.object(AI_REPLY_ERROR_FIELDS);
 
 /**
  * One model step of an earlier reply (shared `ai/seal.ts`), not strict for the same reason; each

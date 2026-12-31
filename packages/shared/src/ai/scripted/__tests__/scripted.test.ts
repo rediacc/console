@@ -124,8 +124,9 @@ describe('scripted AI provider', () => {
         kind: 'ai',
         ai: {
           type: 'error',
-          message: 'provider returned 401: invalid x-api-key',
-          code: 'PROVIDER_ERROR',
+          message: 'The AI provider answered 401: invalid x-api-key',
+          code: 'AI_PROVIDER_KEY_REFUSED',
+          provider: 'provider-error',
         },
       },
       { kind: 'ai', ai: { type: 'finish', reason: 'error' } },

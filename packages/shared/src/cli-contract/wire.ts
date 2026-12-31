@@ -457,6 +457,8 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     type: z.literal('error'),
     message: z.string(),
     code: z.string().optional(),
+    /** With a refused key: the provider profile it belongs to, by the name the customer gave it. */
+    provider: z.string().optional(),
     /** With a refusal for too few AI credits: what the call wanted to hold, and what is left for it. */
     credits: z
       .object({ needed: z.number().int().nonnegative(), balance: z.number().int().nonnegative() })

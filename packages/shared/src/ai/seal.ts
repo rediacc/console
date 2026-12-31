@@ -123,10 +123,12 @@ const AiRunRefSchema = z.strictObject({
 });
 
 /** Why an assistant reply failed: the executor's `error` event, kept so a reload still shows it. */
-const AiReplyErrorSchema = z.strictObject({
+export const AI_REPLY_ERROR_FIELDS = {
   code: z.string().min(1).max(100).optional(),
   message: z.string().max(2000),
-});
+  /** With a refused key: the provider profile it belongs to, by the name the customer gave it. */
+  provider: z.string().max(200).optional(),
+};
 
 /** The longest author name a user message keeps, in characters. */
 export const AI_AUTHOR_NAME_MAX = 200;
@@ -157,7 +159,7 @@ export const AiMessageBodySchema = z
     /** The model that wrote an assistant message. */
     model: z.string().min(1).optional(),
     /** Set on an assistant reply that failed; its text is whatever streamed before the failure. */
-    error: AiReplyErrorSchema.optional(),
+    error: z.strictObject(AI_REPLY_ERROR_FIELDS).optional(),
     /** Set on a reply that stated resource facts while the conversation held no command result. */
     unverified: z.literal(true).optional(),
     /** Set on a reply that stopped in the middle at its length limit (cut-off.ts). */

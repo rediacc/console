@@ -77,7 +77,7 @@
  * runs the commands the submit approved (ai-chat-resume.ts `runFormResume`).
  */
 
-import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
+import { type AiConfigs, isRediaccProfile, type Profile } from '@rediacc/shared/ai';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
 import { type RdcConfig } from '@rediacc/shared/config-schema';
 import { type Context, type Hono } from 'hono';
@@ -482,6 +482,7 @@ export function registerAiRoutes(
     // The first line of the answer leaves at once: until it arrives the page cannot tell a turn that runs from one that is on its way.
     await io.emitLine?.(turn.stations.line());
     await runAiTurn({
+      provider: { name: built.name, ours: isRediaccProfile(profile) },
       onStation: (station) => turn.stations.pass(station),
       model,
       tools,

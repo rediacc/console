@@ -183,7 +183,8 @@ function server(answers: [name: string, how?: AnswerEnd][]) {
 }
 
 const NOT_AVAILABLE = {
-  message: 'Rediacc AI is not available at the moment.',
+  message:
+    'Rediacc AI is not available at the moment. The fault is on our side, and nothing has to be changed here.',
   code: 'AI_CREDITS_ai-unavailable',
 };
 const BUSY = {

@@ -114,7 +114,8 @@ export const CREDIT_REFUSAL_MESSAGES = {
   DECLINED_CALLS: 'The model declined several times in this conversation. Start a new one.',
   'route-not-allowed': 'The Rediacc AI endpoint refused this request path.',
   'ai-unconfigured': 'Rediacc AI is not configured in this region.',
-  'ai-unavailable': 'Rediacc AI is not available at the moment.',
+  'ai-unavailable':
+    'Rediacc AI is not available at the moment. The fault is on our side, and nothing has to be changed here.',
   'ai-limit-reached':
     'Rediacc AI has reached a safety limit on our side and is paused for now. Your credits are not used up. Please try again later or contact support.',
   'ai-busy': 'Rediacc AI is busy at the moment. Try again in a minute.',

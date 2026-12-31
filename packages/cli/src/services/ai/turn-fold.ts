@@ -3,6 +3,7 @@
  * text, tool calls and results, cards, approvals, usage and the end of the turn.
  */
 
+import { AI_PROVIDER_KEY_REFUSED } from '@rediacc/shared/ai/chat-request';
 import { CUT_OFF_TEXT } from '@rediacc/shared/ai/cut-off';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import {
@@ -26,7 +27,7 @@ import {
   unverifiedReply,
 } from './fact-guard.js';
 import { decideFeedbackOffer } from './feedback-offer.js';
-import { rediaccErrorEvent } from './rediacc-provider.js';
+import { rediaccErrorEvent, rediaccUnavailableEvent } from './rediacc-provider.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SEARCH_TOOL } from './search/tool.js';
 import { SuggestionBudget } from './suggest.js';
@@ -67,7 +68,23 @@ function brokeOff(error: unknown): boolean {
   return statusCode >= 200 && statusCode < 300;
 }
 
-function errorEvent(error: unknown): AiEvent {
+/** A call the provider answered with a failure; a key it did not accept has a code of its own and names the profile. */
+function providerErrorEvent(
+  { statusCode, message }: APICallError,
+  provider: AiTurnInput['provider']
+): AiEvent {
+  const refusedKey = statusCode === 401 || statusCode === 403 ? provider : undefined;
+  if (refusedKey?.ours) return rediaccUnavailableEvent();
+  return {
+    type: 'error',
+    message: `The AI provider answered ${statusCode ? String(statusCode) : 'with an error'}: ${withoutUrlSecrets(message)}`,
+    ...(refusedKey
+      ? { code: AI_PROVIDER_KEY_REFUSED, provider: refusedKey.name }
+      : { code: AI_PROVIDER_ERROR }),
+  };
+}
+
+function errorEvent(error: unknown, provider: AiTurnInput['provider']): AiEvent {
   const refusal = rediaccErrorEvent(error);
   if (refusal) return refusal;
   if (isContextFull(error)) {
@@ -79,13 +96,7 @@ function errorEvent(error: unknown): AiEvent {
   if (NoOutputGeneratedError.isInstance(error)) {
     return { type: 'error', message: NO_ANSWER, code: AI_PROVIDER_ERROR };
   }
-  if (APICallError.isInstance(error)) {
-    return {
-      type: 'error',
-      message: `The AI provider answered ${error.statusCode ? String(error.statusCode) : 'with an error'}: ${withoutUrlSecrets(error.message)}`,
-      code: AI_PROVIDER_ERROR,
-    };
-  }
+  if (APICallError.isInstance(error)) return providerErrorEvent(error, provider);
   return {
     type: 'error',
     message: withoutUrlSecrets(error instanceof Error ? error.message : String(error)),
@@ -273,7 +284,7 @@ export class TurnFold {
   thrown(error: unknown): void {
     this.show(this.links?.flush() ?? '');
     if (this.failedCalls === 0 && !(error instanceof ContextFullError)) this.modelCall('error');
-    this.input.emit(errorEvent(error));
+    this.input.emit(errorEvent(error, this.input.provider));
   }
 
   /** An error inside the stream; `part`: the end of the step it broke, when that tells the tokens used. */
@@ -297,7 +308,7 @@ export class TurnFold {
       return;
     }
     this.failed = true;
-    this.input.emit(errorEvent(error));
+    this.input.emit(errorEvent(error, this.input.provider));
   }
 
   /** Whether `error` tells a window nobody knew yet: then the step is not lost (loop.ts `withinWindow`). */

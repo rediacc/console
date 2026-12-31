@@ -78,16 +78,22 @@ function refusalBehind(error: unknown): Refusal | undefined {
   return APICallError.isInstance(error) ? refusalIn(error.responseBody) : undefined;
 }
 
+function refusalEvent({ code, credits }: Refusal): AiEvent {
+  return {
+    type: 'error',
+    message: CREDIT_REFUSAL_MESSAGES[code],
+    code: `${AI_CREDITS_ERROR_PREFIX}${code}`,
+    ...(credits ? { credits } : {}),
+  };
+}
+
+/** Rediacc AI cannot answer for a reason of ours, such as a key of ours the provider refused. */
+export const rediaccUnavailableEvent = (): AiEvent => refusalEvent({ code: 'ai-unavailable' });
+
 /** The `error` event of a refusal, or undefined when `error` is not one. */
 export function rediaccErrorEvent(error: unknown): AiEvent | undefined {
   const refusal = refusalBehind(error);
-  if (refusal === undefined) return undefined;
-  return {
-    type: 'error',
-    message: CREDIT_REFUSAL_MESSAGES[refusal.code],
-    code: `${AI_CREDITS_ERROR_PREFIX}${refusal.code}`,
-    ...(refusal.credits ? { credits: refusal.credits } : {}),
-  };
+  return refusal && refusalEvent(refusal);
 }
 
 function requestUrl(input: Parameters<FetchFunction>[0]): string {

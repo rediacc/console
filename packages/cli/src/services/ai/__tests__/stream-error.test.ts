@@ -54,7 +54,7 @@ function turn(body: string) {
 }
 
 /** What a turn on `model` tells the page and the usage report. */
-async function told(model: LanguageModel) {
+async function told(model: LanguageModel, provider?: { name: string; ours: boolean }) {
   const events: AiEvent[] = [];
   const calls: AiModelCall[] = [];
   await runAiTurn({
@@ -64,6 +64,7 @@ async function told(model: LanguageModel) {
     emit: (e) => events.push(e),
     issueApproval: () => 'token',
     onModelCall: (call) => calls.push(call),
+    ...(provider && { provider }),
   });
   const said = events.flatMap((e) => (e.type === 'error' ? [e.message] : []));
   return { events, types: events.map((e) => e.type), calls: calls.map((c) => c.outcome), said };
@@ -108,6 +109,52 @@ it.each([
     ]);
   }
 );
+
+const refusedWith = (statusCode: number) =>
+  new APICallError({
+    message: 'invalid x-api-key',
+    url: 'https://llm.example.com',
+    requestBodyValues: {},
+    statusCode,
+    isRetryable: false,
+  });
+const errorOf = async (statusCode: number, provider?: { name: string; ours: boolean }) =>
+  (
+    await told(
+      new MockLanguageModelV4({ doStream: () => Promise.reject(refusedWith(statusCode)) }),
+      provider
+    )
+  ).events.find((e) => e.type === 'error');
+
+it.each([401, 403])(
+  'a key the provider refuses with %s has a code and names the profile',
+  async (status) => {
+    expect(await errorOf(status, { name: 'main', ours: false })).toEqual({
+      type: 'error',
+      message: `The AI provider answered ${status}: invalid x-api-key`,
+      code: 'AI_PROVIDER_KEY_REFUSED',
+      provider: 'main',
+    });
+  }
+);
+
+it('a refused key of Rediacc AI is our fault, and no word of it is about a key', async () => {
+  const told = await errorOf(401, { name: 'rediacc:premium', ours: true });
+  expect(told).toEqual({
+    type: 'error',
+    message:
+      'Rediacc AI is not available at the moment. The fault is on our side, and nothing has to be changed here.',
+    code: 'AI_CREDITS_ai-unavailable',
+  });
+});
+
+it('control: another refusal of the provider keeps its code and names nobody', async () => {
+  expect(await errorOf(429, { name: 'main', ours: false })).toEqual({
+    type: 'error',
+    message: 'The AI provider answered 429: invalid x-api-key',
+    code: 'AI_PROVIDER_ERROR',
+  });
+});
 
 it('says that no answer came when the stream ends before the first word, and not that one broke off', async () => {
   const begun = START.slice(0, START.indexOf('event: content_block_delta'));

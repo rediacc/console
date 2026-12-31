@@ -7,16 +7,15 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
-  AI_CHAT_REPLY_ERROR_FIELDS,
   AI_CHAT_RUN_FIELDS,
   AiChatReplyErrorSchema,
   AiChatRunSchema,
 } from '../chat-request.js';
-import { AI_RUN_SUMMARY_MAX } from '../seal.js';
+import { AI_REPLY_ERROR_FIELDS, AI_RUN_SUMMARY_MAX } from '../seal.js';
 
 /** The executor's copy (`rdc serve` ai-request-schemas.ts): the same fields, unknown ones dropped. */
 const laxRun = z.object(AI_CHAT_RUN_FIELDS);
-const laxError = z.object(AI_CHAT_REPLY_ERROR_FIELDS);
+const laxError = z.object(AI_REPLY_ERROR_FIELDS);
 const byName = (a: string, b: string) => a.localeCompare(b);
 
 const run = {
@@ -35,7 +34,7 @@ describe('the chat run shape', () => {
       Object.keys(AI_CHAT_RUN_FIELDS).sort(byName)
     );
     expect(Object.keys(AiChatReplyErrorSchema.shape).sort(byName)).toEqual(
-      Object.keys(AI_CHAT_REPLY_ERROR_FIELDS).sort(byName)
+      Object.keys(AI_REPLY_ERROR_FIELDS).sort(byName)
     );
   });
 

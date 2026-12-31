@@ -208,6 +208,7 @@ class ReplyFold {
       this.error ??= {
         ...(event.code ? { code: event.code.slice(0, 100) } : {}),
         message: event.message.slice(0, ERROR_MESSAGE_MAX),
+        ...(event.provider ? { provider: event.provider.slice(0, 200) } : {}),
       };
     }
   }

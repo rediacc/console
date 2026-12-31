@@ -25,6 +25,8 @@ export interface AiTurnInput {
   /** Aborted when the client disconnects; stops the provider stream and the running tools. */
   abortSignal?: AbortSignal;
   emit: (event: AiEvent) => void;
+  /** The profile the model is called on, for a key it refuses; `ours`: Rediacc AI, whose key is no customer's matter. */
+  provider?: { name: string; ours: boolean };
   /** Judges each failed tool run once for a bug-report offer; absent: no offer is made. */
   feedback?: AiFeedbackHost;
   /** Mints the single-use token of one held tool call, bound by the host to its principal and conversation. */

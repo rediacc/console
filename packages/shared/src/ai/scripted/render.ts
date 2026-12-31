@@ -7,13 +7,11 @@
  * they match the LanguageModel stream part shapes `MockLanguageModelV4` accepts.
  */
 import type { AiEvent, StreamLine } from '../../cli-contract/wire.js';
+import { AI_PROVIDER_KEY_REFUSED } from '../chat-request.js';
 import type { AiScript, ScriptPart, ScriptStep } from './scripts.js';
 
 /** The finish reason of a script whose last step names none. */
 const DEFAULT_FINISH = 'stop';
-
-/** The code an `error` line carries when the provider refused the call. */
-export const SCRIPTED_PROVIDER_ERROR_CODE = 'PROVIDER_ERROR';
 
 /** Split a text into word-sized deltas, each keeping its surrounding whitespace, so a stream has several and its deltas join back into the text. */
 function deltas(text: string): string[] {
@@ -119,8 +117,8 @@ function stepLines(steps: ScriptStep[], resumed: ReadonlySet<string> = new Set()
 
 /**
  * The stream lines of one turn: text deltas, tool calls with their tagged renet events and
- * results, an approval request that ends the turn, one usage total and a finish line. A provider
- * error yields an `error` line and a finish with reason `error`.
+ * results, an approval request that ends the turn, one usage total and a finish line. A key the
+ * provider refuses yields the `error` line of the executor and a finish with reason `error`.
  */
 export function scriptStreamLines(
   script: AiScript,
@@ -130,8 +128,10 @@ export function scriptStreamLines(
     return [
       aiLine({
         type: 'error',
-        message: `provider returned ${script.error.status}: ${script.error.message}`,
-        code: SCRIPTED_PROVIDER_ERROR_CODE,
+        message: `The AI provider answered ${script.error.status}: ${script.error.message}`,
+        code: AI_PROVIDER_KEY_REFUSED,
+        // A profile named after the script picked it (scripts.ts `pickScript`).
+        provider: script.id,
       }),
       aiLine({ type: 'finish', reason: 'error' }),
     ];
