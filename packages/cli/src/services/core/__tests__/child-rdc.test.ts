@@ -69,6 +69,7 @@ it('every place that starts a child rdc reads the config anew when it has ended'
     expect(code, file).toMatch(/on\('close', \(code\) => \{\n\s+childRdcEnded\(\);/);
     // A further child process in one of these files is looked at here: one that is an rdc needs a handler of its own.
     expect(code, file).toMatch(/^import \{ spawn \} from 'node:child_process';$/m);
+    expect(code.split('child_process'), file).toHaveLength(2);
     const spawns = code.split(/\bspawn\(/).length - 1;
     expect(spawns, file).toBe(file.endsWith('server/deps.ts') ? 2 : 1);
   }
