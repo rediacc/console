@@ -19,6 +19,9 @@ import {
   type PolicyDocument,
 } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
+import table from '../../../../../shared/src/policy/__fixtures__/decision-table.json' with {
+  type: 'json',
+};
 import { callTargetRef } from '../../ai/tools.js';
 import { destinationOf } from '../../policy/target.js';
 import {
@@ -108,6 +111,13 @@ describe('authorize: no policy document (the executor fails closed on a grand re
     expect((result as Decision).reason).toMatch(
       /no policy: grand-repo changes need your passkey, or an org policy with allowGrandRepos/
     );
+  });
+
+  it.each(table.elsewhere)('answers $code itself, where the passkey would help', (row) => {
+    const { code, pathKey: commandPath } = row;
+    const run = { ...base, commandPath, target: row.target as DecisionTarget };
+    expect(outcome({ ...run, passkeyWouldHelp: true })).toMatchObject({ verdict: 'deny', code });
+    expect(outcome(run)).toMatchObject({ code: 'GRAND_REPO_DENIED' });
   });
 
   describe('with a passkey approval that the route has verified for this run', () => {

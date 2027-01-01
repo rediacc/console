@@ -105,6 +105,7 @@ function stubServer(answer: (raised: Raised) => Promise<ActionRequestPoll>) {
         approveUrl: 'https://portal.example/account/approve/req-1',
       };
     }),
+    withdraw: () => Promise.resolve(),
     poll: vi.fn(() => {
       const first = raised[0];
       if (!first) return Promise.reject(new Error('polled before a raise'));

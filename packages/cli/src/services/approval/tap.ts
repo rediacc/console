@@ -46,6 +46,7 @@ import type {
   RaisedActionRequest,
 } from './action-request-client.js';
 import { PRF_HOLD_MAX_MS } from './device-half-store.js';
+import { withdrawnOnInterrupt } from './interrupt.js';
 import { qrLinesFor } from './qr.js';
 
 /** The first wait between two polls; the server admits one poll a second. */
@@ -109,7 +110,9 @@ export interface TapDeps {
 }
 
 /** What the wait for an answer needs. */
-type TapWaitDeps = Pick<TapDeps, 'sleep' | 'now'> & { server: Pick<ActionRequestServer, 'poll'> };
+type TapWaitDeps = Pick<TapDeps, 'sleep' | 'now'> & {
+  server: Pick<ActionRequestServer, 'poll' | 'withdraw'>;
+};
 
 /** A redeemed receipt that admits the command in hand, and the approval a sealed run carries. */
 export interface TapReceipt {
@@ -311,8 +314,22 @@ async function holdRefreshedPrf(
   }
 }
 
-/** The answer to a raised request once it is no longer pending; TapRefusedError for a decline and an expiry. */
-export async function awaitDecision(
+/**
+ * The answer to a raised request once it is no longer pending; TapRefusedError for a decline and an expiry. Ctrl-C takes the
+ * request back before the command ends.
+ */
+export function awaitDecision(
+  request: { id: string; expiresAt: string },
+  pollSecret: string,
+  deps: TapWaitDeps
+): Promise<ActionRequestPoll> {
+  return withdrawnOnInterrupt(
+    () => deps.server.withdraw(request.id, pollSecret),
+    () => pollUntilDecided(request, pollSecret, deps)
+  );
+}
+
+async function pollUntilDecided(
   request: { id: string; expiresAt: string },
   pollSecret: string,
   deps: TapWaitDeps

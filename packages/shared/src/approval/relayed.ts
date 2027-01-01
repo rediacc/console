@@ -9,6 +9,7 @@ import { type DigestStep, isHashedStepValue, sha256Hex } from '../advisory/step-
 import { getCommand } from '../cli-contract/index.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { LOWER_CASE_UUID } from '../config-crypto/constants.js';
+import { isValidGuid } from '../validation/index.js';
 import {
   checkReceipt,
   isSecretStepValue,
@@ -97,15 +98,13 @@ export function relayedTargets(
   return { ...targets, machine: typeof named === 'string' ? named : null };
 }
 
-/** The slots that name an app by its id: a whole GUID in the place of the name, with or without a tag and a server. */
+/** The slots that name an app by its id: a whole GUID in the place of the name, in either case, with or without a tag and a server. */
 function slotsWithId(
   entry: ContractCommand | undefined,
   { positionals, params }: ReturnType<typeof readableStepSlots>
 ): string[] {
   const isId = (value: unknown): boolean =>
-    [value]
-      .flat()
-      .some((ref) => typeof ref === 'string' && LOWER_CASE_UUID.test(ref.split(/[:@]/)[0]));
+    [value].flat().some((ref) => typeof ref === 'string' && isValidGuid(ref.split(/[:@]/)[0]));
   const apps = (entry?.positionals ?? []).filter(({ kind }) => /^(repo|artifact)-ref$/.test(kind));
   const options = (entry?.options ?? []).filter(({ kinds }) => kinds?.includes('repo'));
   return [

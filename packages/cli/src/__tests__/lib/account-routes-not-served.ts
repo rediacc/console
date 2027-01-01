@@ -80,6 +80,19 @@ export const NOT_SERVED: readonly NotServed[] = [
     ],
   },
   {
+    reason:
+      'Ctrl-C takes back what a person was asked. The signal never reaches a command that an executor runs.',
+    calls: ['POST action-requests/{}/withdraw'],
+    commands: [],
+    never: [
+      {
+        unit: 'services/approval/action-request-client.ts#withdraw',
+        because:
+          'Only Ctrl-C calls it, and withdrawnOnInterrupt listens for none inside a dispatch.',
+      },
+    ],
+  },
+  {
     reason: 'What a computer without a login does: it signs in, or takes a free licence.',
     calls: [
       'POST device-codes',

@@ -49,11 +49,24 @@ describe('decision table', () => {
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
   });
 
-  it('exercises every verdict and every code', () => {
+  it('exercises every verdict and every code, or names who else answers a code', () => {
     expect(new Set(rows.map((r) => r.expect.verdict))).toEqual(new Set(DECISION_VERDICTS));
-    // PASSKEY_REQUIRED is the executor's word for a run that it opened (serve/policy.ts); the decision here knows no run.
-    const decided = DECISION_CODES.filter((code) => code !== 'PASSKEY_REQUIRED');
-    expect(new Set(rows.map((r) => r.expect.code))).toEqual(new Set(decided));
+    const decided = new Set(rows.map((r) => r.expect.code));
+    const elsewhere = table.elsewhere.map(({ code }) => code);
+    expect(new Set([...decided, ...elsewhere])).toEqual(new Set(DECISION_CODES));
+    expect(elsewhere.filter((code) => decided.has(code))).toEqual([]);
+  });
+
+  it.each(table.elsewhere)('decide allows a person what $by answers $code for', (row) => {
+    const { verdict } = decide({
+      principal: { kind: 'human', userEmail: 'owner@example.com', orgRole: 'owner' },
+      command: { pathKey: row.pathKey, grandGuard: true },
+      target: row.target as DecisionContext['target'],
+      policy: null,
+      overrides: { grandRepos: null, clusterOps: null, source: 'none' },
+      confirmation: { granted: false },
+    });
+    expect(verdict).toBe('allow');
   });
 
   it.each(rows.map((r) => [r.id, r] as const))('%s', (_id, row) => {

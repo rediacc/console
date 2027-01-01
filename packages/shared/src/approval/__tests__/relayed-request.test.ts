@@ -153,13 +153,15 @@ describe('what the page of a relayed request can show', () => {
     ['repo delete', { ref: ':trial@web-1' }, {}, 'ref'],
     ['machine restart-services', { name: 'web-1' }, { repo: '' }, 'repo'],
   ])('refuses an app that is named by its id: %s %o %o', async (pathKey, rest, options, slot) => {
-    const id = '11111111-1111-4111-8111-111111111111';
+    const id = 'a1111111-1111-4111-8111-11111111111f';
     const named = (app: string) => ({
       pathKey,
       params: Object.fromEntries(Object.entries(options).map(([key, v]) => [key, `${app}${v}`])),
       positionals: slot === 'ref' ? { ref: `${app}${(rest as { ref: string }).ref}` } : { ...rest },
     });
-    expect(await judge(named(id))).toEqual({ reason: 'app-by-id', slots: [slot] });
+    for (const written of [id, id.toUpperCase(), id.replace('a', 'A')]) {
+      expect(await judge(named(written))).toEqual({ reason: 'app-by-id', slots: [slot] });
+    }
     // Control: a name that only begins like one is a name.
     expect(await judge(named('mail'))).toBeNull();
     expect(await judge(named(`${id}-copy`))).toBeNull();

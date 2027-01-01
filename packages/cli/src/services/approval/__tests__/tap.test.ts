@@ -86,6 +86,7 @@ function stubServer(polls: Array<(raised: RaiseActionRequest) => Promise<ActionR
         approveUrl: 'https://portal.example/account/approve/req-1',
       };
     }),
+    withdraw: () => Promise.resolve(),
     poll: vi.fn(() => {
       const next = polls[Math.min(polled, polls.length - 1)];
       polled += 1;

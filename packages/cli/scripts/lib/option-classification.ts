@@ -329,7 +329,9 @@ export function resolveOptionSensitive(pathKey: string, long: string): boolean {
 /**
  * Slots an approval shows in plain (ContractOption.display, ContractPositional.display): the approver of a
  * first login reads the machine, address, port, user and fingerprint the tap is for, and the approver of a resize, a
- * cleanup or a limit reads the number. Only a number or a name belongs here: the account server can read it too.
+ * cleanup or a limit reads the number. What belongs here is short and read at a glance: a name, an address, a public
+ * fingerprint, a number, or the few named numbers of `--io-max rbps=200M,wbps=100M`. No secret and no free text, since the
+ * account server can read it too.
  */
 const READABLE_SLOTS: ReadonlySet<string> = new Set([
   'machine add <name>',

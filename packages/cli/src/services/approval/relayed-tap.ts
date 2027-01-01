@@ -76,20 +76,20 @@ const notOverProxy = (entry: ContractCommand, reason: string): CliExitError =>
 
 /**
  * The values with the app by its name and with its server written out, `mail` and its id as `mail@web-1`: the page names what a command
- * acts on and where, and the command service then runs exactly what was read. What the config does not know stays as it is.
+ * acts on and where, and the command service then runs exactly what was read. What the config does not know stays as it is, and
+ * `unfound` says why.
  */
 async function withServer(
   entry: ContractCommand,
   values: RunValues,
   config: RdcConfig
-): Promise<RunValues> {
+): Promise<{ run: RunValues; unfound?: unknown }> {
   const slot = entry.repoPositional;
   const given = slot ? values.positionals[slot] : undefined;
   const isNamed = entry.machineOption !== null && values.params[entry.machineOption] !== undefined;
-  if (!slot || typeof given !== 'string') return values;
-  const withRef = (ref: string): RunValues => ({
-    ...values,
-    positionals: { ...values.positionals, [slot]: ref },
+  if (!slot || typeof given !== 'string') return { run: values };
+  const withRef = (ref: string) => ({
+    run: { ...values, positionals: { ...values.positionals, [slot]: ref } },
   });
   try {
     const ref = refOfIdIn(given, config, entry.pathKey);
@@ -97,8 +97,8 @@ async function withServer(
     if (place !== undefined || isNamed) return withRef(ref);
     const { machine } = await resolveMachine(ref, placementViewFromConfig(config));
     return withRef(composeRef(name, tag, machine));
-  } catch {
-    return values;
+  } catch (unfound) {
+    return { run: values, unfound };
   }
 }
 
@@ -148,24 +148,25 @@ export async function canBeRelayed(
   { stepKey, config }: Pick<RelayedAsk, 'stepKey' | 'config'>
 ): Promise<boolean> {
   if (notRelayedReason(entry.pathKey) !== null) return false;
-  const { params, positionals } = await withServer(entry, values, config);
-  const step = { pathKey: entry.pathKey, params, positionals };
+  const { run } = await withServer(entry, values, config);
+  const step = { pathKey: entry.pathKey, ...run };
   return unshowable(entry, await hashedRaiseStep(step, stepKey)) === undefined;
 }
 
 /**
  * Ask for the passkey for one run and wait for it. Throws TapRefusedError for a decline and an expiry, and says why for a
- * command that cannot be approved for one sending, or that the page could not show in full: then nobody is asked.
+ * command that cannot be approved for one sending, that the page could not show in full, or whose app is not found: then nobody is asked.
  */
 export async function askForRun(ask: RelayedAsk, deps: RelayedTapDeps): Promise<ApprovedRun> {
   const { entry, question, runRequestId } = ask;
   const reason = notRelayedReason(entry.pathKey);
   if (reason !== null) throw notOverProxy(entry, reason);
-  const run = await withServer(entry, withYes(ask), ask.config);
+  const { run, unfound } = await withServer(entry, withYes(ask), ask.config);
   const input = { entry, run, requester: deps.requester };
   const { body, pollSecret } = await raiseBodyOf(input, ask.stepKey, relayedTargets);
   const unseen = unshowable(entry, body.step);
-  if (unseen !== undefined) throw notOverProxy(entry, unseen);
+  // An app that the config does not know, or knows twice, is the reason why the page could not name it.
+  if (unseen !== undefined) throw unfound ?? notOverProxy(entry, unseen);
   const confirmed =
     question === undefined ? {} : { confirmedQuestion: await questionDigest(question) };
   const raised = await deps.server
@@ -182,7 +183,10 @@ export async function askForRun(ask: RelayedAsk, deps: RelayedTapDeps): Promise<
   const answer = await awaitDecision(raised.request, pollSecret, {
     sleep: deps.sleep,
     now: deps.now,
-    server: { poll: async (requestId) => ({ status: (await deps.server.read(requestId)).status }) },
+    server: {
+      poll: async (requestId) => ({ status: (await deps.server.read(requestId)).status }),
+      withdraw: deps.server.withdraw,
+    },
   });
   // Used up before it was handed over: whatever took it was not this run.
   if (answer.status !== 'approved') {

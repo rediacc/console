@@ -31,15 +31,26 @@ export interface ActionRequestPoll {
   windowMinutes?: unknown;
 }
 
+/** Takes an open request back, with the secret that polls it. */
+export type WithdrawRequest = (id: string, pollSecret: string) => Promise<unknown>;
+
+const withdraw: WithdrawRequest = (id, pollSecret) =>
+  accountServerFetch(`${ACTION_REQUESTS_PATH}/${encodeURIComponent(id)}/withdraw`, {
+    method: 'POST',
+    body: { pollSecret },
+  });
+
 export interface ActionRequestServer {
   raise(body: RaiseActionRequest): Promise<RaisedActionRequest>;
   poll(id: string, pollSecret: string): Promise<ActionRequestPoll>;
+  withdraw: WithdrawRequest;
 }
 
 /** What rdc asks for a run that a command service carries out: it raises the request and looks at it, and redeems nothing. */
 export interface RelayedRequestServer {
   raise(body: RaiseRelayedRequest): Promise<RaisedActionRequest>;
   read(id: string): Promise<{ status: ActionRequestStatus }>;
+  withdraw: WithdrawRequest;
 }
 
 /** The account server's routes for it, through the account client. */
@@ -56,6 +67,7 @@ export function accountRelayedRequestServer(): RelayedRequestServer {
           `${ACTION_REQUESTS_PATH}/${encodeURIComponent(id)}`
         )
       ).request,
+    withdraw,
   };
 }
 
@@ -69,5 +81,6 @@ export function accountActionRequestServer(): ActionRequestServer {
         `${ACTION_REQUESTS_PATH}/${encodeURIComponent(id)}/poll`,
         { method: 'POST', body: { pollSecret } }
       ),
+    withdraw,
   };
 }

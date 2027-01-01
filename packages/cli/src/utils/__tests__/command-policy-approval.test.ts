@@ -154,6 +154,7 @@ beforeEach(() => {
           approveUrl: 'https://portal.example/account/approve/req-1',
         };
       },
+      withdraw: () => Promise.resolve(),
       poll: () => {
         const body = raised[0];
         if (!body) return Promise.reject(new Error('polled before a raise'));

@@ -4,6 +4,7 @@
  */
 
 import {
+  actionPollVerifier,
   hashedRaiseStep,
   questionDigest,
   type RaiseRelayedRequest,
@@ -14,7 +15,7 @@ import {
 } from '@rediacc/shared/approval';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RelayedRequestServer } from '../action-request-client.js';
 import { askForRun, canBeRelayed, type RelayedAsk } from '../relayed-tap.js';
 
@@ -52,6 +53,7 @@ const askOf = (
 function setUp(statuses: string[]) {
   const raised: RaiseRelayedRequest[] = [];
   const lines: string[] = [];
+  const withdraw = vi.fn(async (_id: string, _pollSecret: string) => undefined);
   const read = vi.fn(async () => ({ status: statuses.shift() ?? 'pending' }));
   const server = {
     raise: async (body: RaiseRelayedRequest) => {
@@ -67,6 +69,7 @@ function setUp(statuses: string[]) {
       };
     },
     read,
+    withdraw,
   } as unknown as RelayedRequestServer;
   const deps = {
     server,
@@ -75,7 +78,7 @@ function setUp(statuses: string[]) {
     sleep: () => Promise.resolve(),
     now: () => Date.now(),
   };
-  return { deps, raised, lines, read };
+  return { deps, raised, lines, read, withdraw };
 }
 
 describe('askForRun', () => {
@@ -141,13 +144,7 @@ describe('askForRun', () => {
   it.each([
     ['whose question comes too late', 'machine infra push', { machine: 'web-1' }, {}, 'prepares'],
     ['with a text that the page hides', 'repo exec', { ref: 'mail', cmd: 'id' }, {}, '<cmd>'],
-    [
-      'with an app that the config does not place',
-      'repo delete',
-      { ref: 'shop' },
-      {},
-      'name the server',
-    ],
+    ['that names no server', 'datastore resize', { datastore: 'data' }, {}, 'name the server'],
     [
       'with an id that the config does not know',
       'repo delete',
@@ -172,6 +169,95 @@ describe('askForRun', () => {
       expect([raised, lines]).toEqual([[], []]);
     }
   );
+});
+
+describe('an app that cannot be found in the config', () => {
+  const twice = structuredClone(config);
+  Object.assign(twice.resources?.repositories ?? {}, {
+    shop: { grand: 'latest', tags: { latest: { repositoryGuid: ID } } },
+  });
+  it.each([
+    ['is not in it', 'blog', config, 'repository "blog" is not in this config'],
+    ['has no such tag', 'mail:old', config, 'has no tag "old"'],
+    ['is there without a server', 'shop', twice, 'has no recorded placement'],
+    ['has an id that two entries have', ID, twice, 'More than one entry of this config has the id'],
+    ['has an id that none has', RUN, config, 'does not know the id'],
+  ])('is refused with the reason of the config where it %s', async (_what, ref, known, words) => {
+    const { deps, raised, lines } = setUp(['approved']);
+    const asked = askForRun(askOf('repo delete', { ref }, { config: known }), deps);
+    await expect(asked).rejects.toThrow(words);
+    expect([raised, lines]).toEqual([[], []]);
+  });
+});
+
+describe('Ctrl-C while the person is waited for', () => {
+  const kill = vi.spyOn(process, 'kill');
+  const settled = vi.fn();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    kill.mockReset().mockReturnValue(true);
+    settled.mockReset();
+  });
+  afterEach(() => void vi.useRealTimers());
+
+  /** A run whose request stays open until `answer` is called. */
+  async function waiting() {
+    const made = setUp(['approved']);
+    let answer = () => {};
+    made.deps.sleep = () => new Promise<void>((resolve) => (answer = resolve));
+    const before = process.listenerCount('SIGINT');
+    void askForRun(askOf('repo delete', { ref: 'mail' }), made.deps).then(settled, settled);
+    await vi.waitFor(() => expect(process.listenerCount('SIGINT')).toBe(before + 1));
+    return { ...made, before, answer: () => answer() };
+  }
+
+  it('takes the request back with the secret of its raise, and then ends rdc by the signal', async () => {
+    const { raised, withdraw } = await waiting();
+    process.emit('SIGINT');
+    expect(kill).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(0);
+    const [id, pollSecret] = withdraw.mock.calls[0];
+    expect(id).toBe('req-1');
+    expect(await actionPollVerifier(pollSecret)).toBe(raised[0].pollVerifier);
+    expect(kill.mock.calls).toEqual([[process.pid, 'SIGINT']]);
+  });
+
+  it('waits two seconds at most for an account server that does not answer', async () => {
+    const { withdraw } = await waiting();
+    withdraw.mockReturnValue(new Promise(() => {}));
+    process.emit('SIGINT');
+    await vi.advanceTimersByTimeAsync(1_999);
+    expect(kill).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(kill).toHaveBeenCalledTimes(1);
+  });
+
+  it('ends all the same where the account server refuses', async () => {
+    const { withdraw } = await waiting();
+    withdraw.mockRejectedValue(new Error('404'));
+    process.emit('SIGINT');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(kill).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs nothing on a yes that comes after it, and leaves a second Ctrl-C to the system', async () => {
+    const { answer, before, read } = await waiting();
+    process.emit('SIGINT');
+    expect(process.listenerCount('SIGINT')).toBe(before);
+    answer();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(settled).not.toHaveBeenCalled();
+  });
+
+  it("is nobody's business once the person has answered", async () => {
+    const { answer, before, withdraw } = await waiting();
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toHaveBeenCalledWith(expect.objectContaining({ pass: expect.anything() }));
+    expect(process.listenerCount('SIGINT')).toBe(before);
+    expect(withdraw).not.toHaveBeenCalled();
+  });
 });
 
 describe('an account server of another version', () => {

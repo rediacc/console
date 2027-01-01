@@ -1,6 +1,22 @@
 {
   "$comment": "Decision table for decide() (agent/plans/PLAN-rmcp-decide.md Design 4). Every surface runs `rows` and must reproduce each expect; `controls` carry a deliberately wrong expect, and every surface must report each one as a mismatch. Expectations are written by hand, never generated from decide().",
   "version": 1,
+  "$elsewhere": "Codes of a decision that decide() never returns, each with who does. The one named in `by` answers `code` where decide() allows the command (packages/cli/src/services/serve/__tests__/policy-decide.test.ts runs the row).",
+  "elsewhere": [
+    {
+      "code": "PASSKEY_REQUIRED",
+      "by": "authorize() of the command service, packages/cli/src/services/serve/policy.ts",
+      "pathKey": "repo delete",
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "mail",
+          "state": "grand"
+        },
+        "isOpsVm": false
+      }
+    }
+  ],
   "rows": [
     {
       "id": "null-human-owner-grand",
