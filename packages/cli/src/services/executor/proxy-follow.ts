@@ -5,7 +5,11 @@
  */
 
 import { readNdjson } from '@rediacc/shared/cli-contract/ndjson';
-import { type StreamLine, StreamLineSchema } from '@rediacc/shared/cli-contract/wire';
+import {
+  type JobPollResponse,
+  type StreamLine,
+  StreamLineSchema,
+} from '@rediacc/shared/cli-contract/wire';
 import { EXIT_CODES } from '../../types/index.js';
 import type { RenetEvent } from './types.js';
 
@@ -27,6 +31,10 @@ export interface ProxyCommandOutcome {
   machine?: string;
   /** The question the executor refused the command at, because the request was not confirmed. */
   confirmQuestion?: string;
+  /** Why the command failed, as a code. */
+  errorCode?: string;
+  /** The run was approved with a passkey, which is used up. */
+  isApproved?: true;
 }
 
 /** The outcome of a request that ended with a job line and no result line (a `-b` start whose result was lost). */
@@ -60,6 +68,49 @@ export function jittered(ms: number, random: () => number): number {
   return Math.round(ms * (1 + (random() * 2 - 1) * POLL_JITTER));
 }
 
+/** The waits before start retry 1, 2 and 3: the head of the poll ladder (2 s, then 3 s, then 4.5 s). */
+const START_RETRY_DELAYS_MS = [2000, 3000, 4500] as const;
+
+/** The wait before start attempt `attempt` + 1. */
+export const startRetryDelayMs = (attempt: number, random: () => number): number =>
+  jittered(START_RETRY_DELAYS_MS[Math.min(attempt, MAX_START_RETRIES - 1)], random);
+
+/** How a client waits between two polls. */
+export interface PollPacing {
+  sleep: (ms: number) => Promise<void>;
+  random: () => number;
+  /** How long failed polls are retried. */
+  lostBudgetMs: number;
+}
+
+/** Wait out one failed poll on the ladder. False once failures have lasted the lost budget. */
+export async function retryLostPoll(
+  pace: { delay: number },
+  failing: { since?: number },
+  pacing: PollPacing
+): Promise<boolean> {
+  failing.since ??= Date.now();
+  if (Date.now() - failing.since >= pacing.lostBudgetMs) return false;
+  await pacing.sleep(jittered(pace.delay, pacing.random));
+  pace.delay = nextPollDelayMs(pace.delay);
+  return true;
+}
+
+/** Wait before the next poll: none after a page that says more, the first delay after a page with lines, and a growing one after an empty page. */
+export async function pausePoll(
+  pace: { delay: number },
+  poll: JobPollResponse,
+  pacing: PollPacing
+): Promise<void> {
+  if (poll.more) {
+    pace.delay = POLL_FIRST_DELAY_MS;
+    return;
+  }
+  if (poll.events.length > 0) pace.delay = POLL_FIRST_DELAY_MS;
+  await pacing.sleep(jittered(pace.delay, pacing.random));
+  if (poll.events.length === 0) pace.delay = nextPollDelayMs(pace.delay);
+}
+
 /** Build the outcome from a result line. */
 function toOutcome(line: Extract<StreamLine, { kind: 'result' }>): ProxyCommandOutcome {
   return {
@@ -68,6 +119,7 @@ function toOutcome(line: Extract<StreamLine, { kind: 'result' }>): ProxyCommandO
     error: line.result.error,
     stdout: line.stdout ?? '',
     ...(line.result.jobId ? { jobId: line.result.jobId } : {}),
+    ...(line.result.errorCode ? { errorCode: line.result.errorCode } : {}),
     ...(line.result.confirmQuestion === undefined
       ? {}
       : { confirmQuestion: line.result.confirmQuestion }),

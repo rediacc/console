@@ -380,13 +380,15 @@ export function createCli(): Command {
         assertProxyCapable(commandPath, entry?.proxyCapable ?? false, entry?.proxyBlockedReason);
         // The executor cannot tell an agent from a human, so the agent's opt-in is judged here, before the request leaves (PLAN-rmcp-decide.md D22).
         // A refusal renders the way an action's own error does (handleError), so a JSON caller gets the envelope.
-        if (entry)
-          await enforceProxiedAgentCommand(commandPath, entry, actionCommand).catch(handleError);
+        const gate = entry
+          ? await enforceProxiedAgentCommand(commandPath, entry, actionCommand).catch(handleError)
+          : undefined;
 
         // Never returns: it ends the process with the executor's exit code.
         await runCommandThroughProxy(commandPath, actionCommand, {
           baseUrl: proxyUrl,
           background: opts.background === true,
+          ...(gate ? { gate } : {}),
         });
       }
 

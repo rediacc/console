@@ -328,7 +328,7 @@ export function registerAiRoutes(
 
   /**
    * The follow of a tool run handed back as a detached job: a chat on the caller's own config re-reads the config from the
-   * live console session per read (server.ts `followHandedBackJob`), so the row ends with its job. A grant-bound chat has
+   * live console session per read (request-config.ts `followHandedBackJob`), so the row ends with its job. A grant-bound chat has
    * no session to re-read once its grant handle is gone, so its detached rows still wait for a poll.
    */
   const followOf = (session: ChatSession): Pick<ChatToolHost, 'followJob'> => {

@@ -86,6 +86,9 @@ export function takesApp(
 /**
  * Refuse a run that names no app, whose level is the passkey, and that nobody let in. A first login with a password is left to
  * `machine add`, which asks for the passkey itself and says so in its own words.
+ *
+ * It asks for no role. Who may run the command at all is the policy's to say, and it has spoken before: without one a member runs
+ * nothing here, and where the organization lets a member, the passkey of that member counts, as in the web console.
  */
 export function refuseUnadmittedServerRun(
   { entry, params, target, proof }: WatchedRun,

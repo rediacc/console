@@ -87,32 +87,53 @@ describe('runConfirmed', () => {
 
   it('without a terminal the refusal is the answer, and nothing is sent again', async () => {
     terminal(undefined);
-    const run = vi.fn((confirmed: boolean) => Promise.resolve(confirmed ? done : refused));
+    const run = vi.fn(({ confirmed }: { confirmed?: boolean }) =>
+      Promise.resolve(confirmed ? done : refused)
+    );
     expect(await runConfirmed(run)).toBe(refused);
-    expect(run.mock.calls).toEqual([[false]]);
+    expect(run.mock.calls).toEqual([[{ confirmed: false }]]);
     expect(askConfirm).not.toHaveBeenCalled();
   });
 
   it('on a terminal it asks the question, and sends the command again only after a yes', async () => {
     terminal(true);
-    const run = vi.fn((confirmed: boolean) => Promise.resolve(confirmed ? done : refused));
+    const run = vi.fn(({ confirmed }: { confirmed?: boolean }) =>
+      Promise.resolve(confirmed ? done : refused)
+    );
     askConfirm.mockResolvedValueOnce(true);
     expect(await runConfirmed(run)).toBe(done);
     expect(askConfirm).toHaveBeenCalledWith('Delete demo?');
-    expect(run.mock.calls).toEqual([[false], [true]]);
+    expect(run.mock.calls).toEqual([
+      [{ confirmed: false }],
+      [{ confirmed: true, question: 'Delete demo?', askFirst: false }],
+    ]);
 
     run.mockClear();
     askConfirm.mockResolvedValueOnce(false);
     expect(await runConfirmed(run)).toBeUndefined();
-    expect(run.mock.calls).toEqual([[false]]);
+    expect(run.mock.calls).toEqual([[{ confirmed: false }]]);
+  });
+
+  it('asks for an approval of its own for the answer, where the first run was approved', async () => {
+    terminal(true);
+    const run = vi.fn(({ confirmed }: { confirmed?: boolean }) =>
+      Promise.resolve(confirmed ? done : { ...refused, isApproved: true as const })
+    );
+    askConfirm.mockResolvedValueOnce(true);
+    expect(await runConfirmed(run)).toBe(done);
+    expect(run.mock.calls.at(-1)).toEqual([
+      { confirmed: true, question: 'Delete demo?', askFirst: true },
+    ]);
   });
 
   it('REDIACC_YES=1, which --yes sets, confirms the first request', async () => {
     terminal(undefined);
     vi.stubEnv('REDIACC_YES', '1');
-    const run = vi.fn((confirmed: boolean) => Promise.resolve(confirmed ? done : refused));
+    const run = vi.fn(({ confirmed }: { confirmed?: boolean }) =>
+      Promise.resolve(confirmed ? done : refused)
+    );
     expect(await runConfirmed(run)).toBe(done);
-    expect(run.mock.calls).toEqual([[true]]);
+    expect(run.mock.calls).toEqual([[{ confirmed: true }]]);
   });
 });
 

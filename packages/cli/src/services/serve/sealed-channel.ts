@@ -28,6 +28,7 @@ import {
   RELAYED_REQUEST_CONTENT_TYPE,
   RelayClaimsError,
 } from '@rediacc/shared/ai/sealed-relay';
+import { runStepDigest } from '@rediacc/shared/approval';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import {
   APPROVAL_ATTESTATION_HEADER,
@@ -45,6 +46,7 @@ import {
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
   type SealedApproval,
+  type SealedPass,
   sealResponseStream,
   stepKeyOfSlice,
   verifyRunAdmission,
@@ -65,6 +67,10 @@ export interface SealedRequestContext {
   n: number;
   /** The approval the client sealed beside the request, when the run was approved with a tap. */
   approval?: SealedApproval;
+  /** The approved request that rdc handed over for this service to redeem. A frame that the account server relays has none. */
+  pass?: SealedPass;
+  /** With a pass: the digest of the run as the approval was asked for, with the values of its secrets in it. */
+  stepDigest?: string;
   /** The relay claims a relayed request carried beside its frame (shared ai/sealed-relay.ts). */
   relayClaims?: string;
   /** Set once the approval was verified for this exact run (refuseUnboundSealedRun). */
@@ -299,6 +305,15 @@ async function openFrame(
   }
 }
 
+/** The approval or the pass of a run, which exclude each other; a frame that the account server relays brings no pass. */
+function wordOfPerson(
+  { approval, pass }: ReturnType<typeof parseSealedRequestPayload>,
+  isRelayed: boolean
+): Pick<SealedRequestContext, 'approval' | 'pass'> {
+  if (approval) return { approval };
+  return pass && !isRelayed ? { pass } : {};
+}
+
 /** Hand the route the opened request, or answer a payload that does not fit its route. */
 async function serveOpened(
   c: Context,
@@ -319,7 +334,7 @@ async function serveOpened(
     sealedRequests.set(request, {
       sessionId,
       n: opened.n,
-      ...(payload.approval ? { approval: payload.approval } : {}),
+      ...wordOfPerson(payload, opened.relayClaims !== undefined),
       ...(payload.slice ? { slice: payload.slice } : {}),
       ...(payload.sharedSlice ? { sharedSlice: payload.sharedSlice } : {}),
       ...(payload.keys ? { keys: payload.keys } : {}),
@@ -430,17 +445,17 @@ export async function refuseUnboundSealedRun(
   try {
     checkWordOfAccount(isApproval, admission !== undefined, principal);
     if (!sealed) return undefined;
+    const { pathKey, requestId = '', params, positionals = {} } = request;
+    const stepKey = runStepKey(sealed.slice);
     const descriptor = await verifyRunDescriptor(
       decodeRunDescriptor(c.req.header(RUN_DESCRIPTOR_HEADER)),
       entry,
-      {
-        pathKey: request.pathKey,
-        requestId: request.requestId ?? '',
-        params: request.params,
-        positionals: request.positionals ?? {},
-      },
-      runStepKey(sealed.slice)
+      { pathKey, requestId, params, positionals },
+      stepKey
     );
+    if (sealed.pass) {
+      sealed.stepDigest = await runStepDigest({ pathKey, params, positionals }, stepKey);
+    }
     const bearer = bearerOf(c.req.header('authorization'));
     const run = {
       digest: descriptor.digest,

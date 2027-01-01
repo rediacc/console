@@ -14,15 +14,23 @@
  * A change that could not be saved fails the run's outcome, naming why.
  */
 
+import type { StepKey } from '@rediacc/shared/advisory';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import {
   type ConfigIntentsAck,
   PROXY_ROUTES,
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
-import type { RequestKeys, RunSlice } from '@rediacc/shared/config-crypto';
+import {
+  type RequestKeys,
+  type RunSlice,
+  type SealedPass,
+  stepKeyOfSlice,
+} from '@rediacc/shared/config-crypto';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import {
   beforeMachineCall,
+  documentFromSections,
   type RequestNames,
   requestNames,
   type SliceRequest,
@@ -45,10 +53,11 @@ import {
 /** The longest reason an intents answer carries (ConfigIntentsAckSchema). */
 const ACK_MESSAGE_MAX = 2000;
 
-/** What a sealed request carries beside its body: the run's slice and its scoped keys. */
+/** What a sealed request carries beside its body: the run's slice, its scoped keys and its approval. */
 export interface SealedExtras {
   slice?: RunSlice;
   keys?: RequestKeys;
+  pass?: SealedPass;
 }
 
 export interface RunSlicingDeps {
@@ -72,11 +81,23 @@ export class ProxyRunSlicing {
   private extras: SealedExtras | undefined;
   /** Why a change of this run was not saved, once one was not. */
   private failure: string | undefined;
+  /** The changes that were saved and answered: a repeat of an approved run hears of them again. */
+  private readonly answered = new Set<string>();
 
   constructor(
     private readonly deps: RunSlicingDeps,
-    private readonly request: FollowedRun
+    private readonly request: FollowedRun,
+    private readonly pass?: SealedPass
   ) {}
+
+  /** The key that the values of this run are hashed under, and the config that it goes on; undefined with no slicer. */
+  async approvalBasis(): Promise<{ stepKey: StepKey; config: RdcConfig } | undefined> {
+    const { slice } = await this.commandExtras();
+    if (!slice || !this.handle) return undefined;
+    const { cut, configId } = this.handle;
+    const config = documentFromSections(cut, { id: configId, version: slice.baseVersion });
+    return { stepKey: stepKeyOfSlice(slice), config };
+  }
 
   /** The command's slice and its run tail scope key. */
   async commandExtras(): Promise<SealedExtras> {
@@ -93,6 +114,7 @@ export class ProxyRunSlicing {
     this.extras = {
       ...(this.handle ? { slice: this.handle.slice } : {}),
       ...(tail ? { keys: { v: 1, tail, ...(result ? { result } : {}) } } : {}),
+      ...(this.pass ? { pass: this.pass } : {}),
     };
     return this.extras;
   }
@@ -127,6 +149,7 @@ export class ProxyRunSlicing {
 
   /** Save a `config-intents` line's change, then answer it on `session`, the run's own. */
   async answer(line: ConfigIntentsLine, session: SealedProxySession): Promise<void> {
+    if (this.answered.has(line.flushId)) return;
     const saved = beforeMachineCall(await this.apply(line.intents, this.handle));
     if (!saved.ok) this.failure ??= saved.message;
     const ack: ConfigIntentsAck = saved.ok
@@ -134,8 +157,10 @@ export class ProxyRunSlicing {
       : { flushId: line.flushId, ok: false, message: saved.message.slice(0, ACK_MESSAGE_MAX) };
     try {
       const response = await session.send(await this.ackRequest(ack));
-      if (response.ok) await response.body?.cancel();
-      else this.failure ??= await describeProxyFailure(response);
+      if (response.ok) {
+        this.answered.add(line.flushId);
+        await response.body?.cancel();
+      } else this.failure ??= await describeProxyFailure(response);
     } catch (error) {
       this.failure ??= `the executor could not be told the change was saved: ${(error as Error).message}`;
     }

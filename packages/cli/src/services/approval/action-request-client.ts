@@ -8,6 +8,7 @@ import type {
   ActionRequestStatus,
   ActionRequestView,
   RaiseActionRequest,
+  RaiseRelayedRequest,
 } from '@rediacc/shared/approval';
 import { accountServerFetch } from '../account/account-client.js';
 
@@ -33,6 +34,29 @@ export interface ActionRequestPoll {
 export interface ActionRequestServer {
   raise(body: RaiseActionRequest): Promise<RaisedActionRequest>;
   poll(id: string, pollSecret: string): Promise<ActionRequestPoll>;
+}
+
+/** What rdc asks for a run that a command service carries out: it raises the request and looks at it, and redeems nothing. */
+export interface RelayedRequestServer {
+  raise(body: RaiseRelayedRequest): Promise<RaisedActionRequest>;
+  read(id: string): Promise<{ status: ActionRequestStatus }>;
+}
+
+/** The account server's routes for it, through the account client. */
+export function accountRelayedRequestServer(): RelayedRequestServer {
+  return {
+    raise: (body) =>
+      accountServerFetch<RaisedActionRequest>(`${ACTION_REQUESTS_PATH}/relayed`, {
+        method: 'POST',
+        body,
+      }),
+    read: async (id) =>
+      (
+        await accountServerFetch<Pick<RaisedActionRequest, 'request'>>(
+          `${ACTION_REQUESTS_PATH}/${encodeURIComponent(id)}`
+        )
+      ).request,
+  };
 }
 
 /** The account server's action-request routes, through the account client. */

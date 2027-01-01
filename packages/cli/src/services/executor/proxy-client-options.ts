@@ -3,6 +3,8 @@
  * within the file size budget).
  */
 
+import type { GateReason } from '@rediacc/shared/approval';
+import type { ApprovedRun, RelayedAsk } from '../approval/relayed-tap.js';
 import type { TicketStore } from '../jobs/ticket-store.js';
 import type { ProxySessionCache } from './proxy-session-cache.js';
 import type { ProxySlicer } from './proxy-slice.js';
@@ -49,6 +51,31 @@ export interface ProxyClientOptions {
    * cache beside the config tokens.
    */
   sessionCache?: ProxySessionCache;
+  /**
+   * Asks the person at this terminal for the passkey of one run (services/approval/relayed-tap.ts). It answers undefined where
+   * nobody is there to ask. Absent, a run that needs the passkey ends with the refusal of the executor.
+   */
+  askPasskey?: (ask: RelayedAsk) => Promise<ApprovedRun | undefined>;
+}
+
+/** The approval that the account server wants before a command of this device is sent (utils/command-policy.ts). */
+export interface ProxyGate {
+  reasons: readonly GateReason[];
+  /** Asks for it without the executor: for one that redeems no approval, and for a command whose approval it cannot redeem. */
+  askHere: () => Promise<unknown>;
+  /** The executor lets the command in with its passkey alone, so an approval that it cannot redeem helps nothing. */
+  needsPass: boolean;
+}
+
+/** How a run is sent. */
+export interface ProxyRunOptions {
+  background?: boolean;
+  confirmed?: boolean;
+  /** The question that `confirmed` answers, as the executor asked it. */
+  question?: string;
+  /** The run before it, which ended at that question, had an approval: this one needs its own. */
+  askFirst?: boolean;
+  gate?: ProxyGate;
 }
 
 /** Where to re-attach a dropped stream: the machine the command ran on. */

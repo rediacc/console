@@ -15,6 +15,7 @@ import {
   type GateReason,
   gateReasons,
 } from '@rediacc/shared/approval';
+import { approvalTierOf } from '@rediacc/shared/auth';
 import { CLI_CONTRACT, type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import {
   type DecisionCommand,
@@ -51,6 +52,7 @@ import { configService } from '../services/config/config-resources.js';
 import { RemoteTokenRefreshError } from '../services/config/device-token-refresh.js';
 import { localPolicyCeiling } from '../services/config/policy-record.js';
 import { currentRequestContext, writeStderr } from '../services/core/request-context.js';
+import type { ProxyGate } from '../services/executor/proxy-client-options.js';
 import { paramsFromCommand, positionalsFromCommand } from '../services/executor/proxy-command.js';
 import { sliceStepKey } from '../services/executor/proxy-slice.js';
 import { activeSliceStore, openActiveRemote } from '../services/executor/proxy-slice-store.js';
@@ -428,6 +430,9 @@ export function setTapDeps(
   return previous;
 }
 
+/** Whether somebody can read the link of an approval (utils/relayed-ask.ts asks it too). */
+export const isPersonAtTerminal = (): boolean => personAtTerminal();
+
 /** Whether somebody can read the link: one of the two streams a person looks at or types into is a terminal. */
 let personAtTerminal = (): boolean => process.stdin.isTTY === true || process.stderr.isTTY === true;
 
@@ -474,6 +479,23 @@ export async function enforceTap(
   entry: ContractCommand | undefined,
   run: GatedRun
 ): Promise<TapReceipt | null> {
+  const owed = await owedTapOf(judgement, entry, run);
+  return owed ? owed.ask() : null;
+}
+
+/** An approval that the account server wants before a run. */
+interface OwedTap {
+  ask: () => Promise<TapReceipt | null>;
+  /** The device gets a part of its key back with this approval, so nothing can be sent before it. */
+  bringsKey: boolean;
+}
+
+/** The approval that {@link enforceTap} asks for, without asking yet; null where none is owed, and a refusal where none can be given. */
+async function owedTapOf(
+  judgement: LocalJudgement | UnjudgedRun | null,
+  entry: ContractCommand | undefined,
+  run: GatedRun
+): Promise<OwedTap | null> {
   if (!entry || tapVerdict(entry, run, true).verdict === 'allow') return null;
   if (isUnjudged(judgement)) {
     return (await isAskedByAccount(entry)) ? null : refuseOwedTap(judgement, entry, run);
@@ -488,16 +510,14 @@ export async function enforceTap(
     );
   }
   const deviceLabel = hostname();
-  const receipt = await requestTap(
-    {
-      entry,
-      run,
-      requester: { kind: 'cli', id: judgement.tap.requesterId, label: deviceLabel, deviceLabel },
-    },
-    await tapDeps(judgement.tap.requesterId)
-  );
-  tapReceipt = receipt;
-  return receipt;
+  const id = judgement.tap.requesterId;
+  const deps = await tapDeps(id);
+  const requester = { kind: 'cli' as const, id, label: deviceLabel, deviceLabel };
+  const ask = async () => {
+    tapReceipt = await requestTap({ entry, run, requester }, deps);
+    return tapReceipt;
+  };
+  return { ask, bringsKey: deps.prfSeal !== undefined };
 }
 
 /** A positional or flag value as the name it carries, or undefined. */
@@ -642,9 +662,10 @@ export async function enforceResolvedTarget(commandPath: string, target: TargetR
  * none, so the ref is `unresolved` and counts as grand, and a command that names no repo is judged
  * as one that lands on a grand. A human caller skips the agent rules.
  *
- * Then, for a human or an agent alike, a gated run asks for its tap exactly as a local run does (`enforceTap`): the
- * session of the active remote config says whether the account server asks this device for taps, and the receipt
- * is kept for the run (`currentTapReceipt`). Only a gated run opens the session, so an ungated proxied run costs
+ * Then, for a human or an agent alike, a gated run owes its tap exactly as a local run does (`owedTapOf`): the
+ * session of the active remote config says whether the account server asks this device for taps. The tap of a person is left to
+ * the client (proxy-approval.ts), so that one approval serves the account server's rule and the executor alike. An agent's
+ * run is asked for here, since the executor redeems nothing for it, and so is one whose tap brings back a key. Only a gated run opens the session, so an ungated proxied run costs
  * nothing new; a gated run whose session cannot be opened is refused with the session error (fail closed).
  *
  * @throws CliExitError carrying the decision code for any verdict but `allow`, or a tap refusal
@@ -653,7 +674,7 @@ export async function enforceProxiedAgentCommand(
   commandPath: string,
   entry: ContractCommand,
   actionCommand: Command
-): Promise<void> {
+): Promise<ProxyGate | undefined> {
   const target = targetOf(entry, actionCommand);
   const run = {
     params: paramsFromCommand(entry, actionCommand),
@@ -667,9 +688,24 @@ export async function enforceProxiedAgentCommand(
       policy: null,
     });
   }
-  if (gateReasons(entry, run).length === 0) return;
+  const reasons = gateReasons(entry, run);
+  if (reasons.length === 0) return undefined;
   const recovery = sessionRecoveryOf(commandPath, actionCommand);
-  await enforceTap(await localJudgement(recovery, commandPath), entry, run);
+  const owed = await owedTapOf(await localJudgement(recovery, commandPath), entry, run);
+  if (!owed) return undefined;
+  if (isAgentEnvironment() || owed.bringsKey) {
+    await owed.ask();
+    return undefined;
+  }
+  const { takesApp } = await import('../services/serve/approval-watch.js');
+  const needsPass = approvalTierOf(entry, run) === 'tap' && !takesApp(entry);
+  // A command that asks a question is sent twice, and this approval is for both.
+  let asked: ReturnType<OwedTap['ask']> | undefined;
+  const askHere = () => {
+    asked ??= owed.ask();
+    return asked;
+  };
+  return { reasons, askHere, needsPass };
 }
 
 /**

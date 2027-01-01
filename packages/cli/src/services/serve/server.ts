@@ -32,51 +32,58 @@ import {
   type ServerInfo,
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
-import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { type RdcConfig } from '@rediacc/shared/config-schema';
 import { Hono } from 'hono';
 import { streamText } from 'hono/streaming';
+import { t } from '../../i18n/index.js';
+import { PASSKEY_REQUIRED_CODE } from '../../types/errors.js';
+import { passkeyWouldHelp } from '../../utils/approved-run.js';
 import { VERSION } from '../../version.js';
 import { AiApprovalLedger } from '../ai/approvals.js';
 import { AiConversationStore } from '../ai/autonomy.js';
 import { AiFormLedger } from '../ai/form-ledger.js';
-import { AiTranscripts } from '../ai/recorder.js';
 import { outputService } from '../core/output.js';
-import {
-  createOutputState,
-  createRequestConfigScope,
-  runInRequestContext,
-} from '../core/request-context.js';
 import { traceProxyRequest } from '../executor/proxy-trace.js';
 import { actsOnAccount } from '../policy/account-effect.js';
 import { destinationOf } from '../policy/target.js';
-import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
+import { registerAiRoutes } from './ai-routes.js';
 import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
 import { refuseUnadmittedServerRun, watchApproval } from './approval-watch.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer } from './auth.js';
 import { createBusyCounter, registerBusyRoute } from './busy.js';
-import { callerOf, dispatchCommand, isConfirmed, prepareCommand } from './command-dispatch.js';
-import type { ServeDeps } from './deps.js';
+import { chatRecording } from './chat-recording.js';
+import { callerOf, dispatchCommand, type PreparedCommand } from './command-dispatch.js';
+import { type ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
 import { statusFor } from './error-status.js';
 import { IntentAcks, intentFlusher, registerIntentAckRoute } from './intent-flush.js';
-import { type JobRouteHelpers, pollJobStatus, registerJobRoutes } from './job-routes.js';
+import { type JobRouteHelpers, registerJobRoutes } from './job-routes.js';
 import { registerMcpCallRoute } from './mcp-call-route.js';
-import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
 import {
-  conversationGenerationOf,
-  conversationKeyReader,
-  resultKeyReader,
-  tailKeyReader,
-} from './request-keys.js';
+  clusterSubjectOf,
+  isReadOnlyCommand,
+  PolicyDenied,
+  resolveExecutorTarget,
+} from './policy.js';
+import { prepareRequest } from './prepare-request.js';
+import { RelayedRuns } from './relayed-runs.js';
+import { attached, redeemFor, refusedOf, relayedRunOf } from './relayed-send.js';
+import { followHandedBackJob, requestScopedConfig, withRequestConfig } from './request-config.js';
+import { resultKeyReader, tailKeyReader } from './request-keys.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { telemetryOrgOf } from './route-span.js';
 import { runConfig } from './run-config.js';
-import { type JobFollow, settledRunState, streamOf } from './run-index.js';
-import { proofOf, refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
+import { settledRunState, streamOf } from './run-index.js';
+import {
+  proofOf,
+  refuseUnboundSealedRun,
+  sealedChannelMiddleware,
+  sealedContextOf,
+} from './sealed-channel.js';
 import { auditOutcome, checkAuditCapability } from './server-audit.js';
 import { registerSessionRoutes } from './session-routes.js';
-import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
+import { sliceRecorderOf } from './sliced-config.js';
 import { noteArrival } from './turn-stations.js';
 import { registerUnattendedRoute } from './unattended.js';
 
@@ -118,17 +125,19 @@ export function createServeApp(deps: ServeDeps): Hono {
   const forms = new AiFormLedger();
   // The config changes of sliced runs waiting for their client to save them (intent-flush.ts).
   const intentAcks = new IntentAcks();
+  // The runs that came with a pass: each runs once (relayed-runs.ts).
+  const relayedRuns = new RelayedRuns();
 
   app.use('*', noteArrival);
   // Ahead of every route: a request naming a sealed session is opened here and its answer sealed (box E7).
   app.use(
     '*',
-    sealedChannelMiddleware(deps.sessions, (header) => authenticate(header, deps))
+    sealedChannelMiddleware(deps.sessions, (header) => authenticateBearer(header, deps.auth))
   );
   // A relayed sealed AI request: its account-only fields come from verified relay claims alone.
   app.use(
     '/v1/ai/*',
-    aiSealedRelayMiddleware((header) => authenticate(header, deps))
+    aiSealedRelayMiddleware((header) => authenticateBearer(header, deps.auth))
   );
 
   app.get(PROXY_ROUTES.health, (c) => c.json({ ok: true }));
@@ -174,7 +183,7 @@ export function createServeApp(deps: ServeDeps): Hono {
     let request: ReturnType<typeof CommandRequestSchema.parse>;
 
     try {
-      principal = await authenticate(c.req.header('authorization'), deps);
+      principal = await authenticateBearer(c.req.header('authorization'), deps.auth);
       request = CommandRequestSchema.parse(await c.req.json());
     } catch (error) {
       const { status, message, code } = statusFor(error);
@@ -198,15 +207,9 @@ export function createServeApp(deps: ServeDeps): Hono {
 
     // Refuse before the stream opens, and before policy. prepareCommand rejects an unknown command, a non-proxyable one (config ssh show, repo sync, ...), or a smuggled flag. This is a hard gate independent of the org's rules: a permissive `allow: ['repo *']` still cannot reach `repo sync upload`, because that refusal happens here, above authorize(). And it must happen pre-stream,
     // since once the stream is open the status is already 200 and a rejection could only be described inside the body.
-    let prepared: ReturnType<typeof prepareCommand>;
+    let prepared: PreparedCommand;
     try {
-      prepared = prepareCommand(
-        request.pathKey,
-        request.params,
-        request.positionals,
-        undefined,
-        isConfirmed(request)
-      );
+      prepared = prepareRequest(request, sealedContextOf(c.req.raw)?.pass !== undefined);
     } catch (error) {
       const { status, message, code } = statusFor(error);
       return c.json({ error: message, ...(code ? { code } : {}) }, status);
@@ -217,300 +220,339 @@ export function createServeApp(deps: ServeDeps): Hono {
     const unbound = await refuseUnboundSealedRun(c, entry, request, principal);
     if (unbound) return unbound;
 
-    // Policy is evaluated on the path the caller asked for, and the executor then runs THAT path. There is no second name for the client to disagree with. The target is read from both the flag and positional bindings, so a positional-addressed command scopes exactly as a flag-addressed one does.
-    const trimmedSession = c.req.header(CONFIG_SESSION_HEADER)?.trim();
-    // A whitespace-only header collapses to "no session", not the empty string, `??` cannot express that, so the empty case is normalized explicitly.
-    const configSessionId = trimmedSession === '' ? undefined : trimmedSession;
-    let requestConfig: RdcConfig | undefined;
-    try {
-      // A named session must exist and belong to the REQUEST principal, the same ownership rule grantCek enforces, before it may select the config the command runs against. Validated here, above the loader, so the rule holds in every tier, including a daemon whose loader ignores sessions.
-      if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
-      const config = await runConfig(deps, c.req.raw, principal, configSessionId, {
-        entry,
-        request,
-      });
-      requestConfig = requestScopedConfig(deps, config);
-      const machineName = targetFrom(
+    // A repeat of a run that came with a pass follows the first one and starts nothing. An AI's run brings none that counts.
+    const relayed = await relayedRunOf(c, request, principal, deps.mode);
+    if (relayed instanceof Response) return relayed;
+    const arrival = relayed && relayedRuns.arrive(relayed);
+    if (arrival && !arrival.isFirst) return attached(c, arrival.sending);
+    const sending = arrival?.sending;
+    const answer = await carryOut().catch((error: unknown) => {
+      if (!sending) throw error;
+      const { status, message, code } = statusFor(error);
+      return c.json({ error: message, ...(code ? { code } : {}) }, status);
+    });
+    await refusedOf(sending, answer);
+    return answer;
+
+    async function carryOut(): Promise<Response> {
+      // Policy is evaluated on the path the caller asked for, and the executor then runs THAT path. There is no second name for the client to disagree with. The target is read from both the flag and positional bindings, so a positional-addressed command scopes exactly as a flag-addressed one does.
+      const trimmedSession = c.req.header(CONFIG_SESSION_HEADER)?.trim();
+      // A whitespace-only header collapses to "no session", not the empty string, `??` cannot express that, so the empty case is normalized explicitly.
+      const configSessionId = trimmedSession === '' ? undefined : trimmedSession;
+      let requestConfig: RdcConfig | undefined;
+      let judge: () => void;
+      try {
+        // A named session must exist and belong to the REQUEST principal, the same ownership rule grantCek enforces, before it may select the config the command runs against. Validated here, above the loader, so the rule holds in every tier, including a daemon whose loader ignores sessions.
+        if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
+        const config = await runConfig(deps, c.req.raw, principal, configSessionId, {
+          entry,
+          request,
+        });
+        requestConfig = requestScopedConfig(deps, config);
+        const machineName = targetFrom(
+          entry.machineOption,
+          entry.machinePositional,
+          request.params,
+          request.positionals
+        );
+        // Resolved here, from the config the command will run against, never taken from the client: the one repo resolver every path uses decides grand, fork or unresolved (unresolved counts as grand) and the ops-VM exemption.
+        const target = await resolveExecutorTarget(
+          entry,
+          {
+            ref: targetFrom(
+              entry.repoOption,
+              entry.repoPositional,
+              request.params,
+              request.positionals
+            ),
+            machine: machineName,
+            subject: clusterSubjectOf(entry, request.positionals),
+            ...destinationOf(entry.pathKey, request.params),
+            onAccount: actsOnAccount(entry.pathKey, request.params),
+          },
+          requestConfig
+        );
+        // The principal's team slug, resolved by the account server, picks the team tier of the policy.
+        const { params, positionals, pathKey: commandPath } = request;
+        const agent = request.agent === true;
+        judge = () => {
+          const run = { entry, params, positionals, target, proof: proofOf(c.req.raw) };
+          deps.authorize({
+            ...{ principal, commandPath, params, config, machineName, target },
+            // A run that calls itself an agent's is none that a person approved.
+            approvedByPasskey: run.proof.approved && !agent,
+            passkeyWouldHelp: passkeyWouldHelp({ agent, proof: run.proof }),
+          });
+          watchApproval(run, { org: telemetryOrgOf(principal), agent });
+          refuseUnadmittedServerRun(run, agent);
+        };
+        try {
+          judge();
+        } catch (error) {
+          // Everything is judged before the approval is used: a pass helps only a run that lacks the passkey alone.
+          if (!sending || statusFor(error).code !== PASSKEY_REQUIRED_CODE) throw error;
+        }
+      } catch (error) {
+        const { status, message, code } = statusFor(error);
+        // The policy asks for the passkey for an original alone; a page says that in its own words, by this reason.
+        const isOriginal = code === PASSKEY_REQUIRED_CODE && error instanceof PolicyDenied;
+        const reason = isOriginal ? { reason: 'original' } : {};
+        return c.json({ error: message, ...(code ? { code } : {}), ...reason }, status);
+      }
+
+      const auditGate = await checkAuditCapability(deps, entry, request.pathKey);
+      if (auditGate.refusal) return c.json({ error: auditGate.refusal }, 503);
+      const auditWarning = auditGate.warning;
+      if (auditWarning) outputService.warn(`${auditWarning} (caller: ${principal.userEmail})`);
+
+      if (sending) {
+        const refused = await redeemFor(c, sending, judge, deps.redeemPass);
+        if (refused) return refused;
+      }
+
+      const requestedMachine = targetFrom(
         entry.machineOption,
         entry.machinePositional,
         request.params,
         request.positionals
       );
-      // Resolved here, from the config the command will run against, never taken from the client: the one repo resolver every path uses decides grand, fork or unresolved (unresolved counts as grand) and the ops-VM exemption.
-      const target = await resolveExecutorTarget(
-        entry,
-        {
-          ref: targetFrom(
-            entry.repoOption,
-            entry.repoPositional,
-            request.params,
-            request.positionals
-          ),
-          machine: machineName,
-          subject: clusterSubjectOf(entry, request.positionals),
-          ...destinationOf(entry.pathKey, request.params),
-          onAccount: actsOnAccount(entry.pathKey, request.params),
-        },
-        requestConfig
-      );
-      // The principal's team slug, resolved by the account server, picks the team tier of the policy.
-      const { params, positionals, pathKey: commandPath } = request;
-      const agent = request.agent === true;
-      const run = { entry, params, positionals, target, proof: proofOf(c.req.raw) };
-      deps.authorize({
-        ...{ principal, commandPath, params, config, machineName, target },
-        // A run that calls itself an agent's is none that a person approved.
-        approvedByPasskey: run.proof.approved && !agent,
-      });
-      watchApproval(run, { org: telemetryOrgOf(principal), agent });
-      refuseUnadmittedServerRun(run, agent);
-    } catch (error) {
-      const { status, message, code } = statusFor(error);
-      return c.json({ error: message, ...(code ? { code } : {}) }, status);
-    }
-
-    const auditGate = await checkAuditCapability(deps, entry, request.pathKey);
-    if (auditGate.refusal) return c.json({ error: auditGate.refusal }, 503);
-    const auditWarning = auditGate.warning;
-    if (auditWarning) outputService.warn(`${auditWarning} (caller: ${principal.userEmail})`);
-
-    const requestedMachine = targetFrom(
-      entry.machineOption,
-      entry.machinePositional,
-      request.params,
-      request.positionals
-    );
-    // A mutating command is recorded BEFORE it runs, as `started`: a change the executor cannot record is not made. Refused here, before the stream opens and before any host call (PLAN-rmcp-writeback.md Design 8). Its terminal outcome is the post-dispatch event (or a poll's, for a job that outlives the attach window).
-    const recordsIntent = !!deps.audit && !isReadOnlyCommand(entry);
-    if (recordsIntent) {
-      try {
-        await deps.audit?.({
-          principal,
-          commandPath: request.pathKey,
-          ...(request.requestId ? { requestId: request.requestId } : {}),
-          machineName: requestedMachine,
-          params: request.params,
-          success: true,
-          exitCode: 0,
-          durationMs: 0,
-          destructive: entry.destructive ?? false,
-          outcome: 'started',
-        });
-      } catch (error) {
-        if (!(error instanceof AuditUnavailableError)) throw error;
-        return c.json(
-          {
-            error: `The executor refuses "rdc ${request.pathKey}": its audit record could not be delivered (${error.message}), and a change it cannot record is not made. Retry when the account server is reachable.`,
-            code: AUDIT_UNAVAILABLE,
-          },
-          503
-        );
+      // A mutating command is recorded BEFORE it runs, as `started`: a change the executor cannot record is not made. Refused here, before the stream opens and before any host call (PLAN-rmcp-writeback.md Design 8). Its terminal outcome is the post-dispatch event (or a poll's, for a job that outlives the attach window).
+      const recordsIntent = !!deps.audit && !isReadOnlyCommand(entry);
+      if (recordsIntent) {
+        try {
+          await deps.audit?.({
+            principal,
+            commandPath: request.pathKey,
+            ...(request.requestId ? { requestId: request.requestId } : {}),
+            machineName: requestedMachine,
+            params: request.params,
+            success: true,
+            exitCode: 0,
+            durationMs: 0,
+            destructive: entry.destructive ?? false,
+            outcome: 'started',
+          });
+        } catch (error) {
+          if (!(error instanceof AuditUnavailableError)) throw error;
+          return c.json(
+            {
+              error: `The executor refuses "rdc ${request.pathKey}": its audit record could not be delivered (${error.message}), and a change it cannot record is not made. Retry when the account server is reachable.${sending ? ` ${t('errors.approval.passSpent')}` : ''}`,
+              code: AUDIT_UNAVAILABLE,
+            },
+            503
+          );
+        }
       }
-    }
 
-    // The run index records the command from here: authorized, audited, about to dispatch. A run refused above never reaches it.
-    const run: ReturnType<NonNullable<ServeDeps['runIndex']>['begin']> | undefined =
-      deps.runIndex?.begin({
-        principal,
-        ...(request.requestId ? { runId: request.requestId } : {}),
-        pathKey: request.pathKey,
-        ...(requestedMachine ? { machine: requestedMachine } : {}),
-        ...optionalRepo(
-          targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals)
-        ),
-        // The executor follows a job it handed back itself, so the run ends without a client poll. A run on a slice follows on its own document (the slice it was sealed, held for the command's life); any other run re-reads the config per follow from the live session. A session that is gone ends the follow, and the run's lease lapses to `lost`.
-        followJob: (jobId, machine) =>
-          followHandedBackJob(deps, principal, configSessionId, jobId, machine, requestConfig),
-        // Read at sealing time, so the recorder never holds key material: the tail scope key the client sealed beside this run.
-        tailKey: () =>
-          tailKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
-        // Read when the run ends: the result scope key and CEK generation the client sealed beside this run.
-        resultKey: () =>
-          resultKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
-        originMs: timing.originMs,
-        args: { params: request.params, positionals: request.positionals },
-      });
-
-    return streamText(c, (stream) => busy.track(() => runDispatch(stream)));
-
-    async function runDispatch(stream: Parameters<Parameters<typeof streamText>[1]>[0]) {
-      const write = async (streamLine: StreamLine) => {
-        await stream.write(`${JSON.stringify(streamLine)}\n`);
-      };
-
-      // A client that left (a mobile link dropping) must not fail the dispatch: the job runs on, and the write is dropped.
-      const safeWrite = (streamLine: StreamLine) => {
-        write(streamLine).catch(() => undefined);
-      };
-      // A quiet attach window still carries a heartbeat every 10 s, so NAT mappings and idle timers stay alive.
-      const heartbeat = setInterval(() => {
-        safeWrite({ kind: 'heartbeat', ts: new Date().toISOString() });
-      }, heartbeatIntervalMs());
-      // A run on a slice hands its config change to the client before each machine call (intent-flush.ts).
-      const beforeMachineCall = intentFlusher({
-        config: requestConfig,
-        acks: intentAcks,
-        sessionId: configSessionId,
-        principal,
-        emit: write,
-      });
-
-      const started = Date.now();
-      // Every event this request relays is stamped with a rising `seq` (run-index.ts RunStream).
-      const relay = streamOf(run);
-      // The run opens with the legs before this executor and its own wait to dispatch.
-      // The run index keeps them now; the stream carries them once the dispatch returns, so the job line still comes before any event.
-      const opening = openingSteps(timing, 'executor_admit', started);
-      for (const step of opening) run?.stepDone(step);
-      // Only the dispatch sits in the try: the success audit and the result write come after it, so a throw while writing the result (a closed stream) can never reach the failure audit and ship a second event for the same command.
-      let dispatched: Awaited<ReturnType<typeof dispatchCommand>>;
-      try {
-        dispatched = await dispatchCommand({
-          prepared: { ...prepared, proof: proofOf(c.req.raw) },
-          executor: deps.executor,
-          ...(requestConfig ? { config: requestConfig } : {}),
-          ...callerOf(deps.mode, principal),
-          beforeMachineCall,
-          telemetryOrg: telemetryOrgOf(principal),
-          // The executor seam gives every call of a served dispatch the attach window (executor-factory attachDecorator), so a job that outlives it returns its ticket and the client follows with polls.
-          ...(request.requestId ? { requestId: request.requestId } : {}),
-          ...(request.background ? { background: true } : {}),
-          agent: request.agent === true,
-          // Announce the job the instant it starts, before any event, so a dropped request can be followed by polling it.
-          onJobStarted: (jobId, machine, overlaps) => {
-            run?.job(jobId, machine);
-            safeWrite({
-              kind: 'job',
-              jobId,
-              machine,
-              sinceLine: 0,
-              ...(overlaps && overlaps.length > 0 ? { overlaps } : {}),
-            });
-            // The job is the run's cancel path: the page may offer cancel from here on.
-            safeWrite({ kind: 'event', event: relay.jobStarted(jobId) });
-          },
-          onEvent: (event, line) => {
-            if (event.type === 'step_start' && event.name) run?.step(event.name);
-            if (event.type === 'step_done') run?.stepDone(event);
-            else run?.observe(event);
-            const relayed = relay.relay(event);
-            // The spool line belongs to the renet event itself, the last of the relayed ones.
-            relayed.forEach((out, i) => {
-              const own = i === relayed.length - 1 && line != null;
-              safeWrite({ kind: 'event', event: out, ...(own ? { line } : {}) });
-            });
-          },
-        });
-        for (const step of opening) safeWrite({ kind: 'event', event: relay.stamp(step) });
-      } catch (error) {
-        clearInterval(heartbeat);
-        const message =
-          error instanceof Error ? error.message : 'The executor failed to run this command.';
-        // The run ends here whether or not the client is still reading.
-        const failedEnd = run?.end({ state: 'failed', exitCode: 1, stderr: message });
-        // A dispatch that threw still ran, or tried to run, on the caller's behalf: its outcome is recorded on this path too. The function it may have reached is unknown here, so it records by path.
-        const failedNotice = await auditOutcome(deps, entry, request.pathKey, {
+      // The run index records the command from here: authorized, audited, about to dispatch. A run refused above never reaches it.
+      const run: ReturnType<NonNullable<ServeDeps['runIndex']>['begin']> | undefined =
+        deps.runIndex?.begin({
           principal,
-          commandPath: request.pathKey,
-          ...(request.requestId ? { requestId: request.requestId } : {}),
-          machineName: requestedMachine,
-          params: request.params,
-          success: false,
-          exitCode: 1,
-          durationMs: Date.now() - started,
-          destructive: entry.destructive ?? false,
+          ...(request.requestId ? { runId: request.requestId } : {}),
+          pathKey: request.pathKey,
+          ...(requestedMachine ? { machine: requestedMachine } : {}),
+          ...optionalRepo(
+            targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals)
+          ),
+          // The executor follows a job it handed back itself, so the run ends without a client poll. A run on a slice follows on its own document (the slice it was sealed, held for the command's life); any other run re-reads the config per follow from the live session. A session that is gone ends the follow, and the run's lease lapses to `lost`.
+          followJob: (jobId, machine) =>
+            followHandedBackJob(deps, principal, configSessionId, jobId, machine, requestConfig),
+          // Read at sealing time, so the recorder never holds key material: the tail scope key the client sealed beside this run.
+          tailKey: () =>
+            tailKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
+          // Read when the run ends: the result scope key and CEK generation the client sealed beside this run.
+          resultKey: () =>
+            resultKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
+          originMs: timing.originMs,
+          args: { params: request.params, positionals: request.positionals },
         });
-        await write({
-          kind: 'result',
-          result: {
+
+      const shared = sending?.started();
+      const settled = (stream: Parameters<typeof runDispatch>[0]) =>
+        runDispatch(stream).finally(() => shared?.ended());
+      return streamText(c, (stream) => busy.track(() => settled(stream)));
+
+      async function runDispatch(stream: Parameters<Parameters<typeof streamText>[1]>[0]) {
+        const write = async (streamLine: StreamLine) => {
+          const line = `${JSON.stringify(streamLine)}\n`;
+          shared?.lines.push(line, streamLine.kind);
+          await stream.write(line);
+        };
+
+        // A client that left (a mobile link dropping) must not fail the dispatch: the job runs on, and the write is dropped.
+        const safeWrite = (streamLine: StreamLine) => {
+          write(streamLine).catch(() => undefined);
+        };
+        // A quiet attach window still carries a heartbeat every 10 s, so NAT mappings and idle timers stay alive.
+        const heartbeat = setInterval(() => {
+          safeWrite({ kind: 'heartbeat', ts: new Date().toISOString() });
+        }, heartbeatIntervalMs());
+        // A run on a slice hands its config change to the client before each machine call (intent-flush.ts).
+        const beforeMachineCall = intentFlusher({
+          config: requestConfig,
+          acks: intentAcks,
+          sessionId: configSessionId,
+          principal,
+          emit: write,
+        });
+
+        const started = Date.now();
+        // Every event this request relays is stamped with a rising `seq` (run-index.ts RunStream).
+        const relay = streamOf(run);
+        // The run opens with the legs before this executor and its own wait to dispatch.
+        // The run index keeps them now; the stream carries them once the dispatch returns, so the job line still comes before any event.
+        const opening = openingSteps(timing, 'executor_admit', started);
+        for (const step of opening) run?.stepDone(step);
+        // Only the dispatch sits in the try: the success audit and the result write come after it, so a throw while writing the result (a closed stream) can never reach the failure audit and ship a second event for the same command.
+        let dispatched: Awaited<ReturnType<typeof dispatchCommand>>;
+        try {
+          dispatched = await dispatchCommand({
+            prepared: { ...prepared, proof: proofOf(c.req.raw) },
+            executor: deps.executor,
+            ...(requestConfig ? { config: requestConfig } : {}),
+            ...callerOf(deps.mode, principal),
+            beforeMachineCall,
+            telemetryOrg: telemetryOrgOf(principal),
+            // The executor seam gives every call of a served dispatch the attach window (executor-factory attachDecorator), so a job that outlives it returns its ticket and the client follows with polls.
+            ...(request.requestId ? { requestId: request.requestId } : {}),
+            ...(request.background ? { background: true } : {}),
+            agent: request.agent === true,
+            // Announce the job the instant it starts, before any event, so a dropped request can be followed by polling it.
+            onJobStarted: (jobId, machine, overlaps) => {
+              run?.job(jobId, machine);
+              safeWrite({
+                kind: 'job',
+                jobId,
+                machine,
+                sinceLine: 0,
+                ...(overlaps && overlaps.length > 0 ? { overlaps } : {}),
+              });
+              // The job is the run's cancel path: the page may offer cancel from here on.
+              safeWrite({ kind: 'event', event: relay.jobStarted(jobId) });
+            },
+            onEvent: (event, line) => {
+              if (event.type === 'step_start' && event.name) run?.step(event.name);
+              if (event.type === 'step_done') run?.stepDone(event);
+              else run?.observe(event);
+              const relayed = relay.relay(event);
+              // The spool line belongs to the renet event itself, the last of the relayed ones.
+              relayed.forEach((out, i) => {
+                const own = i === relayed.length - 1 && line != null;
+                safeWrite({ kind: 'event', event: out, ...(own ? { line } : {}) });
+              });
+            },
+          });
+          for (const step of opening) safeWrite({ kind: 'event', event: relay.stamp(step) });
+        } catch (error) {
+          clearInterval(heartbeat);
+          const message =
+            error instanceof Error ? error.message : 'The executor failed to run this command.';
+          // The run ends here whether or not the client is still reading.
+          const failedEnd = run?.end({ state: 'failed', exitCode: 1, stderr: message });
+          // A dispatch that threw still ran, or tried to run, on the caller's behalf: its outcome is recorded on this path too. The function it may have reached is unknown here, so it records by path.
+          const failedNotice = await auditOutcome(deps, entry, request.pathKey, {
+            principal,
+            commandPath: request.pathKey,
+            ...(request.requestId ? { requestId: request.requestId } : {}),
+            machineName: requestedMachine,
+            params: request.params,
             success: false,
             exitCode: 1,
-            error: message,
             durationMs: Date.now() - started,
-          },
-          ...(failedNotice ? { stderr: failedNotice } : {}),
-        });
-        await failedEnd;
-        return;
-      }
-      clearInterval(heartbeat);
-      const { functionName, functionParams, machineName, stdout, stderr } = dispatched;
-      // A run on a config slice changed only its own document: the change leaves as write intents on the result line.
-      const configIntents = requestConfig ? sliceRecorderOf(requestConfig)?.intents() : undefined;
-      let { result } = dispatched;
+            destructive: entry.destructive ?? false,
+          });
+          await write({
+            kind: 'result',
+            result: {
+              success: false,
+              exitCode: 1,
+              error: message,
+              durationMs: Date.now() - started,
+            },
+            ...(failedNotice ? { stderr: failedNotice } : {}),
+          });
+          await failedEnd;
+          return;
+        }
+        clearInterval(heartbeat);
+        const { functionName, functionParams, machineName, stdout, stderr } = dispatched;
+        // A run on a config slice changed only its own document: the change leaves as write intents on the result line.
+        const configIntents = requestConfig ? sliceRecorderOf(requestConfig)?.intents() : undefined;
+        let { result } = dispatched;
 
-      // The audited function is the one the command actually called, observed as it went past, not one reconstructed from a table. A command that reached no machine has none, and is audited by its path alone.
-      // A job handed back running is `started`, and the polls add the terminal event; a mutating command already recorded its `started` before dispatch, so it is not recorded twice.
-      const handedBack = result.state === 'running';
-      const outcomeNotice =
-        handedBack && recordsIntent
-          ? undefined
-          : await auditOutcome(deps, entry, request.pathKey, {
-              principal,
-              commandPath: request.pathKey,
-              ...(request.requestId ? { requestId: request.requestId } : {}),
-              ...(functionName ? { functionName } : {}),
-              ...(functionParams ? { functionParams } : {}),
-              // Prefer the machine the command actually reached (the only source for a derived-machine verb, whose machine is resolved from placement inside the action body); fall back to the request for verbs that still name the machine explicitly (backup, job).
-              machineName: machineName ?? requestedMachine,
-              params: request.params,
-              success: result.success,
-              exitCode: result.exitCode,
-              durationMs: result.durationMs,
-              destructive: entry.destructive ?? false,
-              ...(result.jobId ? { jobId: result.jobId } : {}),
-              ...(result.state
-                ? { outcome: result.state === 'running' ? 'started' : result.state }
-                : {}),
-            });
+        // The audited function is the one the command actually called, observed as it went past, not one reconstructed from a table. A command that reached no machine has none, and is audited by its path alone.
+        // A job handed back running is `started`, and the polls add the terminal event; a mutating command already recorded its `started` before dispatch, so it is not recorded twice.
+        const handedBack = result.state === 'running';
+        const outcomeNotice =
+          handedBack && recordsIntent
+            ? undefined
+            : await auditOutcome(deps, entry, request.pathKey, {
+                principal,
+                commandPath: request.pathKey,
+                ...(request.requestId ? { requestId: request.requestId } : {}),
+                ...(functionName ? { functionName } : {}),
+                ...(functionParams ? { functionParams } : {}),
+                // Prefer the machine the command actually reached (the only source for a derived-machine verb, whose machine is resolved from placement inside the action body); fall back to the request for verbs that still name the machine explicitly (backup, job).
+                machineName: machineName ?? requestedMachine,
+                params: request.params,
+                success: result.success,
+                exitCode: result.exitCode,
+                durationMs: result.durationMs,
+                destructive: entry.destructive ?? false,
+                ...(result.jobId ? { jobId: result.jobId } : {}),
+                ...(result.state
+                  ? { outcome: result.state === 'running' ? 'started' : result.state }
+                  : {}),
+              });
 
-      // An unanswered connect is reported through the account egress, the one path that works from a container whose route to the machine is dropped, and the answer decides the guidance. Only a result that names the address it never reached is reported, since the proxy probes that address before the report counts. Awaited, so the report finishes before the result line.
-      const { connectTarget, ...served } = result;
-      result = served;
-      if (
-        deps.mode === 'container' &&
-        !result.success &&
-        result.errorCode === EGRESS_UNREACHABLE_CODE &&
-        connectTarget
-      ) {
-        const report = deps.reportEgressUnreachable ?? defaultEgressReporter();
-        // A reporter that throws synchronously is caught too: the result line is always written.
-        const answer = await Promise.resolve()
-          .then(() => report(connectTarget))
-          .catch(() => undefined);
-        result = { ...result, errorGuidance: egressGuidance(answer, connectTarget) };
-      }
+        // An unanswered connect is reported through the account egress, the one path that works from a container whose route to the machine is dropped, and the answer decides the guidance. Only a result that names the address it never reached is reported, since the proxy probes that address before the report counts. Awaited, so the report finishes before the result line.
+        const { connectTarget, ...served } = result;
+        result = served;
+        if (
+          deps.mode === 'container' &&
+          !result.success &&
+          result.errorCode === EGRESS_UNREACHABLE_CODE &&
+          connectTarget
+        ) {
+          const report = deps.reportEgressUnreachable ?? defaultEgressReporter();
+          // A reporter that throws synchronously is caught too: the result line is always written.
+          const answer = await Promise.resolve()
+            .then(() => report(connectTarget))
+            .catch(() => undefined);
+          result = { ...result, errorGuidance: egressGuidance(answer, connectTarget) };
+        }
 
-      // Started before the result line is written, so a client that left (a write that throws) still produces the end event.
-      const ended = run?.end({
-        state: settledRunState(result, stdout, handedBack),
-        exitCode: result.exitCode,
-        ...(result.errorCode ? { errorCode: result.errorCode } : {}),
-        ...(result.error ? { error: result.error } : {}),
-        stdout,
-        stderr,
-      });
-      try {
-        await write({
-          kind: 'result',
-          result,
+        // Started before the result line is written, so a client that left (a write that throws) still produces the end event.
+        const ended = run?.end({
+          state: settledRunState(result, stdout, handedBack),
+          exitCode: result.exitCode,
+          ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+          ...(result.error ? { error: result.error } : {}),
           stdout,
-          ...(dispatched.stdoutBytes
-            ? { stdoutBase64: Buffer.from(dispatched.stdoutBytes).toString('base64') }
-            : {}),
-          stderr: withNotices(stderr, [auditWarning, outcomeNotice]),
-          ...(configIntents ? { configIntents } : {}),
+          stderr,
         });
-      } finally {
-        // The response closes at the result line; the end report may take minutes against a slow account server, so it
-        // finishes in the background, still counted by the busy counter so the container is not stopped mid-delivery.
-        if (ended !== undefined) void busy.track(() => ended);
+        try {
+          await write({
+            kind: 'result',
+            result,
+            stdout,
+            ...(dispatched.stdoutBytes
+              ? { stdoutBase64: Buffer.from(dispatched.stdoutBytes).toString('base64') }
+              : {}),
+            stderr: withNotices(stderr, [auditWarning, outcomeNotice]),
+            ...(configIntents ? { configIntents } : {}),
+          });
+        } finally {
+          // The response closes at the result line; the end report may take minutes against a slow account server, so it
+          // finishes in the background, still counted by the busy counter so the container is not stopped mid-delivery.
+          if (ended !== undefined) void busy.track(() => ended);
+        }
       }
     }
   });
 
   const routeHelpers: JobRouteHelpers = {
-    authenticate: (header) => authenticate(header, deps),
+    authenticate: (header) => authenticateBearer(header, deps.auth),
     statusFor,
     requestScopedConfig: (config) => requestScopedConfig(deps, config),
     withRequestConfig,
@@ -545,109 +587,9 @@ export function createServeApp(deps: ServeDeps): Hono {
   return app;
 }
 
-/**
- * The config a command must run against in place of the disk, if any.
- *
- * The container tier's config exists only as the plaintext it decrypted for
- * the session, so the dispatched command must be handed it. A daemon's loader
- * reads its enrolled config file, which the dispatched command reads too, and
- * whose writes must land on disk, so it gets none.
- */
-function requestScopedConfig(deps: ServeDeps, config: RdcConfig): RdcConfig | undefined {
-  return deps.mode === 'container' ? config : undefined;
-}
-
-/**
- * How the chat route records a turn: sealed under the conversation key the client sealed beside the
- * turn (shared config-crypto scoped-keys.ts), at the CEK generation that key was cut at. A turn
- * that carries none (the daemon's enrolled file) cannot be sealed for the store, and goes
- * unrecorded.
- */
-export function chatRecording(recorder: NonNullable<ServeDeps['aiRecorder']>) {
-  const recording: AiChatRecording = {
-    transcripts: new AiTranscripts(recorder),
-    keyOf: ({ principal, request, conversationId, ownerUserId }) => {
-      const cekGeneration = conversationGenerationOf(request);
-      if (cekGeneration === undefined) {
-        return 'the turn carries no conversation key, so its messages cannot be sealed';
-      }
-      return {
-        cekGeneration,
-        // Read at sealing time, so the recorder never holds key material.
-        key: conversationKeyReader(
-          { request },
-          {
-            orgId: principal.orgId,
-            userId: ownerUserId ?? principal.userId,
-            conversationId,
-            cekGeneration,
-          }
-        ),
-      };
-    },
-    onUnrecorded: (reason, conversationId) => {
-      outputService.warn(`AI conversation ${conversationId} is not recorded: ${reason}`);
-    },
-  };
-  return recording;
-}
-
-/**
- * Run `fn` under a request-scoped config when there is one. The scope carries
- * the writeback bound to the loader's config (createRequestConfigScope), so a
- * job route's settle steps (a failed create's rollback, an identity refresh)
- * push their config writes exactly as a dispatched command does.
- */
-function withRequestConfig<T>(config: RdcConfig | undefined, fn: () => Promise<T>): Promise<T> {
-  if (!config) return fn();
-  return runInRequestContext(
-    {
-      output: createOutputState(),
-      stdout: [],
-      stderr: [],
-      config: createRequestConfigScope(config),
-    },
-    fn
-  );
-}
-
 /** Append the executor's own notices to what the command wrote to stderr. */
 function withNotices(stderr: string, notices: (string | undefined)[]): string {
   return [stderr, ...notices].filter((line): line is string => !!line).join('\n');
-}
-
-/**
- * One read of a handed-back job for the run index (run-index.ts JobFollow). A run on a slice reads
- * on its own document (`runConfig`, the slice it was sealed); any other run loads the session config.
- */
-export async function followHandedBackJob(
-  deps: ServeDeps,
-  principal: Awaited<ReturnType<AuthVerifier['verify']>>,
-  configSessionId: string | undefined,
-  jobId: string,
-  machine: string | undefined,
-  runConfig?: RdcConfig
-): Promise<JobFollow> {
-  if (!machine) return 'unfollowable';
-  let config: RdcConfig;
-  try {
-    if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
-    if (runConfig && sliceRecorderOf(runConfig)) {
-      config = currentRunConfig(runConfig);
-    } else {
-      if (deps.loadSlicedConfig && deps.sessions.isSealed(configSessionId)) return 'unfollowable';
-      config = await deps.loadConfig(principal, configSessionId);
-    }
-  } catch {
-    return 'unfollowable';
-  }
-  const { state, exitCode } = await withRequestConfig(requestScopedConfig(deps, config), () =>
-    pollJobStatus(machine, jobId)
-  );
-  if (state === 'succeeded' || state === 'failed' || state === 'cancelled') {
-    return { state, ...(exitCode === undefined ? {} : { exitCode }) };
-  }
-  return { state: 'running' };
 }
 
 function optionalRepo(repo: string | undefined): { repo?: string } {
@@ -676,8 +618,4 @@ function targetFrom(
   if (typeof fromFlag === 'string') return fromFlag;
   const fromPositional = positional ? positionals[positional] : undefined;
   return typeof fromPositional === 'string' ? fromPositional : undefined;
-}
-
-function authenticate(header: string | undefined, deps: ServeDeps) {
-  return authenticateBearer(header, deps.auth);
 }

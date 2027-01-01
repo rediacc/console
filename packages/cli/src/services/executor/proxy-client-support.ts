@@ -12,7 +12,7 @@
 import { type JobPollResponse, VersionMismatchSchema } from '@rediacc/shared/cli-contract/wire';
 import { type ExecutorWay, executorWayOf } from '@rediacc/shared/config-crypto';
 import { t } from '../../i18n/index.js';
-import { ERROR_CODES } from '../../types/errors.js';
+import { ERROR_CODES, PASS_REFUSED_CODE, PASSKEY_REQUIRED_CODE } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { TicketStore } from '../jobs/ticket-store.js';
@@ -292,6 +292,35 @@ export async function throwIfSessionUnknown(response: Response): Promise<void> {
   if (lost) throw new ExecutorSessionUnknownError(text.slice(0, 500));
 }
 
+/** Throws the executor's own words for a run that lacks its passkey, or whose approval let nothing in. */
+async function throwIfPasskey(response: Response): Promise<void> {
+  if (response.status !== 403 && response.status !== 400) return;
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { error?: unknown; code?: unknown } | null;
+  if (typeof body?.error !== 'string') return;
+  if (body.code === PASSKEY_REQUIRED_CODE) {
+    throw new CliExitError(PASSKEY_REQUIRED_CODE, body.error);
+  }
+  if (body.code === PASS_REFUSED_CODE) throw new CliExitError(PASS_REFUSED_CODE, body.error);
+}
+
+/** Whether a run ended because the passkey of its person is missing, before its start or in the command itself. */
+export const lacksPasskey = (end: unknown): boolean => {
+  const { code, errorCode } = (end ?? {}) as { code?: unknown; errorCode?: unknown };
+  return (end instanceof CliExitError ? code : errorCode) === PASSKEY_REQUIRED_CODE;
+};
+
+/**
+ * The refusal of an approval as its person has to read it. After a send that may have arrived it says nothing of what ran: the
+ * first one can have used the approval up, and the executor no longer knows of it.
+ */
+export const passRefusalAfter = (error: unknown, mayHaveReached: boolean): unknown =>
+  mayHaveReached && error instanceof CliExitError && error.code === PASS_REFUSED_CODE
+    ? new CliExitError(ERROR_CODES.GENERAL_ERROR, t('errors.approval.outcomeUnknown'))
+    : error;
+
 /** The body of a command's answer, or the refusal it carried. */
 export async function commandBody(
   response: Response,
@@ -299,7 +328,10 @@ export async function commandBody(
 ): Promise<ReadableStream<Uint8Array>> {
   if (response.status === 409) await throwVersionMismatch(response, contractVersion);
   if (response.status === 404 || response.status === 400) await throwIfSessionUnknown(response);
-  if (!response.ok) throw new Error(await describeProxyFailure(response));
+  if (!response.ok) {
+    await throwIfPasskey(response);
+    throw new Error(await describeProxyFailure(response));
+  }
   if (!response.body) throw new ProxyStreamTruncatedError(0);
   return response.body;
 }

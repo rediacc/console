@@ -35,6 +35,7 @@ import {
   PolicyDocumentSchema,
   staleDenyRefusal,
 } from '@rediacc/shared/policy';
+import { PASSKEY_REQUIRED_CODE } from '../../types/errors.js';
 import { isIdRef, refOfIdIn } from '../addressing/ref-of-id.js';
 import { configService } from '../config/config-resources.js';
 import { boundEffectivePolicy } from '../config/policy-record.js';
@@ -191,6 +192,8 @@ export interface AuthorizeArgs {
    * stands in for a missing policy document on an original, and for nothing else: a policy that says no still says no.
    */
   approvedByPasskey?: boolean;
+  /** A passkey for exactly this run would be taken (`passkeyWouldHelp`, utils/approved-run.ts): the refusal says so by its code. */
+  passkeyWouldHelp?: boolean;
   /**
    * With {@link agentGrant}: the assistant in the portal, whose person reads the chat and approves on its card. Set by the
    * chat host alone. Never for a connected AI, and never for a task that goes on without its page.
@@ -262,7 +265,7 @@ export function authorize(args: AuthorizeArgs): PolicyDecision {
  * run, or a policy that sets `allowGrandRepos`.
  */
 function refuseOriginalWithoutPolicy(
-  { isPersonPresent, approvedByPasskey }: AuthorizeArgs,
+  { isPersonPresent, approvedByPasskey, passkeyWouldHelp }: AuthorizeArgs,
   ctx: Parameters<typeof originalWithoutPolicy>[0]
 ): void {
   // The person at the card is asked as themselves, and only their passkey counts.
@@ -271,12 +274,14 @@ function refuseOriginalWithoutPolicy(
     : ctx.principal;
   const original = originalWithoutPolicy({ ...ctx, principal });
   if (original === 'refused' || (original === 'passkey' && approvedByPasskey !== true)) {
-    throw new PolicyDenied(noPolicyGrandRefusal(ctx.command, ctx.target, original === 'passkey'));
+    const refusal = noPolicyGrandRefusal(ctx.command, ctx.target, original === 'passkey');
+    const code = original === 'passkey' && passkeyWouldHelp ? PASSKEY_REQUIRED_CODE : refusal.code;
+    throw new PolicyDenied({ ...refusal, code });
   }
 }
 
 const PASSKEY_OR_POLICY =
-  'your passkey, or an org policy with allowGrandRepos. The web console asks for the passkey before it runs the command; rdc --proxy cannot carry it, and a run without --proxy does not need it. Or target a fork instead.';
+  'your passkey, or an org policy with allowGrandRepos. The web console and rdc in a terminal ask for the passkey. Or target a fork instead.';
 
 function noPolicyGrandRefusal(
   command: DecisionCommand,

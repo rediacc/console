@@ -78,7 +78,7 @@ export interface DispatchCall {
    */
   flushIntents?: () => Promise<void>;
   /**
-   * One read of the job a handed-back run started (server.ts `followHandedBackJob`, injected through the route helpers),
+   * One read of the job a handed-back run started (request-config.ts `followHandedBackJob`, injected through the route helpers),
    * so this process ends the detached row `succeeded`/`failed` once the job does; absent, the row waits for a client poll
    * and lapses to `lost`.
    */

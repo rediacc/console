@@ -18,6 +18,7 @@ import {
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
+  type SealedPass,
   sealResponseStream,
 } from '@rediacc/shared/config-crypto';
 
@@ -31,6 +32,8 @@ export interface OpenedRequest {
   slice?: RunSlice;
   /** The scoped keys the request carried, if any. */
   keys?: RequestKeys;
+  /** The approval that the request carried, if any. */
+  pass?: SealedPass;
 }
 
 export interface SealedExecutorFake {
@@ -89,6 +92,7 @@ function requestOf(
     headers,
     ...(payload.slice ? { slice: payload.slice } : {}),
     ...(payload.keys ? { keys: payload.keys } : {}),
+    ...(payload.pass ? { pass: payload.pass } : {}),
   };
 }
 

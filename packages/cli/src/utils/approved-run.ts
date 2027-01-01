@@ -17,17 +17,25 @@ export const isApprovedRun = ({ proof }: Pick<CommandRequestContext, 'proof'>): 
   proof?.sealed === true && proof.approved;
 
 /**
- * The refusal of a served request that lacks the passkey. It has the code PASSKEY_REQUIRED only where a passkey for exactly this
- * run would let it in: the request came sealed, its caller is known as no AI, and nobody approved it yet. Otherwise it is refused
- * with `code`.
+ * Whether a passkey for exactly this run would let it in: the request came sealed, its caller is known as no AI, and nobody
+ * approved it yet.
+ */
+export const passkeyWouldHelp = ({
+  agent,
+  proof,
+}: Pick<CommandRequestContext, 'agent' | 'proof'>): boolean =>
+  agent === false && proof?.sealed === true && !proof.approved;
+
+/**
+ * The refusal of a served request that lacks the passkey. It has the code PASSKEY_REQUIRED only where that would help
+ * ({@link passkeyWouldHelp}). Otherwise it is refused with `code`.
  */
 export function withoutPasskey(
-  { agent, proof }: Pick<CommandRequestContext, 'agent' | 'proof'>,
+  request: Pick<CommandRequestContext, 'agent' | 'proof'>,
   message: string,
   code?: string
 ): CliExitError {
-  const wouldHelp = agent === false && proof?.sealed === true && !proof.approved;
-  return personOnly(message, { code: wouldHelp ? PASSKEY_REQUIRED_CODE : code });
+  return personOnly(message, { code: passkeyWouldHelp(request) ? PASSKEY_REQUIRED_CODE : code });
 }
 
 /**

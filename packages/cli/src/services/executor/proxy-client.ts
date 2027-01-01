@@ -31,14 +31,18 @@ import {
   PROXY_ROUTES,
   type ServerInfo,
 } from '@rediacc/shared/cli-contract/wire';
-import { ExecutorIdentityError } from '@rediacc/shared/config-crypto';
-import { isAgentEnvironment } from '../../utils/agent-guard.js';
+import { ExecutorIdentityError, type SealedPass } from '@rediacc/shared/config-crypto';
 import { VERSION } from '../../version.js';
 import type { TicketStore } from '../jobs/ticket-store.js';
 import { assertPurgeMayLeave } from '../repo/purge-for-person.js';
 import { annotatePolled } from './job-span.js';
+import { type ApprovedCommand, requestOf, runWithApproval } from './proxy-approval.js';
 import { grantExecutorSession, runDescriptorHeaders, sessionLost } from './proxy-client-grant.js';
-import type { ProxyClientOptions, ReattachTarget } from './proxy-client-options.js';
+import type {
+  ProxyClientOptions,
+  ProxyRunOptions,
+  ReattachTarget,
+} from './proxy-client-options.js';
 import {
   commandBody,
   deliverPage,
@@ -49,6 +53,7 @@ import {
   noteStartFailure,
   openProxyTicket,
   ProxyStreamTruncatedError,
+  passRefusalAfter,
   proxyRequestTimeoutMs,
   proxyWayOf,
   recordTicket,
@@ -60,17 +65,20 @@ import {
   emptyOutcome,
   endedSilently,
   isTerminalState,
-  jittered,
   lostOutcome,
   MAX_START_RETRIES,
   nextPollDelayMs,
   POLL_FIRST_DELAY_MS,
   POLL_MAX_LINES,
+  type PollPacing,
   PROXY_LOST_BUDGET_MS,
   type ProxyCommandOutcome,
+  pausePoll,
   pumpCommandStream,
   recoverBrokenStream,
+  retryLostPoll,
   type StreamState,
+  startRetryDelayMs,
   terminalOutcome,
 } from './proxy-follow.js';
 import type { SealedProxySession } from './proxy-sealed-session.js';
@@ -80,9 +88,6 @@ import { type FollowedRun, ProxyRunSlicing, type SealedExtras } from './proxy-sl
 import { traceProxyRequest } from './proxy-trace.js';
 
 import type { RenetEvent } from './types.js';
-
-/** The waits before start retry 1, 2 and 3: the head of the poll ladder (2 s, then 3 s, then 4.5 s). */
-const START_RETRY_DELAYS_MS = [2000, 3000, 4500] as const;
 
 export type { ProxyClientOptions, ReattachTarget } from './proxy-client-options.js';
 export { nextPollDelayMs, type ProxyCommandOutcome };
@@ -110,12 +115,11 @@ export class ProxyClient {
   private readonly timeoutMs: number;
   private readonly getCek: (() => Promise<CryptoKey>) | undefined;
   private readonly getOrgId: (() => Promise<string | undefined>) | undefined;
-  private readonly sleep: (ms: number) => Promise<void>;
-  private readonly random: () => number;
-  private readonly lostBudgetMs: number;
+  private readonly pacing: PollPacing;
   private readonly ticketStore: TicketStore | null | undefined;
   private readonly sessionCache: ProxySessionCache | null;
   private readonly slicer: ProxySlicer | undefined;
+  private readonly askPasskey: ProxyClientOptions['askPasskey'];
   /** The CEK, read once per client: slices and tail keys derive from it, here only. */
   private cek: Promise<CryptoKey> | undefined;
 
@@ -128,12 +132,15 @@ export class ProxyClient {
     this.timeoutMs = options.timeoutMs ?? proxyRequestTimeoutMs();
     this.getCek = options.getCek;
     this.getOrgId = options.getOrgId;
-    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
-    this.random = options.random ?? Math.random;
-    this.lostBudgetMs = options.lostBudgetMs ?? PROXY_LOST_BUDGET_MS;
+    this.pacing = {
+      sleep: options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
+      random: options.random ?? Math.random,
+      lostBudgetMs: options.lostBudgetMs ?? PROXY_LOST_BUDGET_MS,
+    };
     this.ticketStore = options.ticketStore;
     this.sessionCache = options.sessionCache ?? null;
     this.slicer = options.slicer;
+    this.askPasskey = options.askPasskey;
   }
 
   /** The CEK, read once; a failed read is not remembered. */
@@ -150,7 +157,7 @@ export class ProxyClient {
   }
 
   /** The slice side of one sealed run (proxy-slice-run.ts). */
-  private runSlicing(request: FollowedRun): ProxyRunSlicing {
+  private runSlicing(request: FollowedRun, pass?: SealedPass): ProxyRunSlicing {
     return new ProxyRunSlicing(
       {
         slicer: this.slicer,
@@ -159,7 +166,8 @@ export class ProxyClient {
         baseUrl: this.baseUrl,
         headers: () => this.headers(),
       },
-      request
+      request,
+      pass
     );
   }
 
@@ -244,6 +252,9 @@ export class ProxyClient {
    * The request is the operator's intent and nothing else: a command path and
    * its options. No function name (the executor derives it), no machine address,
    * no key, no config.
+   *
+   * A run that needs the passkey of its person is asked for once, and sent once more with the approval. Both have one request
+   * id, which the approval names.
    */
   async run(
     pathKey: string,
@@ -251,26 +262,34 @@ export class ProxyClient {
     positionals: Record<string, unknown>,
     onEvent: (event: RenetEvent) => void,
     reattach?: ReattachTarget,
-    options: { background?: boolean; confirmed?: boolean } = {}
+    options: ProxyRunOptions = {}
   ): Promise<ProxyCommandOutcome> {
     assertPurgeMayLeave(pathKey, params, positionals);
-    let session = await this.sealedSession();
-
     // One id for the invocation: a POST that dropped before the job line is retried with it, so the executor attaches to the job the first one started instead of starting a second.
-    const requestId = randomUUID();
-    const request = {
-      contractVersion: this.contractVersion,
-      pathKey,
-      params,
-      positionals,
-      requestId,
-      ...(options.background ? { background: true } : {}),
-      ...(isAgentEnvironment() ? { agent: true } : {}),
-      ...(options.confirmed ? { confirmed: true } : {}),
-    } satisfies CommandRequest;
+    const command = { pathKey, params, positionals, requestId: randomUUID() };
+    // An executor that is spoken to in clear redeems no approval.
+    const ask = (await this.sealedSession()) ? this.askPasskey : undefined;
+    return runWithApproval(
+      command,
+      options,
+      { ask, basis: () => this.runSlicing(command).approvalBasis() },
+      (sent) => this.sendRun(sent, onEvent, reattach, options)
+    );
+  }
+
+  /** Send one run, with its approval when it has one, and follow it to its end. */
+  private async sendRun(
+    sent: ApprovedCommand,
+    onEvent: (event: RenetEvent) => void,
+    reattach: ReattachTarget | undefined,
+    options: ProxyRunOptions
+  ): Promise<ProxyCommandOutcome> {
+    const { pathKey, requestId, pass } = sent;
+    let session = await this.sealedSession();
+    const request = requestOf(sent, options, this.contractVersion);
     traceProxyRequest('sent', request);
     // A sealed session holds no key: the run's slice and tail key ride beside each of its requests.
-    const slicing = session ? this.runSlicing(request) : undefined;
+    const slicing = session ? this.runSlicing(request, pass) : undefined;
 
     const state: ClientStreamState = {
       eventsSeen: 0,
@@ -326,9 +345,7 @@ export class ProxyClient {
       );
       if (step === 'done') return;
       // The retry waits on the poll ladder (Design 5): 2 s, then 3 s, then 4.5 s.
-      await this.sleep(
-        jittered(START_RETRY_DELAYS_MS[Math.min(attempt, MAX_START_RETRIES - 1)], this.random)
-      );
+      await this.pacing.sleep(startRetryDelayMs(attempt, this.pacing.random));
     }
   }
 
@@ -352,8 +369,11 @@ export class ProxyClient {
       if (retriable && !isFinal(failure)) return 'retry';
       throw failure;
     }
+    const hadReached = state.reached;
     state.reached = true;
-    const body = await commandBody(response, this.contractVersion);
+    const body = await commandBody(response, this.contractVersion).catch((error: unknown) => {
+      throw passRefusalAfter(error, hadReached);
+    });
     // A retried attempt replays from the start: what an earlier attempt rendered without an ordinal is skipped.
     state.unorderedSkip = state.unorderedSeen;
     const onIntents =
@@ -459,7 +479,7 @@ export class ProxyClient {
     while (!signal?.aborted) {
       const poll = await this.fetchPoll(machine, jobId, nextLine, slicing);
       if (!poll) {
-        if (await this.retryLostPoll(pace, failing)) continue;
+        if (await retryLostPoll(pace, failing, this.pacing)) continue;
         return undefined;
       }
       failing.since = undefined;
@@ -469,21 +489,9 @@ export class ProxyClient {
         slicing?.assertSaved();
         return poll.status;
       }
-      await this.pausePoll(pace, poll);
+      await pausePoll(pace, poll, this.pacing);
     }
     return undefined;
-  }
-
-  /** Wait out one failed poll on the ladder. False once failures have lasted the lost budget. */
-  private async retryLostPoll(
-    pace: { delay: number },
-    failing: { since?: number }
-  ): Promise<boolean> {
-    failing.since ??= Date.now();
-    if (Date.now() - failing.since >= this.lostBudgetMs) return false;
-    await this.sleep(jittered(pace.delay, this.random));
-    pace.delay = nextPollDelayMs(pace.delay);
-    return true;
   }
 
   /**
@@ -514,7 +522,7 @@ export class ProxyClient {
       const poll = await this.fetchPoll(machine, jobId, nextLine, slicing);
       polls += 1;
       if (!poll) {
-        if (await this.retryLostPoll(pace, failing)) continue;
+        if (await retryLostPoll(pace, failing, this.pacing)) continue;
         annotatePolled(jobId, fn, lastState, polls);
         return lostOutcome(jobId, machine, first);
       }
@@ -528,7 +536,7 @@ export class ProxyClient {
         annotatePolled(jobId, fn, poll.status.state, polls);
         return terminalOutcome(poll.status, jobId, first);
       }
-      await this.pausePoll(pace, poll);
+      await pausePoll(pace, poll, this.pacing);
     }
   }
 
@@ -615,17 +623,6 @@ export class ProxyClient {
       (response) => ({ response, ...(pollSlice ? { pollSlice } : {}) }),
       () => undefined
     );
-  }
-
-  /** Wait before the next poll: none after a page that says more, the first delay after a page with lines, and a growing one after an empty page. */
-  private async pausePoll(pace: { delay: number }, poll: JobPollResponse): Promise<void> {
-    if (poll.more) {
-      pace.delay = POLL_FIRST_DELAY_MS;
-      return;
-    }
-    if (poll.events.length > 0) pace.delay = POLL_FIRST_DELAY_MS;
-    await this.sleep(jittered(pace.delay, this.random));
-    if (poll.events.length === 0) pace.delay = nextPollDelayMs(pace.delay);
   }
 
   /**

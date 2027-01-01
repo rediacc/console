@@ -1,3 +1,4 @@
+import { questionDigest } from '@rediacc/shared/approval';
 import { t } from '../i18n/index.js';
 import {
   currentRequestContext,
@@ -8,7 +9,7 @@ import {
 import { ERROR_CODES } from '../types/errors.js';
 import { EXIT_CODES } from '../types/index.js';
 import { CliExitError } from './cli-exit-error.js';
-import { personOnlyValue } from './person-only.js';
+import { personOnly, personOnlyValue } from './person-only.js';
 import { CONFIRM_CONTEXT, promptRefusal } from './prompt-refusal.js';
 import { promptWhileSeen } from './seen-question.js';
 
@@ -38,10 +39,19 @@ export async function askPassword(message: string): Promise<string> {
   return answer;
 }
 
+/** A yes to the one question that the approval was given for. Another question, or a second one, ends the command. */
+async function answerApproved(one: { digest?: string }, message: string): Promise<true> {
+  const { digest } = one;
+  one.digest = undefined;
+  if (digest !== undefined && (await questionDigest(message)) === digest) return true;
+  throw personOnly(t('errors.approval.otherQuestion', { question: message }));
+}
+
 export async function askConfirm(message: string, defaultValue = false): Promise<boolean> {
   if (yesGiven()) return true;
   // The caller's client shows this question on its own terminal and sends the command again with the answer.
   const request = currentRequestContext();
+  if (request?.oneQuestion) return answerApproved(request.oneQuestion, message);
   if (request) request.confirmQuestion = message;
   requireInteractive(CONFIRM_CONTEXT, message);
   const { answer } = await promptWhileSeen<{ answer: boolean }>([

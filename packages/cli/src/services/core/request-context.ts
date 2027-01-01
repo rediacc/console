@@ -150,6 +150,11 @@ export interface CommandRequestContext {
   proof?: RequestProof;
   /** The question of the prompt that refused this request, because its caller had not confirmed. */
   confirmQuestion?: string;
+  /**
+   * Set for a run whose approval answers one question with yes: its digest, gone once it was asked. No other question is
+   * answered or handed back.
+   */
+  oneQuestion?: { digest?: string };
   /** The jobs that the connection of this request got back from its own calls. */
   startedJobs?: { has(jobId: string): boolean };
   /**

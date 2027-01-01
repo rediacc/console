@@ -68,6 +68,18 @@ export const NOT_SERVED: readonly NotServed[] = [
     ],
   },
   {
+    reason:
+      'The person at a terminal is asked for the passkey of a run that goes to an executor, which redeems it there and asks nobody.',
+    calls: ['POST action-requests/relayed', 'GET action-requests/{}'],
+    commands: [],
+    never: [
+      {
+        unit: 'utils/relayed-ask.ts#askPersonForRun',
+        because: 'It ends at once inside a dispatch.',
+      },
+    ],
+  },
+  {
     reason: 'What a computer without a login does: it signs in, or takes a free licence.',
     calls: [
       'POST device-codes',

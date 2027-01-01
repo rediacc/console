@@ -13,7 +13,13 @@ import { approvalChallenge, newApprovalNonce, toBase64Url } from '@rediacc/share
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionRequestPoll } from '../../services/approval/action-request-client.js';
 
-const m = vi.hoisted(() => ({ reached: vi.fn(), proxied: vi.fn() }));
+import type { ProxyRunContext } from '../../services/executor/proxy-command.js';
+
+const m = vi.hoisted(() => ({
+  reached: vi.fn(),
+  proxied: vi.fn<(context: ProxyRunContext) => void>(),
+  asksHere: vi.fn(() => true),
+}));
 
 vi.mock('../agent-guard.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../agent-guard.js')>()),
@@ -45,10 +51,14 @@ vi.mock('../secure-storage.js', async (importOriginal) => ({
 // A `--proxy` run ends at the executor dispatch: reaching it means the hook let the request leave.
 vi.mock('../../services/executor/proxy-command.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/executor/proxy-command.js')>()),
-  runCommandThroughProxy: vi.fn(() => {
-    m.proxied();
-    throw new Error('REACHED the executor dispatch');
-  }),
+  runCommandThroughProxy: vi.fn(
+    async (_path: string, _command: unknown, context: ProxyRunContext) => {
+      // A service that redeems no approval: the client asks here before it sends (proxy-approval.ts).
+      if (m.asksHere()) await context.gate?.askHere();
+      m.proxied(context);
+      throw new Error('REACHED the executor dispatch');
+    }
+  ),
 }));
 
 const { createCli } = await import('../../cli.js');
@@ -317,9 +327,7 @@ describe('a --proxy run (box AP4, the proxy path of D4)', () => {
     answer = async () => ({ status: 'declined' });
     const outcome = await run([...PROXY, 'repo', 'delete', 'mail:t']);
     expect(m.proxied).not.toHaveBeenCalled();
-    expect(outcome).toBeInstanceOf(Exited);
-    expect((outcome as Exited).code).not.toBe(0);
-    expect(errorDetails()[0]).toBe('APPROVAL_DECLINED');
+    expect(outcome).toMatchObject({ exitCode: 4, details: ['APPROVAL_DECLINED', 'request req-1'] });
   });
 
   it('a proxied receipt for another digest is refused before anything is sent', async () => {
@@ -329,9 +337,26 @@ describe('a --proxy run (box AP4, the proxy path of D4)', () => {
       STEP_KEY
     );
     answer = async () => ({ status: 'consumed', receipt: await receiptFor(other) });
-    await run([...PROXY, 'repo', 'delete', 'mail:t']);
+    const outcome = await run([...PROXY, 'repo', 'delete', 'mail:t']);
     expect(m.proxied).not.toHaveBeenCalled();
-    expect(errorDetails()[0]).toBe('APPROVAL_DIGEST_MISMATCH');
+    expect(outcome).toMatchObject({ details: ['APPROVAL_DIGEST_MISMATCH', 'request req-1'] });
+  });
+
+  it('leaves the question to the client, which knows whether the service redeems the approval itself', async () => {
+    useRemote(true);
+    m.asksHere.mockReturnValueOnce(false).mockReturnValueOnce(false);
+    await run([...PROXY, 'repo', 'delete', 'mail:t']);
+    await run([...PROXY, 'machine', 'prune', 'web-1']);
+    expect(raised).toHaveLength(0);
+    const gates = m.proxied.mock.calls.map(([context]) => context.gate);
+    // A command on a whole server is let in by the service with the passkey alone.
+    expect(gates.map((gate) => gate?.needsPass)).toEqual([false, true]);
+    expect(gates[0]?.reasons).toContain('delete');
+    // A command that asks back is sent twice, and the approval that is asked for here is for both.
+    answer = async (r) => ({ status: 'consumed', receipt: await receiptFor(r.stepDigest) });
+    await gates[0]?.askHere();
+    await gates[0]?.askHere();
+    expect(raised).toHaveLength(1);
   });
 
   it('an agent caller is tapped on the proxy path too', async () => {

@@ -90,6 +90,7 @@ const LISTED: Record<string, [count: number, why: string]> = {
   'utils/errors.ts': [1, DOCUMENT],
   'utils/local-execution-failures.ts': [2, CLEANED],
   'utils/prompt.ts': [1, OWN],
+  'utils/relayed-ask.ts': [1, MADE_CLEAN],
   'utils/region-prompt.ts': [1, OWN],
   'utils/server-prompts.ts': [1, OWN],
   'utils/spinner.ts': [2, CLEANED],

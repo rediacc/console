@@ -1,5 +1,5 @@
 /**
- * The executor's own read of a job it handed back (server.ts followHandedBackJob over
+ * The executor's own read of a job it handed back (request-config.ts followHandedBackJob over
  * job-routes.ts pollJobStatus): the session and config checks, the poll through the job-remote seam
  * (mocked: no machine is touched), and the mapping of the polled state onto the run index's follow
  * answer. The run index's own tests drive a fake follow; this is the real one.
@@ -25,7 +25,7 @@ vi.mock('../../executor/job-remote.js', async (original) => ({
 
 import type { ServeDeps } from '../deps.js';
 import { pollJobStatus } from '../job-routes.js';
-import { followHandedBackJob } from '../server.js';
+import { followHandedBackJob } from '../request-config.js';
 import type { SessionPrincipal } from '../sessions.js';
 
 const ID = 'j18c1c04dd251ce26-0ccf9fe5';

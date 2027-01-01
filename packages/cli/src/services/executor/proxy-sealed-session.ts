@@ -28,6 +28,7 @@ import {
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
+  type SealedPass,
   sealRequest,
   toBase64,
 } from '@rediacc/shared/config-crypto';
@@ -50,6 +51,8 @@ export interface SealedProxyRequest {
   slice?: RunSlice;
   /** The request's scoped keys (its run tail scope key), sealed beside the body. */
   keys?: RequestKeys;
+  /** The approval of the run, sealed beside the body: the executor redeems it. */
+  pass?: SealedPass;
 }
 
 export type SealedProxyFetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -82,6 +85,7 @@ function payloadOf(request: SealedProxyRequest) {
     ...body,
     ...(request.slice ? { slice: request.slice } : {}),
     ...(request.keys ? { keys: request.keys } : {}),
+    ...(request.pass ? { pass: request.pass } : {}),
   };
 }
 

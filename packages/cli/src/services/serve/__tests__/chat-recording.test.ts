@@ -1,5 +1,5 @@
 /**
- * The production wiring that records an AI chat turn (server.ts chatRecording), against a real
+ * The production wiring that records an AI chat turn (chat-recording.ts), against a real
  * SessionStore (PLAN-config-unlock-security Design E4).
  *
  * A turn on a sealed session is sealed under the conversation key the client sealed beside the
@@ -17,8 +17,8 @@ import {
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { describe, expect, it, vi } from 'vitest';
 import { outputService } from '../../core/output.js';
+import { chatRecording } from '../chat-recording.js';
 import { setSealedContext } from '../sealed-channel.js';
-import { chatRecording } from '../server.js';
 import { type SessionPrincipal } from '../sessions.js';
 
 const ALICE: SessionPrincipal = {

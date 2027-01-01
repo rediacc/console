@@ -47,6 +47,7 @@ import {
   runSliceStepKey,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
+  type SealedPass,
   type SignedSessionOffer,
   sdkDerive,
   sealRequest,
@@ -565,6 +566,9 @@ export interface CommandBody {
   /** The run's id; a sealed run always carries one (its descriptor names it), generated when absent. */
   requestId?: string;
   background?: boolean;
+  agent?: boolean;
+  confirmed?: boolean;
+  confirmedQuestion?: string;
 }
 
 export interface PostOptions {
@@ -575,6 +579,8 @@ export interface PostOptions {
   slice?: RunSlice | null;
   /** The scoped keys sealed beside the run (its tail key, its conversation key). */
   keys?: RequestKeys;
+  /** The approved request that rdc hands over beside the run. */
+  pass?: SealedPass;
   /** The run comes from the account server, which let it in by this way. */
   admittedBy?: RunAdmission;
 }
@@ -670,6 +676,7 @@ export async function postSealed(call: {
   body: CommandBody;
   slice?: RunSlice | null;
   keys?: RequestKeys;
+  pass?: SealedPass;
   signal?: AbortSignal;
   bearer?: string;
   admittedBy?: RunAdmission;
@@ -710,6 +717,7 @@ export async function postSealed(call: {
       ),
       ...(slice ? { slice } : {}),
       ...(call.keys ? { keys: call.keys } : {}),
+      ...(call.pass ? { pass: call.pass } : {}),
     });
     const answered = await fetch(`${call.baseUrl}${PROXY_ROUTES.command}`, {
       method: 'POST',

@@ -16,10 +16,10 @@ import {
   buildArgv,
   buildPositionals,
   CommandRejected,
-  isConfirmed,
   prepareCommand,
 } from '../command-dispatch.js';
 import { LiveStepEvents } from '../live-step-events.js';
+import { isConfirmed } from '../prepare-request.js';
 
 function entryFor(pathKey: string) {
   const entry = getCommand(pathKey);

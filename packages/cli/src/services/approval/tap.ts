@@ -109,7 +109,7 @@ export interface TapDeps {
 }
 
 /** What the wait for an answer needs. */
-type TapWaitDeps = Pick<TapDeps, 'server' | 'sleep' | 'now'>;
+type TapWaitDeps = Pick<TapDeps, 'sleep' | 'now'> & { server: Pick<ActionRequestServer, 'poll'> };
 
 /** A redeemed receipt that admits the command in hand, and the approval a sealed run carries. */
 export interface TapReceipt {
@@ -142,22 +142,24 @@ function isTooFast(error: unknown): boolean {
   return (error as { status?: number } | null)?.status === 429;
 }
 
-/** Raise the request for a gated run and print where to approve it; answers the request and the poll secret. */
-async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string[]) {
+/** The body of a raise without its kind: the step with every value hashed, its digest, and the words that the page draws. */
+export async function raiseBodyOf(
+  input: Pick<TapInput, 'entry' | 'run'> & { requester: Omit<TapRequester, 'kind'> },
+  stepKey: StepKey,
+  targetsOf: typeof summaryTargets = summaryTargets
+) {
   // The digest is keyed (AP17, R7): every value of the run is hashed under the config's step key, so the step goes out with its structure readable and no value, and the account server recomputes the digest from it without the key and cannot confirm a guess at a weak secret.
   const run = {
     pathKey: input.entry.pathKey,
     params: input.run.params,
     positionals: input.run.positionals ?? {},
   };
-  const stepKey = await deps.stepKey();
   const digest = await runStepDigest(run, stepKey);
   const step = await hashedRaiseStep(run, stepKey);
   // The account server holds the drawn targets to the ones the wire step names (AP17 display ruling).
-  const targets = summaryTargets(input.entry, step);
+  const targets = targetsOf(input.entry, step);
   const { pollSecret, pollVerifier } = await newActionPollSecret();
-  const raised = await deps.server.raise({
-    requesterKind: input.requester.kind,
+  const body = {
     requesterId: input.requester.id,
     step,
     stepDigest: digest,
@@ -170,6 +172,16 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
       deviceLabel: input.requester.deviceLabel,
     },
     pollVerifier,
+  };
+  return { body, digest, pollSecret };
+}
+
+/** Raise the request for a gated run and print where to approve it; answers the request and the poll secret. */
+async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string[]) {
+  const { body, digest, pollSecret } = await raiseBodyOf(input, await deps.stepKey());
+  const raised = await deps.server.raise({
+    ...body,
+    requesterKind: input.requester.kind,
     ...(deps.prfSeal ? { prfSealKey: deps.prfSeal.publicKey } : {}),
   });
   announceTap(raised, reasons, deps);
@@ -215,7 +227,24 @@ async function pollOnce(
   return null;
 }
 
-/** The checked receipt of a decided request, or the refusal of a decline, an expiry or a receipt for another run. */
+/** Throws the refusal of a request that was declined, or that ran out. */
+function assertNotRefused(answer: ActionRequestPoll, requestId: string): void {
+  if (answer.status === 'declined') {
+    // The server names a decline made from the push notification (R6, AP16), which the approver did on a device
+    // that never opened the printed link.
+    const fromNotification = (answer as { declinedVia?: string }).declinedVia === 'link';
+    throw new TapRefusedError(
+      'declined',
+      t(fromNotification ? 'errors.approval.declinedFromNotification' : 'errors.approval.declined'),
+      requestId
+    );
+  }
+  if (answer.status === 'expired') {
+    throw new TapRefusedError('expired', t('errors.approval.expired'), requestId);
+  }
+}
+
+/** The checked receipt of an approved request, or the refusal of a receipt for another run. */
 async function receiptOf(
   answer: ActionRequestPoll,
   expected: {
@@ -225,19 +254,6 @@ async function receiptOf(
     now: number;
   }
 ): Promise<TapReceipt> {
-  if (answer.status === 'declined') {
-    // The server names a decline made from the push notification (R6, AP16), which the approver did on a device
-    // that never opened the printed link.
-    const fromNotification = (answer as { declinedVia?: string }).declinedVia === 'link';
-    throw new TapRefusedError(
-      'declined',
-      t(fromNotification ? 'errors.approval.declinedFromNotification' : 'errors.approval.declined'),
-      expected.requestId
-    );
-  }
-  if (answer.status === 'expired') {
-    throw new TapRefusedError('expired', t('errors.approval.expired'), expected.requestId);
-  }
   const checked = await checkActionReceipt(answer.receipt, expected);
   if (!checked.ok) {
     throw new TapRefusedError(
@@ -295,6 +311,23 @@ async function holdRefreshedPrf(
   }
 }
 
+/** The answer to a raised request once it is no longer pending; TapRefusedError for a decline and an expiry. */
+export async function awaitDecision(
+  request: { id: string; expiresAt: string },
+  pollSecret: string,
+  deps: TapWaitDeps
+): Promise<ActionRequestPoll> {
+  let delay = TAP_POLL_FIRST_MS;
+  for (;;) {
+    await deps.sleep(delay);
+    delay = nextTapDelay(delay);
+    const answer = await pollOnce(deps, request, pollSecret);
+    if (!answer) continue;
+    assertNotRefused(answer, request.id);
+    return answer;
+  }
+}
+
 /** Poll a raised request until the person decides: its checked receipt, or a TapRefusedError. */
 export async function awaitTap(
   raised: {
@@ -306,16 +339,10 @@ export async function awaitTap(
   deps: TapWaitDeps
 ): Promise<{ answer: ActionRequestPoll; tap: TapReceipt; now: number }> {
   const { request, digest, pollSecret, requesterId } = raised;
-  let delay = TAP_POLL_FIRST_MS;
-  for (;;) {
-    await deps.sleep(delay);
-    delay = nextTapDelay(delay);
-    const answer = await pollOnce(deps, request, pollSecret);
-    if (!answer) continue;
-    const now = deps.now();
-    const tap = await receiptOf(answer, { requestId: request.id, digest, requesterId, now });
-    return { answer, tap, now };
-  }
+  const answer = await awaitDecision(request, pollSecret, deps);
+  const now = deps.now();
+  const tap = await receiptOf(answer, { requestId: request.id, digest, requesterId, now });
+  return { answer, tap, now };
 }
 
 /**

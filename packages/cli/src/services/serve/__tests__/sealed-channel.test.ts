@@ -487,7 +487,8 @@ describe('a sealed session (box E7)', () => {
       const { status, text } = await sealedRun(s, UP);
       expect(status).toBe(403);
       expect(JSON.parse(text)).toMatchObject({
-        code: 'GRAND_REPO_DENIED',
+        code: 'PASSKEY_REQUIRED',
+        reason: 'original',
         error: expect.stringContaining('need your passkey'),
       });
       expect(upsOf(s)).toBe(0);

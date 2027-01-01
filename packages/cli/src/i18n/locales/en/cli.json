@@ -5564,6 +5564,17 @@
     },
     "approval": {
       "needsTap": "This command needs your approval with a passkey ({{reasons}}).",
+      "notOverProxy": "\"rdc {{command}}\" cannot get your passkey approval over --proxy: {{reason}}. Nothing was run. Run it without --proxy.",
+      "noServerNamed": "the approval page could not name the server that it acts on",
+      "valueNotShown": "the approval page could not show what {{slots}} holds",
+      "appById": "{{slots}} names the app by its id, and the config has no single app with it whose name the approval page could show",
+      "olderServer": "The account server is older than this rdc and cannot ask for this approval yet. Nothing was run.",
+      "noWordForYes": "it asks a question, and it has no --yes that the approval page could show",
+      "serviceAsks": "this command needs the passkey of its person",
+      "outcomeUnknown": "The connection was lost after the command was sent, and its approval is used up by now. It is not known whether the command ran. Look at the server before you run it again.",
+      "passRefused": "Nothing was run: the approval does not count for this command, or the account server did not confirm it in time. Run the command again to be asked again.",
+      "passSpent": "Nothing was run. The approval is used up, so the next try asks for a new one.",
+      "otherQuestion": "The command stopped, because it asks something else than what you approved. The question is now:\n{{question}}\nRun the command again to see it and to approve it.",
       "approveAt": "Open this link in a browser or on a phone: {{url}}",
       "matchCode": "Match code: {{code}}",
       "expired": "The approval request expired unanswered.",
@@ -5572,8 +5583,8 @@
       "receiptRefused": "The approval receipt does not admit this command ({{reason}}); it did not run.",
       "noTerminal": "\"rdc {{command}}\" asks for a passkey, and no person is at this terminal to give it, so nothing ran.\n\nRun it in a terminal. For a script, a schedule or a computer that was linked with a machine secret there is one way: an owner or admin turns the question off for the whole organization, in the portal on the Org security page.",
       "tapUnavailable": "\"rdc {{command}}\" needs an approval tap, and the session that would raise it could not be opened, so nothing ran: {{error}}\n\nRestore access (`rdc auth login`, or rdc vault status), then run it again.",
-      "reachNeedsPasskey": "This gives \"{{repository}}\" more reach than it was made with ({{options}}). That needs a passkey for exactly this command, and the request carries none. Run it in the web portal, or without --proxy.",
-      "serverNeedsPasskey": "\"rdc {{command}}\" acts on a whole server or on the settings, not on one app. That needs a passkey for exactly this command, and the request carries none. Run it in the web portal, or without --proxy."
+      "reachNeedsPasskey": "This gives \"{{repository}}\" more reach than it was made with ({{options}}). That needs a passkey for exactly this command, and the request carries none. Run it in a terminal of your own, in the web portal, or without --proxy.",
+      "serverNeedsPasskey": "\"rdc {{command}}\" acts on a whole server or on the settings, not on one app. That needs a passkey for exactly this command, and the request carries none. Run it in a terminal of your own, in the web portal, or without --proxy."
     },
     "authRequired": "Authentication required. Run: rdc auth login",
     "cluster": {

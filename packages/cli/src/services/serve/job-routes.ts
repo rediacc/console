@@ -54,7 +54,7 @@ export interface JobRouteHelpers {
   withRequestConfig: <T>(config: RdcConfig | undefined, fn: () => Promise<T>) => Promise<T>;
   configSession: (header: string | undefined) => string | undefined;
   /**
-   * One read of a job a dispatch handed back, for the run index (server.ts `followHandedBackJob`),
+   * One read of a job a dispatch handed back, for the run index (request-config.ts `followHandedBackJob`),
    * passed in so a route outside server.ts follows its detached runs without importing it (an
    * import cycle). Absent, a detached run ends only by a client poll.
    */

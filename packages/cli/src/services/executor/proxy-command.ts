@@ -35,7 +35,7 @@ import { exitProcess, writeStderr, writeStdout, yesGiven } from '../core/request
 import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
 import type { ProxyCommandOutcome } from './proxy-client.js';
 import { proxyClientOf } from './proxy-client-of-login.js';
-import type { ProxyClientOptions } from './proxy-client-options.js';
+import type { ProxyClientOptions, ProxyGate, ProxyRunOptions } from './proxy-client-options.js';
 import type { RenetEvent } from './types.js';
 
 /**
@@ -274,6 +274,8 @@ export interface ProxyRunContext extends Partial<Omit<ProxyClientOptions, 'baseU
   baseUrl: string;
   /** `-b` / `--background`: ask the executor for the job's ticket at once instead of following the job. */
   background?: boolean;
+  /** The approval that the account server wants before the command is sent. */
+  gate?: ProxyGate;
 }
 
 /**
@@ -294,7 +296,7 @@ export async function runCommandThroughProxy(
     throw new Error(`"rdc ${commandPath}" is not in the contract, so it cannot be proxied.`);
   }
 
-  const { baseUrl, background = false, ...given } = context;
+  const { baseUrl, background = false, gate, ...given } = context;
   const client = proxyClientOf(baseUrl, given);
 
   const params = paramsFromCommand(entry, actionCommand);
@@ -303,10 +305,11 @@ export async function runCommandThroughProxy(
 
   const isAnswerOfRdc = answersItself(entry);
   const render = (event: RenetEvent) => renderEvent(event, isAnswerOfRdc);
-  const run = (confirmed: boolean) =>
+  const run = (answered: Pick<ProxyRunOptions, 'confirmed' | 'question' | 'askFirst'>) =>
     client.run(commandPath, params, positionals, render, machine ? { machine } : undefined, {
       background,
-      confirmed,
+      ...(gate ? { gate } : {}),
+      ...answered,
     });
   const outcome = await runConfirmed(run);
   if (!outcome) return exitProcess(0);
@@ -325,15 +328,21 @@ export async function runCommandThroughProxy(
 /**
  * Run the command, and put the question it was refused at to this terminal: a yes sends it again as
  * confirmed, a no ends it here (undefined). With no terminal the refusal is the answer, as it is for
- * a run without `--proxy`.
+ * a run without `--proxy`. Where the first run was approved with a passkey, the second needs an approval of its own, which names
+ * the question: the first one covered a command that had not asked yet.
  */
 export async function runConfirmed(
-  run: (confirmed: boolean) => Promise<ProxyCommandOutcome>
+  run: (
+    answered: Pick<ProxyRunOptions, 'confirmed' | 'question' | 'askFirst'>
+  ) => Promise<ProxyCommandOutcome>
 ): Promise<ProxyCommandOutcome | undefined> {
-  const outcome = await run(yesGiven());
-  if (outcome.confirmQuestion === undefined || process.stdin.isTTY !== true) return outcome;
+  const outcome = await run({ confirmed: yesGiven() });
+  const question = outcome.confirmQuestion;
+  if (question === undefined || process.stdin.isTTY !== true) return outcome;
   const { askConfirm } = await import('../../utils/prompt.js');
-  if (await askConfirm(outcome.confirmQuestion)) return run(true);
+  if (await askConfirm(question)) {
+    return run({ confirmed: true, question, askFirst: outcome.isApproved === true });
+  }
   outputService.info(t('status.cancelled'));
   return undefined;
 }

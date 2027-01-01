@@ -22,11 +22,11 @@ import { createAiRecorder } from '../../ai/recorder.js';
 import { AI_ROUTES, registerAiRoutes } from '../ai-routes.js';
 import { AI_CONVERSATION_AUTHOR_MISSING, AI_CONVERSATION_KEY_MISMATCH } from '../ai-routes-turn.js';
 import { AuthVerifier } from '../auth.js';
+import { chatRecording } from '../chat-recording.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
 import { setSealedContext } from '../sealed-channel.js';
-import { chatRecording } from '../server.js';
 import { SessionStore } from '../sessions.js';
 import { CONFIG, says } from './form-conversation.js';
 

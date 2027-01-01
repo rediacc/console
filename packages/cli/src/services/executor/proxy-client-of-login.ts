@@ -42,6 +42,7 @@ export function proxyClientOf(
     getCek: loadEnrolledCek,
     // Opened only when a container run first cuts a slice, so a daemon run never reads config storage.
     slicer: lazyProxySlicer(activeSliceStore),
+    askPasskey: async (ask) => (await import('../../utils/relayed-ask.js')).askPersonForRun(ask),
     // Consecutive runs reuse the session granted by the last one (PLAN-rmcp-executor-hardening Design 7).
     sessionCache: new ProxySessionCache(),
     ...given,

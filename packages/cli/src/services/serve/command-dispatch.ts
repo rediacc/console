@@ -34,7 +34,7 @@
 import type { ContractCommand, ContractOption } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { callWords, dashProblem, flagWords } from '@rediacc/shared/cli-contract/call-words';
-import type { CommandRequest, JobOverlap } from '@rediacc/shared/cli-contract/wire';
+import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { CommanderError } from 'commander';
@@ -104,6 +104,8 @@ export interface PreparedCommand {
   secrets?: ReadonlyMap<string, string>;
   /** What the route proved about the request. Set by the route after its own checks, never by prepareCommand. */
   proof?: RequestProof;
+  /** The one question that the approval of the run answers with yes (CommandRequestContext). */
+  oneQuestion?: CommandRequestContext['oneQuestion'];
 }
 
 export interface DispatchArgs {
@@ -510,11 +512,6 @@ export function prepareCommand(
   return secrets && secrets.size > 0 ? { entry, argv, secrets } : { entry, argv };
 }
 
-/** Whether the caller of a `/v1/command` request confirmed it: by the request's own field, or by the command's `--yes`. */
-export function isConfirmed(request: Pick<CommandRequest, 'confirmed' | 'params'>): boolean {
-  return request.confirmed === true || request.params.yes === true;
-}
-
 /** The renet functions that make an image; their call params carry the new GUID (audit.ts MADE_GUID_PARAM). */
 const IMAGE_MAKING_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_create',
@@ -655,6 +652,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     ...(args.agent === undefined ? {} : { agent: args.agent }),
     ...(args.limits ? { limits: args.limits } : {}),
     ...(args.prepared.proof ? { proof: args.prepared.proof } : {}),
+    ...(args.prepared.oneQuestion ? { oneQuestion: args.prepared.oneQuestion } : {}),
     ...(args.startedJobs ? { startedJobs: args.startedJobs } : {}),
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
     ...(args.config ? { config: createRequestConfigScope(currentRunConfig(args.config)) } : {}),

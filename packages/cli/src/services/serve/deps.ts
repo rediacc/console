@@ -18,6 +18,7 @@ import type { AgentGrantSessions } from './agent-grant-session.js';
 import type { AuthVerifier } from './auth.js';
 import type { EgressReportTarget, EgressUnreachableAnswer } from './egress-report.js';
 import type { AuthorizeArgs } from './policy.js';
+import type { RedeemPass } from './relayed-pass.js';
 import type { RunIndex } from './run-index.js';
 import type { SessionPrincipal, SessionStore } from './sessions.js';
 import type { UnattendedWindows } from './unattended.js';
@@ -125,6 +126,8 @@ export interface ServeDeps {
    * want the account round trips.
    */
   runIndex?: RunIndex;
+  /** Redeems the pass of a run that a terminal sent (relayed-pass.ts); a test gives its own. */
+  redeemPass?: RedeemPass;
   /**
    * The agent-grant sessions behind `POST /v1/mcp/call` (agent-grant-session.ts). Set by `rdc serve`
    * in both modes (commands/serve.ts configLoading), always pinned to the executor's org; without it
