@@ -266,7 +266,7 @@ def test_the_secret_scan_catches_the_plausible_shape_and_passes_the_fix() -> Non
 
 # ---------------------------------------------------------------------------- no host-side owner change hidden in up()
 #
-# `up()` runs as the unprivileged universal user, so a host-side `chown`, `chgrp`, `setfacl` or `install -o/-g` to a container uid fails with EPERM, and an `|| true` hides it: a fresh deployment then gets folders the app cannot write to. The owner change belongs in a one-shot container (`renet compose -- run --rm --user 0 --entrypoint chown ...` or `docker run --rm`), and a `chmod` stays host-side only when it cannot fail unseen: the same `2>/dev/null || true` wrapper on a `chmod` hides the same EPERM once a container has taken over the directory. Line-based. NOT SCANNED: a command split across a continuation line, and helper scripts a Rediaccfile calls (cloud-switch's tunnel.sh).
+# `up()` runs as the unprivileged universal user, so a host-side `chown`, `chgrp`, `setfacl` or `install -o/-g` to a container uid fails with EPERM, and an `|| true` hides it: a fresh deployment then gets folders the app cannot write to. The owner change belongs in a one-shot container (`renet compose -- run --rm --user 0 --entrypoint chown ...` or `docker run --rm`), and a `chmod` stays host-side only when it cannot fail unseen: the same `2>/dev/null || true` wrapper on a `chmod` hides the same EPERM once a container has taken over the directory. Line-based. It catches a slip in our own templates, and is no wall against somebody who hides a change. NOT SCANNED: a command split across a continuation line, a name held in a variable, `eval`, a substitution inside a script of several lines, and helper scripts a Rediaccfile calls (cloud-switch's tunnel.sh).
 
 _OWNER_CMD = re.compile(
     r"""(?:^|[;&|(]|\bsudo\s)\s*(?:chown|chgrp|setfacl)\b|\binstall\b[^\n#]*\s-[a-zA-Z]*[og]\b"""
@@ -297,15 +297,19 @@ def container_script_end(lines: list[str], start: int) -> tuple[int, int]:
 
 
 _QUOTED = re.compile(r"""'[^']*'?|"(?:\\.|[^"\\])*"?""")
+_SINGLE_QUOTED = re.compile(r"""("(?:\\.|[^"\\])*"?)|'[^']*'?""")
 _SEPARATOR = re.compile(r"[;&|]+")
+_SUBSTITUTION = re.compile(r"\$\(|`")
 
 
 def changes_owner_on_host(line: str) -> bool:
-    """Whether a command of the line changes ownership on the host. The line is cut at its separators outside of quotes, and its comment says nothing. Only a container run that stands before the owner change in the same command takes it along."""
+    """Whether a command of the line changes ownership on the host. The line is cut at its separators outside of quotes and at each command substitution, which runs on the host in double quotes and as an argument of a container run too; its comment says nothing. Only a container run that stands before the owner change in the same command takes it along."""
     plain = _QUOTED.sub(lambda m: "_" * len(m.group()), line)
     end = re.search(r"(?:^|\s)#", plain)
     stop = end.start() if end else len(line)
-    cuts = [0, *(at for m in _SEPARATOR.finditer(plain, 0, stop) for at in m.span()), stop]
+    unquoted = _SINGLE_QUOTED.sub(lambda m: m.group(1) or "_" * len(m.group()), line)
+    breaks = [*_SEPARATOR.finditer(plain, 0, stop), *_SUBSTITUTION.finditer(unquoted, 0, stop)]
+    cuts = [0, *(at for span in sorted(m.span() for m in breaks) for at in span), stop]
     for a, b in zip(cuts[::2], cuts[1::2], strict=True):
         change, run = _OWNER_CMD.search(line[a:b]), _CONTAINER_RUN.search(line[a:b])
         if change and not (run and run.start() < change.start()):
@@ -377,6 +381,8 @@ def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None
         _SCRIPT + "'\n",
         _SCRIPT.replace("'", '"') + '"\n',
         "  docker run --rm img sh -c 'cd /data && chown 1:1 .; chown 1:1 x' || return 1\n",
+        '  docker run --rm -u "$(id -u)" img chown -R 1:1 /data\n',
+        "  docker run --rm img sh -c 'chown $(id -u) /data; x=$(chown 1 y)'\n",
     ):
         assert not host_owner_refusals(ok), ok
     # Behind the closing quote the host is at work again, on the same line and on the next ones.
@@ -388,6 +394,9 @@ def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None
         "  docker run --rm img true || chown 1:1 ./data\n",
         "  chown 1:1 ./data # docker run\n",
         "  chown 1:1 $(docker run --rm img ls)\n",
+        "  docker run --rm img true $(chown 1:1 ./data)\n",
+        '  docker run --rm img echo "$(chown 1:1 ./data)"\n',
+        "  docker run --rm img true `chown 1:1 ./data`\n",
         "  docker run --rm img true # it's\n  chown 1:1 ./data\n  echo 'x'\n",
         _SCRIPT + "\n}\n",
         _SCRIPT.replace("renet compose -- run", "sudo env") + "'\n",
