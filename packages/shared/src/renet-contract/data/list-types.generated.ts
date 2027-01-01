@@ -137,6 +137,7 @@ export interface RepositoryInfo {
   created_at?: string;
   disk_space?: DiskInfo;
   docker_running: boolean;
+  down_since_restart?: boolean;
   egress?: string;
   egress_added?: Record<string, EgressAdded>;
   egress_default?: boolean;

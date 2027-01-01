@@ -116,7 +116,7 @@ D12. **Air-gapped (F14).** `rdc server bundle` fetches the stable bundle into `m
   Owns: private/renet/pkg/i18n/locales/*.go, private/renet/pkg/i18n/locales/hashes.json, packages/cli/src/i18n/locales/*/cli.json
   Depends on: FD3, FD6, FD9, PLAN-forensics-capture.md#FC9.
   Accept: `npm run check:ci-renet` rc 0; `npm run check:ci-i18n-cli-key-usage` and `npm run check:ci-i18n-completeness` rc 0.
-    (ticked) 2026-11-26T20:09:10Z by d778be9d: FD12 present: same renet i18n evidence as FC9; check:ci-renet rc 0 on HEAD fileline:private/renet/cmd/renet/license_markers_alive_unix_test.go:21
+    (ticked) 2026-11-26T20:09:10Z by d778be9d: FD12 present: same renet i18n evidence as FC9; check:ci-renet rc 0 on HEAD fileline:private/renet/pkg/infra/hostcmd/hosttest/scratch_unix.go:13
 - [ ] FD13 [lead] Land renet and account submodule-first with the gitlink bumps, run the VM battery, then publish the first bundle to edge at 10%, read the canary result on hostinger, and promote to stable through `publish_models`.
   Depends on: FD6, FD8, FD9, FD10, FD11, FD12.
   Accept: `npm run vm:check -- --changed` VERIFIED receipt; `curl -sI https://data.rediacc.com/models/channels/stable.json` shows `max-age=60`; `renet models status` on hostinger names the stable version.

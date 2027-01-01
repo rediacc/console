@@ -90,7 +90,7 @@ People compare two codes over a call or in person: the admin types the code of e
 | Situation | Recovery |
 |---|---|
 | Lost unlock key, separate approval key at hand | Unlock with the recovery kit, remove the lost key with the approval key, then add a new unlock key |
-| Lost unlock key, no approval key | Unlock with the recovery kit and report the key as lost on the **Key slots** page. It can be removed after 3 to 7 days, then add a new unlock key |
+| Lost unlock key, no approval key | Unlock with the recovery kit and report the key as lost in the portal, on the page of the vault keys. It can be removed after 3 to 7 days, then add a new unlock key |
 | Lost kit | Regenerate it from a working unlock key; the old printout stops working |
 | Everything lost | An owner or admin re-adds the member |
 | Last key holder loses everything | Unrecoverable, which is why the recovery kit and a second key holder are asked for |

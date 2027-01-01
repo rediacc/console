@@ -2273,12 +2273,19 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/functions",
         "pkg/hub",
         "pkg/infra/vm/qemu",
         "pkg/installs",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
         "pkg/list",
+        "pkg/orchestration",
+        "pkg/reporuntime",
         "pkg/restorepath"
       ]
     },

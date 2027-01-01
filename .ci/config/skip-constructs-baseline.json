@@ -34,7 +34,6 @@
     "go-skip|private/renet/cmd/renet/kube_join_cluster_test.go|t.Skipf(\"no ssh client: %v\", err)|#1",
     "go-skip|private/renet/cmd/renet/license_markers_share_test.go|t.Skip(\"passwordless sudo unavailable: sudo's --preserve-env is not exercised\")|#1",
     "go-skip|private/renet/cmd/renet/license_markers_share_test.go|t.Skip(\"running as root: sudo's --preserve-env is not exercised\")|#1",
-    "go-skip|private/renet/cmd/renet/license_markers_sweep_unix_test.go|t.Skipf(\"cannot start a child: %v\", err)|#1",
     "go-skip|private/renet/cmd/renet/netaudit_verify_test.go|t.Skip(\"status reads the root-only netaudit directory\")|#1",
     "go-skip|private/renet/cmd/renet/ops_host_bounded_test.go|t.Skip(\"sleep not available\")|#1",
     "go-skip|private/renet/cmd/renet/ops_host_bounded_test.go|t.Skipf(\"%s not available: %v\", name, err)|#1",

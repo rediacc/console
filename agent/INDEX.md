@@ -568,8 +568,8 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fix-tutorial-player-debug-hook-attachment.md` | compacted | 37 | 0 | 0 | 3148 |
 | `agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md` | executing | 36 | 0 | 2 | 5193 |
 | `agent/plans/PLAN-forensics-alerts-notices.md` | approved | 143 | 2 | 13 | 32819 |
-| `agent/plans/PLAN-forensics-capture.md` | approved | 134 | 1 | 12 | 21705 |
-| `agent/plans/PLAN-forensics-detection.md` | approved | 137 | 4 | 11 | 26032 |
+| `agent/plans/PLAN-forensics-capture.md` | approved | 134 | 1 | 12 | 21703 |
+| `agent/plans/PLAN-forensics-detection.md` | approved | 137 | 4 | 11 | 26030 |
 | `agent/plans/PLAN-forensics-docs-legal.md` | approved | 123 | 0 | 13 | 24051 |
 | `agent/plans/PLAN-forensics-investigation.md` | approved | 150 | 2 | 15 | 35218 |
 | `agent/plans/PLAN-forensics-reports.md` | approved | 130 | 1 | 13 | 26716 |

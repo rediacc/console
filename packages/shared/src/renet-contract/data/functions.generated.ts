@@ -636,7 +636,7 @@ export interface MachineConvergeRuntimeParams {
   policy?: string;
   /** Also converge stale repositories missing from the payload */
   includeUnknown?: boolean;
-  /** Keep going after a repository fails */
+  /** Keep going also after two repositories in a row have not come back */
   continueOnError?: boolean;
   /** Deadline of one repository's restart (Go duration, e.g. 15m) */
   repoTimeout?: string;
@@ -3690,7 +3690,7 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
       continueOnError: {
         type: 'bool',
-        help: 'Keep going after a repository fails',
+        help: 'Keep going also after two repositories in a row have not come back',
         options: ['true', 'false'],
       },
       repoTimeout: {

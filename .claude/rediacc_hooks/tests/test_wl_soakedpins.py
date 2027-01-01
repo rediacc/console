@@ -270,7 +270,8 @@ def _process(proc, pid: str, *argv: str, cwd: str = "/") -> None:
 
 def test_a_heavy_run_in_the_tree_leaves_the_day_for_a_later_stop(tmp_path) -> None:
     """2027-01-01: the verb's `npm ci` took the packages away under a writer's whole vitest run."""
-    proc, root, spawned = tmp_path / "proc", tmp_path / "tree", []
+    proc, root = tmp_path / "proc", tmp_path / "tree"
+    spawned: list[str] = []
     root.mkdir()
     wrapper = ".ci/rediacc_ci/dev/lease_weight.py"
     _process(proc, "41", "/usr/bin/python3", wrapper, "--heavy", str(root), "npx", "vitest", "run")

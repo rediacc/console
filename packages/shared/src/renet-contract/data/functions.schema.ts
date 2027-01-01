@@ -455,7 +455,7 @@ export const MachineConvergeRuntimeParamsSchema = z.object({
     .optional()
     .describe('Restart policy'),
   includeUnknown: z.boolean().optional().describe('Also converge stale repositories missing from the payload'),
-  continueOnError: z.boolean().optional().describe('Keep going after a repository fails'),
+  continueOnError: z.boolean().optional().describe('Keep going also after two repositories in a row have not come back'),
   repoTimeout: z.string().optional().describe('Deadline of one repository\'s restart (Go duration, e.g. 15m)'),
 });
 
