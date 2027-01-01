@@ -19,7 +19,6 @@ import shutil
 import stat
 import subprocess
 import sys
-import time
 from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
@@ -37,7 +36,8 @@ TWIN = "scripts/dev/worktree.sh"
 CI_DIR = REPO / ".ci"
 REAL_GIT = shutil.which("git") or "/usr/bin/git"
 SYSTEM_PATH = "/usr/bin:/bin"
-TODAY = time.strftime("%m%d")
+# The day of every run here, whatever the calendar says: one that no branch of a fixture carries. With the real day the mask below took `0101-1` of a fixture for today's on 1 January, and nine tests were red for that day.
+TODAY = "0704"
 
 
 GIT_SHIM = (

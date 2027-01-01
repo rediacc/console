@@ -17,7 +17,9 @@ function filesIn(dir: string): Record<string, string> {
 }
 
 const foldersIn = (dir: string) =>
-  readdirSync(join(PACKAGE, dir)).filter((name) => !name.includes('.'));
+  readdirSync(join(PACKAGE, dir), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.includes('.'))
+    .map((entry) => entry.name);
 
 // rdc ships the generated copy and not the folders, so a repair in a template reaches nobody before the copy has it.
 // `npx tsx scripts/embed-templates.ts` in packages/cli writes it.
@@ -30,7 +32,9 @@ describe('the templates that rdc carries', () => {
     const source = JSON.parse(
       readFileSync(join(PACKAGE, 'blueprints', name, 'blueprint.json'), 'utf8')
     );
-    expect(JSON.parse(BLUEPRINTS[name]?.manifest ?? 'null')).toMatchObject(source);
+    // The one thing the generator adds: an app that nobody has tested yet is not offered.
+    const added = source.testedOn || source.notOffered ? {} : { notOffered: expect.anything() };
+    expect(JSON.parse(BLUEPRINTS[name]?.manifest ?? 'null')).toEqual({ ...source, ...added });
     expect(BLUEPRINTS[name]?.files).toEqual(filesIn(join(PACKAGE, 'blueprints', name, 'files')));
   });
 

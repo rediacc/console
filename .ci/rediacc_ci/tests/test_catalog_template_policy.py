@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+import shlex
 
 from rediacc_ci import paths
 from rediacc_ci.well_known import DATASTORE_PATH, ETC_DIR
@@ -274,12 +275,40 @@ _CONTAINER_RUN = re.compile(r"""\b(?:docker|compose)\b[^\n]*\brun\b|\bdocker\s+e
 _HIDDEN_CHMOD = re.compile(r"""^\s*(?:sudo\s+)?chmod\b[^\n#]*\|\|\s*true\b""")
 
 
+def _closed(command: str) -> bool:
+    try:
+        shlex.split(command)
+    except ValueError:
+        return False
+    return True
+
+
+def container_script_end(lines: list[str], start: int) -> tuple[int, int]:
+    """Where the quoted script closes that the container run on line `start` opens: the index of the line, and the column behind the quote. `(start, 0)` when the command ends on its own line, or when nothing closes the quote, so a stray apostrophe hides no line after it."""
+    command = lines[start]
+    for end in range(start + 1, len(lines)):
+        if _closed(command):
+            break
+        for column, char in enumerate(lines[end], 1):
+            if char in "'\"" and _closed(command + "\n" + lines[end][:column]):
+                return end, column
+        command += "\n" + lines[end]
+    return start, 0
+
+
 def host_owner_refusals(text: str) -> list[str]:
-    """Lines of a Rediaccfile that change ownership on the host, or hide a failing chmod."""
+    """Lines of a Rediaccfile that change ownership on the host, or hide a failing chmod. A quoted script that a container run takes runs in the container; what stands behind its closing quote runs on the host again."""
     out: list[str] = []
-    for n, line in enumerate(text.splitlines(), 1):
+    lines = text.splitlines()
+    inside, column = -1, 0
+    for n, whole in enumerate(lines, 1):
+        if n - 1 < inside:
+            continue
+        line = whole[column:] if n - 1 == inside else whole
         if line.lstrip().startswith("#"):
             continue
+        if n - 1 != inside and _CONTAINER_RUN.search(line):
+            inside, column = container_script_end(lines, n - 1)
         if _OWNER_CMD.search(line) and not _CONTAINER_RUN.search(line):
             out.append("line %d: host-side owner change (run it in a one-shot container)" % n)
         elif _HIDDEN_CHMOD.match(line):
@@ -303,6 +332,13 @@ def test_no_rediaccfile_hides_a_host_side_owner_change() -> None:
     )
 
 
+_SCRIPT = (
+    "  renet compose -- run --rm --user 0 --entrypoint sh rustfs \\\n"
+    "    -c '[ -e /data/x ] && exit\n"
+    "      chown 10001:10001 /data"
+)
+
+
 def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None:
     """Planted controls: the shapes that fail with EPERM unseen are refused, the container forms are not."""
     for bad in (
@@ -321,8 +357,21 @@ def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None
         "  chmod 755 ./data\n",
         "  # chown -R 1:1 x || true\n",
         "  mkdir -p -m 755 ./data\n",
+        _SCRIPT + "'\n",
+        _SCRIPT.replace("'", '"') + '"\n',
     ):
         assert not host_owner_refusals(ok), ok
+    # Behind the closing quote the host is at work again, on the same line and on the next ones.
+    for bad in (
+        _SCRIPT + "' && chown 1:1 ./data\n",
+        _SCRIPT + "' && chown '1:1' ./data\n",
+        _SCRIPT + "'\n  chown 1:1 ./data\n",
+        _SCRIPT + "\n}\n",
+        _SCRIPT.replace("renet compose -- run", "sudo env") + "'\n",
+        "  docker run --rm img echo it's\n  chown 1:1 ./data\n",
+        "  docker run --rm img true\n  echo 'a\n  chown 1:1 ./data'\n",
+    ):
+        assert host_owner_refusals(bad), bad
 
 
 # A Rediaccfile's `up()` often hands off to a helper beside it (`./tunnel.sh up`), and that helper runs as the same unprivileged user: `sudo` is not available there, so each `sudo` line fails and the helper's `&&` chain stops silently. The helper is scanned for `sudo` and the same host-side owner change as the Rediaccfile itself.
