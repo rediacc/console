@@ -60,9 +60,9 @@
   ],
   "source": {
     "files": [
+      "packages/cli/src/commands/repo-batch-utils.ts:476",
+      "packages/cli/src/commands/repo-batch-utils.ts:507",
       "packages/cli/src/commands/repo-batch-utils.ts:474",
-      "packages/cli/src/commands/repo-batch-utils.ts:505",
-      "packages/cli/src/commands/repo-batch-utils.ts:472",
       "private/renet/pkg/functions/commands/repository.go:896",
       "packages/cli/src/services/executor/local-executor.ts:370",
       "packages/cli/src/services/executor/local-executor.ts:496",

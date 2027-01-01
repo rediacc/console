@@ -7,9 +7,11 @@ vi.mock('../../adapters/config-file-storage.js', () => ({
 }));
 
 const noted = vi.hoisted(() => [] as unknown[]);
+const notes = vi.hoisted(() => ({ fail: false }));
 vi.mock('../config/left-push-bases.js', async (original) => ({
   ...(await original<object>()),
   noteBasesOf: (_config: string, entries: [string, { pushState?: object }][]) => {
+    if (notes.fail) return Promise.reject(new Error('read only'));
     for (const [name, { pushState }] of entries) if (pushState) noted.push([name, pushState]);
     return Promise.resolve();
   },
@@ -149,6 +151,20 @@ describe('archive writes keep the archive bounded', () => {
     mockRepos = { 'a:latest': { ...grand(), pushState }, 'b:latest': grand() };
     await configService.archiveRepositories(['a:latest']);
     expect(noted).toEqual([['a:latest', pushState]]);
+    noted.length = 0;
+    mockRepos = { 'a:latest': { ...grand(), pushState } };
+    await configService.removeRepository('a:latest');
+    expect(noted).toEqual([['a:latest', pushState]]);
+  });
+
+  it('an entry stays when the names of its base copies cannot be written down', async () => {
+    mockRepos = { 'a:latest': grand() };
+    notes.fail = true;
+    await expect(configService.archiveRepository('a:latest')).rejects.toThrow('read only');
+    await expect(configService.removeRepository('a:latest')).rejects.toThrow('read only');
+    notes.fail = false;
+    expect(Object.keys(mockRepos)).toEqual(['a:latest']);
+    expect(mockDeleted).toEqual([]);
   });
 
   it('caps forks per name independently and preserves order', () => {

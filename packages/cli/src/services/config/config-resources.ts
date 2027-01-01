@@ -400,6 +400,7 @@ class ConfigService extends ConfigBackupStrategyService {
 
   async removeRepository(repoRef: string): Promise<void> {
     const { key, state, repos } = await this.loadRepositoryForWrite(repoRef);
+    await noteBasesOf(this.getEffectiveConfigName(), [[key, repos[key]]]);
     delete repos[key];
     await state.setRepositories(repos);
   }

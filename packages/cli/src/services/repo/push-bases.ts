@@ -15,9 +15,9 @@ import { configService } from '../config/config-resources.js';
 import {
   basesIn,
   basesNamedBy,
-  dropLeftBases,
   type LeftBase,
   noteLeftBases,
+  settleLeftBases,
 } from '../config/left-push-bases.js';
 import { outputService } from '../core/output.js';
 import { currentRequestContext } from '../core/request-context.js';
@@ -135,13 +135,13 @@ interface Order {
 
 interface Cleared {
   removed: BaseOrder[];
-  /** The named ones that stay on the machine, and why. */
+  /** Those that stay on the machine, whether a push record or a mark names them, and why. */
   left: readonly string[];
   reason: string;
 }
 
-const reasonIn = (error: unknown): string =>
-  machineWords(error instanceof Error ? error.message : String(error));
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 /** What a mark on the machine says that it is a base copy of a push of this app. */
 const markedFor = ({ datastores }: PushBasesAnswer, app: string | undefined): string[] =>
@@ -157,27 +157,28 @@ async function clearOn(order: Order, apps: ReadonlySet<string>): Promise<Cleared
   const { machine, of, debug } = order;
   const isBase = (guid: string): boolean => !apps.has(guid.toLowerCase());
   const named = order.named.filter(isBase);
-  const nothing = (reason: string): Cleared => ({ removed: [], left: named, reason });
+  let all = named;
+  const nothing = (reason: string): Cleared => ({ removed: [], left: all, reason });
   if (!(await configMachines()).includes(machine)) {
     return nothing(t('services.pushBases.goneMachine'));
   }
   try {
     const marked = markedFor(await askPushBases(machine, [], { debug }), of).filter(isBase);
-    const all = [...named, ...marked.filter((guid) => !named.some((one) => sameGuid(one, guid)))];
+    all = [...named, ...marked.filter((guid) => !named.some((one) => sameGuid(one, guid)))];
     if (all.length === 0) return nothing('');
-    return outcomeOf(named, await askPushBases(machine, all, { debug }));
+    return outcomeOf(all, await askPushBases(machine, all, { debug }));
   } catch (error) {
-    return nothing(reasonIn(error));
+    return nothing(machineWords(messageOf(error)));
   }
 }
 
-function outcomeOf(named: readonly string[], answer: PushBasesAnswer): Cleared {
+function outcomeOf(asked: readonly string[], answer: PushBasesAnswer): Cleared {
   const { orders, datastores } = answer;
   const open = orders.filter((one) => !isSettled(one, answer));
   const texts = [...open.map(({ text }) => text), ...datastores.map(({ error }) => error)];
   return {
     removed: orders.filter(({ verdict }) => verdict === 'removed'),
-    left: named.filter((guid) => {
+    left: asked.filter((guid) => {
       const said = orders.find((one) => sameGuid(one.guid, guid));
       return !said || !isSettled(said, answer);
     }),
@@ -231,27 +232,43 @@ function placesOf(bases: readonly LeftBase[]): Map<string, string[]> {
   return places;
 }
 
+/** The GUIDs that a config of this computer has as an app, or why nobody can say that here. Then none of the base copies goes. */
+async function appsHere(): Promise<{ apps: ReadonlySet<string> } | { reason: string }> {
+  // Such a place cannot see every config that may have one of them as an app.
+  if (currentRequestContext()) return { reason: t('services.pushBases.oneConfig') };
+  return await knownBases().then(
+    ({ apps }) => ({ apps }),
+    (error: unknown) => ({ reason: messageOf(error) })
+  );
+}
+
+interface Outcome {
+  removed: BaseOrder[];
+  settled: { machine: string; bases: string[] }[];
+  stays: LeftBase[];
+}
+
 /** Ask each machine, and name what stays there. */
 async function clearEverywhere(
   { name: repository, guid, only, debug }: GoneRepository,
   bases: readonly LeftBase[],
   home: string | undefined
-): Promise<{ removed: BaseOrder[]; stays: LeftBase[] }> {
-  // Such a place cannot see every config that may have one of them as an app, so it removes none and keeps the names.
-  const apps = currentRequestContext() ? undefined : (await knownBases()).apps;
-  const removed: BaseOrder[] = [];
-  const stays: LeftBase[] = [];
+): Promise<Outcome> {
+  const known = await appsHere();
+  const outcome: Outcome = { removed: [], settled: [], stays: [] };
   for (const [machine, named] of placesOf(bases)) {
     // While the app itself stays at its place, those of its other pushes stay there too.
     const of = only !== undefined && machine === home ? undefined : guid;
-    const done: Cleared = apps
-      ? await clearOn({ machine, named, of, debug }, apps)
-      : { removed: [], left: named, reason: t('services.pushBases.oneConfig') };
-    removed.push(...done.removed);
-    stays.push(...done.left.map((base) => ({ base, repository, guid, machines: [machine] })));
-    if (done.left.length > 0) sayLeft(repository, machine, done.reason);
+    const { removed, left, reason }: Cleared =
+      'apps' in known
+        ? await clearOn({ machine, named, of, debug }, known.apps)
+        : { removed: [], left: named, reason: known.reason };
+    outcome.removed.push(...removed);
+    outcome.settled.push({ machine, bases: named.filter((base) => !left.includes(base)) });
+    outcome.stays.push(...left.map((base) => ({ base, repository, guid, machines: [machine] })));
+    if (left.length > 0) sayLeft(repository, machine, reason);
   }
-  return { removed, stays };
+  return outcome;
 }
 
 async function clear(gone: GoneRepository): Promise<void> {
@@ -261,13 +278,16 @@ async function clear(gone: GoneRepository): Promise<void> {
   const config = (await configService.getCurrent()) ?? {};
   const bases = basesNamedBy(config, repository, record, only === undefined ? undefined : [only]);
   if (bases.length === 0) return;
-  const { removed, stays } = await clearEverywhere(gone, bases, await machineOf(record.placement));
+  const name = configService.getEffectiveConfigName();
+  // Before anything else, so that the names outlast whatever ends this run early.
+  const isNoted = await noteLeftBases(name, bases);
+  const home = await machineOf(record.placement);
+  const { removed, settled, stays } = await clearEverywhere(gone, bases, home);
   if (removed.length > 0) {
     outputService.info(t('services.pushBases.gone', { repository, room: roomOf(removed) }));
   }
-  const name = configService.getEffectiveConfigName();
-  const isNoted = stays.length === 0 || (await noteLeftBases(name, stays));
-  const open = new Set(isNoted ? [] : stays.map(({ base }) => base));
+  const isKept = (await settleLeftBases(name, settled, stays)) || isNoted;
+  const open = new Set(isKept ? [] : stays.map(({ base }) => base));
   await forgetBases(gone, new Set(bases.map(({ base }) => base).filter((base) => !open.has(base))));
 }
 
@@ -279,23 +299,30 @@ export async function clearPushBases(gone: GoneRepository): Promise<void> {
   try {
     await clear(gone);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    outputService.warn(t('services.pushBases.notCleared', { repository: gone.name, reason }));
+    const about = { repository: gone.name, reason: messageOf(error) };
+    outputService.warn(t('services.pushBases.notCleared', about));
   }
 }
 
 /** Those of `machine` are gone: the list of what is left does not need them any more. */
 export async function forgetLeftBases(machine: string, bases: readonly string[]): Promise<void> {
   const list = (await configService.getCurrent())?.leftCopies?.pushBases ?? {};
-  if (!bases.some((base) => list[base]?.machines.includes(machine))) return;
-  await dropLeftBases(configService.getEffectiveConfigName(), machine, bases);
+  const isListed = Object.entries(list).some(
+    ([base, { machines }]) =>
+      machines.includes(machine) && bases.some((guid) => sameGuid(guid, base))
+  );
+  if (!isListed) return;
+  await settleLeftBases(configService.getEffectiveConfigName(), [{ machine, bases }]);
 }
 
-/** The GUIDs, in lowercase, that this config knows as base copies. One with an entry of its own is an app. */
-export async function basesOfConfig(): Promise<ReadonlySet<string>> {
-  const bases = new Set(basesIn(await configService.getCurrent()).keys());
-  for (const { config } of await configService.listRepositories()) {
-    bases.delete(config.repositoryGuid.toLowerCase());
-  }
-  return bases;
+/**
+ * Those of these GUIDs, in lowercase, that this config knows as base copies. One that any config of this computer has as an app is none.
+ * It throws when a config cannot be read. The other configs are read only when this one names one of the GUIDs.
+ */
+export async function basesAmong(guids: readonly string[]): Promise<ReadonlySet<string>> {
+  const named = basesIn(await configService.getCurrent());
+  const bases = guids.map((guid) => guid.toLowerCase()).filter((guid) => named.has(guid));
+  if (bases.length === 0) return new Set();
+  const { apps } = await knownBases();
+  return new Set(bases.filter((guid) => !apps.has(guid)));
 }

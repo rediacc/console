@@ -9,6 +9,7 @@ import { andForPerson } from '../../utils/ai-asking.js';
 import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
 import { parseRef } from '../addressing/ref-parser.js';
 import { configService } from '../config/config-resources.js';
+import { noteBasesOf } from '../config/left-push-bases.js';
 import { liveNamed } from '../config/live-by-name.js';
 import { fullName } from '../config/short-name.js';
 import type { DeletedEntry } from './deleted-contract.js';
@@ -154,6 +155,10 @@ export async function forgetPush({ key, record, machine }: PushedCopy): Promise<
     Object.entries(now.pushState ?? {}).filter(([one]) => one !== machine)
   );
   const pushState = Object.keys(left).length > 0 ? left : undefined;
+  const gone = Object.fromEntries(
+    Object.entries(now.pushState ?? {}).filter(([one]) => one === machine)
+  );
+  await noteBasesOf(configService.getEffectiveConfigName(), [[key, { ...now, pushState: gone }]]);
   await configService.addRepository(key, { ...now, pushState });
   return Object.keys(left);
 }

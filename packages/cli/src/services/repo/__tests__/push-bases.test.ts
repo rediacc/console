@@ -29,9 +29,18 @@ const h = vi.hoisted(() => ({
   marks: {} as Record<string, string>,
   isServed: false,
   writeFails: false,
+  /** Why the configs of this computer cannot be read. */
+  unreadable: undefined as string | undefined,
+  /** What the config names as left at each time that a machine is asked. */
+  namesWhenAsked: [] as string[][],
+  /** A machine that lists, and does not answer to a removal. */
+  mute: undefined as string | undefined,
 }));
 vi.mock('../prune.js', () => ({
-  knownBases: () => Promise.resolve({ apps: h.apps, names: new Map(), bases: new Map() }),
+  knownBases: () =>
+    h.unreadable === undefined
+      ? Promise.resolve({ apps: h.apps, names: new Map(), bases: new Map() })
+      : Promise.reject(new Error(h.unreadable)),
 }));
 vi.mock('../../core/request-context.js', async (original) => ({
   ...(await original<object>()),
@@ -78,6 +87,7 @@ vi.mock('../../../utils/ai-asking.js', () => ({ isAiAsking: () => h.agent, logFo
 vi.mock('../../executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: ({ machineName, params }: { machineName: string; params: Params }) => {
+      h.namesWhenAsked.push(Object.keys(left() ?? {}));
       if (params.remove !== undefined) h.calls.push({ machine: machineName, params });
       return Promise.resolve(run(machineName, params));
     },
@@ -88,7 +98,9 @@ function run(machine: string, { remove }: Params) {
   if (h.older.has(machine)) {
     return { success: false, exitCode: 1, error: 'unknown function: repository_push_bases' };
   }
-  if (!(machine in h.disks)) return { success: false, exitCode: 255, error: 'no route to host' };
+  const isMute = remove !== undefined && h.mute === machine;
+  if (isMute || !(machine in h.disks))
+    return { success: false, exitCode: 255, error: 'no route to host' };
   const orders = (remove?.split(',') ?? []).map((guid) => {
     const isThere = h.disks[machine].includes(guid);
     const verdict = isThere ? (h.verdicts[guid] ?? 'removed') : 'not_there';
@@ -106,7 +118,7 @@ const marked = (machine: string) =>
   );
 
 import { basesNamedBy, noteBasesOf } from '../../config/left-push-bases.js';
-import { basesOfConfig, clearPushBases, roomOf } from '../push-bases.js';
+import { basesAmong, clearPushBases, roomOf } from '../push-bases.js';
 
 const gone = (more: object = {}) => clearPushBases({ name: 'shop:latest', guid: APP, ...more });
 const left = () => config().leftCopies?.pushBases;
@@ -134,7 +146,12 @@ beforeEach(() => {
   });
   Object.assign(h, { marks: {}, apps: new Set() });
   h.older.clear();
-  h.writeFails = false;
+  Object.assign(h, {
+    writeFails: false,
+    unreadable: undefined,
+    namesWhenAsked: [],
+    mute: undefined,
+  });
 });
 
 describe('the base copies of a deleted repository', () => {
@@ -181,6 +198,45 @@ describe('the base copies of a deleted repository', () => {
     });
     expect(said()).toMatch(/still on b: .*one config only/);
   });
+
+  it('stay everywhere, with their names in the config, when a config of this computer cannot be read', async () => {
+    h.unreadable = 'other (not JSON)';
+    const before = structuredClone(h.disks);
+    await gone();
+    expect(h.disks).toEqual(before);
+    expect(left()).toMatchObject({
+      [TO_B]: { machines: ['a', 'b'] },
+      [TO_C]: { machines: ['a', 'c'] },
+    });
+    expect(said()).toMatch(/still on b: other \(not JSON\)/);
+  });
+
+  it('have their names in the list before any machine is asked, so that a run that ends early keeps them', async () => {
+    await gone();
+    expect(h.namesWhenAsked[0]).toEqual([TO_B, TO_C]);
+    expect(left()).toBeUndefined();
+  });
+
+  it.each([
+    ['uses it', () => void (h.verdicts[OTHER] = 'busy'), 'in use'],
+    ['does not answer any more', () => void (h.mute = 'b'), 'no route to host'],
+  ])(
+    'are named also when only a mark says whose one is and the machine %s',
+    async (_what, prepare, why) => {
+      h.disks.b = [TO_B, OTHER];
+      h.disks.a = [TO_B, TO_C];
+      h.marks = { [OTHER]: APP };
+      prepare();
+      await gone();
+      expect(h.disks.b).toContain(OTHER);
+      expect(left()?.[OTHER]).toMatchObject({
+        repository: 'shop:latest',
+        guid: APP,
+        machines: ['b'],
+      });
+      expect(said()).toMatch(new RegExp(`still on b: .*${why}`));
+    }
+  );
 
   it('ask no machine when no push has kept one', async () => {
     record().pushState = { b: { lastPushAt: 'then', method: 'rsync' } };
@@ -285,9 +341,21 @@ describe('the names of base copies', () => {
     ]);
   });
 
-  it('are no apps for this config, unless an entry has the same GUID', async () => {
-    record().pushState = { b: { verifiedBase: APP }, c: { verifiedBase: TO_C } };
-    expect([...(await basesOfConfig())]).toEqual([TO_C]);
+  it('are no apps, unless some config of this computer has an app with the GUID', async () => {
+    h.apps = new Set([TO_B]);
+    expect([...(await basesAmong([TO_B, TO_C.toUpperCase(), OTHER]))]).toEqual([TO_C]);
+  });
+
+  it('are certain only when every config can be read, which nobody needs for other disks', async () => {
+    h.unreadable = 'other (not JSON)';
+    await expect(basesAmong([TO_B])).rejects.toThrow('not JSON');
+    expect([...(await basesAmong([OTHER]))]).toEqual([]);
+  });
+
+  it('stop the entry from leaving when they cannot be written down', async () => {
+    h.writeFails = true;
+    const entry = { repositoryGuid: APP, placement: { machine: 'a' }, ...record() } as never;
+    await expect(noteBasesOf('main', [['shop:latest', entry]])).rejects.toThrow('read only');
   });
 });
 

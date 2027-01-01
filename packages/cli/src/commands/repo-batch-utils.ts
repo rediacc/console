@@ -13,7 +13,7 @@ import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { repositoriesWithinLimits } from '../services/machine/listing-within-limits.js';
 import type { MachineConnectionLease } from '../services/machine/machine-connection.js';
 import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
-import { basesOfConfig } from '../services/repo/push-bases.js';
+import { basesAmong } from '../services/repo/push-bases.js';
 import { deployAllRepoKeys } from '../services/repo/repo-key-deployment.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
@@ -455,11 +455,13 @@ function partition<T>(all: readonly T[], isFirst: (one: T) => boolean): [T[], T[
 /** The `renderRepoList` step: resolve each repo's display name and print the listing the job produced. */
 async function renderRepoListOutput(output: string | undefined, machine: string): Promise<void> {
   const format = getOutputFormat();
-  // Without a config nothing is known as a base copy, and every row is shown.
-  const bases = await basesOfConfig().catch(() => new Set<string>());
+  const rows = repositoriesWithinLimits(parseRepositoryListOutput(output ?? '[]'));
+  const unused = rows.filter(({ mounted }) => mounted === false).map(({ name }) => String(name));
+  // Without a config, or with one that cannot be read, nothing is certain to be a base copy, and every row is shown.
+  const bases = await basesAmong(unused).catch(() => new Set<string>());
   // renet leaves out those that it knows. One of an older renet looks like any other disk, and only the push record says what it is.
   const [hidden, repositories] = partition(
-    repositoriesWithinLimits(parseRepositoryListOutput(output ?? '[]')),
+    rows,
     (row) => row.mounted === false && bases.has(String(row.name).toLowerCase())
   );
   const nameResolver = createRepoNameResolver(await loadGuidMap());

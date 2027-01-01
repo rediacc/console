@@ -100,6 +100,24 @@ describe('config prune: references to a machine no longer in the config', () => 
     });
   });
 
+  it('keeps the names of base copies of an app that it archives, and of a record without an entry', async () => {
+    const { state } = disk();
+    const push = (verifiedBase: string) => ({ hostinger: { ...PUSH, verifiedBase } });
+    if (state?.repos) {
+      state.repos.obsram.latest.pushState = push('b-archived');
+      state.repos.lost = { latest: { pushState: push('b-lost') } };
+    }
+    const analysis = await applyConfigPrune({ goneMachineRepos: true });
+    expect(analysis.orphanStateRepos).toEqual(['lost']);
+    expect(disk().leftCopies?.pushBases).toMatchObject({
+      'b-archived': {
+        ...{ repository: 'obsram:latest', guid: '11111111-1111-4111-8111-111111111111' },
+        machines: ['obs-lab', 'hostinger'],
+      },
+      'b-lost': { repository: 'lost:latest', machines: ['hostinger'] },
+    });
+  });
+
   it('archives every tag of a gone-machine repo with --gone-machine-repos, credentials kept', async () => {
     const analysis = await applyConfigPrune({ goneMachineRepos: true });
 

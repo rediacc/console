@@ -44,7 +44,7 @@ import {
 import { buildArchivedRecord } from './config-resources-resolve.js';
 import { flattenRepositories } from './flat-repositories.js';
 import { storedGrandTag } from './grand-tag.js';
-import { basesNamedBy, withLeftBases } from './left-push-bases.js';
+import { basesInRecords, keepBaseNames } from './left-push-bases.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
 import { updateSyncedConfig } from './synced-write.js';
 
@@ -344,6 +344,7 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   const { wantCerts, wantArchives, wantRefs } = selectBuckets(options);
 
   const archive = [...(cfg.resources?.deletedRepositories ?? [])];
+  const bases = basesInRecords(cfg);
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
   const arch: ArchiveClasses = wantArchives
     ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived), options.mayGo)
@@ -365,6 +366,7 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   // Runs after that so entries dropped above have their state records collected in the same pass rather than needing a second invocation.
   // A name that stays in a strategy keeps its record: the network id in it can still show where the app went.
   const orphanStateRepos = pruneOrphanStateRepos(cfg, namedByStrategies(cfg));
+  keepBaseNames(cfg, bases);
 
   return {
     staleCerts,
@@ -529,7 +531,6 @@ function pruneGonePushState(cfg: RdcConfig, state: PruneState): string[] {
   for (const [repo, tags] of Object.entries(state.repos ?? {})) {
     for (const [tag, runtime] of Object.entries(tags)) {
       const prefix = `state.repos.${repo}.${tag}.pushState`;
-      noteGoneBases(cfg, [repo, tag], runtime);
       dropped.push(...dropGonePushEntries(cfg, runtime, prefix));
     }
   }
@@ -537,24 +538,6 @@ function pruneGonePushState(cfg: RdcConfig, state: PruneState): string[] {
 }
 
 type RepoRuntimeRecord = NonNullable<PruneState['repos']>[string][string];
-
-/** The push records of gone machines name base copies, which are on the machine of the entry too. Their names stay in the config. */
-function noteGoneBases(
-  cfg: RdcConfig,
-  [repo, tag]: [string, string],
-  { pushState }: RepoRuntimeRecord
-): void {
-  const record = cfg.resources?.repositories?.[repo]?.tags[tag];
-  if (!record || !pushState) return;
-  const gone = Object.keys(pushState).filter((machine) => !machineExists(cfg, machine));
-  const placement = cfg.resources?.repositories?.[repo]?.placement;
-  const bases = basesNamedBy(cfg, `${repo}:${tag}`, { ...record, placement, pushState }, gone);
-  if (bases.length === 0) return;
-  cfg.leftCopies = {
-    ...cfg.leftCopies,
-    pushBases: withLeftBases(cfg.leftCopies?.pushBases, bases),
-  };
-}
 
 /** Drop one runtime record's pushState entries for gone machines; returns their paths. */
 function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix: string): string[] {

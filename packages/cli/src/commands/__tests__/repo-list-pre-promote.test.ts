@@ -10,6 +10,8 @@ const m = vi.hoisted(() => ({
   records: [] as object[],
   state: {},
   mounted: undefined as boolean | undefined,
+  /** The other configs of this computer. */
+  others: {} as Record<string, unknown>,
 }));
 vi.mock('../../i18n/index.js', () => ({ t: (key: string) => key }));
 vi.mock('../../services/core/output.js', () => ({
@@ -20,6 +22,17 @@ vi.mock('../../services/config/config-resources.js', () => ({
     listRepositories: () => Promise.resolve(m.records),
     getCurrent: () => Promise.resolve({ state: m.state }),
     getRepositoryGuidMap: () => Promise.resolve(m.names),
+    getCurrentName: () => 'main',
+    listArchivedRepositories: () => Promise.resolve([]),
+  },
+}));
+vi.mock('../../adapters/config-file-storage.js', () => ({
+  configFileStorage: {
+    list: () => Promise.resolve(['main', ...Object.keys(m.others)]),
+    load: (name: string) =>
+      m.others[name] === 'broken'
+        ? Promise.reject(new Error('not JSON'))
+        : Promise.resolve(m.others[name] ?? { state: m.state }),
   },
 }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
@@ -49,7 +62,7 @@ const { handleRepoList } = await import('../repo-batch-utils.js');
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ now: new Date('2027-01-31T12:00:00Z'), toFake: ['Date'] });
-  Object.assign(m, { format: 'table', records: [], mounted: false });
+  Object.assign(m, { format: 'table', records: [], mounted: false, others: {} });
   m.names = {
     g1: 'shop:latest',
     g2: 'shop:pre-promote-20261225',
@@ -79,6 +92,27 @@ describe('repo list and the base copies of pushes', () => {
     await handleRepoList({});
     expect(guids()).toEqual(['g1']);
     expect(m.info).toHaveBeenCalledWith('commands.repo.list.baseCopies');
+  });
+
+  it.each([
+    [
+      'has as an app',
+      {
+        resources: {
+          repositories: { mail: { tags: { latest: { repositoryGuid: 'g-foreign' } } } },
+        },
+      },
+    ],
+    [
+      'has as a deleted app',
+      { resources: { deletedRepositories: [{ repositoryGuid: 'g-foreign', deletedAt: 'then' }] } },
+    ],
+    ['may have, since it cannot be read', 'broken'],
+  ])('lists one that another config of this computer %s', async (_what, other) => {
+    m.others = { other };
+    await handleRepoList({});
+    expect(guids()).toEqual(['g1', 'g-foreign']);
+    expect(m.info).not.toHaveBeenCalledWith('commands.repo.list.baseCopies');
   });
 
   it('lists one that is mounted, and every disk that no push record names', async () => {

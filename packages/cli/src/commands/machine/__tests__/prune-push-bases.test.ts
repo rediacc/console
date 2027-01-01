@@ -71,6 +71,12 @@ vi.mock('../../../adapters/config-file-storage.js', () => ({
         : Promise.resolve(h.configs[name]),
   },
 }));
+vi.mock('../../../services/config/synced-write.js', () => ({
+  updateSyncedConfig: (name: string, change: (config: object) => object) => {
+    h.configs[name] = change(structuredClone(h.configs[name] as object));
+    return Promise.resolve();
+  },
+}));
 vi.mock('../../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (call: (typeof h.calls)[number]) => {
@@ -229,6 +235,30 @@ describe('the certain ones', () => {
       expect(process.exitCode).toBe(1);
     }
   );
+
+  it('leave the list of what is left once the machine has settled them, and one that stays keeps its name', async () => {
+    const note = (...machines: string[]) => ({
+      ...{ repository: 'shop:latest', guid: APP, since: 'then' },
+      machines,
+    });
+    const pushBases = {
+      [NAMED]: note('m1'),
+      [COPY]: note('m1', 'm2'),
+      [LOST]: note('m1'),
+      [MOVE]: note('m1'),
+    };
+    h.configs.main = { ...app(APP), leftCopies: { pushBases } };
+    h.stores[0].bases = [disk(NAMED), disk(COPY), disk(LOST)];
+    h.verdicts[LOST] = 'busy';
+    await prune('--yes');
+    expect(ordered()).toEqual([`${NAMED},${COPY},${LOST}`]);
+    // One goes, one is still on another machine, one is in use, and of the last this machine has said nothing.
+    expect(h.configs.main).toHaveProperty('leftCopies.pushBases', {
+      [COPY]: note('m2'),
+      [LOST]: note('m1'),
+      [MOVE]: note('m1'),
+    });
+  });
 
   it('are listed only with --dry-run, for an AI and inside a service, also with --yes', async () => {
     await prune('--dry-run', '--yes');

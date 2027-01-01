@@ -19,6 +19,12 @@ interface LeftPushBases {
 /** The part of an entry that says where its base copies are. */
 type Pushed = Pick<RepositoryConfig, 'repositoryGuid' | 'placement' | 'pushState'>;
 
+/** These are not on the machine any more, or an app by now. */
+interface Settled {
+  machine: string;
+  bases: readonly string[];
+}
+
 export interface LeftBase {
   base: string;
   /** The app or the fork that was pushed: its name, and its GUID. */
@@ -60,15 +66,26 @@ export function basesNamedBy(
   });
 }
 
+/** What all push records of a config name. One without an entry is that of the archived app with this name, where there is one. */
+export function basesInRecords(config: Pick<RdcConfig, 'state' | 'resources'>): LeftBase[] {
+  const { repositories, deletedRepositories = [] } = config.resources ?? {};
+  return Object.entries(config.state?.repos ?? {}).flatMap(([family, tags]) =>
+    Object.entries(tags).flatMap(([tag, { pushState }]) => {
+      const entry = repositories?.[family]?.tags[tag];
+      const { repositoryGuid = '', placement } = entry
+        ? { ...entry, placement: repositories[family].placement }
+        : (deletedRepositories.filter((one) => one.name === family && one.tag === tag).at(-1) ??
+          {});
+      return basesNamedBy(config, `${family}:${tag}`, { repositoryGuid, placement, pushState });
+    })
+  );
+}
+
 /** Every base copy that a config names, by its GUID in lowercase: in the push records, and in the list. With the entry it was pushed for. */
 export function basesIn(
-  config: Pick<RdcConfig, 'state' | 'leftCopies'> | null
+  config: Pick<RdcConfig, 'state' | 'resources' | 'leftCopies'> | null
 ): Map<string, string> {
-  const bases = Object.entries(config?.state?.repos ?? {}).flatMap(([family, tags]) =>
-    Object.entries(tags).flatMap(([tag, { pushState }]) =>
-      Object.values(pushState ?? {}).map(({ verifiedBase }) => [verifiedBase, `${family}:${tag}`])
-    )
-  );
+  const bases = basesInRecords(config ?? {}).map(({ base, repository }) => [base, repository]);
   const left = Object.entries(config?.leftCopies?.pushBases ?? {}).map(([base, { repository }]) => [
     base,
     repository,
@@ -83,7 +100,7 @@ export function basesIn(
 /** Change the list. False when the config could not be written. */
 async function edit(
   configName: string,
-  change: (list: LeftPushBases, config: RdcConfig) => LeftPushBases
+  change: (list: LeftPushBases) => LeftPushBases
 ): Promise<boolean> {
   try {
     await editLeftCopies(configName, 'pushBases', change);
@@ -97,13 +114,16 @@ async function edit(
 export const noteLeftBases = (configName: string, bases: readonly LeftBase[]): Promise<boolean> =>
   edit(configName, (list) => withLeftBases(list, bases));
 
-/** Entries go to the archive, which has no push records: what these still name is written down. */
+/**
+ * Entries or their push records leave the config: what these still name is written down before. It throws when that cannot be written,
+ * and then the caller takes nothing out.
+ */
 export async function noteBasesOf(
   configName: string,
   entries: readonly (readonly [name: string, record: Pushed])[]
 ): Promise<void> {
   if (entries.every(([name, record]) => basesNamedBy({}, name, record).length === 0)) return;
-  await edit(configName, (list, config) =>
+  await editLeftCopies(configName, 'pushBases', (list, config) =>
     withLeftBases(
       list,
       entries.flatMap(([name, record]) => basesNamedBy(config, name, record))
@@ -111,19 +131,34 @@ export async function noteBasesOf(
   );
 }
 
-/** These are not on `machine` any more. One that is on no machine leaves the list. */
-export async function dropLeftBases(
-  configName: string,
-  machine: string,
-  bases: readonly string[]
-): Promise<void> {
-  const gone = new Set(bases);
-  await edit(configName, (list) =>
-    Object.fromEntries(
-      Object.entries(list).flatMap(([base, one]) => {
-        const machines = one.machines.filter((at) => at !== machine || !gone.has(base));
-        return machines.length > 0 ? [[base, { ...one, machines }]] : [];
-      })
-    )
+/** The list without what is settled. One that is on no machine leaves it. */
+function withoutSettled(list: LeftPushBases, settled: readonly Settled[]): LeftPushBases {
+  const isSettled = (base: string, at: string): boolean =>
+    settled.some(
+      ({ machine, bases }) =>
+        machine === at && bases.some((one) => one.toLowerCase() === base.toLowerCase())
+    );
+  return Object.fromEntries(
+    Object.entries(list).flatMap(([base, one]) => {
+      const machines = one.machines.filter((at) => !isSettled(base, at));
+      return machines.length > 0 ? [[base, { ...one, machines }]] : [];
+    })
   );
+}
+
+/** Take out what is settled, and put in what stays. False when the config could not be written. */
+export const settleLeftBases = (
+  configName: string,
+  settled: readonly Settled[],
+  stays: readonly LeftBase[] = []
+): Promise<boolean> =>
+  edit(configName, (list) => withLeftBases(withoutSettled(list, settled), stays));
+
+/** A prune of the config drops entries and push records. Every name that no record has any more goes to the list, in the same write. */
+export function keepBaseNames(config: RdcConfig, before: readonly LeftBase[]): void {
+  const named = new Set(basesInRecords(config).map(({ base }) => base));
+  const lost = before.filter(({ base }) => !named.has(base));
+  if (lost.length === 0) return;
+  const pushBases = withLeftBases(config.leftCopies?.pushBases, lost);
+  config.leftCopies = { ...config.leftCopies, pushBases };
 }

@@ -56,6 +56,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getCurrent: () => Promise.resolve(structuredClone(current())),
     getCurrentName: () => 'main',
+    getEffectiveConfigName: () => 'main',
     getRepository: (key: string) => Promise.resolve(entryOf(key)),
     getLiveGrand: (key: string) => Promise.resolve(entryOf(key)),
     getLocalMachine: () => Promise.resolve({}),
@@ -79,6 +80,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
       h.asides.push(...news);
       return Promise.resolve();
     },
+  },
+}));
+vi.mock('../../services/config/synced-write.js', () => ({
+  updateSyncedConfig: (name: string, change: (config: object) => object) => {
+    if (h.saveFails) return Promise.reject(new Error('disk full'));
+    h.configs[name] = change(structuredClone(h.configs[name] as object));
+    return Promise.resolve();
   },
 }));
 vi.mock('../../services/repo/push-bases.js', () => ({
@@ -468,6 +476,20 @@ describe('repo delete of a pushed copy', () => {
     expect(h.asked).toEqual([]);
     expect(deletes()).toEqual([]);
     expect(tagsOf().test.pushState).toBeUndefined();
+  });
+
+  it('keeps the name of a base copy that nobody has settled when the record goes', async () => {
+    const verifiedBase = '33333333-3333-4333-8333-333333333333';
+    tagsOf().test.pushState = { away: { verifiedBase } };
+    h.saveFails = true;
+    await expect(handleRepoDelete('shop:test@away', { yes: true })).rejects.toThrow('notRecorded');
+    expect(tagsOf().test.pushState).toEqual({ away: { verifiedBase } });
+    h.saveFails = false;
+    await handleRepoDelete('shop:test@away', { yes: true });
+    expect(tagsOf().test.pushState).toBeUndefined();
+    expect(current().leftCopies?.pushBases).toMatchObject({
+      [verifiedBase]: { repository: 'shop:test', guid: GUID, machines: ['home', 'away'] },
+    });
   });
 
   it('names the same command when the config cannot be saved', async () => {

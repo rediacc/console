@@ -50,7 +50,7 @@
     "files": [
       "packages/cli/src/commands/config-prune-cmd.ts:193",
       "packages/cli/src/commands/config-prune-cmd.ts:230",
-      "packages/cli/src/services/config/config-prune.ts:601"
+      "packages/cli/src/services/config/config-prune.ts:584"
     ]
   }
 }
