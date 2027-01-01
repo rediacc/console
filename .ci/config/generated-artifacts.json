@@ -233,7 +233,7 @@
       "generator": "npx tsx packages/cli/scripts/embed-templates.ts",
       "gate": "check:test-cli",
       "deterministic": true,
-      "reason": "The CLI's `prebuild` script regenerates it on every build, so a stale copy never ships; no gate compares it to its render, and the CLI tests that import it are its only judge."
+      "reason": "The CLI's `prebuild` script regenerates it on every build, and packages/cli/src/templates/__tests__/embedded.test.ts holds the committed copy equal to the folders."
     },
     {
       "id": "well-known",

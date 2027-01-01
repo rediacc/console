@@ -450,6 +450,16 @@ ai_prepare() {
   ai_profile
 }
 
+# RustFS runs as the user 10001 of its image, and up() makes the folder as the user of the app. A container of the same
+# image that runs as root hands it over, once: a folder that is the store's already is left as it is. The folder itself goes
+# last, so a run that was cut off in the middle is not taken for one that is done.
+store_folder() {
+  renet compose -- run --rm --no-deps --user 0 --entrypoint sh rustfs \\
+    -c '[ "$(stat -c %u /data)" = 10001 ] && exit
+      for entry in /data/* /data/.[!.]*; do [ ! -e "$entry" ] || chown -R 10001:10001 "$entry" || exit 1; done
+      chown 10001:10001 /data'
+}
+
 up() {
   load_secrets || return 1
   mkdir -p data/web data/rustfs || return 1
@@ -458,6 +468,7 @@ up() {
   chmod 0700 data/web/cert-inbox || return 1
   load_images || return 1
   ai_prepare || return 1
+  store_folder || return 1
 
   renet compose -- up -d
 }
@@ -777,7 +788,7 @@ interface EmbeddedBlueprint {
 /** The app packages, by the name of their folder. */
 export const BLUEPRINTS: Record<string, EmbeddedBlueprint> = {
   'uptime-kuma': {
-    manifest: `{"name":"Uptime Kuma","does":"Watches websites and servers and sends a message when one is down","saidAs":["uptime","status page","monitoring","is my site down","ping","downtime","website down alert","tell me when my site is down"],"kind":"web","needs":{"memoryGb":1,"diskGb":3,"domain":"useful"},"asks":[],"answers":{"image":"louislam/uptime-kuma","image_by":"maker","reach":"web_only","web_port":3001,"ports":[],"database":["none"],"helpers":[],"data":["/app/data"],"first_admin":"open_setup_page","signup_open":"no","public_address":"not_needed","memory":"1gb","accept_licence":"no","buy_licence":"no","needs_mail":"no","extra_rights":"no","needs_graphics_card":"no","names":{}},"reach":{"proposes":"login","breaks":["webhooks"]},"blocks":[{"use":"web","id":"app","image":"louislam/uptime-kuma:2.5.13-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa","port":3001,"public":true,"env":{"UPTIME_KUMA_DB_TYPE":"sqlite","UPTIME_KUMA_HOST":"0.0.0.0"},"kept":[{"folder":"app","in":"/app/data"}],"scratch":["/run/nscd","/var/cache/nscd"]},{"use":"process","id":"setup","sameAs":"app","onlyForSteps":true,"env":{"ADMIN_PASSWORD":"{{password:admin}}","APP_ADDRESS":"http://app:3001"},"files":[{"file":"first-admin.cjs","in":"/app/extra/first-admin.cjs"}]},{"use":"health","program":"app","withinSeconds":180,"with":"curl","port":3001,"path":"/"},{"use":"passwords","ids":["admin"]}],"steps":[{"id":"first-admin","program":"setup","command":["node","/app/extra/first-admin.cjs"],"withinSeconds":90}],"firstAdmin":{"how":"step","step":"first-admin","user":"admin","password":"admin"},"undo":["remove-repository"],"notOffered":"This app was not tested on a machine yet."}`,
+    manifest: `{"name":"Uptime Kuma","does":"Watches websites and servers and sends a message when one is down","saidAs":["uptime","status page","monitoring","is my site down","ping","downtime","website down alert","tell me when my site is down"],"kind":"web","needs":{"memoryGb":1,"diskGb":3,"domain":"useful"},"asks":[],"answers":{"image":"louislam/uptime-kuma","image_by":"maker","reach":"web_only","web_port":3001,"ports":[],"database":["none"],"helpers":[],"data":["/app/data"],"first_admin":"open_setup_page","signup_open":"no","public_address":"not_needed","memory":"1gb","accept_licence":"no","buy_licence":"no","needs_mail":"no","extra_rights":"no","needs_graphics_card":"no","names":{}},"reach":{"proposes":"login","breaks":["webhooks"]},"blocks":[{"use":"web","id":"app","image":"louislam/uptime-kuma:2.5.14-slim@sha256:6ac8eceb49528f1497052c4e019aa73723e0b2da45e4f56f67c7a68f94836a65","port":3001,"public":true,"env":{"UPTIME_KUMA_DB_TYPE":"sqlite","UPTIME_KUMA_HOST":"0.0.0.0"},"kept":[{"folder":"app","in":"/app/data"}],"scratch":["/run/nscd","/var/cache/nscd"]},{"use":"process","id":"setup","sameAs":"app","onlyForSteps":true,"env":{"ADMIN_PASSWORD":"{{password:admin}}","APP_ADDRESS":"http://app:3001"},"files":[{"file":"first-admin.cjs","in":"/app/extra/first-admin.cjs"}]},{"use":"health","program":"app","withinSeconds":180,"with":"curl","port":3001,"path":"/"},{"use":"passwords","ids":["admin"]}],"steps":[{"id":"first-admin","program":"setup","command":["node","/app/extra/first-admin.cjs"],"withinSeconds":90}],"firstAdmin":{"how":"step","step":"first-admin","user":"admin","password":"admin"},"undo":["remove-repository"],"notOffered":"This app was not tested on a machine yet."}`,
     files: {
       'first-admin.cjs': `/**
  * Makes the first admin of Uptime Kuma, which offers only a setup page for that.
