@@ -287,7 +287,7 @@ describe('the folder of the store', () => {
   }
 
   it('is handed to the user of the store once', () => {
-    expect(handOver(7111)).toBe('chown -R 10001:10001 /data');
+    expect(handOver(7111)).toBe('chown 10001:10001 /data');
     expect(handOver(10001)).toBe('');
   });
 

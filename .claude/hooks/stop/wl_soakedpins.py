@@ -298,6 +298,7 @@ def tree_in_use(root, proc="/proc"):
     for pid in pids:
         try:
             raw = pathlib.Path(proc, pid, "cmdline").read_bytes()
+            start = os.readlink(os.path.join(proc, pid, "cwd"))
         except OSError:
             continue  # it has ended, or it is another user's
         argv = [os.fsdecode(word) for word in raw.split(b"\0")]
@@ -306,7 +307,7 @@ def tree_in_use(root, proc="/proc"):
             and os.path.basename(argv[0]).startswith("python")
             and os.path.basename(argv[1]) == "lease_weight.py"
             and argv[2] == "--heavy"
-            and os.path.realpath(argv[3]) == here
+            and os.path.realpath(os.path.join(start, argv[3])) == here
         ):
             return True
     return False

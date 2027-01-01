@@ -109,10 +109,13 @@ ai_prepare() {
 }
 
 # RustFS runs as the user 10001 of its image, and up() makes the folder as the user of the app. A container of the same
-# image that runs as root hands it over, once: a folder that is the store's already is left as it is.
+# image that runs as root hands it over, once: a folder that is the store's already is left as it is. The folder itself goes
+# last, so a run that was cut off in the middle is not taken for one that is done.
 store_folder() {
   renet compose -- run --rm --no-deps --user 0 --entrypoint sh rustfs \
-    -c '[ "$(stat -c %u /data)" = 10001 ] || chown -R 10001:10001 /data'
+    -c '[ "$(stat -c %u /data)" = 10001 ] && exit
+      for entry in /data/* /data/.[!.]*; do [ ! -e "$entry" ] || chown -R 10001:10001 "$entry" || exit 1; done
+      chown 10001:10001 /data'
 }
 
 up() {

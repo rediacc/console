@@ -262,8 +262,9 @@ def test_a_same_day_stamp_does_not_run_it_again(tmp_path) -> None:
     assert len(spawned) == 2
 
 
-def _process(proc, pid: str, *argv: str) -> None:
+def _process(proc, pid: str, *argv: str, cwd: str = "/") -> None:
     (proc / pid).mkdir(parents=True)
+    (proc / pid / "cwd").symlink_to(cwd)
     (proc / pid / "cmdline").write_bytes(b"\0".join(word.encode() for word in argv) + b"\0")
 
 
@@ -283,6 +284,16 @@ def test_a_heavy_run_in_the_tree_leaves_the_day_for_a_later_stop(tmp_path) -> No
     (proc / "41" / "cmdline").unlink()
     assert SP.run_daily(root, "development", DAY1, spawn=spawned.append, in_use=in_use) is not None
     assert spawned == [str(root)]
+
+
+def test_a_heavy_run_that_names_its_folder_from_within_is_seen(tmp_path) -> None:
+    """Review 613e5bba.1: `--heavy .` is meant from the folder of the run, not from the one of the hook."""
+    proc, root = tmp_path / "proc", tmp_path / "tree"
+    (root / "packages").mkdir(parents=True)
+    wrapper = ".ci/rediacc_ci/dev/lease_weight.py"
+    _process(proc, "41", "python3", wrapper, "--heavy", "..", "npx", cwd=str(root / "packages"))
+    assert SP.tree_in_use(root, str(proc)) is True
+    assert SP.tree_in_use(tmp_path, str(proc)) is False
 
 
 @pytest.mark.parametrize(
