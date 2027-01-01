@@ -300,12 +300,17 @@ _QUOTED = re.compile(r"""'[^']*'?|"(?:\\.|[^"\\])*"?""")
 _SEPARATOR = re.compile(r"[;&|]+")
 
 
-def host_commands(line: str) -> list[str]:
-    """The commands of a line that run on the host: those between its separators outside of quotes that are no container run."""
+def changes_owner_on_host(line: str) -> bool:
+    """Whether a command of the line changes ownership on the host. The line is cut at its separators outside of quotes, and its comment says nothing. Only a container run that stands before the owner change in the same command takes it along."""
     plain = _QUOTED.sub(lambda m: "_" * len(m.group()), line)
-    cuts = [0, *(at for m in _SEPARATOR.finditer(plain) for at in m.span()), len(line)]
-    parts = [line[a:b] for a, b in zip(cuts[::2], cuts[1::2], strict=True)]
-    return [part for part in parts if not _CONTAINER_RUN.search(part)]
+    end = re.search(r"(?:^|\s)#", plain)
+    stop = end.start() if end else len(line)
+    cuts = [0, *(at for m in _SEPARATOR.finditer(plain, 0, stop) for at in m.span()), stop]
+    for a, b in zip(cuts[::2], cuts[1::2], strict=True):
+        change, run = _OWNER_CMD.search(line[a:b]), _CONTAINER_RUN.search(line[a:b])
+        if change and not (run and run.start() < change.start()):
+            return True
+    return False
 
 
 def host_owner_refusals(text: str) -> list[str]:
@@ -321,7 +326,7 @@ def host_owner_refusals(text: str) -> list[str]:
             continue
         if n - 1 != inside and _CONTAINER_RUN.search(line):
             inside, column = container_script_end(lines, n - 1)
-        if any(_OWNER_CMD.search(command) for command in host_commands(line)):
+        if changes_owner_on_host(line):
             out.append("line %d: host-side owner change (run it in a one-shot container)" % n)
         elif _HIDDEN_CHMOD.match(line):
             out.append("line %d: chmod hides its failure behind `|| true`" % n)
@@ -381,6 +386,8 @@ def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None
         _SCRIPT + "'\n  chown 1:1 ./data\n",
         "  docker run --rm img sh -c 'true' && chown 1:1 ./data\n",
         "  docker run --rm img true || chown 1:1 ./data\n",
+        "  chown 1:1 ./data # docker run\n",
+        "  chown 1:1 $(docker run --rm img ls)\n",
         "  docker run --rm img true # it's\n  chown 1:1 ./data\n  echo 'x'\n",
         _SCRIPT + "\n}\n",
         _SCRIPT.replace("renet compose -- run", "sudo env") + "'\n",
