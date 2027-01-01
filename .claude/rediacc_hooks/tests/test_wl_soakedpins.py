@@ -262,6 +262,48 @@ def test_a_same_day_stamp_does_not_run_it_again(tmp_path) -> None:
     assert len(spawned) == 2
 
 
+def _process(proc, pid: str, *argv: str) -> None:
+    (proc / pid).mkdir(parents=True)
+    (proc / pid / "cmdline").write_bytes(b"\0".join(word.encode() for word in argv) + b"\0")
+
+
+def test_a_heavy_run_in_the_tree_leaves_the_day_for_a_later_stop(tmp_path) -> None:
+    """2027-01-01: the verb's `npm ci` took the packages away under a writer's whole vitest run."""
+    proc, root, spawned = tmp_path / "proc", tmp_path / "tree", []
+    root.mkdir()
+    wrapper = ".ci/rediacc_ci/dev/lease_weight.py"
+    _process(proc, "41", "/usr/bin/python3", wrapper, "--heavy", str(root), "npx", "vitest", "run")
+
+    def in_use(r) -> bool:
+        return SP.tree_in_use(r, str(proc))
+
+    assert SP.run_daily(root, "development", DAY1, spawn=spawned.append, in_use=in_use) is None
+    assert spawned == []
+    assert not SP.stamp_path(root).exists()
+    (proc / "41" / "cmdline").unlink()
+    assert SP.run_daily(root, "development", DAY1, spawn=spawned.append, in_use=in_use) is not None
+    assert spawned == [str(root)]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ("python3", ".ci/rediacc_ci/dev/lease_weight.py", "--heavy", "/another/checkout", "npx"),
+        ("grep", ".ci/rediacc_ci/dev/lease_weight.py", "--heavy", "{root}", "x"),
+        ("python3", "other.py", "--heavy", "{root}", "npx"),
+        ("python3", ".ci/rediacc_ci/dev/lease_weight.py"),
+    ],
+)
+def test_other_processes_do_not_hold_the_daily_route(tmp_path, argv) -> None:
+    proc = tmp_path / "proc"
+    _process(proc, "41", *(word.replace("{root}", str(tmp_path)) for word in argv))
+    assert SP.tree_in_use(tmp_path, str(proc)) is False
+
+
+def test_an_unreadable_proc_starts_nothing(tmp_path) -> None:
+    assert SP.tree_in_use(tmp_path, str(tmp_path / "none")) is True
+
+
 def test_the_landing_tree_never_runs_it(tmp_path) -> None:
     spawned: list[str] = []
     assert SP.run_daily(tmp_path, "landing", DAY1, spawn=spawned.append) is None

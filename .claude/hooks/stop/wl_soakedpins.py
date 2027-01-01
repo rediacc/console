@@ -288,10 +288,34 @@ def _write_stamp(root, doc):
     os.replace(tmp, path)
 
 
-def run_daily(root, role, now=None, spawn=None):
-    """Claim today's run and start the verb, at most once per UTC day. Returns the claim written, or None when nothing started this stop: nothing was due, the spawn failed (the stamp then records `state: spawn-failed` with the error and `failed_day`, which is how a caller tells the two apart), or the stamp could not be written. `spawn(root)` starts the detached runner and defaults to this file's `--run`; a test passes a fake. Never raises: the route is housekeeping and must not stop a stop."""
+def tree_in_use(root, proc="/proc"):
+    """True while a heavy run works in this checkout: `lease_weight.py --heavy <root> ...`, the wrapper every test, type check and build of an agent goes through. The verb runs `npm ci` in the same tree, which takes the packages away from under such a run (2027-01-01: a whole vitest run, a lint and a contract check of a writer failed on half-written packages). A tool that only reads the words is not counted: the script has to be the word behind an interpreter. An unreadable /proc reads True, so nothing is started on a guess."""
+    here = os.path.realpath(str(root))
     try:
-        if not due(root, role, now):
+        pids = [name for name in os.listdir(proc) if name.isdigit()]
+    except OSError:
+        return True
+    for pid in pids:
+        try:
+            raw = pathlib.Path(proc, pid, "cmdline").read_bytes()
+        except OSError:
+            continue  # it has ended, or it is another user's
+        argv = [os.fsdecode(word) for word in raw.split(b"\0")]
+        if (
+            len(argv) > 3
+            and os.path.basename(argv[0]).startswith("python")
+            and os.path.basename(argv[1]) == "lease_weight.py"
+            and argv[2] == "--heavy"
+            and os.path.realpath(argv[3]) == here
+        ):
+            return True
+    return False
+
+
+def run_daily(root, role, now=None, spawn=None, in_use=tree_in_use):
+    """Claim today's run and start the verb, at most once per UTC day. Returns the claim written, or None when nothing started this stop: nothing was due, a heavy run works in the tree (`in_use`; the day stays unclaimed, so a later stop tries again), the spawn failed (the stamp then records `state: spawn-failed` with the error and `failed_day`, which is how a caller tells the two apart), or the stamp could not be written. `spawn(root)` starts the detached runner and defaults to this file's `--run`; a test passes a fake. Never raises: the route is housekeeping and must not stop a stop."""
+    try:
+        if not due(root, role, now) or in_use(root):
             return None
         claim = {"day": _today(now), "state": "started", "rc": None}
         _write_stamp(root, claim)
