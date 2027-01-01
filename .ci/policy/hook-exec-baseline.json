@@ -83,7 +83,8 @@
       "2026-12-26: block_session_kill added at 266 (242 lines measured) and block_wrapped_bench_wipe added at 194 (177 lines measured), each pinned at measured * (1 + slack / 2) as --write-budgets pins a new key (PR-TASK a43284ad). The first landed in a466104407 without a budget; the second is the pre-bash guard refusing a bench wipe under `timeout`, piped through `tail` or `head`, or sent to /dev/null.",
       "2026-12-30: block_review_file_shell_write raised 1756 -> 1804 by hand. A tracked script the guard does not parse (TypeScript, shell) is judged by the lines its uncommitted edit adds, as a Python one already is; an edit of path-trace.ts had sent every run of it to the refusal. A name that holds a review path counts as one, and a second copy of a line counts as added (review 8d1ee48e.1).",
       "2026-12-30: block_roundlog_truncate raised 2169 -> 2183 by hand. A text that an edit script names before it replaces or pairs it is no path (c45ef42f52, landed as 0518459a81), and a side of `+` stays one.",
-      "2026-12-31: block_roundlog_truncate raised 2183 -> 2212 by hand. A git read whose words are all written out takes no text of the program and changes no file, so an edit script that also asks `git show` in a folder held by a name is no longer refused for the comment it lays (e1b23515ae, four controls)."
+      "2026-12-31: block_roundlog_truncate raised 2183 -> 2212 by hand. A git read whose words are all written out takes no text of the program and changes no file, so an edit script that also asks `git show` in a folder held by a name is no longer refused for the comment it lays (e1b23515ae, four controls).",
+      "2027-01-01: block_roundlog_truncate raised 2212 -> 2252 by hand. An edit script whose paths are all written out is followed through a helper with `*pairs` and through one `%s`, so a regular expression or a comment opener beside it is no longer taken for a log (#3fc9f680, two admissions and eight refusals, each with a counter-test)."
     ],
     "processesPerCall": {
       "slack": 0.25,
@@ -172,7 +173,7 @@
         "block_rebase_over_foreign_dirt": 393,
         "block_renet_untested_push": 440,
         "block_review_file_shell_write": 1804,
-        "block_roundlog_truncate": 2212,
+        "block_roundlog_truncate": 2252,
         "block_second_branch": 204,
         "block_second_open_pr": 541,
         "block_self_matching_pgrep": 266,

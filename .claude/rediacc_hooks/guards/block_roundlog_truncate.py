@@ -1405,9 +1405,9 @@ class _PythonReader:
         for arg, kw_default in zip(args.kwonlyargs, args.kw_defaults, strict=True):
             if kw_default is not None:
                 self.bind(arg.arg, self.get(kw_default))
-        for star in (args.vararg, args.kwarg):
-            if star is not None:
-                self.bind(star.arg, _UNK)
+        # `*rest` holds what the calls pass beyond the named ones (`rest`); a function no call reaches leaves it unbound, which the last walk reads as `unk`.
+        if args.kwarg is not None:
+            self.bind(args.kwarg.arg, _UNK)
         outer, self.scope = self.scope, node.name
         self.block(node.body)
         self.scope = outer
@@ -1518,6 +1518,15 @@ class _PythonReader:
         if isinstance(node, ast.Subscript):
             self.get(node.slice)
             value = self.get(node.value)
+            if (
+                isinstance(node.slice, ast.Slice)
+                and value is not None
+                and value.kind == "data"
+                and not isinstance(node.value, (ast.List, ast.Tuple))
+                and not any(t.startswith(_UNKNOWN_DIR) for t in value.lits or ())
+            ):
+                # A part of a text is another text (`'Ybabysit-1.md'[1:]`); only a list written out in place keeps its items. A partly known path is `elem`'s to judge.
+                return _DATA
             return _UNK if value is not None and value.kind == "handle" else self.elem(value)
         if isinstance(node, ast.BinOp):
             left, right = self.get(node.left), self.get(node.right)
@@ -1537,6 +1546,8 @@ class _PythonReader:
                 joined = frozenset(a + b for a in left.lits for b in right.lits)
                 if len(joined) <= _MAX_LITS and all(len(s) <= 512 for s in joined):
                     return _V("data", joined)
+            if isinstance(node.op, ast.Mod) and left.lits and right.lits:
+                return _V("data", self.formatted(left.lits, right.lits))
             return _DATA
         if isinstance(node, (ast.BoolOp, ast.IfExp)):
             parts = node.values if isinstance(node, ast.BoolOp) else [node.body, node.orelse]
@@ -1612,6 +1623,15 @@ class _PythonReader:
         self.lost.append("a %s expression" % type(node).__name__)
         return _UNK
 
+    def formatted(self, formats: frozenset[str], values: frozenset[str]) -> frozenset[str] | None:
+        """The texts `'__tests__/%s.test.ts' % name` spells when the format holds one plain `%s` and `name` is a finite set of literals, as an f-string with one hole does; None for any other format."""
+        if any(f.count("%") != 1 or "%s" not in f for f in formats):
+            return None
+        spelled = frozenset(f.replace("%s", v) for f in formats for v in values)
+        return (
+            spelled if len(spelled) <= _MAX_LITS and all(len(t) <= 512 for t in spelled) else None
+        )
+
     def fixed_name(self, node: ast.JoinedStr) -> str | None:
         """The file name an f-string path ends in, when the literal text after its last hole holds the last `/`: `f'{d}/x.json'` names `x.json` whatever `d` is. None otherwise."""
         tail = ""
@@ -1672,6 +1692,24 @@ class _PythonReader:
         self.lost.append("a call of something this reader cannot name")
         return _UNK
 
+    def rest(self, args: ast.arguments, values: list[_V | None], dynamic: bool) -> None:
+        """Bind a function's `*rest` to what one call passes beyond its named parameters: the join of those values, so an edit helper `def sub(path, *pairs)` called with literal pairs holds text. Only data and paths are carried, and no text with a word that could spell a log; a handle, a function or an argument list spelled at run time (`*xs`) leaves it `unk`, since iterating over it would hide what it holds."""
+        if args.vararg is None:
+            return
+        value = self.display(values)
+        if (
+            dynamic
+            or (value is not None and value.kind not in ("data", "path"))
+            or any(
+                _word_could_name_log(word)
+                for v in values
+                for text in (v.lits if v is not None and v.lits else ())
+                for word in (text, *re.split(r"[\s'\"`;|&()]+", text))
+            )
+        ):
+            value = _UNK
+        self.bind(args.vararg.arg, value)
+
     def invoke(self, func: _V, given: _V | None) -> _V | None:
         """Call a function VALUE this reader was only handed (`map(os.remove, xs)`, a `key=`): its arguments are not known one by one, so a local one gets `given` for every parameter and any other is called with unknown arguments."""
         if not func.lits:
@@ -1683,6 +1721,7 @@ class _PythonReader:
             args = local.args
             for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs):
                 self.bind(arg.arg, given)
+            self.rest(args, [given], False)
             return self.rets.get(canon if canon.startswith("lambda:") else canon[6:])
         return self.dispatch(canon, None, [], {}, True)
 
@@ -1714,6 +1753,7 @@ class _PythonReader:
                 self.bind(arg.arg, kw[arg.arg])
             elif dynamic:
                 self.bind(arg.arg, _UNK)
+        self.rest(args, pos[len(named) :], dynamic)
         return self.rets.get(canon if canon.startswith("lambda:") else key)
 
     def opened(self, target: _V | None, mode: _V | None, has_mode: bool, dynamic: bool) -> _V:

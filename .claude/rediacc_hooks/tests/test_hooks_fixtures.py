@@ -3,6 +3,7 @@
 Everything that could be data is in hookcases.STATIC. What is left is here because the guard's subject is not the command string: it is the state of a git index, the answer a `gh` call gives, or whether a file exists. Each block builds exactly what its guard reads and tears it down again.
 """
 
+import importlib
 import json
 import os
 import pathlib
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import types
 
 import pytest
 
@@ -3477,3 +3479,119 @@ def test_listed_archives_and_long_option_values_c988ab31_ff2ccadb(tmp_path):
         if rc != want:
             wrong.append((stem, command, rc, want, err[:160]))
     assert not wrong, "\n".join(map(repr, wrong))
+
+
+# An edit script over literal paths is FOLLOWED to them (#3fc9f680). Both admitted rows are refusals of 2027-01-01, shortened: the first held a regular expression whose ` *` reads as a bare star, in play because an inserted comment says "reports" and another text says "spawned"; the second a `'/**'` put to `startswith`, in play because a text says "executor". Neither names a round log, and every path they write is written out. An `re` argument is NOT simply left out of play: the same program with the log's name built from parts would then pass.
+_RE_STAR = (
+    "import re\n"
+    "s = 'As many open reports of others as one page shows; spawned'\n"
+    "s, n = re.subn(r'\\n *\"go-skip\\|a/b_test\\.go\\|[^\\n]*\\n', '\\n', s)\n"
+)
+_EDIT_HELPER = (
+    "def sub(p, *ab):\n"
+    "    s = open(p).read()\n"
+    "    for a, b, n in ab:\n"
+    "        assert s.count(a) == n\n"
+    "        s = s.replace(a, b)\n"
+    "    open(p, 'w').write(s)\n"
+)
+_FOLLOWED_EDITS = {
+    "a helper that takes its pairs as *ab, beside a regular expression": (
+        _RE_STAR + _EDIT_HELPER + "sub('web/src/LostPasskey.tsx', ('a', 'b', 1), ('c', 'd', 2))\n"
+        "for p in ('agent/plans/PLAN-a.md', 'agent/plans/PLAN-b.md'): sub(p, ('a', 'b', 1))\n"
+        "open('.ci/config/skip.json', 'w').write(s)\n",
+        (
+            "        self.bind(args.vararg.arg, value)\n",
+            "        self.bind(args.vararg.arg, _UNK)\n",
+        ),
+    ),
+    "a path of one %s over literal names, beside a comment opener that is compared": (
+        (
+            "s = open('server.ts').read()\n"
+            "note = '/** Append the executor notices */'\n"
+            "s = '\\n'.join(l for l in s.splitlines() if not l.startswith(('* ', '/**')))\n"
+            "for f in ('shared', 'recording'):\n"
+            "    p = '__tests__/%s.test.ts' % f\n"
+            "    t = open(p).read().replace('a', 'b')\n"
+            "    open(p, 'w').write(t)\n"
+        ),
+        ("isinstance(node.op, ast.Mod) and", "isinstance(node.op, ast.MatMult) and"),
+    ),
+}
+# Each row writes a log, or may; beside it, the one widening of the guard that would let it pass.
+_UNRESOLVED_PASSES = (
+    "lost = bool(reader.lost) or any(not site for site in reader.sites)",
+    "lost = bool(reader.lost)",
+)
+_LOG_EDITS = {
+    "the log as one of the files of the same helper": (
+        _EDIT_HELPER + "sub('a.tsx', ('a', 'b', 1))\nsub('agent/pr-babysit-1.md', ('a', 'b', 1))\n",
+        (
+            "if lost or any(_literal_names_log(text) for text in literals):",
+            "if lost:",
+        ),
+    ),
+    "a pattern handed to glob.glob, its matches handed to the helper": (
+        "import glob\n"
+        + _EDIT_HELPER
+        + "for p in glob.glob('agent/*.md'): sub(p, ('a', 'b', 1))\n",
+        _UNRESOLVED_PASSES,
+    ),
+    "a pattern whose matches are spread into *ps": (
+        (
+            "import glob\ndef w(*ps):\n    for p in ps: open(p, 'w').write('')\n"
+            "w('a.md', *glob.glob('agent/*.md'))\n"
+        ),
+        ("            dynamic\n            or (value", "            (value"),
+    ),
+    "the log's name built from parts, as the second of *ps": (
+        (
+            "def w(*ps):\n    for p in ps: open(p, 'w').write('')\n"
+            "w('a.md', 'agent/pr-baby' + 'sit-1.md')\n"
+        ),
+        ("pos[len(named) :], dynamic)", "pos[len(named) : len(named) + 1], dynamic)"),
+    ),
+    "the log's name built from parts through %s": (
+        "for name in ('baby' + 'sit-1', 'notes'): open('agent/pr-%s.md' % name, 'w').write('')\n",
+        ("for f in formats for v in values)", "for f in formats for v in sorted(values)[1:])"),
+    ),
+    "a name cut out of a longer text": (
+        "open('agent/pr-%s' % 'Ybabysit-1.md'[1:], 'w').write('')\n",
+        ("isinstance(node.slice, ast.Slice)", "isinstance(node.slice, ast.Pass)"),
+    ),
+    "a path from argv through %s": (
+        "import sys\nopen('agent/%s.md' % sys.argv[1], 'w').write('')\n",
+        _UNRESOLVED_PASSES,
+    ),
+    "an open file handed on in *hs and cut to nothing": (
+        "def w(*hs):\n    for h in hs: h.truncate(0)\nw(open('agent/pr-baby' + 'sit-1.md', 'a'))\n",
+        ('value.kind not in ("data", "path")', 'value.kind not in ("data", "path", "handle")'),
+    ),
+}
+
+
+def _roundlog_refuses(program, change=None):
+    """Does the round-log guard refuse `program` as a python heredoc, its source with `change` (old, new) put in when given?"""
+    guard = importlib.import_module("rediacc_hooks.guards.block_roundlog_truncate")
+    if change is not None:
+        source = pathlib.Path(guard.__file__).read_text(encoding="utf-8")
+        assert source.count(change[0]) == 1, change[0]
+        changed = types.ModuleType(guard.__name__)
+        changed.__file__ = guard.__file__
+        exec(compile(source.replace(*change), guard.__file__, "exec"), changed.__dict__)
+        guard = changed
+    return guard._command_truncates("python3 - <<'E'\n%sE" % program, str(ROOT))
+
+
+@pytest.mark.parametrize("name", _FOLLOWED_EDITS)
+def test_an_edit_script_over_literal_paths_is_followed_3fc9f680(name):
+    program, without = _FOLLOWED_EDITS[name]
+    assert not _roundlog_refuses(program)
+    assert _roundlog_refuses(program, without), "the control does not put a log in play"
+
+
+@pytest.mark.parametrize("name", _LOG_EDITS)
+def test_an_edit_script_that_may_write_the_log_is_refused_3fc9f680(name):
+    program, too_wide = _LOG_EDITS[name]
+    assert _roundlog_refuses(_RE_STAR + program)
+    assert not _roundlog_refuses(_RE_STAR + program, too_wide), "the widening changes nothing here"
