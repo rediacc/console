@@ -277,7 +277,7 @@ _HIDDEN_CHMOD = re.compile(r"""^\s*(?:sudo\s+)?chmod\b[^\n#]*\|\|\s*true\b""")
 
 def _closed(command: str) -> bool:
     try:
-        shlex.split(command)
+        shlex.split(command, comments=True)  # a quote in a comment opens nothing
     except ValueError:
         return False
     return True
@@ -296,6 +296,18 @@ def container_script_end(lines: list[str], start: int) -> tuple[int, int]:
     return start, 0
 
 
+_QUOTED = re.compile(r"""'[^']*'?|"(?:\\.|[^"\\])*"?""")
+_SEPARATOR = re.compile(r"[;&|]+")
+
+
+def host_commands(line: str) -> list[str]:
+    """The commands of a line that run on the host: those between its separators outside of quotes that are no container run."""
+    plain = _QUOTED.sub(lambda m: "_" * len(m.group()), line)
+    cuts = [0, *(at for m in _SEPARATOR.finditer(plain) for at in m.span()), len(line)]
+    parts = [line[a:b] for a, b in zip(cuts[::2], cuts[1::2], strict=True)]
+    return [part for part in parts if not _CONTAINER_RUN.search(part)]
+
+
 def host_owner_refusals(text: str) -> list[str]:
     """Lines of a Rediaccfile that change ownership on the host, or hide a failing chmod. A quoted script that a container run takes runs in the container; what stands behind its closing quote runs on the host again."""
     out: list[str] = []
@@ -309,7 +321,7 @@ def host_owner_refusals(text: str) -> list[str]:
             continue
         if n - 1 != inside and _CONTAINER_RUN.search(line):
             inside, column = container_script_end(lines, n - 1)
-        if _OWNER_CMD.search(line) and not _CONTAINER_RUN.search(line):
+        if any(_OWNER_CMD.search(command) for command in host_commands(line)):
             out.append("line %d: host-side owner change (run it in a one-shot container)" % n)
         elif _HIDDEN_CHMOD.match(line):
             out.append("line %d: chmod hides its failure behind `|| true`" % n)
@@ -359,6 +371,7 @@ def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None
         "  mkdir -p -m 755 ./data\n",
         _SCRIPT + "'\n",
         _SCRIPT.replace("'", '"') + '"\n',
+        "  docker run --rm img sh -c 'cd /data && chown 1:1 .; chown 1:1 x' || return 1\n",
     ):
         assert not host_owner_refusals(ok), ok
     # Behind the closing quote the host is at work again, on the same line and on the next ones.
@@ -366,6 +379,9 @@ def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None
         _SCRIPT + "' && chown 1:1 ./data\n",
         _SCRIPT + "' && chown '1:1' ./data\n",
         _SCRIPT + "'\n  chown 1:1 ./data\n",
+        "  docker run --rm img sh -c 'true' && chown 1:1 ./data\n",
+        "  docker run --rm img true || chown 1:1 ./data\n",
+        "  docker run --rm img true # it's\n  chown 1:1 ./data\n  echo 'x'\n",
         _SCRIPT + "\n}\n",
         _SCRIPT.replace("renet compose -- run", "sudo env") + "'\n",
         "  docker run --rm img echo it's\n  chown 1:1 ./data\n",
