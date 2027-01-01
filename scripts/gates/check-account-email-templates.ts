@@ -70,6 +70,8 @@ const TEMPLATE_FILES = [
   // Added 2026-12-17 (operator decisions 2026-12-17): the dormant account notice, reminder and final notice.
   // Added 2026-12-24 (data-copy-and-closing.md, Part B): the two mails about a closed account.
   'account-closed.ts',
+  // Added 2027-01-01 (migration 0372): the mails about a passkey that was reported as lost.
+  'passkey-loss.ts',
   'account-lifecycle.ts',
   'data-copy.ts',
   // Added 2026-12-17 (operator decisions 2026-12-17): the repository transfer mails and the soft landing notices.
