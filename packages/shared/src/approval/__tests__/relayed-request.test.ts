@@ -228,7 +228,7 @@ describe('the receipt of a relayed request', () => {
   it('is none for a run without a command service, although digest, device and challenge fit', async () => {
     const { receipt, challenge } = await given();
     const expected = { digest: receipt.digest, requesterId: 'device-1', now: 1_000 };
-    const { orgId: _org, runRequestId: _run, ...plain } = receipt;
+    const plain = { ...receipt, orgId: undefined, runRequestId: undefined };
     expect(await checkActionReceipt(plain, expected)).toEqual({
       ok: true,
       approval: { challenge, nonce: receipt.nonce },

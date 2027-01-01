@@ -138,7 +138,7 @@ const AT_A_QUESTION = {
 };
 
 /** Changes first at a terminal only, or only the record of an app from before network ids: a served run asks before it acts. */
-const ASKS_FIRST_WHEN_SERVED = [
+const ASKS_FIRST_WHEN_SERVED = new Set([
   'job cancel',
   'job gc',
   'job wait',
@@ -146,7 +146,7 @@ const ASKS_FIRST_WHEN_SERVED = [
   'repo pull',
   'repo repair',
   'repo up',
-];
+]);
 
 describe('the commands whose approval is for one sending', () => {
   it('has every command that a command service runs and that is no read', () => {
@@ -160,7 +160,7 @@ describe('the commands whose approval is for one sending', () => {
 
   it('refuses each that changes something before its question or answers one unasked', () => {
     const unsafe = [...AT_A_QUESTION['changes-first'], ...AT_A_QUESTION.silent].filter(
-      (name) => !ASKS_FIRST_WHEN_SERVED.includes(name)
+      (name) => !ASKS_FIRST_WHEN_SERVED.has(name)
     );
     expect(unsafe.filter((name) => !NOT_RELAYED.has(name))).toEqual([]);
   });

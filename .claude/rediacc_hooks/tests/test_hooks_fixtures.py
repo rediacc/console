@@ -3574,11 +3574,12 @@ def _roundlog_refuses(program, change=None):
     """Does the round-log guard refuse `program` as a python heredoc, its source with `change` (old, new) put in when given?"""
     guard = importlib.import_module("rediacc_hooks.guards.block_roundlog_truncate")
     if change is not None:
-        source = pathlib.Path(guard.__file__).read_text(encoding="utf-8")
+        where = str(guard.__file__)
+        source = pathlib.Path(where).read_text(encoding="utf-8")
         assert source.count(change[0]) == 1, change[0]
         changed = types.ModuleType(guard.__name__)
-        changed.__file__ = guard.__file__
-        exec(compile(source.replace(*change), guard.__file__, "exec"), changed.__dict__)
+        changed.__file__ = where
+        exec(compile(source.replace(*change), where, "exec"), changed.__dict__)
         guard = changed
     return guard._command_truncates("python3 - <<'E'\n%sE" % program, str(ROOT))
 
