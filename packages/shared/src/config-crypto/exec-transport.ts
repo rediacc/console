@@ -1,3 +1,4 @@
+import { LOWER_CASE_UUID } from './constants.js';
 import {
   type ExecChannelClient,
   ExecChannelError,
@@ -23,6 +24,20 @@ export interface SealedApproval {
   nonce: string;
 }
 
+/** 32 bytes as base64url. */
+const PASS_POLL_SECRET = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * The right to redeem one approved action request, handed to the executor inside the sealed request. The executor asks
+ * the account server itself with it, so the caller's word decides nothing.
+ */
+export interface SealedPass {
+  /** The id of the action request, a lower-case UUID: as part of a URL path it names no other route. */
+  requestId: string;
+  /** The poll secret of the action request: 43 base64url characters. */
+  pollSecret: string;
+}
+
 /**
  * What a sealed request carries: the executor route and query it is for, its body and content
  * type, an approval when the run was approved with a tap, the run's config slice (run-slice.ts),
@@ -39,6 +54,8 @@ export interface SealedRequestPayload {
   /** base64 of the body bytes. */
   body?: string;
   approval?: SealedApproval;
+  /** An approved action request for the executor to redeem; never beside an `approval`. */
+  pass?: SealedPass;
   /** The leaves the run reads, sealed for this one run (Design E4). */
   slice?: RunSlice;
   /**
@@ -60,48 +77,78 @@ export function encodeJson(value: unknown): Uint8Array {
   return encoder.encode(JSON.stringify(value));
 }
 
+/** Whether what was read has the plain fields of a payload; its slices, keys and pass have parsers of their own. */
+function isPayload(raw: unknown): raw is SealedRequestPayload {
+  const p = raw as { [K in keyof SealedRequestPayload]?: unknown } | null;
+  const textOrAbsent = (value: unknown) => value === undefined || isText(value);
+  return (
+    isText(p?.method) &&
+    isText(p.path) &&
+    p.path.startsWith('/') &&
+    textOrAbsent(p.contentType) &&
+    textOrAbsent(p.body) &&
+    (p.approval === undefined || isApproval(p.approval))
+  );
+}
+
+function isApproval(raw: unknown): raw is SealedApproval {
+  const approval = raw as Partial<SealedApproval> | null;
+  return isText(approval?.challenge) && isText(approval.nonce);
+}
+
 export function parseSealedRequestPayload(bytes: Uint8Array): SealedRequestPayload {
-  let raw: unknown;
+  let p: unknown;
   try {
-    raw = JSON.parse(decoder.decode(bytes));
+    p = JSON.parse(decoder.decode(bytes));
   } catch {
-    raw = null;
+    p = null;
   }
-  const p = raw as Partial<SealedRequestPayload> | null;
-  const approval = p?.approval;
-  const approvalOk =
-    approval === undefined || (isText(approval.challenge) && isText(approval.nonce));
-  if (
-    !p ||
-    !isText(p.method) ||
-    !isText(p.path) ||
-    !p.path.startsWith('/') ||
-    (p.contentType !== undefined && !isText(p.contentType)) ||
-    (p.body !== undefined && !isText(p.body)) ||
-    !approvalOk
-  ) {
+  if (!isPayload(p)) {
     throw new ExecChannelError(
       'The sealed request payload is malformed.',
       'EXEC_CHANNEL_MALFORMED'
     );
   }
-  const payload = p as SealedRequestPayload;
+  if (p.pass !== undefined && p.approval !== undefined) {
+    throw malformedPayload('an approval and a pass exclude each other');
+  }
   return {
-    ...payload,
+    ...p,
+    ...(p.pass === undefined ? {} : { pass: passOf(p.pass) }),
     ...(p.slice === undefined ? {} : { slice: sliceOf(p.slice) }),
     ...(p.sharedSlice === undefined ? {} : { sharedSlice: sliceOf(p.sharedSlice) }),
     ...(p.keys === undefined ? {} : { keys: keysOf(p.keys) }),
   };
 }
 
+function malformedPayload(why: string): ExecChannelError {
+  return new ExecChannelError(
+    `The sealed request payload is malformed: ${why}`,
+    'EXEC_CHANNEL_MALFORMED'
+  );
+}
+
+/** The pass in its one form: exactly its two fields, each whole. The refusal never repeats a value, since one is a secret. */
+function passOf(raw: unknown): SealedPass {
+  const fields = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const { requestId, pollSecret } = fields;
+  if (
+    Object.keys(fields).length !== 2 ||
+    !isText(requestId) ||
+    !LOWER_CASE_UUID.test(requestId) ||
+    !isText(pollSecret) ||
+    !PASS_POLL_SECRET.test(pollSecret)
+  ) {
+    throw malformedPayload('the pass is not a request id and a poll secret');
+  }
+  return { requestId, pollSecret };
+}
+
 function keysOf(raw: unknown): RequestKeys {
   try {
     return parseRequestKeys(raw);
   } catch (error) {
-    throw new ExecChannelError(
-      `The sealed request payload is malformed: ${(error as Error).message}`,
-      'EXEC_CHANNEL_MALFORMED'
-    );
+    throw malformedPayload((error as Error).message);
   }
 }
 
@@ -109,10 +156,7 @@ function sliceOf(raw: unknown): RunSlice {
   try {
     return parseRunSlice(raw);
   } catch (error) {
-    throw new ExecChannelError(
-      `The sealed request payload is malformed: ${(error as Error).message}`,
-      'EXEC_CHANNEL_MALFORMED'
-    );
+    throw malformedPayload((error as Error).message);
   }
 }
 

@@ -62,3 +62,6 @@ export const ENVELOPE_FIELDS = [
 
 /** Re-export shared encryption constants */
 export { ENCRYPTION_CONFIG } from '../encryption/constants.js';
+
+/** A lower-case UUID, the whole string. */
+export const LOWER_CASE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

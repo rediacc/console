@@ -415,6 +415,66 @@ describe('sealed request payload', () => {
   });
 });
 
+describe('the pass inside a sealed request', () => {
+  const REQUEST_ID = '11111111-2222-4333-8444-555555555555';
+  const SECRET = 'A-_z'.repeat(10).concat('xyz');
+  const open = (extra: Record<string, unknown>) =>
+    parseSealedRequestPayload(
+      text(JSON.stringify({ method: 'POST', path: '/v1/command', ...extra }))
+    );
+  const refusal = (extra: Record<string, unknown>): ExecChannelError => {
+    try {
+      open(extra);
+    } catch (error) {
+      if (error instanceof ExecChannelError) return error;
+      throw error;
+    }
+    throw new Error(`taken: ${JSON.stringify(extra)}`);
+  };
+
+  it('comes out as it was sealed, and a request without one has none', () => {
+    const pass = { requestId: REQUEST_ID, pollSecret: SECRET };
+    expect(open({ pass }).pass).toEqual(pass);
+    expect(open({})).not.toHaveProperty('pass');
+  });
+
+  it.each([
+    ['null', null],
+    ['a text', REQUEST_ID],
+    ['a list', [REQUEST_ID, SECRET]],
+    ['no field', {}],
+    ['no secret', { requestId: REQUEST_ID }],
+    ['no id', { pollSecret: SECRET }],
+    ['a further field', { requestId: REQUEST_ID, pollSecret: SECRET, digest: 'a'.repeat(64) }],
+    [
+      'an id in capitals',
+      { requestId: 'AAAAAAAA-2222-4333-8444-555555555555', pollSecret: SECRET },
+    ],
+    ['an id with a way out of its path', { requestId: `${REQUEST_ID}/../x`, pollSecret: SECRET }],
+    ['an id after a slash', { requestId: `/${REQUEST_ID}`, pollSecret: SECRET }],
+    ['an id before a newline', { requestId: `${REQUEST_ID}\n`, pollSecret: SECRET }],
+    ['an id that is a list', { requestId: [REQUEST_ID], pollSecret: SECRET }],
+    ['a short secret', { requestId: REQUEST_ID, pollSecret: SECRET.slice(1) }],
+    ['a long secret', { requestId: REQUEST_ID, pollSecret: `${SECRET}A` }],
+    ['a secret before a newline', { requestId: REQUEST_ID, pollSecret: `${SECRET}\n` }],
+    ['a padded secret', { requestId: REQUEST_ID, pollSecret: `${SECRET.slice(1)}=` }],
+    ['a secret that is a list', { requestId: REQUEST_ID, pollSecret: [SECRET] }],
+  ])('is refused as %s', (_form, pass) => {
+    const error = refusal({ pass });
+    expect(error.code).toBe('EXEC_CHANNEL_MALFORMED');
+    expect(error.message).not.toContain(SECRET.slice(1));
+  });
+
+  it('is refused beside an approval, which is refused as null too', () => {
+    const pass = { requestId: REQUEST_ID, pollSecret: SECRET };
+    const approval = { challenge: 'c', nonce: 'n' };
+    expect(open({ approval }).approval).toEqual(approval);
+    expect(refusal({ approval, pass }).code).toBe('EXEC_CHANNEL_MALFORMED');
+    expect(refusal({ approval: null, pass }).code).toBe('EXEC_CHANNEL_MALFORMED');
+    expect(refusal({ approval: null }).code).toBe('EXEC_CHANNEL_MALFORMED');
+  });
+});
+
 const BEARER = 'rdt_leg_token';
 /** The step key a run's descriptor is keyed under (AP17); its rotation is another version. */
 const STEP_KEY = { configId: 'cfg-1', configKeyVersion: 2, key: new Uint8Array(32).fill(5) };

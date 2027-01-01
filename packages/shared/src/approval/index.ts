@@ -8,4 +8,5 @@ export * from './grant-approval.js';
 export * from './key-change.js';
 export * from './passkey-signature.js';
 export * from './plain-label.js';
+export * from './relayed.js';
 export * from './request.js';

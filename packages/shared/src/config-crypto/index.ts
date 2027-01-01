@@ -175,6 +175,7 @@ export {
 // The HTTP form of the sealed exec channel
 export type {
   SealedApproval,
+  SealedPass,
   SealedRequestPayload,
   SealedResponseHead,
 } from './exec-transport.js';

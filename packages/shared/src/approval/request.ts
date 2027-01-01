@@ -34,6 +34,7 @@ import { callWords, flagWords, inDeclaredOrder, shownWord } from '../cli-contrac
 import { getCommand } from '../cli-contract/index.js';
 import { isSensitiveParam, MASKED, maskParams } from '../cli-contract/mask.js';
 import type { ContractCommand } from '../cli-contract/types.js';
+import { LOWER_CASE_UUID } from '../config-crypto/constants.js';
 import { approvalChallenge } from '../config-crypto/exec-approval.js';
 import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
 import type { SealedApproval } from '../config-crypto/exec-transport.js';
@@ -103,6 +104,9 @@ const BASE64URL = /^[A-Za-z0-9_-]+$/;
 
 /** A lowercase hex SHA-256 step digest. */
 export const StepDigestSchema = z.string().regex(HEX_DIGEST);
+
+/** The request id of one run: a lower-case UUID. */
+export const RunRequestIdSchema = z.string().regex(LOWER_CASE_UUID);
 
 /** The step a request is for: the `{pathKey, params, positionals, keyRef}` `hashedStepDigest` covers. */
 export const DigestStepSchema = z.object({
@@ -312,53 +316,48 @@ function repoRefsOf(
   return parsed;
 }
 
-/** The body of `POST /action-requests`. */
-export const RaiseActionRequestSchema = z
-  .object({
-    requesterKind: RequesterKindSchema,
-    /** The device id, conversation id or grant id. */
-    requesterId: z.string().min(1).max(200),
-    /** The step with every value in its keyed hashed form (`hashedRaiseStep`); a plain value is refused. */
-    step: DigestStepSchema,
-    /** The digest the requester states; the server refuses one that differs from `hashedStepDigest(step)`. */
-    stepDigest: StepDigestSchema,
-    summary: ActionRequestSummarySchema,
-    pollVerifier: PollVerifierSchema,
-  })
-  .superRefine((body, ctx) => {
+/** The fields of a raise, in every form of it. */
+export const RaiseFields = z.object({
+  requesterKind: RequesterKindSchema,
+  /** The device id, conversation id or grant id. */
+  requesterId: z.string().min(1).max(200),
+  /** The step with every value in its keyed hashed form (`hashedRaiseStep`); a plain value is refused. */
+  step: DigestStepSchema,
+  /** The digest the requester states; the server refuses one that differs from `hashedStepDigest(step)`. */
+  stepDigest: StepDigestSchema,
+  summary: ActionRequestSummarySchema,
+  pollVerifier: PollVerifierSchema,
+});
+
+/** The rules between the fields of a raise: no plain value, a named config key, and a summary that is the step's own. */
+export const judgeRaise =
+  (targetsOf: typeof summaryTargets) =>
+  (body: Pick<z.infer<typeof RaiseFields>, 'step' | 'summary'>, ctx: z.RefinementCtx): void => {
+    const refuse = (path: string[], message: string) =>
+      ctx.addIssue({ code: 'custom', path, message });
     const entry = getCommand(body.step.pathKey);
     for (const { where, key } of plainValueSlots(body.step)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['step', where, key],
-        message: 'A step value travels only in its keyed hashed form',
-      });
+      refuse(['step', where, key], 'A step value travels only in its keyed hashed form');
     }
     if (!hasStepKeyRef(body.step)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['step', 'keyRef'],
-        message: 'A step names the config key its values were hashed under',
-      });
+      refuse(['step', 'keyRef'], 'A step names the config key its values were hashed under');
     }
-    const targets = summaryTargets(entry, body.step);
-    for (const field of ['machine', 'repo', 'grand'] as const) {
-      if (body.summary[field] !== targets[field]) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['summary', field],
-          message: `The summary ${field} is not the one the submitted step names`,
-        });
-      }
+    const targets = targetsOf(entry, body.step);
+    const fields = ['machine', 'repo', 'grand'] as const;
+    for (const field of fields.filter((name) => body.summary[name] !== targets[name])) {
+      refuse(['summary', field], `The summary ${field} is not the one the submitted step names`);
     }
     if (body.summary.command !== summaryCommandLine(entry, body.step)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['summary', 'command'],
-        message: 'The summary command is not the masked command line of the submitted step',
-      });
+      refuse(
+        ['summary', 'command'],
+        'The summary command is not the masked command line of the submitted step'
+      );
     }
-  });
+  };
+
+/** The body of `POST /action-requests`. */
+export const RaiseActionRequestSchema = RaiseFields.superRefine(judgeRaise(summaryTargets));
+
 type RaiseActionRequest = z.infer<typeof RaiseActionRequestSchema>;
 
 /** What the read route answers and the approve page draws. */
@@ -376,6 +375,10 @@ export const ActionRequestViewSchema = z.object({
   step: DigestStepSchema.nullable(),
   /** What a delete of hosted backups would remove, from the server's own database; null for every other request. */
   facts: BackupDeleteFactsSchema.nullable().optional(),
+  /** Set by the server on a command that rdc sends to a command service; only that service redeems it. */
+  relayed: z.literal(true).optional(),
+  /** The name of the organization, on a relayed request. */
+  organization: z.string().optional(),
   matchCode: z.string(),
   createdAt: z.string(),
   expiresAt: z.string(),
@@ -383,9 +386,23 @@ export const ActionRequestViewSchema = z.object({
 });
 type ActionRequestView = z.infer<typeof ActionRequestViewSchema>;
 
-/** The body of `POST /action-requests/:id/poll`: the poll secret only the requester holds, base64url. */
+/** What a command service states about the run in hand when it redeems a relayed request. */
+export const RelayedExpectationSchema = z.strictObject({
+  /** {@link relayedRunDigest} of the request it opened. */
+  digest: StepDigestSchema,
+  /** Who the bearer of the run belongs to, as the service itself looked it up. */
+  userId: z.string().min(1).max(200),
+  orgId: z.string().min(1).max(200),
+});
+type RelayedExpectation = z.infer<typeof RelayedExpectationSchema>;
+
+/**
+ * The body of `POST /action-requests/:id/poll`: the poll secret only the requester holds, base64url, and from the
+ * command service that redeems a relayed request what it expects.
+ */
 export const PollActionRequestSchema = z.object({
   pollSecret: z.string().length(43).regex(BASE64URL),
+  expected: RelayedExpectationSchema.optional(),
 });
 
 /** The WebAuthn assertion a receipt carries, in its JSON form; the account server verifies its signature. */
@@ -411,6 +428,9 @@ export const ActionReceiptSchema = z.object({
   digest: StepDigestSchema,
   userId: z.string().min(1),
   requesterId: z.string().min(1),
+  /** The organization and the request id of the run: both on the receipt of a relayed request, neither on another. */
+  orgId: z.string().min(1).optional(),
+  runRequestId: RunRequestIdSchema.optional(),
   nonce: z.string().min(1).regex(BASE64URL),
   assertion: ReceiptAssertionSchema,
   /** Epoch milliseconds. */
@@ -424,6 +444,7 @@ export type {
   ActionRequestView,
   RaiseActionRequest,
   ReceiptAssertion,
+  RelayedExpectation,
 };
 
 // ─── Digest, poll secret and match code ──────────────────────────────────────
@@ -534,7 +555,13 @@ export function splitPushApprovalId(pushId: string): { id: string; token?: strin
 
 /** Why a receipt does not admit the run in hand. */
 export type ReceiptRefusal =
-  'malformed' | 'digest-mismatch' | 'challenge-mismatch' | 'other-requester' | 'expired';
+  | 'malformed'
+  | 'digest-mismatch'
+  | 'challenge-mismatch'
+  | 'other-requester'
+  | 'other-person'
+  | 'other-run'
+  | 'expired';
 
 /** The challenge a receipt's assertion signed, read from its clientDataJSON; null when unreadable. */
 export function receiptChallenge(receipt: Pick<ActionReceipt, 'assertion'>): string | null {
@@ -556,15 +583,30 @@ export function receiptChallenge(receipt: Pick<ActionReceipt, 'assertion'>): str
  * receipt for grant A never runs for grant B), and it has not expired. The signature and the single use stay the
  * account server's and the executor's to verify; this check refuses early what they would refuse later.
  */
-export async function checkActionReceipt(
+export function checkActionReceipt(
   receipt: unknown,
   expected: { digest: string; requesterId: string; now: number }
-): Promise<{ ok: true; approval: SealedApproval } | { ok: false; reason: ReceiptRefusal }> {
+): Promise<ReceiptCheck> {
+  return checkReceipt(receipt, expected, (r) =>
+    r.requesterId === expected.requesterId ? null : 'other-requester'
+  );
+}
+
+export type ReceiptCheck =
+  { ok: true; approval: SealedApproval } | { ok: false; reason: ReceiptRefusal };
+
+/** What every receipt is checked for; `otherOwner` says whether it was given to somebody or for something else. */
+export async function checkReceipt(
+  receipt: unknown,
+  expected: { digest: string; now: number },
+  otherOwner: (receipt: ActionReceipt) => ReceiptRefusal | null
+): Promise<ReceiptCheck> {
   const parsed = ActionReceiptSchema.safeParse(receipt);
   if (!parsed.success) return { ok: false, reason: 'malformed' };
   const r = parsed.data;
   if (r.digest !== expected.digest) return { ok: false, reason: 'digest-mismatch' };
-  if (r.requesterId !== expected.requesterId) return { ok: false, reason: 'other-requester' };
+  const other = otherOwner(r);
+  if (other) return { ok: false, reason: other };
   const signed = receiptChallenge(r);
   if (signed === null) return { ok: false, reason: 'malformed' };
   let recomputed: string;
