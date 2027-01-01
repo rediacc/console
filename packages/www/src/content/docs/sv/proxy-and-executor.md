@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: sv
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy och exekverare
@@ -55,6 +55,10 @@ Varje kommando i kontraktet har flaggan `proxyCapable`, och kommandotjänsten ti
 | Överföringar på klientsidan, till exempel `rdc repo sync` | Nej, exekveraren har ingen åtkomst till klientens filer |
 
 Webbkonsolen läser samma flagga för att avgöra om ett kommando får knappen Kör.
+
+## Godkännande med passkey via `--proxy`
+
+När ett kommando kräver en passkey, till exempel för en ändring av en originalapp, skriver `rdc --proxy` ut länken till godkännandesidan, en QR-kod och en matchningskod och väntar. Sidan visar samma matchningskod, och de två jämförs före bekräftelsen. Godkännandet gäller exakt det här kommandot, som sedan körs en gång. Ett kommando som ställer en fråga avslutas utan att något har ändrats. Ett ja startar en ny körning med ett eget godkännande. Vissa kommandon kan inte godkännas på det sättet och avvisas, bland annat sådana som inte namnger någon server, till exempel kommandon för ett kluster eller ett datalager, samt `rdc repo migrate`. En AI-agent eller ett skript utan terminal får ingen fråga.
 
 ## Kända maskiner och åtkomst
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: cs
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Pravidla jsou samostatný zapečetěný záznam. Server je nemůže číst a zno
 - **Jak.** Zápis vyžaduje 2FA, relaci se zvýšeným oprávněním a schválení.
 - **Kdo je čte.** Každý člen a každá příkazová služba, která ho obsluhuje.
 - **Zámky.** Nastavení, které organizace zamkne, se v pravidlech týmu ignoruje.
-- **Bez pravidel.** Konfigurace bez záznamu pravidel používá výchozí nastavení podle role: vlastníci a správci jednat smějí, členové ne. Přes příkazovou službu i vlastník nebo správce mění originální aplikaci jen s přístupovým klíčem pro tento jeden krok. Vyžaduje se ve webové konzoli, i na kartě asistenta. Připojená AI žádný originál nemění a `rdc --proxy` přístupový klíč přenést neumí.
+- **Bez pravidel.** Konfigurace bez záznamu pravidel používá výchozí nastavení podle role: vlastníci a správci jednat smějí, členové ne. Přes příkazovou službu i vlastník nebo správce mění originální aplikaci jen s přístupovým klíčem pro tento jeden krok. Vyžaduje se ve webové konzoli, i na kartě asistenta, a `rdc --proxy` vypíše odkaz na schvalovací stránku. Připojená AI žádný originál nemění.
 
 ## Související
 

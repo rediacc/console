@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: lv
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Starpniekserveris un izpildītājs
@@ -55,6 +55,10 @@ Katrai komandai līgumā ir karodziņš `proxyCapable`, un komandu pakalpojums t
 | Pārraides klienta pusē, piemēram, `rdc repo sync` | Nē, izpildītājam nav piekļuves klienta failiem |
 
 Tīmekļa konsole lasa to pašu karodziņu, lai izlemtu, vai komandai rādīt pogu Izpildīt.
+
+## Apstiprināšana ar piekļuves atslēgu, izmantojot `--proxy`
+
+Ja komandai vajag piekļuves atslēgu, piemēram, oriģinālās lietotnes maiņai, `rdc --proxy` parāda apstiprināšanas lapas saiti, QR kodu un salīdzināšanas kodu un gaida. Lapā redzams tas pats salīdzināšanas kods; pirms apstiprināšanas abus salīdzina. Apstiprinājums attiecas tieši uz šo komandu, kas pēc tam izpildās vienu reizi. Komanda, kas uzdod jautājumu, beidzas, neko nemainot. Atbilde „jā“ sāk jaunu izpildi ar savu apstiprinājumu. Dažas komandas šādi apstiprināt nevar, un tās tiek noraidītas, tostarp tās, kurās nav nosaukts serveris, piemēram, klastera vai datu krātuves komandas, kā arī `rdc repo migrate`. MI aģentam vai skriptam bez termināļa apstiprinājumu neprasa.
 
 ## Zināmās ierīces un piekļuve
 

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: da
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy og executor
@@ -55,6 +55,10 @@ Hver kommando i kontrakten har et flag `proxyCapable`, og kommandotjenesten hån
 | Overførsler på klientsiden, for eksempel `rdc repo sync` | Nej, executoren har ikke adgang til klientens filer |
 
 Webkonsollen læser det samme flag for at afgøre, om en kommando får knappen Kør.
+
+## Godkendelse med adgangsnøgle via `--proxy`
+
+Når en kommando kræver en adgangsnøgle, for eksempel en ændring af en original app, udskriver `rdc --proxy` linket til godkendelsessiden, en QR-kode og en matchkode og venter. Siden viser den samme matchkode, og de to sammenlignes, før der bekræftes. Godkendelsen gælder netop denne kommando, som derefter kører én gang. En kommando, der stiller et spørgsmål, slutter, uden at noget er ændret. Et ja starter en ny kørsel med sin egen godkendelse. Nogle kommandoer kan ikke godkendes på denne måde og afvises, blandt andet dem, der ikke nævner en server, såsom kommandoer for en klynge eller et datastore, og `rdc repo migrate`. En AI-agent eller et script uden terminal bliver ikke spurgt.
 
 ## Kendte maskiner og adgang
 

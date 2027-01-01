@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: ro
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy și executant
@@ -55,6 +55,10 @@ Fiecare comandă din contract are un indicator `proxyCapable`, iar serviciul de 
 | Transferuri din partea clientului, cum ar fi `rdc repo sync` | Nu, executantul nu are acces la fișierele clientului |
 
 Consola web citește același indicator pentru a decide dacă o comandă primește un buton Executare.
+
+## Aprobarea cu cheie de acces prin `--proxy`
+
+Când o comandă cere o cheie de acces, de exemplu la modificarea unei aplicații originale, `rdc --proxy` afișează linkul paginii de aprobare, un cod QR și un cod de verificare, apoi așteaptă. Pagina arată același cod de verificare; cele două se compară înainte de confirmare. Aprobarea este valabilă exact pentru această comandă, care rulează apoi o singură dată. O comandă care pune o întrebare se încheie fără să modifice nimic. Un răspuns afirmativ pornește o rulare nouă, cu propria aprobare. Unele comenzi nu pot fi aprobate astfel și sunt refuzate, între ele cele care nu numesc un server, cum ar fi comenzile pentru un cluster sau un datastore, precum și `rdc repo migrate`. Unui agent AI sau unui script fără terminal nu i se cere aprobarea.
 
 ## Sisteme cunoscute și acces
 

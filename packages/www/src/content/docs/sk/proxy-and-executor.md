@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: sk
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy a vykonávač
@@ -55,6 +55,10 @@ Každý príkaz v kontrakte má príznak `proxyCapable` a príkazová služba ho
 | Prenosy na strane klienta, napríklad `rdc repo sync` | Nie, vykonávač nemá prístup k súborom klienta |
 
 Webová konzola číta ten istý príznak a podľa neho rozhoduje, či príkaz dostane tlačidlo Spustiť.
+
+## Schválenie prístupovým kľúčom s `--proxy`
+
+Keď príkaz potrebuje prístupový kľúč, napríklad pri zmene originálnej aplikácie, `rdc --proxy` vypíše odkaz na schvaľovaciu stránku, QR kód a kontrolný kód a čaká. Stránka ukazuje rovnaký kontrolný kód; pred potvrdením sa oba porovnajú. Schválenie platí presne pre tento príkaz, ktorý sa potom vykoná raz. Príkaz, ktorý položí otázku, skončí bez akejkoľvek zmeny. Odpoveď áno spustí nový beh s vlastným schválením. Niektoré príkazy sa takto schváliť nedajú a sú odmietnuté, medzi nimi tie, ktoré neuvádzajú server, napríklad príkazy pre klaster alebo dátové úložisko, a tiež `rdc repo migrate`. Agent AI ani skript bez terminálu výzvu nedostane.
 
 ## Známe stroje a prístup
 

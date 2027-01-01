@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: ro
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Politica este o înregistrare sigilată separată. Serverul nu o poate citi, iar
 - **Cum.** O scriere cere 2FA, o sesiune cu privilegii ridicate și o aprobare.
 - **Cine o citește.** Fiecare membru și fiecare serviciu de comenzi care îl deservește.
 - **Blocări.** O setare pe care organizația o blochează este ignorată în politica unei echipe.
-- **Fără politică.** O configurație fără înregistrare de politică folosește un comportament implicit după rol: proprietarii și administratorii pot acționa, membrii nu. Prin serviciul de comenzi, chiar și un proprietar sau un administrator modifică o aplicație originală numai cu o cheie de acces pentru acel singur pas. Ea este cerută în consola web, inclusiv pe cardul asistentului. Un AI conectat nu modifică niciun original, iar `rdc --proxy` nu poate transmite cheia de acces.
+- **Fără politică.** O configurație fără înregistrare de politică folosește un comportament implicit după rol: proprietarii și administratorii pot acționa, membrii nu. Prin serviciul de comenzi, chiar și un proprietar sau un administrator modifică o aplicație originală numai cu o cheie de acces pentru acel singur pas. Ea este cerută în consola web, inclusiv pe cardul asistentului, iar `rdc --proxy` afișează un link către pagina de aprobare. Un AI conectat nu modifică niciun original.
 
 ## Pagini conexe
 

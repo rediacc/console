@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: sl
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Pravilnik je ločen zapečaten zapis. Strežnik ga ne more prebrati, ponovno pre
 - **Kako.** Zapis zahteva 2FA, sejo s povišanimi pravicami in odobritev.
 - **Kdo ga bere.** Vsak član in vsaka ukazna storitev, ki jim streže.
 - **Zaklepi.** Nastavitev, ki jo organizacija zaklene, se v pravilniku ekipe prezre.
-- **Brez pravilnika.** Konfiguracija brez zapisa pravilnika uporabi privzete vrednosti po vlogi: lastniki in skrbniki smejo ukrepati, člani ne. Prek ukazne storitve celo lastnik ali skrbnik spremeni izvirno aplikacijo le s ključem za dostop za ta en korak. Zahteva ga spletna konzola, tudi na kartici pomočnika. Povezana UI ne spreminja nobenega izvirnika, `rdc --proxy` pa ključa za dostop ne more prenesti.
+- **Brez pravilnika.** Konfiguracija brez zapisa pravilnika uporabi privzete vrednosti po vlogi: lastniki in skrbniki smejo ukrepati, člani ne. Prek ukazne storitve celo lastnik ali skrbnik spremeni izvirno aplikacijo le s ključem za dostop za ta en korak. Zahteva ga spletna konzola, tudi na kartici pomočnika, `rdc --proxy` pa izpiše povezavo do strani za odobritev. Povezana UI ne spreminja nobenega izvirnika.
 
 ## Povezane strani
 

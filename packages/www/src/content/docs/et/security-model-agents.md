@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: et
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Poliitika on eraldi pitseeritud kirje. Server ei saa seda lugeda ning taasesitat
 - **Kuidas.** Kirjutamine vajab kaheastmelist autentimist, kõrgendatud seanssi ja kinnitust.
 - **Kes loeb.** Iga liige ja iga teda teenindav käsuteenus.
 - **Lukud.** Seadet, mille organisatsioon lukustab, ignoreeritakse meeskonna poliitikas.
-- **Poliitikat pole.** Seadistus ilma poliitikakirjeta kasutab rollipõhist vaikimisi: omanikud ja administraatorid võivad tegutseda, liikmed mitte. Käsuteenuse kaudu muudab isegi omanik või administraator originaalrakendust ainult selle ühe sammu jaoks antud pääsuvõtmega. Seda küsitakse veebikonsoolis, ka assistendi kaardil. Ühendatud tehisaru ei muuda ühtegi originaali ja `rdc --proxy` ei saa pääsuvõtit edasi anda.
+- **Poliitikat pole.** Seadistus ilma poliitikakirjeta kasutab rollipõhist vaikimisi: omanikud ja administraatorid võivad tegutseda, liikmed mitte. Käsuteenuse kaudu muudab isegi omanik või administraator originaalrakendust ainult selle ühe sammu jaoks antud pääsuvõtmega. Seda küsitakse veebikonsoolis, ka assistendi kaardil, ja `rdc --proxy` kuvab lingi kinnituslehele. Ühendatud tehisaru ei muuda ühtegi originaali.
 
 ## Seotud
 

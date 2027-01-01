@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: hu
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy és végrehajtó
@@ -55,6 +55,10 @@ A szerződés minden parancsa hordoz egy `proxyCapable` jelzőt, és a parancssz
 | Kliensoldali átvitelek, például `rdc repo sync` | Nem, a végrehajtó nem fér hozzá a kliens fájljaihoz |
 
 A webkonzol ugyanezt a jelzőt olvassa annak eldöntésére, hogy egy parancs kap-e Futtatás gombot.
+
+## Passkey-es jóváhagyás `--proxy` használatakor
+
+Ha egy parancshoz passkey kell, például egy eredeti alkalmazás módosításához, az `rdc --proxy` kiírja a jóváhagyási oldal hivatkozását, egy QR-kódot és egy egyeztető kódot, majd vár. Az oldal ugyanazt az egyeztető kódot mutatja; megerősítés előtt a kettőt össze kell hasonlítani. A jóváhagyás pontosan erre a parancsra érvényes, amely ezután egyszer fut le. A kérdést feltevő parancs úgy ér véget, hogy semmi sem változik. Az igen válasz új futást indít, saját jóváhagyással. Az így nem jóváhagyható parancsokat a rendszer elutasítja, köztük azokat, amelyek nem neveznek meg kiszolgálót, például a fürtre vagy datastore-ra vonatkozó parancsokat, valamint az `rdc repo migrate` parancsot. MI-ügynöktől vagy terminál nélküli szkripttől a rendszer nem kér jóváhagyást.
 
 ## Ismert gépek és hozzáférés
 

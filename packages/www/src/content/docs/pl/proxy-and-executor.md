@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: pl
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy i moduł wykonawczy
@@ -55,6 +55,10 @@ Każde polecenie w kontrakcie ma flagę `proxyCapable`, a usługa poleceń egzek
 | Transfery po stronie klienta, takie jak `rdc repo sync` | Nie, moduł wykonawczy nie ma dostępu do plików klienta |
 
 Konsola internetowa czyta tę samą flagę, aby zdecydować, czy polecenie ma przycisk Uruchom.
+
+## Zatwierdzanie kluczem dostępu przy `--proxy`
+
+Gdy polecenie wymaga klucza dostępu, na przykład przy zmianie oryginalnej aplikacji, `rdc --proxy` wypisuje link do strony zatwierdzania, kod QR i kod do porównania, po czym czeka. Strona pokazuje ten sam kod; przed potwierdzeniem oba należy porównać. Zatwierdzenie dotyczy dokładnie tego polecenia, które następnie wykonuje się raz. Polecenie, które zadaje pytanie, kończy się bez żadnych zmian. Odpowiedź twierdząca rozpoczyna nowe wykonanie z osobnym zatwierdzeniem. Niektórych poleceń nie można zatwierdzić w ten sposób i są odrzucane, między innymi te, które nie wskazują serwera, jak polecenia dla klastra lub magazynu danych, oraz `rdc repo migrate`. Agent AI ani skrypt bez terminala nie dostaje takiej prośby.
 
 ## Znane maszyny i dostęp
 

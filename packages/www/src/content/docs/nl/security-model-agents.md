@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: nl
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Het beleid is een afzonderlijk verzegeld record. De server kan het niet lezen, e
 - **Hoe.** Voor schrijven zijn 2FA, een verhoogde sessie en een goedkeuring nodig.
 - **Wie het leest.** Elk lid en elke opdrachtdienst die voor de leden werkt.
 - **Vergrendelingen.** Een instelling die de organisatie vergrendelt, wordt in een teambeleid genegeerd.
-- **Geen beleid.** Een configuratie zonder beleidsrecord gebruikt een standaard per rol: eigenaren en beheerders mogen handelen, leden niet. Via de opdrachtdienst wijzigt zelfs een eigenaar of beheerder een originele app alleen met een passkey voor die ene stap. Er wordt in de webconsole om gevraagd, ook op de kaart van de assistent. Een verbonden AI wijzigt geen enkel origineel, en `rdc --proxy` kan de passkey niet meesturen.
+- **Geen beleid.** Een configuratie zonder beleidsrecord gebruikt een standaard per rol: eigenaren en beheerders mogen handelen, leden niet. Via de opdrachtdienst wijzigt zelfs een eigenaar of beheerder een originele app alleen met een passkey voor die ene stap. Er wordt in de webconsole om gevraagd, ook op de kaart van de assistent, en `rdc --proxy` toont een link naar de goedkeuringspagina. Een verbonden AI wijzigt geen enkel origineel.
 
 ## Gerelateerd
 

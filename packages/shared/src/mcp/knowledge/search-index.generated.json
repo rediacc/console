@@ -8878,6 +8878,12 @@
     },
     {
       "title": "Proxy & Executor",
+      "heading": "Passkey approval with `--proxy`",
+      "url": "/en/docs/proxy-and-executor#passkey-approval-with---proxy",
+      "text": "Where a command needs a passkey, such as a change to an original app, `rdc --proxy` prints the link of the approve page, a QR code and a match code, and waits. The page shows the same match code; compare both before confirming. The approval counts for exactly this command, which then runs once. A command that asks a question ends with nothing changed. A yes starts a new run with an approval of its own. Some commands cannot be approved this way and are refused, among them those that name no server, such as commands on a cluster or a datastore, and `rdc repo migrate`. An AI agent or a script without a terminal is not asked."
+    },
+    {
+      "title": "Proxy & Executor",
       "heading": "Known machines and access",
       "url": "/en/docs/proxy-and-executor#known-machines-and-access",
       "text": "The command service refuses a machine with no recorded host identity (`SSH_HOST_KEY_UNPINNED`). Record it once with `rdc machine scan-keys <machine>`, or confirm the fingerprint in the web console. Machine passes, source-address restrictions and their errors are on [Access and machine passes](/en/docs/proxy-and-executor-access).\n\nJobs: Every machine-plane command runs as a job on the machine, so a dropped connection never stops the work. Short jobs return their result in the same request, and longer ones return a job id to poll or wait on. See [Jobs, tickets and polling](/en/docs/proxy-and-executor-jobs)."
@@ -9668,7 +9674,14 @@
       "heading": "On-premise",
       "above": "Agents and remote MCP",
       "url": "/en/docs/security-model-agents#on-premise",
-      "text": "On-premise installs have no hosted component in the path. Host access replaces the hosted-service boundary, and tool calls run on the customer's own command service.\n\nPolicy: ![Policy ceiling](/img/security-policy-ceiling.svg)\n\nAn agent acts only where the human opt-in and the intersected organization and team policy both allow it.\n\nThe policy is a separate sealed record. The server cannot read it, and a replayed or swapped record fails its integrity check.\n\n- **Who writes it.** Only an organization owner or admin writes the organization policy. A team admin, owner or admin writes that team's policy.\n- **How.** A write needs 2FA, an elevated session and an approval.\n- **Who reads it.** Every member and every command service serving them.\n- **Locks.** A setting the organization locks is ignored in a team policy.\n- **No policy.** A config with no policy record uses a default by role: owners and admins may act, members may not. Through the command service, even an owner or admin changes an original app only with a passkey for that one step. It is asked for in the web console, on the assistant's card too. A connected AI changes no original, and `rdc --proxy` cannot carry the passkey."
+      "text": "On-premise installs have no hosted component in the path. Host access replaces the hosted-service boundary, and tool calls run on the customer's own command service.\n\nPolicy: ![Policy ceiling](/img/security-policy-ceiling.svg)\n\nAn agent acts only where the human opt-in and the intersected organization and team policy both allow it.\n\nThe policy is a separate sealed record. The server cannot read it, and a replayed or swapped record fails its integrity check."
+    },
+    {
+      "title": "Security Model: Agents and Policy",
+      "heading": "On-premise",
+      "above": "Agents and remote MCP",
+      "url": "/en/docs/security-model-agents#on-premise",
+      "text": "- **Who writes it.** Only an organization owner or admin writes the organization policy. A team admin, owner or admin writes that team's policy.\n- **How.** A write needs 2FA, an elevated session and an approval.\n- **Who reads it.** Every member and every command service serving them.\n- **Locks.** A setting the organization locks is ignored in a team policy.\n- **No policy.** A config with no policy record uses a default by role: owners and admins may act, members may not. Through the command service, even an owner or admin changes an original app only with a passkey for that one step. It is asked for in the web console, on the assistant's card too, and `rdc --proxy` prints a link to the approve page. A connected AI changes no original."
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",

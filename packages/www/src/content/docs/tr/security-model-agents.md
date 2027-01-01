@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: tr
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Politika ayrı, mühürlü bir kayıttır. Sunucu onu okuyamaz ve yeniden oynat�
 - **Nasıl.** Bir yazma 2FA, yükseltilmiş bir oturum ve bir onay gerektirir.
 - **Kim okur.** Her üye ve onlara hizmet veren her komut servisi.
 - **Kilitler.** Kuruluşun kilitlediği bir ayar, bir ekip politikasında yok sayılır.
-- **Politika yok.** Politika kaydı olmayan bir yapılandırma role göre bir varsayılan kullanır: sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz. Komut servisi üzerinden, bir sahip veya yönetici bile özgün bir uygulamayı yalnızca o tek adım için verilen bir passkey ile değiştirir. Passkey web konsolunda, asistanın kartında da istenir. Bağlı bir yapay zekâ hiçbir özgün uygulamayı değiştirmez ve `rdc --proxy` passkey'i taşıyamaz.
+- **Politika yok.** Politika kaydı olmayan bir yapılandırma role göre bir varsayılan kullanır: sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz. Komut servisi üzerinden, bir sahip veya yönetici bile özgün bir uygulamayı yalnızca o tek adım için verilen bir passkey ile değiştirir. Passkey web konsolunda, asistanın kartında da istenir ve `rdc --proxy` onay sayfasının bağlantısını yazdırır. Bağlı bir yapay zekâ hiçbir özgün uygulamayı değiştirmez.
 
 ## İlgili sayfalar
 

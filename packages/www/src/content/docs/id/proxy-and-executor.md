@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: id
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy & Eksekutor
@@ -55,6 +55,10 @@ Setiap perintah dalam kontrak memiliki flag `proxyCapable`, dan layanan perintah
 | Transfer di sisi klien seperti `rdc repo sync` | Tidak, eksekutor tidak memiliki akses ke file klien |
 
 Konsol web membaca flag yang sama untuk menentukan apakah sebuah perintah mendapat tombol Jalankan.
+
+## Persetujuan passkey dengan `--proxy`
+
+Jika sebuah perintah memerlukan passkey, misalnya perubahan pada aplikasi asli, `rdc --proxy` mencetak tautan halaman persetujuan, kode QR, dan kode pencocokan, lalu menunggu. Halaman itu menampilkan kode pencocokan yang sama; keduanya dibandingkan sebelum konfirmasi. Persetujuan berlaku tepat untuk perintah ini, yang kemudian dijalankan satu kali. Perintah yang mengajukan pertanyaan berakhir tanpa mengubah apa pun. Jawaban ya memulai eksekusi baru dengan persetujuannya sendiri. Sebagian perintah tidak dapat disetujui dengan cara ini dan ditolak, di antaranya perintah yang tidak menyebut server, seperti perintah untuk klaster atau datastore, serta `rdc repo migrate`. Agen AI atau skrip tanpa terminal tidak ditanyai.
 
 ## Mesin yang dikenal dan akses
 

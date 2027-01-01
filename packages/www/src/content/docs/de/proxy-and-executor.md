@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: de
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -56,6 +56,10 @@ Jeder Befehl im Vertrag trägt ein Flag `proxyCapable`, und der Befehlsdienst se
 | Clientseitige Übertragungen wie `rdc repo sync` | Nein, der Executor hat keinen Zugriff auf die Dateien des Clients |
 
 Die Web-Konsole liest dasselbe Flag, um zu entscheiden, ob ein Befehl eine Schaltfläche Run erhält.
+
+## Passkey-Freigabe mit `--proxy`
+
+Braucht ein Befehl einen Passkey, etwa für eine Änderung an einer Original-App, gibt `rdc --proxy` den Link zur Freigabeseite, einen QR-Code und einen Abgleichcode aus und wartet. Die Seite zeigt denselben Abgleichcode; beide werden vor dem Bestätigen verglichen. Die Freigabe gilt für genau diesen Befehl, der dann einmal läuft. Ein Befehl, der eine Rückfrage stellt, endet, ohne etwas zu ändern. Ein Ja startet einen neuen Lauf mit eigener Freigabe. Manche Befehle lassen sich so nicht freigeben und werden abgelehnt, darunter solche, die keinen Server nennen, etwa für einen Cluster oder Datastore, und `rdc repo migrate`. Ein KI-Agent oder ein Skript ohne Terminal wird nicht gefragt.
 
 ## Bekannte Maschinen und Zugriff
 

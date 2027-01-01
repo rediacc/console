@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: sv
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Policyn är en separat förseglad post. Servern kan inte läsa den, och en post 
 - **Hur.** En skrivning kräver 2FA, en förstärkt session och ett godkännande.
 - **Vem som läser den.** Varje medlem och varje kommandotjänst som betjänar dem.
 - **Lås.** En inställning som organisationen låser ignoreras i en teampolicy.
-- **Ingen policy.** En konfiguration utan policypost använder en standardregel per roll: ägare och administratörer får agera, medlemmar får inte. Via kommandotjänsten ändrar till och med en ägare eller administratör en originalapp bara med en passkey för just det steget. Den efterfrågas i webbkonsolen, även på assistentens kort. En ansluten AI ändrar inget original, och `rdc --proxy` kan inte föra vidare passkeyn.
+- **Ingen policy.** En konfiguration utan policypost använder en standardregel per roll: ägare och administratörer får agera, medlemmar får inte. Via kommandotjänsten ändrar till och med en ägare eller administratör en originalapp bara med en passkey för just det steget. Den efterfrågas i webbkonsolen, även på assistentens kort, och `rdc --proxy` skriver ut en länk till godkännandesidan. En ansluten AI ändrar inget original.
 
 ## Relaterat
 

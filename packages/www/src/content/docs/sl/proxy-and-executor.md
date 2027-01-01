@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: sl
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy in izvajalnik
@@ -55,6 +55,10 @@ Vsak ukaz v pogodbi ima zastavico `proxyCapable`, ukazna storitev pa jo uveljavl
 | Prenosi na strani odjemalca, na primer `rdc repo sync` | Ne, izvajalnik nima dostopa do odjemalčevih datotek |
 
 Spletna konzola bere isto zastavico, ko odloča, ali ukaz dobi gumb Zaženi.
+
+## Odobritev s ključem za dostop pri `--proxy`
+
+Kadar ukaz potrebuje ključ za dostop, na primer za spremembo izvirne aplikacije, `rdc --proxy` izpiše povezavo do strani za odobritev, kodo QR in kodo za ujemanje ter počaka. Stran pokaže isto kodo za ujemanje; pred potrditvijo se obe primerjata. Odobritev velja natanko za ta ukaz, ki se nato izvede enkrat. Ukaz, ki postavi vprašanje, se konča, ne da bi kaj spremenil. Pritrdilni odgovor začne nov zagon z lastno odobritvijo. Nekaterih ukazov na ta način ni mogoče odobriti in so zavrnjeni, med njimi tisti, ki ne navedejo strežnika, na primer ukazi za gručo ali shrambo podatkov, ter `rdc repo migrate`. Agent UI ali skript brez terminala ne dobi poziva.
 
 ## Znani stroji in dostop
 

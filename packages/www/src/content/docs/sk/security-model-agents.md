@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: sk
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Politika je samostatný zapečatený záznam. Server ho nedokáže čítať a zn
 - **Ako.** Zápis vyžaduje 2FA, zvýšenú reláciu a schválenie.
 - **Kto ju číta.** Každý člen a každá príkazová služba, ktorá ho obsluhuje.
 - **Zámky.** Nastavenie, ktoré organizácia uzamkne, sa v politike tímu ignoruje.
-- **Bez politiky.** Konfigurácia bez záznamu politiky používa predvolené pravidlo podľa roly: vlastníci a správcovia môžu konať, členovia nie. Cez príkazovú službu aj vlastník alebo správca mení originálnu aplikáciu len s prístupovým kľúčom pre tento jeden krok. Vyžaduje sa vo webovej konzole, aj na karte asistenta. Pripojená AI nemení žiadny originál a `rdc --proxy` prístupový kľúč preniesť nedokáže.
+- **Bez politiky.** Konfigurácia bez záznamu politiky používa predvolené pravidlo podľa roly: vlastníci a správcovia môžu konať, členovia nie. Cez príkazovú službu aj vlastník alebo správca mení originálnu aplikáciu len s prístupovým kľúčom pre tento jeden krok. Vyžaduje sa vo webovej konzole, aj na karte asistenta, a `rdc --proxy` vypíše odkaz na schvaľovaciu stránku. Pripojená AI nemení žiadny originál.
 
 ## Súvisiace
 

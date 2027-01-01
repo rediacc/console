@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: pl
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Zasady są osobnym zapieczętowanym rekordem. Serwer nie może go przeczytać, a
 - **Jak.** Zapis wymaga 2FA, sesji z podwyższonymi uprawnieniami i zatwierdzenia.
 - **Kto je czyta.** Każdy członek i każda usługa poleceń, która go obsługuje.
 - **Blokady.** Ustawienie zablokowane przez organizację jest ignorowane w zasadach zespołu.
-- **Brak zasad.** Konfiguracja bez rekordu zasad stosuje wartość domyślną według roli: właściciele i administratorzy mogą działać, członkowie nie. Przez usługę poleceń nawet właściciel lub administrator zmienia oryginalną aplikację tylko z kluczem dostępu do tego jednego kroku. Prośba o niego pojawia się w konsoli webowej, także na karcie asystenta. Podłączona AI nie zmienia żadnego oryginału, a `rdc --proxy` nie potrafi przenieść klucza dostępu.
+- **Brak zasad.** Konfiguracja bez rekordu zasad stosuje wartość domyślną według roli: właściciele i administratorzy mogą działać, członkowie nie. Przez usługę poleceń nawet właściciel lub administrator zmienia oryginalną aplikację tylko z kluczem dostępu do tego jednego kroku. Prośba o niego pojawia się w konsoli webowej, także na karcie asystenta, a `rdc --proxy` wypisuje link do strony zatwierdzania. Podłączona AI nie zmienia żadnego oryginału.
 
 ## Powiązane
 

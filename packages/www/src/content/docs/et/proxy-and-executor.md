@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: et
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -56,6 +56,10 @@ Iga leping käsk kannab lippu `proxyCapable` ja käsuteenus jõustab seda olenem
 | Kliendipoolsed ülekanded, näiteks `rdc repo sync` | Ei, käitajal pole ligipääsu kliendi failidele |
 
 Veebikonsool loeb sama lippu, et otsustada, kas käsk saab nupu Run.
+
+## Kinnitamine pääsuvõtmega koos lipuga `--proxy`
+
+Kui käsk vajab pääsuvõtit, näiteks originaalrakenduse muutmiseks, kuvab `rdc --proxy` kinnituslehe lingi, QR-koodi ja vastavuskoodi ning jääb ootama. Leht näitab sama vastavuskoodi; enne kinnitamist võrreldakse neid kahte. Kinnitus kehtib täpselt selle käsu kohta, mis seejärel käivitub üks kord. Küsimuse esitav käsk lõpeb midagi muutmata. Jaatav vastus alustab uut käivitust, millel on oma kinnitus. Mõnda käsku ei saa nii kinnitada ja see lükatakse tagasi, näiteks käske, mis ei nimeta serverit (klastri või andmehoidla käsud), ning käsku `rdc repo migrate`. Tehisaru agendilt ega ilma terminalita skriptilt kinnitust ei küsita.
 
 ## Tuntud masinad ja ligipääs
 

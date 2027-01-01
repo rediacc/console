@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: nl
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy en executor
@@ -55,6 +55,10 @@ Elke opdracht in het contract heeft een kenmerk `proxyCapable`, en de opdrachtdi
 | Overdrachten aan de clientkant, zoals `rdc repo sync` | Nee, de executor heeft geen toegang tot de bestanden van de client |
 
 De webconsole leest hetzelfde kenmerk om te bepalen of een opdracht een knop Uitvoeren krijgt.
+
+## Goedkeuring met een passkey via `--proxy`
+
+Vraagt een opdracht om een passkey, bijvoorbeeld voor een wijziging aan een originele app, dan toont `rdc --proxy` de link naar de goedkeuringspagina, een QR-code en een controlecode, en wacht. De pagina toont dezelfde controlecode; beide worden vóór het bevestigen vergeleken. De goedkeuring geldt voor precies deze opdracht, die daarna één keer wordt uitgevoerd. Een opdracht die een vraag stelt, eindigt zonder iets te wijzigen. Een ja start een nieuwe uitvoering met een eigen goedkeuring. Sommige opdrachten kunnen niet op deze manier worden goedgekeurd en worden geweigerd, waaronder opdrachten die geen server noemen, zoals die voor een cluster of datastore, en `rdc repo migrate`. Een AI-agent of een script zonder terminal krijgt de vraag niet.
 
 ## Bekende machines en toegang
 

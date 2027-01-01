@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: hu
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Az irányelv egy külön, lepecsételt rekord. A kiszolgáló nem tudja elolvasn
 - **Hogyan.** Az íráshoz 2FA, emelt jogosultságú munkamenet és jóváhagyás szükséges.
 - **Ki olvassa.** Minden tag és minden őket kiszolgáló parancsszolgáltatás.
 - **Zárak.** A szervezet által zárolt beállítást a csapatirányelv figyelmen kívül hagyja.
-- **Nincs irányelv.** Az irányelvbejegyzés nélküli konfiguráció szerepkör szerinti alapértelmezést használ: a tulajdonosok és adminisztrátorok cselekedhetnek, a tagok nem. A parancsszolgáltatáson keresztül még a tulajdonos vagy az adminisztrátor is csak az adott egyetlen lépéshez adott passkey-jel módosíthat eredeti alkalmazást. A rendszer a webkonzolon kéri, az asszisztens kártyáján is. Csatlakoztatott MI egyetlen eredetit sem módosít, és az `rdc --proxy` nem tudja továbbítani a passkey-t.
+- **Nincs irányelv.** Az irányelvbejegyzés nélküli konfiguráció szerepkör szerinti alapértelmezést használ: a tulajdonosok és adminisztrátorok cselekedhetnek, a tagok nem. A parancsszolgáltatáson keresztül még a tulajdonos vagy az adminisztrátor is csak az adott egyetlen lépéshez adott passkey-jel módosíthat eredeti alkalmazást. A rendszer a webkonzolon kéri, az asszisztens kártyáján is, az `rdc --proxy` pedig kiírja a jóváhagyási oldal hivatkozását. Csatlakoztatott MI egyetlen eredetit sem módosít.
 
 ## Kapcsolódó oldalak
 

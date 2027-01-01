@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: it
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -56,6 +56,10 @@ Ogni comando del contratto porta un flag `proxyCapable`, e il servizio di comand
 | Trasferimenti lato client come `rdc repo sync` | No, l'executor non ha accesso ai file del client |
 
 La console web legge lo stesso flag per decidere se un comando ha un pulsante Run.
+
+## Approvazione con passkey tramite `--proxy`
+
+Quando un comando richiede una passkey, per esempio per modificare un'app originale, `rdc --proxy` stampa il link della pagina di approvazione, un codice QR e un codice di corrispondenza, poi attende. La pagina mostra lo stesso codice di corrispondenza; i due vanno confrontati prima di confermare. L'approvazione vale esattamente per questo comando, che viene poi eseguito una volta. Un comando che pone una domanda termina senza modificare nulla. Un sì avvia una nuova esecuzione con una propria approvazione. Alcuni comandi non si possono approvare in questo modo e vengono rifiutati, tra cui quelli che non nominano un server, come i comandi su un cluster o un datastore, e `rdc repo migrate`. A un agente IA o a uno script senza terminale non viene chiesto nulla.
 
 ## Macchine note e accesso
 

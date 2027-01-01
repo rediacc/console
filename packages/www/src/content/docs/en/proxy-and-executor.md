@@ -18,6 +18,9 @@ proofs:
   - id: config-write-failure-code
     ref: packages/cli/src/services/core/config-write-errors.ts#configWriteFailureCode
     hash: c401500f0be1
+  - id: proxy-passkey-run
+    ref: packages/cli/src/services/executor/proxy-approval.ts#runWithApproval
+    hash: '80d26dbc81d8'
 ---
 
 # Proxy & Executor
@@ -66,6 +69,12 @@ Each command in the contract carries a `proxyCapable` flag, and the command serv
 | Client-side transfers such as `rdc repo sync` | No, the executor has no access to the client's files |
 
 The web console reads the same flag to decide whether a command gets a Run button.
+
+## Passkey approval with `--proxy`
+
+<!-- proof: proxy-passkey-run -->
+
+Where a command needs a passkey, such as a change to an original app, `rdc --proxy` prints the link of the approve page, a QR code and a match code, and waits. The page shows the same match code; compare both before confirming. The approval counts for exactly this command, which then runs once. A command that asks a question ends with nothing changed. A yes starts a new run with an approval of its own. Some commands cannot be approved this way and are refused, among them those that name no server, such as commands on a cluster or a datastore, and `rdc repo migrate`. An AI agent or a script without a terminal is not asked.
 
 ## Known machines and access
 

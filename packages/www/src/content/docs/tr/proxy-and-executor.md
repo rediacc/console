@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: tr
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -56,6 +56,10 @@ Sözleşmedeki her komut bir `proxyCapable` bayrağı taşır ve komut servisi, 
 | `rdc repo sync` gibi istemci tarafı aktarımlar | Hayır, yürütücünün istemcinin dosyalarına erişimi yok |
 
 Web konsolu, bir komutun Run düğmesi alıp almayacağına karar vermek için aynı bayrağı okur.
+
+## `--proxy` ile passkey onayı
+
+Bir komut passkey gerektirdiğinde, örneğin özgün bir uygulamada değişiklik yapılırken, `rdc --proxy` onay sayfasının bağlantısını, bir QR kodu ve bir eşleşme kodu yazdırıp bekler. Sayfada aynı eşleşme kodu gösterilir; onaylamadan önce ikisi karşılaştırılır. Onay tam olarak bu komut için geçerlidir ve komut ardından bir kez çalışır. Soru soran bir komut hiçbir şeyi değiştirmeden sona erer. Evet yanıtı, kendi onayı olan yeni bir çalıştırma başlatır. Bazı komutlar bu yolla onaylanamaz ve reddedilir; küme veya veri deposu komutları gibi sunucu adı vermeyenler ile `rdc repo migrate` bunlardandır. Bir yapay zekâ ajanından veya terminali olmayan bir betikten onay istenmez.
 
 ## Bilinen makineler ve erişim
 

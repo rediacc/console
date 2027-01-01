@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: zh
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -56,6 +56,10 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 | 客户端侧的传输，例如 `rdc repo sync` | 否，执行器无法访问客户端的文件 |
 
 Web 控制台读取同一个标志来决定某条命令是否有 Run 按钮。
+
+## 通过 `--proxy` 进行通行密钥批准
+
+当命令需要通行密钥时（例如更改原始应用），`rdc --proxy` 会打印批准页面的链接、二维码和匹配码，然后等待。页面显示相同的匹配码，确认前应核对两者。批准仅对这一条命令有效，随后该命令执行一次。会提问的命令在提问时结束，不做任何更改。回答“是”会发起一次新的执行，并需要单独的批准。有些命令无法以这种方式批准，会被拒绝，其中包括未指明服务器的命令（例如集群或数据存储的命令），以及 `rdc repo migrate`。AI 代理或没有终端的脚本不会收到批准请求。
 
 ## 已知机器与访问
 

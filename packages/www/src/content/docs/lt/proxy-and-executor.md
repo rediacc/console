@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: lt
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Tarpinis serveris ir vykdytojas
@@ -55,6 +55,10 @@ Kiekviena komanda sutartyje turi žymą `proxyCapable`, ir komandų paslauga ją
 | Kliento pusės perdavimai, pavyzdžiui, `rdc repo sync` | Ne, vykdytojas neturi prieigos prie kliento failų |
 
 Žiniatinklio konsolė skaito tą pačią žymą, kad nuspręstų, ar komandai rodyti mygtuką „Vykdyti“.
+
+## Patvirtinimas prieigos raktu su `--proxy`
+
+Kai komandai reikia prieigos rakto, pavyzdžiui, keičiant originalią programą, `rdc --proxy` parodo patvirtinimo puslapio nuorodą, QR kodą bei atitikties kodą ir laukia. Puslapyje rodomas tas pats atitikties kodas; prieš patvirtinant abu palyginami. Patvirtinimas galioja būtent šiai komandai, kuri tada įvykdoma vieną kartą. Klausimą užduodanti komanda baigiasi nieko nepakeitusi. Atsakymas „taip“ pradeda naują vykdymą su atskiru patvirtinimu. Kai kurių komandų taip patvirtinti negalima ir jos atmetamos, tarp jų tos, kuriose nenurodytas serveris, pavyzdžiui, klasterio ar duomenų talpyklos komandos, taip pat `rdc repo migrate`. DI agento ar scenarijaus be terminalo neprašoma patvirtinti.
 
 ## Žinomi įrenginiai ir prieiga
 

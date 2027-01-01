@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: fr
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -56,6 +56,10 @@ Chaque commande du contrat porte un indicateur `proxyCapable`, et le service de 
 | Transferts côté client comme `rdc repo sync` | Non, l'exécuteur n'a pas accès aux fichiers du client |
 
 La console web lit le même indicateur pour décider si une commande obtient un bouton Exécuter.
+
+## Approbation par passkey avec `--proxy`
+
+Lorsqu'une commande exige une passkey, par exemple pour modifier une application originale, `rdc --proxy` affiche le lien de la page d'approbation, un code QR et un code de correspondance, puis attend. La page montre le même code de correspondance ; les deux sont à comparer avant de confirmer. L'approbation vaut exactement pour cette commande, qui s'exécute alors une fois. Une commande qui pose une question se termine sans rien modifier. Un oui lance une nouvelle exécution avec sa propre approbation. Certaines commandes ne peuvent pas être approuvées ainsi et sont refusées, notamment celles qui ne nomment aucun serveur, comme celles d'un cluster ou d'un datastore, ainsi que `rdc repo migrate`. Un agent IA ou un script sans terminal n'est pas sollicité.
 
 ## Machines connues et accès
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: id
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Kebijakan adalah catatan tersegel yang terpisah. Server tidak dapat membacanya, 
 - **Bagaimana.** Penulisan memerlukan 2FA, sesi terverifikasi (autentikasi ulang), dan persetujuan.
 - **Siapa yang membacanya.** Setiap anggota dan setiap layanan perintah yang melayani mereka.
 - **Kuncian.** Pengaturan yang dikunci organisasi diabaikan dalam kebijakan tim.
-- **Tanpa kebijakan.** Konfigurasi tanpa catatan kebijakan memakai default berdasarkan peran: pemilik dan admin boleh bertindak, anggota tidak. Melalui layanan perintah, bahkan pemilik atau admin hanya dapat mengubah aplikasi asli dengan passkey untuk satu langkah itu. Passkey diminta di konsol web, juga pada kartu asisten. AI yang terhubung tidak mengubah aplikasi asli apa pun, dan `rdc --proxy` tidak dapat membawa passkey.
+- **Tanpa kebijakan.** Konfigurasi tanpa catatan kebijakan memakai default berdasarkan peran: pemilik dan admin boleh bertindak, anggota tidak. Melalui layanan perintah, bahkan pemilik atau admin hanya dapat mengubah aplikasi asli dengan passkey untuk satu langkah itu. Passkey diminta di konsol web, juga pada kartu asisten, dan `rdc --proxy` mencetak tautan ke halaman persetujuan. AI yang terhubung tidak mengubah aplikasi asli apa pun.
 
 ## Terkait
 

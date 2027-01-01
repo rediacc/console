@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: de
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ Die Richtlinie ist ein eigener versiegelter Datensatz. Der Server kann sie nicht
 - **Wie.** Ein Schreibvorgang braucht 2FA, eine Elevated-Sitzung und eine Genehmigung.
 - **Wer sie liest.** Jedes Mitglied und jeder Befehlsdienst, der es bedient.
 - **Sperren.** Eine Einstellung, die die Organisation sperrt, wird in einer Teamrichtlinie ignoriert.
-- **Keine Richtlinie.** Eine Config ohne Richtliniendatensatz nutzt einen Standard nach Rolle: Owner und Admins dürfen handeln, Member nicht. Über den Befehlsdienst ändern selbst Owner und Admins eine Original-App nur mit einem Passkey für genau diesen Schritt. Er wird in der Webkonsole abgefragt, auch auf der Karte des Assistenten. Eine verbundene KI ändert kein Original, und `rdc --proxy` kann den Passkey nicht übertragen.
+- **Keine Richtlinie.** Eine Config ohne Richtliniendatensatz nutzt einen Standard nach Rolle: Owner und Admins dürfen handeln, Member nicht. Über den Befehlsdienst ändern selbst Owner und Admins eine Original-App nur mit einem Passkey für genau diesen Schritt. Er wird in der Webkonsole abgefragt, auch auf der Karte des Assistenten, und `rdc --proxy` gibt einen Link zur Freigabeseite aus. Eine verbundene KI ändert kein Original.
 
 ## Verwandte Themen
 

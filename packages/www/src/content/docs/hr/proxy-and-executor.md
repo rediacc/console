@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: hr
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Proxy i izvršitelj
@@ -55,6 +55,10 @@ Svaka naredba u ugovoru ima zastavicu `proxyCapable`, a usluga naredbi provodi j
 | Prijenosi sa strane klijenta, poput `rdc repo sync` | Ne, izvršitelj nema pristup datotekama klijenta |
 
 Web-konzola čita istu zastavicu kad odlučuje dobiva li naredba gumb Pokreni.
+
+## Odobrenje pristupnim ključem uz `--proxy`
+
+Kada naredba treba pristupni ključ, primjerice za promjenu izvorne aplikacije, `rdc --proxy` ispisuje poveznicu na stranicu za odobrenje, QR kod i kontrolni kod te čeka. Stranica prikazuje isti kontrolni kod; prije potvrde oba se uspoređuju. Odobrenje vrijedi točno za tu naredbu, koja se zatim izvodi jednom. Naredba koja postavi pitanje završava bez ikakve promjene. Potvrdan odgovor pokreće novo izvođenje s vlastitim odobrenjem. Neke se naredbe ne mogu ovako odobriti i odbijaju se, među njima one koje ne navode poslužitelj, kao što su naredbe za klaster ili spremište podataka, te `rdc repo migrate`. AI agent ili skripta bez terminala ne dobiva upit.
 
 ## Poznati strojevi i pristup
 

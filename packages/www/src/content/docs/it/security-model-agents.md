@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.1
 language: it
-sourceHash: "61018da1d104095c"
+sourceHash: "08876478c03231ae"
 sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
@@ -46,7 +46,7 @@ La policy è un record sigillato separato. Il server non può leggerla, e un rec
 - **Come.** Una scrittura richiede 2FA, una sessione elevata e un'approvazione.
 - **Chi la legge.** Ogni membro e ogni servizio di comando che lo serve.
 - **Blocchi.** Un'impostazione bloccata dall'organizzazione viene ignorata nella policy di un team.
-- **Nessuna policy.** Una configurazione senza un record di policy usa un valore predefinito per ruolo: proprietari e admin possono agire, i membri no. Attraverso il servizio di comando, anche un proprietario o un admin modifica un'app originale solo con una passkey per quel singolo passaggio. Viene chiesta nella console web, anche sulla scheda dell'assistente. Un'IA collegata non modifica alcun originale, e `rdc --proxy` non può trasportare la passkey.
+- **Nessuna policy.** Una configurazione senza un record di policy usa un valore predefinito per ruolo: proprietari e admin possono agire, i membri no. Attraverso il servizio di comando, anche un proprietario o un admin modifica un'app originale solo con una passkey per quel singolo passaggio. Viene chiesta nella console web, anche sulla scheda dell'assistente, e `rdc --proxy` stampa un link alla pagina di approvazione. Un'IA collegata non modifica alcun originale.
 
 ## Correlati
 

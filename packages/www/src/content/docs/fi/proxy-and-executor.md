@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4
 language: fi
-sourceHash: "72d84669efb947f6"
+sourceHash: "fdd407b762b26c62"
 ---
 
 # Välityspalvelin ja suorittaja
@@ -55,6 +55,10 @@ Jokaisella luettelon komennolla on `proxyCapable`-merkintä, ja komentopalvelu v
 | Asiakasohjelman puolella tehtävät siirrot, kuten `rdc repo sync` | Ei, suorittajalla ei ole pääsyä asiakasohjelman tiedostoihin |
 
 Verkkokonsoli lukee samaa merkintää päättäessään, saako komento Aja-painikkeen.
+
+## Hyväksyntä pääsyavaimella `--proxy`-valitsimen kanssa
+
+Kun komento vaatii pääsyavaimen, esimerkiksi alkuperäisen sovelluksen muutos, `rdc --proxy` tulostaa hyväksyntäsivun linkin, QR-koodin ja täsmäytyskoodin ja jää odottamaan. Sivulla näkyy sama täsmäytyskoodi, ja koodeja verrataan ennen vahvistamista. Hyväksyntä koskee täsmälleen tätä komentoa, joka suoritetaan sen jälkeen kerran. Kysymyksen esittävä komento päättyy muuttamatta mitään. Myöntävä vastaus käynnistää uuden suorituksen, jolla on oma hyväksyntänsä. Joitakin komentoja ei voi hyväksyä näin, ja ne hylätään. Näitä ovat komennot, jotka eivät nimeä palvelinta, kuten klusterin tai tietovaraston komennot, sekä `rdc repo migrate`. Tekoälyagentilta tai ilman päätettä ajettavalta skriptiltä ei kysytä.
 
 ## Tunnetut koneet ja pääsy
 
