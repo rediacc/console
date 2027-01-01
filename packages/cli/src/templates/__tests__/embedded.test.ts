@@ -35,7 +35,7 @@ describe('the templates that rdc carries', () => {
   });
 
   it('are those of the folders and no others', () => {
-    expect(Object.keys(TEMPLATES).sort()).toEqual(foldersIn('templates').sort());
-    expect(Object.keys(BLUEPRINTS).sort()).toEqual(foldersIn('blueprints').sort());
+    expect(new Set(Object.keys(TEMPLATES))).toEqual(new Set(foldersIn('templates')));
+    expect(new Set(Object.keys(BLUEPRINTS))).toEqual(new Set(foldersIn('blueprints')));
   });
 });
