@@ -108,6 +108,13 @@ ai_prepare() {
   ai_profile
 }
 
+# RustFS runs as the user 10001 of its image, and up() makes the folder as the user of the app. A container of the same
+# image that runs as root hands it over, once: a folder that is the store's already is left as it is.
+store_folder() {
+  renet compose -- run --rm --no-deps --user 0 --entrypoint sh rustfs \
+    -c '[ "$(stat -c %u /data)" = 10001 ] || chown -R 10001:10001 /data'
+}
+
 up() {
   load_secrets || return 1
   mkdir -p data/web data/rustfs || return 1
@@ -116,6 +123,7 @@ up() {
   chmod 0700 data/web/cert-inbox || return 1
   load_images || return 1
   ai_prepare || return 1
+  store_folder || return 1
 
   renet compose -- up -d
 }

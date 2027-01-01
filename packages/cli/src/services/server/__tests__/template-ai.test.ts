@@ -260,3 +260,40 @@ describe('the elite template AI services', () => {
     expect(/^up\(\) \{[\s\S]*?^\}/m.exec(rediaccfile)?.[0]).toContain('ai_prepare');
   });
 });
+
+describe('the folder of the store', () => {
+  const rediaccfile = readFileSync(new URL('Rediaccfile', dir), 'utf8');
+
+  /** Runs `store_folder` with a `renet` that carries out the shell line of the container here, with a folder that belongs to `owner`. */
+  function handOver(owner: number): string {
+    const root = mkdtempSync(join(tmpdir(), 'elite-store-'));
+    writeFileSync(
+      join(root, 'renet'),
+      `#!/bin/bash\nprintf '%s\\n' "$*" > "${root}/asked"\nstat() { echo ${owner}; }\nchown() { echo "chown $*" >> "${root}/done"; }\neval "\${@: -1}"\n`,
+      { mode: 0o755 }
+    );
+    writeFileSync(join(root, 'done'), '');
+    const body = /^store_folder\(\) \{\n[\s\S]*?^\}$/m.exec(rediaccfile)?.[0];
+    if (!body) throw new Error('store_folder is gone');
+    const run = spawnSync('bash', ['-c', `${body}\nstore_folder`], {
+      env: { PATH: `${root}:${process.env.PATH}` },
+      encoding: 'utf8',
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(readFileSync(join(root, 'asked'), 'utf8')).toContain(
+      'compose -- run --rm --no-deps --user 0 --entrypoint sh rustfs -c'
+    );
+    return readFileSync(join(root, 'done'), 'utf8').trim();
+  }
+
+  it('is handed to the user of the store once', () => {
+    expect(handOver(7111)).toBe('chown -R 10001:10001 /data');
+    expect(handOver(10001)).toBe('');
+  });
+
+  it('is handed over before the services start', () => {
+    const up = /^up\(\) \{\n[\s\S]*?^\}$/m.exec(rediaccfile)?.[0] ?? '';
+    expect(up.indexOf('store_folder || return 1')).toBeGreaterThan(up.indexOf('load_images'));
+    expect(up.indexOf('store_folder || return 1')).toBeLessThan(up.indexOf('compose -- up -d'));
+  });
+});
