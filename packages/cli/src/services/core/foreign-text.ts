@@ -20,13 +20,13 @@ const STRING_END = `(?:\u0007|\u009c|${ESC}\\\\)`;
  */
 const STRING_START = `(?:${ESC}[\\]PX^_]|[\u0090\u0098\u009d-\u009f])[^\\n\\r\u0007\u0090\u0098\u009c-\u009f${ESC}]*`;
 /** Parameters and the letter of a control sequence. */
-const CONTROL_START = `(?:${ESC}\\[|\u009b)`;
+const CSI_START = `(?:${ESC}\\[|\u009b)`;
 const SEQUENCES = [
   `${STRING_START}${STRING_END}`,
-  `${CONTROL_START}([0-?]*[ -/]*[@-~])`,
+  `${CSI_START}([0-?]*[ -/]*[@-~])`,
   `${ESC}[ -/]*[0-~]`,
 ] as const;
-/** Control characters without tab, line feed and carriage return, and the marks that turn or break a line without a sign of it. */
+/** The unseen characters without tab, line feed and carriage return, and the marks that turn or break a line without a sign of it. */
 const UNSEEN =
   '\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069';
 
@@ -57,7 +57,7 @@ function closeColour(line: string): string {
 
 /** The beginning of a sequence, or a carriage return, at the end of a chunk: what it is shows in the next one. */
 const UNFINISHED = new RegExp(
-  `(?:(?<!\\r)\\r+|${STRING_START}${ESC}?|${CONTROL_START}[0-?]*[ -/]*|${ESC}[ -/]*)$`,
+  `(?:(?<!\\r)\\r+|${STRING_START}${ESC}?|${CSI_START}[0-?]*[ -/]*|${ESC}[ -/]*)$`,
   'u'
 );
 /** A longer beginning is no sequence that anybody sends. */

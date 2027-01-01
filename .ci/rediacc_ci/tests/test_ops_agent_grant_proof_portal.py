@@ -7,18 +7,11 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from rediacc_ci import paths
 from rediacc_ci.ops import agent_grant_proof as agp
-from rediacc_ci.ops import bench_store
 from rediacc_ci.well_known import BENCH_ORIGIN
 
 if TYPE_CHECKING:
     import pathlib
-
-pytestmark = pytest.mark.skipif(
-    not paths.repo_root().joinpath(*bench_store.TSX_PARTS).exists(),
-    reason="the portal child needs tsx of private/account (npm ci there)",
-)
 
 STORE = "store-0123456789"
 CODE = "RC1-0123ABCD-4567EFGH-89JKMNPQ-RSTVWXYZ"
