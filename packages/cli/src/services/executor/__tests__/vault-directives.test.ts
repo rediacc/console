@@ -7,15 +7,19 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { imageMissingText } from '../../repo/image-missing.js';
 import type { ExecuteOptions, ExecuteResult } from '../types.js';
 
 const h = vi.hoisted(() => ({
   probeRepoPresent: vi.fn(),
   recordNetworkId: vi.fn(),
+  notWhereExpected: vi.fn(),
 }));
 
 vi.mock('../../repo/repo-mount-check.js', () => ({ probeRepoPresent: h.probeRepoPresent }));
 vi.mock('../../config/network-id-discovery.js', () => ({ recordNetworkId: h.recordNetworkId }));
+
+vi.mock('../../repo/not-where-expected.js', () => ({ notWhereExpected: h.notWhereExpected }));
 
 const { attachDecorator, expectRepoState, requestNetworkIdAuto, resetVaultDirectives } =
   await import('../executor-factory.js');
@@ -23,9 +27,11 @@ const { attachDecorator, expectRepoState, requestNetworkIdAuto, resetVaultDirect
 const GUID = '33333333-3333-4333-8333-333333333333';
 const seen: ExecuteOptions[] = [];
 let answer: Partial<ExecuteResult> = {};
+let failure: Error | undefined;
 const executor = attachDecorator({
   execute(options) {
     seen.push(options);
+    if (failure) return Promise.reject(failure);
     return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, ...answer });
   },
 });
@@ -51,6 +57,8 @@ const presence = (machine = 'm1') =>
 beforeEach(() => {
   seen.length = 0;
   answer = {};
+  failure = undefined;
+  h.notWhereExpected.mockReset();
   resetVaultDirectives();
   h.probeRepoPresent.mockReset();
   h.recordNetworkId.mockReset();
@@ -155,5 +163,37 @@ describe('network_id auto directive', () => {
     auto();
     await call();
     expect(h.recordNetworkId).not.toHaveBeenCalled();
+  });
+});
+
+describe('a repository that is not where the config has it', () => {
+  const known = new Error('its move is not complete');
+  const refusedWith = async () => {
+    presence();
+    return await call().catch((error: unknown) => error);
+  };
+
+  // Over the socket of the executor daemon only the words of an error arrive.
+  it('gets the refusal that knows of the move, also when only the words of the first one are left', async () => {
+    failure = new Error(imageMissingText('shop', 'm1'));
+    h.notWhereExpected.mockResolvedValue(known);
+    expect(await refusedWith()).toBe(known);
+    expect(h.notWhereExpected).toHaveBeenCalledWith({
+      guid: GUID,
+      machine: 'm1',
+      datastore: undefined,
+    });
+  });
+
+  it('keeps the first refusal when nobody knows more', async () => {
+    failure = new Error(imageMissingText('shop', 'm1'));
+    h.notWhereExpected.mockResolvedValue(undefined);
+    expect(await refusedWith()).toBe(failure);
+  });
+
+  it('control: another failure is passed on, and no machine is asked', async () => {
+    failure = new Error('ssh: no route to host');
+    expect(await refusedWith()).toBe(failure);
+    expect(h.notWhereExpected).not.toHaveBeenCalled();
   });
 });

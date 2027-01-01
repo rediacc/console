@@ -1,0 +1,39 @@
+{
+  "command": "provider remove",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "update-config",
+      "titleKey": "console.animations.cmd.provider-remove.steps.update-config.title",
+      "detailKey": "console.animations.cmd.provider-remove.steps.update-config.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "name": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.provider-remove.badge.removed",
+      "summaryKey": "console.animations.cmd.provider-remove.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.provider-remove.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": ["local config write only: no job, no step events at all"],
+  "source": {
+    "files": ["packages/cli/src/commands/machine/provider.ts:125"]
+  }
+}

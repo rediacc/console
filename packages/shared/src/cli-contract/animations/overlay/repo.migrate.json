@@ -1,0 +1,179 @@
+{
+  "$schema": "../../../../../../agent/programs/run-animations/package/schema/command-animation.schema.json",
+  "command": "repo migrate",
+  "family": "transfer",
+  "status": "implemented",
+  "preview": "cross-machine",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "prepare",
+      "titleKey": "console.animations.repoMigrate.steps.prepare.title",
+      "detailKey": "console.animations.repoMigrate.steps.prepare.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+    },
+    {
+      "id": "bulk",
+      "titleKey": "console.animations.repoMigrate.steps.bulk.title",
+      "detailKey": "console.animations.repoMigrate.steps.bulk.detail",
+      "emits": ["snapshot", "transfer"],
+      "internal": ["renet_run", "preseed"],
+      "progress": "bytes"
+    },
+    {
+      "id": "stop",
+      "titleKey": "console.animations.repoMigrate.steps.stop.title",
+      "detailKey": "console.animations.repoMigrate.steps.stop.detail",
+      "emits": ["compose_down"],
+      "internal": []
+    },
+    {
+      "id": "delta",
+      "titleKey": "console.animations.repoMigrate.steps.delta.title",
+      "detailKey": "console.animations.repoMigrate.steps.delta.detail",
+      "emits": ["snapshot", "transfer"],
+      "internal": [],
+      "progress": "bytes"
+    },
+    {
+      "id": "unmount",
+      "titleKey": "console.animations.repoMigrate.steps.unmount.title",
+      "detailKey": "console.animations.repoMigrate.steps.unmount.detail",
+      "emits": ["docker_stop", "luks_unmount"],
+      "internal": []
+    },
+    {
+      "id": "cutover",
+      "titleKey": "console.animations.repoMigrate.steps.cutover.title",
+      "detailKey": "console.animations.repoMigrate.steps.cutover.detail",
+      "emits": ["cutover_complete"],
+      "internal": []
+    },
+    {
+      "id": "start",
+      "titleKey": "console.animations.repoMigrate.steps.start.title",
+      "detailKey": "console.animations.repoMigrate.steps.start.detail",
+      "emits": ["luks_mount", "docker_daemon", "compose_up", "dns", "cert_sync", "service_urls"],
+      "internal": []
+    },
+    {
+      "id": "confirm",
+      "titleKey": "console.animations.repoMigrate.steps.confirm.title",
+      "detailKey": "console.animations.repoMigrate.steps.confirm.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "<ref>",
+      "required": true
+    },
+    "source": {
+      "from": "config",
+      "path": "repositories[ref].machine",
+      "required": true
+    },
+    "target": {
+      "from": "args",
+      "path": "--to",
+      "required": true
+    },
+    "bulkBytes": {
+      "from": "output",
+      "path": "migrate_result.phases[name=bulk].transferredBytes",
+      "required": false
+    },
+    "bulkMs": {
+      "from": "output",
+      "path": "migrate_result.phases[name=bulk].transferMs",
+      "required": false
+    },
+    "cutoverBytes": {
+      "from": "output",
+      "path": "migrate_result.phases[name=cutover].transferredBytes",
+      "required": false
+    },
+    "cutoverMs": {
+      "from": "output",
+      "path": "migrate_result.phases[name=cutover].transferMs",
+      "required": false
+    },
+    "downtimeMs": {
+      "from": "output",
+      "path": "migrate_result.downtimeMs",
+      "required": false
+    },
+    "keepSource": {
+      "from": "args",
+      "path": "--keep-source",
+      "required": false
+    },
+    "skipDns": {
+      "from": "args",
+      "path": "--skip-dns",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.repoMigrate.end.succeeded",
+      "next": "repo status {repo}@{target}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.repoMigrate.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.repoMigrate.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "The bulk and delta pushes emit the same step keys: backup_push.go starts `snapshot` and `transfer` in both (backup_push.go:301, :297) and nothing tags the phase, so the reducer cannot tell bulk from delta except by order; needs a phase or parent field on step events.",
+    "repository_migrate does not emit run_planned, so only the CLI fallback plan can know the planned step list.",
+    "The `cutover_complete` marker is a step_done with no step_start (StepTimer.Record, repository_migrate_job.go:468), carrying the downtime as duration_ms and the destination host as detail; the downtime window can be drawn only after it has ended.",
+    "Byte totals of the two pushes exist as step_progress on each push's transfer step, but the migrate_result line (repository_migrate_job.go:202) with the per-phase bytes and downtime is output text printed after the marker, not a run_data event.",
+    "The start and confirm steps run after the job, in the command itself or in a later one (moveComplete, repo-migrate-finish.ts): their step events come from a separate repository_up call and are not in the migrate job run, and repository_move_confirm emits none; the dns, cert_sync and service_urls legs are CLI timeline steps (repo-batch-utils.ts), not renet events.",
+    "The repo, source and target names are command arguments and config, and no run_data event carries them, so the family draws generic Source and Target boxes until a run_data emitter names them.",
+    "A migrate of an app with forks runs a first copy per member and then one migrate job per member: the run is a chain of jobs with repeated step keys and no family-level run_planned.",
+    "No left_behind event for the migrate job itself: a failure before the marker leaves a partial image on the target (reported only inside the failed push's own left_behind) and the source intact; after it the source keeps its disk aside, and the same command goes on.",
+    "Cancel is `job cancel` on the source job only; a cancel after the cutover marker leaves the app stopped with its data complete, and the same command goes on, with no cancelled event."
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/repository_migrate_job.go:45",
+      "private/renet/cmd/renet/repository_migrate_job.go:202",
+      "private/renet/cmd/renet/repository_migrate_job.go:431",
+      "private/renet/cmd/renet/repository_migrate_job.go:468",
+      "private/renet/cmd/renet/ceph_root.go:19",
+      "private/renet/cmd/renet/backup_push.go:301",
+      "private/renet/cmd/renet/backup_push.go:344",
+      "private/renet/pkg/orchestration/up_down_workflows.go:424",
+      "private/renet/pkg/orchestration/up_down_workflows.go:260",
+      "private/renet/pkg/orchestration/workflows.go:589",
+      "private/renet/pkg/orchestration/workflows.go:567",
+      "private/renet/pkg/orchestration/workflows.go:93",
+      "private/renet/pkg/orchestration/workflows.go:201",
+      "private/renet/pkg/orchestration/workflows.go:1106",
+      "packages/cli/src/services/jobs/steps.ts:132",
+      "packages/cli/src/services/jobs/steps.ts:329",
+      "packages/cli/src/services/executor/local-executor.ts:370",
+      "packages/cli/src/services/executor/local-executor.ts:496",
+      "packages/cli/src/services/executor/local-executor-provision.ts:66",
+      "packages/cli/src/services/executor/local-executor-provision.ts:82",
+      "packages/cli/src/services/executor/local-executor-provision.ts:92",
+      "packages/cli/src/services/serve/server.ts:363",
+      "private/account/src/routes/console.ts:1437",
+      "packages/cli/src/commands/repo-migrate-job.ts:68",
+      "packages/cli/src/commands/repo-migrate-finish.ts:172",
+      "packages/cli/src/commands/repo-migrate-finish.ts:305",
+      "packages/cli/src/commands/repo-batch-utils.ts:124",
+      "packages/cli/src/commands/repo-batch-utils.ts:127",
+      "packages/cli/src/commands/repo-batch-utils.ts:141"
+    ]
+  }
+}

@@ -75,18 +75,18 @@ Infra lives under `rdc machine infra` (`set`, `show`, `push`, and `cert {pull,pu
 `rdc machine infra push <machine>` installs the Traefik reverse proxy and rediacc-router. Also creates Cloudflare DNS records (`{machineName}.{baseDomain}` and `*.{machineName}.{baseDomain}`) if `--cf-dns-token` is set. Required for HTTPS routing. Auto-routes use machine subdomains: `{service}-{id}.{machineName}.{baseDomain}`.
 
 ### Certificate cache
-`rdc machine infra cert {pull,push,status,clear}` manages the local TLS certificate cache (`pull` and `push` take the machine positionally).
+`rdc machine infra tls {pull,push,status,clear}` manages the local TLS certificate cache (`pull` and `push` take the machine positionally).
 
 ## Cloud provisioning (OpenTofu)
 
 ### Add a cloud provider
-`rdc machine provider add <name> --provider <source> --token <token>` registers a cloud provider for automated VM provisioning. Known providers: `linode/linode`, `hetznercloud/hcloud`. Use `--source` instead of `--provider` for custom providers with manual attribute mapping.
+`rdc provider add <name> --provider <source> --token-env <var>` (the token comes from that environment variable; on a terminal without it the command prompts) registers a cloud provider for automated VM provisioning. Known providers: `linode/linode`, `hetznercloud/hcloud`. Use `--source` instead of `--provider` for custom providers with manual attribute mapping.
 
 ### List cloud providers
-`rdc machine provider list`
+`rdc provider list`
 
 ### Remove a cloud provider
-`rdc machine provider remove <name>`
+`rdc provider remove <name>`
 
 ### Provision a machine
 `rdc machine provision <name> --provider <provider>` creates a VM via OpenTofu, waits for SSH, registers the machine, installs renet, and runs setup. Auto-detects `baseDomain` from sibling machines in the config; use `--base-domain` to override or `--no-infra` to skip infrastructure setup entirely. Requires `tofu` binary on PATH.
@@ -97,7 +97,7 @@ Infra lives under `rdc machine infra` (`set`, `show`, `push`, and `cert {pull,pu
 ### Workflow: Cloud-provisioned machine
 ```bash
 rdc config ssh set --key ~/.ssh/id_ed25519
-rdc machine provider add my-linode --provider linode/linode --token $TOKEN --region us-east
+PROVIDER_TOKEN=... rdc provider add my-linode --provider linode/linode --token-env PROVIDER_TOKEN --region us-east
 rdc machine provision prod-1 --provider my-linode
 # baseDomain auto-detected from sibling machines (or pass --base-domain example.com)
 # Now ready for: rdc repo create <name> -m prod-1 --size 5G
@@ -109,7 +109,7 @@ Backup strategies moved to the `backup` noun: `rdc backup strategy {set,remove,l
 
 ## Repository records
 
-Repository records live in the config and are managed by the repo lifecycle commands (`rdc repo create` / `rdc repo delete`). List them with `rdc repo list`. Archived records (from `repo delete --archive-config`) are handled by `rdc repo admin archive {list,restore,purge}`.
+Repository records live in the config and are managed by the repo lifecycle commands (`rdc repo create` / `rdc repo delete`). List them with `rdc repo list`. Archived records (from `repo delete --archive-config`) are handled by `rdc repo admin archive {list,restore,purge}`. `purge <name>` deletes one record with its disk key (`--all` every one); agents are refused, so relay it to the user.
 
 ## Workflow: New machine from scratch
 

@@ -403,9 +403,9 @@ def same_major(have: str, want: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
-# `${CI_TEMP:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}` at toolchain.sh:258, in order.
+# `toolchain_cache_dir` of toolchain.sh: CI_TEMP, RUNNER_TEMP, then $HOME/.cache, then /tmp. TMPDIR is not among them: it is new for every lease and every full check, so a cache there downloaded the pinned tools each time.
 # `:-` treats an EMPTY value as unset, which `os.environ.get(...) or ...` also does; that is why the chain below is `or` and not a `in os.environ` test.
-CACHE_ENV_ORDER = ("CI_TEMP", "RUNNER_TEMP", "TMPDIR")
+CACHE_ENV_ORDER = ("CI_TEMP", "RUNNER_TEMP")
 CACHE_DIR_NAME = "rediacc-toolchain"
 
 # The SHA256 pins live in `.ci/config/constants.sh` rather than in `toolchain.env`, because the Dockerfile has no use for them. Only these two families are read here; the constants file holds others (nfpm, actionlint) that belong to other acquirers.
@@ -477,13 +477,16 @@ def lane(env: dict[str, str] | None = None) -> str:
 
 
 def cache_dir(env: dict[str, str] | None = None) -> pathlib.Path:
-    """`toolchain_cache_dir` (:257-259). Never created here, only named."""
+    """`toolchain_cache_dir` of toolchain.sh. Never created here, only named."""
     table = os.environ if env is None else env
     base = ""
     for key in CACHE_ENV_ORDER:
         base = table.get(key) or ""
         if base:
             break
+    home = table.get("HOME") or ""
+    if not base and home:
+        base = "%s/.cache" % home
     return pathlib.Path(base or "/tmp") / CACHE_DIR_NAME
 
 
@@ -891,10 +894,12 @@ def acquire_shfmt(want: str, *, env: dict[str, str] | None = None) -> tuple[str 
     binary = cache / "shfmt"
     if os.access(str(binary), os.X_OK):
         return str(binary), []
-    if shutil.which("go") is None:
+    child = dict(os.environ if env is None else env)
+    # The `go` the install runs is the one on the CHILD's PATH (os.defpath when the env has none, as subprocess searches), so that is the one looked up and named.
+    go = shutil.which("go", path=child.get("PATH", os.defpath))
+    if go is None:
         return download_shfmt(want, cache, binary, env=env)
     cache.mkdir(parents=True, exist_ok=True)
-    child = dict(os.environ if env is None else env)
     child["GOTOOLCHAIN"] = "local"
     child["GOBIN"] = str(cache)
     proc = subprocess.run(
@@ -908,7 +913,12 @@ def acquire_shfmt(want: str, *, env: dict[str, str] | None = None) -> tuple[str 
         # FALLS BACK TO THE DOWNLOAD, matching the twin. `command -v go` asks whether go is PRESENT; the pin check asks whether it is the RIGHT version. CI's quality-security lane answered yes and no respectively, so this branch ran, failed, and made shfmt unacquirable while the static lane -- with no go at all -- downloaded it in 0.6s. The message is emitted BEFORE the fallback's
         # own, because the twin echoes then calls, and the differential compares the stream in order.
         found, messages = download_shfmt(want, cache, binary, env=env)
-        return found, ["toolchain: go install shfmt@v%s failed" % want, *messages]
+        first = "toolchain: go install shfmt@v%s failed" % want
+        context = "toolchain: go install ran with GOTOOLCHAIN=local GOBIN=%s using %s" % (
+            cache,
+            go,
+        )
+        return found, [first, context, *messages]
     if not os.access(str(binary), os.X_OK):
         # The twin's `[[ -x "$bin" ]] || return 1` at :378 is SILENT, and that is reproduced: a message here would be a line the differential sees on one side only.
         return None, []

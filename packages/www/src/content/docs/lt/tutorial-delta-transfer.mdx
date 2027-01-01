@@ -1,0 +1,54 @@
+---
+title: "Delta perkėlimas"
+description: "Pirmasis siuntimas į kitą įrenginį nukopijuoja viską; kiekvienas vėlesnis automatiškai perduoda tik pasikeitusius blokus."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: lt
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: delta perkėlimas](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Delta perkėlimas
+
+Du kartus nusiųskite saugyklą į kitą įrenginį. Pirmasis siuntimas perneša viską. Antrasis perneša tik tai, kas pasikeitė: ta pati komanda, jokių parinkčių, jokios apskaitos. Ir nereikia tikėti žodžiu, nes siuntimo išvestyje nurodoma, kiek tiksliai perduota.
+
+## Blokai, o ne baitai
+
+![Blokai, o ne baitai](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Po pirmojo siuntimo CLI abiejuose įrenginiuose laiko vienodą nekeičiamą bazinį atvaizdą. Kitas siuntimas palygina blokus su šia baze ir nusiunčia tik skirtumą.
+
+## 1 žingsnis: bazinis siuntimas
+
+<TutorialStep number={1} />
+
+Išvestyje aiškiai parašyta: `2.0 GB transferred in 44.4s (full)`. Perkeliavo visas atvaizdas, o abiejose pusėse išsaugota vienoda delta bazė.
+
+## 2 žingsnis: šiek tiek pakeiskite
+
+<TutorialStep number={2} />
+
+## 3 žingsnis: nusiųskite skirtumą
+
+<TutorialStep number={3} />
+
+Ta pati komanda, visai kita eilutė: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Pasikeitė penkiasdešimt megabaitų, todėl iš dviejų gigabaitų atvaizdo perkeliavo maždaug penkiasdešimt megabaitų.
+
+## 4 žingsnis: sinchronizuota per kelias sekundes
+
+<TutorialStep number={4} />
+
+Abu įrenginiai turi tą pačią saugyklą, o atnaujinimo kaina priklauso nuo pakeitimo, ne nuo saugyklos dydžio. Valandinės atsarginės kopijos iš įrenginio į įrenginį nebėra brangios.
+
+> Reikia tikslios kontrolės? `--delta-base <guid>` nustato palyginimo bazę, o `--strategy` pasirenka blokų delta algoritmą. Pagal numatytuosius nustatymus abu parenkami už jus.
+
+---
+
+Toliau: [Duomenų saugyklos valdymas](/lt/docs/tutorial-storage-management).

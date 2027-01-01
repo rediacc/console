@@ -1,9 +1,6 @@
 ---
 title: Plantilla AGENTS.md para asistentes de IA
-description: >-
-  Plantilla lista para copiar y pegar que permite configurar Claude Code, Cursor
-  y otros asistentes de programación con IA para gestionar infraestructura
-  Rediacc.
+description: Plantilla para copiar y pegar que configura Claude Code, Cursor y otros asistentes de programación con IA para trabajar con la infraestructura de Rediacc.
 category: Reference
 tags:
   - ai-agents
@@ -11,102 +8,73 @@ tags:
 subcategory: ai-agents
 order: 50
 language: es
-sourceHash: "9a95c20ff97fdf3f"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "de1d804c19fe0d7d"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-El problema es este: los asistentes de código con IA (Claude Code, Cursor, Cline, Windsurf) inventan flags de `rdc` que no existen, y no pueden saber qué nombre de repositorio de Rediacc corresponde a qué GUID sin preguntarte cada vez. Esta plantilla lo soluciona. Pega el bloque siguiente en tu `CLAUDE.md`, `.cursorrules`, o el archivo de configuración de agente que use tu herramienta.
+Los asistentes de programación con IA inventan opciones de `rdc` que no existen y no saben asociar el nombre de un repositorio con una máquina sin preguntar. Un archivo breve de instrucciones resuelve ambas cosas. Pega el bloque siguiente en el `CLAUDE.md` del proyecto, en `.cursorrules` o en el archivo que lea la herramienta.
 
 ## Plantilla
 
 ```markdown
 # Rediacc Infrastructure
 
-Self-hosted infrastructure platform. Each machine runs Docker-based repositories with encrypted, isolated environments.
+Self-hosted platform. Each machine runs Docker-based repositories with encrypted, isolated environments.
 
 ## CLI Tool: rdc
 
-Install: `curl -fsSL https://www.rediacc.com/install.sh | bash`
+Install: curl -fsSL https://www.rediacc.com/install.sh | bash
 
 ### Key Flags
-- `--output json` (or `-o json`), machine-readable JSON output
-- `--yes` (or `-y`), skip interactive confirmations
-- `--quiet` (or `-q`), suppress informational output
-- `--fields name,status`, limit output fields
-- Auto-JSON: when piped (non-TTY), output defaults to JSON automatically
+- --output json (or -o json): machine-readable output
+- --yes (or -y): skip confirmations
+- --quiet (or -q): suppress informational output
+- --fields name,status: limit output keys
+- Output is JSON automatically when piped (no terminal)
 
 ### JSON Envelope
-All JSON output uses a consistent envelope:
 {"success": true, "command": "...", "data": ..., "errors": null, "warnings": [], "metrics": {"duration_ms": N}}
-
-On error: {"success": false, "command": "...", "data": null, "errors": [{"code": "...", "message": "...", "retryable": false, "guidance": "..."}], ...}
+On error: success is false and errors holds {code, message, retryable, guidance}.
+Relay errors[].next.options[].run to the user verbatim.
 
 ### Common Operations
-
-# Machine status
 rdc machine status <machine> -o json
-
-# List containers on a machine
 rdc machine status <machine> --containers -o json
-
-# Machine health check
 rdc machine health <machine> -o json
-
-# Deploy a repository
 rdc repo up <repo>@<machine> --yes
-
-# Stop a repository
 rdc repo down <repo>@<machine> --yes
-
-# SSH terminal to machine
-rdc term connect <machine> 
-# SSH terminal to specific repo (sets DOCKER_HOST)
 rdc term connect <repo>@<machine>
-
-# Run command on machine
 rdc term connect <machine> -c "command"
-
-# File sync
-rdc repo sync upload <repo>@<machine> --local ./local-path
-rdc repo sync download <repo>@<machine> --local ./local-path
-
-# List all available commands
+rdc repo sync upload <repo>@<machine> --local ./path
+rdc repo sync download <repo>@<machine> --local ./path
 rdc --help-all
-
-### Architecture
-- **Repository**: Isolated application deployment with its own Docker daemon at /var/run/rediacc/net-<networkId>/docker-<networkId>.sock, loopback IP range (127.0.x.x/26), and encrypted btrfs mount at /mnt/rediacc/mounts/<guid>/
-- **Config**: CLI config at ~/.config/rediacc/rediacc.json. Auto-created on first use.
-- One adapter: **local** (SSH-based)
 
 ### Rules
-- Say "local adapter", never "local mode"
-- S3 is a resource state backend, not a separate adapter
-- Default config is created automatically on first use, do not tell users to run `rdc config init`
-- Always use `--output json` when parsing output programmatically
-- Always use `--yes` to skip confirmations in automated workflows
-- Use `--dry-run` on destructive commands (repo delete, repo up, repo down) to preview before executing
+- Use --output json when parsing output
+- Use --yes in automated workflows
+- Use --dry-run before repo up, repo down and repo delete
+- Never run rdc config edit; change one field with rdc config field set --current
+- Change a grand (production) repository only when the human exported REDIACC_ALLOW_GRAND_REPO
 ```
 
-## Personalización
+## Personalizar
 
-Reemplace `<machine>` y `<repo>` con los nombres reales de su máquina y repositorio. Ejecute `rdc repo list` para listar los repositorios disponibles con su mapeo de nombre a GUID.
+1. Sustituye `<machine>` y `<repo>` por nombres reales.
+2. Ejecuta `rdc repo list` para listar los repositorios con sus máquinas y GUID.
+3. Ejecuta `rdc machine status <machine>` para confirmar que se puede acceder a una máquina.
+4. Ejecuta `rdc --help-all` para ver todos los comandos.
 
-### Descubrir su configuración
+## Dónde lee cada herramienta el archivo
 
-```bash
-# List configured machines
-rdc machine status <machine-name>
+| Herramienta | Archivo |
+|---|---|
+| Claude Code | `CLAUDE.md` en la raíz del proyecto |
+| Cursor | `.cursorrules` en la raíz del proyecto |
+| Cline | Prompt del sistema o instrucciones del proyecto |
+| Windsurf | `.windsurfrules` en la raíz del proyecto |
 
-# List repositories with GUIDs
-rdc repo list
+## Relacionado
 
-# Check what commands are available
-rdc --help-all
-```
-
-## Configuración por agente
-
-- **Claude Code**: Guarde como `CLAUDE.md` en la raíz de su proyecto
-- **Cursor**: Guarde como `.cursorrules` en la raíz de su proyecto
-- **Cline**: Añada a las instrucciones del sistema o del proyecto en Cline
-- **Windsurf**: Guarde como `.windsurfrules` en la raíz de su proyecto
+- [Configuración de Claude Code](/es/docs/ai-agents-claude-code)
+- [Referencia de la salida JSON](/es/docs/ai-agents-json-output)
+- [Seguridad de los agentes de IA](/es/docs/ai-agents-safety)

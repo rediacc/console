@@ -1,9 +1,9 @@
 // IMPORTANT: temp-config-env MUST be the first import so it redirects the config dir before config-file-storage captures getConfigDir(). This file is listed in biome.json's organizeImports-off override precisely so the sort cannot move this line down into the block below and reintroduce the ENOENT redirect race (a mechanical `biome check --write` did exactly that once).
-import { TEST_CONFIG_HOME } from './helpers/temp-config-env.js';
 
+import { TEST_CONFIG_HOME } from './helpers/temp-config-env.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import type { RdcConfig } from '../../types/index.js';
 import { configService } from '../config/config-resources.js';
@@ -180,5 +180,20 @@ describe('persist unification (R2-F3 data-loss regression + per-field encryption
     expect(pushed?.resources?.machines?.m1).toBeDefined();
     // T17: state syncs with the rest; the adapter's projection leaves only the device-local pointers home.
     expect(pushed?.state).toEqual(config.state);
+  });
+});
+
+describe('a strategy whose save is judged', () => {
+  it('is judged on the config that is written, and not written when that throws', async () => {
+    await configService.setBackupStrategy('s1', { destinations: [], schedule: '0 2 * * *' });
+    const judge = vi.fn((before: RdcConfig, after: RdcConfig) => {
+      expect(before.resources?.backupStrategies?.s1.include).toBeUndefined();
+      expect(after.resources?.backupStrategies?.s1.include).toEqual(['app']);
+      throw new Error('refused');
+    });
+    const save = configService.setBackupStrategy('s1', { include: ['app'] }, judge);
+    await expect(save).rejects.toThrow('refused');
+    expect(judge).toHaveBeenCalledTimes(1);
+    expect((await configService.getBackupStrategy('s1'))?.include).toBeUndefined();
   });
 });

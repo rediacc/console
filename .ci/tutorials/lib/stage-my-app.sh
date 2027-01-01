@@ -12,7 +12,7 @@ export REDIACC_SKIP_FILE_WRITE_GUARD=1
 TUTORIAL_LICENCE_QUIET=1 source "$(dirname "${BASH_SOURCE[0]}")/tutorial-licence.sh"
 M="${TUTORIAL_MACHINE_NAME:-machine-11}"
 
-if rdc repo list --machine "$M" 2>/dev/null | grep -q "my-app"; then
+if grep -q "my-app" < <(rdc repo list --machine "$M" 2>/dev/null); then
     # Already present — make sure it is up (idempotent).
     rdc repo up my-app >/dev/null 2>&1 || true
     exit 0
@@ -24,7 +24,7 @@ fi
 # machine, so any existing config rows for it are stale by definition.
 # `repo delete --archive-config` drops the row; the machine-side delete is
 # idempotent, so an already-absent image is not an error.
-rdc repo delete my-app --archive-config -y >/dev/null 2>&1 || true
+rdc repo delete my-app --now --archive-config -y >/dev/null 2>&1 || true
 rdc repo create my-app --machine "$M" --size 2G
 rdc repo admin template apply my-app --template app-postgres
 rdc repo up my-app

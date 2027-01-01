@@ -28,6 +28,8 @@ import subprocess
 import sys
 import time
 
+from rediacc_ci.dev import git_bounded
+
 REMOTE = "gitlab"
 SPACE = "refs/backup/"
 ZERO = "0" * 40
@@ -49,6 +51,7 @@ REPOS = {
     "renet": "private/renet",
     "account": "private/account",
     "elite": "private/elite",
+    "ai-lab": "private/ai-lab",
 }
 # Inherited from a git hook, these would point every `git -C <repo>` at the hook's repository instead.
 _REPO_ENV = (
@@ -111,14 +114,16 @@ def _git(repo: pathlib.Path, argv: list[str], check: bool = True) -> subprocess.
     if forced(argv):
         raise ForcedArgvError("refused to run a forced git argv: git %s" % " ".join(argv))
     RAN.append(list(argv))
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", "-C", str(repo), *argv],
         capture_output=True,
         text=True,
         env=_env(),
         timeout=GIT_TIMEOUT_S,
-        check=False,
     )
+    if proc.timed_out:
+        # Refused even for check=False: an empty stdout from a hung git would read as an answer.
+        raise StepError(git_bounded.stderr_text(proc))
     if check and proc.returncode != 0:
         raise StepError(
             "git %s exited %d: %s"
@@ -462,13 +467,14 @@ def _targets(args: argparse.Namespace) -> list[pathlib.Path]:
     if names:
         root = _console_root()
         return [root / REPOS[name] for name in names]
-    top = subprocess.run(
+    top = git_bounded.run(
         ["git", "rev-parse", "--show-toplevel"],
         capture_output=True,
         text=True,
         env=_env(),
-        check=False,
     )
+    if top.timed_out:
+        raise StepError(git_bounded.stderr_text(top))
     if top.returncode != 0:
         raise StepError("the current directory is not in a git repository")
     return [pathlib.Path(top.stdout.strip())]

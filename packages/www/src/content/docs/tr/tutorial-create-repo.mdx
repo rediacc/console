@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: tr
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Bunu üretim için bir USB sürücü gibi düşünebilirsiniz: depolandığında
 
 ![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-Diskte tek bir şifreli görüntüdür. Bağlandığında şunları elde edersiniz:
+Diskte kendi anahtarıyla şifrelenir. Bağlandığında şunları elde edersiniz:
 
 - Ayrılmış bir Docker daemon'ı (ana sisteminkinden bağımsız)
 - Şifreli birim içinde uygulama verisi
-- Sunucudaki başka hiçbir şeyle çakışmayan geri döngü IP'leri
+- Sunucudaki başka hiçbir şeyle çakışmayan kendi IP adresleri
 
 Depolar hareket eder. Birini makineler arasında kopyalayabilir, yedekleyebilir veya fork'layabilirsiniz (fork'lar neredeyse anlık ve sabit süreli; 100 GB'lık bir depo, 1 GB'lık biri kadar hızlı fork'lanır). Her depo, aynı sunucudaki diğer depolardan tamamen yalıtılmıştır.
 

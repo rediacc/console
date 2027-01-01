@@ -106,9 +106,9 @@
         stroke="#556b2f" stroke-width="2" fill="none" stroke-dasharray="6,4"
         marker-end="url(#arrowGreen)"/>
 
-  <!-- "Restore in 1 min" label on the arrow -->
+  <!-- "Restore a copy" label on the arrow -->
   <rect x="345" y="2" width="120" height="24" rx="12" fill="#f5f5f5" stroke="#556b2f" stroke-width="1"/>
-  <text x="405" y="19" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#556b2f">Restore in 1 min</text>
+  <text x="405" y="19" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#556b2f">Restore a copy</text>
 
   <!-- ==================== BELOW TIMELINE: Recovery Flow ==================== -->
 
@@ -163,7 +163,7 @@
   <!-- ==================== BOTTOM RESULT BADGE ==================== -->
 
   <rect x="170" y="400" width="460" height="36" rx="18" fill="rgba(85,107,47,0.15)" stroke="#556b2f" stroke-width="1.5"/>
-  <text x="400" y="423" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">95% Loss Prevented  |  Recovery in 1 Minute</text>
+  <text x="400" y="423" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">Deleted rows copied back from the restored copy</text>
 
   <!-- ==================== DECORATIVE CIRCLES ==================== -->
 

@@ -12,6 +12,12 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// What comes back is the app itself. Whether it is one has tests of its own (backup-restore-lineage.test.ts).
+vi.mock('../backup-restore-lineage.js', async (actual) => ({
+  ...(await actual<typeof import('../backup-restore-lineage.js')>()),
+  isRestoredCopy: () => Promise.resolve(false),
+}));
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -44,7 +50,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
 
 const mockExecute = vi.hoisted(() => vi.fn());
 vi.mock('../../services/executor/executor-factory.js', () => ({
-  getExecutor: () => ({ execute: mockExecute }),
+  // A machine that uses no network number says so with an empty list.
+  getExecutor: () => ({
+    execute: (call: { functionName: string }) =>
+      call.functionName === 'network_used'
+        ? Promise.resolve({ success: true, stdout: '[]' })
+        : mockExecute(call),
+  }),
 }));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: vi.fn() }));
 vi.mock('../../services/backup/backup-runs-state.js', () => ({
@@ -65,11 +77,8 @@ vi.mock('../repo-backup-list.js', () => ({
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
@@ -135,6 +144,11 @@ describe('backup restore --as --at mints a fresh GUID (E1)', () => {
     expect(record.repositoryGuid).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
     );
+    // Its own SSH key too: a session under its name is confined by that key.
+    expect(record).toMatchObject({
+      sshPrivateKey: expect.stringContaining('PRIVATE KEY'),
+      sshPublicKey: expect.stringMatching(/^ssh-ed25519 /),
+    });
   });
 
   it('refuses a restore with no --as, since the default target is the source name itself', async () => {
@@ -160,10 +174,11 @@ describe('backup restore --as --at mints a fresh GUID (E1)', () => {
     expect(registered().credential).toBe(SOURCE_CREDENTIAL);
   });
 
-  it('carries a grand source lineage as grandGuid and restores from it', async () => {
+  it('registers a new root: no grandGuid, so the restored repo is a grand `repo fork` can address', async () => {
     await run(SAME_MACHINE_RESTORE);
 
-    expect(registered().grandGuid).toBe(SOURCE_GUID);
+    // THE DEFECT: grandGuid named the source's lineage, so the record read as a fork of a grand absent from this config.
+    expect(registered().grandGuid).toBeUndefined();
     expect(restoreCall()?.params).toMatchObject({
       repository: 'copy',
       lineage: SOURCE_GUID,
@@ -171,12 +186,28 @@ describe('backup restore --as --at mints a fresh GUID (E1)', () => {
     });
   });
 
-  it("carries a fork source's grand GUID as the lineage, not the fork's GUID", async () => {
+  it("restores a fork source from the fork's grand lineage and still registers a root", async () => {
     mockSource.current = { ...mockSource.current, grandGuid: GRAND_GUID };
     await run(SAME_MACHINE_RESTORE);
 
-    expect(registered().grandGuid).toBe(GRAND_GUID);
+    expect(registered().grandGuid).toBeUndefined();
     expect(restoreCall()?.params.lineage).toBe(GRAND_GUID);
+  });
+
+  it('accepts --as name:tag and registers the record under that fork tag', async () => {
+    await run(['restore', 'm1:src', '--as', 'copy:lab', '-m', 'm1', '--at', SNAPSHOT]);
+
+    expect(mockAddRepository).toHaveBeenCalledTimes(1);
+    expect(mockAddRepository.mock.calls[0][0]).toBe('copy:lab');
+    expect(mockAddRepository.mock.calls[0][1]).toMatchObject({ tag: 'lab' });
+    expect(restoreCall()?.params).toMatchObject({ repository: 'copy:lab' });
+  });
+
+  it('a bare --as still registers under the latest tag', async () => {
+    await run(SAME_MACHINE_RESTORE);
+
+    expect(mockAddRepository.mock.calls[0][0]).toBe('copy:latest');
+    expect(mockAddRepository.mock.calls[0][1]).toMatchObject({ tag: 'latest' });
   });
 
   it('does not pass a --replace to renet (a restore never overwrites on purpose)', async () => {

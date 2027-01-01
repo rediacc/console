@@ -1,0 +1,368 @@
+{
+  "title": "Who holds the keys to your data?",
+  "subtitle": "Encryption with Rediacc: where keys are made, who can open them, and what you should check.",
+  "audience": "For technical leads",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "where-the-key-is.svg",
+      "alt": "Three places. Your side: the config with the key, kept by your company. Your machine: the encrypted application, open only while it is mounted. The backup store of your choice: encrypted copies, stored without the key. An arrow with a key goes from the config to the machine. A second arrow goes from the machine to the backup store."
+    },
+    "heading": "In short",
+    "points": [
+      "Each repository (an application with its data) is a disk image with standard Linux disk encryption. A fork, which is a fast copy of a repository, has the key of its parent.",
+      "The key is kept in your config, the file with your machines, repositories and secrets. Rediacc stores no readable copy of it.",
+      "The command service that Rediacc hosts opens parts of the config in its working memory while it works. With your own command service, or with `rdc` on your computer, this does not happen.",
+      "Backups leave the machine encrypted. They go to the hosted store or to a bucket of your own.",
+      "If every copy of a key is lost, nobody can open the data. Rediacc cannot help then."
+    ]
+  },
+  "pages": [
+    {
+      "title": "The question is not only whether data is encrypted",
+      "lead": "Encryption protects data from people who do not have the key. So ask who has it.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "What companies say about their data in the cloud",
+          "items": [
+            {
+              "value": "47%",
+              "text": "of sensitive data in the cloud is encrypted, on average. [^thales]"
+            },
+            {
+              "value": "53%",
+              "text": "of organizations say that cloud providers control the keys for more than half of their applications. [^thales]"
+            },
+            {
+              "value": "11%",
+              "text": "of organizations say that they control all their encryption keys. [^thales]"
+            }
+          ],
+          "after": "The survey asked 3,120 security and IT professionals in 20 countries, all in companies with a revenue of at least US$100 million a year. [^thales] Thales sells encryption products itself."
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "Where the key is made and kept",
+              "text": "A provider that stores your key in readable form can open your data. So can a person who breaks into that provider."
+            },
+            {
+              "title": "Where the key is used",
+              "text": "A key must be open somewhere to be useful. Ask which computer that is, for how long, and who runs it."
+            },
+            {
+              "title": "What happens when the key is lost",
+              "text": "The better a key is protected, the more a lost key hurts. Plan the second copy on the first day."
+            },
+            {
+              "title": "What you need to read a backup",
+              "text": "If only one product can read your backups, you also depend on that product. Try to open one without it."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)",
+              "Protect personal data in a way that fits the risk. Encryption is named as one example of a measure. [^gdpr]"
+            ],
+            [
+              "GDPR, Article 34(3)(a)",
+              "If a breach is a high risk for people, they must be told. This is not required if the data was unreadable for others, for example because it was encrypted. [^gdpr]"
+            ],
+            [
+              "NIS2, Article 21(2)(h)",
+              "EU countries must make sure that essential and important entities have policies and procedures for cryptography and, where appropriate, encryption. [^nis2]"
+            ],
+            [
+              "US Code, Title 18, Section 2713",
+              "Where this chapter of US law obliges a provider to keep or hand over data, this covers all data in its possession, custody or control, also outside the United States. [^us]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How the keys work",
+      "lead": "There are two layers. One protects the config, the other protects each repository.",
+      "blocks": [
+        {
+          "type": "picture",
+          "file": "chain-of-keys.svg",
+          "alt": "A chain of five boxes. The unlock key of one person opens the organization key of the company. This opens the config with all settings. The config holds the repository key, one per application. The repository key opens the repository and its backups.",
+          "caption": "With config storage, the chain begins at the unlock key of a person. Without it, the config is a file on your computer."
+        },
+        {
+          "type": "table",
+          "caption": "The keys, one by one",
+          "head": ["Key", "Where it is made", "Where it is kept", "What it opens"],
+          "rows": [
+            [
+              "Repository key",
+              "Where `rdc` runs, as a random value, when the repository is created",
+              "In your config",
+              "The repository, its forks and its backups"
+            ],
+            [
+              "Organization key",
+              "On the device of a member",
+              "Sealed for each member. Rediacc stores only this sealed form",
+              "All configs of the company"
+            ],
+            [
+              "Unlock key",
+              "On the device of a member",
+              "As a passkey, or as a recovery code that the member saves",
+              "The member's copy of the organization key"
+            ],
+            [
+              "Autostart key file (your choice)",
+              "On your machine",
+              "On the disk of this machine",
+              "The repository on this machine, so that it can start after a reboot. `rdc repo admin autostart list` shows where this is on"
+            ]
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Make a repository and look at the result",
+          "lines": [
+            "# Make an encrypted repository with its own random key",
+            "rdc repo create my-app -m server-1 --size 10G",
+            "# Show the config. Secrets stay hidden",
+            "rdc config show"
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Where you create the repository counts",
+          "text": "The program that runs `rdc repo create` makes the key: on your own computer, or on your own command service. In the web console that Rediacc hosts, the hosted service makes the key in its working memory. It returns the key to your browser, which saves it in your encrypted config."
+        }
+      ]
+    },
+    {
+      "title": "What the hosted command service opens",
+      "lead": "The web console works through a command service. Rediacc can host this service for you. It must open keys to work.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "What the service opens in its working memory, and until when",
+          "head": ["Work", "What it opens", "Until"],
+          "rows": [
+            [
+              "Command on one machine or repository",
+              "This machine or repository and what it depends on, with the secrets. Always also the base parts of the config, with its SSH key",
+              "The command has ended, and a job that it follows has ended"
+            ],
+            [
+              "Command that names no machine or repository",
+              "All machines, all repositories with their secrets, and the tokens of cloud providers",
+              "The same"
+            ],
+            [
+              "Command on the config, such as `config show`",
+              "The whole config. A few of these commands open less",
+              "The same"
+            ],
+            [
+              "AI chat",
+              "The whole config. Of the keys of AI providers, only the one in use",
+              "The answer has ended, and every task that it started has ended"
+            ],
+            [
+              "Scheduled run",
+              "The approved machines and repositories, and the base parts",
+              "The run has ended"
+            ],
+            [
+              "AI tool that connects over remote MCP",
+              "The machines and repositories of its grant with their secrets, and the base parts",
+              "The grant has ended, a newer version has replaced it, or the service has gone to sleep. The parts stay open between calls"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": [
+            "The parts travel sealed. The hosted service never receives the organization key. It returns each change of the config, and your browser or `rdc` checks and saves it. After the time in the table, nothing uses the opened parts any more, but the memory is not overwritten at that moment. [Full description](${WK_SITE_ORIGIN}/en/docs/security-model-console)."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "Two other ways, if you do not want this",
+          "items": [
+            {
+              "title": "`rdc` on your own computer",
+              "text": "It opens the config there and works over SSH. No Rediacc service opens a key of your config."
+            },
+            {
+              "title": "Your own command service",
+              "text": "The same service runs on a host of yours. Rediacc receives no readable keys or secrets of your config."
+            }
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Start your own command service",
+          "intro": "The host needs your config and an account token with the scopes `proxy:exec` and `audit:write`.",
+          "lines": ["export REDIACC_TOKEN=<api-token>", "rdc serve --mode daemon"],
+          "after": "By default, it listens only on the host itself. Another address needs a certificate. [How to set it up](${WK_SITE_ORIGIN}/en/docs/proxy-and-executor)."
+        }
+      ]
+    },
+    {
+      "title": "Backups, lost keys and the way out",
+      "lead": "A backup is a copy of the encrypted disk image. The repository key does not travel with it.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "Send backups to a store of your choice",
+          "intro": "Use the store that Rediacc hosts (not in the Free plan), a bucket of your own with an S3 interface, or both. An owner or admin registers the bucket once through the account API. Then a backup plan names it.",
+          "lines": [
+            "rdc backup strategy set daily --destination offsite --target office-store \\",
+            "  --cron \"0 2 * * *\" --mode hot --enable",
+            "rdc backup strategy bind daily --machine server-1",
+            "rdc backup schedule -m server-1"
+          ],
+          "after": "A machine does not hold the access keys of your bucket. It gets addresses that work for a short time. The scheduled job does not hold the repository key."
+        },
+        {
+          "type": "commands",
+          "title": "Prove that the key opens the backup",
+          "lines": [
+            "# Restore one file from a snapshot with the repository key",
+            "rdc backup check my-app",
+            "# Restore the whole snapshot under another name, compare it, delete the copy",
+            "rdc backup verify my-app --restore-test"
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Open a copy without Rediacc",
+          "intro": "Save the repository key first, for example in a password manager. Then any Linux server with `cryptsetup` can open the downloaded image.",
+          "lines": [
+            "rdc backup download my-app@server-1 --to /mnt/usb",
+            "sudo cryptsetup luksDump /mnt/usb/server-1/my-app.latest.<time>.img",
+            "sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app",
+            "sudo mkdir -p /mnt/my-app",
+            "sudo mount /dev/mapper/my-app /mnt/my-app"
+          ],
+          "after": "`luksDump` shows the cipher and the key slots of the image, so you can check them yourself. [Read all steps for leaving Rediacc](${WK_SITE_ORIGIN}/en/docs/leaving-rediacc)."
+        },
+        {
+          "type": "list",
+          "title": "If a key is lost",
+          "items": [
+            "**One person loses a device.** A second unlock key or the recovery code opens the config again. An owner or admin can also add the person again.",
+            "**The last person with a key loses everything.** The config in config storage cannot be opened any more, also not by Rediacc.",
+            "**Every copy of a repository key is lost.** The repository and its backups cannot be opened. If autostart is on, the key file on the machine still opens the repository there. Copy the data out while this works."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What this encryption does not do",
+          "items": [
+            "**It does not lock a config that stays on one computer.** Config storage encrypts a config before it is sent. Without config storage, the config is a normal file with readable secrets. Protect it with `rdc config master-password set`.",
+            "**It does not protect a running application from its own machine.** While a repository is mounted, a person with root access can read its files. With autostart on, such a person can also open it after a reboot.",
+            "**It does not hide everything.** Rediacc sees, for example, the number, size and time of config versions. Account data, such as names, email addresses, machine names and the audit log, is readable at Cloudflare, a US company that runs our servers. You can run the account service on your own server.",
+            "**It does not change a repository key.** `rdc vault rotate-key` changes the organization key and encrypts all configs again. `rdc` has no command today that changes the key of an existing repository.",
+            "**It trusts the web page.** A changed web app or a bad browser extension could use a key while your config is unlocked.",
+            "**Your own bucket is not a full way out.** You need an open Rediacc account to read the backups in it. After a paid plan ends, hosted backups can be restored and downloaded for 30 days. Download copies before that.",
+            "**It does not fulfil a law for you.** Encryption is one measure of many."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "items": [
+            {
+              "question": "Where is the key made, and who stores a copy?",
+              "why": "Ask for each key, not for “the encryption”."
+            },
+            {
+              "question": "Which of your systems open my key, and until when?",
+              "why": "Ask also about the web console, support and AI functions."
+            },
+            {
+              "question": "Can I run that part myself?",
+              "why": "Ask what is missing then."
+            },
+            {
+              "question": "Can I open a backup without your software?",
+              "why": "Ask for the steps and try them."
+            },
+            {
+              "question": "What can you still read?",
+              "why": "Names, times and sizes also say something."
+            },
+            {
+              "question": "What happens if we lose the key?",
+              "why": "If the vendor can restore it, the vendor has it."
+            }
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "thales",
+      "title": "2026 Data Threat Report",
+      "publisher": "Thales, survey by S&P Global Market Intelligence 451 Research",
+      "year": "2026",
+      "place": "pages 16, 17 and 25",
+      "url": "https://cpl.thalesgroup.com/sites/default/files/content/campaigns/data-threat-report/2026-thales-data-threat-report.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Articles 32 and 34",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022L2555",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "us",
+      "title": "United States Code, Title 18, Section 2713",
+      "publisher": "US Government Publishing Office",
+      "year": "2024 edition",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title18/html/USCODE-2024-title18-partI-chap121-sec2713.htm",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": [
+    {
+      "text": "30 days",
+      "place": "packages/www/src/content/docs/en/leaving-rediacc.md",
+      "quote": "Restore and download work for 30 days"
+    }
+  ]
+}

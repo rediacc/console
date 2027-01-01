@@ -1,0 +1,58 @@
+---
+title: "Instalacja"
+description: "Zainstaluj CLI rdc na laptopie jednym poleceniem i sprawdź instalację poleceniem rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: pl
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: instalacja](/assets/tutorials/tutorial-installation.cast)
+
+# Instalacja
+
+Instalacja `rdc` to trzy kroki: otwórz stronę instalacji, wybierz system operacyjny i wklej polecenie do terminala. Całość zwykle zajmuje minutę lub dwie.
+
+## Trzy kroki
+
+![Przegląd trzech kroków](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Otwórz [stronę instalacji](/pl/install).
+2. Wybierz system operacyjny.
+3. Skopiuj polecenie instalacji i wklej je do terminala.
+
+## Krok 1: Zainstaluj CLI
+
+<TutorialStep number={1} />
+
+Strona instalacji generuje dla ciebie właściwe polecenie. W Windows (PowerShell) odpowiednie polecenie to:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Krok 2: Sprawdź instalację
+
+<TutorialStep number={2} />
+
+Uruchom `rdc doctor`, aby sprawdzić Node, SSH i pozostałe zależności `rdc` oraz zgłosić braki.
+
+## Dlaczego `rdc` działa na laptopie
+
+![rdc na laptopie, agent Rediacc na serwerze](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` to CLI na twoim laptopie. Na serwerze działa agent Rediacc, którego `rdc` instaluje i którym steruje przez SSH. Nigdy nie musisz ręcznie logować się na serwer przez SSH. Robi to `rdc`. Tak wygląda ten model: jedno narzędzie na twojej maszynie i nic do zarządzania bezpośrednio na serwerze.
+
+Konfigurację serwera omówimy w dwóch następnych samouczkach. Jest bardziej złożona niż instalacja CLI, ale robisz ją tylko raz na maszynę.
+
+Każdy samouczek jest samodzielny: sam konfiguruje maszynę, konfigurację i repozytoria, których używa, a nic, co zostawia po sobie jeden samouczek, nie przechodzi do następnego.
+
+---
+
+Dalej: [Konfiguracja klucza SSH](/pl/docs/tutorial-ssh-keys).

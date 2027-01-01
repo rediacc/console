@@ -15,6 +15,13 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# A lease root re-execs once into a low-CPU-weight, memory-capped scope, and a `worktree proof` run from any root once into the heavy CPU pool (.ci/rediacc_ci/dev/lease_weight.py owns the rules and the fallbacks); every other run falls through.
+if [[ "${BASH_SOURCE[0]}" == "${0}" && -z "${REDIACC_LEASE_WEIGHTED:-}" ]] && command -v python3 >/dev/null 2>&1; then
+    if [[ "$ROOT_DIR" == */.claude/worktrees/* && "$ROOT_DIR" != */.claude/worktrees/landing ]] || [[ "${1:-}" == worktree && "${2:-}" == proof && -z "${REDIACC_HEAVY_POOL:-}" ]]; then
+        exec python3 "$ROOT_DIR/.ci/rediacc_ci/dev/lease_weight.py" "$ROOT_DIR" "$0" "$@"
+    fi
+fi
+
 # `.ci` on PYTHONPATH, not an install: the package directory is `.ci/rediacc_ci`, so
 # the importable name is `rediacc_ci` with `.ci` on the path, which is what pyproject
 # .toml's `pythonpath` key tells pytest too. There is deliberately no `[project]` table

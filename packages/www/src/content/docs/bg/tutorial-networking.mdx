@@ -1,0 +1,69 @@
+---
+title: "Мрежа и домейни"
+description: "Направете приложението си достъпно в интернет с домейн, автоматичен TLS и обратен прокси Traefik."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: bg
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Networking and domains](/assets/tutorials/tutorial-networking.cast)
+
+# Мрежа и домейни
+
+Приложението ви работи, но още никой не може да стигне до него. Този урок ви дава истински домейн, автоматичен TLS чрез Let's Encrypt и прокси Traefik, който сам открива контейнерите ви. Нужни са ви домейн в Cloudflare и API токен.
+
+## Четири стъпки
+
+![Token, configure, push, deploy](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Вземете** своя API токен за Cloudflare.
+2. **Конфигурирайте** инфраструктурата в `rdc`.
+3. **Изпратете** я към сървъра си.
+4. **Внедрете** проксито.
+
+## Стъпка 1: API токен за Cloudflare
+
+В таблото на Cloudflare отидете в **My Profile → API Tokens** и създайте токен с право **Zone DNS Edit**. Копирайте стойността на токена. Ще я видите само веднъж.
+
+## Стъпка 2: Конфигуриране на инфраструктурата
+
+Задайте в `rdc` публичния си IP адрес, основния домейн, имейла за сертификати и токена. `--cert-email` и `--cf-dns-token` са общи за всичките ви машини, така че ги задавате само веднъж.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Стъпка 3: Изпращане към сървъра
+
+<TutorialStep number={3} />
+
+Това автоматично създава DNS записите в Cloudflare и подготвя конфигурацията на проксито на сървъра ви.
+
+## Стъпка 4: Внедряване на проксито
+
+Самото прокси още не работи. Внедрете го от вградения шаблон `proxy` в малко хранилище с име `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Това е всичко. Traefik вече работи. Приложението ви е достъпно на адрес:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik открива контейнерите ви на всеки 5 секунди. TLS сертификатите идват автоматично от Let's Encrypt. Не е нужно ръчно конфигуриране на проксито.
+
+---
+
+Следва: [Продукционен режим](/bg/docs/tutorial-production-mode).

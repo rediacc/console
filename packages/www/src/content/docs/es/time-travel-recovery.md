@@ -1,6 +1,6 @@
 ---
 title: Recuperación del viaje en el tiempo
-description: "Recupere datos borrados hace semanas usando instantáneas btrfs, incluso después de que sus copias de seguridad normales ya las hayan descartado."
+description: "Recupere datos borrados hace semanas a partir de instantáneas del repositorio, incluso después de que las copias de seguridad normales ya los hayan descartado."
 category: Use Cases
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: es
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "e627d20115d988d3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Cuando otros pierden datos para siempre, tú puedes viajar en el tiempo.**
 
-**Nota:** Este es un **ejemplo de caso de uso** que muestra cómo Rediacc maneja este tipo de problema. Somos una startup. Son escenarios realistas para los que el producto fue diseñado, no estudios de caso de clientes que ya hayamos entregado.
+**Nota:** Este es un **ejemplo de caso de uso** que muestra cómo Rediacc maneja este tipo de problema. Rediacc es una startup. Son escenarios realistas para los que el producto fue diseñado, no estudios de caso completos.
 
 **Escenario de crisis:** Un empleado recién contratado **borró accidentalmente** filas críticas de la base de datos en producción hace 3 semanas. El sistema de respaldo solo conserva 2 semanas de historial. Con una configuración normal, esos datos se pierden para siempre.
 
@@ -26,19 +26,19 @@ Mehmet gestiona la base de datos de una gran plataforma de comercio electrónico
 * Las copias de seguridad completas se realizan una vez por semana
 * **Las copias de seguridad incrementales** se registran diariamente
 
-**El dilema:** la eliminación ocurrió **antes de la fecha de las copias de seguridad completas**, por lo que los datos perdidos no están en ningún archivo de copia de seguridad. Las copias de seguridad diarias **solo registran los datos más recientes**, por lo que **los elementos eliminados no se pueden recuperar**.
+**El dilema:** la eliminación ocurrió **antes de la copia de seguridad más antigua que se conserva**, por lo que los datos perdidos no están en ningún archivo de copia de seguridad. Las copias de seguridad diarias contienen **solo los cambios de las últimas 2 semanas**, por lo que **las filas eliminadas no se pueden recuperar**.
 
 ## Impacto de la crisis
 
 Debido a la pérdida de datos:
-* Los clientes **no pueden procesar solicitudes de reembolso**
+* La empresa **no puede procesar las solicitudes de reembolso** de sus clientes
 * Se producen inconsistencias en el sistema de pago
 * Las quejas se difunden rápidamente en las redes sociales
 
 **Resultados:**
 * El equipo de atención al cliente está bajo **intensa presión**
 * La reputación de la empresa está **rápidamente dañada**
-* Los esfuerzos de recuperación manual de datos logran **solo un 15% de éxito**
+* La recuperación manual de datos devuelve **solo una parte de los datos**
 
 **Desafío adicional:**
 * Para reducir los costos de almacenamiento, la empresa mantiene **solo las últimas 2 semanas de copias de seguridad**
@@ -51,18 +51,19 @@ Esta es la configuración de máquina del tiempo que Mehmet construye con Rediac
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
 ### 1. **Instantáneas**
-* Rediacc toma automáticamente instantáneas del sistema cada hora
+* Una estrategia de copia de seguridad toma una instantánea del repositorio cada hora, y una política de retención conserva las instantáneas durante más de 3 semanas
 * Estas instantáneas también cubren los momentos justo antes de que se eliminaran los datos
 
 ### 2. **Regresando en el tiempo**
-* Mehmet selecciona la fecha y hora en que se produjo la eliminación en la interfaz de Rediacc
-* Restaura una instantánea del sistema de hace 3 semanas a una nueva instancia en 1 minuto
+* Mehmet elige un momento justo anterior a la eliminación con `rdc backup restore --at`
+* La instantánea de hace 3 semanas se restaura con un nombre nuevo, junto a la base de datos en producción. El tiempo que tarda depende de su tamaño
 
 ### 3. **Recuperación completa**
-* Los datos perdidos se restauran completa y consistentemente
+* La copia restaurada aún contiene las filas eliminadas. Mehmet las copia de vuelta a la base de datos en producción
+* Una restauración no recupera los secretos guardados en Rediacc. Mehmet vuelve a definir los que necesita la copia con `rdc repo secret set`
 
 ## Resultado
 
-* La reputación de la empresa fue reparada **en 24 horas**
-* La pérdida financiera se evitó en un **95%**
-* Rediacc demostró que se pueden realizar copias de seguridad frecuentes **sin aumentar los costos de almacenamiento**
+* Las filas eliminadas están **de vuelta en la base de datos en producción**
+* La base de datos en producción **siguió funcionando** durante la restauración
+* Cada instantánea horaria guardó **solo los datos que habían cambiado**

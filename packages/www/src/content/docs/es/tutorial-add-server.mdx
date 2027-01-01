@@ -1,6 +1,6 @@
 ---
 title: "Agregar tu primer servidor"
-description: "Registra tu primer servidor con rdc, aprovisiónalo y comprende la arquitectura de rdc + renet."
+description: "Registra tu primer servidor con rdc, aprovisiónalo y comprende cómo funciona rdc con el agente de Rediacc en el servidor."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: es
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "9564a3394dd46ae9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Agregar tu primer servidor
 
-Dos herramientas: `rdc` en tu laptop, `renet` en el servidor. Esa es toda la arquitectura de Rediacc. Así es cómo se conectan antes de agregar un servidor.
+Dos herramientas: `rdc` en tu laptop, el agente de Rediacc en el servidor. Esa es toda la arquitectura de Rediacc. Así es cómo se conectan antes de agregar un servidor.
 
 ## ¿Por qué dos herramientas?
 
-![rdc en la laptop, renet en el servidor, SSH entre ambos](/img/tutorials/tutorial-add-server/slide-1.svg)
+![rdc en la laptop, el agente de Rediacc en el servidor, SSH entre ambos](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** es el CLI en tu laptop. Aquí escribes los comandos.
-- **`renet`** es el orquestador en el servidor. Gestiona el cifrado, Docker y el aislamiento.
+- **El agente de Rediacc** se ejecuta en el servidor. Se encarga del cifrado, Docker y el aislamiento.
 
-Cuando ejecutas un comando localmente, `rdc` se conecta por SSH y ejecuta `renet` en el servidor. Nunca necesitas conectarte por SSH a tus servidores manualmente. `rdc` lo hace por ti.
+Cuando ejecutas un comando localmente, `rdc` se conecta por SSH y ejecuta la operación correspondiente en el servidor. Nunca necesitas conectarte por SSH a tus servidores manualmente. `rdc` lo hace por ti.
 
 ## Paso 1: Registrar el servidor
 

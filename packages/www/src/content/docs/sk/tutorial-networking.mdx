@@ -1,0 +1,69 @@
+---
+title: "Sieť a domény"
+description: "Sprístupnite aplikáciu na internete s doménou, automatickým TLS a reverzným proxy Traefik."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: sk
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: sieť a domény](/assets/tutorials/tutorial-networking.cast)
+
+# Sieť a domény
+
+Vaša aplikácia beží, ale zatiaľ sa k nej nikto nedostane. V tomto tutoriáli získate skutočnú doménu, automatické TLS cez Let's Encrypt a proxy Traefik, ktorý sám objaví vaše kontajnery. Potrebujete doménu v Cloudflare a token API.
+
+## Štyri kroky
+
+![Token, konfigurácia, odoslanie, nasadenie](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Získajte** token API od Cloudflare.
+2. **Nakonfigurujte** infraštruktúru v `rdc`.
+3. **Odošlite** ju na server.
+4. **Nasaďte** proxy.
+
+## Krok 1: Token API od Cloudflare
+
+V ovládacom paneli Cloudflare prejdite na **My Profile → API Tokens** a vytvorte token s oprávnením **Zone DNS Edit**. Skopírujte hodnotu tokenu. Zobrazí sa len raz.
+
+## Krok 2: Konfigurácia infraštruktúry
+
+Zadajte do `rdc` verejnú IP adresu, základnú doménu, e-mail pre certifikáty a token. Hodnoty `--cert-email` a `--cf-dns-token` sú spoločné pre všetky vaše stroje, takže ich nastavíte len raz.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Krok 3: Odoslanie na server
+
+<TutorialStep number={3} />
+
+Tento krok automaticky vytvorí záznamy DNS v Cloudflare a pripraví konfiguráciu proxy na serveri.
+
+## Krok 4: Nasadenie proxy
+
+Samotný proxy ešte nebeží. Nasaďte ho zo vstavanej šablóny `proxy` do malého repozitára s názvom `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+To je všetko. Traefik teraz beží. Vaša aplikácia je dostupná na adrese:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik zisťuje vaše kontajnery každých 5 sekúnd. Certifikáty TLS sa získavajú z Let's Encrypt automaticky. Proxy nemusíte konfigurovať ručne.
+
+---
+
+Ďalej: [Produkčný režim](/sk/docs/tutorial-production-mode).

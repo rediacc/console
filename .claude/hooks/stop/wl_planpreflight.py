@@ -247,17 +247,11 @@ def _record_gate():
 
 
 def _git(root, *args) -> tuple[int, str]:
-    try:
-        r = subprocess.run(
-            ["git", "-C", str(root), *args],
-            capture_output=True,
-            text=True,
-            timeout=GIT_TIMEOUT,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
+    """(returncode, stdout) through `wl_core.git_run`; (1, "") when git cannot run or times out."""
+    got = importlib.import_module("wl_core").git_run(root, args, timeout=GIT_TIMEOUT)
+    if got is None:
         return 1, ""
-    return r.returncode, r.stdout
+    return got[0], got[1].decode("utf-8", "replace")
 
 
 def _commit(root, ref: str) -> str | None:

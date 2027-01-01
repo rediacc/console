@@ -1,0 +1,90 @@
+{
+  "code": "CY",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Tax For All, Τμήμα Φορολογίας",
+      "url": "https://taxforall.mof.gov.cy/"
+    },
+    {
+      "name": "Social Insurance Registration and Contributions",
+      "url": "https://www.businessincyprus.gov.cy/social-insurance-registration-and-contributions/"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "From the tax year 2026, you must register for income tax if you have gross income from a business.",
+        "The official page names no minimum amount for this.",
+        "You also register as self-employed with the Social Insurance Services."
+      ],
+      "links": [
+        {
+          "name": "Registering for income tax and value added tax (VAT)",
+          "url": "https://www.businessincyprus.gov.cy/doing-business-in-cyprus/start-your-business/registering-for-income-tax-and-value-added-tax/"
+        },
+        {
+          "name": "Social Insurance Registration and Contributions",
+          "url": "https://www.businessincyprus.gov.cy/social-insurance-registration-and-contributions/"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register for income tax only online, in the portal Tax For All.",
+        "For social insurance, you hand in or post a form to your District Social Insurance Office.",
+        "You add a copy of your identity card or passport.",
+        "You usually get your social insurance number within 1 to 2 weeks."
+      ],
+      "links": [
+        {
+          "name": "Tax For All",
+          "url": "https://taxforall.mof.gov.cy/"
+        },
+        {
+          "name": "Social Insurance Registration and Contributions",
+          "url": "https://www.businessincyprus.gov.cy/social-insurance-registration-and-contributions/"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": false,
+      "text": [],
+      "links": []
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "From 2026, income tax on the first 22,000 euros of taxable income is 0%.",
+        "You must register for VAT when your sales in 12 months are higher than 15,600 euros.",
+        "Under EU rules, you also need a VAT number if you sell services for which your customer abroad owes the VAT."
+      ],
+      "links": [
+        {
+          "name": "Registering for income tax and value added tax (VAT)",
+          "url": "https://www.businessincyprus.gov.cy/doing-business-in-cyprus/start-your-business/registering-for-income-tax-and-value-added-tax/"
+        },
+        {
+          "name": "VAT identification numbers",
+          "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-identification-numbers_en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "As a self-employed person, you pay 16.6% of your estimated earnings for social insurance, every three months.",
+        "You can ask to pay on your real earnings instead.",
+        "Self-employed people who are not Cypriots get their residence permits from the Migration Department."
+      ],
+      "links": [
+        {
+          "name": "Social Insurance Registration and Contributions",
+          "url": "https://www.businessincyprus.gov.cy/social-insurance-registration-and-contributions/"
+        }
+      ]
+    }
+  }
+}

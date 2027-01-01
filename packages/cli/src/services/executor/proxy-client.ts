@@ -22,7 +22,6 @@
 
 import { randomUUID } from 'node:crypto';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import { readNdjson } from '@rediacc/shared/cli-contract/ndjson';
 import {
   CLI_VERSION_HEADER,
   CONTRACT_VERSION_HEADER,
@@ -31,147 +30,181 @@ import {
   JobPollResponseSchema,
   PROXY_ROUTES,
   type ServerInfo,
-  type StreamLine,
-  StreamLineSchema,
-  VersionMismatchSchema,
 } from '@rediacc/shared/cli-contract/wire';
-import { cekHandoffEncrypt, exportAesKey, fromBase64 } from '@rediacc/shared/config-crypto';
-import { t } from '../../i18n/index.js';
-import { ERROR_CODES } from '../../types/errors.js';
-import { CliExitError } from '../../utils/cli-exit-error.js';
+import { ExecutorIdentityError, type SealedPass } from '@rediacc/shared/config-crypto';
 import { VERSION } from '../../version.js';
-import { getEffectiveConfigName } from '../config/config-name.js';
-import { TicketStore } from '../jobs/ticket-store.js';
+import type { TicketStore } from '../jobs/ticket-store.js';
+import { assertPurgeMayLeave } from '../repo/purge-for-person.js';
 import { annotatePolled } from './job-span.js';
+import { type ApprovedCommand, requestOf, runWithApproval } from './proxy-approval.js';
+import { grantExecutorSession, runDescriptorHeaders, sessionLost } from './proxy-client-grant.js';
+import type {
+  ProxyClientOptions,
+  ProxyRunOptions,
+  ReattachTarget,
+} from './proxy-client-options.js';
 import {
+  commandBody,
   deliverPage,
-  describeFetchFailure,
-  hostOf,
+  describeProxyFailure,
+  ExecutorSessionUnknownError,
+  fetchWithTimeout,
+  isFinal,
+  noteStartFailure,
+  openProxyTicket,
   ProxyStreamTruncatedError,
-  ProxyVersionMismatchError,
+  passRefusalAfter,
   proxyRequestTimeoutMs,
-  toArrayBuffer,
+  proxyWayOf,
+  recordTicket,
+  recordTicketFinished,
+  sealedSessionRequired,
 } from './proxy-client-support.js';
 import {
+  type ClientStreamState,
   emptyOutcome,
-  foldJobLine,
-  foldResultLine,
+  endedSilently,
   isTerminalState,
-  jittered,
   lostOutcome,
   MAX_START_RETRIES,
   nextPollDelayMs,
   POLL_FIRST_DELAY_MS,
   POLL_MAX_LINES,
+  type PollPacing,
   PROXY_LOST_BUDGET_MS,
   type ProxyCommandOutcome,
+  pausePoll,
+  pumpCommandStream,
   recoverBrokenStream,
+  retryLostPoll,
   type StreamState,
+  startRetryDelayMs,
   terminalOutcome,
 } from './proxy-follow.js';
+import type { SealedProxySession } from './proxy-sealed-session.js';
+import type { ProxySessionCache } from './proxy-session-cache.js';
+import type { ProxySliceHandle, ProxySlicer } from './proxy-slice.js';
+import { type FollowedRun, ProxyRunSlicing, type SealedExtras } from './proxy-slice-run.js';
 import { traceProxyRequest } from './proxy-trace.js';
 
 import type { RenetEvent } from './types.js';
 
-/** The waits before start retry 1, 2 and 3: the head of the poll ladder (2 s, then 3 s, then 4.5 s). */
-const START_RETRY_DELAYS_MS = [2000, 3000, 4500] as const;
-
-/** The stream state plus the replay guard of a retried start: events with no spool ordinal cannot dedupe by it. */
-interface ClientStreamState extends StreamState {
-  /** Ordinal-less events rendered so far, across attempts. */
-  unorderedSeen: number;
-  /** Ordinal-less events of the current attempt still to skip because an earlier attempt rendered them. */
-  unorderedSkip: number;
-}
-
+export type { ProxyClientOptions, ReattachTarget } from './proxy-client-options.js';
 export { nextPollDelayMs, type ProxyCommandOutcome };
-
-export interface ProxyClientOptions {
-  /** Base URL of the executor, e.g. https://proxy.rediacc.com or http://localhost:8080 */
-  baseUrl: string;
-  /** Resolves the bearer token presented to the executor. */
-  getToken: () => Promise<string>;
-  /** Contract version this client was built against. */
-  contractVersion: string;
-  /** Injectable for tests. */
-  fetchImpl?: typeof fetch;
-  /** Milliseconds the executor has to answer a request. Defaults to REDIACC_PROXY_TIMEOUT_MS, then 60s. */
-  timeoutMs?: number;
-  /**
-   * Unwraps this device's config key (CEK). Called only when the executor is a
-   * CONTAINER, which holds no key of its own and can open the config only with
-   * one granted per session. A daemon derives its own and is never sent one.
-   */
-  getCek?: () => Promise<CryptoKey>;
-  /** Test seams: the poll pacing and the ticket store (`null` writes no ticket). */
-  sleep?: (ms: number) => Promise<void>;
-  random?: () => number;
-  /** How long consecutive failed polls are retried before the follow is given up with the ticket kept. */
-  lostBudgetMs?: number;
-  ticketStore?: TicketStore | null;
-}
 
 /**
  * Grants already made by this process, keyed by executor and token, so a
- * process grants once however many commands it sends. Holds the promise, so
- * concurrent callers share one grant rather than racing two sessions.
+ * process grants once however many commands it sends. Holds the promise of the
+ * granted sealed session (undefined for a daemon), so concurrent callers share
+ * one grant, and one counter sequence, rather than racing two sessions.
  */
-const grantedSessions = new Map<string, Promise<void>>();
+const grantedSessions = new Map<string, Promise<SealedProxySession | undefined>>();
 
 /** Forget every grant this process made. For tests. */
 export function resetProxySessions(): void {
   grantedSessions.clear();
 }
 
-/** Where to re-attach a dropped stream: the machine the command ran on. */
-export interface ReattachTarget {
-  machine: string;
-}
-
 export class ProxyClient {
   private readonly baseUrl: string;
+  /** `sealed`: a run goes over a sealed session, or it does not go. Decided by the host, never by an answer. */
+  private readonly way: ReturnType<typeof proxyWayOf>;
   private readonly getToken: () => Promise<string>;
   private readonly contractVersion: string;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
   private readonly getCek: (() => Promise<CryptoKey>) | undefined;
-  private readonly sleep: (ms: number) => Promise<void>;
-  private readonly random: () => number;
-  private readonly lostBudgetMs: number;
+  private readonly getOrgId: (() => Promise<string | undefined>) | undefined;
+  private readonly pacing: PollPacing;
   private readonly ticketStore: TicketStore | null | undefined;
+  private readonly sessionCache: ProxySessionCache | null;
+  private readonly slicer: ProxySlicer | undefined;
+  private readonly askPasskey: ProxyClientOptions['askPasskey'];
+  /** The CEK, read once per client: slices and tail keys derive from it, here only. */
+  private cek: Promise<CryptoKey> | undefined;
 
   constructor(options: ProxyClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '');
+    this.way = proxyWayOf(this.baseUrl);
     this.getToken = options.getToken;
     this.contractVersion = options.contractVersion;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
     this.timeoutMs = options.timeoutMs ?? proxyRequestTimeoutMs();
     this.getCek = options.getCek;
-    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
-    this.random = options.random ?? Math.random;
-    this.lostBudgetMs = options.lostBudgetMs ?? PROXY_LOST_BUDGET_MS;
+    this.getOrgId = options.getOrgId;
+    this.pacing = {
+      sleep: options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
+      random: options.random ?? Math.random,
+      lostBudgetMs: options.lostBudgetMs ?? PROXY_LOST_BUDGET_MS,
+    };
     this.ticketStore = options.ticketStore;
+    this.sessionCache = options.sessionCache ?? null;
+    this.slicer = options.slicer;
+    this.askPasskey = options.askPasskey;
+  }
+
+  /** The CEK, read once; a failed read is not remembered. */
+  private readCek(): Promise<CryptoKey> {
+    if (!this.getCek) return Promise.reject(new Error('This client holds no config key.'));
+    if (!this.cek) {
+      const pending = this.getCek();
+      this.cek = pending;
+      pending.catch(() => {
+        if (this.cek === pending) this.cek = undefined;
+      });
+    }
+    return this.cek;
+  }
+
+  /** The slice side of one sealed run (proxy-slice-run.ts). */
+  private runSlicing(request: FollowedRun, pass?: SealedPass): ProxyRunSlicing {
+    return new ProxyRunSlicing(
+      {
+        slicer: this.slicer,
+        cek: () => this.readCek(),
+        orgId: () => this.getOrgId?.() ?? Promise.resolve(undefined),
+        baseUrl: this.baseUrl,
+        headers: () => this.headers(),
+      },
+      request,
+      pass
+    );
   }
 
   /**
-   * Make sure a CONTAINER executor holds this caller's config key, once per
-   * process.
+   * Make sure a CONTAINER executor holds a sealed session for this caller, once
+   * per process.
    *
-   * A container starts with no key and answers every command "This session has
-   * no config key yet" until the caller grants one. So: ask the executor what it
-   * is; if it is a container, open a session (it mints an X25519 keypair and
-   * returns the public half), unwrap the local CEK from the `config remote`
-   * enrollment, seal it to that public key, and post the sealed blob. The key
-   * never crosses the wire in the clear, and a daemon, which derives its own
-   * key, is never sent it at all.
+   * A host of the product is granted one without a question (`executorWayOf`). Any other: ask the executor what it is; if it is a container, open a session (it mints
+   * an X25519 keypair and returns the public half, signed by its identity) and
+   * post a v3 grant to that key. The grant seals no key (Design E4): the CEK
+   * never leaves this process, and each request carries the slice and scoped
+   * keys it needs beside it (proxy-slice-run.ts). A daemon, which derives its
+   * own key, is sent neither.
+   *
+   * The session is SEALED (proxy-sealed-session.ts):
+   * every command and poll on it travels sealed end to end. Its channel keys and
+   * counter live only in this process, so a sealed session is never reused from
+   * the cross-process session cache, which keeps only that an executor is a
+   * daemon. Resolves to the session id the commands name (undefined for a
+   * daemon, or a client with no key to give).
    */
-  async ensureSession(): Promise<void> {
-    // A client with no key to give (a test harness, a caller that manages its own sessions) leaves the grant to whoever holds one.
-    if (!this.getCek) return;
-    const key = `${this.baseUrl}\u0000${await this.getToken()}`;
+  async ensureSession(): Promise<string | undefined> {
+    return (await this.sealedSession())?.sessionId;
+  }
+
+  /** The process's sealed session for this caller, granted once; undefined for a daemon or a client with no key. */
+  private async sealedSession(): Promise<SealedProxySession | undefined> {
+    if (!this.getCek) {
+      if (this.way === 'sealed') throw sealedSessionRequired(this.baseUrl);
+      // A client with no key to give (a test harness, a caller that manages its own sessions) leaves the grant to whoever holds one.
+      return undefined;
+    }
+    const token = await this.getToken();
+    const key = `${this.baseUrl}\u0000${token}`;
     let grant = grantedSessions.get(key);
     if (!grant) {
-      grant = this.grantSession();
+      grant = this.cachedOrGrantedSession(token);
       grantedSessions.set(key, grant);
       // A failed grant must not be remembered as done: the next command retries it.
       grant.catch(() => grantedSessions.delete(key));
@@ -179,31 +212,38 @@ export class ProxyClient {
     return grant;
   }
 
-  private async grantSession(): Promise<void> {
-    const info = await this.serverInfo();
-    if (info.mode !== 'container') return;
+  /**
+   * Drop the session this process and the cache hold for this caller, and grant
+   * a new one. Called once when the executor answers EXECUTOR_SESSION_UNKNOWN.
+   */
+  private async regrantSession(): Promise<SealedProxySession | undefined> {
+    const token = await this.getToken();
+    grantedSessions.delete(`${this.baseUrl}\u0000${token}`);
+    await this.sessionCache?.delete(this.baseUrl, token);
+    return this.sealedSession();
+  }
 
-    const getCek = this.getCek;
-    if (!getCek) return;
+  /**
+   * Where the way is `sealed`, a grant or a refusal, whatever was kept or is answered. Else a cached daemon skips the grant; a
+   * container is granted afresh, since a sealed session never leaves its process.
+   */
+  private async cachedOrGrantedSession(token: string): Promise<SealedProxySession | undefined> {
+    if (this.way === 'sealed') return this.grantSession();
+    const cached = await this.sessionCache?.get(this.baseUrl, token);
+    if (cached?.mode === 'daemon') return undefined;
+    if ((await this.serverInfo()).mode === 'container') return this.grantSession();
+    await this.sessionCache?.set(this.baseUrl, token, { mode: 'daemon' });
+    return undefined;
+  }
 
-    const opened = await this.post(PROXY_ROUTES.session, {});
-    if (!opened.ok) throw new Error(await this.describeFailure(opened));
-    const { sessionId, publicKey } = (await opened.json()) as {
-      sessionId: string;
-      publicKey: string;
-    };
-
-    const executorKey = await crypto.subtle.importKey(
-      'spki',
-      toArrayBuffer(fromBase64(publicKey)),
-      { name: 'X25519' },
-      false,
-      []
-    );
-    const sealed = await cekHandoffEncrypt(await exportAesKey(await getCek()), executorKey);
-
-    const granted = await this.post(PROXY_ROUTES.sessionCek(sessionId), sealed);
-    if (!granted.ok) throw new Error(await this.describeFailure(granted));
+  /** Grant a v3 session and answer it. */
+  private grantSession(): Promise<SealedProxySession> {
+    return grantExecutorSession({
+      baseUrl: this.baseUrl,
+      getOrgId: this.getOrgId,
+      post: (path, body) => this.post(path, body),
+      fetchTimed: (url, init) => this.fetchTimed(url, init),
+    });
   }
 
   /**
@@ -212,6 +252,9 @@ export class ProxyClient {
    * The request is the operator's intent and nothing else: a command path and
    * its options. No function name (the executor derives it), no machine address,
    * no key, no config.
+   *
+   * A run that needs the passkey of its person is asked for once, and sent once more with the approval. Both have one request
+   * id, which the approval names.
    */
   async run(
     pathKey: string,
@@ -219,30 +262,62 @@ export class ProxyClient {
     positionals: Record<string, unknown>,
     onEvent: (event: RenetEvent) => void,
     reattach?: ReattachTarget,
-    options: { background?: boolean } = {}
+    options: ProxyRunOptions = {}
   ): Promise<ProxyCommandOutcome> {
-    await this.ensureSession();
-
+    assertPurgeMayLeave(pathKey, params, positionals);
     // One id for the invocation: a POST that dropped before the job line is retried with it, so the executor attaches to the job the first one started instead of starting a second.
-    const requestId = randomUUID();
-    const request: CommandRequest = {
-      contractVersion: this.contractVersion,
-      pathKey,
-      params,
-      positionals,
-      requestId,
-      ...(options.background ? { background: true } : {}),
-    };
+    const command = { pathKey, params, positionals, requestId: randomUUID() };
+    // An executor that is spoken to in clear redeems no approval.
+    const ask = (await this.sealedSession()) ? this.askPasskey : undefined;
+    return runWithApproval(
+      command,
+      options,
+      { ask, basis: () => this.runSlicing(command).approvalBasis() },
+      (sent) => this.sendRun(sent, onEvent, reattach, options)
+    );
+  }
+
+  /** Send one run, with its approval when it has one, and follow it to its end. */
+  private async sendRun(
+    sent: ApprovedCommand,
+    onEvent: (event: RenetEvent) => void,
+    reattach: ReattachTarget | undefined,
+    options: ProxyRunOptions
+  ): Promise<ProxyCommandOutcome> {
+    const { pathKey, requestId, pass } = sent;
+    let session = await this.sealedSession();
+    const request = requestOf(sent, options, this.contractVersion);
     traceProxyRequest('sent', request);
+    // A sealed session holds no key: the run's slice and tail key ride beside each of its requests.
+    const slicing = session ? this.runSlicing(request, pass) : undefined;
 
     const state: ClientStreamState = {
       eventsSeen: 0,
       highestLine: 0,
       unorderedSeen: 0,
       unorderedSkip: 0,
+      reached: false,
     };
-    await this.startCommand(request, onEvent, state, reattach?.machine);
-    return this.finishOrPoll(pathKey, requestId, onEvent, state, reattach, options.background);
+    try {
+      await this.startCommand(request, onEvent, state, reattach?.machine, session, slicing);
+    } catch (error) {
+      if (!(error instanceof ExecutorSessionUnknownError)) throw error;
+      // The executor no longer holds the session (a redeploy, an idle eviction) or its channel fell out of step: grant a new one once and retry with the same request id, so a job the first attempt started is attached to, not started twice.
+      session = await this.regrantSession();
+      await this.startCommand(request, onEvent, state, reattach?.machine, session, slicing);
+    }
+    // The change the run made after its last machine call rides on the result line.
+    if (state.resultIntents !== undefined) await slicing?.save(state.resultIntents);
+    const outcome = await this.finishOrPoll(
+      pathKey,
+      requestId,
+      onEvent,
+      state,
+      reattach,
+      options.background === true,
+      slicing
+    );
+    return slicing ? slicing.settle(outcome) : outcome;
   }
 
   /**
@@ -254,7 +329,9 @@ export class ProxyClient {
     request: CommandRequest,
     onEvent: (event: RenetEvent) => void,
     state: ClientStreamState,
-    fallbackMachine: string | undefined
+    fallbackMachine: string | undefined,
+    session: SealedProxySession | undefined,
+    slicing: ProxyRunSlicing | undefined
   ): Promise<void> {
     for (let attempt = 0; ; attempt++) {
       const step = await this.tryStart(
@@ -262,13 +339,13 @@ export class ProxyClient {
         onEvent,
         state,
         fallbackMachine,
-        attempt < MAX_START_RETRIES
+        attempt < MAX_START_RETRIES,
+        session,
+        slicing
       );
       if (step === 'done') return;
       // The retry waits on the poll ladder (Design 5): 2 s, then 3 s, then 4.5 s.
-      await this.sleep(
-        jittered(START_RETRY_DELAYS_MS[Math.min(attempt, MAX_START_RETRIES - 1)], this.random)
-      );
+      await this.pacing.sleep(startRetryDelayMs(attempt, this.pacing.random));
     }
   }
 
@@ -277,44 +354,51 @@ export class ProxyClient {
     onEvent: (event: RenetEvent) => void,
     state: ClientStreamState,
     fallbackMachine: string | undefined,
-    retriable: boolean
+    retriable: boolean,
+    session: SealedProxySession | undefined,
+    slicing: ProxyRunSlicing | undefined
   ): Promise<'done' | 'retry'> {
     let response: Response;
+    // The slice is cut before the POST: a store it cannot be cut from fails the run here, unsent.
+    const extras = slicing ? await slicing.commandExtras() : {};
     try {
-      response = await this.post(PROXY_ROUTES.command, request);
+      response = await this.postCommand(request, session, extras);
     } catch (error) {
-      if (retriable) return 'retry';
-      throw error;
+      const failure = noteStartFailure(error, state);
+      // An answer that sends the run on is an answer: only what dropped is sent again.
+      if (retriable && !isFinal(failure)) return 'retry';
+      throw failure;
     }
-    const body = await this.commandBody(response);
+    const hadReached = state.reached;
+    state.reached = true;
+    const body = await commandBody(response, this.contractVersion).catch((error: unknown) => {
+      throw passRefusalAfter(error, hadReached);
+    });
     // A retried attempt replays from the start: what an earlier attempt rendered without an ordinal is skipped.
     state.unorderedSkip = state.unorderedSeen;
+    const onIntents =
+      slicing && session
+        ? (line: Parameters<ProxyRunSlicing['answer']>[0]) => slicing.answer(line, session)
+        : undefined;
     try {
-      await this.pumpStream(body, onEvent, state);
+      await pumpCommandStream(body, onEvent, state, onIntents);
       // A clean close with neither a job line, a result nor any output (heartbeats only) dropped before the start was announced: a detachable command is retried like a broken stream. One that printed may have run a command the request id does not dedupe, so it is not re-sent.
-      const silentStart = !state.jobId && !state.outcome && state.eventsSeen === 0;
       // The request id dedupes machine job starts only, so another command that ran silently is never sent twice.
-      return silentStart && retriable && getCommand(request.pathKey)?.detachable ? 'retry' : 'done';
+      return endedSilently(state) && retriable && getCommand(request.pathKey)?.detachable
+        ? 'retry'
+        : 'done';
     } catch (error) {
       return recoverBrokenStream(error, state, fallbackMachine, retriable);
     }
   }
 
-  /** The command response's body, or the refusal it carried. */
-  private async commandBody(response: Response): Promise<ReadableStream<Uint8Array>> {
-    if (response.status === 409) await this.throwVersionMismatch(response);
-    if (!response.ok) throw new Error(await this.describeFailure(response));
-    if (!response.body) throw new ProxyStreamTruncatedError(0);
-    return response.body;
-  }
-
   /** Probe the executor. Used by `--proxy` startup checks and the loopback harness. */
   async serverInfo(): Promise<ServerInfo> {
-    const response = await this.request(`${this.baseUrl}${PROXY_ROUTES.serverInfo}`, {
+    const response = await this.fetchTimed(`${this.baseUrl}${PROXY_ROUTES.serverInfo}`, {
       headers: await this.headers(),
     });
     if (!response.ok) {
-      throw new Error(await this.describeFailure(response));
+      throw new Error(await describeProxyFailure(response));
     }
     return (await response.json()) as ServerInfo;
   }
@@ -334,7 +418,8 @@ export class ProxyClient {
     onEvent: (event: RenetEvent) => void,
     state: StreamState,
     reattach: ReattachTarget | undefined,
-    background = false
+    background: boolean,
+    slicing: ProxyRunSlicing | undefined
   ): Promise<ProxyCommandOutcome> {
     const machine = state.machine ?? reattach?.machine;
     if (state.outcome && !state.running) {
@@ -345,27 +430,28 @@ export class ProxyClient {
       throw new ProxyStreamTruncatedError(state.eventsSeen);
     }
 
-    const ticket = this.openTicket();
-    this.record(ticket, 'started', requestId, {
+    const ticket = openProxyTicket(this.ticketStore);
+    recordTicket(ticket, 'started', requestId, {
       jobId: state.jobId,
       machine,
       verb: pathKey,
       state: 'running',
       via: { kind: 'proxy', url: this.baseUrl },
+      names: slicing?.names,
     });
     // `-b`: the ticket is the answer. The job keeps running at the executor, and `rdc job wait <id>` follows it through the proxy later.
     if (background) {
       return { ...(state.outcome ?? emptyOutcome()), jobId: state.jobId, running: true, machine };
     }
-    const outcome = await this.followByPolls(
+    return await this.followByPolls(
       machine,
       state.jobId,
       onEvent,
       state,
       requestId,
-      ticket
+      ticket,
+      slicing
     );
-    return outcome;
   }
 
   /**
@@ -373,120 +459,39 @@ export class ProxyClient {
    * short polls until it is terminal, from `fromLine`. Returns undefined when
    * `signal` aborts first, or when the executor stays unreachable past the lost
    * budget; the job keeps running either way.
+   *
+   * On a sealed session each poll carries the slice of `run`, the command that started the job, as the polls of the run
+   * itself do, and a change that the end of the job makes is saved; one that could not be saved is an error.
    */
   async followJob(
     machine: string,
     jobId: string,
     fromLine: number,
     onEvent: (event: RenetEvent, line?: number) => void,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    run?: FollowedRun
   ): Promise<JobPollResponse['status'] | undefined> {
-    await this.ensureSession();
+    const session = await this.sealedSession();
+    const slicing = session && run ? this.runSlicing(run) : undefined;
     const pace = { delay: POLL_FIRST_DELAY_MS };
     const failing: { since?: number } = {};
     let nextLine = fromLine;
     while (!signal?.aborted) {
-      const poll = await this.fetchPoll(machine, jobId, nextLine);
+      const poll = await this.fetchPoll(machine, jobId, nextLine, slicing);
       if (!poll) {
-        if (await this.retryLostPoll(pace, failing)) continue;
+        if (await retryLostPoll(pace, failing, this.pacing)) continue;
         return undefined;
       }
       failing.since = undefined;
       nextLine = poll.nextLine;
       const done = deliverPage(poll, onEvent);
-      if (done) return poll.status;
-      await this.pausePoll(pace, poll);
+      if (done) {
+        slicing?.assertSaved();
+        return poll.status;
+      }
+      await pausePoll(pace, poll, this.pacing);
     }
     return undefined;
-  }
-
-  /** Wait out one failed poll on the ladder. False once failures have lasted the lost budget. */
-  private async retryLostPoll(
-    pace: { delay: number },
-    failing: { since?: number }
-  ): Promise<boolean> {
-    failing.since ??= Date.now();
-    if (Date.now() - failing.since >= this.lostBudgetMs) return false;
-    await this.sleep(jittered(pace.delay, this.random));
-    pace.delay = nextPollDelayMs(pace.delay);
-    return true;
-  }
-
-  private openTicket(): TicketStore | undefined {
-    if (this.ticketStore !== undefined) return this.ticketStore ?? undefined;
-    try {
-      return new TicketStore(getEffectiveConfigName());
-    } catch {
-      return undefined;
-    }
-  }
-
-  /** A ticket that cannot be written never fails the command: the job runs on regardless. */
-  private record(
-    ticket: TicketStore | undefined,
-    kind: Parameters<TicketStore['append']>[0],
-    requestId: string,
-    input: Parameters<TicketStore['append']>[2]
-  ): void {
-    try {
-      ticket?.append(kind, requestId, input);
-    } catch {
-      // Left as is.
-    }
-  }
-
-  /**
-   * Read one NDJSON stream into `state`, forwarding every renet event.
-   *
-   * Dedupes on the per-event spool-line ordinal: a resume re-sends the boundary
-   * line renet only half-delivered, and skipping any ordinal already seen keeps
-   * the reconstruction exactly-once. A `kind:'job'` line records where to
-   * re-attach and the offset to resume from.
-   */
-  private async pumpStream(
-    body: ReadableStream<Uint8Array>,
-    onEvent: (event: RenetEvent) => void,
-    state: ClientStreamState
-  ): Promise<void> {
-    for await (const raw of readNdjson<unknown>(body, (line) => {
-      // Renet occasionally writes unstructured output to the same stream. A stray line must not kill a healthy operation, so surface it as a log event and keep reading.
-      onEvent({ type: 'log', level: 'debug', msg: line });
-    })) {
-      const parsed = StreamLineSchema.safeParse(raw);
-      if (parsed.success) this.foldStreamLine(parsed.data, onEvent, state);
-    }
-  }
-
-  /** Fold one parsed stream line into `state`, forwarding an event to `onEvent`. */
-  private foldStreamLine(
-    line: StreamLine,
-    onEvent: (event: RenetEvent) => void,
-    state: ClientStreamState
-  ): void {
-    if (line.kind === 'job') {
-      foldJobLine(line, state);
-      return;
-    }
-    if (line.kind === 'result') {
-      foldResultLine(line, state);
-      return;
-    }
-    // A heartbeat only keeps a quiet attach window's connection alive.
-    if (line.kind === 'heartbeat') return;
-    // An event. Dedupe on the spool-line ordinal so a resumed boundary line renders exactly once.
-    if (line.line != null && line.line <= state.highestLine) return;
-    if (line.line == null) {
-      if (state.unorderedSkip > 0) {
-        state.unorderedSkip -= 1;
-        return;
-      }
-      state.unorderedSeen += 1;
-    } else {
-      state.highestLine = line.line;
-    }
-    state.eventsSeen += 1;
-    // No cast needed: the wire event and RenetEvent are the same shape by construction, which is the point of forwarding renet's events verbatim.
-    onEvent(line.event);
   }
 
   /**
@@ -503,39 +508,35 @@ export class ProxyClient {
     onEvent: (event: RenetEvent) => void,
     state: StreamState,
     requestId: string,
-    ticket: TicketStore | undefined
+    ticket: TicketStore | undefined,
+    slicing: ProxyRunSlicing | undefined
   ): Promise<ProxyCommandOutcome> {
     const first = state.outcome;
     const pace = { delay: POLL_FIRST_DELAY_MS };
     let nextLine = 0;
-    let failingSince: number | undefined;
+    const failing: { since?: number } = {};
     let polls = 0;
     let fn = '';
     let lastState: string | undefined;
     for (;;) {
-      const poll = await this.fetchPoll(machine, jobId, nextLine);
+      const poll = await this.fetchPoll(machine, jobId, nextLine, slicing);
       polls += 1;
       if (!poll) {
-        failingSince ??= Date.now();
-        if (Date.now() - failingSince >= this.lostBudgetMs) {
-          annotatePolled(jobId, fn, lastState, polls);
-          return lostOutcome(jobId, machine, first);
-        }
-        await this.sleep(jittered(pace.delay, this.random));
-        pace.delay = nextPollDelayMs(pace.delay);
-        continue;
+        if (await retryLostPoll(pace, failing, this.pacing)) continue;
+        annotatePolled(jobId, fn, lastState, polls);
+        return lostOutcome(jobId, machine, first);
       }
-      failingSince = undefined;
+      failing.since = undefined;
       fn = poll.status.function;
       lastState = poll.status.state;
       this.deliver(poll, onEvent, state, ticket, requestId);
       nextLine = poll.nextLine;
       if (isTerminalState(poll.status.state) && !poll.more) {
-        this.recordFinished(ticket, requestId, poll.status);
+        recordTicketFinished(ticket, requestId, poll.status);
         annotatePolled(jobId, fn, poll.status.state, polls);
         return terminalOutcome(poll.status, jobId, first);
       }
-      await this.pausePoll(pace, poll);
+      await pausePoll(pace, poll, this.pacing);
     }
   }
 
@@ -551,53 +552,77 @@ export class ProxyClient {
       state.eventsSeen += 1;
       onEvent(entry.event);
     }
-    this.record(ticket, 'seen', requestId, { lastSeenLine: poll.nextLine });
+    recordTicket(ticket, 'seen', requestId, { lastSeenLine: poll.nextLine });
   }
 
-  /** One poll: the page, or undefined for a failure worth retrying (transport, 5xx, a body that is not a poll). A 4xx is final. */
+  /**
+   * One poll: the page, or undefined for a failure worth retrying (transport, 5xx, a body that is not a poll). A 4xx is final.
+   * A poll of a sliced run carries the run's slice cut again with a fresh expiry, and the change of the steps it settled is saved on that slice.
+   */
   private async fetchPoll(
     machine: string,
     jobId: string,
-    sinceLine: number
+    sinceLine: number,
+    slicing?: ProxyRunSlicing
   ): Promise<JobPollResponse | undefined> {
-    const query = `machine=${encodeURIComponent(machine)}&sinceLine=${sinceLine}&maxLines=${POLL_MAX_LINES}`;
-    let response: Response;
-    try {
-      response = await this.request(`${this.baseUrl}${PROXY_ROUTES.jobPoll(jobId)}?${query}`, {
-        headers: await this.headers(),
+    const sent = await this.sendPoll(machine, jobId, sinceLine, slicing);
+    if (!sent) return undefined;
+    const { response, pollSlice } = sent;
+    if (await sessionLost(response)) {
+      // The session is gone or out of step: the next poll goes out on a fresh grant, from the same line.
+      // A grant that fails now (transport, a 5xx at the new offer) is one more poll to retry, not a thrown follow; an executor identity the client refuses is final, and the follow ends with that cause.
+      await this.regrantSession().catch((error: unknown) => {
+        if (error instanceof ExecutorIdentityError) throw error;
       });
-    } catch {
       return undefined;
     }
     if (!response.ok) {
-      if (response.status < 500) throw new Error(await this.describeFailure(response));
+      if (response.status < 500) throw new Error(await describeProxyFailure(response));
       return undefined;
     }
     const parsed = JobPollResponseSchema.safeParse(await response.json().catch(() => undefined));
-    return parsed.success ? parsed.data : undefined;
-  }
-
-  /** Wait before the next poll: none after a page that says more, the first delay after a page with lines, and a growing one after an empty page. */
-  private async pausePoll(pace: { delay: number }, poll: JobPollResponse): Promise<void> {
-    if (poll.more) {
-      pace.delay = POLL_FIRST_DELAY_MS;
-      return;
+    if (!parsed.success) return undefined;
+    if (parsed.data.configIntents !== undefined) {
+      await slicing?.save(parsed.data.configIntents, pollSlice);
     }
-    if (poll.events.length > 0) pace.delay = POLL_FIRST_DELAY_MS;
-    await this.sleep(jittered(pace.delay, this.random));
-    if (poll.events.length === 0) pace.delay = nextPollDelayMs(pace.delay);
+    return parsed.data;
   }
 
-  private recordFinished(
-    ticket: TicketStore | undefined,
-    requestId: string,
-    status: JobPollResponse['status']
-  ): void {
-    this.record(ticket, 'finished', requestId, {
-      state: status.state,
-      ...(status.exitCode === undefined ? {} : { exitCode: status.exitCode }),
-      ...(status.finishedAt ? { finishedAt: status.finishedAt } : {}),
-    });
+  /** Send one poll, sealed with a fresh slice on a sealed session; undefined when it could not be sent. */
+  private async sendPoll(
+    machine: string,
+    jobId: string,
+    sinceLine: number,
+    slicing: ProxyRunSlicing | undefined
+  ): Promise<{ response: Response; pollSlice?: ProxySliceHandle } | undefined> {
+    const query = `machine=${encodeURIComponent(machine)}&sinceLine=${sinceLine}&maxLines=${POLL_MAX_LINES}`;
+    const path = `${PROXY_ROUTES.jobPoll(jobId)}?${query}`;
+    let session: SealedProxySession | undefined;
+    try {
+      session = await this.sealedSession();
+    } catch {
+      return undefined;
+    }
+    if (!session) {
+      return this.fetchTimed(`${this.baseUrl}${path}`, { headers: await this.headers() }).then(
+        (response) => ({ response }),
+        () => undefined
+      );
+    }
+    // A slice that cannot be cut fails the follow loudly rather than retrying a poll the executor refuses.
+    const pollSlice = await slicing?.pollSlice();
+    const request = {
+      // The machine and the lines asked for travel only in the sealed path.
+      url: `${this.baseUrl}${PROXY_ROUTES.jobPoll(jobId)}`,
+      method: 'GET' as const,
+      executorPath: path,
+      headers: await this.headers(),
+      ...(pollSlice ? { slice: pollSlice.slice } : {}),
+    };
+    return session.send(request).then(
+      (response) => ({ response, ...(pollSlice ? { pollSlice } : {}) }),
+      () => undefined
+    );
   }
 
   /**
@@ -607,32 +632,39 @@ export class ProxyClient {
    * rethrown as a NETWORK_ERROR naming the executor host and undici's cause, which fetch itself drops
    * behind a bare "fetch failed".
    */
-  private async request(url: string, init: RequestInit): Promise<Response> {
-    const controller = new AbortController();
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, this.timeoutMs);
-    try {
-      return await this.fetchImpl(url, { ...init, signal: controller.signal });
-    } catch (error) {
-      const host = hostOf(url);
-      const message = timedOut
-        ? t('errors.proxy.timeout', { host, seconds: Math.ceil(this.timeoutMs / 1000) })
-        : t('errors.proxy.unreachable', { host, reason: describeFetchFailure(error) });
-      const failure = new CliExitError(ERROR_CODES.NETWORK_ERROR, message, { retryable: true });
-      failure.cause = error;
-      throw failure;
-    } finally {
-      clearTimeout(timer);
-    }
+  private fetchTimed(url: string, init: RequestInit): Promise<Response> {
+    return fetchWithTimeout(this.fetchImpl, this.timeoutMs, url, init);
+  }
+
+  /**
+   * POST one command: sealed with its clear run descriptor on a sealed session (the executor
+   * recomputes the descriptor from the request it opens and refuses one that differs), in clear
+   * to a daemon.
+   */
+  private async postCommand(
+    request: CommandRequest,
+    session: SealedProxySession | undefined,
+    extras: SealedExtras
+  ): Promise<Response> {
+    if (!session) return this.post(PROXY_ROUTES.command, request);
+    const descriptor = await runDescriptorHeaders(request, extras.slice);
+    return session.send({
+      url: `${this.baseUrl}${PROXY_ROUTES.command}`,
+      method: 'POST',
+      executorPath: PROXY_ROUTES.command,
+      headers: { ...(await this.headers()), ...descriptor },
+      body: JSON.stringify(request),
+      ...extras,
+    });
   }
 
   private async post(path: string, body: unknown): Promise<Response> {
-    return this.request(`${this.baseUrl}${path}`, {
+    return this.fetchTimed(`${this.baseUrl}${path}`, {
       method: 'POST',
-      headers: { ...(await this.headers()), 'content-type': 'application/json' },
+      headers: {
+        ...(await this.headers()),
+        'content-type': 'application/json',
+      },
       body: JSON.stringify(body),
     });
   }
@@ -644,28 +676,5 @@ export class ProxyClient {
       [CLI_VERSION_HEADER]: VERSION,
       [CONTRACT_VERSION_HEADER]: this.contractVersion,
     };
-  }
-
-  private async throwVersionMismatch(response: Response): Promise<never> {
-    const body = VersionMismatchSchema.safeParse(await response.json().catch(() => ({})));
-    if (body.success) {
-      throw new ProxyVersionMismatchError(
-        body.data.clientContractVersion,
-        body.data.executorContractVersion,
-        body.data.executorCliVersion
-      );
-    }
-    throw new ProxyVersionMismatchError(this.contractVersion, 'unknown', 'unknown');
-  }
-
-  /** Turn a non-OK response into an operator-readable message. */
-  private async describeFailure(response: Response): Promise<string> {
-    const text = await response.text().catch(() => '');
-    const detail = text.slice(0, 500);
-
-    if (response.status === 401 || response.status === 403) {
-      return `Proxy rejected this request (${response.status}). The token may be expired, or policy may not allow this command. ${detail}`;
-    }
-    return `Proxy request failed (${response.status} ${response.statusText}). ${detail}`;
   }
 }

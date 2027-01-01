@@ -6,9 +6,16 @@ import subprocess
 
 import pytest
 
+from rediacc_ci.drills import lib
 from rediacc_ci.drills import lifecycle_privilege as lp
 from rediacc_ci.drills import privdrop_probe as pp
 from rediacc_ci.tests.test_drills_lifecycle_privilege import GOOD_UP, ROOT_UP
+
+
+def _unmarked(argv: list[str]) -> list[str]:
+    """The argv a fake judges: the raw-read prefix is checked (it must name the argv's own command) and dropped."""
+    return lib.strip_raw_read(argv)[1]
+
 
 _REAL_WINDOW_CLEAR = pp.backup_window_clear
 
@@ -43,6 +50,7 @@ def test_recipe_mounts_the_fork_before_the_upload() -> None:
 def test_a_failed_step_prints_rdc_stdout(capsys, monkeypatch) -> None:
     # rdc puts its JSON error envelope on stdout; printing stderr alone showed no reason (hostinger, 2026-11-05).
     def fake(argv, _timeout=1800):
+        argv = _unmarked(argv)
         return subprocess.CompletedProcess(argv, 2, '{"error":"not deployed"}', "progress line")
 
     monkeypatch.setattr(pp, "_run", fake)
@@ -58,6 +66,7 @@ def test_a_failed_up_still_probes_and_retries_with_root(capsys, monkeypatch) -> 
     calls: list[list[str]] = []
 
     def fake(argv, _timeout=1800):
+        argv = _unmarked(argv)
         calls.append(argv)
         rc = 1 if argv[3:5] == ["repo", "up"] and "--root" not in " ".join(calls[-2]) else 0
         return subprocess.CompletedProcess(argv, rc, "", "")
@@ -66,8 +75,8 @@ def test_a_failed_up_still_probes_and_retries_with_root(capsys, monkeypatch) -> 
     assert pp.run("nextcloud") == 1
     verbs = [c[3:6] for c in calls]
     assert ["repo", "sync", "upload"] in verbs
-    assert ["repo", "permission", "grant"] in verbs
-    grant = verbs.index(["repo", "permission", "grant"])
+    assert ["repo", "privilege", "grant"] in verbs
+    grant = verbs.index(["repo", "privilege", "grant"])
     assert verbs[grant + 1][:2] == ["repo", "up"]
     assert calls[grant][-2:] == ["nextcloud:privdrop@hostinger", "--root"]
     assert "(step 6)" in capsys.readouterr().out
@@ -78,6 +87,7 @@ def test_verdicts_are_read_before_the_root_retry(monkeypatch) -> None:
     calls: list[list[str]] = []
 
     def fake(argv, _timeout=1800):
+        argv = _unmarked(argv)
         calls.append(argv)
         rc = 1 if argv[3:5] == ["repo", "up"] else 0
         return subprocess.CompletedProcess(argv, rc, "", "")
@@ -85,8 +95,9 @@ def test_verdicts_are_read_before_the_root_retry(monkeypatch) -> None:
     monkeypatch.setattr(pp, "_run", fake)
     pp.run("observability")
     verbs = [c[3:6] for c in calls]
-    first_read = next(i for i, v in enumerate(verbs) if v[:2] == ["term", "connect"])
-    grant = verbs.index(["repo", "permission", "grant"])
+    # The probe files are read with `rdc repo cat`, the read the CLI's agent guard names for `cat <file>`.
+    first_read = next(i for i, v in enumerate(verbs) if v[:2] == ["repo", "cat"])
+    grant = verbs.index(["repo", "privilege", "grant"])
     assert first_read < grant
 
 
@@ -126,6 +137,7 @@ def _recorder(monkeypatch, fail):
     calls: list[list[str]] = []
 
     def fake(argv, _timeout=1800):
+        argv = _unmarked(argv)
         calls.append(argv)
         return subprocess.CompletedProcess(argv, 1 if fail(argv) else 0, "", "")
 
@@ -159,7 +171,7 @@ def test_a_later_stop_skips_the_root_retry(monkeypatch) -> None:
 
     calls = _recorder(monkeypatch, fail)
     assert pp.run("x") == 1
-    assert not any(c[3:6] == ["repo", "permission", "grant"] for c in calls)
+    assert not any(c[3:6] == ["repo", "privilege", "grant"] for c in calls)
 
 
 def test_a_failed_fork_step_reads_no_probe_from_a_fork_that_is_not_this_runs(monkeypatch) -> None:
@@ -215,6 +227,7 @@ def test_run_refuses_before_any_fork_inside_the_backup_window(capsys, monkeypatc
     calls: list[list[str]] = []
 
     def fake(argv, _timeout=1800):
+        argv = _unmarked(argv)
         calls.append(argv)
         return subprocess.CompletedProcess(argv, 0, TIMERS_0158, "")
 
@@ -266,6 +279,7 @@ def test_a_failed_up_followed_by_a_failed_upload_does_not_run_step_6(monkeypatch
     calls: list[list[str]] = []
 
     def fake(argv, _timeout=1800):
+        argv = _unmarked(argv)
         calls.append(argv)
         failing = argv[3:5] == ["repo", "up"] or argv[3:6] == ["repo", "sync", "upload"]
         return subprocess.CompletedProcess(argv, 1 if failing else 0, "", "")
@@ -274,4 +288,4 @@ def test_a_failed_up_followed_by_a_failed_upload_does_not_run_step_6(monkeypatch
     assert pp.run("nextcloud") == 1
     verbs = [c[3:6] for c in calls]
     assert ["repo", "sync", "upload"] in verbs
-    assert ["repo", "permission", "grant"] not in verbs
+    assert ["repo", "privilege", "grant"] not in verbs

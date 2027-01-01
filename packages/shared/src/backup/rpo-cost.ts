@@ -9,11 +9,15 @@
 const MIB = 1024 * 1024;
 const GIB = 1024 ** 3;
 
-/** R2's prices, USD: Class A (put, list) and Class B (get, head) per million, storage per GB-month. */
+/**
+ * R2's prices, USD: Class A (put, list) and Class B (get, head) per million, storage per GB-month. Read on 2026-12-23 at
+ * developers.cloudflare.com/r2/pricing: storage goes from $0.015 to $0.0185, for subscriptions made from 2027-01-01 at once
+ * and for older ones from 2027-03-15. The estimate uses the new price, since it is about the months to come.
+ */
 export const R2_PRICES = {
   classAPerMillion: 4.5,
   classBPerMillion: 0.36,
-  storagePerGbMonth: 0.015,
+  storagePerGbMonth: 0.0185,
 } as const;
 
 /** Days a chunk no kept snapshot can restore waits before it is deleted (the account's grace). */

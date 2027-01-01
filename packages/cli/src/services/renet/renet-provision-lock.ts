@@ -6,8 +6,8 @@
 
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { busy, type CliExitError } from '../../utils/cli-exit-error.js';
-import { formatDuration } from '../../utils/format.js';
 import { updateSpinnerText } from '../../utils/spinner.js';
 import {
   acquireLocalLock,
@@ -28,8 +28,8 @@ const LOCAL_LOCK_POLL_MS = 250;
  * Two minutes is sized for a genuine cold provision (a binary upload plus remote
  * install), not for impatience: a shorter budget would start failing runs that
  * were about to succeed. An env override exists for unusual links; there is no
- * CLI flag, because a knob almost nobody turns is not worth 13 locales and a
- * contract regeneration.
+ * CLI flag, because a knob almost nobody turns is not worth a line in
+ * every help page and a contract regeneration.
  */
 function localLockTimeoutMs(): number {
   const raw = Number(process.env.REDIACC_PROVISION_LOCK_TIMEOUT_MS);
@@ -40,7 +40,7 @@ function localLockTimeoutMs(): number {
 /** Describe a lock holder for a human: "pid 1234, held 2m 4s, running `rdc backup run`". */
 function describeHolder(holder: LockHolder): string {
   const parts = [holder.pid === null ? 'unknown pid' : `pid ${holder.pid}`];
-  if (holder.heldForMs !== null) parts.push(`held ${formatDuration(holder.heldForMs)}`);
+  if (holder.heldForMs !== null) parts.push(`held ${formatElapsed(holder.heldForMs)}`);
   if (holder.command) parts.push(`running \`${holder.command}\``);
   return parts.join(', ');
 }

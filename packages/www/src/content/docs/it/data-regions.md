@@ -1,6 +1,6 @@
 ---
-title: "Regioni dei Dati"
-description: "Dove vengono archiviati i tuoi dati e come funziona la residenza regionale dei dati."
+title: "Regioni dei dati"
+description: "Dove vengono memorizzati i dati dell'account, cosa è garantito per regione e come funziona la residenza regionale dei dati."
 category: "Concepts"
 tags:
   - compliance
@@ -8,88 +8,66 @@ tags:
 subcategory: platform
 order: 3
 language: it
-sourceHash: "5f395e4ab150a0bd"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Quando crei un account Rediacc, scegli una regione dei dati. Tutti i tuoi dati rimangono in quella regione. Questa scelta è permanente e non può essere modificata dopo la registrazione. Non esiste un percorso di migrazione. Scegli in base a dove i tuoi dati devono risiedere legalmente, non dove si trovano i tuoi server oggi.
+# Regioni dei dati
 
-## Regioni Disponibili
+Un account viene creato in una regione dei dati, e i suoi dati sono conservati nello storage di quella regione. La scelta è definitiva: un account non può spostarsi in un'altra regione, e non esiste alcun percorso di migrazione. La regione va scelta in base a dove i dati devono risiedere per legge, non a dove si trovano oggi i server.
 
-| Regione | Posizione | Dominio |
+## Regioni
+
+| Regione | Dominio | Posizione |
 |---|---|---|
-| **Europa (EU)** | Unione Europea | `eu.rediacc.cloud` |
-| **Stati Uniti (US)** | Nord America orientale | `us.rediacc.cloud` |
-| **Asia Pacifico** | Asia Pacifico | `asia.rediacc.cloud` |
+| Europa (EU) | `eu.rediacc.cloud` | Unione Europea |
+| Stati Uniti (US) | `us.rediacc.cloud` | Nord America orientale |
+| Asia Pacifico | `asia.rediacc.cloud` | Asia Pacifico |
 
-La colonna della posizione indica una regione Cloudflare, non una città con un data center. Cloudflare non promette alcuna città.
+La posizione è una regione Cloudflare, non la città di un data center, e Cloudflare, un'azienda statunitense, non promette una città.
 
-Il prodotto funziona su questi domini `rediacc.cloud`. Tutta la documentazione e il sito di marketing si trovano su `www.rediacc.com`, che ti indirizza alla regione giusta dal suo selettore di regione.
+Il prodotto gira sui domini `rediacc.cloud`. La documentazione e il sito di marketing si trovano su `www.rediacc.com`, il cui selettore di regione suggerisce una regione in base alla posizione del visitatore al momento della registrazione, e al login rimanda alla regione dell'account dopo un breve conto alla rovescia annullabile. Le aziende con una distribuzione propria usano l'opzione "Enterprise customer?" del selettore. Per individuare la regione viene inviato solo il dominio dell'email, e l'indirizzo serve solo a precompilare la pagina di accesso.
 
-Alla registrazione il selettore suggerisce una regione in base alla tua posizione, che puoi confermare o cambiare. Al login ti reindirizza alla tua regione dopo un breve conto alla rovescia che puoi annullare o modificare. Se la tua azienda ha un proprio deployment, l'opzione «Cliente Enterprise?» ti ci porta partendo dalla tua email di lavoro. Per trovare la regione viene inviato solo il dominio; l'email serve solo a precompilare la pagina di accesso.
+## Cosa resta nella regione
 
-## Cosa Rimane nella Tua Regione
+- **Dati dell'account:** email, nome, organizzazione, appartenenza ai team, nomi delle macchine e il registro di audit. Sono leggibili presso Cloudflare.
+- **Record di fatturazione e abbonamento:** piano, attivazioni ed emissioni di licenze.
+- **Blob di configurazione cifrati:** cifrati sul client, illeggibili dal server.
+- **Backup in hosting:** cifrati prima del caricamento con chiavi detenute dal cliente.
+- **Email transazionali:** reimpostazioni della password, magic link e notifiche, inviate da un endpoint regionale. L'Asia Pacifico usa l'endpoint EU.
 
-Questi tipi di dati sono archiviati ed elaborati nella regione scelta, tranne che le email transazionali per Asia-Pacifico vengono inviate tramite l'endpoint UE (per ciò che è garantito, vedi più sotto l'infrastruttura regionale):
+## Cosa è globale
 
-- **Dati dell'account**: email, nome, organizzazione, appartenenza ai team
-- **Registrazioni di fatturazione e abbonamento**: piano, attivazioni, emissioni di licenze
-- **Blob di configurazione cifrati**: cifrati lato client con crittografia zero-knowledge. Il server non può decifrarli.
-- **Email transazionali**: reimpostazione password, magic link, notifiche. Inviate da un endpoint email regionale, tranne per l'Asia-Pacifico, che usa l'endpoint UE.
+- **Artefatti di rilascio della CLI:** binari pubblici su una CDN globale.
+- **Sito di marketing e documentazione:** serviti in tutto il mondo dai nodi edge.
 
-## Cosa È Globale
+## Infrastruttura per regione
 
-Questi elementi non sono specifici per regione:
-
-- **Artefatti di rilascio della CLI**: binari pubblici ospitati su una CDN globale
-- **Sito web di marketing e documentazione**: `www.rediacc.com`, servito globalmente dai nodi edge
-- **Elaborazione dei pagamenti Stripe**: gestita dall'infrastruttura propria di Stripe nell'ambito del loro accordo per il trattamento dei dati
-
-## Infrastruttura Regionale
-
-| Componente | EU | US | Asia |
+| Componente | EU | US | Asia Pacifico |
 |---|---|---|---|
-| Database (D1) | Suggerimento Europa orientale (EEUR) | Suggerimento Nord America orientale (ENAM) | Suggerimento Asia Pacifico (APAC) |
-| Archiviazione config (R2) | Giurisdizione UE (garantita) | Nessuna giurisdizione (al meglio) | Nessuna giurisdizione (al meglio) |
-| Email (SES) | Francoforte (eu-central-1) | Virginia (us-east-1) | Francoforte (eu-central-1) |
+| Database | Suggerimento Europa orientale | Suggerimento Nord America orientale | Suggerimento Asia Pacifico |
+| Archivio di configurazione, backup e audit | Giurisdizione EU (garantita) | Nessuna giurisdizione (al meglio) | Nessuna giurisdizione (al meglio) |
+| Email | Francoforte | Virginia | Francoforte |
 
-Solo l'archiviazione della configurazione EU è vincolata a una giurisdizione garantita: Cloudflare mantiene nell'UE gli oggetti R2 sotto la giurisdizione UE. La collocazione del database D1 e l'archiviazione US e Asia Pacifico usano suggerimenti di posizione, applicati al meglio delle possibilità. Cloudflare non garantisce che vengano eseguiti nella regione indicata.
+Nella regione EU, lo storage per configurazioni, backup e registro di audit è vincolato a una giurisdizione garantita, che Cloudflare applica come restrizione rigida. La collocazione del database e lo storage di US e Asia Pacifico usano suggerimenti di posizione, applicati al meglio. Cloudflare non garantisce che vengano eseguiti nella regione suggerita.
 
-Ogni regione esegue un'infrastruttura indipendente. Non esistono query interregionali né flussi di dati tra regioni.
+Cloudflare resta un'azienda statunitense soggetta al diritto statunitense. Ogni piano con un account può anche eseguire il servizio account sul proprio server: vedi [Installazione on-premise](/it/docs/on-premise).
 
-## Garanzie dei Dati EU
+Ogni regione ha il proprio database e il proprio storage, e non esistono query tra regioni. Tre flussi di dati le attraversano. Le email per l'Asia Pacifico partono dall'endpoint UE. La telemetria di tutte le regioni va a un endpoint nell'UE. Se un'organizzazione ha accettato il testo su Rediacc AI, le sue chat passano attraverso la rete mondiale di Cloudflare fino ad Anthropic. Anthropic può trattarle negli Stati Uniti, in Europa, in Asia e in Australia, e archivia i dati negli Stati Uniti. L'[Accordo sul trattamento dei dati](/it/data-processing-agreement) riporta i dettagli.
 
-Se sei soggetto a requisiti di residenza dei dati europei, la regione EU offre una garanzia ferma e una collocazione al meglio delle possibilità:
+## Cifratura della configurazione
 
-- **Database D1**: collocato con il suggerimento di posizione EEUR (Europa orientale), al meglio delle possibilità e senza garanzia
-- **Archiviazione della configurazione R2**: vincolata alla giurisdizione UE, che Cloudflare garantisce (un vincolo rigido, non solo un suggerimento di posizione)
-- **Email**: inviate da Francoforte (eu-central-1)
+Ogni blob di configurazione è cifrato sul client prima del caricamento, quindi il server conserva solo testo cifrato. Un'unica chiave dell'organizzazione cifra ogni configurazione, e ogni membro la apre con una passkey o un codice di ripristino. Il server non possiede mai quella chiave. Vedi [Archivio di configurazione](/it/docs/config-storage).
 
-Per la mappatura dettagliata del GDPR, consulta [Conformità GDPR](/en/docs/legal-gdpr).
+## Per la verifica di conformità
 
-## Crittografia Zero-Knowledge
+- Un account utente esiste in una sola regione.
+- Ogni regione ha il proprio database e il proprio bucket di storage.
+- Rediacc conserva la chiave dell'organizzazione solo in forma sigillata e non può aprirla. Il servizio di comandi ospitato riceve le chiavi delle parti della configurazione che apre ([quali parti, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
-I blob di configurazione archiviati in R2 vengono cifrati lato client prima del caricamento utilizzando lo scambio di chiavi X25519 e AES-256-GCM. Il server conserva solo il testo cifrato. Né Rediacc né alcun fornitore di infrastrutture può leggere i tuoi dati di configurazione.
+## Correlati
 
-Le chiavi vengono derivate da una passkey con estensione PRF. Il server memorizza un segreto lato server che partecipa alla derivazione della chiave, ma né la passkey da sola né il segreto del server da solo possono decifrare i dati.
-
-Per i dettagli sull'architettura di crittografia, consulta [Archiviazione Config](/en/docs/config-storage).
-
-## Come Scegliere
-
-- **Scegli la regione più vicina a te** per la latenza più bassa.
-- **Scegli la regione richiesta dalla tua organizzazione** per la conformità. Se la tua azienda impone la residenza dei dati nell'EU, scegli EU.
-- **La scelta è permanente.** Non puoi spostare il tuo account in una regione diversa dopo la registrazione.
-
-## Per i Responsabili della Conformità
-
-Proprietà tecniche dell'architettura regionale:
-
-- **Database separati per regione**: ogni regione ha il proprio database Cloudflare D1. Nessuna query interregionale.
-- **Archiviazione separata per regione**: ogni regione ha il proprio bucket R2. Solo il bucket EU è vincolato a una giurisdizione; US e Asia Pacifico sono collocati al meglio delle possibilità.
-- **Recapito email tramite AWS SES**: le email transazionali vengono inviate tramite AWS SES. EU e US utilizzano endpoint regionali dedicati; l'Asia Pacifico viene instradata attraverso l'endpoint EU (eu-central-1).
-- **Un utente, una regione**: un account utente esiste in esattamente una regione. Non può coprire più regioni.
-- **Isolamento dei webhook**: gli eventi webhook di Stripe vengono ricevuti da tutti i worker regionali ma elaborati solo dalla regione che possiede il record del cliente.
-- **Crittografia config zero-knowledge**: il server non può leggere i dati di configurazione. Le chiavi di crittografia non lasciano mai il dispositivo client.
-
-Per una visione più ampia della conformità alla sovranità dei dati, consulta [Sovranità dei Dati](/en/docs/legal-data-sovereignty).
+- [Conformità GDPR](/it/docs/legal-gdpr)
+- [Sovranità dei dati](/it/docs/legal-data-sovereignty)
+- [Archivio di configurazione](/it/docs/config-storage)
+- [Gestione dell'account](/it/docs/account-management)

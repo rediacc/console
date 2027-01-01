@@ -14,11 +14,11 @@ from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_signer as ds
 from rediacc_ci.enterprise import proof, registry
 from rediacc_ci.ops import bench_preflight
-from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, BENCH_ORIGIN, BENCH_RETIRING_ORIGIN
+from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_HOST
+from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, BENCH_ORIGIN
 
 ACCOUNT_HOST = ACCOUNT_DEFAULT_ORIGIN.removeprefix("https://")
 BENCH_HOST = BENCH_ORIGIN.removeprefix("https://")
-BENCH_RETIRING_HOST = BENCH_RETIRING_ORIGIN.removeprefix("https://")
 
 REPO = pathlib.Path(paths.repo_root())
 PRIVATE = "MC4CAQAwBQYDK2VwBCIEIPRIVATEKEYVALUEFORTHETESTONLY0000000000"
@@ -73,6 +73,7 @@ class FakeWrangler:
         self.lists = list(lists or [])
         self.echo_stdin = echo_stdin
         self.deploy_rc = deploy_rc
+        self.bundle = "the bundle"
 
     def __call__(self, argv: list[str], cwd: pathlib.Path, stdin: str | None) -> ds.Result:
         self.calls.append((argv, cwd, stdin))
@@ -98,6 +99,11 @@ class FakeWrangler:
                 ),
                 "",
             )
+        if "--dry-run" in argv:
+            out = pathlib.Path(argv[argv.index("--outdir") + 1])
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "index.js").write_text(self.bundle)
+            return ds.Result(0, "", "")
         if argv[3] == "deploy":
             if self.deploy_rc:
                 return ds.Result(self.deploy_rc, "", "boom")
@@ -281,7 +287,11 @@ def test_deploy_order_record_and_rollback(repo, tmp_path):
         ["deploy", "--config"],
         ["secret", "bulk"],
         ["secret", "list"],
+        # the note of a bench signer: the version that is live now, and the bundle
+        ["deployments", "list"],
+        ["deploy", "--config"],
     ]
+    assert "--dry-run" in fake.calls[-1][0]
     assert all(c[1] == repo / "workers/signer" for c in fake.calls)
     assert all(c[0][:3] == ["npx", "--no-install", "wrangler"] for c in fake.calls)
     assert result["version_id"] == VERSION
@@ -294,11 +304,71 @@ def test_deploy_order_record_and_rollback(repo, tmp_path):
     assert json.loads(record.read_text()) == result
     assert "control-bench-eu" in rendered(repo, "bench-eu")
     assert CONTROL_ID in rendered(repo, "bench-eu")
-    # Both hosts of the eu bench's toml: renewals to either pass the signer's host check until M4 drops the old one.
-    assert 'SHARED_HOSTS = "%s,%s"' % (BENCH_HOST, BENCH_RETIRING_HOST) in rendered(
-        repo, "bench-eu"
-    )
+    # The eu bench's toml names bench-eu alone: a renewal naming the retired eu bench host is refused (M4).
+    assert 'SHARED_HOSTS = "%s"' % BENCH_HOST in rendered(repo, "bench-eu")
+    assert RETIRED_BENCH_HOST not in rendered(repo, "bench-eu")
     assert "Deployed signer-bench-eu version %s" % VERSION in out
+
+
+def _another_version(_repo, _fake, monkeypatch):
+    monkeypatch.setattr(ds, "newest_version", lambda *_a: "another")
+
+
+def _unreadable(_repo, _fake, monkeypatch):
+    def refuse(*_a):
+        raise ds.DeploymentsUnreadableError
+
+    monkeypatch.setattr(ds, "newest_version", refuse)
+
+
+def _another_bundle(_repo, fake, _monkeypatch):
+    fake.bundle = "another bundle"
+
+
+def _another_config(repo, _fake, _monkeypatch):
+    template = repo / "workers/signer" / ds.TEMPLATE
+    template.write_text(template.read_text() + "\n# changed\n")
+
+
+def _no_note(repo, _fake, _monkeypatch):
+    ds.note_path(repo, ds.repo_targets(repo)["bench-eu"]).unlink()
+
+
+def _broken_note(repo, _fake, _monkeypatch):
+    ds.note_path(repo, ds.repo_targets(repo)["bench-eu"]).write_text("[]")
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        (None, ""),
+        (_another_version, "another version"),
+        (_unreadable, "could not be read"),
+        (_another_bundle, "has changed"),
+        (_another_config, "has changed"),
+        (_no_note, "no full deploy"),
+        (_broken_note, "no full deploy"),
+    ],
+)
+def test_a_signer_counts_as_unchanged_only_when_version_config_and_bundle_are_the_noted_ones(
+    repo, monkeypatch, change, why
+):
+    fake = FakeWrangler()
+    run(repo, fake)
+    if change:
+        change(repo, fake, monkeypatch)
+    fake.calls.clear()
+    said = ds.unchanged(repo, "bench-eu", run=fake)
+    assert (why in said) if why else said == ""
+    # It asks and deploys nothing, and needs no key.
+    assert all("--dry-run" in c[0] or c[0][4] == "list" for c in fake.calls)
+
+
+def test_a_signer_of_a_region_is_never_noted_nor_counted_as_unchanged(repo):
+    fake = FakeWrangler()
+    run(repo, fake, target="eu")
+    assert not (repo / ".ci" / "cache" / "signer-deploys").exists()
+    assert ds.unchanged(repo, "eu", run=fake) == "eu is no bench signer"
 
 
 def test_the_key_reaches_wrangler_only_on_stdin(repo, tmp_path):
@@ -626,3 +696,197 @@ def test_bench_region_ids_follow_regions_json_and_deployable_filters(repo):
     assert ds.bench_region_ids(repo, deployable_only=True) == ["eu"]
     _make_deployable(repo, "us")
     assert ds.bench_region_ids(repo, deployable_only=True) == ["eu", "us"]
+
+
+# ---- the executor-certificate root -------------------------------------------
+
+ROOT_VALUE = "MC4CAQAwBQYDK2VwBCIEIRootValueThatNeverPrints0000000000000"
+
+
+@pytest.fixture(autouse=True)
+def _no_bound_root(monkeypatch):
+    for name in ("EU", "US", "ASIA", "BENCH_EU", "BENCH_US", "BENCH_ASIA"):
+        monkeypatch.delenv("EXECUTOR_CERT_ROOT_" + name, raising=False)
+
+
+def test_a_bound_certificate_root_rides_stdin_and_must_be_listed(repo, tmp_path, monkeypatch):
+    monkeypatch.setenv("EXECUTOR_CERT_ROOT_BENCH_EU", ROOT_VALUE)
+    env = ENV
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    record = tmp_path / "record.json"
+    result, out = run(repo, fake, env=env, record=record)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert json.loads(bulk[0][2] or "{}")[ds.CERT_ROOT_VAR] == ROOT_VALUE
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    for argv, _, _stdin in fake.calls:
+        assert not any(ROOT_VALUE in a for a in argv)
+    assert ROOT_VALUE not in out
+    assert ROOT_VALUE not in record.read_text()
+    # A pushed root that the list then lacks is refused, not settled on the key pair alone.
+    with pytest.raises(ds.RefusedError, match="not exactly"):
+        run(repo, FakeWrangler(), env=env)
+
+
+def test_an_unbound_root_pushes_none_and_keeps_an_earlier_one(repo):
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    result, out = run(repo, fake)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert ds.CERT_ROOT_VAR not in json.loads(bulk[0][2] or "{}")
+    assert "EXECUTOR_CERT_ROOT_BENCH_EU is unbound" in out
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    # Control: the key pair alone also settles, and any other extra name is still refused.
+    assert run(repo, FakeWrangler())[0]["secret_names"] == sorted(ds.SECRET_NAMES)
+    with pytest.raises(ds.RefusedError, match="not exactly"):
+        run(repo, FakeWrangler(secrets=[*ds.SECRET_NAMES, ds.CERT_ROOT_VAR, "X"]))
+
+
+def test_the_root_name_follows_the_target(monkeypatch):
+    assert ds.cert_root_name("eu") == "EXECUTOR_CERT_ROOT_EU"
+    name = ds.cert_root_name("bench-asia")
+    assert name == "EXECUTOR_CERT_ROOT_BENCH_ASIA"
+    assert ds.cert_root_value(name) == ""
+    monkeypatch.setenv(name, " v \n")
+    assert ds.cert_root_value(name) == "v"
+    monkeypatch.setenv("EXECUTOR_CERT_ROOT_EU", "w")
+    assert ds.cert_root_value("EXECUTOR_CERT_ROOT_EU") == "w"
+    with pytest.raises(ds.RefusedError):
+        ds.cert_root_value("EXECUTOR_CERT_ROOT_MARS")
+
+
+# ---- the ML-DSA-65 signing seed (agent/plans/PLAN-post-quantum.md cutover step 2) ----
+
+# The base64 of 32 bytes; the tests check it never prints.
+SEED_VALUE = "TUxEU0Etc2VlZC10aGF0LW5ldmVyLXByaW50cy0wMDA="
+
+
+@pytest.fixture(autouse=True)
+def _no_bound_seed(monkeypatch):
+    for name in ("EU", "US", "ASIA", "BENCH_EU", "BENCH_US", "BENCH_ASIA"):
+        monkeypatch.delenv("SIGNER_MLDSA65_SEED_" + name, raising=False)
+
+
+def test_a_bound_mldsa_seed_rides_stdin_and_must_be_listed(repo, tmp_path, monkeypatch):
+    monkeypatch.setenv("SIGNER_MLDSA65_SEED_BENCH_EU", SEED_VALUE)
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+    record = tmp_path / "record.json"
+    result, out = run(repo, fake, env=ENV, record=record)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert json.loads(bulk[0][2] or "{}")[ds.MLDSA_SEED_VAR] == SEED_VALUE
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+    for argv, _, _stdin in fake.calls:
+        assert not any(SEED_VALUE in a for a in argv)
+    assert SEED_VALUE not in out
+    assert SEED_VALUE not in record.read_text()
+    # A pushed seed that the list then lacks is refused, not settled on the Ed25519 pair alone.
+    with pytest.raises(ds.RefusedError, match="not exactly"):
+        run(repo, FakeWrangler(), env=ENV)
+
+
+def test_an_unbound_seed_pushes_none_and_keeps_an_earlier_one(repo):
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+    result, out = run(repo, fake)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert ds.MLDSA_SEED_VAR not in json.loads(bulk[0][2] or "{}")
+    assert "SIGNER_MLDSA65_SEED_BENCH_EU is unbound" in out
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+
+
+def test_the_seed_name_follows_the_target_and_a_bad_seed_is_refused_by_name(monkeypatch):
+    assert ds.mldsa_seed_name("eu") == "SIGNER_MLDSA65_SEED_EU"
+    name = ds.mldsa_seed_name("bench-asia")
+    assert name == "SIGNER_MLDSA65_SEED_BENCH_ASIA"
+    assert ds.mldsa_seed_value(name) == ""
+    monkeypatch.setenv(name, " %s \n" % SEED_VALUE)
+    assert ds.mldsa_seed_value(name) == SEED_VALUE
+    monkeypatch.setenv(name, "c2hvcnQ=")
+    with pytest.raises(ds.RefusedError) as caught:
+        ds.mldsa_seed_value(name)
+    assert "c2hvcnQ=" not in str(caught.value)
+    with pytest.raises(ds.RefusedError):
+        ds.mldsa_seed_value("SIGNER_MLDSA65_SEED_MARS")
+
+
+def test_secrets_settled_with_both_optional_secrets():
+    pair = list(ds.SECRET_NAMES)
+    both = sorted([*pair, ds.CERT_ROOT_VAR, ds.MLDSA_SEED_VAR])
+    assert ds.secrets_settled(both, with_root=True, with_mldsa=True)
+    assert ds.secrets_settled(both, with_root=False, with_mldsa=False)
+    assert ds.secrets_settled(sorted(pair), with_root=False, with_mldsa=False)
+    assert not ds.secrets_settled(
+        sorted([*pair, ds.CERT_ROOT_VAR]), with_root=True, with_mldsa=True
+    )
+    assert not ds.secrets_settled(sorted([*pair, "X"]), with_root=False, with_mldsa=False)
+    assert not ds.secrets_settled([pair[0]], with_root=False, with_mldsa=False)
+
+
+def test_a_config_naming_the_seed_is_refused(repo):
+    target = ds.repo_targets(repo)["bench-eu"]
+    text = 'name = "%s"\nworkers_dev = false\n# ACCOUNT_MLDSA65_SEED\n' % target.worker
+    assert any(ds.MLDSA_SEED_VAR in r for r in ds.config_refusals(text, target))
+
+
+# ---- the executor-certificate root ML-DSA-65 seed (agent/plans/PLAN-post-quantum.md, EXECUTOR_CERT_ROOT_MLDSA65_SEED) ----
+
+
+@pytest.fixture(autouse=True)
+def _no_bound_root_seed(monkeypatch):
+    for name in ("EU", "US", "ASIA", "BENCH_EU", "BENCH_US", "BENCH_ASIA"):
+        monkeypatch.delenv("SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_" + name, raising=False)
+
+
+def test_a_bound_root_seed_rides_stdin_and_must_be_listed(repo, tmp_path, monkeypatch):
+    monkeypatch.setenv("SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_EU", SEED_VALUE)
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.ROOT_MLDSA_SEED_VAR])
+    record = tmp_path / "record.json"
+    result, out = run(repo, fake, env=ENV, record=record)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert json.loads(bulk[0][2] or "{}")[ds.ROOT_MLDSA_SEED_VAR] == SEED_VALUE
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.ROOT_MLDSA_SEED_VAR])
+    for argv, _, _stdin in fake.calls:
+        assert not any(SEED_VALUE in a for a in argv)
+    assert SEED_VALUE not in out
+    assert SEED_VALUE not in record.read_text()
+    # A pushed root seed that the list then lacks is refused.
+    with pytest.raises(ds.RefusedError, match="not exactly"):
+        run(repo, FakeWrangler(), env=ENV)
+    # Control: the same listing is accepted once the seed is unbound, so the refusal above is the pushed root seed's.
+    monkeypatch.delenv("SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_EU")
+    run(repo, FakeWrangler(), env=ENV)
+
+
+def test_an_unbound_root_seed_pushes_none_and_keeps_an_earlier_one(repo):
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.ROOT_MLDSA_SEED_VAR])
+    result, out = run(repo, fake)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert ds.ROOT_MLDSA_SEED_VAR not in json.loads(bulk[0][2] or "{}")
+    assert "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_EU is unbound" in out
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.ROOT_MLDSA_SEED_VAR])
+
+
+def test_the_root_seed_name_follows_the_target_and_a_bad_seed_is_refused_by_name(monkeypatch):
+    assert ds.root_mldsa_seed_name("eu") == "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_EU"
+    name = ds.root_mldsa_seed_name("bench-asia")
+    assert name == "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_ASIA"
+    assert ds.root_mldsa_seed_value(name) == ""
+    monkeypatch.setenv(name, " %s \n" % SEED_VALUE)
+    assert ds.root_mldsa_seed_value(name) == SEED_VALUE
+    monkeypatch.setenv(name, "c2hvcnQ=")
+    with pytest.raises(ds.RefusedError) as caught:
+        ds.root_mldsa_seed_value(name)
+    assert "c2hvcnQ=" not in str(caught.value)
+    with pytest.raises(ds.RefusedError):
+        ds.root_mldsa_seed_value("SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_MARS")
+
+
+def test_secrets_settled_with_the_root_seed():
+    pair = list(ds.SECRET_NAMES)
+    full = sorted([*pair, ds.ROOT_MLDSA_SEED_VAR])
+    assert ds.secrets_settled(full, with_root=False, with_root_mldsa=True)
+    assert ds.secrets_settled(full, with_root=False)
+    assert not ds.secrets_settled(sorted(pair), with_root=False, with_root_mldsa=True)
+
+
+def test_a_config_naming_the_root_seed_is_refused(repo):
+    target = ds.repo_targets(repo)["bench-eu"]
+    text = 'name = "%s"\nworkers_dev = false\n# EXECUTOR_CERT_ROOT_MLDSA65_SEED\n' % target.worker
+    assert any(ds.ROOT_MLDSA_SEED_VAR in r for r in ds.config_refusals(text, target))

@@ -1,0 +1,17 @@
+---
+import SectorPage from '../../../components/solution-pages/SectorPage.astro';
+import { liveSectors } from '../../../config/sectors';
+import { SUPPORTED_LANGUAGES } from '../../../i18n/language-utils';
+import type { Language } from '../../../i18n/types';
+
+// Only the published sectors build in production (src/config/sectors.ts); the dev server builds all of them.
+export function getStaticPaths() {
+  return SUPPORTED_LANGUAGES.flatMap((lang) =>
+    liveSectors().map(({ slug }) => ({ params: { lang, sector: slug }, props: { lang, slug } }))
+  );
+}
+
+const { lang, slug } = Astro.props as { lang: Language; slug: string };
+---
+
+<SectorPage lang={lang} slug={slug} />

@@ -1,0 +1,69 @@
+{
+  "command": "job dismiss",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "select-tickets",
+      "titleKey": "console.animations.cmd.job-dismiss.steps.select-tickets.title",
+      "detailKey": "console.animations.cmd.job-dismiss.steps.select-tickets.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "confirm",
+      "titleKey": "console.animations.cmd.job-dismiss.steps.confirm.title",
+      "detailKey": "console.animations.cmd.job-dismiss.steps.confirm.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "expire-tickets",
+      "titleKey": "console.animations.cmd.job-dismiss.steps.expire-tickets.title",
+      "detailKey": "console.animations.cmd.job-dismiss.steps.expire-tickets.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "jobIds": {
+      "from": "args",
+      "path": "job-id"
+    },
+    "stale": {
+      "from": "args",
+      "path": "stale"
+    },
+    "olderThan": {
+      "from": "args",
+      "path": "older-than"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.job-dismiss.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.job-dismiss.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.job-dismiss.end.cancelled",
+      "leftBehind": "none"
+    }
+  },
+  "backendGaps": [
+    "No machine call and no step events: it appends expired events to the local ticket store only.",
+    "The confirm step applies to --stale only; explicit ids are dismissed without a prompt."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/job.ts:540",
+      "packages/cli/src/commands/job.ts:558",
+      "packages/cli/src/commands/job.ts:565"
+    ]
+  }
+}

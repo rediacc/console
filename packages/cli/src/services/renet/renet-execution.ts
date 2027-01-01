@@ -11,14 +11,18 @@ import { STATUS_DEFAULTS } from '@rediacc/shared/config/defaults';
 import type { RenetFunctionName } from '@rediacc/shared/renet-contract/data/functions.generated';
 import { FUNCTION_REQUIREMENTS } from '@rediacc/shared/renet-contract/data/functions.generated';
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { passCertificateFor } from '../../remote/utils/sshPassCertificates.js';
 import { EXIT_CODES, type MachineConfig } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { askConfirm } from '../../utils/prompt.js';
-import { reportStateWriteRefused } from '../config/state-write-failure.js';
+import { StatCheckedCache } from '../../utils/stat-checked-cache.js';
 import { isSEA } from '../core/embedded-assets.js';
+import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
 import type { ExtraMachine } from '../executor/types.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
+import { previewTouchOption } from '../preview/touch.js';
+import { deletedFunction } from '../repo/deleted-contract.js';
 import { isSetupVerifiedFresh, recordSetupVerified } from './provision-state.js';
 import {
   assertRenetSourceClean,
@@ -30,12 +34,13 @@ import type { RenetDrift } from './renet-inspect.js';
 import { renetProvisioner } from './renet-provisioner.js';
 import {
   inExecutor,
+  mayInstallFirst,
   mayOfferReplacement,
   type RenetHold,
   renetHold,
   renetMayUpload,
 } from './renet-upload-decision.js';
-import { buildRepositories, type RepoEntryConfig } from './renet-vault-sections.js';
+import { buildRepositories, type RepoEntryConfig, withLineage } from './renet-vault-sections.js';
 
 // The SSH key helpers moved to services/machine/ssh-key.ts so the connection pool can read a team key without importing renet. Re-exported here: this module is where the rest of the CLI has always imported them from.
 export { readOptionalSSHKey, readSSHKey } from '../machine/ssh-key.js';
@@ -61,11 +66,14 @@ export interface RenetSpawnOptions {
   skipRouterRestart?: boolean;
 }
 
+/** PATH lookups (`where`/`which`) already answered this process, by binary name; a miss is never cached, and a hit is re-checked on its file before reuse (StatCheckedCache states what that re-check does and does not prove). */
+const pathLookupCache = new StatCheckedCache();
+
 /**
  * Resolve a renet binary path, falling back to PATH lookup if the configured
  * path doesn't exist (e.g. stale config from another OS or worktree).
  */
-function resolveRenetPath(configuredPath: string): string {
+export function resolveRenetPath(configuredPath: string): string {
   // Absolute path, verify it exists before using it
   if (path.isAbsolute(configuredPath)) {
     try {
@@ -79,8 +87,14 @@ function resolveRenetPath(configuredPath: string): string {
   // Bare name or missing absolute, resolve via PATH (handles .exe on Windows)
   const cmd = process.platform === 'win32' ? 'where' : 'which';
   const name = path.isAbsolute(configuredPath) ? 'renet' : configuredPath;
+  const cached = pathLookupCache.get(name);
+  if (cached !== undefined) return cached;
   try {
-    return execSync(`${cmd} ${name}`, { encoding: 'utf-8' }).trim().split(/\r?\n/)[0];
+    const found = execSync(`${cmd} ${name}`, { encoding: 'utf-8' }).trim().split(/\r?\n/)[0];
+    // `which`/`where` can exit 0 with no output; an empty answer is a miss and is never cached.
+    if (!found) throw new Error('empty PATH lookup');
+    pathLookupCache.set(name, found);
+    return found;
   } catch {
     throw new Error(
       `Renet binary not found at "${configuredPath}" and not in PATH. ` +
@@ -100,7 +114,8 @@ function resolveRenetPath(configuredPath: string): string {
  *
  * Required at every call site: a default is how every read-only verb once came
  * to replace the production binary. An executor gets `'read-only'` whatever it
- * asks for: {@link inExecutor}.
+ * asks for ({@link inExecutor}), except that an explicit setup puts the first
+ * renet on a machine that has none ({@link mayInstallFirst}).
  */
 export type RenetAccess = 'read-only' | 'provision';
 
@@ -123,15 +138,15 @@ function shortHash(hash: string | null): string {
 /** The last sentence of the drift warning: who may replace the remote renet, and how. */
 function driftRemedy(machineName: string, executor: boolean, held: RenetHold): string {
   if (executor) {
-    return `An executor never replaces it: run 'rdc machine setup ${machineName}' without --proxy to update it.`;
+    return `The web console never updates it. To update it, run on a computer with rdc, without --proxy: rdc machine setup ${machineName}`;
   }
   if (held === 'env') {
-    return `REDIACC_NO_PROVISION=1 holds it: run 'rdc machine setup ${machineName}' to update it.`;
+    return `REDIACC_NO_PROVISION=1 keeps it. To update it: rdc machine setup ${machineName}`;
   }
   if (held === 'dev') {
-    return `A development build does not replace it as a side effect: run 'rdc machine setup ${machineName}' to update it.`;
+    return `A development build does not update it by itself. To update it: rdc machine setup ${machineName}`;
   }
-  return `Run 'rdc machine setup ${machineName}' or any mutating command to update it.`;
+  return `The next command that changes something updates it, or now: rdc machine setup ${machineName}`;
 }
 
 async function acquireReadOnly(
@@ -144,7 +159,7 @@ async function acquireReadOnly(
 ): Promise<RenetAcquireResult> {
   const executor = inExecutor();
   const inspected = await renetProvisioner.inspect(
-    sftpConfigForMachine(machine, sshPrivateKey),
+    sftpConfigForMachine(machine, sshPrivateKey, machineName),
     { localBinaryPath, ...(executor && { fresh: true }) },
     sftp
   );
@@ -152,7 +167,7 @@ async function acquireReadOnly(
     if (executor) {
       throw new CliExitError(
         'RENET_NOT_ON_MACHINE',
-        `renet is not installed on ${machineName}, and an executor never installs it. Run 'rdc machine setup ${machineName}' without --proxy to provision it.`,
+        `renet is not installed on ${machineName}, and this command does not install it. Run 'rdc machine setup ${machineName}' first.`,
         { exitCode: EXIT_CODES.STATE_MISMATCH }
       );
     }
@@ -165,13 +180,29 @@ async function acquireReadOnly(
     if (!driftWarned.has(hostKey)) {
       driftWarned.add(hostKey);
       outputService.warn(
-        `renet on ${machineName} differs from this CLI (remote v${inspected.remoteVersion ?? STATUS_DEFAULTS.UNKNOWN_PLACEHOLDER} ${shortHash(inspected.remoteHash)}, ` +
-          `local v${inspected.localVersion} ${shortHash(inspected.localHash)}); running the remote binary as-is. ` +
+        `The server agent on ${machineName} is another version than this CLI has (there ${inspected.remoteVersion ?? STATUS_DEFAULTS.UNKNOWN_PLACEHOLDER} ${shortHash(inspected.remoteHash)}, ` +
+          `here ${inspected.localVersion} ${shortHash(inspected.localHash)}). The command uses the one on the server. ` +
           driftRemedy(machineName, executor, held)
       );
     }
   }
   return { remotePath: inspected.remotePath, uploaded: false, drift: inspected.drift };
+}
+
+/** Whether a fresh look finds no renet. A look that failed answers the same; the provisioner then asks again and stops. */
+async function hasNoRenet(
+  machine: MachineConfig,
+  machineName: string,
+  sshPrivateKey: string,
+  localBinaryPath: string | undefined,
+  sftp?: SFTPClient
+): Promise<boolean> {
+  const { drift } = await renetProvisioner.inspect(
+    sftpConfigForMachine(machine, sshPrivateKey, machineName),
+    { localBinaryPath, fresh: true },
+    sftp
+  );
+  return drift === 'missing';
 }
 
 /** Answers already given this process, per host: a verb that connects twice asks once. */
@@ -203,7 +234,7 @@ async function confirmReplacement(
   const known = replacementAnswers.get(hostKey);
   if (known !== undefined) return known;
   const inspected = await renetProvisioner.inspect(
-    sftpConfigForMachine(machine, sshPrivateKey),
+    sftpConfigForMachine(machine, sshPrivateKey, machineName),
     { localBinaryPath },
     sftp
   );
@@ -261,7 +292,10 @@ export async function acquireRemoteRenet(
       sftp
     );
   }
-  if (!mayUpload) {
+  const firstInstallOnly =
+    mayInstallFirst(access, options.explicitSetup) &&
+    (await hasNoRenet(machine, machineName, sshPrivateKey, localBinaryPath, sftp));
+  if (!mayUpload && !firstInstallOnly) {
     return acquireReadOnly(machine, machineName, sshPrivateKey, localBinaryPath, sftp, held);
   }
 
@@ -275,12 +309,15 @@ export async function acquireRemoteRenet(
 
   const start = Date.now();
   const result = await renetProvisioner.provision(
-    sftpConfigForMachine(machine, sshPrivateKey),
+    sftpConfigForMachine(machine, sshPrivateKey, machineName),
     {
       localBinaryPath: uploadPath,
       restartServices,
       deferRouterRefresh: options.deferRouterRefresh,
+      machineName,
       debug: options.debug,
+      ...(firstInstallOnly && { firstInstallOnly }),
+      ...previewTouchOption(options.machineName),
       ...(selection?.guarded === true && {
         uploadGuard: () => assertRenetSourceClean(selection.localBinaryPath, machine),
       }),
@@ -304,11 +341,11 @@ export async function acquireRemoteRenet(
         `Uploaded renet built from committed HEAD ${selection.cleanCommit.slice(0, 12)}; ${selection.excludedPaths} uncommitted path(s) in the renet working tree were not included`
       );
     }
-    if (result.servicesRestarted) {
-      outputService.info(`Restarted rediacc-router on ${machine.ip}`);
-    }
   } else if (options.debug) {
     outputService.info(`Renet verified on ${machine.ip} (${elapsed}s)`);
+  }
+  if (result.servicesRestarted) {
+    notify({ level: 'info', text: `Restarted rediacc-router on ${machine.ip}` });
   }
 
   return {
@@ -321,6 +358,7 @@ export async function acquireRemoteRenet(
 
 /** Check whether a renet function requires the BTRFS datastore. */
 function functionRequiresDatastore(functionName: string): boolean {
+  if (deletedFunction(functionName)?.repository) return true;
   if (!(functionName in FUNCTION_REQUIREMENTS)) return false;
   const reqs = FUNCTION_REQUIREMENTS[functionName as RenetFunctionName];
   return reqs.requirements.repository === true;
@@ -388,7 +426,7 @@ export async function verifyMachineSetup(
 
       setupCache.set(cacheKey, Date.now());
       // Best-effort cross-process memo (annotates the provision entry only).
-      await recordSetupVerified(cacheKey).catch(reportStateWriteRefused);
+      await recordSetupVerified(cacheKey).catch(() => undefined);
       if (options.debug) {
         outputService.info(`Setup verified on ${machine.ip}`);
       }
@@ -401,18 +439,42 @@ interface BuildLocalVaultOptions {
   machineName: string;
   machine: MachineConfig;
   sshPrivateKey: string;
+  /** The OpenSSH certificate line for `sshPrivateKey` (a member SSH pass); defaults to the one recorded for the key. */
+  sshCertificate?: string;
   sshPublicKey: string;
   sshKnownHosts: string;
   params: Record<string, unknown>;
   extraMachines?: Record<string, ExtraMachine>;
   repositoryCredentials?: Record<string, string>;
   repositoryConfigs?: Record<string, RepoEntryConfig>;
+  /** The config key that `params.repository` was judged by, for a bare name that could mean several. */
+  judgedKey?: string;
+  /** The machine is not the place that the config has for the repository. */
+  elsewhere?: boolean;
+}
+
+/**
+ * The vault's `ssh` credentials. A member pass key carries its certificate as `certificate`: renet's own SSH to
+ * other machines (push, pull, replicate) presents it, since those machines trust only the org cert-authority line
+ * and refuse the bare pass key. A plain key carries no `certificate` field at all.
+ */
+function sshCredentials(
+  sshPrivateKey: string,
+  sshPublicKey: string,
+  sshCertificate: string | undefined
+): { private_key: string; certificate?: string; public_key: string } {
+  return {
+    private_key: sshPrivateKey,
+    ...(sshCertificate ? { certificate: sshCertificate } : {}),
+    public_key: sshPublicKey,
+  };
 }
 
 function buildExtraMachines(
   machines: Record<string, ExtraMachine> | undefined,
   sshPrivateKey: string,
-  sshPublicKey: string
+  sshPublicKey: string,
+  sshCertificate: string | undefined
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   if (!machines) return result;
@@ -423,10 +485,7 @@ function buildExtraMachines(
       port: cfg.port ?? DEFAULTS.SSH.PORT,
       datastore: cfg.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH,
       known_hosts: cfg.knownHosts ?? '',
-      ssh: {
-        private_key: sshPrivateKey,
-        public_key: sshPublicKey,
-      },
+      ssh: sshCredentials(sshPrivateKey, sshPublicKey, sshCertificate),
     };
   }
   return result;
@@ -436,14 +495,19 @@ function buildExtraMachines(
  * Build RenetVault structure for local/s3 execution.
  */
 export function buildLocalVault(opts: BuildLocalVaultOptions): string {
+  const sshCertificate = opts.sshCertificate ?? passCertificateFor(opts.sshPrivateKey);
   const extraMachines = buildExtraMachines(
     opts.extraMachines,
     opts.sshPrivateKey,
-    opts.sshPublicKey
+    opts.sshPublicKey,
+    sshCertificate
   );
   const { repoGuid, repoName, repositories } = buildRepositories(
     opts.params,
-    opts.repositoryConfigs
+    opts.repositoryConfigs,
+    opts.judgedKey,
+    opts.functionName,
+    opts.elsewhere
   );
 
   const vault = {
@@ -457,8 +521,7 @@ export function buildLocalVault(opts: BuildLocalVaultOptions): string {
       ...(repoName ? { repo_name: repoName } : {}),
     },
     ssh: {
-      private_key: opts.sshPrivateKey,
-      public_key: opts.sshPublicKey,
+      ...sshCredentials(opts.sshPrivateKey, opts.sshPublicKey, sshCertificate),
       known_hosts: opts.sshKnownHosts,
       password: '',
     },
@@ -469,7 +532,7 @@ export function buildLocalVault(opts: BuildLocalVaultOptions): string {
       datastore: opts.machine.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH,
       known_hosts: opts.sshKnownHosts,
     },
-    params: opts.params,
+    params: withLineage(opts.functionName, opts.params, opts.repositoryConfigs, opts.judgedKey),
     extra_machines: extraMachines,
     repository_credentials: opts.repositoryCredentials ?? {},
     repositories,

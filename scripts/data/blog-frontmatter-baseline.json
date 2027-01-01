@@ -1,0 +1,10 @@
+{
+  "note": [
+    "Shrink-only: English blog posts missing the reader contract or a template section, seeded 2026-12-17.",
+    "Read by scripts/gates/check-blog-frontmatter.ts. Drain with --write-baseline after fixing a post; it refuses to add."
+  ],
+  "findings": [
+    "packages/www/src/content/blog/en/welcome.md:no-limits",
+    "packages/www/src/content/blog/en/welcome.md:no-tldr"
+  ]
+}

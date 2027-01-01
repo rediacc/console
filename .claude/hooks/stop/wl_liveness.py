@@ -5,11 +5,11 @@ THE ASK (operator, 2026-07-30): "stale background shells and stale 'ongoing' sta
 WHAT IS ACTUALLY VERIFIABLE, measured on this machine rather than assumed:
 
   * Background SHELL tasks are direct children of the harness process, and
-    each child's cmdline embeds the declared `command` text verbatim inside
-    the snapshot-sourcing eval wrapper. The harness is found by walking
-    /proc ppid ancestry from this very hook (hook -> sh -> claude). So a
-    shell task's claim to be running is CHECKABLE: a live child whose
-    cmdline carries a distinctive substring of that command exists or not.
+    each one's stdout and stderr are its `tasks/<id>.output` stream, which
+    every descendant inherits. The harness is found by walking /proc ppid
+    ancestry from this very hook (hook -> sh -> claude). So a shell task's
+    claim to be running is CHECKABLE: a descendant holding that stream as
+    fd 1 or fd 2 exists or not (`wl_stucksub.holders`).
   * Teammate/agent tasks have NO OS process (they run inside the node
     harness). Their only oracle is the task output file in the session task
     dir (a symlink to the subagent transcript), whose mtime advances while
@@ -36,12 +36,14 @@ THE LADDER, and why it cannot deadlock (the lesson fixed by operator decision in
 import json
 import os
 import re
+import sys
 import tempfile
 import time
 from typing import Any
 
 import wl_common
 import wl_core as C
+import wl_leasehelp
 
 LADDER_PING_MIN = int(os.environ.get("WORKLIST_LADDER_PING_MIN", "45"))
 LADDER_INVESTIGATE_MIN = int(os.environ.get("WORKLIST_LADDER_INVESTIGATE_MIN", "90"))
@@ -90,6 +92,12 @@ def _proc_table_ps():
 
 
 def proc_table():
+    """The process table, read once per run (`wl_core.run_memo`): one stop read every process five times over."""
+    table = C.memoized(("proc-table",), _proc_table)
+    return None if table is None else list(table)
+
+
+def _proc_table():
     if os.path.isdir("/proc"):
         t = _proc_table_linux()
         if t is not None:
@@ -98,8 +106,7 @@ def proc_table():
 
 
 def harness_ancestors(table):
-    """The pid set of this process's ancestors (a few hops: hook -> sh -> harness -> ...). WORKLIST_HARNESS_PID overrides for tests and for setups where the walk cannot see the harness. Matching workers against ANY ancestor is deliberate: it needs no knowledge of which ancestor is the harness binary, and a false positive requires an unrelated ancestor to have spawned a child
-    whose cmdline embeds this exact command text."""
+    """The pid set of this process's ancestors (a few hops: hook -> sh -> harness -> ...). WORKLIST_HARNESS_PID overrides for tests and for setups where the walk cannot see the harness. Descending from ANY ancestor is deliberate: it needs no knowledge of which ancestor is the harness binary, and a false positive requires an unrelated process under one of them to hold this session's own `tasks/<id>.output` stream."""
     override = os.environ.get("WORKLIST_HARNESS_PID", "")
     if override.isdigit():
         return {int(override)}
@@ -113,20 +120,6 @@ def harness_ancestors(table):
             break
         out.add(cur)
     return out
-
-
-def _needle(command):
-    """A distinctive, quote-free substring of a declared command, or ''. The harness wraps the command in an eval with shell re-quoting, so quote characters may be rewritten in the child cmdline; but re-quoting only inserts or replaces QUOTE characters, so any maximal quote-free run of the original text survives contiguously. Segments, not whole lines: the CI-watch poll loop is one
-    long line with a quoted middle, and requiring the whole line quote-free left exactly that worker unverifiable, which
-    let the pure-wait check-in call a healthy silent poll loop POSSIBLY
-    STUCK (2026-07-31)."""
-    best = ""
-    for line in (command or "").splitlines():
-        for raw_seg in re.split(r"['\"]", line):
-            seg = raw_seg.strip()
-            if len(seg) > len(best):
-                best = seg
-    return best if len(best) >= 12 else ""
 
 
 def bg_output_facts(cwd, session_id, live_bg):
@@ -220,29 +213,29 @@ BG_STALE_MIN = int(os.environ.get("WORKLIST_BG_STALE_MIN", "15"))
 BG_REPORT_MIN = int(os.environ.get("WORKLIST_BG_REPORT_MIN", "15"))
 
 
-def verify_background(event_bg, table=None, ancestors=None):
+def verify_background(event_bg, table=None, ancestors=None, stream_of=None):
     """{task_id: verdict} for RUNNING background tasks.
 
-    Verdicts: 'confirmed' (a live descendant-of-harness process carries the command), 'suspect' (shell task, OS visible, no matching process found), 'unverifiable' (teammate task, unusable needle, or no OS view). Only ever ADDS information; existence remains the event's word.
+    Verdicts: 'confirmed' (a descendant of the harness holds the task's `tasks/<id>.output` as its stdout or stderr, `wl_stucksub.holders`), 'suspect' (a shell task, the OS visible, and no process holds its stream; a child may have reopened its fds, so never "dead"), 'unverifiable' (a teammate or agent task, or no OS view). Only ever ADDS information; existence remains the event's word.
+
+    THE STREAM, NOT THE COMMAND TEXT (operator ruling 2026-12-05). The harness opens each background shell's stream as its fd 1 and fd 2, and every descendant inherits them, so the holder is found exactly; the old match of a quote-free command segment against cmdlines could confirm an unrelated process carrying the same text and missed a shell whose command the eval wrapper rewrote. `stream_of(pid)` is the seam a test plants (default `wl_stucksub.fd_streams`).
     """
+    import wl_stucksub
+
     if table is None:
         table = proc_table()
     if ancestors is None:
         ancestors = harness_ancestors(table)
+    held = wl_stucksub.holders(ancestors, table, stream_of) if table and ancestors else None
     out = {}
     for b in event_bg or []:
         tid = str(b.get("id") or "")
         if not tid:
             continue
-        if b.get("type") != "shell" or not b.get("command"):
+        if b.get("type") != "shell" or held is None:
             out[tid] = "unverifiable"
             continue
-        needle = _needle(b.get("command"))
-        if not needle or table is None or not ancestors:
-            out[tid] = "unverifiable"
-            continue
-        hit = any(ppid in ancestors and needle in cmd for _pid, ppid, cmd in table)
-        out[tid] = "confirmed" if hit else "suspect"
+        out[tid] = "confirmed" if held.get(tid) else "suspect"
     return out
 
 
@@ -298,8 +291,8 @@ def live_teammate_transcripts(cwd, fresh_min=None, session_id=""):
     return fresh
 
 
-def live_worker_ids(event, live_bg, cwd, session_id):
-    """Every worker id that is live this stop: the running background tasks, PLUS each agent waiting on a shell it armed (`wl_roster.shell_waiters`).
+def live_worker_ids(event, live_bg, cwd, session_id, problems=None):
+    """Every worker id that is live this stop: the running background tasks, PLUS each agent waiting on a shell it armed (`wl_roster.shell_waiters`), minus a waiter `wl_stuckshell` calls stuck (its final report captured, or its shell past STUCK_SHELL_MIN; agent/plans/PLAN-writers-now-cadence.md WN4).
 
     A waiter ended its turn, so the event lists only its shell and calls the agent completed; the harness resumes it when that shell exits. Before 2026-09-24 (agent/plans/PLAN-stop-hook-continuity.md P1.8) an expired lease on a waiter therefore failed closed into an open item, and the stuck detector did not count the lease as supervision, while the roster called the same agent live."""
     import wl_roster as R
@@ -311,9 +304,23 @@ def live_worker_ids(event, live_bg, cwd, session_id):
             for b in (event.get("background_tasks") or [])
             if isinstance(b, dict) and b.get("status") == "running"
         ]
-        ids |= set(R.shell_waiters(running, R.load_metas(R.session_subagents_dir(cwd, session_id))))
-    except Exception:
-        pass
+        metas = R.load_metas(R.session_subagents_dir(cwd, session_id))
+        ids |= set(
+            R.shell_waiters(
+                running,
+                metas,
+                None,
+                C.project_start({"cwd": cwd}),
+                lead=event.get("transcript_path"),
+            )
+        )
+    except Exception as exc:
+        # The shell waiters are missing from `ids`. A caller that passes `problems` collects the failure; one that does not (the Stop hook's own call) gets it on stderr, never silence (review 91ecf84b.1).
+        note = "shell waiters: %s: %s" % (type(exc).__name__, exc)
+        if problems is not None:
+            problems.append(note)
+        else:
+            print("wl_liveness: %s" % note, file=sys.stderr)
     ids.discard("")
     return ids
 
@@ -364,6 +371,19 @@ WORKER_IDLE_BLOCK_MIN = int(os.environ.get("WORKER_IDLE_BLOCK_MIN", "15"))
 IDLE_EDGE_EPSILON_S = float(os.environ.get("WORKLIST_IDLE_EDGE_EPSILON_S", "2"))
 
 
+def _named_metas(scopes):
+    """{agent name: [its meta files]} over the `subagents` directories `scopes`, in directory order. Read once per run: one stop looked up each teammate by reading every meta again."""
+    import wl_roster
+
+    out: dict[str, list] = {}
+    for scope in scopes:
+        for aid, row in wl_roster.metas_view(scope).items():
+            # The scope's own agents only: a workflow's agents sit below it and are never leased by name.
+            if row["name"] and row["jsonl"].parent == scope:
+                out.setdefault(row["name"], []).append(scope / ("agent-%s.meta.json" % aid))
+    return out
+
+
 def _teammate_meta(cwd, session_id, name):
     """Resolve a teammate NAME to (jsonl path, agent id), or (None, None).
 
@@ -386,13 +406,8 @@ def _teammate_meta(cwd, session_id, name):
     if not scopes:
         return None, None
     best, best_mtime, best_id = None, -1.0, None
-    for meta in (m for sc in scopes for m in sc.glob("*.meta.json")):
-        try:
-            info = json.loads(meta.read_text(encoding="utf-8", errors="replace"))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(info, dict) or info.get("name") != name:
-            continue
+    named = C.memoized(("named-metas", *map(str, scopes)), lambda: _named_metas(scopes))
+    for meta in named.get(name, ()):
         jsonl = meta.with_name(meta.name[: -len(".meta.json")] + ".jsonl")
         try:
             mtime = jsonl.stat().st_mtime
@@ -660,7 +675,7 @@ def worker_facts(event, session_id):
         if v == "confirmed":
             osword = "OS process confirmed"
         elif v == "suspect":
-            osword = "harness lists it as running but NO matching process was found (it may have just finished; check its output)"
+            osword = "SUSPECT: the harness lists it as running but no process holds its output stream (it may have just finished; check its output)"
         else:
             osword = "no OS-level check possible for this task type"
         line = "%s (%s) %s; %s%s" % (
@@ -693,7 +708,24 @@ def _age_min(stamp):
     return a if a is not None else 0.0
 
 
-def ladder(fold, session_id, event, state_doc):
+def _arm_covers(rec, armed_blocks=True):
+    """True when the item carries an arm (with an `aid`) that covers it right now. `armed_blocks` is whether `armed-action-due` blocks at this stop's effort level: a fired arm covers only then, the same reading the roster takes. A wl_armed that is not installed (ModuleNotFoundError on that module) covers nothing; any other import failure is a defect and propagates."""
+    arm = rec.get("arm")
+    if not isinstance(arm, dict) or not arm.get("aid"):
+        return False
+    import datetime
+
+    try:
+        import wl_armed as A
+    except ModuleNotFoundError as exc:
+        if exc.name != "wl_armed":
+            raise
+        return False
+    # An error inside covers() is a defect to surface, not a reason to read the arm as not covering (swallowed-failures gate).
+    return A.covers(arm, datetime.datetime.now(datetime.UTC), armed_blocks)
+
+
+def ladder(fold, session_id, event, state_doc, armed_blocks=True, shell_work=None):
     """(pings, investigates, resolves, gones, idles, doc_changed).
 
     `gones` is kept apart from `investigates` because a verifiably dead worker needs a different remedy than a merely quiet one; see the gone branch.
@@ -725,20 +757,31 @@ def ladder(fold, session_id, event, state_doc):
         roster_ids = set()
         queue_w = "queue"
 
+    running = [b for b in (event.get("background_tasks") or []) if b.get("status") == "running"]
+    lead_live = bool(running) and wl_leasehelp.lead_covered(running, verify_background(running))
     subjects = []  # (key, label, age_min, stampkey, gone_worker)
     for rec in fold.items:
         if rec["state"] != ">" or not C.owned_by_me(rec["owner"], session_id):
             continue
         if C.lease_state(rec["line"]) != "fresh":
             continue  # expired leases are open items already
+        # AN ARMED HOLD IS NOT A QUIET WORKER (agent/plans/PLAN-armed-actions.md Design 6): while the item's arm covers it, the arm's own check owns the nag, so no rung fires.
+        if _arm_covers(rec, armed_blocks):
+            continue
         wm = C.WORKER.search(rec["line"])
         wid = rec.get("worker") or (wm.group(1) if wm else "")
-        # A QUEUE LEASE IS NOT A WORKER THAT CAN GO QUIET (agent/plans/PLAN-stop-hook-cap-saturated-wait.md step 1). Nothing runs it: it waits behind the writer cap, which wl_roster reports (`queue-slot` names it when a slot frees), and its own lease expiry fails it closed into an open item. On the age ladder it read as "unverifiable" and was ordered to be investigated every 90 minutes while the cap was full.
+        # A QUEUE LEASE IS NOT A WORKER THAT CAN GO QUIET (agent/plans/PLAN-stop-hook-cap-saturated-wait.md step 1). Nothing runs it: it waits behind a live plan's mutex or Owns, which wl_roster reports (`queue-slot` names it once the holder finishes), and its own lease expiry fails it closed into an open item. On the age ladder it read as "unverifiable" and was ordered to be investigated every 90 minutes while it waited.
         if wid and (wid in roster_ids or wid == queue_w):
+            continue
+        # A LAND PLACEHOLDER IS NOT A DEAD WORKER (wl_reportfold, rail 2). `land:<lease>` names a finished writer's unlanded lease, not a process: nothing can go quiet, and the lead's `worktree land` is what moves it. Its own expiry fails it closed into an open item.
+        if wl_leasehelp.is_land_worker(rec.get("worker") or wid):
             continue
         # GONE means DROPPED, not merely unconfirmable. A worker only counts as gone if the harness could see it when the lease was taken and cannot see it now. An Agent leased by NAME never appears in a background-task list at all, and reporting that as "finished or stopped" sent this session chasing a worker that was actively writing files. Unverifiable workers fall through to
         # the age ladder, which catches a real stall without inventing a death.
         gone = bool(wid) and wid not in now_bg and bool(rec.get("worker_verified"))
+        # worker:lead IS NO HARNESS TASK, so absence from the list proves nothing. It is live exactly while `wl_leasehelp.lead_covered` holds over `running`, the one rule the classifier and the roster read: a live background task will wake the lead, and the wake timer counts because it is itself a background shell task in the event's list (`wl_wake.split_wakers` splits it from that same list); a shell no process holds the stream of reads `suspect` and covers nothing, and with nothing live the lead stays gone.
+        if wid == wl_leasehelp.LEAD_WORKER and gone and lead_live:
+            gone = False
         subjects.append(
             (
                 "item:" + rec["id"],
@@ -771,6 +814,24 @@ def ladder(fold, session_id, event, state_doc):
             )
 
     pings, investigates, resolves, gones, idles = [], [], [], [], []
+    # A RUNNING SHELL DOING REAL WORK IS NOT A STALL (the wl_bgsweep live-work rule, the sibling of the stuck-shell owned-work guard). An item leased to a shell the harness lists as running, with a descendant process doing real work, stays at the ping rung: quiet output is how a long hash verify looks, and the resolve rung's TaskStop remedy would kill it.
+    _bg_wids = sorted({wid for _k, _l, _a, _s, _g, wid in subjects if wid and wid in now_bg})
+    working = set()
+    if _bg_wids:
+        try:
+            if shell_work is None:
+                import wl_stuckshell
+
+                shell_work = wl_stuckshell.shell_work
+            working = set(shell_work(_bg_wids) or ())
+        except Exception as exc:
+            # Fail toward the age ladder (no shell counts as working), and say so: a silent empty set would read as "no shell does real work".
+            print(
+                "wl_liveness: shell-work read failed (%s: %s); quiet shells stay on the age ladder"
+                % (type(exc).__name__, exc),
+                file=sys.stderr,
+            )
+            working = set()
     for key, label, age, stampkey, gone, wid in subjects:
         rung_rec = fired.get(key) or {}
 
@@ -819,6 +880,12 @@ def ladder(fold, session_id, event, state_doc):
                         % (label, wid, quiet)
                     )
                 continue
+        if wid and wid in working:
+            if age >= LADDER_PING_MIN:
+                pings.append(
+                    "%s   (no update for %dm; its shell is doing real work)" % (label, age)
+                )
+            continue
         if age >= LADDER_RESOLVE_MIN:
             if fire_once("resolve"):
                 resolves.append("%s   (no update for %dm)" % (label, age))

@@ -9,13 +9,16 @@ workaround is trivial (write the file with the Write tool instead).
 
 
 NOT ROUTED THROUGH `shellscan`, and that is a decision rather than an oversight. On 2026-08-27 nine sibling guards moved to the shared scanner to stop them matching prose. This one did not: the scanner drops heredoc bodies, and the operator ruled on 2026-08-25 -- four scored options -- that this guard keeps its prose false positive. It fails LOUDLY (a blocked command that names its
-workaround) while every narrowing fails SILENTLY, and a heredoc is exactly where a real one would hide. test-hooks.sh pins that ruling with a case asserting exit 2, and that case is what caught the attempt.
+workaround) while every narrowing fails SILENTLY, and a heredoc is exactly where a real one would hide. a case in `.claude/rediacc_hooks/tests/hookcases.py` pins that ruling with a case asserting exit 2, and that case is what caught the attempt.
 
 PORT NOTE. The two guards in this pair look interchangeable and are not: this one wants the wait FIRST and `gh run view|list` after it, its sibling `block_ci_reverse_poll` wants them the other way round and additionally requires `--jq`. Reproduced as two separate patterns rather than merged, for the reason the sibling's header gives about one source and many pointers: a merged
 pattern would be a third spelling neither file could be checked against.
 """
 
 from rediacc_hooks import hookio
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_ci_polling", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 11
@@ -39,20 +42,6 @@ MESSAGE = (
     "is the reliable notification. If you are EDITING documentation that describes this "
     "pattern rather than polling, use the Write tool instead of a shell heredoc."
 )
-
-EDGE_CASES = [
-    # The 2026-08-25 ruling, pinned here as well as in the suite: prose fires.
-    ("prose in a heredoc still fires", "cat <<EOF\nsleep 60 && gh run list\nEOF"),
-    ("quoted prose still fires", "echo 'sleep 60; gh run view 1'"),
-    # The shapes that must NOT fire, which is the half a block-only corpus cannot see.
-    ("a wait with no gh after it", "sleep 60 && echo done"),
-    ("gh run view with no wait before it", "gh run view 123"),
-    ("a pipe between them is not the separator this matches", "sleep 60 | gh run list"),
-    ("the reverse order belongs to the sibling guard", "gh run view 1 --jq .s && sleep 60"),
-    # A wait then a gh run subcommand that is NOT view or list. Re-running a failed job on a delay re-fetches nothing, so the twin allows it, and without this case nothing in the corpus could tell the subcommand list
-    # from "any gh run at all".
-    ("a wait then a rerun is not polling", "sleep 5 && gh run rerun 123"),
-]
 
 
 def run(ev):

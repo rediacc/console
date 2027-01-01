@@ -48,6 +48,18 @@ export class ClusterPhasePendingError extends Error {
   }
 }
 
+/** A phase that finished and failed. `exitCode` is renet's own, for a caller that acts on one refusal; the message is translated text. */
+export class ClusterPhaseFailedError extends Error {
+  constructor(
+    message: string,
+    readonly functionName: string,
+    readonly exitCode: number
+  ) {
+    super(message);
+    this.name = 'ClusterPhaseFailedError';
+  }
+}
+
 export interface ClusterPhaseOptions {
   debug?: boolean;
   capture?: boolean;
@@ -100,10 +112,12 @@ export async function runClusterPhase(
     return { result: outcome.result, pending: true, unfinished: [] };
   }
   if (!outcome.result.success) {
-    throw new Error(
+    throw new ClusterPhaseFailedError(
       `${options.label ?? DEFAULT_STEP_LABEL} "${functionName}" failed on ${machineName}: ${
         outcome.result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR
-      }`
+      }`,
+      functionName,
+      outcome.result.exitCode
     );
   }
   return { result: outcome.result, pending: false, unfinished: outstandingSteps(outcome.steps) };

@@ -53,6 +53,26 @@ describe('recordBackupRun', () => {
     ).toEqual(['other', 'shop']);
   });
 
+  it.each([
+    ['a step that runs late keeps a newer run', '2026-12-20T10:00:00Z', true, 'failed'],
+    ['a step that runs late still replaces an older one', '2026-12-24T10:00:00Z', true, 'ok'],
+    [
+      'the command itself always writes, whatever the clocks say',
+      '2026-12-20T10:00:00Z',
+      false,
+      'ok',
+    ],
+  ])('%s', async (_name, lastRunAt, late, status) => {
+    let written: RdcConfig | undefined;
+    const known = { kind: 'snapshot', status: 'failed', lastRunAt: '2026-12-22T10:00:00Z' };
+    mockUpdateState.mockImplementation((_config: string, fn: (c: RdcConfig) => RdcConfig) => {
+      const state = { backupRuns: { shop: known } } as RdcConfig['state'];
+      written = fn({ schemaVersion: 3, id: 'x', version: 1, state });
+    });
+    await recordBackupRun('shop', { kind: 'snapshot', status: 'ok', lastRunAt }, late);
+    expect(written?.state?.backupRuns?.shop.status).toBe(status);
+  });
+
   it('is best-effort: a storage failure never throws', async () => {
     mockUpdateState.mockRejectedValue(new Error('disk full'));
     await expect(

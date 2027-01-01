@@ -1,91 +1,64 @@
 ---
-title: "Soberanía de datos"
-description: "Cómo la arquitectura autoalojada de Rediacc satisface los requisitos de residencia y soberanía de datos en jurisdicciones globales."
-category: "Legal"
+title: Soberanía de los datos
+description: "Cómo la arquitectura autoalojada de Rediacc apoya los requisitos de residencia y soberanía de los datos en las jurisdicciones de todo el mundo."
+category: Legal
 tags:
   - compliance
 subcategory: foundations
 order: 7
 language: es
-sourceHash: "af327ad5729b1cab"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "3326dac0ddf1fdf6"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Muchos países requieren que los datos personales de sus ciudadanos se almacenen y procesen dentro de las fronteras nacionales. La arquitectura autoalojada de Rediacc satisface estos requisitos por diseño: los datos permanecen en tu máquina, en tu centro de datos, en tu jurisdicción. Ningún dato sale de la máquina durante la clonación, y ningún SaaS de terceros procesa tus datos.
+Muchos países exigen que los datos personales se almacenen y traten dentro de sus fronteras, o restringen su transferencia al extranjero. Los datos de los repositorios de Rediacc permanecen en las máquinas que elige el cliente, así que situar esas máquinas en la jurisdicción exigida mantiene allí esos datos. Los forks se hacen en la misma máquina, y las copias de seguridad van al almacén alojado de Rediacc o a los destinos que configura el cliente.
 
-## Por qué el autoalojamiento resuelve la soberanía de datos
+Esta página lista las leyes implicadas. Que un despliegue concreto cumpla una ley depende de dónde estén las máquinas y los destinos de copia de seguridad, lo que decide el cliente.
 
-La transferencia transfronteriza de datos es el problema de cumplimiento más difícil en la computación en la nube. Cada jurisdicción tiene reglas diferentes, decisiones de adecuación y mecanismos de transferencia. El autoalojamiento elimina toda la categoría:
+## Qué cambia el autoalojamiento
 
-- **Sin transferencia transfronteriza**: La clonación CoW (`cp --reflink=always`) duplica datos en la misma máquina
-- **Sin procesador tercero**: Rediacc se ejecuta en tu infraestructura, no en los servidores de Rediacc
-- **Sin evaluación de adecuación necesaria**: los datos nunca salen de la jurisdicción, por lo que las reglas de transferencia no aplican
-- **Sin cláusulas contractuales estándar**: no hay flujo internacional de datos que regular
+| Propiedad | SaaS alojado | Rediacc autoalojado |
+|----------|-------------|---------------------|
+| Ubicación de los datos de los repositorios | Centros de datos del proveedor | Las máquinas del cliente |
+| Transferencia transfronteriza de los datos de los repositorios | Depende del proveedor | Ninguna para los datos en ejecución, salvo lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA. Con Rediacc AI, los chats van a Anthropic, que puede tratarlos en Estados Unidos, Europa, Asia y Australia, y almacena datos en Estados Unidos. Las copias de seguridad van a la región de la cuenta o al destino que elija el cliente |
+| Credenciales de cifrado | A menudo gestionadas por el proveedor | Guardadas en la configuración del cliente |
+| Copias de staging | Pueden salir del control del cliente | Fork en la misma máquina |
 
-## Cobertura jurisdiccional
+## Qué no es local
 
-### Unión Europea
+El servicio de cuentas de Rediacc (portal, licencias, registro de auditoría, almacén de configuración opcional) lo aloja Rediacc en la región elegida al registrarse. Contiene datos de cuenta, blobs de configuración cifrados y, si usas el almacenamiento de copias alojado por Rediacc, copias de seguridad cifradas. No puede leer los datos de repositorios que contienen. [El servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA son distintos: tratan en forma legible los comandos, su salida y lo que leen, mientras trabajan. Consulta [Regiones de datos](/es/docs/data-regions) para saber dónde vive cada tipo de dato y qué ubicaciones están garantizadas o son de mejor esfuerzo.
 
-El [GDPR](https://gdpr-info.eu/) restringe las transferencias de datos personales fuera de la UE/EEA a menos que el destino proporcione protección adecuada. La sentencia Schrems II invalidó el Escudo de Privacidad UE-EE.UU., y la [multa de 1.200 M EUR contra Meta](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland) demostró el costo de errores en transferencias transfronterizas.
+El servicio se ejecuta en Cloudflare, una empresa estadounidense, salvo que el cliente lo ejecute en su propio servidor. En la región de la UE, las configuraciones, las copias alojadas y los archivos de auditoría se guardan en la UE. Las configuraciones y las copias están cifradas con claves que guarda el cliente; los datos de la cuenta son legibles en Cloudflare. Todos los planes con cuenta pueden ejecutar en su lugar el servicio de cuentas en su propio servidor: consulta [Instalación on-premise](/es/docs/on-premise). Un servidor así necesita un certificado firmado por Rediacc. Cuando el certificado ha caducado, las máquinas no aceptan licencias nuevas ni renovadas de este servidor. Copiar y mover repositorios también espera hasta que se renueve. Las aplicaciones en ejecución siguen funcionando.
 
-Rediacc autoalojado en la UE mantiene todos los datos dentro de la UE. No se necesita mecanismo de transferencia. Ver [Cumplimiento GDPR](/es/docs/legal-gdpr) para mapeo a nivel de artículos.
+## Jurisdicciones
 
-### China
+Cada entrada nombra la ley y el tipo de norma que aborda el autoalojamiento. Comprueba el texto vigente antes de basarte en él.
 
-La [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) requiere que los datos personales de ciudadanos chinos se almacenen en China. Las transferencias transfronterizas requieren evaluaciones de seguridad por la CAC. Rediacc autoalojado en infraestructura china evita las evaluaciones de seguridad de la CAC por completo.
+| Jurisdicción | Ley | Norma relevante |
+|--------------|-----|---------------|
+| Unión Europea | [RGPD](https://gdpr-info.eu/) | Las transferencias fuera de la UE/EEE necesitan un mecanismo de transferencia. Consulta [Cumplimiento del RGPD](/es/docs/legal-gdpr). |
+| China | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | Las transferencias transfronterizas pueden requerir una evaluación de seguridad. |
+| Brasil | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | Medidas de seguridad y transferencias internacionales restringidas. |
+| India | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | El gobierno puede restringir las transferencias a los países que designe. |
+| Turquía | [KVKK](https://kvkk.gov.tr/en/) | Las transferencias internacionales están restringidas. |
+| Corea del Sur | [PIPA](https://www.pipc.go.kr/eng/index.do) | Cifrado de los datos personales almacenados y transmitidos. |
+| Japón | [APPI](https://www.ppc.go.jp/en/legal/) | Las transferencias requieren una protección adecuada en el destinatario. |
+| Australia | [Privacy Act 1988](https://www.legislation.gov.au/C2004A03712/latest/text) | APP 8 sobre la divulgación en el extranjero y APP 11 sobre seguridad. |
+| Emiratos Árabes Unidos | [Federal Decree-Law 45/2021](https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws) | Medidas de seguridad y transferencias restringidas. |
+| Arabia Saudí | [PDPL](https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2.pdf) | Restricciones a las transferencias y expectativas de localización. |
+| Singapur | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | Seguridad razonable y límites a las transferencias. |
+| Rusia | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | Los datos personales de los ciudadanos rusos se almacenan en servidores en Rusia. |
 
-### Brasil
+Para las leyes que exigen cifrado o medidas de seguridad, el cifrado en reposo por repositorio y el aislamiento por repositorio son las medidas técnicas que ofrece Rediacc.
 
-La [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) requiere medidas de seguridad adecuadas y restringe las transferencias internacionales. El autoalojamiento en Brasil elimina las preocupaciones de transferencia y satisface el requisito del Art. 46 de medidas técnicas mediante cifrado LUKS2 y aislamiento de red.
+## Mantener los datos dentro de la jurisdicción
 
-### India
+1. Ejecuta las máquinas en el país o la región exigidos.
+2. Apunta los destinos de copia de seguridad a un almacenamiento de la misma jurisdicción. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations).
+3. Elige la región de la cuenta que corresponda al requisito legal. La elección es permanente.
 
-La [DPDP Act (2023)](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) restringe las transferencias a países no incluidos en una lista aprobada por el gobierno. El autoalojamiento en infraestructura india significa que no hay transferencia independientemente de qué países sean vetados. Los sectores gubernamental y de defensa de India prefieren fuertemente las soluciones locales.
+## Relacionado
 
-### Turkiye
-
-La [KVKK (Ley No. 6698)](https://kvkk.gov.tr/en/) restringe las transferencias internacionales con requisitos de adecuación complejos. Turkiye no está en la lista de adecuación de la UE, por lo que las transferencias transfronterizas requieren aprobación explícita. El autoalojamiento en Turkiye elimina esto por completo.
-
-### Corea del Sur
-
-La [PIPA](https://www.pipc.go.kr/eng/index.do) es una de las más estrictas del mundo y exige explícitamente el cifrado de datos personales durante el almacenamiento y la transmisión. LUKS2 AES-256 satisface directamente este requisito. Multas de hasta el 3% de los ingresos.
-
-### Japón
-
-La [APPI](https://www.ppc.go.jp/en/legal/) restringe las transferencias transfronterizas a menos que el país receptor proporcione protección adecuada. El autoalojamiento en Japón evita las restricciones de transferencia y se alinea con la preferencia cultural del mercado por soluciones locales.
-
-### Australia
-
-La [Privacy Act 1988](https://www.legislation.gov.au/C2004A03712/latest/text) responsabiliza a la entidad divulgadora por el manejo de datos del receptor extranjero (APP 8). El autoalojamiento elimina esta responsabilidad por completo. El cifrado LUKS2 y el aislamiento de red proporcionan "pasos razonables" concretos bajo APP 11.
-
-### Emiratos Arabes Unidos
-
-El [Decreto-Ley Federal No. 45/2021](https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws) requiere medidas de seguridad adecuadas y restringe las transferencias transfronterizas. Los sectores gubernamental y financiero de los EAU prefieren fuertemente los despliegues locales.
-
-### Arabia Saudita
-
-La [PDPL](https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2.pdf) requiere que los datos personales de residentes saudíes se almacenen y procesen dentro de Arabia Saudita. El autoalojamiento satisface directamente este estricto requisito de localización.
-
-### Singapur
-
-La [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) requiere seguridad razonable y restringe las transferencias transfronterizas. El autoalojamiento en Singapur, un importante centro de datos en APAC, satisface el cumplimiento regional para operaciones de ASEAN.
-
-### Rusia
-
-La [Ley Federal 242-FZ](https://pd.rkn.gov.ru/) requiere que los datos personales de ciudadanos rusos se almacenen en servidores en Rusia. Las violaciones pueden resultar en bloqueo de sitios web. El autoalojamiento en suelo ruso proporciona cumplimiento por arquitectura.
-
-## El patrón
-
-En todas las jurisdicciones, la ecuación de cumplimiento es la misma:
-
-| Propiedad | Nube/SaaS | Rediacc autoalojado |
-|-----------|-----------|-------------------|
-| Ubicación de datos | Centros de datos del proveedor (pueden cruzar fronteras) | Tu máquina, tu jurisdicción |
-| Mecanismo de transferencia necesario | Sí (SCCs, adecuación, consentimiento) | No (no ocurre transferencia) |
-| Responsabilidad del procesador tercero | Sí | No |
-| Control de cifrado | Claves gestionadas por el proveedor | Tus credenciales LUKS, almacenadas localmente |
-| Datos de clonación/staging | Pueden cruzar fronteras o salir de tu control | CoW en la misma máquina, misma jurisdicción |
-
-## Servicio alojado: residencia regional de datos
-
-Para los usuarios del servicio Rediacc alojado (no autoalojado), la residencia de datos se ofrece mediante infraestructura regional. Hay tres regiones disponibles: Unión Europea, Este de Norteamérica y Asia-Pacífico. Cada región opera bases de datos y almacenamiento independientes, sin flujos de datos entre regiones. Solo el almacenamiento de configuración de la UE queda sujeto a una jurisdicción garantizada (la restricción jurisdiccional de la UE en Cloudflare R2); la ubicación de la base de datos y el almacenamiento de US y Asia-Pacífico usan indicaciones de ubicación de Cloudflare, que se aplican con el mejor esfuerzo. El correo transaccional se entrega mediante AWS SES; la UE y EE. UU. usan endpoints regionales dedicados, y Asia-Pacífico usa el endpoint de la UE (eu-central-1). Consulta [Regiones de datos](/es/docs/data-regions) para el desglose técnico completo.
+- [Resumen de cumplimiento](/es/docs/legal-overview)
+- [Regiones de datos](/es/docs/data-regions)
+- [Cumplimiento del RGPD](/es/docs/legal-gdpr)

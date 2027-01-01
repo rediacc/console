@@ -387,7 +387,7 @@ def repair_doc(row_extra):
         1,
         rows=[
             {
-                "config": "eu-remote",
+                "config": "rediacc",
                 "machine": "m1",
                 "state": "red",
                 "problems": ["machine health rc 1: backup.coverage.absent"],
@@ -433,7 +433,7 @@ check(
 )
 check(
     "repair: a fix still due lists the exact repair command with its config",
-    "./rdc.sh --config eu-remote machine repair m1 --code container.restart-loop" in blk,
+    "./rdc.sh --config rediacc machine repair m1 --code container.restart-loop" in blk,
     True,
 )
 check(

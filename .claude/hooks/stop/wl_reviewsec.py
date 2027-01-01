@@ -15,7 +15,7 @@ WHAT IS LEARNED, deterministically and with no model call:
   fp-note    a `security` finding a person closed `not-a-bug` (the existence oracle's refutations are about names, not security, and are left out). Rendered as "refuted before, do not re-report" when a later commit touches the same file.
   candidate  a security fix found OUTSIDE the per-commit review: a commit whose subject is a `fix` naming a security keyword, whose `Plan-Box:` line says security, or which carries a `Security-Fix:` trailer, touching a non-test file whose previous commit has a model review (clean or findings) with no `security` finding on that file. Rendered as a learned checklist line when a later commit touches that file or its directory.
 
-HOW IT RUNS WITHOUT A PERSON. The detached review child (`wl_review.py --run`) calls `maybe_learn` after each review; it learns at most once per `learn.every_h` hours (stamp under `.ci/cache/review-security/`, gitignored) and under a file lock, since two reviewers can finish at once. `--learn [--write]` runs it in the foreground. A failure is logged to the review log and never fails the review.
+HOW IT RUNS WITHOUT A PERSON. The detached review child (`wl_review.py --run`) calls `maybe_learn` after each review; it learns at most once per `learn.every_h` hours (stamp under `.ci/cache/review-security/`, gitignored) and under a file lock, since two reviewers can finish at once. `--learn [--write]` runs it in the foreground. A failure is logged to the review log and never fails the review. Handed a lease tree, every reader and writer here acts on the main checkout holding it (`store_root`), since a lease never commits `agent/**`.
 
 RENDERING is bounded by `render_cap_chars`: the base items always fit (a test pins that), the learned lines for the touched files follow until the cap.
 """
@@ -201,8 +201,17 @@ def render(checklist: dict, active: list, paths) -> str:
     return "\n".join(out) + "\n\n"
 
 
+def store_root(root=None) -> pathlib.Path:
+    """The checkout whose `agent/ledgers/`, `agent/reviews/` and `.ci/cache/` this module reads and writes for `root` (default CONSOLE_ROOT): the main checkout holding a lease tree, else `root` (`wl_review.records_root`).
+
+    A LEASE HOLDS NO LEDGER (PR-TASK a43284ad, measured 2026-12-19). The ledger is untracked, so a lease checks out none, and a learning pass handed a lease read the lease's copy of the tracked review records against an empty ledger: every proposal was new, and 255 rows landed in lease agent-a16795fe912a4c49c's `agent/ledgers/review-security.jsonl`, which `./run.sh worktree refresh` then refused as dirt. The ledger, the records it learns from and the cadence stamp are the main checkout's.
+    """
+    return _review_module().records_root(root or CONSOLE_ROOT)
+
+
 def security_text(root, paths, log=print) -> str:
     """The rendered block for one review, or "" with a logged reason when the checklist cannot be read: a broken checklist is named in the review log, and the review still runs."""
+    root = store_root(root)
     try:
         checklist = load_checklist(root)
     except ChecklistError as exc:
@@ -218,7 +227,8 @@ def security_text(root, paths, log=print) -> str:
 
 
 def ledger_path(root) -> pathlib.Path:
-    return pathlib.Path(root) / LEDGER_REL
+    """The ledger of `root`'s main checkout: every read and append goes through here (`store_root`)."""
+    return store_root(root) / LEDGER_REL
 
 
 def read_ledger(root) -> tuple[list, list]:
@@ -455,7 +465,8 @@ def plan(rows, proposals, checklist, now_s) -> list:
 
 
 def learn(root, write=False, now=None, repo=None, log=print) -> dict:
-    """One learning pass. Returns {"new": rows planned, "problems": [...], "written": bool}."""
+    """One learning pass over `root`'s main checkout (`store_root`). Returns {"new": rows planned, "problems": [...], "written": bool}."""
+    root = store_root(root)
     checklist = load_checklist(root)
     rows, problems = read_ledger(root)
     now_s = _now_iso(now)
@@ -501,7 +512,8 @@ def _lock(root):
 
 
 def maybe_learn(root, now=None, log=print, repo=None):
-    """The cadence the review child runs: one write-mode pass when `learn.every_h` hours passed since the last one and no other reviewer holds the lock. Returns the pass's summary, or None when not due or busy."""
+    """The cadence the review child runs: one write-mode pass when `learn.every_h` hours passed since the last one and no other reviewer holds the lock. Returns the pass's summary, or None when not due or busy. The lock and the stamp are the main checkout's (`store_root`), so a lease shares its cadence."""
+    root = store_root(root)
     checklist = load_checklist(root)
     every_s = float(checklist["learn"]["every_h"]) * 3600
     t = time.time() if now is None else now
@@ -533,7 +545,7 @@ USAGE = """usage:
 
 
 def main(argv) -> int:
-    root = CONSOLE_ROOT
+    root = store_root(CONSOLE_ROOT)
     if not argv or argv[0] in ("-h", "--help"):
         sys.stdout.write(USAGE)
         return 0 if argv else 2

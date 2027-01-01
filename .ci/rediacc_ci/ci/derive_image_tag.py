@@ -5,7 +5,7 @@ Derive the Docker image tag from an explicit `--version`, from the git ref when 
 
 SOLE IMPLEMENTATION. `rediacc_ci.ci.set_image_tags` was the twin's one live caller and calls this module in-process, and the twin's observable behaviour is frozen in `.ci/rediacc_ci/tests/goldens/derive-image-tag/`.
 
-Ledger: `.ci/shadow/w7p6-derive-image-tag.observations.jsonl` (`npx tsx scripts/lib/shadow-gate.ts --pair w7p6-derive-image-tag --assert --k 5`).
+Ledger: the ledger (deleted in commit:936280cd35).
 
 -----------------------------------------------------------------------------
 DEFECT A -- THE TWIN'S HELP TEXT DESCRIBED A BRANCH THAT DOES NOT EXIST ANY
@@ -54,6 +54,7 @@ import subprocess
 import sys
 
 from rediacc_ci import log
+from rediacc_ci.dev import git_bounded
 
 # Twin line numbers bash prints inside its own diagnostics. Re-derived from the twin by `test_the_pinned_line_numbers_still_point_at_the_twins_lines`.
 VERSION_ARG_LINE = 34
@@ -159,12 +160,12 @@ def git_stdout(args: list[str]) -> str:
     this existed, which is a louder answer than the twin's and therefore a divergence rather than an improvement.
     """
     try:
-        return subprocess.run(
+        return git_bounded.run(
             ["git", *args],
+            timeout=git_bounded.bound_for(args),
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
-            check=False,
         ).stdout
     except FileNotFoundError:
         return ""
@@ -184,10 +185,10 @@ def git_fetch_tags() -> None:
     STDOUT IS INHERITED, because the twin redirects only stderr. Failure is swallowed, which is the twin's `|| true`, and so is a missing binary.
     """
     with contextlib.suppress(FileNotFoundError):
-        subprocess.run(
+        git_bounded.run(
             ["git", "fetch", "--tags", "--force", "--no-recurse-submodules", "origin"],
+            timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
             stderr=subprocess.DEVNULL,
-            check=False,
         )
 
 

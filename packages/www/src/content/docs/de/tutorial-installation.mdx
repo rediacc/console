@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: de
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "8334c6fcdc1b42d4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -24,7 +24,7 @@ Die Installation von `rdc` besteht aus drei Schritten: Öffnen Sie die Installat
 
 ![Übersicht der drei Schritte](/img/tutorials/tutorial-installation/slide-1.svg)
 
-1. Öffnen Sie die [Installationsseite](/en/install).
+1. Öffnen Sie die [Installationsseite](/de/install).
 2. Wählen Sie Ihr Betriebssystem.
 3. Kopieren Sie den Installationsbefehl und fügen Sie ihn in Ihr Terminal ein.
 
@@ -38,8 +38,6 @@ Die Installationsseite generiert den richtigen Befehl für Sie. Unter Windows (P
 iwr -useb https://www.rediacc.com/install.ps1 | iex
 ```
 
-> Das Präfix `time` ist ein Shell-Trick, der anzeigt, wie lange ein Befehl gedauert hat. Wir verwenden es in dieser Serie, damit Sie die tatsächliche Geschwindigkeit jedes Schritts sehen können. Es ist optional. Lassen Sie es weg, wenn Sie es nicht benötigen.
-
 ## Schritt 2: Installation überprüfen
 
 <TutorialStep number={2} />
@@ -48,11 +46,13 @@ Führen Sie `rdc doctor` aus, um Node, SSH und die übrigen Abhängigkeiten von 
 
 ## Warum `rdc` auf Ihrem Laptop liegt
 
-![rdc auf Ihrem Laptop, renet auf dem Server](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc auf Ihrem Laptop, der Rediacc-Agent auf dem Server](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc` ist die CLI auf Ihrem Laptop. Der Server betreibt eine separate Komponente namens `renet`, die `rdc` über SSH bereitstellt und steuert. Sie müssen sich niemals manuell per SSH in einen Server einloggen. `rdc` erledigt das für Sie. Das ist das Modell: ein Tool auf Ihrem Computer, nichts, das Sie direkt auf dem Server verwalten müssen.
+`rdc` ist die CLI auf Ihrem Laptop. Auf dem Server läuft der Rediacc-Agent, den `rdc` über SSH installiert und steuert. Sie müssen sich niemals manuell per SSH in einen Server einloggen. `rdc` erledigt das für Sie. Das ist das Modell: ein Tool auf Ihrem Computer, nichts, das Sie direkt auf dem Server verwalten müssen.
 
-Wir behandeln die renet-Konfiguration in den nächsten zwei Tutorials. Sie ist aufwendiger als die CLI-Installation, aber Sie müssen sie nur einmal pro Machine durchführen.
+Wir behandeln die Servereinrichtung in den nächsten zwei Tutorials. Sie ist aufwendiger als die CLI-Installation, aber Sie müssen sie nur einmal pro Machine durchführen.
+
+Jedes Tutorial steht für sich: Es richtet die Maschine, die Konfiguration und die Repositories ein, die es nutzt, und nichts, was ein Tutorial hinterlässt, wird in das nächste übernommen.
 
 Jedes Tutorial steht für sich: Es richtet die Maschine, Konfiguration und Repositories ein, die es benötigt, und nichts, was ein Tutorial hinterlässt, wird in das nächste übernommen.
 

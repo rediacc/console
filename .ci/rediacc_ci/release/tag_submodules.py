@@ -34,7 +34,7 @@ own `<script>: line 36: VERSION: tag-submodules.sh: VERSION must be set` and exi
 ruling as the `${VAR:?msg}` twins in `rediacc_ci.deploy`), so this port prints
 `rediacc_ci.release.tag_submodules: VERSION must be set` to stderr and exits 1. The exit code, the stream and the substance match; the wrapper's prefix does not. `:?` fires on set-but-EMPTY as well as unset, and so does this.
 
-K=5 LEDGER: `.ci/shadow/w7p6-tag-submodules.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -45,6 +45,7 @@ import sys
 
 from rediacc_ci import log
 from rediacc_ci.core import common
+from rediacc_ci.dev import git_bounded
 
 SELF = "rediacc_ci.release.tag_submodules"
 
@@ -73,21 +74,27 @@ def _say(line: str) -> None:
 def _git_capture(*args: str) -> subprocess.CompletedProcess[str]:
     """stdout captured, stderr INHERITED -- `$(git ...)` with no redirect."""
     sys.stdout.flush()
-    return subprocess.run(["git", *args], stdout=subprocess.PIPE, text=True, check=False)
+    return git_bounded.run(
+        ["git", *args], timeout=git_bounded.bound_for(args), stdout=subprocess.PIPE, text=True
+    )
 
 
 def _git_quiet(*args: str) -> subprocess.CompletedProcess[str]:
     """stdout captured, stderr DISCARDED -- `$(git ... 2>/dev/null || true)`."""
     sys.stdout.flush()
-    return subprocess.run(
-        ["git", *args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, check=False
+    return git_bounded.run(
+        ["git", *args],
+        timeout=git_bounded.bound_for(args),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
     )
 
 
 def _git_passthrough(*args: str) -> int:
     """Neither stream redirected. Returns the exit code."""
     sys.stdout.flush()
-    return subprocess.run(["git", *args], check=False).returncode
+    return git_bounded.run(["git", *args], timeout=git_bounded.bound_for(args)).returncode
 
 
 def tag_one(sub: str, version: str) -> int:

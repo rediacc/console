@@ -66,7 +66,7 @@ def test_counts_follow_stubs_done_folder_and_name_the_unreadable(root):
 def test_render_overall_line_and_one_row_per_entry(root):
     body = PQ.render_progress(PQ.promoted_progress(root, HAND))
     # Plans: half, all, moved, gone, boxless, missing = 6; done: all, gone. Boxes: 4 + 3 + 5 + 5 + 0 = 17, done 2 + 3 + 4 + 5 = 14.
-    assert body.splitlines()[0] == "Promoted: 2 of 6 plans done, 14 of 17 boxes done (82%)."
+    assert body.splitlines()[1:3] == ["- Plans done: 2 of 6.", "- Boxes done: 14 of 17 (82%)."]
     assert "| 1 | PLAN-half.md | 2/4 | 2 open |" in body
     assert "| 2 | PLAN-all.md | 3/3 | done |" in body
     assert "| 3 | PLAN-moved.md | 4/5 | 1 open |" in body
@@ -80,7 +80,7 @@ def test_a_plan_named_twice_counts_once_in_the_overall_line(root):
         "6. agent/plans/PLAN-half.md -- named again\n",
     )
     body = PQ.render_progress(PQ.promoted_progress(root, text))
-    assert body.splitlines()[0] == "Promoted: 2 of 5 plans done, 14 of 17 boxes done (82%)."
+    assert body.splitlines()[1:3] == ["- Plans done: 2 of 5.", "- Boxes done: 14 of 17 (82%)."]
     assert "| 6 | PLAN-half.md | 2/4 | 2 open |" in body
 
 
@@ -169,12 +169,14 @@ def _progress_of(fix) -> str:
 
 def test_the_stop_hook_heals_a_stale_progress_block(hook):
     own = PS.loop_world(hook)
+    # Both plans Promoted, so the table carries two rows (loop_world keeps the second in the Generated block).
+    PS.write_queue(hook, own, "agent/plans/PLAN-queued-next.md")
     path = hook.proj / PQ.QUEUE_REL
     stale = PQ.with_progress(path.read_text(encoding="utf-8"), "Promoted: stale.\n")
     path.write_text(stale, encoding="utf-8")
     PS.run_stop(hook)
     body = _progress_of(hook)
-    assert body.splitlines()[0] == "Promoted: 0 of 2 plans done, 1 of 4 boxes done (25%).", body
+    assert body.splitlines()[1:3] == ["- Plans done: 0 of 2.", "- Boxes done: 1 of 4 (25%)."], body
     assert "| 1 | %s | 1/2 | 1 open |" % own.rsplit("/", 1)[-1] in body, body
     assert "| 2 | PLAN-queued-next.md | 0/2 | 2 open |" in body, body
 

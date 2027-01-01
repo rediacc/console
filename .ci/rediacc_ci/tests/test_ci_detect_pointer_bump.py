@@ -65,7 +65,7 @@ NEW_POINTER = "2222222222222222222222222222222222222222"
 
 # A MODEL of the three `gh api` calls this script makes.
 #
-# THE `call: ` PREFIX IS LOAD-BEARING FOR THE LEDGER, not decoration. `shadow-gate.ts` classifies any line starting with `→ ` or `✓ ` as CHATTER before a `--finding-re` is consulted, and this script reports ONLY through `log_info`, which is `✓ `. Without a distinctly prefixed line from the fake, every ledger row would read VACUOUS_BOTH_EMPTY however the regex was written.
+# THE `call: ` PREFIX IS LOAD-BEARING FOR THE LEDGER, not decoration. the shadow gate (commit:bf054adcd4) classifies any line starting with `→ ` or `✓ ` as CHATTER before a `--finding-re` is consulted, and this script reports ONLY through `log_info`, which is `✓ `. Without a distinctly prefixed line from the fake, every ledger row would read VACUOUS_BOTH_EMPTY however the regex was written.
 FAKE_GH = r'''#!/usr/bin/python3
 """Recording fake for `gh api`. See the test module docstring."""
 import os
@@ -752,7 +752,7 @@ def test_defect_c_control_a_gitmodules_naming_another_path_does_reach_the_guard(
 
 
 def _with_top_commit(repo: Repo, files: dict[str, str]) -> str:
-    """One more commit on top of the pointer-bump tip that adds `files`, with the event and branch moved to it (the `/pr-merge` shape: bump, then its review record)."""
+    """One more commit on top of the pointer-bump tip that adds `files`, with the event and branch moved to it (the `/r-land` shape: bump, then its review record)."""
     root = repo.root
     for rel, body in files.items():
         target = root / rel
@@ -908,7 +908,7 @@ def test_the_port_carries_no_gate_header() -> None:
 
 
 def test_the_environment_this_module_reads_is_read_with_literal_keys() -> None:
-    """`check:ci-python-env-registry` derives a module's inputs by walking the AST for literal `os.environ` reads, so a read through a local alias would be invisible and the module would report zero inputs while depending on six.
+    """`check:ci-env-registry (python_reads)` derives a module's inputs by walking the AST for literal `os.environ` reads, so a read through a local alias would be invisible and the module would report zero inputs while depending on six.
 
     THE LIST IS THE TWIN'S OWN HEADER, in its order."""
     source = PORT_FILE.read_text(encoding="utf-8")

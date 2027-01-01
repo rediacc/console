@@ -1,6 +1,6 @@
 """`rediacc_ci.ops.build_server`, driven against the bytes its bash twin printed.
 
-WHILE BOTH COPIES EXISTED this file ran `scripts/ops/build-server.sh` and the port over the same throwaway root, one after the other, and compared exit code, stdout, stderr, the fake-command call log and the staged tree. The K=5 ledger `.ci/shadow/w9p3-build-server.observations.jsonl` recorded that comparison over five distinct trees. The twin has now been deleted and every case
+WHILE BOTH COPIES EXISTED this file ran `scripts/ops/build-server.sh` and the port over the same throwaway root, one after the other, and compared exit code, stdout, stderr, the fake-command call log and the staged tree. The K=5 ledger the ledger (deleted in commit:936280cd35) recorded that comparison over five distinct trees. The twin has now been deleted and every case
 compares against `goldens/build-server/`, which holds the twin's OWN recorded bytes, captured from the tracked script on its last day in the tree. Each golden's provenance header carries the blob sha, so `git cat-file -p <sha>` still yields the program that printed them.
 
 STDOUT IS THE LEAST INFORMATIVE HALF HERE, and a comparison of the two streams alone would have been close to worthless. This script prints four progress lines and then invokes `npm`, `npx`, `cp`, `sort` and `docker buildx` with arguments that decide what lands in the image. So each golden carries two further sections:
@@ -49,9 +49,11 @@ import sys
 import typing
 
 import pytest
+import yaml
 
 from rediacc_ci import paths
 from rediacc_ci.core import bws_env
+from rediacc_ci.ops import build_server
 from rediacc_ci.tests import frozen
 
 if typing.TYPE_CHECKING:
@@ -66,6 +68,9 @@ PORT_REL = ".ci/rediacc_ci/ops/build_server.py"
 
 # Everything the port imports, transitively. It imports nothing from `rediacc_ci` itself, so only the package markers travel; they are still needed for the module to be addressable in the copied tree.
 VENDORED = (
+    ".ci/rediacc_ci/build/__init__.py",
+    ".ci/rediacc_ci/build/cli_license.py",
+    "LICENSE",
     ".ci/rediacc_ci/__init__.py",
     ".ci/rediacc_ci/ops/__init__.py",
 )
@@ -535,3 +540,69 @@ def test_a_cache_without_the_v2_header_bakes_no_key(tmp_path: pathlib.Path) -> N
     _rc, _out, err, calls, _tree = run_port(root, args, **kw)
     assert "ACCOUNT_ED25519_PUBLIC_KEY=prod-key" in calls
     assert "predates" not in err
+
+
+# ---------------------------------------------------------------------------
+# The CI job that builds the image
+# ---------------------------------------------------------------------------
+
+
+def _missing_before_the_image(text: str) -> list[str]:
+    """What the job that runs this module has not put on disk, or not handed over, when it starts it."""
+    (steps,) = [
+        job["steps"]
+        for job in yaml.safe_load(text)["jobs"].values()
+        if any("rediacc_ci.ops.build_server" in str(s.get("run") or "") for s in job["steps"])
+    ]
+    at = next(i for i, s in enumerate(steps) if "ops.build_server" in str(s.get("run") or ""))
+    before = steps[:at]
+    env = steps[at].get("env") or {}
+    has = {
+        "renet binaries": any(
+            "download-artifact" in str(s.get("uses") or "")
+            and str(s["with"].get("path")).rstrip("/") == build_server.RENET_BIN_DIR
+            for s in before
+        ),
+        "CLI bundle": any("rediacc_ci.build.build_cli" in str(s.get("run") or "") for s in before),
+        "portal packages": any(
+            "setup-workspace" in str(s.get("uses") or "")
+            and (s.get("with") or {}).get("account") == "true"
+            for s in before
+        ),
+        # The step maps the value from the job's environment, so an earlier step has to fetch it.
+        "public key": "ACCOUNT_ED25519_PUBLIC_KEY" in env
+        and any(
+            "ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY"
+            in str((s.get("with") or {}).get("secrets") or "")
+            for s in before
+        ),
+        "GitHub token": "GITHUB_TOKEN" in env,
+    }
+    return [name for name, there in has.items() if not there]
+
+
+def test_the_on_premise_job_brings_everything_the_image_build_stages() -> None:
+    """The job started the build with none of it and stopped after 0 seconds on the first missing renet binary (GitHub run 51546866952)."""
+    text = (ROOT / ".github" / "workflows" / "ci-ops-test.yml").read_text(encoding="utf-8")
+    assert _missing_before_the_image(text) == []
+
+
+def test_a_renet_download_into_another_directory_does_not_count() -> None:
+    fetch = """      - uses: ./.github/actions/bws-secrets
+        with: {secrets: 'ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY'}
+"""
+    text = """
+jobs:
+  lane:
+    steps:
+FETCH      - uses: actions/download-artifact@v8
+        with: {name: renet, path: private/bin/}
+      - run: python3 -m rediacc_ci.build.build_cli
+      - uses: ./.github/actions/setup-workspace
+        with: {account: 'true'}
+      - run: python3 -m rediacc_ci.ops.build_server onprem
+        env: {ACCOUNT_ED25519_PUBLIC_KEY: k, GITHUB_TOKEN: t}
+"""
+    assert _missing_before_the_image(text.replace("FETCH", fetch)) == ["renet binaries"]
+    unfetched = _missing_before_the_image(text.replace("FETCH", ""))
+    assert unfetched == ["renet binaries", "public key"], "a key nobody fetched is an empty key"

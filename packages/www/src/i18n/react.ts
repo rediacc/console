@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import english from './client/en.json';
 import { resolveClientCatalogs } from './client-catalogs';
-import { getLanguageFromPath } from './language-utils';
+import { languageOfPage } from './language-utils';
 import { createCatalogStore } from './react/catalog-store';
 import { createTranslatorFrom, type TranslationCatalog } from './translator';
 import type { Language } from './types';
@@ -18,44 +17,47 @@ import type { Language } from './types';
  *
  * ONE LOCALE PER PAGE, NOT THIRTEEN. The slices were once one eager glob, a 142,457 B chunk
  * that pushed the homepage to 516,318 B against the 500,000 B budget of
- * check:ci-client-bundle-budget while every visitor read exactly one of them. Now English is
- * the only static import and every other locale is a member of the keyed map below, so a
- * page fetches its own slice and nothing else. The gate charges such a map at its largest
- * member, which is the honest cost of a choice a visitor makes once.
+ * check:ci-client-bundle-budget while every visitor read exactly one of them. Now every
+ * locale, English included, is a member of the keyed map below, so a page fetches its own
+ * slice and nothing else. The gate charges such a map at its largest member, which is the
+ * honest cost of a choice a visitor makes once.
  *
- * WHY ENGLISH STAYS STATIC. `useLanguage` server-renders 'en' on every locale and hands
- * React the same 'en' as its hydration snapshot, so the islands built on it hydrate in
- * English on /de/ and /ar/ too and only then switch. Hydrating them against anything but
- * the English slice would be a mismatch. Once the islands server-render their real locale
- * (agent/plans/PLAN-ssr-nav-locale.md), English can join the map.
- *
- * THE MAP'S KEYS MUST STAY BARE LANGUAGE TAGS, every value a bare `() => import(...)`.
- * That is the shape the gate recognises as one choice (`localeAlternatives`); a glob's
- * `./client/ar.json` keys, or a non-import entry in the middle, read as separate imports
- * and are charged in full.
- *
- * Islands that are hydrated on ONE route (the install, downloads and partners forms) use
- * `react-route.ts` instead, so their strings ride their own chunk. Importing that module
- * from here would put them back on every route, which is the whole failure mode.
- *
- * `client/` is a SIBLING of `translations/`, never a child. Three gates derive the site's
- * locale set by listing `src/i18n/translations/*.json` (check-translation-completeness.ts,
- * check-i18n-placeholders.ts, check_i18n_value_types.py), and extra files inside that
- * directory would corrupt every one of them.
+ * EVERY ISLAND GETS `lang` FROM ITS PAGE. There is no English slice on /de/ to hydrate
+ * against, so an island that server-rendered English there would be a mismatch: the prop is
+ * required in each of them, and nothing reads the locale from `window` while it renders.
  */
-const catalogs = createCatalogStore(english, {
+const catalogs = createCatalogStore({
   ar: () => import('./client/ar.json'),
+  bg: () => import('./client/bg.json'),
+  cs: () => import('./client/cs.json'),
+  da: () => import('./client/da.json'),
   de: () => import('./client/de.json'),
+  el: () => import('./client/el.json'),
+  en: () => import('./client/en.json'),
   es: () => import('./client/es.json'),
   et: () => import('./client/et.json'),
+  fi: () => import('./client/fi.json'),
   fr: () => import('./client/fr.json'),
+  hr: () => import('./client/hr.json'),
+  hu: () => import('./client/hu.json'),
+  id: () => import('./client/id.json'),
   it: () => import('./client/it.json'),
   ja: () => import('./client/ja.json'),
   ko: () => import('./client/ko.json'),
+  lt: () => import('./client/lt.json'),
+  lv: () => import('./client/lv.json'),
+  nl: () => import('./client/nl.json'),
+  pl: () => import('./client/pl.json'),
   pt: () => import('./client/pt.json'),
+  ro: () => import('./client/ro.json'),
   ru: () => import('./client/ru.json'),
+  sk: () => import('./client/sk.json'),
+  sl: () => import('./client/sl.json'),
+  sv: () => import('./client/sv.json'),
+  th: () => import('./client/th.json'),
   tr: () => import('./client/tr.json'),
   zh: () => import('./client/zh.json'),
+  'zh-Hant': () => import('./client/zh-Hant.json'),
 });
 
 /*
@@ -65,7 +67,7 @@ const catalogs = createCatalogStore(english, {
  * language switch is a full navigation (no page renders `<ClientRouter />`, see
  * BaseLayout), so the next page evaluates this again for its own locale.
  *
- * The server holds every slice, because one build renders all thirteen locales, and checks
+ * The server holds every slice, because one build renders all locales, and checks
  * the set against `@rediacc/locales` so a missing or extra slice still fails the build.
  */
 if (typeof window === 'undefined') {
@@ -77,16 +79,16 @@ if (typeof window === 'undefined') {
     'client'
   );
 } else {
-  await catalogs.load(getLanguageFromPath(window.location.pathname));
+  await catalogs.loadForPage(languageOfPage(document));
 }
 
 /**
  * React hook for using translations in React components.
  *
- * The page's own locale and English are always in hand (see above), so on every first
- * render, server or hydration, the translator reads the requested catalog synchronously.
- * Any other locale, such as a `lang` prop that names a different language, renders English
- * for the one frame it takes to fetch, then re-renders through the store subscription.
+ * The page's own locale is always in hand (see above), so on every first render, server or
+ * hydration, the translator reads the requested catalog synchronously. Any other locale, such
+ * as a `lang` prop that names a different language, renders the one of the page for the
+ * frame it takes to fetch, then re-renders through the store subscription.
  */
 export function useTranslation(lang: Language = 'en') {
   const catalog = useSyncExternalStore(
@@ -102,7 +104,7 @@ export function useTranslation(lang: Language = 'en') {
   return useMemo(
     () =>
       createTranslatorFrom(
-        { [lang]: catalog ?? english } as Record<Language, TranslationCatalog>,
+        { [lang]: catalog ?? catalogs.standIn() ?? {} } as Record<Language, TranslationCatalog>,
         lang
       ),
     [catalog, lang]

@@ -1,0 +1,59 @@
+Service Level Agreement
+Effective Date: January 17, 2027
+
+1. Scope
+
+This Service Level Agreement ("SLA") forms part of the Terms of Service <https://www.rediacc.com/en/terms-of-service> between Rediacc OÜ ("Rediacc") and Customers with a paid Subscription (Professional, Business, or Enterprise unless the Order Form sets other terms). It does not apply to the Free license, the Free plan, the Enterprise test license or experimental features. This SLA is written in English. Translations are provided for convenience only. If a translation differs from the English version, the English version governs.
+
+The SLA covers the availability of the account portal and the account API in the Customer's region (the "Covered Service"). It never covers the Customer's Machines, Repositories, networks or the On-Premise Software running on them, which operate independently of the Covered Service: running Repositories keep working while the Covered Service is unavailable. The Hosted Services are provided with commercially reasonable efforts but are not part of the Covered Service. An account server that you host yourself is not part of the Covered Service. If you use only such a server, there are no Service Credits.
+
+2. Definitions
+
+- "Business hours" and "business days" have the meaning given in Section 1 of the Terms of Service.
+- "Downtime" means a period of at least five (5) consecutive minutes during which the Covered Service returns server errors to, or does not respond to, at least five percent of valid requests, as measured by Rediacc's monitoring.
+- "Hosted Services" means the console and the backup storage that Rediacc operates on its own infrastructure, excluding the On-Premise Software and anything running on the Customer's Machines.
+- "Monthly Uptime Percentage" means the total minutes in a calendar month minus the minutes of Downtime, divided by the total minutes in that month, excluding the minutes of the events in Section 5.
+- "Monthly Fee" means the fee paid for the Subscription for the affected month (for annual billing, one twelfth of the annual fee).
+- "Service Credit" means a credit, calculated as a percentage of the Monthly Fee, applied against future fees.
+
+3. Availability Commitment
+
+Rediacc will use commercially reasonable efforts to make the Covered Service available with a Monthly Uptime Percentage of at least 99.5%.
+
+4. Service Credits
+
+If the Monthly Uptime Percentage falls below the commitment, the Customer is eligible for the following Service Credit:
+
+- below 99.5% but at least 99.0%: 10% of the Monthly Fee
+- below 99.0%: 25% of the Monthly Fee
+
+The total Service Credits for a month will not exceed 25% of the Monthly Fee. Service Credits are applied to future invoices. Together they lower one invoice by at most half; the rest moves to the following invoices. They are a reduction of future fees, have no cash value, are not paid in money and cannot be transferred. If the Subscription ends while a Service Credit is open, we extend the Subscription free of charge by the days that the credit pays for at your last price. You may decline this. This time is part of the service you paid for.
+
+5. Exclusions
+
+Downtime does not include unavailability caused by:
+
+- scheduled maintenance announced at least forty-eight (48) hours in advance, up to four (4) hours a month
+- emergency maintenance needed to address a security vulnerability or an active attack
+- events beyond Rediacc's reasonable control, including failures of the internet or of third-party networks, and broad outages of the infrastructure, network and cloud providers on which the Covered Service runs
+- the Customer's Machines, networks, software, configuration or credentials, or any act or omission of the Customer or its Authorized Users
+- suspension or termination under the Terms of Service, or use in breach of the Acceptable Use Policy
+- experimental features, or the Customer's use of an unsupported version of the On-Premise Software
+
+These exclusions apply only to the calculation of the Monthly Uptime Percentage and of Service Credits. They do not limit your rights under Sections 18 and 19 of the Terms of Service. We must show that an exclusion applies.
+
+6. Claiming a Service Credit
+
+To receive a Service Credit, the Customer must send a request to contact@rediacc.com <mailto:contact@rediacc.com> with the subject "SLA credit" within sixty (60) days after the end of the affected month, stating the dates and times of the Downtime and the affected requests. Rediacc confirms or declines the request based on its monitoring within thirty (30) days. We may set off Service Credits against overdue fees. The rights in Section 7 do not depend on this request.
+
+7. Other rights
+
+A Service Credit is a fixed reduction of the fee for the missed availability. It counts towards any further reduction and towards damages for the same event. Your other rights under the law and under Sections 18, 19 and 21 of the Terms of Service remain. If the Monthly Uptime Percentage falls below 99.0% in three (3) consecutive months, you may terminate the Subscription in text form, and we refund the fees paid for the time after the end. This does not affect the credit for an outage of more than 48 consecutive hours under Section 2.2 of the Cancellation & Refund Policy <https://www.rediacc.com/en/refund-policy>: for the same outage the Customer receives the higher of the two credits, not both.
+
+8. Source of This SLA
+
+Portions of this SLA are adapted from the Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), published by Common Paper, Inc. under the Creative Commons Attribution 4.0 International license (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). The text has been modified: it is restructured, shortened and adapted to the Services. Common Paper, Inc. does not endorse this SLA.
+
+Questions?
+
+For questions about this Service Level Agreement, or to claim a Service Credit, contact us at contact@rediacc.com <mailto:contact@rediacc.com>.

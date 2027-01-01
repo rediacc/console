@@ -4,6 +4,7 @@
  */
 
 export { TELEMETRY_ATTRIBUTES, TELEMETRY_SUBSCRIPTION_SOURCES } from './attributes.js';
+export { errorToAttributes } from './error-attributes.js';
 // Types
 export type {
   TelemetryConfig,
@@ -14,12 +15,10 @@ export type {
 
 // Utilities
 export {
-  anonymizeArgs,
   anonymizeEmail,
   anonymizeObject,
   anonymizeValue,
   enrichAttributes,
-  errorToAttributes,
   extractApiEndpoint,
   generateSessionId,
   isSensitiveKey,

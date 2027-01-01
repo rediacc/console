@@ -1,0 +1,51 @@
+---
+title: "Configurarea cheii SSH"
+description: "Configurați cheia SSH pentru ca rdc să se poată conecta la serverele dumneavoastră fără parole."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: ro
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: configurarea cheii SSH](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Configurarea cheii SSH
+
+Cheile SSH vă permit să ajungeți la servere fără parole. Este SSH obișnuit, independent de `rdc`: generați o singură cheie pe laptop, apoi o autorizați pe fiecare server.
+
+## Cum funcționează
+
+![Generați o cheie, apoi autorizați-o pe fiecare server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Generați** o cheie SSH pe laptop. O singură dată, pentru totdeauna.
+2. **Autorizați-o** pe fiecare server cu `ssh-copy-id`. Repetați pentru fiecare server.
+
+## Pasul 1: generați o cheie
+
+Dacă aveți deja o cheie pe care vreți să o folosiți, săriți peste acest pas. Altfel:
+
+<TutorialStep number={1} />
+
+`ed25519` este alegerea modernă implicită: mică, rapidă și bine acceptată.
+
+## Pasul 2: autorizați primul server
+
+<TutorialStep number={2} />
+
+Înlocuiți `<user>` și `<server-ip>` cu utilizatorul SSH și adresa IP ale serverului. Vi se va cere parola serverului pentru ultima dată. După aceea, autentificarea cu parolă nu mai este necesară.
+
+## Pasul 3: autorizați celelalte servere
+
+<TutorialStep number={3} />
+
+Repetați `ssh-copy-id` pentru fiecare sistem pe care îl administrați. SSH nu are nevoie de nimic altceva. În tutorialul următor, `rdc` folosește această cheie automat.
+
+---
+
+Mai departe: [Adăugarea primului server](/ro/docs/tutorial-add-server).

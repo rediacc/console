@@ -1,0 +1,106 @@
+---
+/**
+ * The /for-ai-agents film's four terminal lines, drawn on the page as a small dark terminal and captioned as an
+ * illustration: an agent's command on an original is refused, and the same agent forks a copy instead. The lines
+ * are commands and the CLI's own message, so they stay literal (agent-guardrails.ts); only the caption is copy.
+ */
+import ProductFrame from '../visual/ProductFrame.astro';
+import { AGENT_PROMPT, AGENT_TERMINAL_LINES } from './agent-guardrails';
+
+interface Props {
+  caption: string;
+}
+
+const { caption } = Astro.props;
+---
+
+<figure class="agt-term">
+  <ProductFrame variant="terminal">
+    <ol class="agt-term-lines">
+      {
+        AGENT_TERMINAL_LINES.map((line) => (
+          <li class:list={['agt-term-line', `agt-term-line--${line.kind}`]}>
+            {(line.kind === 'command' || line.kind === 'ok') && (
+              <span class="agt-term-prompt">{AGENT_PROMPT}</span>
+            )}
+            {line.kind === 'refused' && (
+              <span class="agt-term-mark" aria-hidden="true">
+                &#10007;
+              </span>
+            )}
+            <code>{line.text}</code>
+            {line.kind === 'ok' && (
+              <span class="agt-term-mark" aria-hidden="true">
+                &#10003;
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </ProductFrame>
+  <figcaption class="agt-term-caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .agt-term {
+    max-width: 40rem;
+    margin: var(--space-8) auto 0;
+  }
+
+  .agt-term-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Inline runs, so a long line wraps under its own mark and prompt instead of dropping them onto a line alone. */
+  .agt-term-line {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .agt-term-prompt,
+  .agt-term-line--refused .agt-term-mark {
+    margin-right: var(--space-2);
+  }
+
+  .agt-term-line--ok .agt-term-mark {
+    margin-left: var(--space-2);
+  }
+
+  .agt-term-line code {
+    min-width: 0;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: none;
+    padding: 0;
+  }
+
+  .agt-term-prompt {
+    color: var(--color-text-on-dark-muted);
+  }
+
+  .agt-term-line--refused,
+  .agt-term-line--hint {
+    opacity: 0.85;
+  }
+
+  /* The terminal is dark in both themes, so its marks take the red and the green for dark grounds. */
+  .agt-term-line--refused .agt-term-mark {
+    color: var(--color-status-red);
+  }
+
+  .agt-term-line--ok .agt-term-mark {
+    color: var(--color-success-on-dark);
+  }
+
+  .agt-term-caption {
+    margin-top: var(--space-3);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+</style>

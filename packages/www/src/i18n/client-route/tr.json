@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Sözleşmeleri buradan feshet",
+        "intro": "Buradan ücretli bir planı oturum açmadan feshedebilirsiniz. Plan, ödediğiniz sürenin sonuna kadar devam eder. Tarih ve saati içeren bir e-posta hemen gönderilir.",
+        "button": "Şimdi feshet",
+        "declaration": "Aşağıda belirtilen sözleşmeyi feshediyorum.",
+        "doneTitle": "Fesih bildiriminiz ulaştı",
+        "otherAsk": "Son 14 gün içinde bireysel müşteri olarak mı sipariş verdiniz?"
+      },
+      "withdraw": {
+        "title": "Sözleşmeden cay",
+        "intro": "Bireysel müşteri olarak sipariş verdiyseniz 14 gün içinde gerekçe göstermeden cayabilirsiniz. Son gün hafta sonuna veya resmî tatile denk gelirse bir sonraki iş günü geçerlidir. Tarih ve saati içeren bir e-posta hemen gönderilir.",
+        "button": "Caymayı onayla",
+        "declaration": "Aşağıda belirtilen sözleşmeden cayıyorum.",
+        "doneTitle": "Cayma bildiriminiz ulaştı",
+        "otherAsk": "Daha uzun süredir devam eden bir planı mı sonlandırmak istiyorsunuz?"
+      },
+      "fields": {
+        "name": "Ad soyad",
+        "accountEmail": "Hesabınızın e-posta adresi",
+        "contractRef": "Fatura veya sözleşme numarası (isteğe bağlı)",
+        "cause": "Fesih türü",
+        "reason": "Gerekçe",
+        "when": "Sözleşmenin sonu",
+        "day": "Gün",
+        "receiptEmail": "Onay için başka bir e-posta adresi (isteğe bağlı)"
+      },
+      "hints": {
+        "accountEmail": "Sözleşmenizi bununla buluruz.",
+        "contractRef": "Faturanızda yazar. Sözleşmeyi bu numara olmadan da buluruz.",
+        "receiptEmail": "Aksi hâlde onay, hesabınızın adresine gider."
+      },
+      "cause": {
+        "ordinary": "Olağan fesih",
+        "forCause": "Haklı nedenle fesih"
+      },
+      "when": {
+        "earliest": "Mümkün olan en erken tarihte",
+        "day": "Belirli bir günde"
+      },
+      "sending": "Gönderiliyor...",
+      "errors": {
+        "required": "Lütfen adınızı ve hesabınızın e-posta adresini girin.",
+        "day": "Lütfen günü seçin.",
+        "failed": "Bildiriminiz bize ulaşmadı. Lütfen yeniden deneyin veya bize e-posta gönderin."
+      },
+      "done": {
+        "mail": "Size e-postayla bir onay gönderdik. Onu buradan da kaydedebilirsiniz.",
+        "noMail": "Bildiriminizi aldık, ancak e-posta henüz gönderilemedi. Lütfen onayı buradan kaydedin.",
+        "save": "Onayı kaydet",
+        "received": "Alındığı zaman",
+        "reference": "Referans",
+        "next": "Hesap sahibi ayrıca işlemi hemen gerçekleştiren bir düğme içeren bir e-posta alır. Düğme kullanılmazsa işlemi ekibimizden biri yapar. Her iki durumda da beyanınız yukarıda gösterilen zamandan itibaren geçerlidir."
+      },
+      "byMail": "Bize yazabilirsiniz de:"
+    },
     "downloads": {
       "meta": {
         "title": "Tüm Platformlar İçin Rediacc CLI'yi İndirin | Rediacc",
@@ -47,13 +103,32 @@
       },
       "installation": {
         "title": "Kurulum Talimatları",
-        "cli": "CLI: Sisteminiz için dosyayı indirin. Linux/macOS'ta terminal açıp chmod +x dosyaadi komutu çalıştırarak çalıştırılabilir hale getirin. Sonra /usr/local/bin'e taşıyın."
+        "cli": "CLI: Sisteminiz için dosyayı indirin. Linux/macOS'ta bir terminal açın ve dosyayı çalıştırılabilir yapmak için 'chmod +x filename' komutunu çalıştırın. Ardından dosyayı /usr/local/bin dizinine taşıyın."
       },
+      "closedPlaces": "Bu yazılım şifreleme içerir. Avrupa Birliği hukuku, yazılımın Rusya, Belarus ve Kuzey Kore'ye verilmesini ve orada kullanılmasını yasaklar. Oralarda lisans verilmez.",
       "requirements": {
         "title": "Sistem Gereksinimleri",
         "windows": "Windows 10 veya üzeri (64-bit)",
         "macos": "macOS 11 (Big Sur) veya üzeri",
         "linux": "Modern Linux dağıtımı (glibc 2.28+)"
+      },
+      "mobile": {
+        "title": "İmzasız test sürümleri",
+        "description": "Rediacc mobil uygulamasının en güncel main dalından derlenmiş test sürümleri. İmzalı değiller ve henüz App Store ya da Google Play'de yoklar; kurmadan önce SHA-256 sağlama toplamını karşılaştırın.",
+        "checksum": "SHA-256 sağlama toplamı",
+        "pending": "Henüz yayınlanmadı",
+        "androidApk": {
+          "name": "Android hata ayıklama APK'sı",
+          "note": "Android telefona ya da emülatöre doğrudan kurulur."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (imzasız)",
+          "note": "Google Play'in kabul ettiği biçim. Test için bundletool ile kullanılır."
+        },
+        "iosSimulator": {
+          "name": "iOS Simülatör derlemesi",
+          "note": "Xcode'daki Simülatör için sıkıştırılmış bir .app. iPhone'da çalışmaz."
+        }
       }
     },
     "install": {

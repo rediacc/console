@@ -1,0 +1,51 @@
+---
+title: "Konfigurera SSH-nycklar"
+description: "Konfigurera din SSH-nyckel så att rdc kan ansluta till dina servrar utan lösenord."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: sv
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: konfigurera SSH-nycklar](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Konfigurera SSH-nycklar
+
+Med SSH-nycklar når du dina servrar utan lösenord. Det är vanlig SSH, oberoende av `rdc`: du skapar en nyckel på din bärbara dator och godkänner den sedan på varje server.
+
+## Så fungerar det
+
+![Skapa en nyckel och godkänn den sedan på varje server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Skapa** en SSH-nyckel på din bärbara dator. En enda gång, för alltid.
+2. **Godkänn** den på varje server med `ssh-copy-id`. Upprepa för varje server.
+
+## Steg 1: Skapa en nyckel
+
+Om du redan har en nyckel som du vill använda kan du hoppa vidare. Annars:
+
+<TutorialStep number={1} />
+
+`ed25519` är dagens standardval: liten, snabb och med brett stöd.
+
+## Steg 2: Godkänn nyckeln på din första server
+
+<TutorialStep number={2} />
+
+Byt ut `<user>` och `<server-ip>` mot SSH-användaren och IP-adressen för din server. Du blir ombedd att ange serverns lösenord en sista gång. Därefter behövs inte längre lösenordsautentisering.
+
+## Steg 3: Godkänn nyckeln på övriga servrar
+
+<TutorialStep number={3} />
+
+Upprepa `ssh-copy-id` för varje maskin som du hanterar. Mer än så behöver SSH inte. I nästa handledning använder `rdc` den här nyckeln automatiskt.
+
+---
+
+Nästa: [Lägg till din första server](/sv/docs/tutorial-add-server).

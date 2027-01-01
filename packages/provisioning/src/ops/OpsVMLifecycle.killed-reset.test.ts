@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OpsCommandRunner } from './OpsCommandRunner';
-import { OpsVMLifecycle } from './OpsVMLifecycle';
 import type { OpsVMExecutor } from './OpsVMExecutor';
+import { OpsVMLifecycle } from './OpsVMLifecycle';
 
 // WHY THIS FILE EXISTS. Console CI run 33937342780: `renet ops up` blew its budget, we SIGTERM'd it, and `resetVMs` reported SUCCESS at 1800.8s anyway. `ops up` treats Ceph provisioning as non-fatal, so a kill mid-provision still leaves SSH-reachable VMs and still prints "Cluster started successfully" -- the readiness probe passed on a half-built fleet. The suite then died a
 // second later on a Ceph error that named Ceph rather than the budget, which is what made it expensive: every hypothesis pointed at storage, and the cause was that the caller had been told a killed operation succeeded.

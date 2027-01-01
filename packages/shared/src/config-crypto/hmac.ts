@@ -5,8 +5,8 @@
  * Verified on pull to detect tampering.
  */
 
-import { exportAesKey, fromBase64, toBase64 } from './aes.js';
-import { HMAC_ALGORITHM } from './constants.js';
+import { fromBase64, toBase64 } from './aes.js';
+import { cekMacKey } from './cek-companions.js';
 
 /** Extract ArrayBuffer from Uint8Array. */
 function buf(data: Uint8Array): ArrayBuffer {
@@ -17,18 +17,11 @@ function buf(data: Uint8Array): ArrayBuffer {
 }
 
 /**
- * Import a CryptoKey (AES-GCM) as an HMAC key.
- * Uses the raw key bytes — the AES key doubles as the HMAC key for simplicity.
+ * The CEK's bytes as an HMAC-SHA256 key — the AES key doubles as the HMAC key. A non-extractable
+ * CEK brings its HMAC companion (cek-companions.ts).
  */
-async function importHmacKey(cek: CryptoKey): Promise<CryptoKey> {
-  const rawKey = await exportAesKey(cek);
-  return crypto.subtle.importKey(
-    'raw',
-    buf(rawKey),
-    { name: 'HMAC', hash: HMAC_ALGORITHM },
-    false,
-    ['sign', 'verify']
-  );
+function importHmacKey(cek: CryptoKey): Promise<CryptoKey> {
+  return cekMacKey(cek);
 }
 
 /**

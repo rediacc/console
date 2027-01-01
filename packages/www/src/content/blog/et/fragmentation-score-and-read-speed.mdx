@@ -1,0 +1,82 @@
+---
+title: "Kõrge fragmentatsiooniskoor ei tähenda aeglast lugemist. Me mõõtsime."
+description: "Hõivatud hoidlad ja nende pikaealised koopiad näitavad salvestusraportis kõrget fragmentatsiooniskoori. SSD-del ei maksnud see meie testis lugemiskiiruses midagi ja forgid jagavad kettaruumi edasi."
+author: Rediacc
+publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
+category: guide
+tags:
+  - storage
+  - performance
+  - benchmarks
+  - monitoring
+featured: false
+language: et
+audience: "Meeskonnad, kes käitavad Rediacci hoidlates andmebaase ja hõivatud konteinereid ning loevad salvestusraportit"
+readerProblem: "Salvestusraport märgib tihedalt kirjutatavad hoidlad kõrge fragmentatsiooniskooriga ja esimene tung on teha koristus, mis võib asju aeglustada või ketta täis ajada."
+benefit: "Pikaealised, tihedalt kirjutatavad hoidlad ja nende koopiad jäävad SSD-del kiireks ning kettakasutus püsib ettearvatav, sest miski ei kirjuta jagatud andmeid ümber."
+proofSource:
+  - packages/www/src/content/blog/en/fragmentation-score-and-read-speed.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
+---
+
+> **Lühidalt.** Meeskonnad, kes käitavad Rediaccis andmebaase, näevad oma kõige hõivatumatel hoidlatel kõrget fragmentatsiooniskoori ja mõtlevad, kas lugemine aeglustub ja kas peaks koristama. Meie testis SSD-salvestusel luges 16 korda kõrgema skooriga hoidla sama kiiresti (149 MB/s versus 143 MB/s) ja vastas väikestele juhuslikele lugemistele kiiremini (719 versus 957 mikrosekundit), seega skoor ei nõua mingit tegevust ja forgid jagavad oma kettaruumi edasi.
+
+## Probleem
+
+`rdc machine status --storage-health` näitab iga hoidla suurust, kui suur osa sellest on unikaalne, ja fragmentatsiooniskoori. Andmebaasid ja konteinerite töökoormused kirjutavad terve päeva väikeste juhuslike tükkidena, nii et nende hoidlad näitavad kõrget skoori, sageli sildiga „high".
+
+Pöörlevate ketaste aastatest pärit refleks on defragmentida. Koopiaid täis masinas on sel refleksil hind: koristus, mis andmeid ümber kirjutab, annaks igale forgile ja hetktõmmisele oma privaatse koopia andmetest, mida need praegu jagavad. Kettakasutus hüppaks üles ja peaaegu täis masinas jääks koristus poolele teele pidama.
+
+Päris küsimus on, kas skoor maksab üldse midagi.
+
+## Mis muutub
+
+- **SSD-del lugemiskaristust pole.** Kõrge skoor ei aeglusta välkmälul rakenduse lugemisi, seega hõivatud ja pikaealised hoidlad jäävad aja jooksul kiireks.
+- **Kettakasutus püsib ettearvatav.** Rediaccil pole defragmentimiskäsku, nii et miski ei kirjuta jagatud andmeid ümber ning forgid ja hetktõmmised jagavad ruumi edasi.
+- **Parem number, mida jälgida.** Veerg Divergence näitab, kui suur osa hoidlast on ainult tema oma, ehk kui palju ketast koristus tegelikult vabastaks.
+
+Iga veergu selgitab [salvestuse jälgimise juhend](/et/docs/monitoring-storage).
+
+## Kuidas see välja näeb
+
+```bash
+rdc machine status --storage-health
+```
+
+Loe veerge selles järjekorras:
+
+1. **Allocated** ja **Unique**: mida hoidla kogumis hõivab ja osa, mis kuulub ainult talle.
+2. **Divergence**: sellele hoidlale unikaalne osa. Värske fork on 0% lähedal, sest jagab peaaegu kõike oma vanemaga. Hoidla, kuhu on pärast forkimist palju kirjutatud, liigub 100% poole.
+3. **Frag**: informatiivne. Kõrge andmebaaside ja konteinerite töökoormuste all ega ennusta SSD-del lugemiskiirust.
+
+Koristamisel asuvad baidid seal, kus divergence on kõrge. Madala divergence'iga hoidla kustutamine ei vabasta peaaegu midagi, sest selle andmed on jagatud.
+
+## Tõendid
+
+Mõõdetud töötaval tootmismasinal. Kaks hoidlat skaala vastasotstes, üks teisest 16 korda kõrgema fragmentatsiooniskooriga. Lugemised läksid otse kettale, vahemälust mööda.
+
+| Mõõdik | Kõrge skoor | Madal skoor |
+|---|---|---|
+| Järjestikune lugemine | **149 MB/s** | 143 MB/s |
+| Juhusliku 4K lugemise latentsus | **719 µs** | 957 µs |
+| Juhuslikke 4K lugemisi sekundis | **1390** | 1045 |
+| Kogu hoidla taustaskaneerimine | 3,19 s | 0,74 s |
+
+Fragmenteeritum hoidla ei olnud aeglasem; väikesed erinevused tulenevad failisuurusest ja vahemälust. Ainus mõõdetav kulu on paar sekundit taustaskaneerimise aega, mis mõjutab selliseid töid nagu salvestusraport, mitte rakendust.
+
+Masin oli jagatud hostil asuv SSD-põhine virtuaalserver, mis seab mõlemale hoidlale absoluutse lae umbes 145 MB/s ja 1000 lugemist sekundis.
+
+## Piirid
+
+- **Ainult välkmälu.** Tulemus kehtib SSD-de kohta. Pöörlevatel ketastel maksab fragmentatsioon otsinguajas ja skoor väärib rohkem tähelepanu.
+- **Üks masin, kaks hoidlat.** Teine riistvara annab teised absoluutsed numbrid. Leid on kõrge ja madala skoori võrdlus.
+- **Taustaskaneerimised kasvavad koos skooriga.** Tööd, mis käivad läbi terve hoidla, näiteks salvestusskaneerimine, võtavad kõige fragmenteeritumate puhul mõne sekundi kauem.
+- **Käsitsi koristust pole.** Meeskonnal, kes tahab madalamat skoori, pole selleks Rediacci käsku, ja see on teadlik valik.
+
+## Järgmine samm
+
+Käivita masinas `rdc machine status --storage-health` ja loe kõigepealt Divergence veergu, [salvestuse jälgimise juhend](/et/docs/monitoring-storage) kõrval lahti.

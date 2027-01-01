@@ -2,10 +2,14 @@ import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_URL } from '../config/constants';
+import { createTranslator } from '../i18n/utils';
+import { makeBlogWord } from '../utils/blog-words';
 import { getBaseSlug } from '../utils/slug';
 
 export async function GET(context: APIContext) {
   const blog = await getCollection('blog');
+  const { t } = createTranslator('en');
+  const nameOf = makeBlogWord(t);
 
   // Filter for English posts only for the main RSS feed
   const englishPosts = blog
@@ -18,7 +22,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: 'Rediacc Blog',
-    description: 'Infrastructure automation, disaster recovery, and system portability insights',
+    description: t('pages.blog.subtitle'),
     site: context.site ?? SITE_URL,
     items: englishPosts.map((post) => ({
       title: post.data.title,
@@ -26,7 +30,7 @@ export async function GET(context: APIContext) {
       link: `/en/blog/${getBaseSlug(post.id)}?utm_source=rss&utm_medium=feed&utm_campaign=blog`,
       pubDate: post.data.publishedDate,
       author: post.data.author,
-      categories: [...post.data.tags, post.data.category],
+      categories: [...new Set([...post.data.tags, post.data.category])].map(nameOf),
     })),
     customData: '<language>en</language>',
     stylesheet: false,

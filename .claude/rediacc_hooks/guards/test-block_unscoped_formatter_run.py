@@ -6,14 +6,17 @@ Both directions, because a one-sided control is satisfiable by a broken guard: o
 
 import ast
 import json
+import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 import typing
 
 import _hookpath
 
 from rediacc_hooks import hookio
+from rediacc_hooks.guards import _harness
 from rediacc_hooks.guards import block_unscoped_formatter_run as guard
 
 HERE = pathlib.Path(__file__).resolve()
@@ -129,7 +132,7 @@ CASES = [
 
 
 def answer(cmd):
-    p = subprocess.run(
+    p = _harness.run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}, "cwd": str(ROOT)}),
         capture_output=True,
@@ -216,6 +219,31 @@ print(
     "%-42s %s (%d/%d EMPTY cases go red, %d/%d WHOLE TREE cases unaffected)"
     % ("mutation: DEFECT planted", "ok" if red else "*** FAIL ***", flipped, empties, still, rooted)
 )
+
+# A `cd -P <link>/..` lands where the kernel steps, the link target's parent; a plain `cd <link>/..` is bash's logical step back to the directory the link sits in (class sweep of 2026-12-02). Read as text, the `-P` form was refused as the whole tree.
+with tempfile.TemporaryDirectory() as _tmp:
+    _top = pathlib.Path(os.path.realpath(_tmp))
+    subprocess.run(["git", "init", "-q", str(_top)], check=True)
+    (_top / "a" / "b").mkdir(parents=True)
+    (_top / "l").symlink_to(_top / "a" / "b")
+    for name, cmd, want_rc in (
+        ("cd -P link/.. is the link target's parent", "cd -P l/.. && ruff format .", 0),
+        ("CONTROL: cd link/.. is the tree's root", "cd l/.. && ruff format .", 2),
+    ):
+        p = _harness.run(
+            GUARD_ARGV,
+            input=json.dumps({"tool_input": {"command": cmd}, "cwd": str(_top)}),
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=str(_top),
+        )
+        ok = p.returncode == want_rc
+        fails += not ok
+        print(
+            "%-42s want=rc %d got=rc %d %s"
+            % (name, want_rc, p.returncode, "ok" if ok else "*** FAIL ***")
+        )
 
 # Zero cases would be a green that verified nothing.
 if blocked == 0 or allowed == 0:

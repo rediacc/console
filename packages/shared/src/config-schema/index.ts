@@ -15,10 +15,14 @@
  */
 
 export * from './coverage.js';
+export * from './merge3.js';
 export * from './migrations/index.js';
 export * from './normalize.js';
 export * from './payload.js';
+export { type PreviewBuild, PreviewBuildSchema } from './preview-schema.js';
 export * from './repo-names.js';
+export * from './schema-tree.js';
+export * from './schema-tree-values.js';
 export * from './schemas.js';
 export * from './sensitivity.js';
 export * from './state-schema.js';

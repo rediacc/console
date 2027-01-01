@@ -435,6 +435,9 @@ def test_discovery_outside_a_checkout_refuses_rather_than_reporting_nothing(tmp_
 def test_the_real_corpus_is_a_subset_of_what_git_tracks():
     found = set(ps.discover(ROOT, GLOBALS))
     tracked = set(gitx.ls_files(root=ROOT))
+    for sub in ps.SCANNED_SUBMODULES:
+        if (ROOT / sub / ".git").exists():
+            tracked |= {sub + "/" + f for f in gitx.ls_files(root=ROOT / sub)}
     assert found <= tracked
     assert len(found) > 2000
 
@@ -1540,9 +1543,13 @@ def test_the_gate_selftest_passes():
     assert ps.selftest() == 0
 
 
-def test_the_entry_point_is_executable_and_declares_its_gate_header():
+def test_the_entry_point_is_executable_and_its_module_declares_the_gate_header():
+    """The `---- gate ----` header lives in the module, which `gen:gates` runs directly; the by-path entry is a shim that must stay executable with a shebang."""
     entry = pathlib.Path(ROOT) / ".ci" / "scripts" / "quality" / "check_prose_style.py"
-    text = entry.read_text(encoding="utf-8")
+    assert entry.read_bytes()[:2] == b"#!", "the entry point has no shebang"
+    assert os.access(entry, os.X_OK), "the entry point is not executable"
+    module = pathlib.Path(ROOT) / ".ci" / "rediacc_ci" / "quality" / "prose_style.py"
+    text = module.read_text(encoding="utf-8")
     assert "---- gate ----" in text
     assert "---- end gate ----" in text
     assert "lane: quality-content" in text
@@ -1592,6 +1599,18 @@ def test_a_quote_key_is_skipped_only_in_the_exception_list():
         assert why is None, path
         assert [ln.lineno for ln in lines] == [1], path
     assert "quote" not in ps.JSON_SKIP_KEYS
+
+
+def test_the_casing_baseline_findings_array_is_identifiers_not_prose():
+    """The casing gate's baseline holds finding ids whose token is product copy (`Verify Your Identity`). Control first: the same element under another key, or in another file, is read as prose."""
+    text = '{\n  "findings": [\n    "auth:reauth.title title-case:Verify Your Identity"\n  ],\n  "other": [\n    "Verify Your Identity"\n  ]\n}\n'
+    listed = ".ci/config/account-i18n-casing.json"
+    lines, why = ps.extract(listed, text)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [6]
+    lines, why = ps.extract(".ci/config/other.json", text)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [3, 6]
 
 
 def _cache_rules(pattern):
@@ -1754,3 +1773,81 @@ def test_move_a_stub_planted_with_the_cache_warm_rekeys_the_findings(tmp_path):
         assert ps.run_check(root, GLOBALS, RULES, [new_rel, old_rel], as_json=True) == 0, (
             "with the cache warm, the planted stub must still re-key the findings to the old path"
         )
+
+
+def test_a_checked_out_scanned_submodule_contributes_its_tracked_files():
+    """`git ls-files` at the root stops at a gitlink, so each scanned submodule is listed from inside it."""
+    for sub in ps.SCANNED_SUBMODULES:
+        if not (ROOT / sub / ".git").exists():
+            continue
+        assert any(f.startswith(sub + "/") for f in ps.tracked_files(ROOT)), sub
+
+
+def test_the_private_exclusion_keeps_ai_lab_in_the_corpus():
+    """`private/` is excluded subtree by subtree, so ai-lab prose is judged while the other private submodules stay out."""
+    assert ps.admitted("private/ai-lab/README.md", GLOBALS)
+    assert ps.admitted("private/ai-lab/src/x.ts", GLOBALS)
+    assert not ps.admitted("private/account/README.md", GLOBALS)
+    assert not ps.admitted(".ci/rediacc_ci/private/x.py", GLOBALS)
+    assert "private" not in GLOBALS["exclude_dirs"]
+
+
+def test_the_pin_registry_scans_ai_lab():
+    pins = json.loads((ROOT / ".ci/config/pins.json").read_text(encoding="utf-8"))
+    assert "private/ai-lab" in pins["submodules"]["scanned"]
+
+
+def test_a_prose_element_in_the_casing_findings_array_is_still_judged():
+    """Review 8a627fd3.1: only an element with the finding-id shape is skipped. Control first: the old whole-array skip passes the sentence unread, and the id-shape skip reads it."""
+    text = (
+        '{\n  "findings": [\n    "auth:reauth.title title-case:Verify Your Identity",\n'
+        '    "Did you run it? Then your change is ready."\n  ]\n}\n'
+    )
+    old = ps.json_prose_lines(text, ps.DEFAULT_MARKERS, frozenset(("findings",)))
+    assert old == [], "the whole-array skip reads nothing, so the sentence is exempt"
+    listed = ".ci/config/account-i18n-casing.json"
+    lines, why = ps.extract(listed, text)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [4]
+
+
+def test_an_id_prefixed_sentence_in_the_casing_findings_array_is_still_judged():
+    """Review 8f0bfc7e.1 and .2: the id pattern is anchored at both ends, so an element that starts like an id and runs on into a sentence is read as prose. Control: every real id of the baseline is still skipped."""
+    listed = ".ci/config/account-i18n-casing.json"
+    head = '{\n  "findings": [\n    "%s"\n  ]\n}\n'
+    sentence = "ns:key title-case:Verify. Did you run it? Then it is ready."
+    lines, why = ps.extract(listed, head % sentence)
+    assert why is None
+    assert [ln.lineno for ln in lines] == [3], "the id-prefixed sentence must be scanned"
+    real = json.loads((ROOT / listed).read_text(encoding="utf-8"))["findings"]
+    assert real, "the baseline holds no ids, so the control proves nothing"
+    for fid in real:
+        lines, why = ps.extract(listed, head % fid)
+        assert (why, lines) == (None, []), fid
+
+
+def test_a_submodule_that_is_not_checked_out_is_unread_and_not_fixed(tmp_path):
+    """The GitHub content job skips private/ai-lab; its baselined rows read as fixed there and reded a clean tree (2026-12-24)."""
+    sub = ps.SCANNED_SUBMODULES[0]
+    root = _repo(tmp_path, {"a.md": "Did you run the tests?\n"})
+    lab = root / sub
+    lab.mkdir(parents=True)
+    (lab / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    rel = sub + "/b.md"
+    (root / rel).write_text("Did you check it?\n", encoding="utf-8")
+    ps.run_check(root, GLOBALS, RULES, ["a.md", rel], write_baseline=True)
+    before = ps.load_baseline(root)
+    assert {path for path, _rule in before.values()} == {"a.md", rel}
+
+    (root / rel).unlink()
+    (lab / ".git").unlink()
+    assert ps.unlisted_submodules(root) == (sub + "/",)
+    assert ps.run_check(root, GLOBALS, RULES, []) == 0
+    firing = {fid for fid, (path, _rule) in before.items() if path == "a.md"}
+    assert ps.drain_baseline(root, before, firing) == ([], [])
+    assert ps.load_baseline(root) == before, "a drain here must not forget the unread rows"
+
+    # CONTROL: checked out, and the file fixed: the row is stale and reds.
+    (lab / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    assert ps.unlisted_submodules(root) == ()
+    assert ps.drain_baseline(root, before, firing)[0] == sorted(set(before) - firing)

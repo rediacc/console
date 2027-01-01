@@ -1,0 +1,98 @@
+---
+title: "Varmuuskopiointi ja palautus"
+description: "Kopioi käynnissä oleva säilö toiselle koneelle, ota ensimmäinen pois käytöstä ja palauta tiedot."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: fi
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: varmuuskopiointi ja palautus](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Varmuuskopiointi ja palautus
+
+Sovelluksesi on tuotannossa. Varmuuskopioi se. `rdc` kopioi koko säilön, eli sovelluksen, sen tietokannan, tiedostot ja konfiguraation, toiselle koneelle ja palauttaa sen, kun ensimmäinen kone on poissa.
+
+Tämä opetusohjelma ei vain kuvaile sitä. Se tekee sen kahdella oikealla koneella ja lukee lopuksi tiedot takaisin.
+
+## Kolme vaihetta
+
+![Kopioi, palauta, todista](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Kopioi** säilö hallitsemallesi koneelle.
+2. **Palauta** kopio omaksi säilökseen.
+3. **Todista** se lukemalla tietosi takaisin.
+
+## Vaihe 1: Tiedot, joiden on säilyttävä
+
+<TutorialStep number={1} />
+
+Kaikkea alla olevaa arvioidaan tätä yhtä riviä vasten. Etsi se uudelleen vaiheessa 7.
+
+## Vaihe 2: Kopioi säilö toiselle koneelle
+
+<TutorialStep number={2} />
+
+[Erotussiirron opetusohjelma](/fi/docs/tutorial-delta-transfer) näyttää tämän lisäävän puolen käytännössä.
+
+Artefakti ei ole käynnissä oleva säilö, ja juuri siksi vaihe 5 on olemassa.
+
+## Vaihe 3: Varmuuskopiokoneella on se
+
+<TutorialStep number={3} />
+
+## Vaihe 4: Katastrofi
+
+<TutorialStep number={4} />
+
+## Vaihe 5: Muuta artefakti säilöksi
+
+<TutorialStep number={5} />
+
+Tee tämä kerran konetta kohti ennen kuin tarvitset sitä. Konetta, jolle ei ole koskaan tehty koko kierrosta varmuuskopiosta palautukseen, ei ole varmuuskopioitu, vaikka lähetykset näyttäisivät onnistuvan. Palauttaminen uudella nimellä on turvallista myös koneella, joka palvelee liikennettä.
+
+## Vaihe 6: Liitä se
+
+<TutorialStep number={6} />
+
+## Vaihe 7: Tiedot säilyivät
+
+<TutorialStep number={7} />
+
+Aseta nämä kaksi vierekkäin. Vaihe 1, alkuperäisestä säilöstä ensisijaisella koneella:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Vaihe 7, säilöstä, jota ei ollut olemassa kaksi komentoa sitten, eri laitteistolla:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Siinä koko opetusohjelma. Ei raportti siitä, että varmuuskopiointi onnistui, vaan itse rivi luettuna takaisin toiselta koneelta.
+
+## Vaihe 8: Varmuuskopiot, joiden avulla voi palata taaksepäin
+
+<TutorialStep number={8} />
+
+Omassa asennuksessasi, kun tili on käytössä, komennot ovat kokonaisuudessaan:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+[Varmuuskopioinnin ja palautuksen opas](/fi/docs/backup-restore) käsittelee tilannevedokset, säilytyksen ja todentamisen kattavasti.
+
+---
+
+Seuraavaksi: [Verkko ja verkkotunnukset](/fi/docs/tutorial-networking).

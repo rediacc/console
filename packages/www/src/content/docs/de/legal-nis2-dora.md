@@ -1,74 +1,62 @@
 ---
 title: "NIS2 und DORA"
-description: "Wie Rediacc die Anforderungen der EU NIS2-Cybersicherheitsrichtlinie und der DORA-Verordnung zur digitalen operationellen Resilienz erfüllt."
+description: "Wie Rediacc die Anforderungen der EU-Cybersicherheitsrichtlinie NIS2 und der digitalen operationalen Resilienz nach DORA adressiert."
 category: "Legal"
 tags:
   - compliance
 subcategory: regulations
 order: 8
 language: de
-sourceHash: "9179eb8e594f2ed0"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "8703b08bc5497725"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
-NIS2 und DORA sind EU-Verordnungen, die Cybersicherheits- und operationelle Resilienzanforderungen an kritische Infrastruktur- und Finanzsektor-Organisationen stellen. Beide traten 2025 in Kraft und gelten breit über EU-Branchen hinweg.
+NIS2 und DORA legen Anforderungen an Cybersicherheit und operationale Resilienz für kritische Sektoren und den EU-Finanzsektor fest. Rediacc liefert technische Kontrollen und Vorfallbeweise. Die Einstufung als wesentliche Einrichtung, Risikobewertungen und Meldungen bleiben bei der Organisation.
 
-## NIS2-Richtlinie
+## NIS2
 
-Die Richtlinie zur Netz- und Informationssicherheit 2 (NIS2) legt Cybersicherheitsanforderungen für "wesentliche" und "wichtige" Einrichtungen in Sektoren wie Energie, Verkehr, Gesundheit, digitale Infrastruktur und öffentliche Verwaltung fest.
+Die [Richtlinie (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) betrifft „wesentliche“ und „wichtige“ Einrichtungen.
 
-Volltext: [Richtlinie (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj)
+| Anforderung | Rediacc-Fähigkeit |
+|-------------|--------------------|
+| Risikomanagement (Art. 21) | Verschlüsselung im Ruhezustand pro Repository, Isolation pro Repository, Maschinenzugriff nur per SSH, Audit-Log. |
+| Bewältigung von Vorfällen (Art. 21 Abs. 2 Buchst. b) | Netzwerk-Flow-Datensätze pro Repository und eine Untersuchungs-Zeitleiste mit ihnen sind für kostenpflichtige Tarife geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. |
+| Aufrechterhaltung des Betriebs (Art. 21 Abs. 2 Buchst. c) | `rdc repo push` und `rdc repo pull` an verschlüsselte Backup-Ziele sowie Forks für das Zurückrollen. |
+| Lieferkette (Art. 21 Abs. 2 Buchst. d) | Repository-Daten bleiben auf den Maschinen des Kunden, ausgenommen gehostete Backups und das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen. Gehostete Backups werden verschlüsselt bei Cloudflare, einem US-Unternehmen, gespeichert. Der Account-Dienst von Rediacc bleibt ein Lieferant, es sei denn, der Kunde betreibt ihn selbst. Mit Rediacc AI ist Anthropic ein weiterer Lieferant in der Kette. |
+| Netzwerksicherheit (Art. 21 Abs. 2 Buchst. e) | Ein Docker-Daemon und ein Netzwerk pro Repository. |
+| Verschlüsselung (Art. 21 Abs. 2 Buchst. h) | Jedes Repository im Ruhezustand mit eigenem Schlüssel verschlüsselt. Config-Store auf dem Client verschlüsselt. |
+| Zugriffskontrolle (Art. 21 Abs. 2 Buchst. i) | SSH-Schlüssel, API-Token mit Scope und IP-Bindung, optionale Zwei-Faktor-Authentifizierung. |
+| Meldung von Vorfällen (Art. 23) | Das Erklären eines Vorfalls startet die Uhren für 24 Stunden und 72 Stunden. Der Monat für den Abschlussbericht zählt ab der Meldung. |
 
-### NIS2-Anforderungszuordnung
+### Meldung von Vorfällen
 
-| NIS2-Anforderung | Rediacc-Fähigkeit |
-|-----------------|-------------------|
-| Risikomanagement-Maßnahmen (Art. 21) | LUKS2-Verschlüsselung im Ruhezustand, Netzwerkisolation pro Repository, ausschließlicher SSH-Zugang, Audit-Logging (70+ Ereignistypen einschließlich Maschinenoperationen) |
-| Vorfallsbehandlung (Art. 21(2)(b)) | 70+ Ereignistypen (Auth, Tokens, Config, Lizenzierung, Maschinenoperationen) bieten forensischen Trail. Repository-Isolation begrenzt den Wirkungsradius. |
-| Geschäftskontinuität (Art. 21(2)(c)) | `rdc repo push/pull` mit verschlüsseltem Multi-Destination-Backup. CoW-Snapshots für sofortiges Rollback. |
-| Lieferkettensicherheit (Art. 21(2)(d)) | Self-Hosting eliminiert SaaS-Lieferkettenrisiken. Kein Drittanbieter-Cloud-Provider verarbeitet Ihre Daten. |
-| Netzwerksicherheit (Art. 21(2)(e)) | Pro-Repository Docker Daemons, iptables-Regeln, Loopback-IP-Isolation (/26-Subnetze). |
-| Verschlüsselung (Art. 21(2)(h)) | Obligatorische LUKS2 AES-256-Verschlüsselung. Zero-Knowledge-Config-Store mit AES-256-GCM. |
-| Zugangskontrolle (Art. 21(2)(i)) | SSH-Schlüssel-Authentifizierung, bereichsbezogene API-Tokens mit IP-Bindung, Zwei-Faktor-Authentifizierung (TOTP). |
-| Vorfallsmeldung, 24h-Frühwarnung (Art. 23) | Audit-Logging ermöglicht schnelle Vorfallserkennung und -eingrenzung. |
+Declare incident hält den Zeitpunkt der Kenntnis fest und lässt von dort drei Uhren laufen: 24 Stunden für die Frühwarnung, 72 Stunden für die Meldung und einen Kalendermonat nach der Meldung für den Abschlussbericht. Ein signierter Bericht für jede Stufe in PDF, JSON und STIX 2.1, mit einer Feldzuordnung zur Richtlinie, ist geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar.
 
-### Lieferkettenrisiko
+Ob ein Vorfall erheblich ist und was an das CSIRT oder die zuständige Behörde gesendet wird, bleibt Einschätzung und Meldung des Kunden. Siehe [Reaktion auf Vorfälle](/de/docs/incident-response) und [Vorfallberichte](/de/docs/incident-reports).
 
-Lieferkettensicherheit ist ein zentrales NIS2-Anliegen (Art. 21(2)(d)). Organisationen müssen Risiken ihrer ICT-Dienstleister und Lieferanten bewerten und managen.
+## DORA
 
-Self-Hosted Rediacc entfernt die größte Lieferketten-Angriffsfläche: Kein Drittanbieter-SaaS verarbeitet Ihre Daten, kein Cloud-Provider hat logischen Zugang zu Ihrer Infrastruktur, und keine Multi-Tenant-Umgebung setzt Sie der Sicherheitslage anderer Kunden aus. SaaS-Anbieter-Breaches haben kaskadierende Schäden über Tausende von Organisationen verursacht. [Blackbauds Ransomware-Angriff 2020 legte Daten von über 13.000 Kundenorganisationen offen und kostete 49,5 Millionen Dollar an Vergleichen.](https://www.sec.gov/newsroom/press-releases/2023-48)
+Die [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) betrifft Banken, Versicherer, Wertpapierfirmen und Anbieter von Kryptowerten.
 
----
+| Anforderung | Rediacc-Fähigkeit |
+|-------------|--------------------|
+| IKT-Risikomanagement (Art. 6) | Verschlüsselung, Isolation, Audit-Log und Backup als technische Kontrollschicht. |
+| Schutz (Art. 9) | Verschlüsselung im Ruhezustand pro Repository, Isolation pro Repository, Zugriff nur per SSH. |
+| Erkennung (Art. 10) | Anomalie-Detektoren für ungewöhnlichen Datenverkehr sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Das Audit-Log unterstützt die Prüfung pro Benutzer und Team. |
+| Reaktion und Wiederherstellung (Art. 11) | Forks für Rollback und Wiederherstellungstests sowie Backup mit mehreren Zielen. |
+| IKT-Drittparteienrisiko (Art. 28-30) | Repository-Daten bleiben auf der Infrastruktur des Instituts, ausgenommen gehostete Backups und das, was der gehostete Befehlsdienst und der KI-Chat lesen. Gehostete Backups werden verschlüsselt bei Cloudflare, einem US-Unternehmen, gespeichert. Die Nutzung des Account-Dienstes von Rediacc muss unter Umständen weiterhin als IKT-Dienst registriert werden. |
+| Resilienztests (Art. 24-27) | Gegen einen Fork statt gegen die Produktion testen. |
 
-## DORA (Digital Operational Resilience Act)
+### Gegen einen Fork testen
 
-DORA legt Anforderungen für ICT-Risikomanagement, Vorfallsmeldung, Resilienztests und Drittanbieter-Risikomanagement für den EU-Finanzsektor fest. Es gilt für Banken, Versicherungen, Investmentfirmen, Krypto-Asset-Dienstleister und deren kritische ICT-Drittanbieter.
+1. Forken Sie das Produktions-Repository mit `rdc repo fork`.
+2. Führen Sie die Tests gegen den Fork aus.
+3. Löschen Sie den Fork mit `rdc repo delete name:tag`.
 
-Volltext: [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)
+Der Fork ist eine Kopie auf derselben Maschine, die Produktionsdaten enthält, sodass Zugriffskontrollen und eine etwaige Bereinigung für ihn wie für die Produktion gelten.
 
-### DORA-Anforderungszuordnung
+## Verwandte Themen
 
-| DORA-Anforderung | Rediacc-Fähigkeit |
-|-----------------|-------------------|
-| ICT-Risikomanagement-Framework (Art. 6) | Verschlüsselung, Isolation, Audit-Logging und Backup bilden die technische Kontrollschicht. |
-| Schutz und Prävention (Art. 9) | LUKS2 AES-256-Verschlüsselung im Ruhezustand. Netzwerkisolation verhindert laterale Bewegung. Ausschließlicher SSH-Zugang. |
-| Erkennung (Art. 10) | 70+ Ereignistypen einschließlich Maschinenoperationen (Repository-Lebenszyklus, Backup, Sync, Terminal). Admin-Dashboard und Portal mit Filterung pro Benutzer und Team. Maschinenoperationen auch in Systemlogs für Verteidigungstiefe. |
-| Reaktion und Wiederherstellung (Art. 11) | CoW-Snapshots für sofortiges Rollback. `rdc repo push/pull` für Multi-Destination-Recovery. Fork-basierte Disaster-Recovery-Tests. |
-| ICT-Drittanbieter-Risiko (Art. 28-30) | Self-Hosting eliminiert die Klassifikation als "kritischer ICT-Drittanbieter" vollständig. |
-| Digitale operationelle Resilienztests (Art. 24-27) | CoW-Kloning ermöglicht bedrohungsgeleitete Penetrationstests auf produktionsnahen Umgebungen ohne Datenexposition. Klonen, testen, zerstören. |
-
-### ICT-Drittanbieter-Risiko
-
-DODAs aufwändigste Anforderungen betreffen das Management kritischer ICT-Drittanbieter (Art. 28-30). Finanzinstitute müssen Register von ICT-Anbietern führen, Risikobewertungen durchführen, spezifische Vertragsklauseln verhandeln und Exit-Strategien planen.
-
-Self-Hosted Rediacc vermeidet dies vollständig. Kein ICT-Drittanbieter zu registrieren, zu bewerten oder zu überwachen. Das Finanzinstitut kontrolliert seine eigene Infrastruktur direkt.
-
-### Resilienztests
-
-DORA schreibt digitale operationelle Resilienztests vor, einschließlich bedrohungsgeleiteter Penetrationstests (TLPT) für große Institute (Art. 26). CoW-Kloning behandelt dies direkt:
-
-1. Produktionsumgebung forken (sofort, gleiche Maschine, kein Datentransfer)
-2. Penetrationstests gegen den Fork ausführen
-3. Fork nach Abschluss zerstören
-
-Produktion wird nie berührt, doch die Testumgebung ist eine exakte Replik. Keine Daten verlassen die Maschine.
+- [Compliance-Übersicht](/de/docs/legal-overview)
+- [Backup-Ziele](/de/docs/backup-destinations)
+- [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response)

@@ -1,0 +1,61 @@
+---
+title: "正式環境模式"
+description: "讓應用程式脫離筆電執行，並透過自動啟動在伺服器重新開機後恢復。"
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: zh-Hant
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Production mode](/assets/tutorials/tutorial-production-mode.cast)
+
+# 正式環境模式
+
+到目前為止，您都是在儲存庫內用 `renet dev up`（伺服器上 Rediacc 代理程式的指令）執行應用程式。這很適合開發。在正式環境中，您從筆電用 `rdc` 管理一切。闔上筆電，應用程式仍持續執行。
+
+## 開發與正式環境
+
+差別很簡單：
+
+- `renet dev up` 在**儲存庫內**執行。您必須保持連線。
+- `rdc repo up` **從您的筆電**執行。之後不需要連線。
+
+三個動作帶您從開發走到正式環境：
+
+![停止、啟動、自動啟動](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+如果儲存庫內還有執行中的 `renet dev up` 工作階段，請先用 `rdc vscode connect my-app` 接著執行 `renet dev down` 將它停下。之後的一切都完全從您的筆電操控。
+
+## 步驟 1：以正式環境模式啟動
+
+<TutorialStep number={1} />
+
+`rdc repo up` 呼叫的是 `renet dev up` 所呼叫的同一個 `up` 函式。同一個 `Rediaccfile`，只是呼叫方式不同，差別在於現在中斷連線後應用程式仍持續執行。
+
+## 步驟 2：啟用自動啟動
+
+<TutorialStep number={2} />
+
+伺服器重新開機後，這個儲存庫會自動恢復。
+
+## 步驟 3：列出已啟用自動啟動的儲存庫
+
+<TutorialStep number={3} />
+
+快速確認您的應用程式在開機清單中。
+
+## 步驟 4：從筆電停止
+
+<TutorialStep number={4} />
+
+一個指令啟動，一個指令停止。全部從您的筆電完成。
+
+---
+
+下一篇：[監控](/zh-Hant/docs/tutorial-monitoring)。

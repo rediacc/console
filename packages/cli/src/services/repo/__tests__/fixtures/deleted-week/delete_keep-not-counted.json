@@ -1,0 +1,17 @@
+{
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "until": "2027-01-01T20:15:00Z",
+  "earliestEnd": "2027-01-01T20:15:00Z",
+  "endless": false,
+  "size": 44023414784,
+  "sizeOnlyHere": 12884901888,
+  "freeBytes": 98784247808,
+  "alreadyAside": false,
+  "resumed": false,
+  "problem": "not_counted",
+  "problemText": "shop is kept, and its days are not counted while the timer that counts them is off. So it stays until a person turns the timer on: sudo systemctl enable --now rediacc-autostart-reconcile.timer",
+  "reservedPorts": [],
+  "reservedPortsText": null
+}

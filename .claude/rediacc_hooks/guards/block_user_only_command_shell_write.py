@@ -22,14 +22,18 @@ Read through `model_invocation.exceptions_for`, the one loader the edit half and
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); it is judged by `test-block_user_only_command.py` (the shared harness for both halves) and against its own DEFECT.
 """
 
+import functools
 import os
 import re
 
 from rediacc_hooks import hookio, model_invocation, shellscan
+from rediacc_hooks.guards import _write_rules, tables
+
+__getattr__ = tables("block_user_only_command_shell_write", "EDGE_CASES", "_C", "_K")
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
-ORDER = 61
+ORDER = 60
 
 # The target test every shape goes through. With it answering no, every redirect, tee, sed -i, copy and interpreter write into a command directory passes.
 DEFECT = ("    if not word:\n        return False", "    if True:\n        return False")
@@ -73,64 +77,6 @@ LIST_MESSAGE = (
     "%s\n"
 )
 
-_K = "disable-model-invocation"
-_C = ".claude/commands/x.md"
-
-EDGE_CASES = [
-    ("a heredoc writing the key", "cat > %s <<'EOF'\n---\n%s: true\n---\nEOF" % (_C, _K)),
-    ("an append of another spelling", "echo 'Disable_Model_Invocation: yes' >> %s" % _C),
-    (
-        "tee into a skill",
-        "printf -- '---\\n%s: false\\n---\\n' | tee .claude/skills/s/SKILL.md" % _K,
-    ),
-    ("sed -i adding the key", "sed -i 's/^description:/%s: true\\ndescription:/' %s" % (_K, _C)),
-    ("sed -i appending the key", "sed -i '1a %s: true' %s" % (_K, _C)),
-    # #5077391c: xargs appends its feed, so under `-t` a fed word is a SOURCE (the commands directory once read as the source here, and a flagged command copied into a skill passed).
-    (
-        "xargs feeds a flagged command to cp -t a skill",
-        "echo .claude/commands/handoff.md | xargs cp -t .claude/skills/demo",
-    ),
-    (
-        "xargs feeds a flagged command to cp -t elsewhere",
-        "echo .claude/commands/handoff.md | xargs cp -t /tmp",
-    ),
-    (
-        "xargs feeds the exception list to cp -t elsewhere",
-        "echo .ci/config/model-invocation-exceptions.json | xargs cp -t /tmp",
-    ),
-    (
-        "xargs feeds cp the exception list as its destination",
-        "echo /tmp/x.json .ci/config/model-invocation-exceptions.json | xargs cp",
-    ),
-    (
-        "python writing the key",
-        "python3 - <<'EOF'\nimport pathlib\npathlib.Path('%s').write_text('---\\n%s: true\\n---\\n')\nEOF"
-        % (_C, _K),
-    ),
-    ("after cd", "cd .claude/commands && echo '%s: on' >> x.md" % _K),
-    ("inside sh -c", "sh -c \"echo '%s: 1' >> %s\"" % (_K, _C)),
-    ("cp -t names where the copy lands", "cp -t .claude/skills .claude/commands/handoff.md"),
-    # CONTROLS.
-    ("sed -i deleting the key line", "sed -i '/^%s:/d' %s" % (_K, _C)),
-    ("sed -i substituting the key away", "sed -i 's/^%s: true$//' %s" % (_K, _C)),
-    ("echo to the terminal", "echo '%s: true is banned'" % _K),
-    ("grep for the key", "grep -rn '%s' .claude/commands" % _K),
-    ("a heredoc into a doc", "cat > docs/x.md <<'EOF'\n%s: true\nEOF" % _K),
-    (
-        "a commit message heredoc naming the key",
-        "git commit -F - <<'EOF'\nfix: drop %s: true\nEOF" % _K,
-    ),
-    ("a command file without the key", "printf -- '---\\ndescription: x\\n---\\n' > %s" % _C),
-    ("an unrelated redirect", "echo hello > /tmp/out.txt"),
-    ("cp -t copies a command out", "cp -t /tmp .claude/commands/handoff.md"),
-    # The exception list itself.
-    (
-        "a redirect into the exception list",
-        "echo '{}' > .ci/config/model-invocation-exceptions.json",
-    ),
-    ("reading the exception list", "cat .ci/config/model-invocation-exceptions.json"),
-]
-
 
 def _is_target(word, cwd=None, base=None):
     if not word:
@@ -159,14 +105,10 @@ def _is_list(word, prefix="", base=None):
 
 # A WORD IS ALSO READ WHERE THE DISK PUTS IT (#816a7c93, as block_review_file_shell_write reads it). With `clink` a link to `.claude/commands/sub`, `cd clink && ... | tee x.md` and `echo ... > clink/x.md` wrote the key into a command file while no word, and no directory text the walk keeps, spells a command directory: the lexical reading allowed both (rc 0). `base` is the absolute directory the run executes in.
 # Read only for a word short enough to be a path: a heredoc body is not one, and resolving it would only spend system calls.
-_PATH_MAX = 4096
+_PATH_MAX = shellscan.PATH_MAX
 
 
-def _base(here, cwd):
-    """The absolute directory a run in `here` (`shellscan.write_directory`'s answer) executes in, or None when the hook's own directory is not an absolute path."""
-    if not cwd or not os.path.isabs(str(cwd)):
-        return None
-    return os.path.join(str(cwd), str(here)) if here else str(cwd)
+_base, _redirects = shellscan.run_base, shellscan.analysis_redirects
 
 
 def _on_disk(word, base):
@@ -213,60 +155,28 @@ def _reaches_scope(cmd, cwd):
 _LITERAL = re.compile(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"|`([^`\n]*)`")
 
 
-def _literals(text):
-    """Every quoted string literal in `text` (single, double or backquoted), unescaped no further."""
-    for m in _LITERAL.finditer(text):
-        yield next(g for g in m.groups() if g is not None)
+_literals = functools.partial(_write_rules.literals, pattern=_LITERAL)
+
+
+def _names_scope_or_list(value):
+    return model_invocation.names_scope_dir(value) or model_invocation.is_exception_list(value)
 
 
 def _code_writes_through_disk(code, base, program=None):
-    """Interpreter code that writes, through a link, into a command or skill directory or the exception list while its text spells none of them: `open('clink/x.md','w')` with `clink` a link into one (review 84fdeff8.2).
-
-    A literal that spells the directory or the list is the precise readings' to judge; this reading is for a path that reaches it only on disk. A Python `program` that parses is judged by its write TARGETS through `shellscan.python_writes_to`, so a literal bound to a name on one line and written on another is followed, and a link that is only read is not a write (review f25b1360.2). Other code is read line by line, with a name assigned from such a literal standing for it on a later line.
-    """
-
-    def through_link(value):
-        return (
-            isinstance(value, str)
-            and not (
-                model_invocation.names_scope_dir(value) or model_invocation.is_exception_list(value)
-            )
-            and _in_scope_on_disk(value, base)
-        )
-
-    if program is not None:
-        verdict = shellscan.python_writes_to(program, through_link)
-        if verdict is not None:
-            return verdict
-    names = {
-        m.group(1)
-        for m in re.finditer(r"\b([A-Za-z_$][\w$]*)\s*=\s*([^\n=]*)", code)
-        if any(through_link(lit) for lit in _literals(m.group(2)))
-    }
-    for line in code.splitlines():
-        if not WRITE_CODE.search(line):
-            continue
-        if any(through_link(lit) for lit in _literals(line)):
-            return True
-        if any(re.search(r"(?<![\w$])%s(?![\w$])" % re.escape(n), line) for n in names):
-            return True
-    return False
-
-
-def _operands(argv):
-    """`run.argv` is the ARGUMENTS, without the command name."""
-    return [a for a in argv if not (a.startswith("-") and len(a) > 1)]
+    """Interpreter code that writes, through a link, into a command or skill directory or the exception list while its text spells none of them: `open('clink/x.md','w')` with `clink` a link into one (review 84fdeff8.2). The shared reading, `_write_rules.code_writes_through_disk`, with this guard's spelling and landing tests."""
+    return _write_rules.code_writes_through_disk(
+        code,
+        spells=_names_scope_or_list,
+        lands=lambda value: _in_scope_on_disk(value, base),
+        write_code=WRITE_CODE,
+        literal=_LITERAL,
+        program=program,
+    )
 
 
 def _run_operands(run, argv):
-    """`_operands`, with a `find -exec` run's `{}` read as what the find walks (#503f0ba8)."""
-    ops = _operands(argv)
-    if run.launch is None or run.launch.launcher != "find":
-        return ops
-    out: list[str] = []
-    for a in ops:
-        out.extend(run.launch.starts if "{}" in a else [a])
-    return out
+    """`shellscan.plain_operands`, with a `find -exec` run's `{}` read as the starting points of the find that launched it (`shellscan.find_starts`)."""
+    return shellscan.find_starts(run, shellscan.plain_operands(argv))
 
 
 def _lands(source, dest, into):
@@ -281,7 +191,12 @@ def _lands(source, dest, into):
 def _abs(path, run_cwd, cwd):
     """`path` made absolute against the run's directory, resolved where the disk puts it (#816a7c93): a link into a command directory lands on the file the exception list names."""
     base = cwd if run_cwd is None else os.path.join(cwd, run_cwd)
-    return os.path.realpath(path if os.path.isabs(path) else os.path.join(base, path))
+    joined = path if os.path.isabs(path) else os.path.join(base, path)
+    try:
+        return os.path.realpath(joined)
+    except ValueError:
+        # A NUL byte in the word (realpath's lstat refuses it) names no file on disk, so the lexical path stands.
+        return os.path.normpath(joined)
 
 
 def _landing(source, dest_abs, dest_word, into=False):
@@ -327,30 +242,34 @@ def _listed(target_abs):
     return (rel, exceptions) if rel in exceptions.entries else None
 
 
-_redirects = shellscan.analysis_redirects
+# The `shellscan.write_records` readings that write the exception list through a word of the run: a redirect, a `tee`, a `truncate`, an in-place `sed -i`/`perl -i` (their own option parse, review 3f53e99e.2) and `dd of=` (the output key of `dd`, the one "option" record this guard takes).
+_LIST_WRITES = {
+    "redirect": "a redirect into %(word)s",
+    "append": "a redirect into %(word)s",
+    "tee": "%(name)s on %(word)s",
+    "truncate": "%(name)s on %(word)s",
+    "in-place": "%(name)s on %(word)s",
+}
 
 
-def _list_write(runs, analysis, cmd, cwd):
-    """A short description of the first write to the exception list itself, or ""."""
+def _list_write(runs, analysis, cmd, cwd, records):
+    """A short description of the first write to the exception list itself, or "". `records` is the chain's one walk (`shellscan.write_records`); the copy and interpreter shapes keep their own readings, and a redirect is also tested here as typed, ahead of the records, which read it expanded."""
     for _op, target in _redirects(analysis):
         if _is_list(target, base=_base(None, cwd)):
             return "a redirect into %s" % target
     for run in runs:
         name = run.name.rsplit("/", 1)[-1]
-        argv = list(run.argv)
         # A kept `<name>/..` pair is read where the disk resolves it (review 2925782e.1), as block_review_file_shell_write reads it.
         here = shellscan.write_directory(run.cwd, cwd)
         base = _base(here, cwd)
-        operands = _run_operands(run, argv)
         prefix = str(here).rstrip("/") + "/" if here else ""
-        on_list = [a for a in operands if _is_list(a, prefix, base)]
-        for target in shellscan.redirect_targets(run):
-            if _is_list(target, prefix, base):
-                return "a redirect into %s" % target
-        # In place is sed's or perl's own option parse (review 3f53e99e.2): `sed -Ei`, `sed -ni` and `perl -pi -e` are in place.
-        in_place = shellscan.in_place_edit(run) is not None
-        if on_list and (name in ("tee", "truncate") or in_place):
-            return "%s on %s" % (name, on_list[0])
+        for write in records:
+            if write.run is not run or not _is_list(write.word, prefix, base):
+                continue
+            if write.how in _LIST_WRITES:
+                return _LIST_WRITES[write.how] % {"name": name, "word": write.word}
+            if write.how == "option" and name == "dd":
+                return "dd of= the exception list"
         copies = shellscan.run_copies(run, None, cwd)
         if copies is not None:
             sources, dests, into = copies
@@ -358,10 +277,6 @@ def _list_write(runs, analysis, cmd, cwd):
                 for landed in [dest] + [_lands(src, dest, into) for src in sources]:
                     if _is_list(landed, prefix, base):
                         return "%s onto %s" % (name, landed)
-        if name == "dd" and any(
-            a.startswith("of=") and _is_list(a[3:], prefix, base) for a in argv
-        ):
-            return "dd of= the exception list"
         # A script run DIRECTLY by its shebang is the interpreter it names (#7ab88f34, as in block_review_file_shell_write): no interpreter word stands in the command, and the program would otherwise run unread.
         shebang = shellscan.shebang_interpreter(run, cwd)
         if shebang and shebang.startswith(INTERPRETERS) and not name.startswith(INTERPRETERS):
@@ -393,23 +308,25 @@ def _program(run, cmd, cwd, holds):
         r"^python[0-9.]*$", run.name.rsplit("/", 1)[-1]
     ):
         return code, None, kind
-    return code, shellscan.python_writes_to(text, holds), kind
+    # A path the command line hands the program is read off the command line (`shellscan.python_handed_words`, item #0462d302).
+    return code, shellscan.python_writes_to(text, holds, run, cmd), kind
 
 
-def _offending(cmd, cwd):
-    """(kind, description) of the first refused write, kind "list" or "flag", or None."""
+def _offending(cmd, cwd, records=None):
+    """(kind, description) of the first refused write, kind "list" or "flag", or None. `records` is the chain's one walk (`shellscan.event_write_records(ev)`, the once-per-Event form of `shellscan.write_records`); without it the walk is made here by `write_records`."""
+    if records is None:
+        records = shellscan.write_records(cmd, cwd)
     analysis = shellscan._analyse(cmd)
     # A nested heredoc's offsets index its payload, not `cmd` (#78afdc0b): the body is read from its own text.
     bodies = shellscan.heredoc_bodies(cmd)
     runs = shellscan.every_run(cmd)
-    listed_write = _list_write(runs, analysis, cmd, cwd)
+    listed_write = _list_write(runs, analysis, cmd, cwd, records)
     if listed_write:
         return "list", listed_write
     written = "\n".join(
         bodies + [a for r in runs if r.name.rsplit("/", 1)[-1] in WRITERS for a in r.argv]
     )
     flagged = model_invocation.flag_in_text(written)
-    appends = {target for op, target in _redirects(analysis) if op in (">>", "&>>")}
 
     def redirect_refusal(target, run_cwd, appending, base=None):
         """A refusal for a write of `written` into `target`, or "". A LISTED file overwritten whole is judged by `verdict` on the text written; any other write carrying the key is refused."""
@@ -428,14 +345,10 @@ def _offending(cmd, cwd):
         here = shellscan.write_directory(run.cwd, cwd)
         base = _base(here, cwd)
         operands = _run_operands(run, argv)
-        for target in shellscan.redirect_targets(run):
-            why = redirect_refusal(target, here, target in appends, base)
-            if why:
-                return "flag", why
-        if name == "tee":
-            appending = "-a" in argv or "--append" in argv
-            for target in operands:
-                why = redirect_refusal(target, here, appending, base)
+        # A redirect or a `tee` writes the command's text (`written`), each target as typed and as bash expands it, with its own append flag (`shellscan.write_records`, #7b3f34ae).
+        for write in records:
+            if write.run is run and write.how in ("redirect", "append", "tee"):
+                why = redirect_refusal(write.word, here, write.append, base)
                 if why:
                     return "flag", why
         # In place is sed's or perl's own option parse (review 3f53e99e.2): `sed -Ei`, `sed -ni` and `perl -pi -e` rewrote the key into a command file unrefused. Its scripts join the non-option words, so the scripts read can only grow.
@@ -489,10 +402,12 @@ def _offending(cmd, cwd):
             code, verdict, kind = _program(run, cmd, cwd, _names_dir)
             # A program this hook cannot read (review b922f15c.1, .4): the same command wrote the script from an unknown source, or it is too large to read. The pre-filter already matched, so it is refused rather than run unread.
             if kind == "unjudgeable":
-                return "flag", "a %s program this hook cannot read (%s)" % (
-                    name,
-                    shellscan.UNJUDGEABLE_REASON,
-                )
+                if _unjudgeable_names_scope(cmd, cwd, in_dir):
+                    return "flag", "a %s program this hook cannot read (%s)" % (
+                        name,
+                        shellscan.UNJUDGEABLE_REASON,
+                    )
+                continue
             if in_dir:
                 verdict = None
             # A write through a link spells no protected path, so neither the parsed program's verdict nor the named-path test sees it (review 84fdeff8.2).
@@ -516,6 +431,71 @@ def _offending(cmd, cwd):
     return None
 
 
+# Commands whose output is a download: a program written from one has no source on disk to read.
+_FETCHERS = frozenset(("curl", "wget"))
+
+
+def _source_names_scope(path):
+    """True when the file at `path` is larger than a script read, cannot be read (a directory, a denied file: review 847ee40b.1, failing closed), or its text names the key, a command or skill path, or the exception list: a source an unjudgeable program may be made from. A path that does not exist is no source."""
+    try:
+        if not os.path.exists(path):
+            return False
+        if os.path.getsize(path) > shellscan._SCRIPT_MAX:
+            return True
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+    except (OSError, ValueError):
+        return True
+    return bool(
+        model_invocation.MENTION.search(text) or _NAMED_PATH.search(text) or _names_list(text)
+    )
+
+
+def _sources_name_scope(runs, cwd):
+    """Does a source an unjudgeable program of `runs` may be made from name the key, a command or skill directory or the exception list: a URL a fetcher downloads, an extracted archive, or a file a word of a run names (`_source_names_scope`)? The reading of block_review_file_shell_write's `_sources_write_review`, with this guard's names."""
+    for run in runs:
+        words, name = {*run.argv, *(run.xargv or ())}, run.name.rsplit("/", 1)[-1]
+        if name in _FETCHERS and any("://" in w for w in words):
+            return True
+        if shellscan._tool_outputs(run)[1]:
+            return True
+        base = _base(shellscan.write_directory(run.cwd, cwd), cwd)
+        # A directory is a source only to a copy or a program (847ee40b.1): `cd <tree> && sed -i ... t.py && python3 t.py` was refused (#aad21e64).
+        dirs_read = name in shellscan.COPIERS or name.startswith(INTERPRETERS)
+        for word in words:
+            if base is None or not word or len(word) > _PATH_MAX or "\0" in word or "\n" in word:
+                continue
+            path = os.path.join(base, word)
+            if (dirs_read or not os.path.isdir(path)) and _source_names_scope(path):
+                return True
+    return False
+
+
+def _unjudgeable_names_scope(cmd, cwd, in_dir=False):
+    """Does anything name a command or skill directory, the key or the exception list, for a program this hook cannot read: a path, the key or the list in the command's text (the bare word `commands` in a grep pattern names none, #aad21e64), the directory the program runs in, a link the command reaches, or a source the program may be made from (`_sources_name_scope`)?
+
+    A READABLE PROGRAM THAT ONLY SAYS `commands` NAMES NOTHING (#5e6cf87b). The pre-filter sends a command to the full check when a script it runs by path has `commands` in its text, and `scripts/gates/check-ai-command-cards.ts` reads `contract.commands`, so `cp x.ts /tmp/good.ts; python3 - <<EOF (edits x.ts) ...; npx tsx x.ts --selftest; cp /tmp/good.ts x.ts; npx tsx x.ts --selftest` was refused as a key write (2026-12-08): the run after the restoring copy is unjudgeable, and nothing in the command, the program's sources or its directory names a command directory or the key. The same shape as block_review_file_shell_write's `_unjudgeable_names_store` (636a2c4b39).
+    """
+    return bool(
+        _NAMED_PATH.search(cmd)
+        or model_invocation.MENTION.search(cmd)
+        or _names_list(cmd)
+        or in_dir
+        or _reaches_scope(cmd, cwd)
+        or _sources_name_scope(list(shellscan.every_run(cmd)), cwd)
+    )
+
+
+def _unjudgeable_program_names_scope(cmd, cwd):
+    """The pre-filter's question for an unjudgeable program (the sibling of #5e6cf87b): `mkdir -p "$(echo n)" && cp keycards.ts n && npx tsx n/keycards.ts` runs a program that writes the key while the line names nothing and the program reads as unjudgeable, so the text tests allowed it unread. Such a line goes to the full check when a source the program may be made from names the key or a command directory (`_sources_name_scope`)."""
+    if not shellscan.PROGRAM_PREFILTER.search(cmd):
+        return False
+    runs = list(shellscan.every_run(cmd))
+    if not any(shellscan.interpreter_program(r, cmd, cwd)[1] == "unjudgeable" for r in runs):
+        return False
+    return _sources_name_scope(runs, cwd)
+
+
 def run(ev):
     cmd = ev.field("tool_input", "command")
     if not cmd:
@@ -529,9 +509,10 @@ def run(ev):
         not _PREFILTER.search(cmd)
         and not any(_PREFILTER.search(text) for text in shellscan.interpreter_scripts(cmd, cwd))
         and not _reaches_scope(cmd, cwd)
+        and not _unjudgeable_program_names_scope(cmd, cwd)
     ):
         return hookio.ALLOW
-    found = _offending(cmd, cwd)
+    found = _offending(cmd, cwd, shellscan.event_write_records(ev))
     if found is None:
         return hookio.ALLOW
     kind, what = found

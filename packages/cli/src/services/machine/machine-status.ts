@@ -8,7 +8,9 @@
 import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { isListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
+import { t } from '../../i18n/index.js';
 import { configService } from '../config/config-resources.js';
+import { machineNotFoundError } from '../config/machine-lookup.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import type { ExecuteOptions } from '../executor/types.js';
 
@@ -54,8 +56,7 @@ export async function machineStatusJob(
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
   if (!machine) {
-    const available = Object.keys(localConfig.machines).join(', ');
-    throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+    throw await machineNotFoundError(machineName, localConfig.machines);
   }
 
   const args: Record<string, string> = {
@@ -78,10 +79,12 @@ export function parseMachineStatus(stdout: string | undefined): ListResult {
   try {
     parsed = JSON.parse(stdout ?? '');
   } catch {
-    throw new Error('Failed to parse renet output: not JSON');
+    throw new Error(
+      t(stdout?.trim() ? 'errors.machineAnswer.unreadable' : 'errors.machineAnswer.empty')
+    );
   }
   if (!isListResult(parsed)) {
-    throw new Error('Failed to parse renet output: unexpected format');
+    throw new Error(t('errors.machineAnswer.unreadable'));
   }
   return parsed;
 }

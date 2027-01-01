@@ -18,8 +18,8 @@
       "at": 8.337429,
       "text": "Tek bir komut, canlı olarak taşır. Birinci aşama, kaynak çalışmaya devam ederken yaklaşık yarım dakikada iki gigabaytlık yükü aktarır. Sonra geçiş: çalışan süreçleri checkpoint'ler, son birkaç megabaytı karşıya taşır ve kesinti süresini tam orada basar. İki gigabaytlık bir taşıma için yaklaşık yirmi saniye.",
       "afterText": "Uygulama çalışmaya devam ederken iki gigabayt taşındı. Kesinti satırı, taşımanın gerçekte ne kadara mal olduğunu gösteriyor.",
-      "cardLabel": "Canlı Taşıma",
-      "prose": "Checkpoint ile taşıma: birinci aşama, kaynak çevrimiçi kalırken 2 GB'lık yükü aktarır, ardından kısa bir geçiş çalışan süreçleri checkpoint'ler ve son delta'yı karşıya taşır. Çıktı, her aşamayı ve gerçek kesinti süresini basar."
+      "cardLabel": "Taşıma",
+      "prose": "2 GB'lık ilk kopya, uygulama çalışırken alınır. Ardından uygulama durur, o zamandan beri yapılan değişiklikler aktarılır ve uygulama yeni makinede başlar. Çıktı, her aşamayı ve uygulamanın durmasından son veriler karşıya geçene kadar geçen süreyi basar."
     },
     {
       "id": "tutorial-live-migration-03",
@@ -37,7 +37,7 @@
       "text": "Peki kaynak? Repository hâlâ listede ama satıra bakın: mount edilmemiş, Docker yok, sıfır container. Artık burada hiçbir şey çalışmıyor. Image, bir sonraki delta transferi için temel olarak kasıtlı bırakılıyor.",
       "afterText": "Durduruldu ve unmount edildi. Geride kalan image, çalışan bir uygulama değil, bir delta tabanı.",
       "cardLabel": "Kaynak Durdu",
-      "prose": "Kaynakta repository durdurulmuş ve unmount edilmiş: Docker yok, sıfır container. Image, gelecekteki delta transferleri için temel olarak tutulur."
+      "prose": "Kaynakta repository durdurulmuş ve unmount edilmiş: Docker yok, sıfır container. Orada kalan, gelecekteki delta transferleri için temeldir."
     },
     {
       "id": "tutorial-live-migration-05",
@@ -45,8 +45,8 @@
       "at": 111.315305,
       "text": "Şimdi asıl kısma geldik. Sayaç on yedi, on sekiz, on dokuz okuyup hâlâ tırmanıyor. Bir'den başlamak yerine checkpoint'in onu dondurduğu yerden tam kaldığı yerden devam etti. Süreç, makine değiştirdiğini hiç fark etmedi.",
       "afterText": "Sayaç saymaya devam etti. Süreç belleği yolculuğu tamamladı.",
-      "cardLabel": "Sayaç Devam Etti",
-      "prose": "Yeni makinedeki loglar, sayacın checkpoint'in onu dondurduğu yerden devam ettiğini, bir'e sıfırlanmadığını gösteriyor. Süreç belleği yolculuğu tamamladı."
+      "cardLabel": "Yeni Makine",
+      "prose": "Kayıtta sayaç saymaya devam ediyor, çünkü o sürüm belleği de taşıyordu. Şimdi uygulama kendi diskinden başlar: sayaç yeniden 1'den başlar ve veritabanında taşımadan önceki her atış bulunur."
     }
   ],
   "title": "Canlı Taşıma",
@@ -54,10 +54,10 @@
     "intro": "Canlı Migration",
     "how-it-moves": "İki aşama, minimum kesinti",
     "cast-step-0": "Adım 1: Gerçek veri yaz",
-    "cast-step-1": "Adım 2: Canlı Migrate",
+    "cast-step-1": "Adım 2: Depoyu taşıyın",
     "cast-step-2": "Adım 3: Yeni makinede çalışıyor",
     "cast-step-3": "Adım 4: Veri yolculuğunu tamamladı",
-    "cast-step-4": "Adım 5: Sayaç Saymaya Devam Etti",
+    "cast-step-4": "Adım 5: Uygulama yeni makinede",
     "outro": "Sonraki: Delta Transfer"
   },
   "narrations": [

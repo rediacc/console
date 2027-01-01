@@ -1,0 +1,64 @@
+---
+title: "Monitorizare"
+description: "Vedeți în timp real, de pe laptop, starea serverelor și a depozitelor cu comenzile rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: ro
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Monitorizare](/assets/tutorials/tutorial-monitoring.cast)
+
+# Monitorizare
+
+Aplicația este implementată și are backup. Acum trebuie păstrată în stare bună. Pentru asta există `rdc`. `rdc` vă arată de pe laptop imaginea completă a oricărui server (stare, containere, depozite).
+
+## Trei lucruri pe care le puteți verifica
+
+![Stare, containere, depozite](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Stare: informații despre sistem
+
+<TutorialStep number={1} />
+
+Vedeți de cât timp funcționează sistemul, utilizarea discului și starea stocării. Dacă ceva nu este în regulă, observați imediat.
+
+## Containere
+
+<TutorialStep number={2} />
+
+Pentru fiecare container vedeți numele, starea, rezultatul verificării de stare, CPU și memoria, plus depozitul căruia îi aparține.
+
+## Depozite
+
+<TutorialStep number={3} />
+
+Vedeți toate depozitele: dimensiunea, starea montării, starea Docker și utilizarea discului.
+
+## Totul dintr-o singură comandă
+
+<TutorialStep number={4} />
+
+`rdc machine status` fără opțiuni vă oferă imaginea completă: informații despre sistem, depozite și containere. Adăugați `--system`, `--containers`, `--repositories`, `--services`, `--network` sau `--block-devices` pentru a afișa doar secțiunea respectivă.
+
+## Verificare locală
+
+`rdc doctor` verifică configurația locală (Node, cheia SSH, agentul Rediacc, Docker), independent de orice server:
+
+<TutorialStep number={5} />
+
+## Ați parcurs noțiunile de bază
+
+Acum puteți să instalați, să configurați, să implementați, să creați forkuri, să treceți în producție, să activați pornirea automată, să faceți backup și să monitorizați: totul din terminal, totul pe serverele dumneavoastră.
+
+Urmează parcursul avansat: versionați depozitele la fel ca pe cod.
+
+---
+
+Mai departe: [Ramificare: commit și revenire](/ro/docs/tutorial-branching).

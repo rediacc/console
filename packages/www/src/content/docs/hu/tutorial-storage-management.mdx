@@ -1,0 +1,58 @@
+---
+title: "Tárhelykezelés"
+description: "Növelje az adattárakat online, leállás nélkül, nyerje vissza a törölt adatok helyét trimmel, és bízza mindkét feladatot automatikus irányelvre."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: hu
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: Tárhelykezelés](/assets/tutorials/tutorial-storage-management.cast)
+
+# Tárhelykezelés
+
+Soha többé ne fogyjon el a lemezterület. Növeljen meg egy megtelt adattárat, miközben a konténerei tovább futnak, adja vissza a törölt blokkokat a poolnak, majd tanítsa meg a gépet, hogy mindkettőt automatikusan elvégezze.
+
+## Egy pool, növekvő adattárak
+
+![Egy pool, növekvő adattárak](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Minden adattár egy fájl egyetlen közös datastore-poolban. Az adattárak online nőnek; az adattáron belüli törlés önmagában semmit sem szabadít fel. A **trim** adja vissza a blokkokat a poolnak.
+
+## Online növelés, leállás nélkül
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Visszanyerés trimmel
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Bízza az automatikára
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+A gép mostantól növeli az adattárat, amikor átlépi a küszöböt (az Ön által megadott felső határig), és ütemezetten trimet futtat; ezt a storage-maintain időzítő végzi. Saját cron nem kell.
+
+## Az állapotnézet
+
+<TutorialStep number={8} />
+
+Adattárankénti használat, a pool állapota, és hogy mennyit takarít meg a forkok között megosztott adat, egyetlen paranccsal.
+
+## Kész is van
+
+Tizennyolc oktatóanyag: telepítés, csatlakozás, üzembe helyezés, szerkesztés bárhonnan, bátor forkolás, biztonságban tartott titkok, valódi biztonsági mentés, élesítés, megfigyelés, verziózás, áthelyezés, szinkronizálás, és soha ki nem fogyó tárhely. A kiszolgálói ismét az Önéi.

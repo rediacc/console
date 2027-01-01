@@ -1,0 +1,21 @@
+{
+  "title": "Sunucu seçin",
+  "explain": "Bu hesabın bulunduğu Rediacc sunucusunu seçin. Örneğin Rediacc’i kendi bünyesinde çalıştıran bir şirket https://rediacc.example.com adresini girer.",
+  "cloudHeading": "Rediacc bulutu",
+  "savedHeading": "Kayıtlı sunucular",
+  "customHeading": "Başka bir sunucu",
+  "customLabel": "Sunucu adresi",
+  "connect": "Bağlan",
+  "checking": "Sunucu kontrol ediliyor…",
+  "remove": "Kaldır",
+  "errEmpty": "Sunucu adresini girin.",
+  "errInvalid": "Bu geçerli bir web adresi değil.",
+  "errInsecure": "Sunucunun https kullanması gerekir.",
+  "errUnreachable": "Sunucuya ulaşılamadı. Adresi ve ağ bağlantısını kontrol edin.",
+  "errNotRediacc": "Bu adreste yanıt veren bir Rediacc sunucusu yok.",
+  "errApiVersion": "Bu sunucu, uygulamanın desteklemediği bir sürümü çalıştırıyor. Uygulamayı veya sunucuyu güncelleyin.",
+  "offlineTitle": "Bağlantı yok",
+  "offlineBody": "Sunucu yüklenemedi. Ağ bağlantısını kontrol edip tekrar deneyin.",
+  "retry": "Tekrar dene",
+  "changeServer": "Başka sunucu seç"
+}

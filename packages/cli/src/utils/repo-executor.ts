@@ -2,8 +2,8 @@
  * Shared repository function executor.
  * Validates repo, executes via localExecutorService, renders unified timeline.
  */
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../i18n/index.js';
-import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import {
   ensureRepositoryNetworkId,
@@ -13,11 +13,15 @@ import {
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
+import type { ExecuteOptions } from '../services/executor/types.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import type { PlannedStep } from '../services/jobs/steps.js';
+import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
+import { recordedDatastoreMount } from '../services/repo/repo-location.js';
 import { stateMismatch } from './cli-exit-error.js';
 import { renderLocalExecutionFailure } from './local-execution-failures.js';
-import { formatStepDuration } from './timeline.js';
+
+export { recordedDatastoreMount };
 
 /** Verbs of an EXISTING repo that must not re-allocate its network ID on a refusal. */
 const NO_REALLOCATE_VERBS = new Set(['repository_up', 'repository_mount']);
@@ -26,36 +30,6 @@ export interface RepoFunctionMessages {
   starting: string;
   completed: string;
   failed: string;
-}
-
-/**
- * The mount path of the datastore a repo is RECORDED on, or undefined when it lives
- * on a machine's implicit default (#74).
- *
- * renet resolves a repo's datastore from the MACHINE VAULT (`p.Datastore()`), never
- * from the params bag, so a caller that says nothing gets the machine's default
- * docker datastore. Every verb in this family said nothing, so every one of them
- * dispatched against a datastore the repo does not live on while the config recorded
- * the right one: the config and the machine described two different places, silently.
- *
- * Deriving it HERE, once, is the point. The alternative, asking each of up, down,
- * status, validate, ownership, template and every future verb to remember to declare
- * it, is the obligation they had already all forgotten. A verb cannot forget what it
- * does not have to do.
- *
- * Placement lives on the repo FAMILY, not the per-tag record, so a fork resolves to
- * its parent's datastore, which is exactly where its reflinked data is.
- *
- * Exported for `repo fork`, which does NOT flow through executeRepoFunction below:
- * it drives the executor directly (two legs, streamed events, a shared lease), so
- * it was the one verb this derivation could not reach.
- */
-export async function recordedDatastoreMount(repoKey: string): Promise<string | undefined> {
-  const family = repoKey.split(':')[0];
-  const config = await configService.getCurrent();
-  const placement = config?.resources?.repositories?.[family]?.placement;
-  if (!placement || !('datastore' in placement)) return undefined;
-  return namedDatastoreMount(placement.datastore);
 }
 
 /**
@@ -112,6 +86,10 @@ export async function executeRepoFunction(
      * refuse or unwind what it registered (backup restore's stream probe, live 2026-11-05).
      */
     failureIsAnswer?: boolean;
+    /** Called with a failure before it is rendered. It throws where it has a better sentence for it. */
+    onFailure?: (result: ExecuteResult) => Promise<void>;
+    /** Shows the events of the job in the place of the default. */
+    onEvent?: ExecuteOptions['onEvent'];
   },
   messages: RepoFunctionMessages
 ): Promise<ExecuteResult> {
@@ -140,6 +118,7 @@ export async function executeRepoFunction(
     debug: options.debug,
     skipRouterRestart: options.skipRouterRestart,
     captureOutput: options.captureOutput,
+    ...(options.onEvent ? { onEvent: options.onEvent } : {}),
     ...(options.probe ? { probe: true } : {}),
   };
   const result = options.job
@@ -155,7 +134,8 @@ export async function executeRepoFunction(
   if (result.success) {
     renderSuccess(result, messages.completed);
   } else if (!options.failureIsAnswer) {
-    renderFailure(result, { functionName, repoName, machineName, failed: messages.failed });
+    await options.onFailure?.(result);
+    await renderFailure(result, { functionName, repoName, machineName, failed: messages.failed });
   }
 
   return result;
@@ -165,7 +145,7 @@ export async function executeRepoFunction(
 function renderSuccess(result: ExecuteResult, completed: string): void {
   if (result.allSteps && result.allSteps.length > 0) {
     const totalMs = result.allSteps.reduce((sum, s) => sum + s.duration_ms, 0);
-    outputService.info(`\nTotal: ${formatStepDuration(totalMs)}`);
+    outputService.info(`\nTotal: ${formatElapsed(totalMs)}`);
     outputService.setTimelineRendered();
   } else {
     outputService.success(completed);
@@ -173,13 +153,15 @@ function renderSuccess(result: ExecuteResult, completed: string): void {
 }
 
 /**
- * A network-ID refusal on up/mount throws the text that names the holder and points to
- * `rdc config reconcile`; every other failure gets the generic rendering.
+ * A refusal for the old copy of an app throws the text with the names of this config. A network-ID
+ * refusal on up/mount throws the text that names the holder and points to `rdc config reconcile`; every other failure gets the generic rendering.
  */
-function renderFailure(
+async function renderFailure(
   result: ExecuteResult,
   ctx: { functionName: string; repoName: string; machineName: string; failed: string }
-): void {
+): Promise<void> {
+  const oldCopy = await oldCopyRefusal(result);
+  if (oldCopy !== undefined) throw stateMismatch(oldCopy);
   const conflict = NO_REALLOCATE_VERBS.has(ctx.functionName)
     ? parseNetworkIdConflict(result)
     : undefined;

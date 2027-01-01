@@ -1,0 +1,57 @@
+---
+title: "Přidání prvního serveru"
+description: "Zaregistrujte první server pomocí rdc, zřiďte ho a pochopte, jak rdc spolupracuje s agentem Rediacc na serveru."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: cs
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Přidání prvního serveru](/assets/tutorials/tutorial-add-server.cast)
+
+# Přidání prvního serveru
+
+Dva nástroje: `rdc` na vašem notebooku a agent Rediacc na serveru. To je celá architektura Rediacc. Než přidáte server, podívejte se, jak spolu komunikují.
+
+## Proč dva nástroje?
+
+![rdc na notebooku, agent Rediacc na serveru, mezi nimi SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** je CLI na vašem notebooku. Sem píšete příkazy.
+- **Agent Rediacc** běží na serveru. Stará se o šifrování, Docker a izolaci.
+
+Když spustíte příkaz místně, `rdc` se připojí přes SSH a na serveru provede odpovídající operaci. Na servery se přes SSH nikdy nepřihlašujete ručně. Dělá to za vás `rdc`.
+
+## Krok 1: Registrace serveru
+
+<TutorialStep number={1} />
+
+Příkaz `rdc config init` není potřeba. Konfigurační soubor se vytvoří automaticky při prvním použití a `rdc` použije váš standardní klíč z `~/.ssh`. Výběr klíče je záměrně minimální. Pokud potřebujete přeposílání agenta nebo jump host, nastavte je jako obvykle v `~/.ssh/config`; `rdc` je převezme.
+
+## Krok 2: Nastavení serveru
+
+<TutorialStep number={2} />
+
+Server je připravený hostovat repozitáře.
+
+## Kde je konfigurace
+
+CLI ukládá vše do `~/.config/rediacc/rediacc.json`, jediného souboru v čistém formátu JSON:
+
+<TutorialStep number={3} />
+
+Tento jeden soubor obsahuje vaše stroje, klíč SSH a šifrovací údaje. Zkopírujte ho na jiný notebook a můžete ze stejného místa ovládat stejné servery.
+
+## Více konfigurací
+
+Můžete mít několik konfigurací, jednu pro každé prostředí (produkce, staging, vývoj), a přepínat mezi nimi přepínačem `--config` u kteréhokoli příkazu. Viz [nastavení více konfigurací](/cs/docs/setup#multiple-configs).
+
+---
+
+Dále: [Vytvoření prvního repozitáře](/cs/docs/tutorial-create-repo).

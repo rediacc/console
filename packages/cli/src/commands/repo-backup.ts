@@ -1,5 +1,6 @@
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { confirmLicenseContact } from '../services/account/license-contact.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { resolveControlNode } from '../services/config/config-cluster-ops.js';
 import { configService } from '../services/config/config-resources.js';
@@ -10,14 +11,16 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { anyOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { type ResolvedRemote, resolveRemoteName } from '../utils/remote-resolve.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { bwlimitParam } from './bwlimit-param.js';
 import { coerceCliParams, validateFunctionParams } from './function-params.js';
+import { assertOtherServer } from './other-server.js';
 import { settleHandedBack } from './repo-batch-utils.js';
 import { applyPullDeltaParams, applyPushDeltaParams } from './repo-delta.js';
 
@@ -126,6 +129,12 @@ export function buildPushParams(
   return { params, dest };
 }
 
+/** Tell and ask about the license contact when `--provision` is about to create the target; before any spinner. */
+export async function confirmContactOfNewTarget(targetName: string): Promise<void> {
+  const machines = await configService.listMachines();
+  if (!machines.some((m) => m.name === targetName)) await confirmLicenseContact();
+}
+
 /**
  * Auto-provision target machine if it doesn't exist and --provider is given.
  */
@@ -183,7 +192,7 @@ async function resolvePushTarget(
   throw new ValidationError(t('commands.repo.push.destRequired'));
 }
 
-/** Deploy repo on target machine after a backup push. */
+/** Start a repository at the place where an upload has registered it. */
 export async function postPushDeploy(
   repo: string,
   targetName: string,
@@ -202,7 +211,8 @@ export async function postPushDeploy(
   const upResult = await getExecutor().execute({
     functionName: 'repository_up',
     machineName: targetName,
-    // NO datastore on purpose (#74). The push landed the image wherever the TARGET machine's own vault record points, `resolveExtraMachines` builds `--dest-path` from that record, not from the source's placement, and dispatching here without a declaration resolves to exactly the same place. Passing the source's named mount would name a path that need not exist here.
+    // The upload registers the repository before it starts it, so its record names the datastore that has the image.
+    datastore: await recordedDatastoreMount(repo),
     params: { repository: repo, mount: true },
     debug: options.debug as boolean | undefined,
   });
@@ -215,7 +225,7 @@ export async function postPushDeploy(
 }
 
 /** Attach CoW seed lineage to params if available. */
-function attachSeedLineage(
+export function attachSeedLineage(
   params: Record<string, unknown>,
   repoConfig: { parentGuid?: string; grandGuid?: string }
 ): void {
@@ -235,6 +245,7 @@ async function preparePush(
   targetName: string
 ): Promise<{ params: Record<string, unknown>; dest: string; retainBase?: string }> {
   if (options.provision) {
+    await confirmContactOfNewTarget(targetName);
     await autoProvisionTarget(
       targetName,
       options.provision as string,
@@ -273,8 +284,8 @@ async function preparePush(
  * `backup restore --up` is the verb that boots one.
  */
 async function pushRepo(ref: string, options: Record<string, unknown>): Promise<void> {
+  assertNoCheckpoint(options.checkpoint);
   const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-  await assertCommandPolicy(CMD.REPO_PUSH, repoKey);
   const repoConfig = await configService.getRepository(repoKey);
   if (!repoConfig) {
     throw new ValidationError(t('errors.repositoryNotFound', { name }));
@@ -284,11 +295,12 @@ async function pushRepo(ref: string, options: Record<string, unknown>): Promise<
     ...options,
     machine: machineName,
     ...(kubeCluster !== undefined && { kubeCluster }),
-    // The SOURCE side's datastore: the push reads the image from where this repo actually lives. The destination's is a separate question, answered by the target machine's own vault record (see postPushDeploy).
+    // The SOURCE side's datastore: the push reads the image from where this repo actually lives. The destination's is a separate question, answered by the target machine's own vault record.
     datastore: await recordedDatastoreMount(repoKey),
   };
 
   const { type: resolvedType, name: targetName } = await resolvePushTarget(execOptions);
+  await assertOtherServer(name, machineName, targetName);
   const { params, retainBase } = await preparePush(
     repoKey,
     execOptions,
@@ -307,10 +319,17 @@ async function pushRepo(ref: string, options: Record<string, unknown>): Promise<
         target: targetName,
         targetType: resolvedType,
         format: getOutputFormat(),
+        entry: repoKey,
       }),
       // retainBase is set only for machine targets; the commit-meta successor syncs an immutable commit's mirror to the target.
       ...(resolvedType === 'machine'
-        ? pushFinalizeSteps(repoKey, repoConfig, targetName, params, retainBase)
+        ? [
+            planStep('renewOutdatedLicence', {
+              guid: repoConfig.repositoryGuid,
+              target: targetName,
+            }),
+            ...pushFinalizeSteps(repoKey, repoConfig, targetName, params, retainBase),
+          ]
         : []),
     ],
   });
@@ -409,7 +428,6 @@ export async function postPullDeploy(
  */
 async function pullRepo(ref: string, options: Record<string, unknown>): Promise<void> {
   const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-  await assertCommandPolicy(CMD.REPO_PULL, repoKey);
   const params: Record<string, unknown> = { repository: repoKey };
 
   const execOptions: Record<string, unknown> = {
@@ -441,15 +459,29 @@ async function pullRepo(ref: string, options: Record<string, unknown>): Promise<
   const datastore = execOptions.datastore as string | undefined;
   await executeFunction('backup_pull', params, execOptions, {
     verb: 'repo pull',
-    steps: execOptions.up
-      ? [
-          planStep('pullDeploy', {
-            repo: repoKey,
-            ...(datastore === undefined ? {} : { datastore }),
-            debug: execOptions.debug === true,
-          }),
-        ]
-      : [],
+    steps: [
+      // Before anything here can start what arrived.
+      planStep('renewOutdatedLicence', { guid: repoConfig?.repositoryGuid }),
+      planStep('reportTransfer', {
+        repo: ref,
+        format: getOutputFormat(),
+        // Without `--up` what arrived waits for a start by its name even where the app started by itself before.
+        ...(!execOptions.up && {
+          isLeftStopped: true,
+          entry: repoKey,
+          ...(datastore !== undefined && { datastore }),
+        }),
+      }),
+      ...(execOptions.up
+        ? [
+            planStep('pullDeploy', {
+              repo: repoKey,
+              ...(datastore === undefined ? {} : { datastore }),
+              debug: execOptions.debug === true,
+            }),
+          ]
+        : []),
+    ],
   });
 }
 
@@ -495,6 +527,7 @@ export function registerRepoBackupCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repoCommand, 'push', [anyOf(['to', 'to-machine'])]);
 
   // repo pull <ref> --from <place>
   repoCommand
@@ -524,4 +557,5 @@ export function registerRepoBackupCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repoCommand, 'pull', [anyOf(['from', 'from-machine'])]);
 }

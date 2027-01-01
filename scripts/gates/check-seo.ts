@@ -18,9 +18,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { LOCALE_HREFLANGS } from '@rediacc/locales';
 import { globSync } from 'glob';
 // Shared with the ESLint rule; see eslint-rules/seo-no-trailing-slash-internal-link.js.
 import { EXEMPT_PREFIXES as SEO_EXEMPT_PREFIXES } from '../../eslint-rules/seo-no-trailing-slash-internal-link.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
+
+/** Source files only: a path git does not track is scratch, and the SEO verdict must not depend on it. The gate runs from the repo root, which is the cwd the relative patterns resolve against. */
+const srcGlob = (pattern: string): string[] => trackedGlob(pattern, { root: process.cwd() });
 
 const WWW_SRC = 'packages/www/src';
 const WWW_ROOT = 'packages/www';
@@ -60,22 +65,16 @@ function isInternalPathWithTrailingSlash(raw: string): boolean {
 }
 
 let errors = 0;
-let warnings = 0;
 
 function error(file: string, message: string) {
   console.error(`  ERROR: ${file}: ${message}`);
   errors++;
 }
 
-function warn(file: string, message: string) {
-  console.warn(`  WARN:  ${file}: ${message}`);
-  warnings++;
-}
-
 // ────────────────────────────────────────────────────────────────────────────── 1. Astro.redirect() must specify 301 status ──────────────────────────────────────────────────────────────────────────────
 function checkRedirects() {
   console.log('Checking Astro.redirect() calls for 301 status...');
-  const files = globSync(`${WWW_SRC}/**/*.astro`);
+  const files = srcGlob(`${WWW_SRC}/**/*.astro`);
 
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -113,9 +112,9 @@ function checkRedirects() {
 function checkMetaRefresh() {
   console.log('Checking for meta refresh tags...');
   const files = [
-    ...globSync(`${WWW_SRC}/**/*.astro`),
-    ...globSync(`${WWW_SRC}/**/*.tsx`),
-    ...globSync(`${WWW_SRC}/**/*.jsx`),
+    ...srcGlob(`${WWW_SRC}/**/*.astro`),
+    ...srcGlob(`${WWW_SRC}/**/*.tsx`),
+    ...srcGlob(`${WWW_SRC}/**/*.jsx`),
   ];
 
   for (const file of files) {
@@ -147,20 +146,14 @@ function checkHreflangConsistency() {
   const configPath = path.join(WWW_ROOT, 'astro.config.mjs');
   const configContent = fs.readFileSync(configPath, 'utf-8');
 
-  // Extract locale codes from sitemap i18n config
-  const localeMatch = configContent.match(/locales:\s*\{([^}]+)\}/s);
-  if (!localeMatch) {
-    warn(configPath, 'Could not parse sitemap i18n locales config.');
-    return;
+  // The sitemap and getHreflang read one map of the list of languages; a map of its own could drift from the pages.
+  if (!/\blocales:\s*LOCALE_HREFLANGS\b/.test(configContent)) {
+    error(
+      configPath,
+      'The sitemap must take its locales from LOCALE_HREFLANGS of @rediacc/locales.'
+    );
   }
-
-  // Parse locale mappings (e.g., "de: 'de-DE'")
-  const sitemapLocales = new Map<string, string>();
-  const localeRegex = /(\w+):\s*['"]([^'"]+)['"]/g;
-  let match;
-  while ((match = localeRegex.exec(localeMatch[1])) !== null) {
-    sitemapLocales.set(match[1], match[2]);
-  }
+  const sitemapLocales = new Map(Object.entries(LOCALE_HREFLANGS));
 
   // Check BaseLayout hreflang implementation
   const layoutPath = path.join(WWW_SRC, 'layouts', 'BaseLayout.astro');
@@ -187,18 +180,23 @@ function checkHreflangConsistency() {
 // 5. Page files should include an H1 (directly or via known hero components)
 // ──────────────────────────────────────────────────────────────────────────────
 
-// Components that render the page's <h1> themselves, directly or via SPHero. `SPHomeHero` is the homepage's own hero, split out of the shared `SPHero` so the homepage could drop `min-height: 100dvh`; `SPWhyNow` is a section that became its own route and whose title is that route's subject. `LegalDocument` renders the h1 for every legal page.
+// Components that render the page's <h1> themselves, directly or via SPHero. `SPHomeHero` is the homepage's own hero, split out of the shared `SPHero` so the homepage could drop `min-height: 100dvh`; `SPWhyNow` is a section that became its own route and whose title is that route's subject. `LegalDocument` renders the h1 for every legal page, `RoleListing` the one of a role under /work-with-us.
 const H1_COMPONENTS = [
   'SPHero',
+  'RoleListing',
   'SPHomeHero',
   'SPHomePage',
   'SolutionPage',
+  'SolutionTemplate',
   'PersonaPage',
+  'SectorPage',
+  'IndustriesIndex',
   'ContentLayout',
   'DocsLayout',
   'ResourceBriefPage',
   'SPWhyNow',
   'LegalDocument',
+  'ContractNoticePage',
 ];
 
 /** Source with HTML comments, block comments and whole-line `//` comments removed, so a commented-out <h1> or component does not count. */
@@ -313,7 +311,7 @@ function checkH1Presence() {
   const sources = new Map<string, string | undefined>();
   const files = new Map<string, string>();
   for (const comp of h1Components) {
-    const [file] = globSync(`${WWW_SRC}/**/${comp}.astro`);
+    const [file] = srcGlob(`${WWW_SRC}/**/${comp}.astro`);
     sources.set(comp, file ? fs.readFileSync(file, 'utf-8') : undefined);
     if (file) files.set(comp, file);
   }
@@ -321,7 +319,7 @@ function checkH1Presence() {
     error(files.get(problem.split(' ')[0]) ?? WWW_SRC, problem);
   }
 
-  const pageFiles = globSync(`${PAGES_DIR}/\\[lang\\]/**/*.astro`);
+  const pageFiles = srcGlob(`${PAGES_DIR}/\\[lang\\]/**/*.astro`);
 
   for (const file of pageFiles) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -346,11 +344,11 @@ function checkTrailingSlashLinks() {
   console.log('Checking source files for trailing-slash internal links...');
 
   const files = [
-    ...globSync(`${WWW_SRC}/**/*.astro`),
+    ...srcGlob(`${WWW_SRC}/**/*.astro`),
     // .ts/.tsx are also covered by ESLint, but redoing them here as a safety
     // net adds <100ms and catches any patterns ESLint's AST may miss
     // (e.g. dynamically constructed strings inside .astro frontmatter).
-    ...globSync(`${WWW_SRC}/**/*.{ts,tsx,js,jsx}`),
+    ...srcGlob(`${WWW_SRC}/**/*.{ts,tsx,js,jsx}`),
   ];
 
   // Match either:
@@ -443,7 +441,7 @@ checkH1Presence();
 checkTrailingSlashLinks();
 checkBuiltHtmlInternalLinks();
 
-console.log(`\nSEO check complete: ${errors} error(s), ${warnings} warning(s)`);
+console.log(`\nSEO check complete: ${errors} error(s)`);
 
 if (errors > 0) {
   process.exit(1);

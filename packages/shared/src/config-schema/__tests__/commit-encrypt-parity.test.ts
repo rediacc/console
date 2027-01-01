@@ -49,6 +49,9 @@ function fullyPopulated(): RdcConfig {
       cfDnsApiToken: 'cf-secret',
       // Host-local to master-password mode: committed:false, so it must appear in NEITHER the commit set nor the blob. Present here to prove it is dropped.
       masterPasswordVerifier: 'mpv',
+      backupStores: {
+        office: { accessKeyId: 'store-id', secretAccessKey: 'store-secret', apiToken: 'r2-token' },
+      },
     },
     policy: { version: 1, defaults: { commands: { allow: ['repo *'] } } },
     resources: {

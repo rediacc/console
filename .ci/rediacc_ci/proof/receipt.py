@@ -11,6 +11,8 @@ THE ENVELOPE. Every receipt, VM or live, carries `tier` (`vm` or `live`), `schem
   modified-build     `bin/renet` was built from a modified tree (or the build could not tell)
   not-live           a live body's deploy is not the head (`deploy.deployed_head`) or was not confirmed live
 
+PER-PHASE INPUTS (agent/plans/PLAN-proof-tree.md D2). A receipt may carry `inputsBy`, `{phase: sha256}` for every VM phase (`surfaces.inputs_by`), beside the whole-tier `inputs`. `inputs_by_errors` holds its shape (absent or null is no claim; present, every phase and no other, each a sha256), and `phase_inputs_match` is the one rule that decides a match on it (vm_tier's `_judge` reads it again only to word an `other-inputs` refusal): a receipt matches another tree's per-phase digests only when it carries a well-formed `inputsBy` and every CHARGED phase is equal. No charged phase, no `inputsBy` on the receipt, or no digests for the judged tree is no match, so such a receipt is judged on the whole-tier `inputs` alone.
+
 `row_id` is the id of a live ledger row: `lp-` and 12 hex of the sha256 of the canonical row without its `id`. `write_atomic` is the tmp-then-rename writer both tiers use.
 """
 
@@ -28,9 +30,9 @@ from rediacc_ci.proof import surfaces as S
 
 if TYPE_CHECKING:
     import pathlib
-    from collections.abc import Callable, Collection
+    from collections.abc import Callable, Collection, Mapping
 
-TIERS = ("vm", "live")
+TIERS = ("vm", "live", "win")
 VERIFIED = "VERIFIED"
 FAILED = "FAILED"
 NOT_VERIFIED = "NOT_VERIFIED"
@@ -164,6 +166,38 @@ def envelope_errors(receipt: object) -> list[str]:
     ):
         errors.append("renet is not null or an object with built, modified and sha256")
     return errors
+
+
+INPUTS_BY = "inputsBy"
+
+
+def inputs_by_errors(receipt: dict[str, Any]) -> list[str]:
+    """Every way the receipt's optional `inputsBy` departs from `{phase: sha256}` over exactly the VM phases; empty when it is absent, null or well formed."""
+    value = receipt.get(INPUTS_BY)
+    if value is None:
+        return []
+    if not (
+        isinstance(value, dict)
+        and set(value) == set(S.SIDES)
+        and all(isinstance(v, str) and _SHA256.match(v) for v in value.values())
+    ):
+        return [f"{INPUTS_BY} is not null or a sha256 digest for each of {', '.join(S.SIDES)}"]
+    return []
+
+
+def phase_inputs_match(
+    receipt: dict[str, Any],
+    inputs_by: Mapping[str, str | None] | None,
+    sides: Collection[str],
+) -> bool:
+    """True when `receipt` carries a well-formed `inputsBy` and, for every charged phase in `sides` (at least one), its digest equals the judged tree's `inputs_by` digest. Anything else is no match, and the caller falls back to the whole-tier rule."""
+    charged = [s for s in S.SIDES if s in sides]
+    if not charged or not inputs_by or inputs_by_errors(receipt):
+        return False
+    recorded = receipt.get(INPUTS_BY)
+    if not isinstance(recorded, dict):
+        return False
+    return all(bool(inputs_by.get(s)) and recorded.get(s) == inputs_by.get(s) for s in charged)
 
 
 def envelope(

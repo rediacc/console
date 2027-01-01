@@ -49,6 +49,7 @@ async function buildReconcileDeps(
   dryRun: boolean | undefined,
   listings: Map<string, ScratchRecord>
 ): Promise<ReconcileDeps> {
+  const { listDeleted } = await import('../services/repo/deleted-week.js');
   const { parseMachineStatus } = await import('../services/machine/machine-status.js');
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const { updateSyncedConfig } = await import('../services/config/synced-write.js');
@@ -63,6 +64,7 @@ async function buildReconcileDeps(
       if (!record.ok) return Promise.reject(new Error(record.error));
       return Promise.resolve(parseMachineStatus(record.value));
     },
+    fetchDeleted: (m) => listDeleted(m, { asIs: true, olderHasNone: true }),
     writeState: dryRun
       ? noop
       : async (updater) => {
@@ -161,6 +163,10 @@ function printReconcileReport(
   dryRun: boolean,
   format: OutputFormat
 ): void {
+  // Exit 6 (NETWORK) when nothing was reachable but machines were tried; set before the print, so the JSON envelope says success:false.
+  if (report.machinesSeen.length === 0 && report.machinesUnreachable.length > 0) {
+    setExitCode(6);
+  }
   outputService.print(
     {
       dryRun,
@@ -185,10 +191,6 @@ function printReconcileReport(
         machine: d.machine,
       })
     );
-  }
-  // Exit 6 (NETWORK) when nothing was reachable but machines were tried.
-  if (report.machinesSeen.length === 0 && report.machinesUnreachable.length > 0) {
-    setExitCode(6);
   }
 }
 

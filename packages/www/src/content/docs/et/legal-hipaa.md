@@ -1,6 +1,6 @@
 ---
 title: "HIPAA vastavus"
-description: "Kuidas Rediacc'i krüptimis- ja eraldusarhitektuur vastab HIPAA kaitsemeetmete nõuetele terviseteabe kaitsmisel."
+description: "Kuidas Rediacci krüptimise ja eraldatuse arhitektuur vastab HIPAA kaitsemeetmete nõuetele terviseandmete kaitsel."
 category: "Legal"
 tags:
   - compliance
@@ -8,55 +8,45 @@ tags:
 subcategory: regulations
 order: 3
 language: et
-sourceHash: "1a0a2df716f6628b"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-Tervisekindlustuse ülekantavuse ja vastutuse seadus (HIPAA) on Ameerika Ühendriikide föderaalseadus, mis kehtestab standardid tundlike patsientide terviseandmete (PHI) kaitseks. See kehtib kaetud üksustele (tervishoiuteenuse osutajad, tervisekavad, tervishoiu kliiringukojad) ja nende äripartneritele.
+Health Insurance Portability and Accountability Act (HIPAA) seab USA standardid kaitstud terviseandmete (PHI) kaitsmiseks, mida hoiavad hõlmatud üksused ja nende ärikaaslased. Täistekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
-Täistekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)
+Rediacc pakub tehnilisi kaitsemeetmeid. HIPAA vastavus vajab ka poliitikaid, riskianalüüsi, koolitust ja lepinguid, mida ükski tarkvara ei paku.
 
-## Kaitsemeetmete kaardistamine
+## Tehnilised kaitsemeetmed
 
-HIPAA nõuab haldus-, tehnilisi ja füüsilisi kaitsemeetmeid. Alljärgnev tabel kaardistab need Rediacc'i võimalustega.
+| Nõue | Viide | Rediacci võimekus |
+|-------------|-----------|--------------------|
+| Ligipääsukontroll | 45 CFR 164.312(a) | SSH-võtmega autentimine, IP-ga seotud ulatatud API tokenid, hoidlatevaheline eraldatus. |
+| Auditikontrollid | 45 CFR 164.312(b) | Auditilogi katab autentimise, API tokenid, konfiguratsioonisalve, litsentsimise ja masinatoimingud, kasutaja- ja meeskonnapõhise ülevaatuse ning JSON-ekspordiga. |
+| Terviklikkus | 45 CFR 164.312(c) | Hargnemised säilitavad enne muudatust originaalandmete koopia. `rdc repo admin validate` kontrollib krüpteeritud hoidlat, selle failisüsteemi ja konfiguratsiooni. |
+| Krüptimine | 45 CFR 164.312(a)(2)(iv) | Iga hoidla on puhkeolekus krüptitud oma võtmega. Konfiguratsioonisalv on kliendis krüptitud. |
+| Edastuse turvalisus | 45 CFR 164.312(e) | Kaugtoimingud töötavad SSH kaudu ja varukoopiad edastavad krüptitud köiteid. |
 
-### Tehnilised kaitsemeetmed
+## Haldus- ja füüsilised kaitsemeetmed
 
-| Nõue | HIPAA viide | Rediacc'i võimekus |
-|-------------|----------------|-------------------|
-| Juurdepääsu kontroll | [45 CFR 164.312(a)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | SSH-võtmepõhine autentimine. API-žetoonid IP-sidumise ja ulatuse piirangutega. Hoidlapõhine Docker-deemoni eraldus takistab hoidlate vahelist juurdepääsu. |
-| Auditikontrollid | [45 CFR 164.312(b)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | Üle 70 sündmusetüübi, mis hõlmavad autentimist, API-žetoone, konfiguratsioone, litsentse ja masina toiminguid (hoidla elutsükkel, varukoopia, sünkroonimine, terminal). Kasutaja- ja meeskonnapõhine jälg. Eksport haldusarmatuurlaua või portaali tegevuslehe kaudu (JSON-eksport saadaval). |
-| Tervikluskontrollid | [45 CFR 164.312(c)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | CoW-hetktõmmised säilitavad algsed andmed enne muudatusi. `rdc repo admin validate` kontrollib hoidla terviklust ja varukoopia seisundit (LUKS-konteiner, failisüsteemi järjepidevus, konfiguratsioon). |
-| Krüptimine puhkeolekus | [45 CFR 164.312(a)(2)(iv)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | LUKS2 AES-256 krüptimine kõigil hoidla mahtudel. Volitused salvestatakse ainult operaatori lokaalses konfiguratsioonis, mitte kunagi serveris. Konfiguratsioonihoidla kasutab null-teadmise AES-256-GCM krüptimist jagatud võtme tuletamisega. Isegi server ei suuda salvestatud konfiguratsioone dekrüpteerida. |
-| Edastuse turvalisus | [45 CFR 164.312(e)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | Kõik kaugoperatsioonid kasutavad SSH-i. Varukoopia transport on lõpust lõpuni krüptitud. Krüptimata andmeedastust ei toimu. |
+| Nõue | Rediacci võimekus |
+|-------------|--------------------|
+| Töötajate ligipääs | Ulatatud API tokenid ja meeskonnapõhine ligipääs, tokenid tühistatakse meeskonnast eemaldamisel. |
+| Turvaintsidendid | Auditilogi salvestab, kes mida tegi, hõlmatud toimingute puhul. Tasuliste pakettide voogkirjed, mis näitavad mahtu ja sihtkohta, mitte sisu, on kavas ega ole Rediacci majutatud kontodel veel saadaval. HIPAA-spetsiifilist aruannet ei genereerita. |
+| Tegevuse jätkuvuse planeerimine | Krüptitud mitme sihtkohaga varukoopia käskudega `rdc repo push` ja `rdc repo pull` ning hargnemised taastamiseks. |
+| Rajatise ja seadmete turvalisus | Masinaid kontrollib klient. Lahtihaagitud hoidla on krüptitud köide, mis on ilma mandaatideta loetamatu. |
 
-### Haldusmeetmed
+## Ärikaaslase lepingud
 
-| Nõue | Rediacc'i võimekus |
-|-------------|-------------------|
-| Tööjõu juurdepääsu haldamine | API-žetoonid ulatusega piiratud õigustega. Meeskonnapõhine juurdepääsukontroll. Žetooni automaatne tühistamine meeskonnast eemaldamisel. |
-| Turvaincidendi menetlused | Auditlogid pakuvad kõigi toimingute kohtuekspertiisi rada. Hoidlapõhine eraldus piirab kahjustuse ulatust. |
-| Hädaolukorra planeerimine | `rdc repo push/pull` toetab mitme sihtkoha krüptitud varukoopiat. CoW-hetktõmmised võimaldavad koheselt taastuda. |
+Rediacci tarkvara töötab kliendi infrastruktuuril ja hoidla andmed ei läbi Rediacci süsteeme, välja arvatud majutatud varukoopiad, mis on krüptitud kliendi käes olevate võtmetega, ning see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad, kui klient neid kasutab. Rediacc ise ei paku BAA-d. Rediacc AI-d ei tohi kasutada terviseandmetega. BAA on tavaliselt vajalik infrastruktuuripakkujaga, näiteks pilve- või kolokatsioonihostiga.
 
-### Füüsilised kaitsemeetmed
+Valikuline konfiguratsioonisalv sünkroonib kliendis krüptitud konfiguratsioone Rediacci kontoserveri kaudu, mis ei saa neid dekrüptida. See, kas Rediacci kontoteenus vajab BAA-d, sõltub sellest, mida organisatsioon seal hoiab. Hoia PHI konfiguratsioonikirjetest, hoidlate nimedest ja siltidest väljas ning kinnita seisukoht juristiga.
 
-| Nõue | Rediacc'i võimekus |
-|-------------|-------------------|
-| Rajatise juurdepääsukontroll | Ise majutatud: teie organisatsioon kontrollib serverite füüsilist turvalisust. Põhitoimingute puhul puudub sõltuvus kolmandate osapoolte andmekeskustest. |
-| Tööjaama turvalisus | LUKS krüptib kõik puhkeolekus andmed. Ühendamata hoidlad on kettal krüptitud plokid, mida ei saa ilma operaatori volitusteta lugeda. |
+## Arenduskoopiad
 
-## Äripartneri leping (BAA)
+PHI hoidla hargnemine sisaldab PHI-d. Rediaccfile'i konksud `up()` saavad pärast hargnemist käivitada organisatsiooni enda skripte PHI ja tokenite eemaldamiseks. Rediacc ei depersonaliseeri andmeid ise, seega kontrolli tulemust enne, kui arendajad koopiat kasutavad.
 
-Kuna Rediacc on ise majutatud tarkvara, mis töötab teie infrastruktuuril, ei töötle, salvesta ega edasta see PHI-d Rediacc'i (ettevõttena) süsteemide kaudu. Tüüpiline BAA-nõue kehtib teie infrastruktuuripakkujale (pilveteenuse pakkuja või kolokatsioonirajatis), mitte Rediacc'ile.
+## Seotud
 
-Rediacc töötab teie serveritel tarkvaratööriistad sarnaselt operatsioonisüsteemile või andmebaasimootoriga. Sellel puudub juurdepääs teie andmetele. Vabatahtlik konfiguratsioonihoidla sünkroonib krüptitud plokke Rediacc'i serverite kaudu, kuid selle null-teadmise disain tähendab, et server ei suuda sisu dekrüpteerida. See salvestab ainult läbipaistmatut šifriteksti.
-
-## Arenduskeskkonnad PHI-ga
-
-PHI-d sisaldavate tootmiskeskkondade kloonimiseks arendusotstarbel kasutage Rediaccfile `up()` elutsükli konksu saniteerimiskriptide käivitamiseks, mis:
-
-- Eemaldavad PHI andmebaasitabelitest
-- Asendavad patsiendi identifikaatorid sünteetiliste andmetega
-- Eemaldavad seansimarkerid ja API-võtmed
-
-Arendajad saavad tootmislaadse infrastruktuuri de-identifitseeritud andmetega, rahuldades HIPAA minimaalse vajaliku standardi.
+- [Vastavuse ülevaade](/et/docs/legal-overview)
+- [Konfiguratsioonisalv](/et/docs/config-storage)
+- [Turvamudel](/et/docs/security-model)

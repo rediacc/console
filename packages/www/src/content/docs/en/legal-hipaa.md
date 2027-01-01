@@ -10,51 +10,41 @@ order: 3
 language: en
 ---
 
-The Health Insurance Portability and Accountability Act (HIPAA) is a United States federal law that establishes standards for protecting sensitive patient health information (PHI). It applies to covered entities (healthcare providers, health plans, healthcare clearinghouses) and their business associates.
+The Health Insurance Portability and Accountability Act (HIPAA) sets US standards for safeguarding protected health information (PHI) held by covered entities and their business associates. Full text: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
-Full text: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)
+Rediacc supplies technical safeguards. HIPAA compliance also needs policies, risk analysis, training and agreements that no software provides.
 
-## Safeguard Mapping
+## Technical Safeguards
 
-HIPAA requires administrative, technical, and physical safeguards. The table below maps these to Rediacc's capabilities.
+| Requirement | Reference | Rediacc capability |
+|-------------|-----------|--------------------|
+| Access control | 45 CFR 164.312(a) | SSH key authentication, scoped API tokens with IP binding, isolation between repositories. |
+| Audit controls | 45 CFR 164.312(b) | The audit log covers authentication, API tokens, config store, licensing and machine operations, with per-user and per-team review and JSON export. |
+| Integrity | 45 CFR 164.312(c) | Forks keep a copy of the original data before a change. `rdc repo admin validate` checks the encrypted repository, its file system and its configuration. |
+| Encryption | 45 CFR 164.312(a)(2)(iv) | Every repository is encrypted at rest with its own key. The config store is encrypted on the client. |
+| Transmission security | 45 CFR 164.312(e) | Remote operations run over SSH, and backups transfer encrypted volumes. |
 
-### Technical Safeguards
+## Administrative and Physical Safeguards
 
-| Requirement | HIPAA Reference | Rediacc Capability |
-|-------------|----------------|-------------------|
-| Access control | [45 CFR 164.312(a)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | SSH key-based authentication. API tokens with IP binding and scope restrictions. Per-repository Docker daemon isolation prevents cross-repository access. |
-| Audit controls | [45 CFR 164.312(b)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | 70+ event types covering authentication, API tokens, config operations, licensing, and machine operations (repo lifecycle, backup, sync, terminal). Per-user and per-team trace. Export via admin dashboard or the portal activity page (JSON export available). |
-| Integrity controls | [45 CFR 164.312(c)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | CoW snapshots preserve original data before modifications. `rdc repo admin validate` verifies repository integrity and backup health (LUKS container, filesystem consistency, configuration). |
-| Encryption at rest | [45 CFR 164.312(a)(2)(iv)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | LUKS2 AES-256 encryption on all repository volumes. Credentials stored only in the operator's local config, never on the server. Config store uses zero-knowledge AES-256-GCM encryption with split-key derivation. Even the server cannot decrypt stored configs. |
-| Transmission security | [45 CFR 164.312(e)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | All remote operations use SSH. Backup transport is encrypted end-to-end. No unencrypted data transfer. |
+| Requirement | Rediacc capability |
+|-------------|--------------------|
+| Workforce access | Scoped API tokens and team-based access, with tokens revoked on team removal. |
+| Security incidents | The audit log records who did what for the operations it covers. Flow records for paid plans, which show volume and destination and not content, are planned and not available yet on the accounts that Rediacc hosts. No HIPAA-specific report is generated. |
+| Contingency planning | Encrypted multi-destination backup with `rdc repo push` and `rdc repo pull`, and forks for recovery. |
+| Facility and device security | The customer controls the machines. An unmounted repository is an encrypted volume unreadable without the credentials. |
 
-### Administrative Safeguards
+## Business Associate Agreements
 
-| Requirement | Rediacc Capability |
-|-------------|-------------------|
-| Workforce access management | API tokens with scoped permissions. Team-based access control. Token auto-revocation on team removal. |
-| Security incident procedures | Audit logs provide forensic trail of all operations. Per-repository isolation limits blast radius. |
-| Contingency planning | `rdc repo push/pull` supports multi-destination encrypted backup. CoW snapshots enable instant recovery. |
+Rediacc software runs on the customer's infrastructure. Repository data does not pass through Rediacc's systems, except hosted backups, which are encrypted with keys the customer holds, and what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read when the customer uses them. Rediacc itself offers no BAA. Rediacc AI must not be used with health data. A BAA is typically needed with the infrastructure provider, such as a cloud or colocation host.
 
-### Physical Safeguards
+The optional config store syncs client-encrypted configs through Rediacc's account server, which cannot decrypt them. Whether Rediacc's account service needs a BAA depends on what the organization stores in it. Keep PHI out of config entries, repository names and tags, and confirm the position with counsel.
 
-| Requirement | Rediacc Capability |
-|-------------|-------------------|
-| Facility access controls | Self-hosted: your organization controls physical security of your servers. No dependency on third-party data centers for core operations. |
-| Workstation security | LUKS encrypts all data at rest. Unmounted repositories are encrypted blobs on disk, unreadable without the operator's credentials. |
+## Development Copies
 
-## Business Associate Agreement (BAA)
+A fork of a PHI repository contains PHI. Rediaccfile `up()` hooks can run the organization's own scripts after a fork to remove PHI and tokens. Rediacc does not de-identify data itself, so verify the result before developers use the copy.
 
-Since Rediacc is self-hosted software that runs on your infrastructure, it does not process, store, or transmit PHI through Rediacc's (the company's) systems. The typical BAA requirement applies to your infrastructure provider (cloud provider or colocation facility), not to Rediacc.
+## Related
 
-Rediacc operates as a software tool on your servers, similar to an operating system or database engine. It has no access to your data. The optional config store syncs encrypted blobs through Rediacc's servers, but its zero-knowledge design means the server cannot decrypt the contents. It stores only opaque ciphertext.
-
-## Development Environments with PHI
-
-When cloning production environments that contain PHI for development purposes, use the Rediaccfile `up()` lifecycle hook to run sanitization scripts that:
-
-- Strip PHI from database tables
-- Replace patient identifiers with synthetic data
-- Remove session tokens and API keys
-
-Developers get production-like infrastructure with de-identified data, satisfying the HIPAA minimum necessary standard.
+- [Compliance overview](/en/docs/legal-overview)
+- [Config Storage](/en/docs/config-storage)
+- [Security Model](/en/docs/security-model)

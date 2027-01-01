@@ -1,0 +1,76 @@
+---
+title: "Větvení: commit a návrat"
+description: "Zmrazte stavy repozitáře do neměnných commitů, pojmenujte je větvemi a kterýkoli commit si znovu vyzvedněte jako zapisovatelný fork."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: cs
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: větvení, commit a návrat](/assets/tutorials/tutorial-branching.cast)
+
+# Větvení: commit a návrat
+
+Verzujte své repozitáře jako kód. **Commit** zmrazí fork do neměnného obrazu, **větev** ho pojmenuje a **checkout** promění kterýkoli commit zpět v nový zapisovatelný fork. V tomto tutoriálu uložíme ověřený dobrý stav, odstraníme skutečnou tabulku PostgreSQL a během sekund získáme všechny řádky zpět.
+
+## Model
+
+![Commity, větve, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commity se nikdy nemění: nedají se ani připojit. Na forky se nečeká: checkout je téměř okamžitý, protože nový fork sdílí nezměněná data se svým zdrojem. Celý model popisuje [průvodce větvením](/cs/docs/repo-branching).
+
+## Vytvoření checkpointu
+
+Soubor se značkou zviditelní verzi a skutečná databáze dá návratu smysl: tabulka `customers` obsahuje tři řádky.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commit zachytí všechno: soubory *i* datový adresář PostgreSQL. Tento zmrazený stav teď pojmenovává větev `stable`.
+
+## Pokračování v práci
+
+<TutorialStep number={5} />
+
+## Katastrofa
+
+Riskantní změna odstraní tabulku. Dotaz pak potvrdí, že škoda je skutečná.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Tři řádky jsou pryč. Ve skutečném provozu je to chvíle, kdy se vám sevře žaludek; tady je to příprava na rozuzlení.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Historie zaznamenává, co se skutečně stalo, včetně rozbitého stavu: nahoře `v2 risky change`, pod ním `v1 baseline`.
+
+## Návrat během sekund
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Ve forku pro návrat je `v1` a tabulka `customers` je zpátky se všemi třemi řádky. Návrat obnovil databázi, nejen soubory. Nic se nepřepsalo: pracovní fork má stále druhou verzi a video oba otevře ve VS Code, aby to dokázalo.
+
+---
+
+Dále: [Živá migrace](/cs/docs/tutorial-live-migration).

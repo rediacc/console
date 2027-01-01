@@ -44,6 +44,17 @@ describe('parseCapturedJson (bridge relay capture)', () => {
     expect(rec.backend).toBe('ceph');
   });
 
+  it('keeps an answer whose text has a log line of the failed command', () => {
+    const error =
+      'exit status 1: time="2026-07-11T10:00:00Z" level=error msg="no such service [web]"';
+    const stdout = [
+      'time="2026-07-11T10:00:00Z" level=info msg="Starting [1]"',
+      `[machine_converge_runtime] ${JSON.stringify({ results: [{ guid: 'g', error }] })}`,
+      '[machine_converge_runtime] time="2026-07-11T10:00:01Z" level=error msg="failed {1}"',
+    ].join('\n');
+    expect(parseCapturedJson(stdout)).toEqual({ results: [{ guid: 'g', error }] });
+  });
+
   it('parses multi-line pretty-printed JSON after the relay prefix', () => {
     const stdout = ['[datastore_list] [', '  {"name":"a"},', '  {"name":"b"}', ']'].join('\n');
     const records = parseCapturedJson<{ name: string }[]>(stdout);

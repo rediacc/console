@@ -1,0 +1,43 @@
+---
+/** How a sales agent gets an invitation. No amounts here: they are shown to invited agents before signing. */
+import Sentences from '../Sentences.astro';
+import type { CareersItem } from '../../config/careers';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+const ways = ta(`${ns}.roles.agent.invitation.items`) as unknown as CareersItem[];
+---
+
+<section class="cw-section cw-section--alt">
+  <div class="container cw-center">
+    <h2>{t(`${ns}.roles.agent.invitation.title`)}</h2>
+    <ul class="cw-grid cw-grid--two" role="list">
+      {
+        ways.map((way) => (
+          <li class="card cw-item">
+            <h3>{way.title}</h3>
+            <p>
+              <Sentences text={way.body} lang={lang} />
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <a
+      href={`/${lang}/contact`}
+      class="btn btn--secondary cw-after-grid"
+      data-track="cta_click"
+      data-track-label="careers-agent-contact"
+      data-track-dest="contact"
+    >
+      {t(`${ns}.roles.agent.invitation.cta`)}
+    </a>
+  </div>
+</section>

@@ -17,8 +17,8 @@
     <line x1="340" y1="305" x2="460" y2="305"/>
     <line x1="340" y1="340" x2="460" y2="340"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="510" cy="270" r="30" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="510" cy="270" r="30" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M496 270 L506 280 L526 258" stroke-width="4"/>
   </g>
 </svg>

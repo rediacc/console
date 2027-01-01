@@ -1,0 +1,72 @@
+{
+  "command": "machine infra set",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "validate",
+      "titleKey": "console.animations.machine.infra.set.steps.validate.title",
+      "detailKey": "console.animations.machine.infra.set.steps.validate.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "save",
+      "titleKey": "console.animations.machine.infra.set.steps.save.title",
+      "detailKey": "console.animations.machine.infra.set.steps.save.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "<machine>",
+      "required": true
+    },
+    "baseDomain": {
+      "from": "args",
+      "path": "--base-domain",
+      "required": false
+    },
+    "publicIPv4": {
+      "from": "args",
+      "path": "--public-ipv4",
+      "required": false
+    },
+    "tcpPorts": {
+      "from": "args",
+      "path": "--tcp-ports",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.machine.infra.set.end.succeeded.badge",
+      "summaryKey": "console.animations.machine.infra.set.end.succeeded.summary",
+      "next": "machine infra push {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.machine.infra.set.end.failed.summary",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The command validates the options and writes the config record inline (setMachineInfra, updateConfigFields) and emits no step event; it pushes nothing to the machine, so the console must not draw a machine place (packages/cli/src/commands/machine/infra.ts:62-84).",
+    "With no option the command warns `noOptions` and returns without an error, so the run ends succeeded with nothing changed."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/infra.ts:49",
+      "packages/cli/src/commands/machine/infra.ts:62",
+      "packages/cli/src/commands/machine/infra.ts:80",
+      "packages/cli/src/commands/machine/infra.ts:84"
+    ]
+  }
+}

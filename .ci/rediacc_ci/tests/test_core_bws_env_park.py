@@ -16,7 +16,7 @@ VALUE = "SENTINEL-PARK-VALUE-4f1c9a"
 OTHER_VALUE = "SENTINEL-PARK-OTHER-77e0b2"
 ENTRY_ID = "c0ffee00-0000-4000-8000-0000000000a1"
 OTHER_ID = "c0ffee00-0000-4000-8000-0000000000a2"
-PROJECT = "proj-ci-shared-fixture"
+PROJECT = "c0ffee00-0000-4000-8000-0000000000aa"
 
 FAKE_BWS = r"""#!/usr/bin/env python3
 import json, os, sys

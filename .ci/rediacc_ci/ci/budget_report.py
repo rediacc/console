@@ -59,7 +59,7 @@ T3.2/T3.3/T3.4 (PLAN-ci-time-budget spec W): `.ci/config/lane-durations.json`'s 
 `job_p90_minutes` is T3.1's own addition, for check 2's 63 unpriced non-lane jobs (the gate's own `LaneDurations.job_p90_minutes` field exists and says "nothing writes it yet"). Keyed by Actions API DISPLAY NAME, not a lane id: unlike `jobs`/`units`, most of these jobs have no YAML-key alias to look one up by without re-walking `ci.yml`'s own `needs:`/`uses:` graph a second time. The CONSUMER maps names back to job ids: `check-lane-budget.ts`'s `displayNamePattern` walks `ci.yml` and its callees per call site and matches these keys, judging a priced lane's matrix legs in their lane and every other job in check 2. `--refresh` writes it from success-only wall-time samples over the SAME PR-full runs `jobs`/`units` already sample. A job that ran in NO sampled PR run (the main-push-only release chain) takes its p90 from the main-push runs the same refresh already samples for `job_max_seconds` (`main_push_only_p90`); a PR job's number never comes from main.
 A "unit id" is keyed exactly as `scripts/ci-runner/unit-enumerators.ts`'s `LANE_ENUMERATORS` name it (`e2e-workers:<file>`, `account-e2e:<file>`, a bare Go import path, `renet-integration:<file>`, `pytest:<file>`, `tutorial:<slug>`) -- read-only there too.
 
-`gate_step_p90_seconds` is CI-representative timing for `scripts/gates/check-gate-manifest.ts`'s slow/pre-push tier verdict, keyed by a `scripts/ci-runner/gates.lock.json` gate `id`, SECONDS not minutes. A gate the lock marks `"ci": {"kind": "step", ...}` runs as its own named workflow step (`ci.job` a YAML job key, `ci.step` that job's own step `name`), and `--refresh` times it the same way `job_p90_minutes` times a whole job: success-only, over the SAME PR-full sample `jobs`/`units`/`job_p90_minutes` already walk (`load_gate_ci_steps` reads the lock, `lane_display_patterns` -- already general over every job inside a reusable workflow, not only the test lanes -- maps `ci.job` to the display-name pattern its own job matches, and the step is found by exact-name match inside that job's `steps` array, already present in `fetch_jobs`'s payload with no extra network call). A gate whose `ci.kind` is not `"step"` (`local-only`, a gate a `test` drives) carries no entry, matching WHY `units` stays scoped above: this is a different instrument for a different set of gates, not a gap. Nor does a gate whose step is a COMPOSITE shared with other gates (`ci-quality.yml`'s `i18n` step alone chains 27 gates' npm scripts into one hand-written `npm run check:i18n`): its wall time is their SUM, not any one gate's own cost, so `_exclusive_ci_steps` excludes every id sharing a `(job, step)` pair with another rather than mis-attributing the whole step's time to each. This is what lets `check-gate-manifest.ts` judge a gate's tier from CI's own timing instead of the local, checkout-dependent `.ci/cache/gate-durations.json` (large gitignored assets present in one checkout and not another used to give the identical gate contradictory verdicts, since CI itself keeps no such cache and never judged a tier at all).
+`gate_step_p90_seconds` is CI-representative timing for `scripts/gates/check-gate-manifest.ts`'s slow/pre-push tier verdict, keyed by a `scripts/ci-runner/gates.lock.json` gate `id`, SECONDS not minutes. A gate the lock marks `"ci": {"kind": "step", ...}` runs as its own named workflow step (`ci.job` a YAML job key, `ci.step` that job's own step `name`), and `--refresh` times it the same way `job_p90_minutes` times a whole job: success-only, over the SAME PR-full sample `jobs`/`units`/`job_p90_minutes` already walk (`load_gate_ci_steps` reads the lock, `lane_display_patterns` -- already general over every job inside a reusable workflow, not only the test lanes -- maps `ci.job` to the display-name pattern its own job matches, and the step is found by exact-name match inside that job's `steps` array, already present in `fetch_jobs`'s payload with no extra network call). A gate whose `ci.kind` is not `"step"` (`local-only`, a gate a `test` drives) carries no entry, matching WHY `units` stays scoped above: this is a different instrument for a different set of gates, not a gap. Nor does a gate whose step is a COMPOSITE shared with other gates (`ci-quality.yml`'s former `i18n` step chained 27 gates' npm scripts into one hand-written npm chain until CR4d gave each its own step): its wall time is their SUM, not any one gate's own cost, so `_exclusive_ci_steps` excludes every id sharing a `(job, step)` pair with another rather than mis-attributing the whole step's time to each. This is what lets `check-gate-manifest.ts` judge a gate's tier from CI's own timing instead of the local, checkout-dependent `.ci/cache/gate-durations.json` (large gitignored assets present in one checkout and not another used to give the identical gate contradictory verdicts, since CI itself keeps no such cache and never judged a tier at all).
 
 UNIT PARALLELISM (`unitParallelism`) IS DERIVED, NOT HAND-AUTHORED. quality-pytest's legs run `pytest -n <granted cores> --dist loadgroup` (check_pytest.py `jobs()`), so the worker count is the leg runner's core count. The measured source would be pytest-xdist's `N workers [M items]` header, but a PASSING leg never prints it (check_pytest.py echoes pytest's output only on a failure) and the junit artifact carries no per-worker field, so no measured source is reachable from the job payloads, step lists or artifacts this refresh already reads. `--refresh` therefore derives the count from the lane job's `runs-on` label (`lane_runner_labels`) and the label's documented vCPU count (`RUNNER_VCPUS`: GitHub-hosted standard runners of a public repository). A lane whose label is not in that table, or a refresh that finds no such lane, measures nothing and KEEPS the prior value, named on stderr: dropping the key would make check-lane-budget.ts price the lane as serial.
 
@@ -110,7 +110,7 @@ if TYPE_CHECKING:
 
 from rediacc_ci import log, paths
 from rediacc_ci.ci.freshness import Keyed, emit_findings, key_part
-from rediacc_ci.core import gh_retry, ghx, xml_trusted
+from rediacc_ci.core import gh_retry, ghx, upstream, xml_trusted
 from rediacc_ci.testrun import e2e as e2e_run
 from rediacc_ci.well_known import GH_REPO
 
@@ -157,7 +157,7 @@ VARIANT_OUTLIER_RUN_FACTOR = 1.5
 # A committed p90 moves on `MIN_VARIANT_RUNS` runs (`refreshed_on_evidence`), a name new to the table is written from any count, and a leg slow in two runs of eight, or at 13 minutes in most runs, stays over budget: the second slow run is the max, and a slow median is never an outlier.
 JOB_P90_MIN_SAMPLES = 10
 JOB_P90_OUTLIER_FACTOR = 1.5
-# How many completed PR-full runs the refresh reads for `job_p90_minutes` alone, so the rank floor above is reachable when the PR cadence allows: a leg succeeds in only some PR runs, so a 10-run window could never put 10 samples under one leg. The 14-day window caps it first (8 runs on 2026-11-21). The other tables keep the `limit` sample (`--refresh-limit`), which is also what `--check` reads, so a check after a refresh still judges the sample the refresh wrote; `--check` never reads job p90s, so `compute_for_check` does not widen. Bounded: at most this many runs' job pages, about 4 pages per run.
+# How many completed PR-full runs the refresh reads for `job_p90_minutes` alone, so the rank floor above is reachable when the PR cadence allows: a leg succeeds in only some PR runs, so a 10-run window puts 10 samples under a leg only when that leg succeeds in every one of them, and any failed or skipped run leaves it short. The 14-day window caps it first (8 runs on 2026-11-21). The other tables keep the `limit` sample (`--refresh-limit`), which is also what `--check` reads, so a check after a refresh still judges the sample the refresh wrote; `--check` never reads job p90s, so `compute_for_check` does not widen. Bounded: at most this many runs' job pages, about 4 pages per run.
 JOB_P90_SAMPLE_LIMIT = 20
 # Half a minute of leg wall: check-lane-budget.ts `REBALANCE_ADVISORY_MIN` (0.5 minutes), read from that file by test_the_materiality_floor_is_the_lane_budget_gates_own_advisory_threshold so the two cannot part.
 MATERIAL_LEG_MS = 30_000
@@ -503,6 +503,35 @@ def fetch_jobs(repo: str, run_id: int) -> list[dict[str, Any]]:
     return jobs
 
 
+# THE OUTAGE VERDICT (PLAN-local-load-github-feed.md LG10). A `gh` read that stayed a 5xx, a connection fault, a timeout or a rate limit after the retry budget is GitHub not answering, not a budget that drifted: it prints the same "UPSTREAM REACHABILITY FAILURE" sentence the external gates print (`rediacc_ci.core.upstream.report_unreachable`), which `ci_diagnose.py` reads as an outage, and `freshness` keys it `freshness:outage:<artifact>`. It stays a red (fails closed: unknown is unchecked), but it is named as an outage and never reads as a stale budget. A 4xx, an auth failure and a bad document are not outages and print as the failure they are.
+UNREADABLE_MARK = "unreadable after the retry budget"
+
+
+def is_outage(exc: ghx.GhError) -> bool:
+    """True when `exc` is GitHub not answering: a timeout, a rate limit, a 5xx or connection fault in its stderr, or the all-runs-skipped refusal (which is raised only for runs skipped on such a fault)."""
+    if isinstance(exc, ghx.GhBadOutputError | ghx.GhNotInstalledError):
+        return False
+    return (
+        exc.failure in (ghx.FAILURE_TIMED_OUT, ghx.FAILURE_RATE_LIMITED)
+        or gh_retry.is_transient(exc.stderr)
+        or UNREADABLE_MARK in exc.stderr
+    )
+
+
+def report_gh_failure(
+    exc: ghx.GhError, who: str = "budget_report", not_a: str = "a drifted budget"
+) -> None:
+    """Print one failed `gh` read of the check `who`: the plain `<who>: <error>` line, followed by the outage verdict when the failure is an outage. `gate_costs` reads the same API for the other artifact of `check:ci-budget-freshness` and reports through here too."""
+    print("%s: %s" % (who, exc), file=sys.stderr)
+    if is_outage(exc):
+        upstream.report_unreachable(
+            "GitHub Actions read(s)",
+            [(who, "api.github.com", str(exc))],
+            not_a,
+            ("  and re-run the check once GitHub answers.",),
+        )
+
+
 def _jobs_or_skip(repo: str, run_id: Any) -> list[dict[str, Any]] | None:
     """`fetch_jobs`, except a run whose jobs stay unreadable after the retry budget on a server or connection fault answers None and is NAMED on stderr. Any other failure (a 4xx, auth, a bad document) still raises: one old run behind a failing endpoint must not block every refresh (2026-11-11, run 36670172984, HTTP 502), but a skip is never silent."""
     try:
@@ -731,7 +760,7 @@ def _template_part(i, part):
 
 
 def lane_display_patterns(
-    root: Path, workflow: str = DEFAULT_WORKFLOW
+    root: Path, workflow: str = DEFAULT_WORKFLOW, top_level_lanes: Iterable[str] = ()
 ) -> dict[str, re.Pattern[str]]:
     """`{lane id: pattern matching its real Actions API display name}`, for every job inside a reusable workflow `workflow` calls (one level -- the same reach `build_display_graph` gives the critical path).
 
@@ -740,6 +769,11 @@ def lane_display_patterns(
     ci_path = root / ".github" / "workflows" / workflow
     ci_jobs = parse_workflow_jobs(ci_path.read_text(encoding="utf-8"))
     patterns: dict[str, re.Pattern[str]] = {}
+    # A step lane that is a job of `workflow` ITSELF (the lock's `ci.job` is `plan-groups`, a top-level ci.yml job, not a callee's) has the plain display name `name:` and no caller prefix. Only the ids the caller names are added, so no other top-level job becomes a lane; a callee job of the same id keeps its own entry.
+    for lane in top_level_lanes:
+        top = ci_jobs.get(lane)
+        if top is not None and not top["uses"]:
+            patterns[lane] = _display_name_pattern(top["name"], top["has_matrix"])
     for rec in ci_jobs.values():
         caller_display = rec["name"]
         callee = rec["uses"]
@@ -1184,7 +1218,7 @@ def collect_unit_durations(
     bucket_titles: Mapping[str, str] | None = None,
     by_run: dict[str, dict[int, list[float]]] | None = None,
 ) -> tuple[dict[str, dict[str, list[float]]], list[str]]:
-    """`({lane: {unit id: [ms, ...]}}, [lane with ZERO matching artifacts across every run_id])`.
+    """`({lane: {unit id: [ms, ...]}}, [lane with ZERO matching artifacts across every run_id, when each run's list came])`.
 
     `by_run`, when given, is filled with `{unit id: {run id: [ms, ...]}}` in the order of `run_ids`: the same samples, kept apart by the run that produced them, which is what `unit_run_stats` counts a unit's evidence in.
 
@@ -1194,11 +1228,14 @@ def collect_unit_durations(
     hits: dict[str, int] = dict.fromkeys(lanes, 0)
     wanted: list[tuple[int, str, str, Any]] = []
     expired = 0
+    # Lanes of a run whose list never came. "Not read" is no "not there": on 2026-12-24 one dropped connection made three lanes read as missing.
+    unread: set[str] = set()
     for run_id in run_ids:
         try:
             artifacts = list_artifacts(repo, run_id)
         except ghx.GhError as exc:
             log.warn("budget_report: could not list artifacts for run %s: %s" % (run_id, exc))
+            unread.update(lanes)
             continue
         for lane in lanes:
             prefix = "unit-durations-%s-" % lane
@@ -1246,8 +1283,14 @@ def collect_unit_durations(
             per_lane[lane].setdefault(unit_id, []).append(ms)
             if by_run is not None:
                 by_run.setdefault(unit_id, {}).setdefault(run_id, []).append(ms)
-    missing = [lane for lane in lanes if hits[lane] == 0]
-    return per_lane, missing
+    empty = [lane for lane in lanes if hits[lane] == 0]
+    unjudged = [lane for lane in empty if lane in unread]
+    if unjudged:
+        log.warn(
+            "budget_report: GitHub did not answer for every run, so whether these lanes have artifacts is not judged: %s"
+            % ", ".join(unjudged)
+        )
+    return per_lane, [lane for lane in empty if lane not in unread]
 
 
 # T3.1: the shard manifest's own "bucket greps" (a job display name for check 2's now-empty `job_p90_minutes`, and a describe-block split for the three `#partN` units this box's BLOCKER named as unsampled).
@@ -1293,7 +1336,7 @@ def _exclusive_ci_steps(root: Path) -> dict[str, tuple[str, str]]:
     """`load_gate_ci_steps`, MINUS any gate id whose `(job, step)` pair is shared by more than one gate id.
 
     A SHARED PAIR IS A COMPOSITE STEP, and its wall time is the SUM of every gate chained into it, not any one gate's own cost.
-    MEASURED 2026-09-28: `ci-quality.yml`'s `quality-i18n` job runs 27 gates' npm scripts through one hand-written `npm run check:i18n` step (its own comment: "composite npm chains with no gate file to carry a header") that measured 36.1s in CI, while five of those 27 ids' OWN standalone local costs (`.ci/cache/gate-durations.json`) were 2-9s each.
+    MEASURED 2026-09-28: `ci-quality.yml`'s `quality-i18n` job ran 27 gates' npm scripts through one hand-written i18n aggregate step (retired by CR4d; its own comment: "composite npm chains with no gate file to carry a header") that measured 36.1s in CI, while five of those 27 ids' OWN standalone local costs (`.ci/cache/gate-durations.json`) were 2-9s each.
     Attributing the WHOLE step's time to each of them would have told every fast one to mark `slow: true`, pulling it out of the default pre-push lane for a cost it does not actually have.
     Other (job, step) pairs share the same shape (`quality-code`'s `Lint`, `quality-i18n`'s `i18n cross-locale`, `quality-www-build`'s `SEO` and `Redirects`, `quality-content`'s `Dead CSS`).
     A pair occupied by exactly one gate has no such ambiguity: its own wall time IS that gate's cost, which is the premise `gate_step_seconds` needs to hold.
@@ -1582,9 +1625,9 @@ def aggregate_variant_costs(
 
 
 def fetch_job_log(repo: str, job_id: int) -> str:
-    """One job's raw log text through `ghx.gh` (a failed call raises on `.stdout`). `--allow-escape-sequences`: gh 2.98 REFUSES a response carrying terminal escapes without it ("the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway", measured 2026-09-28 on job 108948938590), and every E2E log carries colour codes."""
+    """One job's raw log text through `ghx.gh` (a failed call raises on `.stdout`). `--allow-escape-sequences` (added only when the installed gh knows it, `ghx.api_escape_flags`): gh 2.98 REFUSES a response carrying terminal escapes without it ("the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway", measured 2026-09-28 on job 108948938590), and every E2E log carries colour codes."""
     return gh_retry.gh(
-        ["api", "--allow-escape-sequences", "repos/%s/actions/jobs/%s/logs" % (repo, job_id)],
+        ["api", *ghx.api_escape_flags(), "repos/%s/actions/jobs/%s/logs" % (repo, job_id)],
         attempts=GH_ATTEMPTS,
     ).stdout
 
@@ -1845,7 +1888,9 @@ def compute_lane_durations(
         if index < limit and jobs is not None
     ]
     if pr_runs[:limit] and not readable:
-        raise ghx.GhError([], 1, "every sampled PR run's jobs were unreadable", ghx.FAILURE_FAILED)
+        raise ghx.GhError(
+            [], 1, "every sampled PR run's jobs were %s" % UNREADABLE_MARK, ghx.FAILURE_FAILED
+        )
     pr_runs = [run for run, _ in readable]
     pr_jobs_by_run = [jobs for _, jobs in readable]
     wide_runs = [run for run, _ in wide]
@@ -1963,7 +2008,10 @@ def compute_lane_durations(
     main_fetched = [(run, _jobs_or_skip(repo, run["id"])) for run in main_runs]
     if main_runs and all(jobs is None for _, jobs in main_fetched):
         raise ghx.GhError(
-            [], 1, "every sampled main-push run's jobs were unreadable", ghx.FAILURE_FAILED
+            [],
+            1,
+            "every sampled main-push run's jobs were %s" % UNREADABLE_MARK,
+            ghx.FAILURE_FAILED,
         )
     main_runs = [run for run, jobs in main_fetched if jobs is not None]
     main_jobs_by_run = [jobs for _, jobs in main_fetched if jobs is not None]
@@ -2053,9 +2101,29 @@ def compute_lane_durations(
     }
 
 
-# WHICH PLAN A MEASURED LEG RAN. `job_p90_minutes` is keyed by display name, and "Quality / Pytest (3/3)" names a position, not a set of tests: a rebalance that moves files out of leg 3 leaves the name and its p90 in place while the leg it measured no longer ships. `job_p90_plans` records, per display name of a leg of a lane with a committed shard manifest, the leg contents its sampled jobs ran, read from each run's own head commit (narrowed to today's leg alone when `prefer_todays_leg` prices the name on today's samples), so check-lane-budget.ts can tell a measurement of today's leg from one of a leg that has since been re-packed (2026-10-14: leg 3/3 measured 12.9m under a plan two rebalances old).
+# WHICH PLAN A MEASURED LEG RAN. `job_p90_minutes` is keyed by display name, and "Quality / Pytest (3/3)" names a position, not a set of tests: a rebalance that moves files out of leg 3 leaves the name and its p90 in place while the leg it measured no longer ships. `job_p90_plans` records, per display name of a measured leg, the leg contents its sampled jobs ran (for a lane with a committed shard manifest, the leg's unit ids there; for a lane with none, its one leg, the lane's step lock entries in lock order, `lock_leg_ids`, which is `shardOfOneLeg` in check-lane-budget.ts, so a lane split re-packs it the way a rebalance re-packs a sharded leg), read from each run's own head commit (narrowed to today's leg alone when `prefer_todays_leg` prices the name on today's samples), so check-lane-budget.ts can tell a measurement of today's leg from one of a leg that has since been re-packed (2026-10-14: leg 3/3 measured 12.9m under a plan two rebalances old).
 _LEG_INDEX_RE = re.compile(r"(?:\(|, )(\d+)(?:/(\d+))?\)$")
 SHARDS_DIR_REL = ".ci/config/shards"
+
+
+def lock_leg_ids(lock_text: str | None, lane: str) -> list[str] | None:
+    """The one leg of a lane with no shard manifest: the ids of `gates.lock.json`'s entries whose `ci` is a step of `lane`, in lock order, which is what `shardOfOneLeg` in scripts/gates/check-lane-budget.ts hashes. None when the lock text is absent, does not parse, or is not a list: unknown, never an empty leg."""
+    if lock_text is None:
+        return None
+    try:
+        data = json.loads(lock_text)
+    except ValueError:
+        return None
+    if not isinstance(data, list):
+        return None
+    ids: list[str] = []
+    for entry in data:
+        ci = entry.get("ci") if isinstance(entry, dict) else None
+        if isinstance(ci, dict) and ci.get("kind") == "step" and ci.get("job") == lane:
+            gate_id = entry.get("id")
+            if isinstance(gate_id, str):
+                ids.append(gate_id)
+    return ids
 
 
 def leg_plan_hash(ids: Sequence[str]) -> str:
@@ -2081,7 +2149,7 @@ def job_p90_plans(
     patterns: Mapping[str, re.Pattern[str]],
     show: Callable[[str, str], str | None],
 ) -> dict[str, list[str]]:
-    """`{display name: sorted leg_plan_hash values}` for every leg of a manifest lane that a sampled job measured; `traced_leg_samples` holds the rule. A name with an untraced sample gets no entry."""
+    """`{display name: sorted leg_plan_hash values}` for every leg a sampled job measured, of a manifest lane or of a lane with none; `traced_leg_samples` holds the rule. A name with an untraced sample gets no entry."""
     samples, untraced = traced_leg_samples(pr_runs, pr_jobs_by_run, patterns, show)
     return plans_from_samples(samples, untraced)
 
@@ -2100,13 +2168,20 @@ def plans_from_samples(
 def today_leg_hashes(
     tree_root: Path, patterns: Mapping[str, re.Pattern[str]]
 ) -> dict[str, tuple[int | None, dict[int, str]]]:
-    """`{lane: (leg count, {leg index: leg_plan_hash})}` from the shard manifests in the working tree, the legs that ship today. A lane with no readable manifest is absent."""
+    """`{lane: (leg count, {leg index: leg_plan_hash})}` for the legs that ship today, from the working tree: a lane's shard manifest, or for a lane with none its one leg from the lock (`lock_leg_ids`), entered as `(None, {1: hash})` so no leg-count rule reads it. A lane with neither a readable manifest nor a step lock entry is absent."""
     out: dict[str, tuple[int | None, dict[int, str]]] = {}
+    try:
+        lock_text: str | None = (tree_root / GATES_LOCK_REL_PATH).read_text(encoding="utf-8")
+    except OSError:
+        lock_text = None
     for lane in patterns:
         path = tree_root / SHARDS_DIR_REL / ("%s.json" % lane)
         try:
             manifest = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
+            solo = lock_leg_ids(lock_text, lane)
+            if solo:
+                out[lane] = (None, {1: leg_plan_hash(solo)})
             continue
         legs = {
             lg["index"]: leg_plan_hash(lg.get("ids") or [])
@@ -2130,7 +2205,7 @@ def prefer_todays_leg(
 ) -> tuple[dict[str, float], dict[str, list[str]]]:
     """`(job_p90_minutes, job_p90_plans)` with each MIXED leg measured on today's leg alone.
 
-    The p90 is `job_p90_stats`'. `counts` (sampled runs per name) and `evidence` (`job_p90_stats` per name), when given, are rewritten for every name priced on a subset here, so the refresh's evidence floor counts the samples the written p90 came from, not the whole window's.
+    The p90 is the `job_p90_stats` value. `counts` (sampled runs per name) and `evidence` (`job_p90_stats` per name), when given, are rewritten for every name priced on a subset here, so the refresh's evidence floor counts the samples the written p90 came from, not the whole window's.
 
     A display name names a position, and a sample of a leg's earlier contents says nothing about the leg that ships now.
     When some of a name's traced samples ran today's leg and others ran a retired one, the p90 is taken over today's samples only and the plan entry names today's hash alone.
@@ -2181,11 +2256,13 @@ def _record_subset(
 def _is_today(
     name: str, leg_hash: str, lane_today: tuple[int | None, Mapping[int, str]] | None
 ) -> bool:
-    """Whether `leg_hash` is the hash of the leg `name` names in its own lane's manifest of today (`lane_today`, None when the lane has none)."""
-    leg = _LEG_INDEX_RE.search(name)
-    if leg is None or lane_today is None:
+    """Whether `leg_hash` is the hash of the leg `name` names in its own lane's plan of today (`lane_today`, None when the lane has none). A name with no leg index is a lane's one job, leg 1; `traced_leg_samples` traces such a name only for a lane with no manifest."""
+    if lane_today is None:
         return False
+    leg = _LEG_INDEX_RE.search(name)
     of, legs = lane_today
+    if leg is None:
+        return legs.get(1) == leg_hash
     of_in = leg.group(2)
     if of_in is not None and of is not None and int(of_in) != of:
         return False
@@ -2198,12 +2275,16 @@ def traced_leg_samples(
     patterns: Mapping[str, re.Pattern[str]],
     show: Callable[[str, str], str | None],
 ) -> tuple[dict[str, list[tuple[str, float]]], set[str]]:
-    """`({display name: [(leg_plan_hash, wall minutes)]}, untraced names)` for every leg of a manifest lane that a sampled job measured, over exactly the jobs `job_wall_minutes` counts. `show(sha, rel)` reads a file at a commit.
+    """`({display name: [(leg_plan_hash, wall minutes)]}, untraced names)` for every leg a sampled job measured, over exactly the jobs `job_wall_minutes` counts. `show(sha, rel)` reads a file at a commit.
 
-    A name ANY of whose samples cannot be traced (no head_sha, no manifest at that commit, a leg count or index the manifest does not hold) gets NO entry, and the gate counts a name with no entry against today's leg. Unknown is the strict direction here, never the lenient one."""
+    A leg-indexed name is traced through its lane's shard manifest at the sample's commit. A name with no leg index is its lane's one job: when the lane has no manifest at that commit, its leg is the lane's step lock entries there (`lock_leg_ids`), hashed the same way, so after a lane split the pre-split whole-job p90 is traced to a leg that no longer ships (2026-11-22: "Quality / Go" measured 12.6m on 16 gates still judged the 15-gate lane until a hand entry set it aside).
+
+    A name ANY of whose samples cannot be traced (no head_sha, no manifest at that commit for an indexed name, a manifest there for an unindexed one, a leg count or index the manifest does not hold, a lock that cannot be read or names no step of the lane) gets NO entry, and the gate counts a name with no entry against today's leg. Unknown is the strict direction here, never the lenient one."""
     out: dict[str, list[tuple[str, float]]] = {}
     untraced: set[str] = set()
     manifests: dict[tuple[str, str], dict[str, Any] | None] = {}
+    locks: dict[str, str | None] = {}
+    unreadable: set[tuple[str, str]] = set()
     for run, jobs in zip(pr_runs, pr_jobs_by_run, strict=False):
         sha = run.get("head_sha")
         for job in jobs:
@@ -2215,7 +2296,7 @@ def traced_leg_samples(
             if lane is None:
                 continue
             leg = _LEG_INDEX_RE.search(name)
-            if leg is None or not isinstance(sha, str):
+            if not isinstance(sha, str):
                 untraced.add(name)
                 continue
             key = (sha, lane)
@@ -2225,7 +2306,23 @@ def traced_leg_samples(
                     manifests[key] = json.loads(text) if text is not None else None
                 except ValueError:
                     manifests[key] = None
+                    unreadable.add(key)
             manifest = manifests[key]
+            if leg is None:
+                # A lane's one job. With a manifest at that commit the name should have carried its leg, so it cannot be matched; with none, its leg is the lane's step lock entries there.
+                if sha not in locks:
+                    locks[sha] = show(sha, GATES_LOCK_REL_PATH)
+                # A manifest that exists but does not parse is still a manifest at that commit: untraced, never the lock leg.
+                solo = (
+                    lock_leg_ids(locks[sha], lane)
+                    if manifest is None and key not in unreadable
+                    else None
+                )
+                if not solo:
+                    untraced.add(name)
+                    continue
+                out.setdefault(name, []).append((leg_plan_hash(solo), wall))
+                continue
             if manifest is None:
                 # No usable manifest at that commit (the lane was not sharded there, git could not show the file, or it does not parse), so this sample cannot be matched to today's leg. The name is untraced, as the docstring says.
                 untraced.add(name)
@@ -2608,6 +2705,35 @@ def prune_units_to_manifests(units: dict[str, Any], root: Path) -> dict[str, Any
     return kept
 
 
+def latest_run_completed_at(computed: Mapping[str, Any]) -> str | None:
+    """The newest `updated_at` (ISO8601 Z) over the sampled completed PR-full runs, or None when the listing named none. `check-lane-budget.ts` check 5 reads it as `latest_pr_full_run_at`: a stamp newer than `refreshed_at` turns its stale-durations warning into a failure, so the field must be written whether or not the run's samples were usable."""
+    best: float | None = None
+    for run in computed.get("sampled_runs") or []:
+        if not isinstance(run, dict):
+            continue
+        text = run.get("updated_at")
+        try:
+            epoch = _iso_to_epoch(text) if isinstance(text, str) else None
+        except ValueError:
+            continue
+        if epoch is not None and (best is None or epoch > best):
+            best = epoch
+    if best is None:
+        return None
+    return datetime.fromtimestamp(best, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _stamp_latest_run_only(
+    path: Path, existing: Mapping[str, Any], latest: str | None, dry_run: bool
+) -> None:
+    """A refused refresh still records the newest completed PR-full run it saw, and touches no other field. A missing file is not created."""
+    if not latest or dry_run or not existing or existing.get("latest_pr_full_run_at") == latest:
+        return
+    path.write_text(
+        json.dumps({**existing, "latest_pr_full_run_at": latest}, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def refresh_lane_durations(
     path: Path,
     repo: str = DEFAULT_REPO,
@@ -2635,8 +2761,10 @@ def refresh_lane_durations(
             % (run.get("id"), run.get("created_at"), run.get("head_branch"), run.get("conclusion")),
             file=sys.stderr,
         )
+    latest_run = latest_run_completed_at(computed)
     stale = computed.get("stale_sample") or []
     if stale:
+        _stamp_latest_run_only(path, existing, latest_run, dry_run)
         for finding in stale:
             log.error("budget_report --refresh: %s" % finding)
         log.error(
@@ -2659,6 +2787,7 @@ def refresh_lane_durations(
         and not computed["gate_step_p90_seconds"]
         and not computed.get("variant_costs")
     ):
+        _stamp_latest_run_only(path, existing, latest_run, dry_run)
         log.error(
             "budget_report --refresh: matched nothing at all across %s; "
             "refusing to stamp refreshed_at on numbers nothing verified." % sample_size
@@ -2673,6 +2802,11 @@ def refresh_lane_durations(
     if "$comment" in existing:
         updated["$comment"] = existing["$comment"]
     updated["refreshed_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # An existing stamp survives a listing with no (or only an older) run: the field only moves forward.
+    prior_run = existing.get("latest_pr_full_run_at")
+    newest_run = max((v for v in (latest_run, prior_run) if isinstance(v, str) and v), default=None)
+    if newest_run:
+        updated["latest_pr_full_run_at"] = newest_run
     updated["concurrency"] = existing.get("concurrency", 20)
     # `jobs`, `job_p90_minutes` and `gate_step_p90_seconds` move on the evidence units move on (`refreshed_on_evidence`), and every entry a thin sample left alone is named.
     kept_on_thin: dict[str, list[str]] = {}
@@ -3308,13 +3442,13 @@ def main(argv: list[str]) -> int:
                 lane_path, args.repo, args.workflow, args.branch, args.refresh_limit, as_of=as_of
             )
         except ghx.GhError as exc:
-            print("budget_report: %s" % exc, file=sys.stderr)
+            report_gh_failure(exc)
             return 1
 
     try:
         report = build_report(args.repo, args.workflow, args.branch, args.limit, args.status)
     except ghx.GhError as exc:
-        print("budget_report: %s" % exc, file=sys.stderr)
+        report_gh_failure(exc)
         return 1
 
     markdown = render_markdown(report)

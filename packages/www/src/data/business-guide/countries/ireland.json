@@ -1,0 +1,101 @@
+{
+  "code": "IE",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Revenue",
+      "url": "https://www.revenue.ie/en/home.aspx"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You must register as self-employed with Revenue, the tax office, if your net income from the business is above 5,000 euros.",
+        "Employees with less side income declare it on Form 12."
+      ],
+      "links": [
+        {
+          "name": "What is a business?",
+          "url": "https://www.revenue.ie/en/starting-a-business/what-is-a-business/index.aspx"
+        },
+        {
+          "name": "Who should register for Income Tax self-assessment?",
+          "url": "https://www.revenue.ie/en/self-assessment-and-self-employment/guide-to-self-assessment/register-it-self-assessment.aspx"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register online with the Revenue Online Service (ROS), and you need a Personal Public Service (PPS) number.",
+        "If you use a business name, you register it at the Companies Registration Office within one month."
+      ],
+      "links": [
+        {
+          "name": "Citizens Information: Becoming self-employed",
+          "url": "https://www.citizensinformation.ie/en/employment/types-of-employment/self-employment/becoming-self-employed/"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": false,
+      "text": ["A business name costs 20 euros online or 40 euros on paper (December 2026)."],
+      "links": [
+        {
+          "name": "Citizens Information: Becoming self-employed",
+          "url": "https://www.citizensinformation.ie/en/employment/types-of-employment/self-employment/becoming-self-employed/"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "You pay income tax, social insurance (PRSI) and the Universal Social Charge on your profit.",
+        "You must register for VAT when your turnover from services is above 42,500 euros a year.",
+        "To trade with businesses in other EU countries, you apply for the VAT status “Intra-EU”.",
+        "EU rules ask for this if the customer owes the VAT on your service."
+      ],
+      "links": [
+        {
+          "name": "What is a business?",
+          "url": "https://www.revenue.ie/en/starting-a-business/what-is-a-business/index.aspx"
+        },
+        {
+          "name": "VAT thresholds",
+          "url": "https://www.revenue.ie/en/vat/vat-registration/who-should-register-for-vat/persons-required-register-goods-services-abroad.aspx"
+        },
+        {
+          "name": "Guidelines for VAT Registration",
+          "url": "https://www.revenue.ie/en/tax-professionals/tdm/income-tax-capital-gains-tax-corporation-tax/part-38/38-01-03b.pdf"
+        },
+        {
+          "name": "VAT identification numbers",
+          "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-identification-numbers_en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "From 5,000 euros of self-employed income in 2026, you pay at least 650 euros of social insurance (PRSI).",
+        "Citizens of the European Economic Area, Switzerland and the United Kingdom need no permission to start a business.",
+        "Students from other countries with permission “Stamp 2” are allowed casual employment with limited hours."
+      ],
+      "links": [
+        {
+          "name": "Citizens Information: Becoming self-employed",
+          "url": "https://www.citizensinformation.ie/en/employment/types-of-employment/self-employment/becoming-self-employed/"
+        },
+        {
+          "name": "Citizens Information: Starting a business",
+          "url": "https://www.citizensinformation.ie/en/employment/types-of-employment/self-employment/starting-a-business/"
+        },
+        {
+          "name": "Citizens Information: Immigration rules for full-time non-EEA students",
+          "url": "https://www.citizensinformation.ie/en/moving-country/moving-to-ireland/studying-in-ireland/immigration-nonEEA-students/"
+        }
+      ]
+    }
+  }
+}

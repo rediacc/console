@@ -1,14 +1,16 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { isKnownFork } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { optStr } from '../services/jobs/steps-support.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { assertReachApproved } from '../utils/approved-run.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
-import { isOverrideLegitimate } from '../utils/process-ancestry.js';
+import { isOverrideLegitimate, overrideOrigin } from '../utils/process-ancestry.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
@@ -43,10 +45,10 @@ function lifecycleOf(stdout: string | undefined): LifecycleGrant | undefined {
   }
 }
 
-/** A grand repository has no grand of its own to differ from; a fork's grandGuid is another repository's guid. A ref that resolves to nothing is treated as grand. */
+/** Every repository that is not certainly a fork counts as a real app here, and so does a ref that resolves to nothing. */
 async function isGrandRepository(repoKey: string): Promise<boolean> {
   const repo = await configService.getRepository(repoKey);
-  return !(repo?.grandGuid && repo.grandGuid !== repo.repositoryGuid);
+  return repo === undefined || !isKnownFork(repo);
 }
 
 /**
@@ -60,7 +62,11 @@ function assertRootGrantAllowed(name: string): void {
     throw new ValidationError(t('errors.agent.rootGrantBlocked', { name }));
   }
   if (!isOverrideLegitimate()) {
-    throw new ValidationError(t('errors.agent.rootGrantOverride', { name }));
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.rootGrantUnverified'
+        : 'errors.agent.rootGrantOverride';
+    throw new ValidationError(t(key, { name }));
   }
 }
 
@@ -75,38 +81,41 @@ async function assertPathGrantAllowed(name: string, repoKey: string): Promise<vo
     throw new ValidationError(t('errors.agent.pathGrantBlocked', { name }));
   }
   if (!isOverrideLegitimate()) {
-    throw new ValidationError(t('errors.agent.pathGrantOverride', { name }));
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.pathGrantUnverified'
+        : 'errors.agent.pathGrantOverride';
+    throw new ValidationError(t(key, { name }));
   }
 }
 
 /** Each verb's text, as literal keys so the orphan-key gate sees every one. */
 const VERB_TEXT = {
   grant: {
-    summary: () => t('commands.repo.permission.grant.descriptionShort'),
-    description: () => t('commands.repo.permission.grant.description'),
-    rootOption: () => t('commands.repo.permission.grant.rootOption'),
-    pathOption: () => t('commands.repo.permission.grant.pathOption'),
-    starting: (vars: Record<string, string>) => t('commands.repo.permission.grant.starting', vars),
-    completed: (vars: Record<string, string>) =>
-      t('commands.repo.permission.grant.completed', vars),
-    failed: () => t('commands.repo.permission.grant.failed'),
+    summary: () => t('commands.repo.privilege.grant.descriptionShort'),
+    description: () => t('commands.repo.privilege.grant.description'),
+    rootOption: () => t('commands.repo.privilege.grant.rootOption'),
+    pathOption: () => t('commands.repo.privilege.grant.pathOption'),
+    starting: (vars: Record<string, string>) => t('commands.repo.privilege.grant.starting', vars),
+    completed: (vars: Record<string, string>) => t('commands.repo.privilege.grant.completed', vars),
+    failed: () => t('commands.repo.privilege.grant.failed'),
   },
   revoke: {
-    summary: () => t('commands.repo.permission.revoke.descriptionShort'),
-    description: () => t('commands.repo.permission.revoke.description'),
-    rootOption: () => t('commands.repo.permission.revoke.rootOption'),
-    pathOption: () => t('commands.repo.permission.revoke.pathOption'),
-    starting: (vars: Record<string, string>) => t('commands.repo.permission.revoke.starting', vars),
+    summary: () => t('commands.repo.privilege.revoke.descriptionShort'),
+    description: () => t('commands.repo.privilege.revoke.description'),
+    rootOption: () => t('commands.repo.privilege.revoke.rootOption'),
+    pathOption: () => t('commands.repo.privilege.revoke.pathOption'),
+    starting: (vars: Record<string, string>) => t('commands.repo.privilege.revoke.starting', vars),
     completed: (vars: Record<string, string>) =>
-      t('commands.repo.permission.revoke.completed', vars),
-    failed: () => t('commands.repo.permission.revoke.failed'),
+      t('commands.repo.privilege.revoke.completed', vars),
+    failed: () => t('commands.repo.privilege.revoke.failed'),
   },
   show: {
-    summary: () => t('commands.repo.permission.show.descriptionShort'),
-    description: () => t('commands.repo.permission.show.description'),
-    starting: (vars: Record<string, string>) => t('commands.repo.permission.show.starting', vars),
-    completed: (vars: Record<string, string>) => t('commands.repo.permission.show.completed', vars),
-    failed: () => t('commands.repo.permission.show.failed'),
+    summary: () => t('commands.repo.privilege.show.descriptionShort'),
+    description: () => t('commands.repo.privilege.show.description'),
+    starting: (vars: Record<string, string>) => t('commands.repo.privilege.show.starting', vars),
+    completed: (vars: Record<string, string>) => t('commands.repo.privilege.show.completed', vars),
+    failed: () => t('commands.repo.privilege.show.failed'),
   },
 } as const;
 
@@ -118,7 +127,13 @@ async function assertGrantChangeAllowed(
   options: PermissionOptions
 ): Promise<void> {
   if (!options.root && !options.path) {
-    throw new ValidationError(t('commands.repo.permission.nothingToChange', { verb }));
+    throw new ValidationError(t('commands.repo.privilege.nothingToChange', { verb }));
+  }
+  if (verb === 'grant') {
+    assertReachApproved(name, [
+      ...(options.root ? ['--root'] : []),
+      ...(options.path ? ['--path'] : []),
+    ]);
   }
   if (options.root) assertRootGrantAllowed(name);
   if (options.path) await assertPathGrantAllowed(name, repoKey);
@@ -133,7 +148,7 @@ async function handlePermissionVerb(
     readOnly: verb === 'show',
   });
   if (kubeCluster) {
-    throw new ValidationError(t('errors.cluster.dockerOnlyVerb', { verb: `permission ${verb}` }));
+    throw new ValidationError(t('errors.cluster.dockerOnlyVerb', { verb: `privilege ${verb}` }));
   }
   if (verb !== 'show') await assertGrantChangeAllowed(verb, name, repoKey, options);
   await assertMachineExists(machineName);
@@ -154,7 +169,7 @@ async function handlePermissionVerb(
     {
       debug: options.debug,
       captureOutput: true,
-      job: { verb: `repo permission ${verb}`, steps },
+      job: { verb: `repo privilege ${verb}`, steps },
     },
     {
       starting: VERB_TEXT[verb].starting({ repository: name, machine: machineName }),
@@ -169,14 +184,14 @@ bindStepHandler('mirrorLifecycleGrants', async ({ output, params }) => {
   if (!repoKey) throw new Error('step param "repo" is missing');
   const grant = lifecycleOf(output);
   // The machine's grant already changed; an output that cannot be read must not leave state.repos on the old lifecycle without saying so.
-  if (!grant) throw new Error(t('commands.repo.permission.show.unreadable'));
+  if (!grant) throw new Error(t('commands.repo.privilege.show.unreadable'));
   await configService.setRepositoryLifecycle(repoKey, grant);
 });
 
 bindStepHandler('renderPermissionShow', async ({ output, params }) => {
   const repoKey = optStr(params, 'repo');
   const grant = lifecycleOf(output);
-  if (!grant) throw new Error(t('commands.repo.permission.show.unreadable'));
+  if (!grant) throw new Error(t('commands.repo.privilege.show.unreadable'));
   if (repoKey) await configService.setRepositoryLifecycle(repoKey, grant);
   outputService.print(
     [{ root: grant.root ? 'Yes' : 'No', paths: grant.paths.join(', ') || '-' }],
@@ -184,12 +199,12 @@ bindStepHandler('renderPermissionShow', async ({ output, params }) => {
   );
 });
 
-/** Register `repo permission grant|revoke|show`: what a repository's Rediaccfile up() and down() may reach (the machine's grant store enforces it). */
+/** Register `repo privilege grant|revoke|show`: what a repository's Rediaccfile up() and down() may reach (the machine's grant store enforces it). */
 export function registerRepoPermissionCommands(repo: Command): void {
   const permission = repo
-    .command('permission')
-    .summary(t('commands.repo.permission.descriptionShort'))
-    .description(t('commands.repo.permission.description'));
+    .command('privilege')
+    .summary(t('commands.repo.privilege.descriptionShort'))
+    .description(t('commands.repo.privilege.description'));
 
   for (const verb of ['grant', 'revoke'] as const) {
     permission

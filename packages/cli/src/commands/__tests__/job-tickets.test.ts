@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setCurrentOutputFormat } from '../../services/core/output-format.js';
+import { planStep, toTicketSteps } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 
 const remote = vi.hoisted(() => ({
@@ -37,7 +39,6 @@ vi.mock('../../services/jobs/remote-deps.js', () => ({
 }));
 
 const { registerJobCommands } = await import('../job.js');
-const { initI18n } = await import('../../i18n/index.js');
 
 const JOB_ID = 'j1a2b-0123abcd';
 let base: string;
@@ -51,8 +52,7 @@ async function run(...args: string[]): Promise<void> {
   await program.parseAsync(['node', 'rdc', 'job', ...args]);
 }
 
-beforeEach(async () => {
-  await initI18n('en');
+beforeEach(() => {
   vi.clearAllMocks();
   base = mkdtempSync(join(tmpdir(), 'rdc-job-tickets-'));
   store = new TicketStore('rediacc', base);
@@ -126,6 +126,22 @@ describe('the optional -m takes the machine from the ticket', () => {
     expect(remote.connectForJobs).toHaveBeenCalledWith('box-7', 'read-only');
   });
 
+  it('job status says of a move that failed that this is not the whole answer', async () => {
+    store.append('starting', 'req-2', {
+      ...{ machine: 'box-7', verb: 'repo migrate', function: 'repository_migrate' },
+      steps: toTicketSteps([planStep('moveComplete', { repo: 'shop', target: 'box2' })]),
+      startedAt: new Date().toISOString(),
+    });
+    store.append('started', 'req-2', { jobId: JOB_ID, via: { kind: 'ssh' } });
+    const status = { job_id: JOB_ID, state: 'failed', function: 'repository_migrate' };
+    remote.readJobStatus.mockResolvedValue(status);
+    await run('status', JOB_ID);
+    expect(String(out.warn.mock.calls[0]?.[0])).toContain('rdc repo migrate shop --to box2');
+    // Before the answer, so that the JSON form carries it.
+    const [warned, printed] = [out.warn, out.print].map((fn) => fn.mock.invocationCallOrder[0]);
+    expect(warned).toBeLessThan(printed);
+  });
+
   it('an explicit -m wins over the ticket', async () => {
     addTicket();
     await run('status', JOB_ID, '-m', 'other');
@@ -150,6 +166,73 @@ describe('the optional -m takes the machine from the ticket', () => {
   });
 });
 
+describe('a ticket whose start never confirmed a job id', () => {
+  // `rdc job list` prints such a ticket under its request id; the job commands used to send that id to the machine, which refused it as "The machine returned a job id that renet could not have produced".
+  const REQUEST_ID = '6f1c2b8e-0d4a-4c1e-9a77-1b2c3d4e5f60:hostinger:1';
+
+  function addStarting(): void {
+    store.append('starting', REQUEST_ID, {
+      machine: 'hostinger',
+      verb: 'repo up',
+      startedAt: new Date(Date.now() - 8 * 3_600_000).toISOString(),
+    });
+  }
+
+  function quietly<T>(fn: () => Promise<T>): Promise<T> {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    return fn().finally(() => {
+      exit.mockRestore();
+      err.mockRestore();
+    });
+  }
+
+  it('job status answers from the ticket and makes no machine call', async () => {
+    addStarting();
+    await run('status', REQUEST_ID);
+    expect(remote.connectForJobs).not.toHaveBeenCalled();
+    expect(remote.readJobStatus).not.toHaveBeenCalled();
+    expect(out.print).toHaveBeenCalledWith(
+      expect.objectContaining({ id: REQUEST_ID, state: 'starting', machine: 'hostinger' }),
+      'table'
+    );
+    const warned = String(out.warn.mock.calls[0]?.[0]);
+    expect(warned).toContain('has no job id');
+    expect(warned).toContain(`rdc job dismiss ${REQUEST_ID}`);
+    expect(warned).not.toContain('The machine returned');
+  });
+
+  it('job status shows an expired ticket with its reason', async () => {
+    addStarting();
+    store.append('expired', REQUEST_ID, { reason: 'never-started' });
+    await run('status', REQUEST_ID);
+    expect(remote.connectForJobs).not.toHaveBeenCalled();
+    expect(out.print).toHaveBeenCalledWith(
+      expect.objectContaining({ state: 'expired:never-started' }),
+      'table'
+    );
+  });
+
+  it('job logs and job cancel refuse with the ticket message and make no machine call', async () => {
+    addStarting();
+    await quietly(() => run('logs', REQUEST_ID));
+    await quietly(() => run('cancel', REQUEST_ID, '-y'));
+    expect(remote.connectForJobs).not.toHaveBeenCalled();
+    const messages = out.error.mock.calls.map((c) => String(c[0]));
+    expect(messages).toHaveLength(2);
+    for (const m of messages) {
+      expect(m).toContain('has no job id');
+      expect(m).not.toContain('The machine returned');
+    }
+  });
+
+  it('a request id with -m and no ticket is named as not a job id before any machine call', async () => {
+    await quietly(() => run('status', REQUEST_ID, '-m', 'hostinger'));
+    expect(remote.connectForJobs).not.toHaveBeenCalled();
+    expect(String(out.error.mock.calls[0]?.[0])).toContain('is not a job id');
+  });
+});
+
 describe('job dismiss', () => {
   it('dismisses a ticket by job id locally and hides it from list until --all', async () => {
     addTicket();
@@ -165,6 +248,21 @@ describe('job dismiss', () => {
     await run('list', '--all');
     const [rows] = out.print.mock.calls[0];
     expect(rows).toEqual([expect.objectContaining({ id: JOB_ID, state: 'expired:dismissed' })]);
+  });
+
+  it('a script reads which tickets were dismissed, and that nothing was changed the second time', async () => {
+    addTicket();
+    setCurrentOutputFormat('json');
+    try {
+      await run('dismiss', JOB_ID);
+      await run('dismiss', JOB_ID);
+    } finally {
+      setCurrentOutputFormat('table');
+    }
+    expect(out.print.mock.calls).toEqual([
+      [{ dismissed: [JOB_ID], changed: true }, 'json'],
+      [{ dismissed: [], changed: false }, 'json'],
+    ]);
   });
 
   it('keeps the reason of a ticket that was already given up on', async () => {
@@ -187,6 +285,23 @@ describe('job dismiss', () => {
     expect(messages.some((m) => /not both/.test(m))).toBe(true);
     expect(messages).toHaveLength(2);
     expect(store.find(JOB_ID)?.expiredReason).toBeUndefined();
+  });
+
+  it('a running job of a machine that does not answer: the list says for how long, and the ticket goes without a call', async () => {
+    addTicket();
+    vi.useFakeTimers({ now: Date.now() + 3 * 86_400_000, toFake: ['Date'] });
+    try {
+      store.append('unreached', 'req-1', { unreached: 'no-answer' });
+      await run('list');
+      expect(out.print.mock.calls[0][0]).toEqual([
+        expect.objectContaining({ id: JOB_ID, state: 'running', noAnswerFor: '3d' }),
+      ]);
+      await run('dismiss', JOB_ID);
+      expect(store.pending()).toEqual([]);
+      expect(remote.connectForJobs).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('--stale dismisses only tickets older than --older-than', async () => {

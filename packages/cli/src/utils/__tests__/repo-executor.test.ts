@@ -241,3 +241,30 @@ describe('executeRepoFunction on a network-ID refusal', () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe('executeRepoFunction on an app whose old copy runs in its place', () => {
+  it('refuses with a command that this rdc takes, and the GUID of a copy without an entry', async () => {
+    const [app, copy] = [1, 2].map((n) => `a1111111-1111-4111-8111-11111111111${n}`);
+    const config = {
+      repositoryGuid: app,
+      tag: 'latest',
+      credential: 'cred',
+      networkId: 2816,
+    };
+    vi.spyOn(configService, 'getRepository').mockResolvedValue(config);
+    vi.spyOn(configService, 'listRepositories').mockResolvedValue([{ name: 'shop', config }]);
+    vi.spyOn(configService, 'getRepositoryGuidMap').mockResolvedValue({ [app]: 'shop' });
+    vi.spyOn(localExecutorService, 'execute').mockResolvedValue({
+      success: false,
+      exitCode: 1,
+      stderr: JSON.stringify({
+        code: 'old_copy_serves',
+        message: `rdc repo up ${app} --take-network-back ${copy}`,
+      }),
+      error: 'boom',
+    } as never);
+    const call = executeRepoFunction('repository_up', 'shop', 'server-1', {}, {}, msgs);
+    await expect(call).rejects.toMatchObject({ code: 'STATE_MISMATCH' });
+    await expect(call).rejects.toThrow(`rdc repo up shop --take-network-back ${copy}`);
+  });
+});

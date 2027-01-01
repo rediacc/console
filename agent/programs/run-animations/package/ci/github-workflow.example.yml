@@ -1,0 +1,24 @@
+# Example only: adapt paths, Node version and the registry command to the real repo.
+name: run-animation-coverage
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check run-animation coverage
+        run: |
+          node ci/check-animation-coverage.mjs \
+            --registry-cmd "node scripts/list-commands.mjs" \
+            --specs specs/commands \
+            --baseline ci/coverage-baseline.json \
+            --report coverage-report.md
+      - name: Add report to the job summary
+        if: always()
+        run: cat coverage-report.md >> "$GITHUB_STEP_SUMMARY"

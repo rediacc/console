@@ -16,6 +16,8 @@ routes = [
 # verified SES domain identity, so any local part of it sends.
 [vars]
 OPS_MAIL_FROM = "ai@notify.rediacc.cloud"
+# The emergency sender is its own address on the same verified domain, filed apart from the notify mail by an exact-address Sieve rule (operator ruling ASKED:2026-12-18T19:09Z, PLAN-account-api-health.md D-mail correction).
+OPS_MAIL_FROM_EMERGENCY = "emergency@notify.rediacc.cloud"
 
 [triggers]
 crons = ["*/10 * * * *"]

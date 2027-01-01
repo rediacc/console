@@ -15,7 +15,6 @@ import type { RdcConfig } from '../../../types/index.js';
 import { markRefreshAttempted } from '../../account/license-refresh-state.js';
 import { recordBackupRun } from '../../backup/backup-runs-state.js';
 import { outputService } from '../../core/output.js';
-import { recordProvisionVerified } from '../../renet/provision-state.js';
 import { configService } from '../config-resources.js';
 import { updateConfigAtPointer, updateSyncedConfig } from '../synced-write.js';
 
@@ -66,13 +65,11 @@ describe('a local config writes offline without touching a server', () => {
     }));
     await recordBackupRun('mail', { kind: 'snapshot', status: 'stored' });
     await markRefreshAttempted('m1', 1_700_000_000_000);
-    await recordProvisionVerified('10.0.0.1:22', { hash: 'h', arch: 'amd64', sourcePath: null });
 
     const state = onDisk().state;
     expect(state?.networkIds?.next).toBe(2900);
     expect(state?.backupRuns?.mail.status).toBe('stored');
     expect(state?.licenseRefresh?.m1).toBe(1_700_000_000_000);
-    expect(state?.renetProvision?.['10.0.0.1:22']?.hash).toBe('h');
     expect(warn).not.toHaveBeenCalled();
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(RemoteConfigAdapter.prototype.pull).not.toHaveBeenCalled();

@@ -1,0 +1,39 @@
+{
+  "command": "blueprint list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "report",
+      "titleKey": "console.animations.steps.report.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "apps": {
+      "from": "output",
+      "path": "[].name",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {},
+    "failed": {
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Prints the app packages built into the CLI: no machine, no config and no step events."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/blueprint.ts:81",
+      "packages/cli/src/services/blueprint/catalogue.ts:37"
+    ]
+  }
+}

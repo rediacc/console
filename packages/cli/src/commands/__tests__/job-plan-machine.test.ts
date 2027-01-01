@@ -35,6 +35,8 @@ vi.mock('../../utils/errors.js', async (orig) => ({
 vi.mock('../_validate.js', () => ({ assertMachineExists: async () => undefined }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => mocks.setExitCode(code),
+    notChecked: (code: number) => mocks.setExitCode(code),
     print: mocks.print,
     info: mocks.info,
     success: mocks.success,
@@ -48,8 +50,14 @@ vi.mock('../../services/core/request-context.js', async (orig) => ({
   writeStdout: vi.fn(),
   writeStderr: vi.fn(),
 }));
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listArchivedRepositories: () => Promise.resolve([]),
+    getRepositoryGuidMap: () => Promise.resolve({}),
     // m1 is registered with a datastore for every test in this file: machine health reads it into the list-all args
     // (see the health test), and setup and provision only need the machine to exist.
     getLocalConfig: async () => ({
@@ -82,7 +90,7 @@ vi.mock('../../services/tofu/provider-resolver.js', () => ({
 }));
 vi.mock('../../services/tofu/tf-generator.js', () => ({ generateTfJson: () => ({}) }));
 vi.mock('../../services/renet/machine-bootstrap.js', () => ({
-  scanHostKeys: () => '',
+  scanHostKeys: () => Promise.reject(new Error('host-key scan is not exercised here')),
   waitForSSH: async () => undefined,
 }));
 vi.mock('../../services/renet/renet-execution.js', () => ({
@@ -338,7 +346,7 @@ describe('machine prune', () => {
   it('the orphaned-repos form plans no ssh cleanup: it follows a real deletion, on the client', async () => {
     answer = RUNNING;
 
-    await run(registerPruneCommand, 'prune', 'm1', '--orphaned-repos');
+    await run(registerPruneCommand, 'prune', 'm1', '--orphaned-repos', '--yes');
     await run(registerPruneCommand, 'prune', 'm1', '--orphaned-repos', '--dry-run');
 
     expect(stepNames(executed[0])).toEqual(['renderPruneOutcome']);
@@ -349,7 +357,7 @@ describe('machine prune', () => {
   it('control: a job still running prints nothing', async () => {
     answer = RUNNING;
 
-    await run(registerPruneCommand, 'prune', 'm1');
+    await run(registerPruneCommand, 'prune', 'm1', '--yes');
 
     expect(mocks.print).not.toHaveBeenCalled();
     expect(mocks.success).not.toHaveBeenCalled();
@@ -379,9 +387,16 @@ describe('machine provision', () => {
     await provision('--base-domain', 'example.com');
 
     expect(executed).toHaveLength(1);
-    expect(stepNames(executed[0])).toEqual(['setMachineInfra', 'pushProvisionedInfra']);
+    expect(stepNames(executed[0])).toEqual(['setMachineInfra-guarded', 'pushProvisionedInfra']);
     const infra = JSON.parse(String(executed[0].jobSteps?.[0].params.infra));
     expect(infra).toMatchObject({ baseDomain: 'example.com', publicIPv4: '203.0.113.7' });
+  });
+
+  it('a step that fails after the setup is named, and no completion is announced', async () => {
+    await provision('--base-domain', 'example.com');
+
+    expect(mocks.warn).toHaveBeenCalledWith(expect.stringContaining('setMachineInfra'));
+    expect(mocks.success).not.toHaveBeenCalled();
   });
 
   it('returns the ticket past the attach window without announcing completion', async () => {
@@ -517,7 +532,10 @@ describe('machine health', () => {
     expect(mocks.print).toHaveBeenCalledTimes(1);
     expect(mocks.print.mock.calls[0][0]).toHaveProperty('healthy');
     // The repo health read ran once, scoped to every repo in monitoring mode, and its answer was folded (not a failed read).
-    expect(repoHealthCalls).toHaveLength(1);
+    // Beside it, one question about the deleted repositories, which takes the renet that the machine has.
+    expect(repoHealthCalls.slice(1)).toMatchObject([
+      { functionName: 'repository_deleted_list', machineName: 'm1', probe: true, asIs: true },
+    ]);
     expect(repoHealthCalls[0]).toMatchObject({
       functionName: 'repository_health',
       machineName: 'm1',

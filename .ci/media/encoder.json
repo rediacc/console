@@ -1,0 +1,60 @@
+{
+  "_comment": [
+    "THE VIDEO ENCODER CONTRACT, shared by every media pipeline that encodes H.264.",
+    "Readers: packages/www/scripts/lib/video-encoder.ts (tutorial renders) and the",
+    "solution-video pipeline's encoder module in the private growth repository, which",
+    "reads this file from $MEDIA_SITE_ROOT/.ci/media/encoder.json. Neither side keeps a",
+    "copy of these numbers; each has a parity test against this file.",
+    "",
+    "SELECTION. `env` names the one switch. Its value picks the FIRST encoder of the",
+    "matching `fallback` chain; an unknown value is an error, never a guess. nvenc is",
+    "used only while holding the GPU lease (`gpuLock`), the same flock that narration",
+    "takes in private/generative tutorial_tts/gpu_lock.py. The lease is tried",
+    "non-blocking: busy means the next encoder in the chain, never a wait. qsv runs on",
+    "the Intel iGPU and takes no lease. cpu is libx264.",
+    "",
+    "QUALITY, measured 2026-12-15 on a 5 s 1920x1080 testsrc2 against libx264 crf 20",
+    "(8.19 Mbit/s, SSIM 0.99754): nvenc cq 25 gave 9.25 Mbit/s (+13%), SSIM 0.99747;",
+    "qsv global_quality 20 gave 8.84 Mbit/s (+8%), SSIM 0.99733. cq 23 was +36%.",
+    "",
+    "`args` follow `-c:v <codec>` verbatim. `pixFmt` is the output pixel format the",
+    "encoder is fed (qsv wants nv12 system frames and uploads them itself).",
+    "`deprecatedAliases` maps an old switch's values onto this one for one release."
+  ],
+  "env": "MEDIA_VIDEO_ENCODER",
+  "default": "nvenc",
+  "fallback": {
+    "nvenc": ["nvenc", "qsv", "cpu"],
+    "qsv": ["qsv", "cpu"],
+    "cpu": ["cpu"]
+  },
+  "gpuLock": {
+    "env": "MEDIA_GPU_LOCK_FILE",
+    "default": "/var/tmp/rediacc-gpu/rediacc-gpu.lock"
+  },
+  "encoders": {
+    "nvenc": {
+      "codec": "h264_nvenc",
+      "args": ["-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "25", "-b:v", "0"],
+      "pixFmt": "yuv420p"
+    },
+    "qsv": {
+      "codec": "h264_qsv",
+      "args": ["-preset", "medium", "-global_quality", "20"],
+      "pixFmt": "nv12",
+      "device": {
+        "env": "MEDIA_QSV_DEVICE",
+        "default": "/dev/dri/renderD129",
+        "discoverDriver": "i915 xe"
+      }
+    },
+    "cpu": {
+      "codec": "libx264",
+      "args": ["-preset", "medium", "-crf", "20"],
+      "pixFmt": "yuv420p"
+    }
+  },
+  "deprecatedAliases": {
+    "RDC_TUTORIAL_HWENC": { "1": "nvenc", "0": "cpu" }
+  }
+}

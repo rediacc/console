@@ -29,7 +29,8 @@ const hasCephAndClient = cephNodes.length > 0 && workers.length >= 1;
  * Coverage (unchanged):
  *   - create + attach the RBD-backed datastore, backend reported as "ceph",
  *     datastore_expand grows it.
- *   - a repository created on the RBD datastore (repo lifecycle on RBD).
+ *   - a repository created on the RBD datastore (repo lifecycle on RBD), its image
+ *     file a LUKS volume, with a plain file as the control.
  *   - fork carries the source data (divergence baseline), writes to the fork stay in
  *     the fork's COW, writes to the source stay in the source.
  *   - fork teardown leaves no orphan RBD clone image or fork snapshot.
@@ -245,6 +246,22 @@ test.describe
         `sudo test -f ${dsPath}/repositories/${repoName} && echo EXISTS || echo MISSING`
       );
       expect(onDisk.stdout).toContain('EXISTS');
+
+      // Ceph stores what it is given, so the pool holds ciphertext only if that file is a LUKS image. The version call comes first, so a machine without cryptsetup prints neither word instead of NOT_LUKS. No `$?` here: the two-hop SSH shell would expand it before the probe ran.
+      const luksVerdict = async (file: string): Promise<string> => {
+        const probe = await worker.executeViaBridge(
+          `sudo cryptsetup --version && (sudo cryptsetup isLuks ${file} && echo IS_LUKS || echo NOT_LUKS)`
+        );
+        return probe.stdout;
+      };
+      expect(await luksVerdict(`${dsPath}/repositories/${repoName}`)).toContain('IS_LUKS');
+
+      // Control: a plain file of the same datastore is not one, so the check above can fail.
+      const plain = `${dsPath}/not-luks-${id}.img`;
+      const wrote = await worker.executeViaBridge(`sudo truncate -s 32M ${plain}`);
+      expect(wrote.code, `plain file: ${wrote.stderr}`).toBe(0);
+      expect(await luksVerdict(plain)).toContain('NOT_LUKS');
+      await worker.executeViaBridge(`sudo rm -f ${plain}`);
 
       const removed = await worker.repositoryRm(repoName, dsPath);
       expect(worker.isSuccess(removed)).toBe(true);

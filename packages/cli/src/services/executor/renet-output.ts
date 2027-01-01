@@ -4,15 +4,24 @@
  * it live.
  */
 
+import { getOutputFormat } from '../../utils/errors.js';
+import { machineTextForReader } from '../../utils/text-for-ai.js';
 import { formatStepDoneLine, getActiveLabel } from '../../utils/timeline.js';
+import { plainWords, programLines, programText } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
+import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
+import { beginningOf, LEFT_OUT, masked } from '../redact/shortened.js';
+import { appLineInText } from './app-output.js';
 import {
   isRenetFlagUnsupported,
+  isRenetFunctionUnknown,
   type JobOutputCollector,
   renetOlderThanCliMessage,
 } from './job-client.js';
+import { PROBLEM_LINE_MAX_CHARS } from './job-output-collector.js';
 import { cleanRelayLine, isLogrusLine, stripRelayPrefix } from './output-lines.js';
+import { createLineSplitter } from './stream-lines.js';
 import type { ExecuteOptions, RenetEvent } from './types.js';
 
 type StepEntry = { name: string; duration_ms: number; detail?: string };
@@ -49,11 +58,8 @@ export function extractStepsFromOutput(output: string): StepEntry[] | undefined 
   return steps.length > 0 ? steps : undefined;
 }
 
-const MAX_FAILURE_REASON_CHARS = 300;
-
 // Parser patterns for renet output lines, not user-facing strings.
 const COBRA_ERROR_PREFIX = 'Error: ';
-const LOGRUS_LINE_PREFIX = 'time="';
 
 /**
  * Build the non-zero-exit error message, including renet's actual failure
@@ -63,24 +69,28 @@ const LOGRUS_LINE_PREFIX = 'time="';
  * mounted") sits unprinted in the captured output. The bridge relays the
  * inner command's streams into stdout (with a `[function] ` prefix) while
  * its own logrus noise lands in stderr, so the cobra "Error: ..." line is
- * searched across BOTH streams before any last-line fallback.
+ * searched across BOTH streams before any last-line fallback. `own` is what renet itself has said, where the streams hold the
+ * words of an app: only that can tell of an old renet.
  */
 export function buildRenetExitError(
   exitCode: number,
   stderr: string,
   stdout: string,
-  machineName?: string
+  machineName?: string,
+  own = `${stderr}\n${stdout}`
 ): string {
-  // A cobra flag rejection means the remote renet predates a flag this CLI passes. It refused before running anything, so the useful answer is the skew and its fix, not the cobra line.
-  if (machineName && isRenetFlagUnsupported(`${stderr}\n${stdout}`)) {
+  // A cobra flag rejection or an unknown function means the remote renet predates what this CLI asks for. It refused before running anything, so the useful answer is the skew and its fix, not the line it printed.
+  if (machineName && (isRenetFlagUnsupported(own) || isRenetFunctionUnknown(own))) {
     return renetOlderThanCliMessage(machineName);
   }
   const base = `renet exited with code ${exitCode}`;
+  // The whole text is masked, and then one line is picked out of it.
+  const [errors, said] = [masked(stderr), masked(stdout)];
   const reason =
-    extractErrorLine(stderr) ??
-    extractErrorLine(stdout) ??
-    lastInformativeLine(stderr) ??
-    lastInformativeLine(stdout);
+    extractErrorLine(errors) ??
+    extractErrorLine(said) ??
+    lastInformativeLine(errors) ??
+    lastInformativeLine(said);
   return reason ? `${base}: ${capReason(reason)}` : base;
 }
 
@@ -95,10 +105,10 @@ export function echoRenetFailure(
   options: ExecuteOptions
 ): boolean {
   if (exitCode === 0 || options.debug || options.captureOutput) return false;
-  const output = combined.trim();
+  const output = machineTextForReader(combined.trim());
   if (!output) return false;
   writeStderr(`\n--- renet output (exit code ${exitCode}) ---\n`);
-  writeStderr(`${output}\n`);
+  writeStderr(`${programLines(output)}\n`);
   writeStderr('---\n\n');
   return true;
 }
@@ -123,13 +133,13 @@ export function surfaceRenetWarnings(
 ): void {
   if (exitCode !== 0 || options.debug) return; // failures echo everything; debug already shows it
   for (const line of combined.split('\n')) {
-    if (!line.includes('level=warning')) continue;
+    if (!isLogrusLine(line) || !line.includes('level=warning')) continue;
     // logrus renders the payload as msg="..."; fall back to the raw line if it does not.
     const msg = /msg="((?:[^"\\]|\\.)*)"/
       .exec(line)?.[1]
       ?.replaceAll('\\"', '"')
       .replaceAll('\\\\', '\\');
-    outputService.warn(msg ?? line.trim());
+    outputService.warn(machineTextForReader(msg ?? line.trim()));
   }
 }
 
@@ -164,12 +174,14 @@ export function parseCapturedJson<T>(stdout: string | undefined): T {
     .join('\n');
   const start = stripped.search(/[[{]/);
   if (start === -1) {
-    throw new Error(`no JSON payload in captured output: ${(stdout ?? '').slice(0, 160)}`);
+    throw new Error(`no JSON payload in captured output: ${beginningOf(stdout ?? '', 160)}`);
   }
   const close = stripped[start] === '{' ? '}' : ']';
   const end = stripped.lastIndexOf(close);
   if (end < start) {
-    throw new Error(`unterminated JSON payload in captured output: ${stripped.slice(start, 160)}`);
+    throw new Error(
+      `unterminated JSON payload in captured output: ${beginningOf(stripped.slice(start), 160)}`
+    );
   }
   return JSON.parse(stripped.slice(start, end + 1)) as T;
 }
@@ -182,7 +194,7 @@ function cleanOutputLines(output: string): string[] {
   return output
     .split('\n')
     .map((line) => stripRelayPrefix(line).trim())
-    .filter((line) => line.length > 0 && !/^[{}\][",]/.test(line));
+    .filter((line) => line.length > 0 && line !== LEFT_OUT && !/^[{}\][",]/.test(line));
 }
 
 /** The last cobra-style "Error: ..." line, without the prefix. */
@@ -194,10 +206,10 @@ function extractErrorLine(output: string): string | undefined {
     .trim();
 }
 
-/** The last line that isn't structured-log noise (`time="..." level=...`). */
+/** The last line that isn't structured-log noise. */
 function lastInformativeLine(output: string): string | undefined {
   return cleanOutputLines(output)
-    .filter((line) => !line.startsWith(LOGRUS_LINE_PREFIX))
+    .filter((line) => !isLogrusLine(line))
     .at(-1);
 }
 
@@ -205,20 +217,19 @@ function lastInformativeLine(output: string): string | undefined {
  * The one line of a failed run's stderr that explains it: the last cobra "Error: ..." line, else the last line that is not log noise. `ignore` drops lines a caller knows are not renet's (ssh's own "Connection to ... closed.").
  */
 export function renetFailureReason(stderr: string, ignore?: RegExp): string | undefined {
+  const clean = masked(stderr);
   const kept = ignore
-    ? stderr
+    ? clean
         .split('\n')
         .filter((line) => !ignore.test(line.trim()))
         .join('\n')
-    : stderr;
+    : clean;
   const reason = extractErrorLine(kept) ?? lastInformativeLine(kept);
   return reason ? capReason(reason) : undefined;
 }
 
 export function capReason(reason: string): string {
-  return reason.length > MAX_FAILURE_REASON_CHARS
-    ? `${reason.slice(0, MAX_FAILURE_REASON_CHARS)}…`
-    : reason;
+  return beginningOf(reason, PROBLEM_LINE_MAX_CHARS);
 }
 
 /**
@@ -230,22 +241,17 @@ type StdoutHandler = ((data: Buffer) => void) & { flush?: () => void };
 
 /** Handle NDJSON events from renet in events mode. */
 function handleEventsStdout(onEvent: (event: RenetEvent) => void): StdoutHandler {
-  let lineBuffer = '';
-  return (data: Buffer) => {
-    lineBuffer += data.toString();
-    const lines = lineBuffer.split('\n');
-    lineBuffer = lines.pop() ?? '';
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      try {
-        const event = JSON.parse(trimmed) as RenetEvent;
-        onEvent(event);
-      } catch {
-        writeStdout(`${line}\n`);
-      }
+  const splitter = createLineSplitter((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    try {
+      const event = JSON.parse(trimmed) as RenetEvent;
+      onEvent(event);
+    } catch {
+      writeStdout(`${lineWithinLimits(programLines(line))}\n`);
     }
-  };
+  });
+  return (data: Buffer) => splitter.push(data);
 }
 
 /**
@@ -261,34 +267,30 @@ function renderStepEvent(
 ): void {
   if (parsed.step_start && typeof parsed.step_start === 'object') {
     const s = parsed.step_start as { name?: string };
-    if (s.name) write(`⠋ ${getActiveLabel(s.name)}...`);
+    if (s.name) write(`⠋ ${getActiveLabel(plainWords(s.name))}...`);
   } else if (parsed.step_done && typeof parsed.step_done === 'object') {
     const s = parsed.step_done as { name?: string; duration_ms?: number; detail?: string };
     if (s.name && s.duration_ms != null) {
-      write(formatStepDoneLine(s.name, s.duration_ms, s.detail));
+      write(formatStepDoneLine(plainWords(s.name), s.duration_ms, plainWords(s.detail ?? '')));
     }
   }
 }
 
 /** Handle stdout in non-events, non-capture mode: detect step events and render them. */
 function handleStepDetectionStdout(): StdoutHandler {
-  let stepLineBuffer = '';
-  return (data: Buffer) => {
-    stepLineBuffer += data.toString();
-    const stepLines = stepLineBuffer.split('\n');
-    stepLineBuffer = stepLines.pop() ?? '';
-    for (const sl of stepLines) {
-      const trimmed = sl.trim();
-      const jsonIdx = trimmed.indexOf('{');
-      if (jsonIdx < 0) continue;
-      try {
-        const p = JSON.parse(trimmed.slice(jsonIdx)) as Record<string, unknown>;
-        renderStepEvent(p);
-      } catch {
-        /* not JSON, ignore */
-      }
+  const splitter = createLineSplitter((sl) => {
+    const trimmed = sl.trim();
+    const jsonIdx = trimmed.indexOf('{');
+    if (jsonIdx < 0) return;
+    try {
+      const p = JSON.parse(trimmed.slice(jsonIdx)) as Record<string, unknown>;
+      // Under `-o json` stdout is the one envelope, so the step timeline goes to stderr.
+      renderStepEvent(p, getOutputFormat() === 'json' ? writeStderr : writeStdout);
+    } catch {
+      /* not JSON, ignore */
     }
-  };
+  });
+  return (data: Buffer) => splitter.push(data);
 }
 
 /**
@@ -302,11 +304,15 @@ function handleStepDetectionStdout(): StdoutHandler {
  * Line-buffered rather than accumulate-then-print, because `repo logs --follow`
  * must emit each line as it completes. Step-event lines are swallowed, not
  * printed: leaking a `{"step_done":...}` line would poison `$(rdc repo exec …)`.
+ * What an app has written is no step, whatever it looks like, and is printed as it is.
  */
-function handlePassthroughStdout(renderSteps: boolean): StdoutHandler {
-  let lineBuffer = '';
-
+function handlePassthroughStdout(renderSteps: boolean, functionName: string): StdoutHandler {
   const emit = (line: string): void => {
+    const ofApp = appLineInText(line, functionName);
+    if (ofApp !== undefined) {
+      writeStdout(`${ofApp}\n`);
+      return;
+    }
     const trimmed = line.trim();
     const jsonIdx = trimmed.indexOf('{');
     if (jsonIdx >= 0) {
@@ -326,18 +332,9 @@ function handlePassthroughStdout(renderSteps: boolean): StdoutHandler {
     if (cleaned !== undefined) writeStdout(`${cleaned}\n`);
   };
 
-  const handler: StdoutHandler = (data: Buffer) => {
-    lineBuffer += data.toString();
-    const lines = lineBuffer.split('\n');
-    lineBuffer = lines.pop() ?? '';
-    for (const line of lines) emit(line);
-  };
-  handler.flush = () => {
-    if (!lineBuffer) return;
-    const tail = lineBuffer;
-    lineBuffer = '';
-    emit(tail);
-  };
+  const splitter = createLineSplitter(emit);
+  const handler: StdoutHandler = (data: Buffer) => splitter.push(data);
+  handler.flush = () => splitter.flush();
   return handler;
 }
 
@@ -358,11 +355,13 @@ export function createStdoutHandler(
     return () => {};
   }
   if (options.debug) {
-    return (data: Buffer) => writeStdout(data);
+    // The output of `repo exec` is the answer itself; anything else is progress.
+    const shown = options.passthroughOutput ? (data: Buffer) => data : programText();
+    return (data: Buffer) => writeStdout(shown(data));
   }
   // Opt-in, per command: only the verbs whose output IS the answer ask for it, so every other command keeps the step-detection handler unchanged.
   if (options.passthroughOutput) {
-    return handlePassthroughStdout(!options.quietSpinners);
+    return handlePassthroughStdout(!options.quietSpinners, options.functionName);
   }
   return handleStepDetectionStdout();
 }

@@ -6,7 +6,7 @@ import type { GitHubRelease } from './release-parser';
 /**
  * The latest GitHub release, fetched ONCE per build and shared by every locale.
  *
- * `downloads.astro` runs `getStaticPaths` over 13 locales, so the previous
+ * `downloads.astro` runs `getStaticPaths` over every locale, so the previous
  * per-page fetch hit an unauthenticated GitHub endpoint 13 times per build and
  * was rate-limited intermittently. Worse, its failure path was a DEV-gated
  * console.error, so production builds shipped an empty downloads page and

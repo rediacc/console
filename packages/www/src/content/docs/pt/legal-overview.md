@@ -1,60 +1,58 @@
 ---
 title: "O Que a Conformidade Realmente Exige"
-description: "A Rediacc funciona na sua infraestrutura. Os seus dados estão sob o seu controlo. Veja como isto se alinha com os principais referenciais de conformidade."
+description: "Como a arquitetura autoalojada do Rediacc se relaciona com os principais quadros de conformidade e onde a responsabilidade continua a ser do cliente."
 category: "Legal"
 tags:
   - compliance
 subcategory: foundations
 order: 0
 language: pt
-sourceHash: "f3c999aa355997c6"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-A Rediacc funciona inteiramente na sua infraestrutura. Durante clonagem, backup e implementação, os seus dados ficam nas suas máquinas. Você é simultaneamente o responsável pelo tratamento e o processador dos dados. Nenhum SaaS de terceiros, nenhum acesso externo.
+O Rediacc corre nas máquinas do próprio cliente. Os dados dos repositórios ficam nessas máquinas durante forks e implementações, e o cliente é simultaneamente responsável pelo tratamento e subcontratante desses dados. O Rediacc é o subcontratante do que [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA leem, quando o cliente os utiliza. Os backups alojados são guardados encriptados, e o cliente detém as chaves. As páginas desta secção relacionam as capacidades técnicas do Rediacc com regulamentos específicos, com ligações para o texto oficial.
 
-Mapeamos as capacidades técnicas da Rediacc para os principais requisitos de conformidade. Cada página aborda um regulamento específico com referências ao texto legal oficial.
+Estas páginas descrevem como a arquitetura apoia um requisito. Nenhuma delas é aconselhamento jurídico ou uma certificação. As políticas, os procedimentos, a formação e as auditorias de terceiros continuam a ser trabalho do cliente.
 
-## Matriz de Conformidade
+## Quadros de referência
 
-| Referencial | Âmbito | Principais Capacidades da Rediacc |
-|-----------|-------|--------------------------|
-| [RGPD](/pt/docs/legal-gdpr) | Proteção de dados e privacidade na UE | Clonagem CoW na mesma máquina, encriptação LUKS2, arquivo de configuração de conhecimento zero, registo de auditoria, direito ao apagamento via `rdc repo delete` |
-| [SOC 2](/pt/docs/legal-soc2) | Critérios de serviços de confiança para organizações de serviços | Encriptação em repouso, sincronização de configuração de conhecimento zero, isolamento de rede, trilha de auditoria, backup e recuperação |
-| [HIPAA](/pt/docs/legal-hipaa) | Proteção de informações de saúde nos EUA | Encriptação LUKS2, arquivo de configuração de conhecimento zero, acesso exclusivo por SSH, daemons Docker isolados, segurança de transmissão |
-| [CCPA](/pt/docs/legal-ccpa) | Direitos de privacidade dos consumidores da Califórnia | Self-hosted (sem venda/partilha de dados), encriptação de conhecimento zero, eliminação encriptada, inventário de dados por repositório |
-| [ISO 27001](/pt/docs/legal-iso27001) | Controlos de gestão de segurança da informação | Gestão de ativos, controlos criptográficos, arquivo de configuração de conhecimento zero, controlo de acessos, segurança operacional |
-| [PCI DSS](/pt/docs/legal-pci-dss) | Proteção de dados de cartões de pagamento | Segmentação de rede por arquitetura, encriptação obrigatória, registo de auditoria, redução de âmbito via self-hosted |
-| [NIS2 e DORA](/pt/docs/legal-nis2-dora) | Cibersegurança e resiliência financeira na UE | Eliminação do risco da cadeia de fornecimento, testes de resiliência via clonagem CoW, encriptação, deteção de incidentes |
-| [Soberania de Dados](/pt/docs/legal-data-sovereignty) | Leis globais de residência de dados (PIPL, LGPD, KVKK, PIPA e outras) | Self-hosted = os dados nunca saem da sua jurisdição. Sem transferências transfronteiriças, sem avaliações de adequação |
+| Quadro | Âmbito | Página |
+|-----------|-------|------|
+| RGPD | Proteção de dados na UE | [RGPD](/pt/docs/legal-gdpr) |
+| SOC 2 | Critérios de serviços de confiança | [SOC 2](/pt/docs/legal-soc2) |
+| HIPAA | Informações de saúde dos EUA | [HIPAA](/pt/docs/legal-hipaa) |
+| CCPA | Direitos de privacidade da Califórnia | [CCPA](/pt/docs/legal-ccpa) |
+| ISO 27001 | Controlos de segurança da informação | [ISO 27001](/pt/docs/legal-iso27001) |
+| PCI DSS | Dados de cartões de pagamento | [PCI DSS](/pt/docs/legal-pci-dss) |
+| NIS2 e DORA | Cibersegurança e resiliência financeira da UE | [NIS2 e DORA](/pt/docs/legal-nis2-dora) |
+| Leis de residência de dados | PIPL, LGPD, KVKK, PIPA e outras | [Soberania dos Dados](/pt/docs/legal-data-sovereignty) |
 
-## Fundamentos Arquitetónicos
+## Bases comuns
 
-Aqui está o que as conecta: cada referencial de conformidade nesta secção mapeia para a mesma fundação técnica.
+Todas as páginas de quadros de referência remetem para as mesmas capacidades.
 
-- **Encriptação em repouso**: cada repositório é encriptado com LUKS2 AES-256. As credenciais são armazenadas apenas na configuração local do operador, nunca no servidor.
-- **Isolamento de rede**: cada repositório dispõe do seu próprio daemon Docker, sub-rede IP de loopback (/26) e regras iptables. Os contentores de repositórios diferentes não conseguem comunicar entre si.
-- **Clonagem copy-on-write**: `rdc repo fork` utiliza reflinks do sistema de ficheiros (`cp --reflink=always`). Os dados são duplicados na mesma máquina sem qualquer transferência de rede.
-- **Registo de auditoria**: mais de 70 tipos de eventos cobrindo autenticação (início de sessão, 2FA, alterações de palavra-passe, revogação de sessão), ciclo de vida de tokens de API, operações no arquivo de configuração, atividade de subscrição/licenciamento e operações CLI em máquinas (ciclo de vida de repositórios, backup, sincronização, sessões de terminal). Acessível via painel de administração e página de atividade do portal (com filtragem por organização e exportação JSON). As operações em máquinas são também registadas nos registos do sistema para defesa em profundidade.
-- **Backup encriptado**: `rdc repo push/pull` transfere dados via SSH. O destino do backup recebe volumes encriptados com LUKS.
-- **Arquivo de configuração de conhecimento zero**: sincronização de configuração encriptada opcional entre dispositivos. As configurações são encriptadas do lado do cliente com AES-256-GCM antes do carregamento. O servidor armazena apenas blobs opacos. O servidor não consegue ler chaves SSH, credenciais, endereços IP nem quaisquer dados de configuração em texto simples. A derivação de chaves utiliza a extensão PRF de passkey com HKDF e separação de domínio. O acesso dos membros é gerido via troca de chaves X25519 e a revogação é imediata.
+- **Encriptação em repouso.** Cada repositório é encriptado em repouso com a sua própria chave. As credenciais dos repositórios são guardadas na configuração do cliente.
+- **Isolamento.** Cada repositório corre no seu próprio daemon Docker com a sua própria rede, pelo que os contentores de repositórios diferentes não comunicam.
+- **Forks locais.** O `rdc repo fork` faz uma cópia na mesma máquina em segundos, sem transferência pela rede.
+- **Backup encriptado.** O `rdc repo push` e o `rdc repo pull` movem volumes encriptados por SSH. Consulte [Destinos de Backup](/pt/docs/backup-destinations).
+- **Registo de auditoria.** A autenticação, os tokens de API, as operações do armazenamento de configuração, o licenciamento e as operações de máquinas pela CLI ficam registados. Os administradores da organização leem-nos na página de atividade do portal; uma exportação é fornecida a pedido através do suporte.
+- **Armazenamento de configuração opcional.** As configurações são encriptadas no cliente antes do envio, e o servidor guarda apenas texto cifrado. Consulte [Armazenamento de Configuração](/pt/docs/config-storage).
+- **Provas de incidentes.** Os planos pagos acrescentam relógios de incidentes. Os registos de fluxos de rede por repositório estão planeados e ainda não estão disponíveis nas contas alojadas pela Rediacc. Consulte [Resposta a Incidentes](/pt/docs/incident-response).
 
-Para mais detalhes sobre estas capacidades, consulte [Arquitetura](/pt/docs/architecture), [Repositórios](/pt/docs/repositories), [Armazenamento de Configuração](/pt/docs/config-storage) e [Segurança da Conta](/pt/docs/account-security).
+## O que não está abrangido
 
-## Por que é Importante
+O serviço de conta (portal, licenciamento, registo de auditoria, armazenamento de configuração) é operado pelo Rediacc na Cloudflare, uma empresa norte-americana, e trata dados da conta, como e-mails de membros e eventos de auditoria. A região escolhida decide onde esses dados vivem: consulte [Regiões de Dados](/pt/docs/data-regions).
 
-Os incumprimentos em matéria de conformidade são dispendiosos. Muito dispendiosos. Os casos abaixo mostram problemas que a arquitetura da Rediacc impede estruturalmente:
+## Aceitação dos Termos
 
-| Incidente | Coima | O que correu mal |
-|----------|------|----------------|
-| [Meta: transferências de dados UE-EUA](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland) | 1,2 mil milhões de EUR | Dados pessoais transferidos através de fronteiras sem salvaguardas adequadas. O self-hosted significa que não há transferência. |
-| [Equifax: dados não encriptados](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach) | 700 milhões de USD | 147 milhões de registos armazenados sem encriptação e com segmentação de rede deficiente. O LUKS2 é obrigatório, não opcional. |
-| [Target: movimento lateral](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data) | 18,5 milhões de USD | Os atacantes pivotaram de um fornecedor de AVAC para os sistemas de pagamento através de uma rede plana. O isolamento por repositório impede isto. |
-| [Anthem: PHI não encriptado](https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html) | 16 milhões de USD | 79 milhões de registos de saúde armazenados sem encriptação. O LUKS2 AES-256 está sempre ativo. |
-| [Blackbaud: violação em cascata de SaaS](https://www.sec.gov/newsroom/press-releases/2023-48) | 49,5 milhões de USD | Ransomware num fornecedor SaaS expôs dados de mais de 13.000 organizações clientes. O self-hosted significa que uma violação de fornecedor não consegue alcançar os seus dados. |
-| [British Airways: segmentação deficiente](https://www.edpb.europa.eu/news/national-news/2019/ico-statement-intention-fine-british-airways-ps18339m-under-gdpr-data_en) | 20 milhões de GBP | Atacantes injetaram código malicioso devido a controlos de rede inadequados. Os daemons Docker isolados e o iptables impedem o acesso lateral. |
-| [Google: direito ao apagamento](https://www.edpb.europa.eu/news/national-news/2019/cnils-restricted-committee-imposes-financial-penalty-50-million-euros_en) | 50 milhões de EUR | Dificuldade em apagar integralmente dados em sistemas distribuídos. O apagamento criptográfico via destruição LUKS é instantâneo e completo. |
+A página Termos de Serviço em **/account/terms** regista que um membro aceitou os Termos de Serviço em vigor. Aparece quando entra em vigor uma nova versão. Uma conta que já aceitou vê a versão aceite com um controlo **Continuar**.
 
-## Aviso Importante
+- **Aceitar e continuar** guarda a aceitação da versão atual e regressa à página pedida.
+- **Consultar** abre os Termos de Serviço e a Política de Privacidade publicados, a partir do aviso de atualização e do cartão Legal nas definições da conta. O cartão lista também todas as versões publicadas e a data da aceitação do membro.
 
-Estas páginas explicam como a arquitetura da Rediacc se alinha com os requisitos de conformidade. Mas aqui está a realidade: conformidade é mais do que software. Você precisará de políticas, procedimentos, formação e, provavelmente, auditorias de terceiros. A Rediacc lida com a parte infraestrutural. Trabalhe com as suas equipas de assuntos jurídicos e de conformidade para o resto.
+## Relacionado
+
+- [Arquitetura](/pt/docs/architecture)
+- [Repositórios](/pt/docs/repositories)
+- [Segurança da Conta](/pt/docs/account-security)

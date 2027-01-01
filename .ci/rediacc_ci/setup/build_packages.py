@@ -153,6 +153,8 @@ def swap_into_place(staged: str, target: str) -> None:
 
 
 def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False  # kill(0, 0) signals our own group and would read as alive
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

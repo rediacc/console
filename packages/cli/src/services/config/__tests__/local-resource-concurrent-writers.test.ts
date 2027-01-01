@@ -101,6 +101,55 @@ describe('concurrent writers of one config keep every record', () => {
     ).toEqual(['m1', 'm2']);
   });
 
+  it('a removal by a stale view takes only the repository it read, never one made anew or copied since', async () => {
+    const remover = await openView();
+    const noter = await openView();
+    const other = await openView();
+    await other.setRepositories({});
+    await other.setRepositories({ 'seed:latest': repo(9), 'seed:copy': repo(8) });
+
+    await remover.setRepositories({});
+    expect(onDisk().resources?.repositories?.seed.tags).toEqual({ latest: repo(9), copy: repo(8) });
+
+    const repos = noter.getRepositories();
+    repos['seed:latest'] = { ...repos['seed:latest'], secrets: { A: { value: 'x', mode: 'env' } } };
+    await expect(noter.setRepositories(repos)).rejects.toThrow(/"seed:latest".*secrets/s);
+    expect(onDisk().state?.repos).toBeUndefined();
+    // The refused note is gone from the view: its next write brings nothing back.
+    await noter.setMachines({ ...noter.getMachines(), m2: { ip: '192.0.2.2', user: 'root' } });
+    expect(onDisk().resources?.repositories?.seed.tags.latest).toEqual(repo(9));
+  });
+
+  it('two stale views leave no app under two names, no key without a holder and no record of another key', async () => {
+    const expired = { ...archived(5), deletedAt: '2020-01-01T00:00:00.000Z' };
+    const first = await openView();
+    await first.setRepositoriesAndArchive(
+      { ...first.getRepositories(), 'live:latest': { ...repo(6), credential: 'credential-5' } },
+      [expired, archived(7)]
+    );
+    const [renamer, expirer, purger, other] = [
+      ...[await openView(), await openView(), await openView(), await openView()],
+    ];
+    const { 'seed:latest': seed } = other.getRepositories();
+    await other.setRepositoriesAndArchive({ 'a:latest': seed }, [
+      expired,
+      { ...archived(7), credential: 'credential-new' },
+    ]);
+
+    const { 'seed:latest': old, ...rest } = renamer.getRepositories();
+    await expect(renamer.setRepositories({ ...rest, 'b:latest': old })).rejects.toThrow(
+      '"b:latest"'
+    );
+    // The record went by age since `live` holds its key too, and `live` is gone.
+    await expect(expirer.setDeletedRepositories([archived(7)])).rejects.toThrow('"gone-5:latest"');
+    await expect(purger.setDeletedRepositories([expired])).rejects.toThrow('"gone-7:latest"');
+    const doc = onDisk();
+    expect(Object.keys(doc.resources?.repositories ?? {})).toEqual(['a']);
+    expect(doc.resources?.deletedRepositories?.map((record) => record.credential)).toEqual([
+      ...['credential-5', 'credential-new'],
+    ]);
+  });
+
   it('twenty concurrent writers, each loaded before any persisted, lose nothing', async () => {
     const views = await Promise.all(Array.from({ length: 20 }, () => openView()));
 

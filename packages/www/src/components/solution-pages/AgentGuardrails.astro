@@ -1,0 +1,503 @@
+---
+/**
+ * The /for-ai-agents page's own sections ("AI agents, with guardrails", operator-approved design 2026-12-17), in the
+ * persona page template's `after-rows` slot, so they sit between the film and the related solutions:
+ *
+ *   1. The problem: an agent's own guardrails stop at the machine it runs on.
+ *   2. The six limits that do not depend on the prompt: the page's mechanism picture leads, the four limits with a
+ *      row picture (rows.ts) as illustrated rows, the other two as cards; each links to the docs page that proves it.
+ *   3. The comparison: the agent's own guardrails beside Rediacc's limits, visible (not a popover), with its note
+ *      and the sources under it.
+ *   4. How it connects: the three steps, the tool-list row and four short technical points, and the link to the
+ *      built-in assistant's page (/ai).
+ *   5. What this does not protect, then the FAQ.
+ *
+ * Words: pages.personaPages.forAiAgents; order and proof pages: agent-guardrails.ts.
+ */
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import DiagramFigure from '../visual/DiagramFigure.astro';
+import FeatureShowcase from '../visual/FeatureShowcase.astro';
+import FAQSection from '../FAQSection.astro';
+import SPHowItWorks from './SPHowItWorks.astro';
+import SPSources from './SPSources.astro';
+import { mechanismOf } from './mechanism';
+import { rowsOf, type ShowcaseRow } from './rows';
+import { AGENT_LIMITS, AI_PAGE_HREF, CONNECT_ROW, ILLUSTRATED_LIMITS } from './agent-guardrails';
+import '../../styles/pricing-page.css';
+
+interface Props {
+  lang: Language;
+  /** The page's catalog subtree (pages.personaPages.forAiAgents). */
+  content: Record<string, any>;
+  contentPath: string;
+}
+
+const { lang, content, contentPath } = Astro.props;
+const { t, to } = createTranslator(lang);
+
+const rows = rowsOf(lang, contentPath);
+const rowOf = (key: string): ShowcaseRow | undefined => rows.find((r) => r.key === key);
+const limits = AGENT_LIMITS.flatMap((limit, i) => {
+  const row = rowOf(limit.key);
+  return row ? [{ ...limit, row, n: i + 1, href: `/${lang}${limit.proof}` }] : [];
+});
+const illustrated = limits.filter((l) => ILLUSTRATED_LIMITS.includes(l.key));
+const cards = limits.filter((l) => !ILLUSTRATED_LIMITS.includes(l.key));
+const connectRow = rowOf(CONNECT_ROW);
+
+const mechanism = mechanismOf(lang, contentPath);
+const lead = mechanism?.picture?.kind === 'diagram' ? mechanism.picture : undefined;
+// The lead picture's legend, as SolutionTemplate.astro reads it for the mechanism disclosure.
+const leadLegendValue = lead
+  ? to(`visual.diagrams.${lead.diagramKey}.legend` as 'visual.diagrams.approvals.legend')
+  : undefined;
+const leadLegend = Array.isArray(leadLegendValue) ? leadLegendValue : undefined;
+
+const problem = content.problem ?? {};
+const guardrails = content.guardrails ?? {};
+const comparison = content.comparison ?? {};
+const connect = content.connect ?? {};
+const notProtected = content.notProtected ?? {};
+const faq = content.faq ?? {};
+const references = content.references?.items;
+---
+
+<section class="agp-problem" id="agent-problem">
+  <div class="agp-inner agp-narrow">
+    <h2>{problem.title}</h2>
+    <p class="agp-lede">{problem.description}</p>
+  </div>
+</section>
+
+<section class="agp-limits" id="agent-limits" aria-labelledby="agent-limits-title">
+  <div class="agp-inner">
+    <h2 id="agent-limits-title">{guardrails.title}</h2>
+    {mechanism?.note && <p class="agp-lede agp-center">{mechanism.note}</p>}
+    {
+      lead && (
+        <div class="agp-lead-picture">
+          <DiagramFigure
+            slug={lead.slug}
+            alt={t(`visual.diagrams.${lead.diagramKey}.alt` as any)}
+            legend={leadLegend}
+          />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+{
+  illustrated.map(({ row, n, href }, i) => (
+    <FeatureShowcase
+      eyebrow={`${n} / ${AGENT_LIMITS.length}`}
+      heading={row.heading}
+      body={row.body}
+      reverse={i % 2 === 1}
+      id={`agent-limit-${row.key}`}
+    >
+      <a slot="actions" class="agp-proof" href={href}>
+        {guardrails.proofLabel}
+      </a>
+      {row.picture?.kind === 'diagram' && (
+        <div slot="visual">
+          <DiagramFigure slug={row.picture.slug} alt={row.picture.alt} legend={row.picture.legend} />
+        </div>
+      )}
+    </FeatureShowcase>
+  ))
+}
+
+<section class="agp-cards-band">
+  <div class="agp-inner">
+    <ul class:list={['agp-cards', { 'agp-cards--two': cards.length === 2 }]}>
+      {
+        cards.map(({ row, n, href }) => (
+          <li class="agp-card" id={`agent-limit-${row.key}`}>
+            <p class="agp-card-n">{`${n} / ${AGENT_LIMITS.length}`}</p>
+            <h3>{row.heading}</h3>
+            {row.body && <p>{row.body}</p>}
+            <a class="agp-proof" href={href}>
+              {guardrails.proofLabel}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="agp-compare" id="agent-compare" aria-labelledby="agent-compare-title">
+  <div class="agp-inner">
+    <h2 id="agent-compare-title">{comparison.title}</h2>
+    <p class="agp-lede agp-center">{comparison.description}</p>
+    <table class="agp-table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="agp-sr">{comparison.aspectLabel}</span></th>
+          <th scope="col">{comparison.agentLabel}</th>
+          <th scope="col" class="agp-ours">{comparison.rediaccLabel}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          (comparison.rows ?? []).map((row: { name: string; agent: string; rediacc: string }) => (
+            <tr>
+              <th scope="row">{row.name}</th>
+              <td data-label={comparison.agentLabel}>{row.agent}</td>
+              <td class="agp-ours" data-label={comparison.rediaccLabel}>
+                {row.rediacc}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    {comparison.footnote && <p class="agp-footnote">{comparison.footnote}</p>}
+  </div>
+  <SPSources items={references} title={t('solutions.references.title', 'Sources')} variant="inline" />
+</section>
+
+{
+  content.howItWorks && (
+    <SPHowItWorks howItWorks={content.howItWorks} visuals={false}>
+      {connect.aiLink && (
+        <p class="agp-ai-link">
+          {connect.aiLink.text} <a href={`/${lang}${AI_PAGE_HREF}`}>{connect.aiLink.label}</a>
+        </p>
+      )}
+    </SPHowItWorks>
+  )
+}
+
+{
+  connectRow && (
+    <FeatureShowcase heading={connectRow.heading} body={connectRow.body} id={`agent-${connectRow.key}`}>
+      {connectRow.picture?.kind === 'diagram' && (
+        <div slot="visual">
+          <DiagramFigure
+            slug={connectRow.picture.slug}
+            alt={connectRow.picture.alt}
+            legend={connectRow.picture.legend}
+          />
+        </div>
+      )}
+    </FeatureShowcase>
+  )
+}
+
+<section class="agp-tech" aria-labelledby="agent-tech-title">
+  <div class="agp-inner">
+    <h2 id="agent-tech-title" class="agp-h2-small">{connect.techTitle}</h2>
+    <ul class="agp-cards agp-cards--four">
+      {
+        (connect.tech ?? []).map((item: { title: string; body: string }) => (
+          <li class="agp-card">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="agp-limits-not" id="agent-not-protected" aria-labelledby="agent-not-title">
+  <div class="agp-inner agp-narrow">
+    <h2 id="agent-not-title">{notProtected.title}</h2>
+    <ul class="agp-not-list">
+      {
+        (notProtected.items ?? []).map((item: { title: string; body: string }) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+{faq.items && <FAQSection lang={lang} faqs={faq.items} heading={faq.heading} />}
+
+<style>
+  .agp-inner {
+    max-width: var(--sp-page-max, 72rem);
+    margin: 0 auto;
+  }
+
+  .agp-narrow {
+    max-width: 48rem;
+  }
+
+  .agp-problem,
+  .agp-limits,
+  .agp-cards-band,
+  .agp-compare,
+  .agp-tech,
+  .agp-limits-not {
+    padding: var(--space-20) var(--space-6);
+  }
+
+  .agp-problem {
+    background: var(--color-bg-band);
+    text-align: center;
+  }
+
+  .agp-limits {
+    background: var(--color-bg);
+  }
+
+  .agp-cards-band {
+    padding-top: 0;
+    background: var(--color-bg);
+  }
+
+  .agp-compare {
+    background: var(--color-bg-band);
+  }
+
+  .agp-tech {
+    background: var(--color-bg);
+  }
+
+  .agp-limits-not {
+    background: var(--color-bg-band);
+  }
+
+  .agp-inner h2 {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: var(--tracking-tight);
+    text-align: center;
+    color: var(--color-heading);
+  }
+
+  .agp-inner .agp-h2-small {
+    font-size: var(--font-size-xl);
+  }
+
+  .agp-lede {
+    margin: 0 auto;
+    max-width: 44rem;
+    font-size: var(--font-size-lg);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .agp-center {
+    text-align: center;
+  }
+
+  .agp-lead-picture {
+    max-width: 44rem;
+    margin: var(--space-10) auto 0;
+  }
+
+  .agp-proof {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-link, inherit);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .agp-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Two limit cards share the row (the four drawn limits come before them). */
+  .agp-cards--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .agp-cards--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--space-8);
+  }
+
+  .agp-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg, 12px);
+    background: var(--color-bg-alt);
+  }
+
+  .agp-card h3,
+  .agp-not-list h3 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    line-height: 1.3;
+    color: var(--color-heading);
+  }
+
+  .agp-card p,
+  .agp-not-list p {
+    margin: 0;
+    font-size: var(--font-size-base);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .agp-card .agp-card-n {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-tertiary);
+  }
+
+  .agp-card .agp-proof {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+
+  .agp-table {
+    width: 100%;
+    margin-top: var(--space-10);
+    border-collapse: collapse;
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+  }
+
+  .agp-table th,
+  .agp-table td {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+    color: var(--color-text-secondary);
+  }
+
+  .agp-table thead th {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+
+  .agp-table tbody th {
+    width: 22%;
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+
+  .agp-table .agp-ours {
+    background: var(--color-bg-alt);
+    color: var(--color-heading);
+  }
+
+  .agp-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .agp-footnote {
+    max-width: 44rem;
+    margin: var(--space-6) auto 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+
+  .agp-ai-link {
+    margin: var(--space-10) auto 0;
+    max-width: 44rem;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+
+  .agp-ai-link a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .agp-not-list {
+    display: grid;
+    gap: var(--space-6);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agp-not-list li {
+    display: grid;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-4);
+    border-inline-start: 3px solid var(--color-border);
+  }
+
+  @media (max-width: 1024px) {
+    .agp-cards--four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .agp-problem,
+    .agp-limits,
+    .agp-cards-band,
+    .agp-compare,
+    .agp-tech,
+    .agp-limits-not {
+      padding: var(--space-12) var(--space-4);
+    }
+
+    .agp-cards-band {
+      padding-top: 0;
+    }
+
+    .agp-cards,
+    .agp-cards--two,
+    .agp-cards--four {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The table stacks on a phone: the row's name, then each side under its own label. */
+    .agp-table thead {
+      display: none;
+    }
+
+    .agp-table,
+    .agp-table tbody,
+    .agp-table tr,
+    .agp-table th,
+    .agp-table td {
+      display: block;
+      width: auto;
+    }
+
+    .agp-table tr {
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .agp-table tbody th,
+    .agp-table td {
+      width: auto;
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 0;
+    }
+
+    .agp-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-tertiary);
+    }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+title: Hantera lagring
+description: Utöka repositoryn i drift utan driftstopp, frigör utrymmet efter borttagna data med trim och lämna över båda uppgifterna till en automatisk policy.
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: sv
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: hantering av lagring](/assets/tutorials/tutorial-storage-management.cast)
+
+# Hantera lagring
+
+Få aldrig slut på diskutrymme igen. Utöka ett fullt repository medan dess containrar fortsätter att köras, lämna tillbaka borttagna block till poolen och lär sedan maskinen att göra båda delarna automatiskt.
+
+## En pool, växande repon
+
+![En pool, växande repon](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Varje repository är en fil i en gemensam pool i datalagret. Repon växer i drift. Att ta bort data inne i ett repo frigör ingenting av sig självt. Det är **trim** som lämnar tillbaka blocken till poolen.
+
+## Utöka i drift, utan driftstopp
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Frigör utrymme med trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Låt autopiloten sköta det
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Nu utökar maskinen repot när det passerar tröskeln (upp till det tak du uttryckligen har angett) och trimmar enligt schema, via timern storage-maintain. Du behöver ingen egen cron.
+
+## Hälsovyn
+
+<TutorialStep number={8} />
+
+Användning per repo, poolens tillstånd och hur mycket du sparar på data som delas mellan forkar, med ett enda kommando.
+
+## Klart
+
+Arton handledningar: installera, anslut, driftsätt, redigera var du vill, forka utan oro, håll hemligheterna säkra, säkerhetskopiera på riktigt, gå i drift, övervaka, versionshantera, flytta, synkronisera och få aldrig slut på utrymme. Dina servrar är dina igen.

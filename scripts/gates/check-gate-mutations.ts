@@ -69,11 +69,11 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, refuse, refused, summarizeControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const LOCK = 'scripts/ci-runner/gates.lock.json';
 /** Probed before any run, so a missing loader is a named failure rather than every gate "red". */
@@ -106,7 +106,11 @@ export const REGISTRY: GateMutation[] = [
   {
     gate: 'check:ci-no-client-key-composition',
     leaf: 'scripts/gates/check-no-client-key-composition.ts',
-    inputs: ['private/renet/pkg/chunkstore/**/*.go', 'private/renet/cmd/renet/**/*.go'],
+    inputs: [
+      'private/renet/pkg/chunkstore/**/*.go',
+      'private/renet/cmd/renet/**/*.go',
+      'scripts/lib/tracked-glob.ts',
+    ],
     file: 'private/renet/pkg/chunkstore/session.go',
     find: 'if w.ChunkPrefix == "" {\n\t\treturn "", fmt.Errorf(\n\t\t\t"grant carried no chunkPrefix',
     replace:
@@ -219,7 +223,7 @@ export const REGISTRY: GateMutation[] = [
     leaf: 'scripts/gates/check-retention-knob-parity.ts',
     inputs: [
       'package.json',
-      'packages/shared/src/config-schema/schemas.ts',
+      'packages/shared/src/config-schema/backup-schema.ts',
       'private/account/src/dto/backup.dto.ts',
       'private/account/src/services/backup-gc.service.ts',
       'packages/cli/src/commands/backup-retention-commands.ts',
@@ -319,7 +323,7 @@ export function expandInputs(
   const problems: string[] = [];
   for (const pattern of inputs) {
     if (/[*?[{]/.test(pattern)) {
-      const hits = globSync(pattern, { cwd: root, nodir: true });
+      const hits = trackedGlob(pattern, { root, cwd: root, nodir: true });
       if (hits.length === 0) problems.push(`VACUOUS: glob ${pattern} matches no file`);
       for (const h of hits) files.add(h);
     } else if (existsSync(join(root, pattern)) && statSync(join(root, pattern)).isFile()) {
@@ -338,7 +342,8 @@ function runGate(script: string, cwd: string): RunResult {
   const r = spawnSync(process.execPath, ['--import', 'tsx', script], {
     cwd,
     encoding: 'utf8',
-    env: process.env,
+    // The sandbox holds copies of tracked inputs only and has no .git, so a converted gate must not ask git inside it.
+    env: { ...process.env, TRACKED_GLOB_SANDBOX: '1' },
     timeout: 120_000,
   });
   if (r.error) return { code: null, output: `spawn failed: ${r.error.message}` };

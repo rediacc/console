@@ -1,0 +1,14 @@
+{
+  "code": "not_as_expected",
+  "message": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d is not what the client believes (the text names both views)",
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "appStopped": false,
+  "name": "shop:pre-promote-20261225",
+  "datastore": "/mnt/rediacc",
+  "earliestEnd": null,
+  "movedTo": null,
+  "unknown": [],
+  "lastWriteHere": null,
+  "lastWriteAside": null,
+  "unfinished": null
+}

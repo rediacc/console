@@ -30,7 +30,7 @@ WHERE THIS REIMPLEMENTS grep, sed, sort AND awk, AND WHY THE ANSWERS AGREE.
   one regex with a capture group for the basename. The sed pair only strips what the
   group already excludes, so the capture is the same string with one fewer pass.
 
-WHY THE ROUTE TABLE IS DRIVEN ROW BY ROW AND FLOORED AT 16. A table that lost rows would still pass every row it kept, which is the composition failure a count of green cases cannot see. The floor is the twin's, unchanged.
+WHY THE ROUTE TABLE IS DRIVEN ROW BY ROW AND FLOORED AT 15. A table that lost rows would still pass every row it kept, which is the composition failure a count of green cases cannot see. The floor was the twin's 16 until the `growth teaser` verb was removed with the pipeline's teaser step; it drops by exactly that one route.
 
 NO `xdist_group`. The sandbox repo is built under pytest's own `tmp_path` and every write lands inside it; the only process-wide state touched is `os.environ["PATH"]`, which `harness.fake_bin` restores in a `finally`. The one case that sources the REAL `media-entry.sh` does so in a FRESH `bash -c` with every routed verb replaced by a stub, so nothing it can reach runs in this
 process or in the checkout.
@@ -104,15 +104,8 @@ ROUTES = (
         "installation",
     ),
     ("run.sh", "www all installation", "tutorials.sh", "www_all", "installation"),
-    ("media.sh", "run video_pipeline", "teaser.sh", "growth_run", "video_pipeline"),
-    (
-        "media.sh",
-        "teaser safe-os-testing ru",
-        "teaser.sh",
-        "growth_teaser",
-        "safe-os-testing ru",
-    ),
-    ("media.sh", "luma /tmp/nothing.mp4", "teaser.sh", "growth_luma", "/tmp/nothing.mp4"),
+    ("media.sh", "run video_pipeline", "growth.sh", "growth_run", "video_pipeline"),
+    ("media.sh", "luma /tmp/nothing.mp4", "growth.sh", "growth_luma", "/tmp/nothing.mp4"),
 )
 
 # STUBS replaces every verb the tree routes to. Sourcing the entry point defines them from the real modules first; these override them, so what is under test is the routing and nothing it routes to ever runs.
@@ -131,7 +124,6 @@ www_tutorials_validate() { echo "validate"; }
 www_tutorials_all() { echo "all: $*"; }
 www_all() { echo "www_all: $*"; }
 growth_run() { echo "growth_run: $*"; }
-growth_teaser() { echo "growth_teaser: $*"; }
 growth_luma() { echo "growth_luma: $*"; }
 """
 
@@ -293,7 +285,7 @@ def test_every_routed_verb_reaches_the_module_that_owns_it(gate, tmp_path):
         )
         driven += 1
     # FLOOR, because a table that lost rows would still pass every row it kept.
-    if driven < 16:
+    if driven < 15:
         gate.log_fail(
             "only %d route(s) were driven; the table has lost rows and its green covers "
             "less than it claims" % driven
@@ -329,7 +321,7 @@ def test_the_tree_routes_and_refuses(gate):
         ("www tutorials extract", "extract"),
         ("www tutorials media --langs en,de", "media: --langs en,de"),
         ("www all installation", "www_all: installation"),
-        ("growth teaser safe-os-testing ru", "growth_teaser: safe-os-testing ru"),
+        ("growth luma /tmp/nothing.mp4", "growth_luma: /tmp/nothing.mp4"),
     ):
         result = drive_entry(argv)
         if result.rc != 0:

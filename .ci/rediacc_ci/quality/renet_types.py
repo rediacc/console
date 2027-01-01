@@ -1,6 +1,6 @@
 """The renet-generated TypeScript types are up to date.
 
-Ported from `.ci/scripts/quality/check-renet-types.sh`, which W7 P5 batch A2 retired once `.ci/shadow/w7p2-renet-types.observations.jsonl` asserted equivalence over five distinct trees.
+Ported from `.ci/scripts/quality/check-renet-types.sh`, which W7 P5 batch A2 retired once the ledger (deleted in commit:936280cd35) asserted equivalence over five distinct trees.
 
 WHAT THE TWIN DOES. It builds `renet` from the `private/renet` submodule, regenerates the contract into a temporary directory, and compares each generated file against the committed copy in `packages/shared/src/renet-contract/data`, IGNORING the version line. A difference means the committed contract is stale: the CLI would then be typed against a renet that no longer exists.
 
@@ -18,10 +18,10 @@ THE SUBMODULE GUARD IS A THREE-WAY BRANCH, NOT A TWO-WAY ONE, and collapsing it 
                                fix ("Fix the workflow checkout (submodules:
                                true, or git submodule update --init)")
     marker absent, locally  -> warn and return 1, and the caller's `|| exit 0`
-                               turns that into a skip
+                               turns that into a skip; here it is a red
+                               too, since a skip reads as a green
 
-The middle rung is the one that matters. common.sh states it: "a gate that silently skips is worse than no gate at all. check:ci-renet rides on this, and it carries govulncheck (Go CVE scanning), deadcode and golangci-lint -- all three would report success while checking nothing." The port carries all three rungs, including the local skip, because a port that hardened the skip into
-a failure would break a fresh clone without `--recursive`, and a port that dropped the CI rung would make the gate vacuous in the one place it must not be.
+The middle rung is the one that matters. common.sh states it: "a gate that silently skips is worse than no gate at all. check:ci-renet rides on this, and it carries govulncheck (Go CVE scanning), deadcode and golangci-lint -- all three would report success while checking nothing." `_require_submodule` carries all three rungs, and `main` ends red on the local one as well: without the source of the engine nothing was compared, in a fresh clone too.
 
 THE MARKER IS `go.mod`, NOT THE DIRECTORY. An uninitialised submodule leaves an EMPTY directory behind, which satisfies a directory test while proving nothing about content.
 
@@ -30,12 +30,23 @@ lands in the STALE list. The port emits the identical line. It is a twin defect 
 
 A FILE THE GENERATOR DID NOT PRODUCE IS SKIPPED ENTIRELY. `if [[ -f "$TEMP_DIR/$file" ]] && ...` means a generator that stopped emitting one of the six is NOT reported as stale; the file simply drops out of the comparison. That is the second blind spot in the same loop and it is likewise preserved.
 
+THE NAMES THAT RDC SENDS ARE COMPARED WITH THE SAME ENGINE. The contract lists what the engine has, and TypeScript does not hold a call to it: `functionName` is a string, and names that the contract lacks can stand in a list by hand. `judge_sent` reads the names out of the rdc source and asks for each in the registry that the engine of the checkout has just written, not in the committed file. In CI that checkout is the pointer of the commit.
+
 `go` MISSING IS THE ONE DELIBERATE DIVERGENCE IN WORDING. Under `set -e` the twin dies with bash's own `go: command not found` and exit 127, a message the gate never wrote. The port cannot produce that string without pretending to be a shell, so it prints its own line naming the same fix and returns the same 127. The exit code is what any caller reads; the text differs and is
 stated here so nobody reports it as a regression.
+
+---- gate ----
+lane: quality-go
+slow: true
+step: Check renet types freshness
+needs: go, submodules
+selftest: true
+---- end gate ----
 """
 
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -43,6 +54,7 @@ import tempfile
 
 from rediacc_ci import log, paths, runtmp
 from rediacc_ci.controls import Controls
+from rediacc_ci.quality.e2e_coverage import bridge_functions
 
 # Where the submodule and the committed contract live, relative to the root.
 RENET_REL = "private/renet"
@@ -65,6 +77,26 @@ FILES = (
 # the trailing space is part of it: `grep -v '_VERSION = '` drops any line
 # containing that exact text anywhere.
 VERSION_MARKER = "_VERSION = "
+
+# The generated file that holds the engine's whole registry, and the source that names the functions rdc sends.
+REGISTRY_FILE = "functions.generated.ts"
+CLI_SRC_REL = "packages/cli/src"
+
+_NAME = r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*"
+_COMMENT_RE = re.compile(r"/\*.*?\*/|(?<![:'\"`])//[^\n]*", re.DOTALL)
+# `functionName: 'x'`, `fn: 'x'` and `functionName = 'x'`, with a value that is a literal, a constant or a choice of two.
+_FIELD_RE = re.compile(r"\b(?:functionName|fn)\s*(?::|=(?!=))\s*([^,;}]*)")
+_LITERAL_RE = re.compile(r"(?<![=!]== )'(%s)'" % _NAME)
+_CONSTANT_RE = re.compile(r"\bconst ([A-Z][A-Z0-9_]*)(?:: \w+)? = '(%s)'" % _NAME)
+_CONSTANT_USE_RE = re.compile(r"\b[A-Z][A-Z0-9_]+\b")
+_CALL_RE = re.compile(r"\b(\w+)\s*(?:\?\.|<[^<>()]*>)?\(")
+_DECLARED_RE = re.compile(
+    r"\b(?:function\s+(\w+)|const\s+(\w+)\s*=(?:\s*async)?)\s*(?:<[^<>()]*>)?\s*\("
+)
+_PARAMETER_RE = re.compile(r"\s*(?:functionName|fn)\??\s*:\s*(?:string|\w*FunctionName)\b")
+_IMPORT_RE = re.compile(r"\bimport\s*(?:type\s*)?\{([^}]*)\}")
+# An audit record labels what rdc itself did ('term_connect'): it names no function of a machine.
+_AUDIT_CALLS = ("recordOperation", "audit")
 
 
 def strip_version_lines(path: pathlib.Path) -> tuple[list[str], str | None]:
@@ -101,6 +133,112 @@ def compare_ignoring_version(committed: pathlib.Path, generated: pathlib.Path) -
     return left == right
 
 
+def _arguments(text: str, opening: int) -> list[str]:
+    """The top-level arguments of the call or declaration whose `(` stands at `opening`; brackets inside a string do not count."""
+    found: list[str] = []
+    depth, start, quote, at = 0, opening + 1, "", opening
+    while at < len(text):
+        char = text[at]
+        if quote:
+            if char == "\\":
+                at += 1
+            elif char == quote:
+                quote = ""
+        elif char in "'\"`":
+            quote = char
+        elif char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+            if depth == 0:
+                return [*found, text[start:at]]
+        elif char == "," and depth == 1:
+            found.append(text[start:at])
+            start = at + 1
+        at += 1
+    return found
+
+
+def _senders(text: str) -> dict[str, int]:
+    """The functions declared in `text` that take a function name, each with the place of that parameter."""
+    found: dict[str, int] = {}
+    for match in _DECLARED_RE.finditer(text):
+        for place, parameter in enumerate(_arguments(text, match.end() - 1)):
+            if _PARAMETER_RE.match(parameter):
+                found[match.group(1) or match.group(2)] = place
+    return found
+
+
+def sent_names(sources: dict[str, str]) -> dict[str, list[str]]:
+    """Every function name that the rdc sources send to a machine, with the files that name it.
+
+    Read are the fields `functionName` and `fn`, and the argument of a function that takes one of them, each as a literal or as a constant. A name that reaches a call in another way, through a parameter with another name for one, is not seen.
+    """
+    code = {name: _COMMENT_RE.sub(" ", text) for name, text in sources.items()}
+    constants: dict[str, set[str]] = {}
+    senders: dict[str, int] = {}
+    for text in code.values():
+        senders.update(_senders(text))
+        for constant, value in _CONSTANT_RE.findall(text):
+            constants.setdefault(constant, set()).add(value)
+
+    found: dict[str, set[str]] = {}
+    for name, text in code.items():
+        values: list[str] = []
+        labels: set[int] = set()
+        known = set(_senders(text))
+        for names in _IMPORT_RE.findall(text):
+            known.update(re.findall(r"\w+", names))
+        for match in _CALL_RE.finditer(text):
+            called = match.group(1)
+            if called in _AUDIT_CALLS:
+                end = match.end() + sum(len(a) + 1 for a in _arguments(text, match.end() - 1))
+                labels.update(range(match.end(), end))
+            elif called in senders and called in known:
+                values += _arguments(text, match.end() - 1)[senders[called] :][:1]
+        values += [m.group(1) for m in _FIELD_RE.finditer(text) if m.start() not in labels]
+        for value in values:
+            sent = set(_LITERAL_RE.findall(value))
+            for constant in _CONSTANT_USE_RE.findall(value):
+                sent |= constants.get(constant, set())
+            for one in sent:
+                found.setdefault(one, set()).add(name)
+    return {one: sorted(files) for one, files in sorted(found.items())}
+
+
+def cli_sources(root: pathlib.Path) -> dict[str, str]:
+    """The TypeScript of rdc without its tests, by path from the root."""
+    return {
+        path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
+        for path in sorted((root / CLI_SRC_REL).rglob("*.ts"))
+        if "__tests__" not in path.parts and not path.name.endswith(".test.ts")
+    }
+
+
+def judge_sent(sources: dict[str, str], registry_text: str) -> bool:
+    """True when the engine has every function that rdc sends; otherwise names the missing ones. No name on one of the sides is red."""
+    registry = set(bridge_functions(registry_text))
+    sent = sent_names(sources)
+    if not registry or not sent:
+        log.error(
+            "Nothing was compared: %d functions are sent by rdc, the engine has %d."
+            % (len(sent), len(registry))
+        )
+        return False
+    missing = {name: files for name, files in sent.items() if name not in registry}
+    if not missing:
+        log.info("The engine has all %d functions that rdc sends" % len(sent))
+        return True
+    log.error(
+        "%d functions are sent by rdc that the engine in %s does not have:"
+        % (len(missing), RENET_REL)
+    )
+    for name, files in missing.items():
+        log.error("  %s (%s)" % (name, ", ".join(files)))
+    log.error("An rdc of this commit fails on them. Move the pointer to an engine that has them.")
+    return False
+
+
 def _require_submodule(marker: pathlib.Path, label: str) -> bool:
     """`require_submodule` from `.ci/scripts/lib/common.sh`. True to proceed.
 
@@ -132,7 +270,7 @@ def _describe(root: pathlib.Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the gate. Exit 0 fresh, 1 stale, 0 when the submodule is absent locally.
+    """Run the gate. Exit 0 when the contract is fresh and the engine has every function that rdc sends, 1 otherwise and without the submodule.
 
     `--selftest` is intercepted BEFORE any real scan. The twin takes no arguments at all, so no caller can be passing this string today.
     """
@@ -145,8 +283,8 @@ def main(argv: list[str] | None = None) -> int:
     output_dir = root / OUTPUT_REL
 
     if not _require_submodule(renet_dir / MARKER, "Renet submodule"):
-        # The caller's `|| exit 0`. A skip, loud on stderr, and never a claim that anything was checked.
-        return 0
+        log.error("Without the source of the engine nothing was compared.")
+        return 1
 
     # The scanner binary is built into this run's OWN scratch directory, never into `private/renet/bin/renet`. That slot is what `./rdc.sh` builds into and deploys to machines from, and `rediacc_ci.infra.build_renet` skips its rebuild on a matching stamp. A bare `go build -o bin/renet` here planted an ENFORCING binary with NO baked ACCOUNT_ED25519 key, and licence lookups on the fleet failed (2026-10-21). The scratch build bakes no key and is never deployed; the generator only reads the function registry.
     temp_dir = pathlib.Path(tempfile.mkdtemp(dir=runtmp.shared("renet-types-")))
@@ -154,8 +292,9 @@ def main(argv: list[str] | None = None) -> int:
         scratch_bin = temp_dir / "build" / "renet"
         log.step("Building renet into a scratch directory...")
         try:
+            # `-buildvcs=false`: go otherwise stamps the binary from `git status --porcelain` in the submodule, an index read path-trace judges whole-tree, and the generator never reads that stamp (renet calls no debug.ReadBuildInfo; PLAN-ciquick-gate-contract.md K1).
             built = subprocess.run(
-                ["go", "build", "-o", str(scratch_bin), "./cmd/renet"],
+                ["go", "build", "-buildvcs=false", "-o", str(scratch_bin), "./cmd/renet"],
                 cwd=str(renet_dir),
                 check=False,
             )
@@ -196,9 +335,13 @@ def main(argv: list[str] | None = None) -> int:
             and not compare_ignoring_version(output_dir / name, out_dir / name)
         ]
 
+        registry_file = out_dir / REGISTRY_FILE
+        registry_text = registry_file.read_text(encoding="utf-8") if registry_file.is_file() else ""
+        fits = judge_sent(cli_sources(root), registry_text)
+
         if not stale:
             log.info("Renet types are up-to-date")
-            return 0
+            return 0 if fits else 1
 
         log.error("Stale types detected: %s" % " ".join(stale))
         log.error("Regenerate:")
@@ -218,9 +361,9 @@ def selftest() -> int:
     """Plant each violation, prove it reds; remove it, prove it greens.
 
     THE PURE HALF ONLY, AND THAT IS A DECISION. The end-to-end path builds a Go binary, which needs a toolchain and tens of seconds, and a selftest that silently degrades when `go` is missing would be the vacuity this package exists to refuse. The comparison logic -- the part that decides the verdict -- is pure, so it is driven directly here, and the whole gate is proven end to end
-    by the committed shadow ledger `.ci/shadow/w7p2-renet-types.observations.jsonl` over five distinct trees.
+    by the committed shadow ledger the ledger (deleted in commit:936280cd35) over five distinct trees.
     """
-    ctl = Controls("renet-types", floor=18, verbose=True)
+    ctl = Controls("renet-types", floor=22, verbose=True)
 
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -300,6 +443,17 @@ def selftest() -> int:
             "grep: %s: No such file or directory" % missing,
         )
 
+    registry = "RENET_BRIDGE_FUNCTIONS = [\n 'repository_up',\n] as const;\n"
+    up = {"a.ts": "run({ functionName: 'repository_up' })"}
+    ctl.check("CONTROL: a function that the engine has", judge_sent(up, registry), True)
+    ctl.check(
+        "PLANT: a function that the engine lacks",
+        judge_sent({**up, "b.ts": "run({ functionName: 'repository_new' })"}, registry),
+        False,
+    )
+    ctl.check("VACUITY: an empty registry is red", judge_sent(up, ""), False)
+    ctl.check("VACUITY: rdc without a sent name is red", judge_sent({}, registry), False)
+
     # THE LIST IS THE GATE. Asserted so a port that lost an entry is caught here rather than by a contract going stale for months.
     ctl.check("the compared file list still holds six entries", len(FILES), 6)
     ctl.check("and license-tiers is one of them", "license-tiers.generated.ts" in FILES, True)
@@ -308,4 +462,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("check_renet_types.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

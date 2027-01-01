@@ -1,10 +1,8 @@
 #!/bin/bash
 # Tutorial 16: Live Migration
-# Move a running repository — containers, database, process memory — from
-# one machine to another with rdc repo migrate --checkpoint. The app keeps
-# an in-memory counter; after the migration the counter CONTINUES on the
-# new machine instead of resetting to 1. That is process memory making
-# the trip, not just disk.
+# Move a running repository, containers and database, from one machine to
+# another with rdc repo migrate. The app starts fresh on the new machine from
+# its disk: its in-memory counter begins at 1 again, and its database is there.
 #
 # Prerequisites: shared tutorial config + TWO provisioned worker VMs
 # (TUTORIAL_MACHINE_IP and TUTORIAL_BACKUP_HOST, as exported by run.sh).
@@ -36,15 +34,15 @@ for ip in "$TUTORIAL_MACHINE_IP" "$M2_IP"; do
         sleep 2
     done
 done
-rdc machine setup "$M"
-rdc machine setup "$M2"
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
-rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine setup "$M" --yes
+rdc machine setup "$M2" --yes
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
+rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
 # One delete, not two: the machine is derived from the ref, and a repo has a
 # single home in the config. Leftovers on $M2 (the migrate target) are reaped by
 # the `machine prune --orphaned-repos` sweep above, which matches by GUID.
-rdc repo delete pulse --yes --archive-config -y 2>/dev/null || true
+rdc repo delete pulse --now --yes --archive-config -y 2>/dev/null || true
 rdc repo create pulse --machine "$M" --size 2G
 rdc repo sync upload pulse --local "$APP_DIR/"
 rdc repo up pulse
@@ -62,13 +60,13 @@ exec >&3 2>&4
 
 clear_screen
 
-section "A live app — its in-memory counter is beating"
+section "A live app, beating"
 run_cmd "rdc term connect pulse --command 'docker logs heartbeat_app --tail 5'"
 
 pause 2
 
-section "Migrate it to another machine — live, memory included"
-run_cmd "rdc repo migrate pulse --to $M2 --checkpoint --skip-dns"
+section "Migrate it to another machine"
+run_cmd "rdc repo migrate pulse --to $M2 --skip-dns --yes"
 
 pause 2
 
@@ -77,22 +75,23 @@ run_cmd "rdc repo list --machine $M2"
 
 pause 2
 
-section "The source: stopped and unmounted — nothing runs here"
+section "The source: nothing runs here"
 run_cmd "rdc repo list --machine $M"
 
 pause 2
 
-section "The counter CONTINUED — process memory made the trip"
+section "The app started on the new machine, from its disk"
 run_cmd "rdc term connect pulse --command 'docker logs heartbeat_app --tail 5'"
 
 pause 2
 
 # End the on-camera portion; cleanup below is not recorded.
 end_recording
-# Cleanup. After the migrate the repo's home is $M2, so the ref derives $M2 —
-# that is what `down`/`delete` act on. `--archive-config` also drops the config
-# row, which makes any same-GUID residue left behind on the SOURCE machine
-# orphaned, so the GUID sweep below can reap it.
+# Cleanup. After the migrate the repo's home is $M2, so the ref derives $M2:
+# that is what `down` and the second `delete` act on. $M keeps the old disk, and
+# only the name with that machine ends it at once. It goes first, because the
+# bare name is refused while an old disk is kept.
 rdc repo down pulse --unmount 2>/dev/null || true
-rdc repo delete pulse --yes --archive-config -y 2>/dev/null || true
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc repo delete "pulse@$M" --now --yes 2>/dev/null || true
+rdc repo delete pulse --now --yes --archive-config -y 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true

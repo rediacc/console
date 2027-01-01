@@ -1,8 +1,8 @@
 """The seam between `setup` and the functions it does not own, in process.
 
-WHY A BRIDGE AND NOT MORE PORT. `setup()` calls fifteen things. Nine of them are `.ci/lib/setup.sh` and are ported in `host.py`. The other six are the installers and checks of `core.local_common` (the port of `local-common.sh`, deleted under PLAN-retire-bash-oracles B3) and the `devbox_*` functions, which are `core.devbox`:
+WHY A BRIDGE AND NOT MORE PORT. `setup()` calls fourteen things. Nine of them are `.ci/lib/setup.sh` and are ported in `host.py`. The other five are the installers and checks of `core.local_common` (the port of `local-common.sh`, deleted under PLAN-retire-bash-oracles B3) and the `devbox_*` functions, which are `core.devbox`:
 
-    check_node_version, ensure_host_tools, ensure_bashcov_sup, ensure_deps,
+    check_node_version, ensure_host_tools, ensure_deps,
     deps_are_current, ensure_docker_installed     rediacc_ci.core.local_common, run in process by `_local_common_call`
     devbox_*                                      rediacc_ci.core.devbox, run in process by `_devbox_call`
 
@@ -36,7 +36,6 @@ PRELUDE = (
 LOCAL_COMMON_NAMES = {
     "check_node_version": "check_node_version",
     "deps_are_current": "deps_are_current",
-    "ensure_bashcov_sup": "ensure_bashcov_sup",
     "ensure_deps": "ensure_deps",
     "ensure_docker_installed": "ensure_docker_installed",
     "ensure_host_tools": "ensure_host_tools",

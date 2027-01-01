@@ -1,0 +1,58 @@
+---
+title: "Opslagbeheer"
+description: "Vergroot repository's online zonder downtime, win verwijderde ruimte terug met trim en laat een automatisch beleid beide taken doen."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: nl
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Opslagbeheer](/assets/tutorials/tutorial-storage-management.cast)
+
+# Opslagbeheer
+
+Nooit meer een volle schijf. Vergroot een volle repository terwijl haar containers blijven draaien, geef verwijderde blokken terug aan de pool en leer de machine daarna beide automatisch te doen.
+
+## Eén pool, groeiende repository's
+
+![Eén pool, groeiende repository's](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Elke repository is een bestand in één gedeelde pool van de datastore. Repository's groeien online; gegevens verwijderen in een repository maakt op zich niets vrij. **Trim** geeft de blokken terug aan de pool.
+
+## Online vergroten, zonder downtime
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Ruimte terugwinnen met trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Zet het op de automatische piloot
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+De machine vergroot de repository nu wanneer die de drempel overschrijdt (tot de bovengrens die u zelf opgeeft) en trimt volgens planning, uitgevoerd door de timer storage-maintain. Een eigen cron is niet nodig.
+
+## De gezondheid bekijken
+
+<TutorialStep number={8} />
+
+Het gebruik per repository, de toestand van de pool en hoeveel u bespaart doordat forks gegevens delen, met één opdracht.
+
+## U bent klaar
+
+Achttien tutorials: installeren, verbinden, deployen, overal bewerken, zonder zorgen forken, geheimen veilig houden, echt back-ups maken, live gaan, in de gaten houden, versies bijhouden, verhuizen, synchroniseren en nooit zonder ruimte zitten. Uw servers zijn weer van u.

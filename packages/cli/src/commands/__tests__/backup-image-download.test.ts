@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { pathsAt } from '../../services/backup-image/machine-image-files.js';
 import { localImagePaths, readImageState } from '../../services/backup-image/state.js';
 
 const probe = vi.hoisted(() => ({ sparse: true, dirs: [] as string[] }));
@@ -172,7 +173,8 @@ const opts = (over: Partial<DownloadOptions> = {}): DownloadOptions => ({
   ...over,
 });
 
-const paths = () => localImagePaths(to, 'hostinger', 'mail', 'latest');
+const paths = () =>
+  pathsAt(localImagePaths(to, 'hostinger', 'mail', 'latest'), '2026-10-29T10:00:00Z');
 
 beforeEach(() => {
   to = mkdtempSync(join(tmpdir(), 'dl-'));

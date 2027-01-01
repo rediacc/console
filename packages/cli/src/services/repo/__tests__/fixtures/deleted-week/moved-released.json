@@ -1,0 +1,48 @@
+{
+  "state": "aside",
+  "kept": {
+    "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "name": "shop",
+    "datastore": "/mnt/rediacc",
+    "until": null,
+    "earliestEnd": null,
+    "endless": true,
+    "size": 44023414784,
+    "sizeOnlyHere": 12884901888,
+    "freeBytes": 98784247808,
+    "alreadyAside": false,
+    "resumed": false,
+    "problem": null,
+    "problemText": null,
+    "reservedPorts": [
+      {
+        "port": 25,
+        "protocol": "tcp"
+      }
+    ],
+    "reservedPortsText": "Reserved for shop while it can be brought back, ports of this machine: 25/tcp. Another app that wants one of them is served at a different port, and its next start names the command that gives it this one"
+  },
+  "move": {
+    "to": "box2",
+    "step": "released",
+    "keepSource": false,
+    "family": [
+      {
+        "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "name": "shop",
+        "place": "there",
+        "command": "rdc repo migrate shop --to box2"
+      },
+      {
+        "guid": "33333333-3333-4333-8333-333333333333",
+        "name": "shop:test",
+        "place": "here",
+        "command": "rdc repo migrate shop --to box2"
+      }
+    ],
+    "needs": ["autostart"],
+    "ran": true,
+    "stoppedAt": "2026-12-25T20:15:00Z",
+    "downForMs": 529500
+  }
+}

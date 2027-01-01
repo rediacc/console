@@ -58,9 +58,15 @@ describe('deriveStorageSummary', () => {
     expect(deriveStorageSummary(makeSystem('50.0G', '20.0G'))?.recommendation).toBeNull();
   });
 
-  it('recommends a resize when effective free is < 10G', () => {
+  it('names the command and the datastore when the pool is nearly full', () => {
     expect(deriveStorageSummary(makeSystem('50.0G', '6.5G'))?.recommendation).toBe(
-      'Low storage. Expand with: rdc datastore resize'
+      `Low storage. Expand on the machine with: sudo renet datastore expand --path ${WK_DATASTORE_PATH} --size <size>`
+    );
+  });
+
+  it('does not offer to expand the pool when the disk is the limit', () => {
+    expect(deriveStorageSummary(makeSystem('4.0G', '6.5G'))?.recommendation).toBe(
+      'Low storage. The disk itself is nearly full.'
     );
   });
 });
@@ -203,9 +209,7 @@ describe('fragmentationPerGb', () => {
 
 describe('table/JSON section parity guard', () => {
   // Every data-bearing ListResult section must be classified: either rendered as a table section, or explicitly JSON-only (a conscious decision). This object is typed `Record<keyof ListResult, ...>` so that adding a section to ListResult forces a decision here.
-  //
-  // CAVEAT, verified 2026-07-18: that enforcement does NOT currently work. packages/cli/tsconfig.json excludes `**/*.test.ts`, and `npm run typecheck` is plain `tsc --noEmit` over that config, so this file is never typechecked and a missing key cannot fail a build. Adding `backup_coverage` produced no error until it was added by hand. Treat this list as a manual checklist until
-  // tests are typechecked (e.g. vitest --typecheck or a test tsconfig).
+  // vitest does not look at types: `tsc -p packages/cli/tsconfig.test.json` is what fails on a section that is missing here.
   const SECTION_COVERAGE: Record<keyof ListResult, 'table' | 'json-only'> = {
     system: 'table',
     repositories: 'table',
@@ -223,23 +227,44 @@ describe('table/JSON section parity guard', () => {
     stale_processes: 'table',
     // The certificates section feeds `rdc machine health` (expiry and shared-CNAME findings); `machine status` draws no table for it.
     certificates: 'json-only',
+    // `rdc machine health` has a finding for each (health-interrupted.ts, health-folds.ts, parsing-health.ts).
+    interrupted: 'json-only',
+    transfers: 'json-only',
+    datastore_problems: 'json-only',
+    // Never sent to `machine status`: renet gathers it only when a command that destroys a datastore names it.
+    all_repositories: 'json-only',
+    // Sentences of the machine. `rdc machine health` has a finding for each (parsing-health.ts, router-serving.ts), and `machine status` says the first two under its tables.
+    docker_wait: 'json-only',
+    router_not_serving_text: 'json-only',
+    docker_bridge: 'json-only',
+    // An app whose move has not finished. `rdc repo deleted list` shows it.
+    moves_unfinished: 'json-only',
+    // A number for a change to another renet, which reads it itself.
+    not_public: 'json-only',
   };
 
   it('renders storage_health in the table (the gap this change closes)', () => {
     expect(SECTION_COVERAGE.storage_health).toBe('table');
   });
 
-  // health_drift used to be the one JSON-only section, visible only via `--strict`. The watchdog maintains it to catch containers failing their
-  // healthchecks for days; a signal you must already suspect to see is not a
-  // signal. --strict still governs the exit code, but the data is now shown.
+  // health_drift used to be the one JSON-only section, visible only via `--strict`. The watchdog maintains it to catch containers failing their healthchecks for days; what is shown only to a suspicion is no signal. --strict still governs the exit code, but the data is now shown.
   //
-  // The one exception is certificates: its signal is not hidden, because `rdc machine health` folds the section into
-  // its findings and exit code (applyCertificates in commands/machine/health-folds.ts, held by
-  // commands/machine/__tests__/health-certs.test.ts). A new JSON-only section needs the same, or a table here.
-  it('leaves no section JSON-only except certificates, which machine health reports', () => {
+  // The exceptions hide nothing: `rdc machine health` folds certificates, interrupted, transfers and datastore_problems into its findings and exit code (commands/machine/__tests__/health-certs, health-interrupted and health-transfers, and datastore-problems in packages/shared), and a refusal to destroy a datastore names what all_repositories holds. A new JSON-only section needs the same, or a table here.
+  it('leaves no section JSON-only that nothing reports', () => {
     const jsonOnly = Object.entries(SECTION_COVERAGE)
       .filter(([, mode]) => mode === 'json-only')
       .map(([key]) => key);
-    expect(jsonOnly).toEqual(['certificates']);
+    expect(jsonOnly).toEqual([
+      'certificates',
+      'interrupted',
+      'transfers',
+      'datastore_problems',
+      'all_repositories',
+      'docker_wait',
+      'router_not_serving_text',
+      'docker_bridge',
+      'moves_unfinished',
+      'not_public',
+    ]);
   });
 });

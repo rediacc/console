@@ -3,7 +3,7 @@
  *
  * Every renet launch the CLI sends over SSH (`execute` and detached `job start`,
  * which also carries the `list all` of `machine status`) used to splice
- * `REDIACC_OTLP_PASS` and each `REDIACC_SECRET_*` into a `sudo env K='v' renet ...` command, readable in the local ssh argv
+ * `REDIACC_OTLP_CONSENT_PASS` and each `REDIACC_SECRET_*` into a `sudo env K='v' renet ...` command, readable in the local ssh argv
  * and in `ps` on the machine. The launch now carries them as NUL-terminated
  * records ahead of the vault, read by a root bash that exports them and execs
  * renet.
@@ -25,8 +25,7 @@ const PASS = 'otlp-pass-Zq9';
 const SECRET = "multi\nline 'quoted' $HOME `x` value";
 const PARAMS = {
   isDevelopment: true,
-  telemetryDisabled: false,
-  otlpCreds: { user: 'otlp-user', pass: PASS },
+  telemetry: { user: 'otlp-user', pass: PASS, orgId: 'org-1' },
   envSecrets: { REDIACC_SECRET_DB: SECRET, REDIACC_SECRET_EMPTY: '' },
 };
 
@@ -44,7 +43,7 @@ describe('every renet launch keeps secrets off the command', () => {
       expect(launch.command).not.toContain(PASS);
       expect(launch.command).not.toContain('multi');
       expect(launch.command).not.toContain('REDIACC_SECRET_DB');
-      expect(launch.stdinPrefix).toContain(`REDIACC_OTLP_PASS=${PASS}\0`);
+      expect(launch.stdinPrefix).toContain(`REDIACC_OTLP_CONSENT_PASS=${PASS}\0`);
       expect(launch.stdinPrefix).toContain(`REDIACC_SECRET_DB=${SECRET}\0`);
       // The non-secret setting stays visible on the command.
       expect(launch.command).toContain('REDIACC_ENVIRONMENT=development');
@@ -68,7 +67,7 @@ describe('the stdin reader, run for real', () => {
         'printf "%s\\0" "$@" > "$out/argv"',
         'printf "%s" "$REDIACC_SECRET_DB" > "$out/secret"',
         'printf "%s" "${REDIACC_SECRET_EMPTY-unset}" > "$out/empty"',
-        'printf "%s|%s" "$REDIACC_OTLP_USER" "$REDIACC_OTLP_PASS" > "$out/otlp"',
+        'printf "%s|%s" "$REDIACC_OTLP_CONSENT_USER" "$REDIACC_OTLP_CONSENT_PASS" > "$out/otlp"',
         'printf "%s" "$REDIACC_ENVIRONMENT" > "$out/environment"',
         'cat > "$out/stdin"',
       ].join('\n')

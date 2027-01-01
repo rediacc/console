@@ -36,6 +36,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { type ControlCase, runControls } from '../lib/controls.js';
 import { reportFindings } from '../lib/findings-report.js';
 import { envRoot } from '../lib/repo-root.js';
 
@@ -151,14 +152,10 @@ export function scan(dist: string): Result {
  * The negative direction is carried by the baseline, by P4, and by the two mount spellings: a gate that reported everything would fail four of these checks rather than pass them.
  */
 function selftest(): number {
-  let bad = 0;
+  const cases: ControlCase[] = [];
   const tmps: string[] = [];
   const check = (name: string, ok: boolean, detail = '') => {
-    console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}`);
-    if (!ok) {
-      bad++;
-      if (detail) console.error(`        ${detail}`);
-    }
+    cases.push({ name, ok, detail });
   };
 
   const page = (link: boolean, mount: boolean, spelling: string, attr: boolean) =>
@@ -284,7 +281,7 @@ function selftest(): number {
   );
 
   for (const t of tmps) fs.rmSync(t, { recursive: true, force: true });
-  return bad;
+  return runControls(cases);
 }
 
 function main(): number {

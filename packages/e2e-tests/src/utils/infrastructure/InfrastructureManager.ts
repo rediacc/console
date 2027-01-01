@@ -45,6 +45,12 @@ function isSSHTransportFailure(code: number, stderr: string): boolean {
  */
 const OPS_UP_RENET_PATH = '"$(readlink -f /usr/bin/renet)"';
 const OPS_UP_RENET_MD5_COMMAND = `md5sum ${OPS_UP_RENET_PATH} 2>/dev/null | cut -d" " -f1`;
+// An active rediacc-router whose /proc/<pid>/exe reads "(deleted)" runs a replaced binary: re-render its unit and restart it (refreshStaleRouter).
+const ROUTER_STALE_REFRESH_COMMAND =
+  'if systemctl is-active --quiet rediacc-router' +
+  ' && sudo readlink "/proc/$(systemctl show -p MainPID --value rediacc-router)/exe" | grep -q "(deleted)";' +
+  ` then sudo ${VM_RENET_INSTALL_PATH} proxy install >/dev/null 2>&1` +
+  ' && sudo systemctl restart rediacc-router && echo ROUTER-RESTARTED; fi';
 
 /**
  * The marker `renet setup` writes on completion for the default uid 7111 (config.SetupMarkerPath in private/renet/pkg/config/paths.go).
@@ -522,6 +528,27 @@ export class InfrastructureManager {
         ? `  ✓ ${ip}: renet updated (${versionLabel}${source})`
         : `  ✓ ${ip}: renet installed (${versionLabel})`
     );
+    await this.refreshStaleRouter(ip);
+  }
+
+  /**
+   * Restart a rediacc-router still running a replaced renet binary.
+   *
+   * The install above swaps the binary file, so an active router keeps executing the deleted one, and `renet kube install` leaves an active router alone (PLAN-canary-on-clusters D3). On a fleet run with BRIDGE_TEST_SKIP_RESET the router then served the previous build's routes (suite 15 step 4b, 2026-12-02). The refresh mirrors a production binary update (buildRouterRefreshCommand in packages/cli/src/services/renet/renet-provisioner.ts): re-render the unit with `renet proxy install`, then restart. A router that is inactive or already runs the installed binary is left alone, and the check runs whether or not this run copied the binary, because an earlier run may have.
+   */
+  private async refreshStaleRouter(ip: string): Promise<void> {
+    const result = await this.sshExecutor.execute(ip, ROUTER_STALE_REFRESH_COMMAND, {
+      execTimeout: 60000,
+    });
+    // An inactive or current router exits 0 without the marker. A stale one whose reinstall or restart failed exits non-zero: it would keep serving the previous build's routes, so the run stops here instead of failing later in a route assertion.
+    if (!result.success) {
+      throw new Error(
+        `${ip}: refreshing the stale rediacc-router failed: ${(result.stderr || result.stdout).slice(0, 300)}`
+      );
+    }
+    if (result.stdout.includes('ROUTER-RESTARTED')) {
+      log(`  ✓ ${ip}: rediacc-router restarted onto the installed renet`);
+    }
   }
 
   /**

@@ -1,0 +1,14 @@
+{
+  "about": "check:ci-plan-groups (.ci/rediacc_ci/quality/plan_groups.py), merge groups R2/D2/D3. mode advisory exits 0 with every row printed; block exits 1 on a refused, shipped-reopened or finding row of a non-draft PR. Switching to block is the group's [wire] step MG17. wiring lists the files whose imports light an inferred group.",
+  "mode": "advisory",
+  "wiring": [
+    "private/account/src/app.ts",
+    "private/account/web/src/router.tsx",
+    "private/account/web/src/components/AppSidebar.tsx",
+    "private/account/web/src/components/sidebar/NavGroups.tsx",
+    "packages/cli/src/cli.ts",
+    "private/renet/cmd/renet/*.go",
+    "packages/www/astro.config.mjs",
+    "packages/www/src/components/DocsSidebar.astro"
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "code": "GR",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Ανεξάρτητη Αρχή Δημοσίων Εσόδων (ΑΑΔΕ)",
+      "url": "https://aade.gr/exypiretisi-enimerosi/hristikoi-odigoi/enarxi-epiheirimatikis-drastiriotitas/enarxi-epiheirimatikis-drastiriotitas-fysikoy"
+    },
+    {
+      "name": "Γενικό Εμπορικό Μητρώο (Γ.Ε.ΜΗ.)",
+      "url": "https://gge.mindev.gov.gr/tomeas-emporiou/sixnes-erotiseis-gemh/"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You report the start of your business to the tax authority (ΑΑΔΕ) before your first business deal.",
+        "You also enter the commercial register (Γ.Ε.ΜΗ.) if at least one of your activity codes is commercial."
+      ],
+      "links": [
+        {
+          "name": "Έναρξη Επιχειρηματικής Δραστηριότητας Φυσικού Προσώπου",
+          "url": "https://aade.gr/exypiretisi-enimerosi/hristikoi-odigoi/enarxi-epiheirimatikis-drastiriotitas/enarxi-epiheirimatikis-drastiriotitas-fysikoy"
+        },
+        {
+          "name": "Συχνές ερωτήσεις - Γ.Ε.ΜΗ.",
+          "url": "https://gge.mindev.gov.gr/tomeas-emporiou/sixnes-erotiseis-gemh/"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "Adult EU citizens who live in Greece can do both steps online on gov.gr.",
+        "You need your Taxisnet codes but no documents.",
+        "All others go through the tax office and the commercial register."
+      ],
+      "links": [
+        {
+          "name": "Starting a sole proprietorship",
+          "url": "https://en.mitos.gov.gr/index.php/ΔΔ:Starting_a_sole_proprietorship"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "Starting a sole business on gov.gr costs nothing.",
+        "The commercial register then takes a yearly fee of 30 euros from a sole business."
+      ],
+      "links": [
+        {
+          "name": "Starting a sole proprietorship",
+          "url": "https://en.mitos.gov.gr/index.php/ΔΔ:Starting_a_sole_proprietorship"
+        },
+        {
+          "name": "Payments / Annual Unit Fee",
+          "url": "https://www.businessportal.gr/en/payments-annual-unit-fee/"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "Business profit is added to your wages and taxed on the same scale.",
+        "The law assumes a minimum yearly profit, even if your real profit is lower.",
+        "You can choose the VAT exemption for small businesses if you are new or sold up to 10,000 euros last year.",
+        "Under EU rules, you still need a VAT number to sell services for which your customer abroad owes the VAT."
+      ],
+      "links": [
+        {
+          "name": "Εγχειρίδιο Ερωτήσεων-Απαντήσεων",
+          "url": "https://www.aade.gr/sites/default/files/2026-05/egxeiridio_erotiseon_apantiseon_forologias_may_2026.pdf"
+        },
+        {
+          "name": "Special VAT schemes",
+          "url": "https://www.aade.gr/en/services-information/useful-guides/commencement-business-activity/special-vat-schemes"
+        },
+        {
+          "name": "VAT identification numbers",
+          "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-identification-numbers_en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Contributions from a job can be deducted from the contributions you owe as a new self-employed person.",
+        "You cannot apply for the unemployment benefit for employees while you are self-employed.",
+        "If you come from outside the EU, your residence permit must allow business activity."
+      ],
+      "links": [
+        {
+          "name": "e-ΕΦΚΑ, Παράλληλη Ασφάλιση",
+          "url": "https://www.e-efka.gov.gr/el/asphalismenoi/me-misthotoi/neo-systhma-asfalistikon-eisforon/parallhlh-asfalish/Periptosh-trith"
+        },
+        {
+          "name": "Unemployment & Insurance subsidies of employees, ΔΥΠΑ",
+          "url": "https://www.dypa.gov.gr/en/anerghia-parokhes-asfalisis-misthotwn"
+        },
+        {
+          "name": "Έναρξη Επιχειρηματικής Δραστηριότητας Φυσικού Προσώπου",
+          "url": "https://aade.gr/exypiretisi-enimerosi/hristikoi-odigoi/enarxi-epiheirimatikis-drastiriotitas/enarxi-epiheirimatikis-drastiriotitas-fysikoy"
+        }
+      ]
+    }
+  }
+}

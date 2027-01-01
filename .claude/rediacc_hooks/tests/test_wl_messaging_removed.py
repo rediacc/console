@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import time
@@ -235,8 +236,24 @@ def test_a_leftover_poll_marker_buys_no_silent_stop(wl):
 def test_no_hook_still_wires_the_waiter():
     commands = [m["command"] for m in lifecycle.flat_commands("post-tool")]
     assert not [c for c in commands if "wl_wait" in c], commands
-    # 15 (band-notice) + 60 (onboard) + 20 (stop-hook-edit-check, PLAN-stop-hook-continuity P2.6) + 10 (commit_remind, PLAN-fast-loop.md Part 2), the members that remain.
-    assert lifecycle.entry_timeout("post-tool") == 105, lifecycle.entry_timeout("post-tool")
+    # The collapsed entry's budget is the sum of its members' own budgets, read from the table rather than typed as a literal: a member added on purpose (the spawn tracker raised it from 105 to 120) moves both sides together, and the wired settings entry must carry the same figure.
+    budgets = [
+        m.get("timeout", lifecycle.DEFAULT_TIMEOUT) for m in lifecycle.flat_commands("post-tool")
+    ]
+    assert lifecycle.entry_timeout("post-tool") == sum(budgets), (
+        lifecycle.entry_timeout("post-tool"),
+        budgets,
+    )
+    settings = json.loads(
+        (pathlib.Path(lifecycle.__file__).resolve().parents[1] / "settings.json").read_text("utf-8")
+    )
+    wired = [
+        h.get("timeout")
+        for block in settings["hooks"]["PostToolUse"]
+        for h in block["hooks"]
+        if h["command"].endswith('lifecycle.py" post-tool')
+    ]
+    assert wired == [sum(budgets)], (wired, budgets)
     # CONTROL: the reader sees the chain at all.
     assert any("band-notice.py" in c for c in commands), commands
     assert any("onboard.py" in c for c in commands), commands
@@ -259,6 +276,8 @@ def test_one_work_cron_is_the_shape_and_a_second_one_fires(wl):
 
 def test_check_quiet_accepts_a_proven_silent_stop_and_still_refuses_a_dead_hook(wl):
     """With the poll-backoff advisory gone, a clean stop is a zero-byte allow, so `wlfix.check_quiet` accepts silence when the battery provably ran (exit 0 and a rewritten `.lastevent-`). The FIRE leg keeps the anti-vacuity guard honest: a hook that no-ops before the battery (GITHUB_ACTIONS=true) is also silent, and must still be refused."""
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     wl.brief_now()
     wl.hand_now()
     wl.say("all done")

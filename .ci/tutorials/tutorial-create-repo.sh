@@ -24,12 +24,12 @@ for ((i = 1; i <= 30; i++)); do
         "$TUTORIAL_MACHINE_USER@$TUTORIAL_MACHINE_IP" true 2>/dev/null && break
     sleep 2
 done
-rdc machine setup "$M"
+rdc machine setup "$M" --yes
 # Reap any orphaned repo state from previous tutorial runs.
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
 # Make sure no leftover repo
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true
 
 # Restore stdout/stderr so asciinema captures only the demo from here on.
 exec >&3 2>&4
@@ -55,4 +55,4 @@ pause 2
 # End the on-camera portion; cleanup below is not recorded.
 end_recording
 # Clean up
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true

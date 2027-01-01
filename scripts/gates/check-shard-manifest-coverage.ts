@@ -70,7 +70,7 @@ import { parseShardManifest, type ShardManifestFile } from '../ci-runner/shard-m
 import { placeHint } from '../ci-runner/shard-place.js';
 import { LANE_ENUMERATORS } from '../ci-runner/unit-enumerators.js';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { refused } from '../lib/controls.js';
+import { refused, verdictRc } from '../lib/controls.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DEFAULT_SHARDS_DIR = path.join(ROOT, '.ci', 'config', 'shards');
@@ -850,12 +850,11 @@ function selftest(): number {
       console.error(`  ${RED}FAIL${NC} ${c.name}${c.detail ? ` (${c.detail})` : ''}`);
     }
   }
-  if (failed > 0) {
-    console.error(`${RED}✗ selftest: ${failed} of ${cases.length} case(s) failed${NC}`);
-    return 1;
-  }
-  console.log(`${GREEN}✓ selftest: ${cases.length} case(s) passed${NC}`);
-  return 0;
+  return verdictRc(
+    failed,
+    `${RED}✗ selftest: ${failed} of ${cases.length} case(s) failed${NC}`,
+    `${GREEN}✓ selftest: ${cases.length} case(s) passed${NC}`
+  );
 }
 
 process.exit(process.argv.includes('--selftest') ? selftest() : await main());

@@ -1,6 +1,6 @@
 ---
-title: "GPU"
-description: "Dar a um repo acesso a uma GPU por meio de uma concessão de dispositivo CDI: listar as GPUs da máquina, conceder e revogar dispositivos por repo, reservar uma placa com exclusividade e trabalhar no WSL."
+title: "GPUs"
+description: "Dê a um repositório acesso a uma GPU através de uma concessão de dispositivo CDI: liste as GPUs da máquina, conceda e revogue dispositivos, reserve uma placa em exclusivo e execute no WSL."
 category: "Guides"
 tags:
   - containers
@@ -8,102 +8,62 @@ tags:
 subcategory: workloads
 order: 7
 language: pt
-sourceHash: "9643e80c0e977946"
-sourceCommit: "80854ab96b06bee39cceae6b259e9efbc342f93a"
+sourceHash: "caa11265c095095e"
+sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 ---
 
 # GPUs
 
-Um repo só alcança uma GPU por meio de uma **concessão de dispositivo**. A máquina publica as GPUs que tem como dispositivos nomeados, e um operador concede a um repo os nomes que ele pode usar. Um repo sem concessão não recebe GPU nenhuma, e um [fork](/pt/docs/repositories) começa sem concessão mesmo que o repo de origem tenha uma.
+Um repositório só chega a uma GPU através de uma **concessão de dispositivo**. A máquina publica as suas GPUs como dispositivos com nome, e um operador concede a um repositório os nomes que ele pode usar. Um repositório sem concessão não tem GPU, e um [fork](/pt/docs/repositories) começa sem concessão mesmo que o original tenha uma.
 
-Os nomes seguem o Container Device Interface (CDI), o padrão que o Docker 25 e posteriores usa para descrever um dispositivo e tudo de que um contêiner precisa para usá-lo. Um nome CDI tem a forma `<vendor>/<class>=<device>`, por exemplo `nvidia.com/gpu=all`.
+Os nomes de dispositivos seguem a Container Device Interface (CDI) usada pelo Docker 25 e posteriores, na forma `<vendor>/<class>=<device>`, por exemplo `nvidia.com/gpu=all`.
 
-## O que é uma concessão CDI
+## Como funciona uma concessão
 
-Cada repo executa o próprio daemon do Docker atrás de um portão de API que recusa qualquer forma de ligar hardware a um contêiner, então uma GPU não é alcançada com opções do `docker run`. A concessão é a única porta. Ela registra um nome CDI exato para um repo, e o portão então admite uma requisição de contêiner que nomeie esse dispositivo e nenhum outro.
+Cada repositório corre o seu próprio daemon Docker, que recusa todas as formas de ligar hardware a um contentor, pelo que as opções do `docker run` não chegam a uma GPU. Uma concessão é a única porta.
 
-- As concessões valem a partir da próxima requisição ao Docker, sem reiniciar o daemon.
-- Uma concessão nomeia exatamente um dispositivo. Conceder `nvidia.com/gpu=all` admite `nvidia.com/gpu=all` e não `nvidia.com/gpu=0`. Para dar a um repo uma única placa, concede-se o nome dessa placa.
-- Ao ser gravada, a concessão é conferida com as especificações de dispositivos da máquina, de modo que um nome digitado errado é recusado em vez de registrado.
-- Uma concessão pertence ao repo para o qual foi feita. Forks e cópias precisam da sua.
+- Uma concessão nomeia exatamente um dispositivo: `nvidia.com/gpu=all` admite esse nome e não `nvidia.com/gpu=0`.
+- Produz efeito no pedido Docker seguinte, sem reiniciar o daemon.
+- Um nome mal escrito é recusado quando a concessão é escrita.
+- Os forks e as cópias precisam da sua própria concessão.
 
-## Preparar a máquina
+## Configurar a máquina
 
-`rdc machine setup <machine>` detecta as GPUs da máquina e registra o resultado em `/etc/rediacc/gpu/inventory.json`. Quando há uma GPU NVIDIA, o setup também instala o NVIDIA Container Toolkit e gera a especificação CDI em `/etc/cdi/nvidia.yaml`. Uma máquina sem GPU ainda recebe um arquivo de inventário, com listas vazias.
+O `rdc machine setup <machine>` deteta as GPUs da máquina. Quando existe uma GPU NVIDIA, o setup instala também o NVIDIA Container Toolkit e publica os seus dispositivos, e atualiza-os em cada setup para acompanharem as alterações de driver.
 
-A instalação do toolkit é controlada pela opção `--install-nvidia-toolkit` do `renet setup`:
+Nomes de dispositivos:
 
-| Valor | Comportamento |
-|---|---|
-| `auto` | O toolkit é instalado quando há uma GPU NVIDIA. É o padrão. |
-| `true` | O toolkit é instalado em qualquer caso. |
-| `false` | O toolkit é ignorado e nenhuma especificação NVIDIA é gerada. |
+- NVIDIA: `nvidia.com/gpu=all` e um nome por placa.
+- Qualquer render node, sem software de fabricante no anfitrião: `rediacc.io/dri=renderD128`.
+- AMD: `rediacc.io/amd=gpu0` por placa, ou `all`. A computação AMD precisa das bibliotecas ROCm dentro da imagem do contentor.
 
-O setup não configura nenhum runtime de contêiner, porque só o `runc` é admitido. O toolkit serve apenas à especificação, regenerada a cada setup para acompanhar mudanças de driver.
-
-Dois tipos de dispositivo vêm do próprio Rediacc e dispensam o espaço de usuário do fabricante, porque só mapeiam nós de dispositivo:
-
-| Tipo | Dispositivos | Origem |
-|---|---|---|
-| `rediacc.io/dri` | Um por nó de renderização, como `rediacc.io/dri=renderD128` | `/dev/dri/renderD<N>` |
-| `rediacc.io/amd` | `gpu<N>` para uma placa AMD e `all` | `/dev/kfd` mais o nó de renderização da placa |
-
-Os dispositivos NVIDIA vêm da especificação do toolkit: `nvidia.com/gpu=all` e um nome por placa. A computação AMD precisa do espaço de usuário do ROCm na imagem do contêiner, pois o setup não instala o ROCm.
-
-## Listar as GPUs
+## Listar, conceder e revogar
 
 ```bash
-rdc machine gpu list <machine>
-rdc machine gpu list <machine> -o json
+rdc machine gpu list server-1
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=all
+rdc repo gpu revoke my-app@server-1 --device nvidia.com/gpu=all
 ```
 
-A tabela mostra cada GPU com nome, versão do driver e memória, a plataforma (nativa ou WSL), a idade do inventário e cada nome de dispositivo CDI que pode ser concedido. `-o json` imprime o inventário como está registrado na máquina. As concessões em vigor são lidas ao vivo da máquina.
+O `gpu list` mostra cada GPU com o seu nome, versão do driver, memória e plataforma (nativa ou WSL), todos os nomes de dispositivo que podem ser concedidos e os repositórios que detêm cada um. Acrescente `-o json` para o inventário completo. Tanto o `grant` como o `revoke` podem ser repetidos com valores `--device` diferentes.
 
-## Conceder e revogar
-
-```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=all
-rdc repo gpu revoke <repo-ref> --device nvidia.com/gpu=all
-```
-
-`<repo-ref>` é o nome de um repo, opcionalmente com a máquina, como `gpu-a@wsl-gpu`. Os dois comandos podem ser repetidos com valores diferentes de `--device`. Depois de uma concessão, um contêiner desse repo inicia com o dispositivo:
-
-```bash
-docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L
-```
-
-O mesmo contêiner é recusado em um repo sem a concessão, e a mensagem nomeia a concessão ausente.
-
-## Ferramentas do host em um Rediaccfile
-
-A maior parte do trabalho com GPU passa pelo Docker, e a concessão de dispositivo acima é tudo de que precisa: `renet compose` com `devices:` e `docker run --device` alcançam o dispositivo pelo daemon Docker do repo, e os hooks CDI executam sob ele. Um Rediaccfile que chama uma ferramenta do host como `nvidia-smi` em `up()` ou `down()` toca o próprio nó do dispositivo. Essas funções executam como o usuário universal sem privilégios dentro de um sandbox, então a mesma concessão de dispositivo também abre a elas os nós de dispositivo da especificação CDI e adiciona o grupo do nó (`video` ou `render`) apenas quando o modo do nó exige um. Os nós NVIDIA em `/dev/nvidia*` normalmente são acessíveis a todos, e `/dev/dri/renderD*` e `/dev/kfd` normalmente pertencem ao grupo `render`.
-
-Sem a concessão de dispositivo, `nvidia-smi` em `up()` falha com o dispositivo ausente, e o journal indica o comando de concessão. Uma ferramenta do host que precisa de mais que os nós de dispositivo precisa de uma concessão de caminho, veja [Privilégios](/pt/docs/services#privileges).
+Depois de uma concessão, o `docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L` funciona nesse repositório. Sem a concessão é recusado e a mensagem indica a concessão em falta. Um dispositivo revogado continua com os contentores que já o detêm até estes reiniciarem.
 
 ## Concessões exclusivas
 
 ```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=0 --exclusive
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=0 --exclusive
 ```
 
-Uma concessão exclusiva reserva um dispositivo para um único repo. Ela é recusada quando outro repo detém o mesmo nome, e enquanto existir, qualquer concessão desse nome a outro repo é recusada. A verificação ocorre no momento da concessão, sob um bloqueio sobre todas as concessões da máquina.
+Uma concessão exclusiva reserva um dispositivo para um repositório: é recusada quando outro repositório detém o nome, e as concessões posteriores desse nome são recusadas enquanto ela existir. É uma reserva, não um escalonador, pelo que os contentores dentro do repositório com a concessão continuam a partilhar a placa.
 
-Uma concessão exclusiva é uma reserva, não um escalonador. Dois contêineres do mesmo repo com a concessão continuam compartilhando a placa.
+## Ferramentas do anfitrião num Rediaccfile
 
-## Formas recusadas
+Uma ferramenta do anfitrião como o `nvidia-smi`, chamada a partir de `up()` ou `down()`, usa a mesma concessão. Sem ela, a ferramenta falha com o dispositivo em falta e o journal indica o comando de concessão. Uma ferramenta que precise de mais do que o dispositivo precisa de uma concessão de caminho, consulte [Privilégios](/pt/docs/services-privileges).
 
-Qualquer outro caminho até uma GPU continua recusado, com ou sem concessão. A forma CDI substitui cada um deles.
+## Formas que continuam recusadas
 
-| Recusado | Usar no lugar |
-|---|---|
-| `docker run --gpus all` | `docker run --device nvidia.com/gpu=all` |
-| `runtime: nvidia` no Compose | `devices: [nvidia.com/gpu=all]` |
-| `deploy.resources.reservations.devices` no Compose | `devices: [nvidia.com/gpu=all]` |
-| `gpus: all` no Compose | `devices: [nvidia.com/gpu=all]` |
-| Dispositivos `/dev/dri` ou `/dev/kfd` brutos, ou um bind sob `/dev` | `rediacc.io/dri=renderD128` ou `rediacc.io/amd=gpu0` |
-| Regras de cgroup de dispositivos | Uma concessão CDI para o dispositivo |
-
-Um serviço do Compose que usa um dispositivo concedido tem este aspecto:
+`docker run --gpus all`, `runtime: nvidia`, `gpus: all`, `deploy.resources.reservations.devices`, dispositivos `/dev/dri` ou `/dev/kfd` em bruto, binds sob `/dev` e regras de cgroup de dispositivos são todos recusados, com ou sem concessão. Use antes o nome CDI (`--device nvidia.com/gpu=all`, ou `devices:` no compose, ou `rediacc.io/dri=renderD128`). O `group_add` com `video` ou `render` é aceite mas não concede nada.
 
 ```yaml
 services:
@@ -114,18 +74,12 @@ services:
       - nvidia.com/gpu=all
 ```
 
-Adicionar um grupo como `video` ou `render` com `group_add` é aceito, mas não concede nada, pois o grupo não dá acesso a um dispositivo que o repo não recebeu.
-
 ## WSL
 
-No WSL2, o driver do Windows fornece a GPU por `/dev/dxg` e pelas bibliotecas em `/usr/lib/wsl/lib`. A máquina informa sua plataforma como `wsl`, e o setup gera a especificação NVIDIA no formato WSL:
+No WSL2, o driver do Windows fornece a GPU. A máquina comunica a sua plataforma como `wsl`, e o setup publica os dispositivos NVIDIA na forma WSL. Uma atualização do driver no Windows é aplicada na próxima execução do `rdc machine setup`. Conceder, listar e revogar funcionam como numa máquina nativa.
 
-```bash
-nvidia-ctk cdi generate --mode=wsl --output=/etc/cdi/nvidia.yaml
-```
+## Relacionado
 
-O driver fica no lado do Windows, então uma atualização lá é incorporada na próxima execução de `rdc machine setup`. Os comandos de conceder, listar e revogar funcionam como em uma máquina nativa.
-
-## NVIDIA nativo
-
-Em uma máquina NVIDIA nativa, o serviço `nvidia-cdi-refresh` do toolkit regenera a especificação após uma instalação, uma mudança de driver e uma inicialização. O setup o aponta para `/etc/cdi/nvidia.yaml`, o único diretório de especificações que o daemon do Docker de um repo lê. Quando o `nvidia-persistenced` está em execução, seu socket é tornado visível aos daemons dos repos, porque a especificação o monta nos contêineres.
+- [Privilégios e capacidades](/pt/docs/services-privileges)
+- [Serviços](/pt/docs/services)
+- [Repositórios](/pt/docs/repositories)

@@ -67,6 +67,7 @@ const details: ConnectionDetails = {
   datastore: WK_DATASTORE_PATH,
   universalUser: 'u',
   repositoryGuid: '11111111-2222-3333-4444-555555555555',
+  networkId: '133568',
   workingDirectory: `${WK_DATASTORE_PATH}/mounts/x`,
 };
 
@@ -85,7 +86,9 @@ describe('launchServer', () => {
       expect(args.at(-1)).toBe(LAUNCH_FROM_STDIN);
       for (const arg of args) expect(arg).not.toContain(result.secret as string);
       expect(stdin).toContain(result.secret as string);
-      expect(result.remotePort).toBe(9301);
+      expect(result).toMatchObject({ remoteIP: '127.2.9.193', remotePort: 9301 });
+      expect(stdin).toContain('/dev/tcp/127.2.9.193/$CAND');
+      expect(stdin).not.toContain('127.0.0.1');
     });
   }
 });
@@ -107,8 +110,8 @@ describe('LAUNCH_FROM_STDIN, run for real', () => {
     expect(out).toBe('out=--port 9305 leftover=[]\n');
   });
 
-  // The sandbox gateway hands a repo key's command to `bash -c` with the ssh session's stdin: it replaces itself with sudo (syscall.Exec, fd 0 inherited, private/renet/cmd/renet/sandbox_gateway.go:103), sudo runs `renet sandbox-exec ... -- bash -c <command>` (sandbox_gateway.go:151), whose overlay re-exec copies os.Stdin (sandbox_overlay_linux.go:103) and which replaces itself with that bash (syscall.Exec, sandbox_exec.go:193).
-  // A machine key's command takes the same `bash -c` (sandbox_gateway.go:442).
+  // The sandbox gateway hands a repo key's command to `bash -c` with the ssh session's stdin: it replaces itself with sudo (syscall.Exec, fd 0 inherited, private/renet/cmd/renet/sandbox_gateway.go:97), sudo runs `renet sandbox-exec ... -- bash -c <command>` (sandbox_gateway.go:145), whose overlay re-exec copies os.Stdin (sandbox_overlay_linux.go:103) and which replaces itself with that bash (syscall.Exec, sandbox_exec.go:193).
+  // A machine key's command takes the same `bash -c` (sandbox_gateway.go:436).
   it('runs the script from stdin as the sandbox gateway execs it: bash -c, stdin a pipe', () => {
     const script = ['read -r first', 'echo "script ran, first=[$first]"'].join('\n');
     const out = execFileSync('bash', ['-c', LAUNCH_FROM_STDIN], {

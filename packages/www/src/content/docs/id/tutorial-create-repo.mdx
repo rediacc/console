@@ -1,0 +1,52 @@
+---
+title: "Membuat Repositori Pertama Anda"
+description: "Buat repositori terenkripsi di server Anda dan buka di VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: id
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Membuat repositori pertama Anda](/assets/tutorials/tutorial-create-repo.cast)
+
+# Membuat Repositori Pertama Anda
+
+Repositori Rediacc adalah satu file terenkripsi di server Anda. Pasang (mount) repositori itu dan Anda mendapat folder dengan daemon Docker sendiri dan data aplikasi sendiri, terpisah dari semua hal lain di mesin tersebut.
+
+Anggap saja seperti flash drive USB untuk produksi: file saat disimpan, server saat dijalankan.
+
+## File di disk, lingkungan saat dipasang
+
+![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Di disk, repositori dienkripsi dengan kuncinya sendiri. Saat dipasang, Anda mendapat:
+
+- Daemon Docker khusus (terpisah dari milik host)
+- Data aplikasi di dalam volume terenkripsi
+- Alamat IP sendiri yang tidak bertabrakan dengan hal lain di mesin tersebut
+
+Repositori dapat dipindahkan. Salin dari satu mesin ke mesin lain, cadangkan, atau buat fork-nya. Fork selesai hampir seketika, berapa pun ukurannya: repositori 100 GB secepat repositori 1 GB. Setiap repositori terpisah dari semua repositori lain di server yang sama. Isolasi itulah intinya.
+
+## Buat repositori
+
+<TutorialStep number={1} />
+
+Perintah ini membuat repositori terenkripsi berukuran 2 GB dan memasangnya. Periksa hasilnya:
+
+<TutorialStep number={2} />
+
+## Buka di VS Code
+
+<TutorialStep number={3} />
+
+VS Code terbuka di dalam repositori lewat SSH. Workspace sengaja dimulai dalam keadaan kosong. Apa pun yang Anda buat di sini berada di dalam volume terenkripsi dan tidak terlihat oleh repositori lain di mesin tersebut.
+
+---
+
+Berikutnya: [Deploy Aplikasi Pertama Anda](/id/docs/tutorial-deploy-app).

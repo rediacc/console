@@ -52,7 +52,7 @@ its repos, calls the renew endpoint (server URL source: SPIKE, see below), write
 renewal URL in the license payload at issuance (RECOMMENDED: server self-describes, works for cloud and on-prem/delegated automatically, air-gapped installs point at the on-prem server); or a config file dropped by the CLI at deployment. SPIKE both, prefer the payload field.
 - Scheduled-backup unit integration: the generated units gain a best-effort
 `ExecStartPre=<renet> license renew ...` (never fails the backup by itself), plus a LOUD persistent failure marker when a backup is blocked by licensing: mirror the reconcile pattern (`/var/lib/rediacc/reconcile/failed/<guid>`), e.g. `/var/lib/rediacc/license/failed/<guid>` with the reason payload. Surface it in `machine status --licenses`.
-- CLI: `rdc subscription refresh` stays; proactive refresh stays; renewal is additive.
+- CLI: `rdc plan refresh` stays; proactive refresh stays; renewal is additive.
 - Concurrency: renewal must be idempotent and safe under races (two units renewing the
 same blob concurrently; renewal racing a CLI refresh). Sequence/chain semantics: server bumps sequence per renewal; renet's equal-sequence rule (equal seq + equal chainHash passes) already tolerates same-blob re-reads; ADD tests for interleaved renewals (04 covers the contract).
 

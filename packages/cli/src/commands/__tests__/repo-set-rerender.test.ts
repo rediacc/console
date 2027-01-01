@@ -10,7 +10,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MovingMachines } from './moving-machines.js';
 
+// The words of a machine are for a person: who asks is said here, and not by where the test runs.
+vi.mock('../../utils/ai-asking.js', async (original) => ({
+  ...(await original<object>()),
+  isAiAsking: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -29,6 +35,9 @@ const mockGetBackupStrategy = vi.hoisted(() => vi.fn());
 const mockSetRepositoryPlacement = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listArchivedRepositories: () => Promise.resolve([]),
+    setArchivedAside: () => Promise.resolve(),
+    listRepositories: vi.fn(() => Promise.resolve([])),
     getRepository: mockGetRepository,
     // The create's duplicate check reads the live grand; these tests drive it through getRepository.
     getLiveGrand(this: { getRepository: (n: string) => Promise<unknown> }, name: string) {
@@ -55,6 +64,7 @@ vi.mock('../../services/executor/local-executor.js', () => ({
   },
 }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
+  isBackgroundRequested: () => false,
   getExecutor: () => ({ execute: mockExecute }),
 }));
 
@@ -71,6 +81,7 @@ vi.mock('../../services/machine/machine-connection.js', () => ({
 }));
 
 vi.mock('../../services/repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: vi.fn().mockResolvedValue(undefined),
   ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
@@ -122,7 +133,7 @@ vi.mock('../repo-backup.js', () => ({
   }),
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: { REPO_PUSH: 'repo push' },
 }));
 vi.mock('../../utils/remote-resolve.js', () => ({
@@ -220,10 +231,11 @@ describe('G4 wiring: the repo set changes, the schedule re-renders', () => {
 
   it('migrate reconciles both the target and the source after the cutover', async () => {
     // The source job (PLAN-detached-jobs J4) ends with the cutover marker the placement rewrite waits on.
+    const machines = new MovingMachines('src-machine', () => PARENT.repositoryGuid);
     mockExecute.mockImplementation((options: { functionName: string }) =>
       Promise.resolve({
         success: true,
-        stdout: '',
+        stdout: machines.answer(options) ?? '',
         allSteps: [],
         steps:
           options.functionName === 'repository_migrate'
@@ -232,7 +244,11 @@ describe('G4 wiring: the repo set changes, the schedule re-renders', () => {
       })
     );
     await migrateRepo('app', { to: 'dst-machine', skipDns: true });
-    expect(mockSetRepositoryPlacement).toHaveBeenCalledWith('app', { machine: 'dst-machine' });
+    expect(mockSetRepositoryPlacement).toHaveBeenCalledWith(
+      'app',
+      { machine: 'dst-machine' },
+      'src-machine'
+    );
     expect(mockReconcile.mock.calls.map((c) => c[0]).sort()).toEqual([
       'dst-machine',
       'src-machine',
@@ -243,10 +259,20 @@ describe('G4 wiring: the repo set changes, the schedule re-renders', () => {
   });
 
   it('migrate does not reconcile when the cutover throws before returning', async () => {
-    mockExecute.mockResolvedValue({ success: false, stdout: '', allSteps: [], steps: [] });
+    const machines = new MovingMachines('src-machine', () => PARENT.repositoryGuid);
+    mockExecute.mockImplementation((options: { functionName: string }) => {
+      const isAnswer = options.functionName === 'repository_deleted_list';
+      return Promise.resolve({
+        success: isAnswer,
+        ...(isAnswer ? {} : { error: 'no room for the copy' }),
+        stdout: isAnswer ? machines.answer(options) : '',
+        allSteps: [],
+        steps: [],
+      });
+    });
     // The failure must be the cutover's own, or the no-reconcile claim proves nothing.
     await expect(migrateRepo('app', { to: 'dst-machine', skipDns: true })).rejects.toThrow(
-      / failed: /
+      'no room for the copy'
     );
     expect(mockExecute).toHaveBeenCalled();
     expect(mockReconcile).not.toHaveBeenCalled();
@@ -286,7 +312,7 @@ describe('G4 wiring (source): verbs behind executors and prompts', () => {
 
   it('promote reconciles the machine after the fork ref is renamed, in its settlePromote success step', () => {
     const body = sourceFrom('repo-promote.ts', "bindStepHandler('settlePromote'");
-    const rename = body.indexOf('await configService.removeRepository(forkRef)');
+    const rename = body.indexOf('kept = await keepReplacedData(forkRef');
     const hook = body.indexOf('await reconcileBackupSchedules(machineName)');
     expect(rename).toBeGreaterThan(-1);
     expect(hook).toBeGreaterThan(rename);
@@ -294,7 +320,7 @@ describe('G4 wiring (source): verbs behind executors and prompts', () => {
 
   it('restore --as plans the target machine reconcile as a success step, before the --up deploy', () => {
     // PLAN-detached-jobs J4: the reconcile rides the restore job's ticket as a success step, so it runs once the restore succeeded, and the step order puts it before the deploy.
-    const body = sourceFrom('backup.ts', 'function restoreTailSteps(');
+    const body = sourceFrom('backup-restore-steps.ts', 'function restoreTailSteps(');
     const hook = body.indexOf("planStep('reconcileBackupSchedules', { machine: targetMachine })");
     const up = body.indexOf("planStep('restoreDeploy'");
     expect(hook).toBeGreaterThan(-1);

@@ -21,7 +21,11 @@
 import type { Placement, RdcConfig, RdcState, RepoFamily } from '@rediacc/shared/config-schema';
 import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
+import type { DeletedEntry, DeletedListAnswer } from '../repo/deleted-contract.js';
+import { listDeleted, sameGuid } from '../repo/deleted-week.js';
+import { openMoveError } from '../repo/not-where-expected.js';
 import { configService } from './config-resources.js';
+import { storedGrandTag } from './grand-tag.js';
 import { updateSyncedConfig } from './synced-write.js';
 
 /** One repository as observed on a machine, keyed by its on-disk GUID. */
@@ -55,7 +59,7 @@ interface NetworkIdDiverged extends NetworkIdRebuilt {
  * can type its conflict formatter without indexing ReconcileReport internals.
  */
 export interface ReconcileConflict {
-  kind: 'placement' | 'duplicate' | 'network-id';
+  kind: 'placement' | 'duplicate' | 'network-id' | 'move';
   repository: string;
   message: string;
 }
@@ -98,6 +102,8 @@ export interface ReconcileOptions {
 export interface ReconcileDeps {
   loadConfig: () => Promise<RdcConfig | null>;
   fetchStatus: (machineName: string) => Promise<ListResult>;
+  /** What a machine keeps aside, with the notes of the moves that it knows. Asked only when a repository is not where the config has it. */
+  fetchDeleted: (machineName: string) => Promise<DeletedListAnswer>;
   /** State-half writer (no version bump, excluded from remote push). */
   writeState: (updater: (config: RdcConfig) => RdcConfig) => Promise<void>;
   /**
@@ -159,9 +165,46 @@ function classifyDeclaredMachine(
 function classifyFamilyPlacement(
   name: string,
   family: RepoFamily,
+  observed: Map<string, ObservedRepo[]>,
+  isPartial: boolean
+): Classified {
+  const said = classifyApp(name, family, observed);
+  const place = said.accept ?? said.fill;
+  if (!place) return said;
+  const to = 'to' in place ? place.to : (place.placement as { machine: string }).machine;
+  const staying = membersNotOn(to, name, family, observed, isPartial && said.accept !== undefined);
+  if (staying.length === 0) return said;
+  return {
+    conflict: {
+      kind: 'placement',
+      repository: name,
+      message: `repository "${name}" was observed on ${to}, and not all of its family with it: ${staying.join(', ')}. An app and its forks have one place in the config, so none was written. Delete a fork that is not needed where it is ('rdc repo delete <name:tag>@<machine>'), then run 'rdc config reconcile' again.`,
+    },
+  };
+}
+
+/** The other members of a family that are not on `machine`, each with where it is; one that nobody has counts while a machine is silent. */
+function membersNotOn(
+  machine: string,
+  name: string,
+  family: RepoFamily,
+  observed: Map<string, ObservedRepo[]>,
+  isPartial: boolean
+): string[] {
+  return Object.entries(family.tags).flatMap(([tag, { repositoryGuid }]) => {
+    const on = (observed.get(repositoryGuid) ?? []).map((one) => one.machine);
+    if (on.includes(machine) || (on.length === 0 && !isPartial)) return [];
+    return [`${name}:${tag} (${on.length === 0 ? 'not every machine answered' : on.join(', ')})`];
+  });
+}
+
+/** The same by the app alone. */
+function classifyApp(
+  name: string,
+  family: RepoFamily,
   observed: Map<string, ObservedRepo[]>
 ): Classified {
-  const grandGuid = family.tags[family.grand].repositoryGuid;
+  const grandGuid = family.tags[storedGrandTag(name, family)].repositoryGuid;
   const machines = [...new Set((observed.get(grandGuid) ?? []).map((s) => s.machine))];
 
   if (family.placement) {
@@ -184,6 +227,87 @@ function classifyFamilyPlacement(
     };
   }
   return {};
+}
+
+/** The families of which a member is not on the machine that the config names, although that machine has answered. */
+function familiesAway(
+  config: RdcConfig,
+  observed: Map<string, ObservedRepo[]>,
+  seen: readonly string[]
+): { name: string; machine: string; away: string[] }[] {
+  return Object.entries(config.resources?.repositories ?? {}).flatMap(([name, family]) => {
+    const { placement } = family;
+    if (!placement || !('machine' in placement) || !seen.includes(placement.machine)) return [];
+    const { machine } = placement;
+    const away = Object.values(family.tags)
+      .map((record) => record.repositoryGuid)
+      .filter((guid) => !observed.get(guid)?.some((one) => one.machine === machine));
+    return away.length > 0 ? [{ name, machine, away }] : [];
+  });
+}
+
+/** The note on `from` that says why a member is away from `machine`: its own, or one of its family that is on the way there. */
+function openNoteOf(
+  deleted: readonly DeletedEntry[],
+  at: { from: string; machine: string; away: readonly string[]; guids: readonly string[] }
+): DeletedEntry | undefined {
+  const isOneOf = (guids: readonly string[], entry: DeletedEntry) =>
+    guids.some((guid) => sameGuid(entry.guid, guid));
+  const moved = deleted.filter(
+    ({ move }) => move && (move.to === at.machine || at.from === at.machine)
+  );
+  return (
+    moved.find((entry) => isOneOf(at.away, entry)) ??
+    moved.find(
+      (entry) =>
+        isOneOf(at.guids, entry) &&
+        entry.move?.to === at.machine &&
+        entry.move.family.some(({ place }) => place !== 'there')
+    )
+  );
+}
+
+/**
+ * The families whose move is not complete, by the notes on the machines. For them no placement is taken from an observation: the
+ * members can lie on two machines, and the command of the move brings all of them to one.
+ */
+async function findOpenMoves(
+  config: RdcConfig,
+  { observed, seen }: { observed: Map<string, ObservedRepo[]>; seen: readonly string[] },
+  deps: ReconcileDeps
+): Promise<Map<string, ReconcileConflict>> {
+  const open = new Map<string, ReconcileConflict>();
+  const families = familiesAway(config, observed, seen);
+  if (families.length === 0) return open;
+  const notes = await Promise.all(
+    seen.map(async (from) => ({
+      from,
+      deleted: await deps.fetchDeleted(from).then(
+        (list) => list.deleted,
+        () => []
+      ),
+    }))
+  );
+  for (const { name, machine, away } of families) {
+    const tags = Object.entries(config.resources?.repositories?.[name].tags ?? {});
+    const guids = tags.map(([, record]) => record.repositoryGuid);
+    for (const { from, deleted } of notes) {
+      const note = openNoteOf(deleted, { from, machine, away, guids });
+      if (!note?.move || open.has(name)) continue;
+      // The note of the app also tells of a fork that has not left yet.
+      const guid = away.find((one) => sameGuid(one, note.guid)) ?? away[0];
+      const tag = tags.find(([, record]) => record.repositoryGuid === guid)?.[0];
+      const who = { name: `${name}:${tag}`, guid };
+      const { message, next } = openMoveError(who, { from, move: note.move });
+      const commands = next?.options?.map(({ description, run }) => `${description}: ${run}`) ?? [];
+      open.set(name, {
+        kind: 'move',
+        repository: name,
+        message: [message, ...commands].join(' '),
+      });
+    }
+  }
+  return open;
 }
 
 /** Collect the repositories each machine reports, keyed by GUID. */
@@ -310,8 +434,19 @@ export async function reconcileState(
   const pendingPlacement = new Map<string, Placement>();
   // Declared-placement rewrites accepted under --accept-observed (spec-half).
   const pendingAccept = new Map<string, Placement>();
+  const openMoves = await findOpenMoves(config, { observed, seen }, deps);
   for (const [name, family] of Object.entries(config.resources?.repositories ?? {})) {
-    const { fill, conflict, accept } = classifyFamilyPlacement(name, family, observed);
+    const openMove = openMoves.get(name);
+    if (openMove) {
+      conflicts.push(openMove);
+      continue;
+    }
+    const { fill, conflict, accept } = classifyFamilyPlacement(
+      name,
+      family,
+      observed,
+      unreachable.length > 0
+    );
     if (fill) {
       pendingPlacement.set(fill.repository, fill.placement);
       placementsFilled.push(fill);
@@ -341,9 +476,9 @@ export async function reconcileState(
 
     const repositories = { ...(cfg.resources?.repositories ?? {}) };
     for (const [name, placement] of pendingPlacement) {
-      // pendingPlacement keys are family names observed this run, so the family is present; only fill when it still declares no placement.
-      const family = repositories[name];
-      if (!family.placement) repositories[name] = { ...family, placement };
+      // Only while it is still there and declares no placement: another command can have written since the fleet was read.
+      const family: RepoFamily | undefined = repositories[name];
+      if (family && !family.placement) repositories[name] = { ...family, placement };
     }
 
     return {
@@ -358,8 +493,9 @@ export async function reconcileState(
     await deps.writeResources((cfg) => {
       const repositories = { ...(cfg.resources?.repositories ?? {}) };
       for (const [name, placement] of pendingAccept) {
-        // pendingAccept keys are family names classified this run, so present.
-        repositories[name] = { ...repositories[name], placement };
+        // An app that another command has deleted since does not come back as a name without a repository.
+        const family: RepoFamily | undefined = repositories[name];
+        if (family) repositories[name] = { ...family, placement };
       }
       return { ...cfg, resources: { ...(cfg.resources ?? {}), repositories } };
     });
@@ -394,6 +530,7 @@ export async function reconcile(configName?: string): Promise<ReconcileReport> {
     loadConfig: () =>
       configName ? configFileStorage.load(configName) : configService.getCurrent(),
     fetchStatus: (machine) => fetchMachineStatus(machine),
+    fetchDeleted: (machine) => listDeleted(machine, { asIs: true, olderHasNone: true }),
     writeState: async (updater) => {
       await configFileStorage.updateState(name, updater);
     },

@@ -1,0 +1,98 @@
+---
+title: "Varnostno kopiranje in obnovitev"
+description: "Kopirajte delujoč repozitorij na drugi stroj, prvega izključite in podatke vrnite."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: sl
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: varnostno kopiranje in obnovitev](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Varnostno kopiranje in obnovitev
+
+Vaša aplikacija teče v produkciji. Varnostno jo kopirajte. `rdc` celoten repozitorij, aplikacijo, njeno podatkovno zbirko, datoteke in konfiguracijo, kopira na drugi stroj in ga vrne, ko prvega ni več.
+
+Ta vadnica tega ne opisuje. To naredi na dveh pravih strojih in na koncu podatke prebere nazaj.
+
+## Trije koraki
+
+![Kopirajte, obnovite, dokažite](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Kopirajte** repozitorij na stroj, ki ga upravljate sami.
+2. **Obnovite** to kopijo v samostojen repozitorij.
+3. **Dokažite** to tako, da preberete svoje podatke.
+
+## 1. korak: podatki, ki morajo preživeti
+
+<TutorialStep number={1} />
+
+Vse v nadaljevanju se presoja po tej eni vrstici. V 7. koraku jo boste spet videli.
+
+## 2. korak: kopirajte repozitorij na drugi stroj
+
+<TutorialStep number={2} />
+
+Prirastni del tega v živo prikaže [vadnica o prenosu razlik](/sl/docs/tutorial-delta-transfer).
+
+Artefakt ni delujoč repozitorij, in prav zato obstaja 5. korak.
+
+## 3. korak: rezervni stroj ga ima
+
+<TutorialStep number={3} />
+
+## 4. korak: nesreča
+
+<TutorialStep number={4} />
+
+## 5. korak: iz artefakta naredite repozitorij
+
+<TutorialStep number={5} />
+
+To opravite enkrat na vsakem stroju, preden to potrebujete. Stroj, ki ni nikoli opravil celotne poti tja in nazaj, nima varnostne kopije, ne glede na to, kako uspešni so videti njegovi prenosi, obnovitev pod novim imenom pa je varna tudi na stroju, ki streže promet.
+
+## 6. korak: priklopite ga
+
+<TutorialStep number={6} />
+
+## 7. korak: podatki so preživeli
+
+<TutorialStep number={7} />
+
+Primerjajte oba izpisa. 1. korak, iz prvotnega repozitorija na glavnem stroju:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Zdaj 7. korak, iz repozitorija, ki ga pred dvema ukazoma še ni bilo, na drugi strojni opremi:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+To je vadnica. Ne poročilo, da je varnostno kopiranje uspelo, temveč sama vrstica, prebrana z drugega stroja.
+
+## 8. korak: varnostne kopije, po katerih se lahko vračate
+
+<TutorialStep number={8} />
+
+Na lastni namestitvi z uporabniškim računom je celotno zaporedje:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+Posnetke stanja, pravila hrambe in preverjanje v celoti opisuje [vodnik za varnostno kopiranje in obnovitev](/sl/docs/backup-restore).
+
+---
+
+Naprej: [Omrežje in domene](/sl/docs/tutorial-networking).

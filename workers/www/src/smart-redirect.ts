@@ -66,10 +66,10 @@ function parseRequestPath(pathname: string): ParsedRequest {
   // Detect language prefix
   let lang = 'en';
   let rest = segments;
-  // `SUPPORTED_LANGUAGES` is a readonly tuple of locale LITERALS, so `.includes()` will not take an arbitrary string. Widening the receiver for the membership test is the
-  // narrow fix; casting `segments[0]` to the union would assert something not yet known.
-  if (segments.length > 0 && (SUPPORTED_LANGUAGES as readonly string[]).includes(segments[0])) {
-    lang = segments[0];
+  // The path is lower case by now and `zh-Hant` is not, so the comparison ignores the case and the address keeps the list's own spelling.
+  const prefix = SUPPORTED_LANGUAGES.find((l) => l.toLowerCase() === segments[0]);
+  if (prefix) {
+    lang = prefix;
     rest = segments.slice(1);
   }
 

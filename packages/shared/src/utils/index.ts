@@ -30,4 +30,4 @@ export type { SSHTestResult } from './sshTestResult.js';
 // SSH test parsing
 export { parseSshTestResult } from './sshTestResult.js';
 // Version comparison
-export { compareVersions, isValidVersion, InvalidVersionError } from './version.js';
+export { compareVersions, InvalidVersionError, isValidVersion } from './version.js';

@@ -1,0 +1,57 @@
+---
+title: "Az első kiszolgáló hozzáadása"
+description: "Regisztrálja az első kiszolgálóját az rdc programmal, készítse elő, és ismerje meg, hogyan dolgozik együtt az rdc a kiszolgálón futó Rediacc ügynökkel."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: hu
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: az első kiszolgáló hozzáadása](/assets/tutorials/tutorial-add-server.cast)
+
+# Az első kiszolgáló hozzáadása
+
+Két eszköz: az `rdc` a laptopján, a Rediacc ügynök a kiszolgálón. Ez a Rediacc teljes architektúrája. Lássuk, hogyan kapcsolódnak össze, mielőtt kiszolgálót ad hozzá.
+
+## Miért két eszköz?
+
+![rdc a laptopon, a Rediacc ügynök a kiszolgálón, közöttük SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- Az **`rdc`** a laptopján futó CLI. Ide írja a parancsokat.
+- A **Rediacc ügynök** a kiszolgálón fut. Ez kezeli a titkosítást, a Dockert és az elkülönítést.
+
+Amikor helyben futtat egy parancsot, az `rdc` SSH-n keresztül csatlakozik, és lefuttatja a megfelelő műveletet a kiszolgálón. Soha nem kell kézzel SSH-val belépnie a kiszolgálókra. Az `rdc` elvégzi ezt Ön helyett.
+
+## 1. lépés: a kiszolgáló regisztrálása
+
+<TutorialStep number={1} />
+
+Nincs szükség az `rdc config init` parancsra. A konfigurációs fájl az első használatkor automatikusan létrejön, és az `rdc` az Ön szokásos `~/.ssh` kulcsát használja. A kulcsválasztás szándékosan minimális. Ha ügynöktovábbításra (agent forwarding) vagy ugrógépre van szüksége, állítsa be a szokásos módon a `~/.ssh/config` fájlban; az `rdc` átveszi őket.
+
+## 2. lépés: előkészítés
+
+<TutorialStep number={2} />
+
+A kiszolgáló készen áll az adattárak fogadására.
+
+## Hol található a konfiguráció
+
+A CLI mindent a `~/.config/rediacc/rediacc.json` fájlban, egyetlen sima JSON-fájlban tárol:
+
+<TutorialStep number={3} />
+
+Ez az egyetlen fájl tartalmazza a gépeit, az SSH-kulcsot és a titkosítási hitelesítő adatokat. Másolja át egy másik laptopra, és onnan is vezérelheti ugyanazokat a kiszolgálókat.
+
+## Több konfiguráció
+
+Több konfigurációt is tarthat, környezetenként egyet (éles, staging, fejlesztői), és bármely parancsnál a `--config` kapcsolóval válthat közöttük. Lásd [több konfiguráció beállítása](/hu/docs/setup#multiple-configs).
+
+---
+
+Következő: [Az első adattár létrehozása](/hu/docs/tutorial-create-repo).

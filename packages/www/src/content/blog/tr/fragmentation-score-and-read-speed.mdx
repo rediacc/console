@@ -1,0 +1,82 @@
+---
+title: "Yüksek Parçalanma Puanı Yavaş Okuma Demek Değil. Ölçtük."
+description: "Yoğun kullanılan depolar ve uzun ömürlü kopyaları depolama raporunda yüksek bir parçalanma puanı gösterir. Testimizde SSD'lerde bu, okuma hızından hiçbir şey götürmedi ve fork'lar disk alanını paylaşmaya devam ediyor."
+author: Rediacc
+publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
+category: guide
+tags:
+  - storage
+  - performance
+  - benchmarks
+  - monitoring
+featured: false
+language: tr
+audience: "Rediacc depolarında veritabanları ve yoğun konteynerler çalıştıran ve depolama raporunu okuyan ekipler"
+readerProblem: "Depolama raporu yoğun yazılan depoları yüksek bir parçalanma puanıyla işaretler ve ilk içgüdü, işleri yavaşlatabilecek ya da diski doldurabilecek bir temizliktir."
+benefit: "Uzun ömürlü, yoğun yazılan depolar ve kopyaları SSD'lerde hızlı kalır; paylaşılan veriyi hiçbir şey yeniden yazmadığı için disk kullanımı öngörülebilir olur."
+proofSource:
+  - packages/www/src/content/blog/en/fragmentation-score-and-read-speed.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
+---
+
+> **Özet.** Rediacc'ta veritabanı çalıştıran ekipler en yoğun depolarında yüksek bir parçalanma puanı görür ve okumaların yavaşlayıp yavaşlamadığını, bunun temizlenmesi gerekip gerekmediğini merak eder. SSD depolamadaki testimizde puanı 16 kat yüksek olan bir depo aynı hızda okudu (143 MB/s'ye karşı 149 MB/s) ve küçük rastgele okumalara daha hızlı yanıt verdi (957 mikrosaniyeye karşı 719 mikrosaniye). Yani puan hiçbir işlem gerektirmiyor ve fork'lar disk alanlarını paylaşmaya devam ediyor.
+
+## Sorun
+
+`rdc machine status --storage-health` her deponun boyutunu, bunun ne kadarının yalnızca o depoya ait olduğunu ve bir parçalanma puanını gösterir. Veritabanları ve konteyner iş yükleri gün boyu küçük, rastgele parçalar halinde yazar; bu yüzden depoları yüksek bir puan gösterir ve çoğu zaman "high" olarak etiketlenir.
+
+Dönen disklerle geçen yılların refleksi birleştirme yapmaktır. Kopyalarla dolu bir makinede bu refleksin bir bedeli vardır: veriyi yeniden yazan bir temizlik, her fork'a ve anlık görüntüye şu anda paylaştıkları verinin kendine ait bir kopyasını verir. Disk kullanımı fırlar ve neredeyse dolu bir makinede temizlik yarıda başarısız olur.
+
+Asıl soru, puanın herhangi bir maliyeti olup olmadığıdır.
+
+## Ne değişir
+
+- **SSD'lerde okuma cezası yok.** Yüksek bir puan, flash depolamada uygulama okumalarını yavaşlatmaz; böylece yoğun, uzun ömürlü depolar zaman içinde hızlı kalır.
+- **Disk kullanımı öngörülebilir kalır.** Rediacc bir birleştirme komutu sunmaz; bu yüzden paylaşılan veriyi hiçbir şey yeniden yazmaz, fork'lar ve anlık görüntüler alanı paylaşmaya devam eder.
+- **İzlenecek daha iyi bir sayı.** Divergence sütunu, bir deponun ne kadarının yalnızca ona ait olduğunu gösterir; bir temizliğin gerçekte boşaltacağı disk alanı budur.
+
+Her sütun [depolama izleme rehberinde](/tr/docs/monitoring-storage) açıklanıyor.
+
+## Nasıl görünür
+
+```bash
+rdc machine status --storage-health
+```
+
+Sütunları şu sırayla okuyun:
+
+1. **Allocated** ve **Unique**: deponun havuzda kapladığı alan ve yalnızca ona ait olan kısım.
+2. **Divergence**: bu depoya özgü olan pay. Yeni bir fork %0 civarında durur, çünkü neredeyse her şeyi üst deposuyla paylaşır. Fork'landıktan sonra yoğun yazılan bir depo %100'e doğru tırmanır.
+3. **Frag**: bilgi amaçlıdır. Veritabanı ve konteyner iş yüklerinde yüksektir ve SSD'lerde okuma hızının bir göstergesi değildir.
+
+Temizlik için baytlar, divergence değerinin yüksek olduğu yerdedir. Divergence değeri düşük bir depoyu silmek neredeyse hiçbir şey boşaltmaz, çünkü verisi paylaşılmaktadır.
+
+## Kanıt
+
+Canlı bir üretim makinesinde ölçüldü. Ölçeğin iki zıt ucunda iki depo; birinin parçalanma puanı diğerinden 16 kat yüksek. Okumalar önbelleği atlayarak doğrudan diske gitti.
+
+| Ölçüm | Yüksek puan | Düşük puan |
+|---|---|---|
+| Ardışık okuma | **149 MB/s** | 143 MB/s |
+| Rastgele 4K okuma gecikmesi | **719 µs** | 957 µs |
+| Saniyedeki rastgele 4K okuma | **1.390** | 1.045 |
+| Tüm deponun arka plan taraması | 3,19 sn | 0,74 sn |
+
+Daha parçalı depo daha yavaş değildi; küçük farklar dosya boyutundan ve önbellekten kaynaklanıyor. Ölçülebilen tek maliyet birkaç saniyelik arka plan tarama süresi; bu da uygulamayı değil, depolama raporu gibi işleri etkiliyor.
+
+Makine, paylaşılan bir sunucu üzerinde SSD destekli bir sanal sunucuydu; bu da her iki depo için yaklaşık 145 MB/s ve saniyede 1.000 okumalık mutlak tavanı belirliyor.
+
+## Sınırlar
+
+- **Yalnızca flash depolama.** Sonuç SSD'ler için geçerlidir. Dönen disklerde parçalanma arama süresine mal olur ve puan daha fazla önemsenmeyi hak eder.
+- **Tek makine, iki depo.** Başka donanımlar başka mutlak sayılar verir. Bulgu, yüksek ve düşük puan arasındaki karşılaştırmadır.
+- **Arka plan taramaları puanla birlikte uzar.** Depolama taraması gibi bir deponun tamamını dolaşan işler, en parçalı depolarda saniyeler daha uzun sürer.
+- **Elle temizlik yok.** Daha düşük bir puan isteyen bir ekip için Rediacc'ta bunu yapan bir komut yoktur; bu bilinçli bir tercihtir.
+
+## Sonraki adım
+
+[Depolama izleme rehberi](/tr/docs/monitoring-storage) açıkken bir makinede `rdc machine status --storage-health` çalıştırın ve önce Divergence sütununu okuyun.

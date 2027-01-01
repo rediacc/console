@@ -14,10 +14,9 @@
  */
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WK_DATASTORE_PATH } from '../../shared/src/config/well-known.generated.ts';
+import { selftest } from './lib/cast-output-selftest.js';
 import {
   ERROR_PATTERNS,
   FORBIDDEN_SCRIPT_PATTERNS,
@@ -66,6 +65,27 @@ function findErrorInOutput(outputChunks) {
         return trimmed;
       }
     }
+  }
+  return null;
+}
+
+/**
+ * Credential shapes no published cast may hold. The recorder hands the bridge a real
+ * subscription token from the local dev gateway (.ci/media/tutorials.sh
+ * _tutorial_licence_env) through a sourced env file, so a tutorial step that echoes its
+ * environment, or a CLI change that prints the token, would otherwise publish it. API
+ * tokens are `rdt_` and root tokens `rdr_` plus hex (private/account api-token.service.ts,
+ * types/root-api-token.ts); the assignment form catches any other value.
+ */
+// No leading word boundary on the token shape: a token glued to a word (`X_rdt_<hex>`) still counts.
+const CREDENTIAL_PATTERNS = [/rd[tr]_[0-9a-f]{32,}/i, /\bREDIACC_TOKEN=\S/];
+
+function findCredentialLeak(text) {
+  for (const pattern of CREDENTIAL_PATTERNS) {
+    const match = pattern.exec(text);
+    // Only the prefix is reported: the message lands in a CI log, so no part of the value may.
+    if (match)
+      return match[0].startsWith('REDIACC_TOKEN=') ? 'REDIACC_TOKEN=' : match[0].slice(0, 4);
   }
   return null;
 }
@@ -145,6 +165,35 @@ function validateCastFile(castFile, errors, expectFailLabels) {
   // Flush last marker
   if (currentMarker !== null) {
     checkMarkerOutput(currentMarker, currentOutput, relPath, errors, expectFailLabels, headerWidth);
+  }
+
+  const credential = findCredentialLeak(
+    stripAnsi(
+      lines
+        .slice(1)
+        .map((line) => {
+          let event;
+          try {
+            event = JSON.parse(line);
+          } catch {
+            // A line that is not JSON still ships in the published cast, so its raw text is scanned.
+            return `\n${line}\n`;
+          }
+          if (!Array.isArray(event) || typeof event[2] !== 'string') return `\n${line}\n`;
+          // Output chunks join bare, so a token split across two writes is still seen; a marker is set apart so its label cannot run into the output beside it.
+          return event[1] === 'm' ? `\n${event[2]}\n` : event[2];
+        })
+        .join('')
+      // Escape sequences are stripped after the join, so one split across two writes cannot sit inside a token.
+    )
+  );
+  if (credential) {
+    pushError(
+      errors,
+      relPath,
+      `Cast holds a credential (${credential}...)`,
+      'Never print REDIACC_TOKEN in a tutorial; re-record after removing the step that echoes it'
+    );
   }
 
   const leaked = leakedAfterComplete.trim();
@@ -301,239 +350,6 @@ function validateTutorialScripts(errors) {
   }
 }
 
-/**
- * Prove the detector can both FIRE and STAY QUIET before anyone trusts a green run.
- *
- * The quiet cases are the ones that matter here. Two earlier versions of this
- * check were wrong in opposite directions -- one counted concatenated spinner
- * frames as a 22,562-column line, the other threw away wrapped logrus lines
- * because a later repaint overwrote their last row. Both looked plausible.
- */
-function selftest() {
-  const ESC = String.fromCharCode(27);
-  const cast = (events) =>
-    [JSON.stringify({ version: 2, width: TUTORIAL_COLS, height: 32 })]
-      .concat(events.map((e) => JSON.stringify(e)))
-      .join('\n');
-
-  const spinner = Array.from(
-    { length: 200 },
-    () => `${ESC}[2K${ESC}[1G_ Provisioning renet...`
-  ).join('');
-  const wide = 'x'.repeat(150);
-  const cases = [
-    [
-      'clean output passes',
-      cast([
-        [1, 'm', 'rdc repo list'],
-        [1, 'o', 'NAME   STATUS\nweb    up\n'],
-      ]),
-      false,
-    ],
-    [
-      '200 spinner frames pass (no phantom width)',
-      cast([
-        [1, 'm', 'rdc repo up demo'],
-        [1, 'o', spinner],
-      ]),
-      false,
-    ],
-    [
-      'a 150-column line FAILS',
-      cast([
-        [1, 'm', 'rdc config show'],
-        [1, 'o', `${wide}\n`],
-      ]),
-      true,
-    ],
-    [
-      // The exemption that lets `rdc vscode connect --browser` through. Pinned so a
-      // future widening of it shows up here rather than silently disarming the
-      // width check, which is what the first version of it did.
-      'a lone over-long URL is EXEMPT (wrapping one makes it uncopyable)',
-      cast([
-        [1, 'm', 'rdc vscode connect my-app --browser --no-open'],
-        [1, 'o', `Open VS Code in your browser: http://localhost:46287/?tkn=${'M'.repeat(140)}\n`],
-      ]),
-      false,
-    ],
-    [
-      // A long token that is not a URL or a normal path (one 160-column segment) must fail.
-      'a lone over-long non-URL token still FAILS',
-      cast([
-        [1, 'm', 'rdc repo list'],
-        [1, 'o', `/var/lib/rediacc/${'p'.repeat(160)}\n`],
-      ]),
-      true,
-    ],
-    [
-      'a lone over-long absolute path (many normal segments) is EXEMPT',
-      cast([
-        [1, 'm', 'rdc repo up my-app:test'],
-        [
-          1,
-          'o',
-          `${WK_DATASTORE_PATH}/mounts/${'g'.repeat(36)}/.rediacc/compose-tmp/${'r'.repeat(40)}/compose.yml\n`,
-        ],
-      ]),
-      false,
-    ],
-    [
-      'an over-long path with short text beside it still FAILS (it would hard-wrap mid-path)',
-      cast([
-        [1, 'm', 'rdc repo up my-app:test'],
-        [
-          1,
-          'o',
-          `-f ${WK_DATASTORE_PATH}/mounts/${'g'.repeat(36)}/.rediacc/compose-tmp/${'r'.repeat(40)}/compose.yml\n`,
-        ],
-      ]),
-      true,
-    ],
-    [
-      'a lone over-long token with base64 characters and slashes still FAILS',
-      cast([
-        [1, 'm', 'rdc repo list'],
-        [1, 'o', `/${'Ab+/'.repeat(40)}==\n`],
-      ]),
-      true,
-    ],
-    [
-      'a long line of prose still FAILS',
-      cast([
-        [1, 'm', 'rdc repo list'],
-        [1, 'o', `${'word '.repeat(30)}\n`],
-      ]),
-      true,
-    ],
-    [
-      'an over-long path plus long other text still FAILS',
-      cast([
-        [1, 'm', 'rdc repo up my-app:test'],
-        [
-          1,
-          'o',
-          `${'word '.repeat(30)}-f ${WK_DATASTORE_PATH}/mounts/${'g'.repeat(36)}/.rediacc/compose-tmp/${'r'.repeat(40)}/compose.yml\n`,
-        ],
-      ]),
-      true,
-    ],
-    [
-      'a level=info relay line FAILS',
-      cast([
-        [1, 'm', 'rdc repo up demo'],
-        [1, 'o', 'time="2026-01-01T00:00:00Z" level=info msg="x"\n'],
-      ]),
-      true,
-    ],
-    [
-      'a raw JSON dump FAILS',
-      cast([
-        [1, 'm', 'rdc backup push demo'],
-        [1, 'o', '{"push_result":{"repository":"abc","size":2147483648,"method":"rsync"}}\n'],
-      ]),
-      true,
-    ],
-  ];
-
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'castgate-'));
-  let failed = 0;
-  let ran = 0;
-  for (const [name, body, expectError] of cases) {
-    ran++;
-    const file = path.join(tmp, 'tutorial-probe.cast');
-    fs.writeFileSync(file, body);
-    const errs = [];
-    validateCastFile(file, errs, []);
-    const fired = errs.length > 0;
-    if (fired !== expectError) {
-      failed++;
-      console.error(
-        `FAIL  ${name}: expected ${expectError ? 'an error' : 'no error'}, got ${errs.length}`
-      );
-      for (const e of errs.slice(0, 2)) console.error(`        ${e.message}`);
-    } else {
-      console.log(`ok    ${name}`);
-    }
-  }
-  // Header width drift is its own case: a cast recorded at another width.
-  const drifted = path.join(tmp, 'tutorial-drift.cast');
-  fs.writeFileSync(
-    drifted,
-    [JSON.stringify({ version: 2, width: 100, height: 30 }), JSON.stringify([1, 'o', 'hi\n'])].join(
-      '\n'
-    )
-  );
-  const driftErrs = [];
-  validateCastFile(drifted, driftErrs, []);
-  ran++;
-  if (!driftErrs.some((e) => /columns, but the pipeline records/.test(e.message))) {
-    failed++;
-    console.error('FAIL  a cast recorded at 100 columns must be reported');
-  } else {
-    console.log('ok    a cast recorded at 100 columns is reported');
-  }
-
-  // The failure-demo exemption, pinned in BOTH directions. It is the only place this gate is allowed to stay quiet about a logrus line, so a widening of it has to show up here rather than silently disarming the noise class.
-  const demoLabel = 'rdc repo up my-app:test';
-  const demoCases = [
-    [
-      'a failure demo may replay its info-level diagnostic',
-      cast([
-        [1, 'm', demoLabel],
-        [1, 'o', 'time="2026-08-19T21:47:23Z" level=info msg="denied by the sandbox"\n'],
-      ]),
-      false,
-    ],
-    [
-      'the SAME line outside a failure demo still FAILS',
-      cast([
-        [1, 'm', 'rdc repo list'],
-        [1, 'o', 'time="2026-08-19T21:47:23Z" level=info msg="denied by the sandbox"\n'],
-      ]),
-      true,
-    ],
-    [
-      'a failure demo is NOT exempt from the width rule',
-      cast([
-        [1, 'm', demoLabel],
-        [1, 'o', `${'w'.repeat(150)}\n`],
-      ]),
-      true,
-    ],
-  ];
-  for (const [name, body, expectError] of demoCases) {
-    ran++;
-    const file = path.join(tmp, 'tutorial-demo-probe.cast');
-    fs.writeFileSync(file, body);
-    const errs = [];
-    validateCastFile(file, errs, [
-      new RegExp(`^${demoLabel.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
-    ]);
-    const fired = errs.length > 0;
-    if (fired !== expectError) {
-      failed++;
-      console.error(
-        `FAIL  ${name}: expected ${expectError ? 'an error' : 'no error'}, got ${errs.length}`
-      );
-      for (const e of errs.slice(0, 2)) console.error(`        ${e.message}`);
-    } else {
-      console.log(`ok    ${name}`);
-    }
-  }
-
-  fs.rmSync(tmp, { recursive: true, force: true });
-  if (failed > 0) {
-    console.error(`\nselftest: ${failed} control(s) failed. This gate is not trustworthy.`);
-    process.exit(1);
-  }
-  // COUNTED, not hardcoded: the literal said 6 while 8 controls ran, which is a gate quietly misreporting its own coverage.
-  console.log(
-    `\nselftest: ${ran} controls passed -- fires on width, noise, JSON and drift; quiet on clean output and spinners.`
-  );
-  process.exit(0);
-}
-
 function main() {
   const castFiles = fs
     .readdirSync(CAST_DIR)
@@ -635,5 +451,5 @@ function main() {
   process.exit(1);
 }
 
-if (process.argv.includes('--selftest')) selftest();
+if (process.argv.includes('--selftest')) selftest({ validateCastFile, TUTORIAL_COLS });
 main();

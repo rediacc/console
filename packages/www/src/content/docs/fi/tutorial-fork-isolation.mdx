@@ -1,0 +1,52 @@
+---
+title: "Haarauman eristys käytännössä"
+description: "Haarauta käynnissä oleva PostgreSQL- ja pgAdmin-sovellus ja muokkaa sitä alkuperäisen rinnalla: näkyvä todiste siitä, että haaraumat ovat itsenäisiä."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: fi
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: haarauman eristys käytännössä](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Haarauman eristys käytännössä
+
+[Haarauttamisen opetusohjelma](/fi/docs/tutorial-forking) näytti komennot. Tämä näyttää, mitä ne tarkoittavat: käynnissä oleva tietokantasovellus kopioidaan sekunneissa ja sitä muokataan vapaasti selaimessa, eikä alkuperäinen huomaa mitään.
+
+## Lähtötilanne
+
+![Käynnissä oleva tietokanta ja sen kaksonen](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Aito PostgreSQL ja pgAdmin-käyttöliittymä käynnissä palvelimella. Haarauma on kaiken tämän välitön kaksonen: aluksi samat tiedot, sen jälkeen täysin erillinen elämä.
+
+## Vaihe 1: Käynnissä oleva sovellus
+
+<TutorialStep number={1} />
+
+## Vaihe 2: Haarauta se
+
+<TutorialStep number={2} />
+
+Video avaa molemmat pgAdminit selaimeen. Alkuperäinen pyytää kirjautumista, koska tuotanto pysyy suojattuna. Haarauma avautuu suoraan työnäkymään: haaraumat ovat kertakäyttöisiä hiekkalaatikoita, joten portti väistyy (säilö päättää tämän itse sen perusteella, onko se haarauma).
+
+## Vaihe 3: Kaksi maailmaa, yksi palvelin
+
+<TutorialStep number={3} />
+
+Muokkaa, poista ja riko haaraumassa mitä tahansa. Alkuperäinen toimii edelleen. Samat taulut haarautushetkellä, sen jälkeen aina itsenäiset.
+
+## Vaihe 4: Heitä se pois
+
+<TutorialStep number={4} />
+
+Sekunneissa luotu, sekunneissa hylätty. Siksi ”kloonaa tuotanto, älä riko mitään” on päivittäinen tapa eikä erikoistapaus.
+
+---
+
+Seuraavaksi: [Salaisuuksien hallinta](/fi/docs/tutorial-managing-secrets).

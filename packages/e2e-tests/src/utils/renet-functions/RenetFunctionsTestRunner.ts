@@ -1,4 +1,5 @@
 // RenetFunctionsTestRunner contains extensive delegation methods for backward compatibility. The actual implementations are in separate module files (methods/*.ts, helpers/*.ts).
+
 import { exec } from 'node:child_process';
 import { userInfo } from 'node:os';
 import { promisify } from 'node:util';
@@ -11,6 +12,7 @@ import {
 } from '../../constants';
 import { e2eRepoGuid, installRepoLicence } from '../licence';
 import { log } from '../log';
+import { shellQuote } from '../shell';
 import { getSSHExecutor, SSHExecutor } from '../ssh';
 import type { VaultBuilder } from '../vault/VaultBuilder';
 import { RepositoryHelpers } from './helpers/RepositoryHelpers';
@@ -1016,17 +1018,20 @@ export class RenetFunctionsTestRunner {
     // Always use --debug in e2e tests for full logging visibility
     let cmd = `sudo -n renet functions once --test-mode --debug --function ${opts.function}`;
 
+    if (opts.name) {
+      cmd += ` --name ${shellQuote(String(opts.name))}`;
+    }
     if (opts.datastorePath) {
-      cmd += ` --datastore-path ${opts.datastorePath}`;
+      cmd += ` --datastore-path ${shellQuote(String(opts.datastorePath))}`;
     }
     if (opts.repository) {
-      cmd += ` --repository ${opts.repository}`;
+      cmd += ` --repository ${shellQuote(String(opts.repository))}`;
     }
     if (opts.networkId) {
-      cmd += ` --network-id ${opts.networkId}`;
+      cmd += ` --network-id ${shellQuote(String(opts.networkId))}`;
     }
     if (opts.size) {
-      cmd += ` --size ${opts.size}`;
+      cmd += ` --size ${shellQuote(String(opts.size))}`;
     }
     if (opts.force) {
       cmd += ` --force`;
@@ -1380,12 +1385,21 @@ export class RenetFunctionsTestRunner {
     this.repositoryMethods.repositoryNew(name, size, password, datastorePath);
   repositoryRm = (name: string, datastorePath?: string, networkId?: string) =>
     this.repositoryMethods.repositoryRm(name, datastorePath, networkId);
-  repositoryMount = (name: string, password?: string, datastorePath?: string, networkId?: string) =>
-    this.repositoryMethods.repositoryMount(name, password, datastorePath, networkId);
+  repositoryMount = (
+    name: string,
+    password?: string,
+    datastorePath?: string,
+    networkId?: string,
+    grand?: string
+  ) => this.repositoryMethods.repositoryMount(name, password, datastorePath, networkId, grand);
   repositoryUnmount = (name: string, datastorePath: string | undefined, networkId: string) =>
     this.repositoryMethods.repositoryUnmount(name, datastorePath, networkId);
-  repositoryUp = (name: string, datastorePath?: string, networkId?: string) =>
-    this.repositoryMethods.repositoryUp(name, datastorePath, networkId);
+  repositoryUp = (
+    name: string,
+    datastorePath?: string,
+    networkId?: string,
+    fork?: { grand: string; password: string }
+  ) => this.repositoryMethods.repositoryUp(name, datastorePath, networkId, fork);
   repositoryDown = (name: string, datastorePath?: string, networkId?: string) =>
     this.repositoryMethods.repositoryDown(name, datastorePath, networkId);
   repositoryList = (datastorePath?: string) => this.repositoryMethods.repositoryList(datastorePath);
@@ -1527,19 +1541,11 @@ export class RenetFunctionsTestRunner {
   // Daemon Methods
   daemonSetup = (networkId?: string) => this.daemonMethods.daemonSetup(networkId);
   daemonTeardown = (networkId?: string) => this.daemonMethods.daemonTeardown(networkId);
-  daemonStart = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonStart(repository, datastorePath, networkId);
-  daemonStop = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonStop(repository, datastorePath, networkId);
-  daemonStatus = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonStatus(repository, datastorePath, networkId);
-  daemonRestart = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonRestart(repository, datastorePath, networkId);
-  daemonLogs = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonLogs(repository, datastorePath, networkId);
-  renetStart = (networkId?: string) => this.daemonMethods.renetStart(networkId);
-  renetStop = (networkId?: string) => this.daemonMethods.renetStop(networkId);
-  renetStatus = (networkId?: string) => this.daemonMethods.renetStatus(networkId);
+  daemonStart = (networkId?: string) => this.daemonMethods.daemonStart(networkId);
+  daemonStop = (networkId?: string) => this.daemonMethods.daemonStop(networkId);
+  daemonStatus = (networkId?: string) => this.daemonMethods.daemonStatus(networkId);
+  daemonRestart = (networkId?: string) => this.daemonMethods.daemonRestart(networkId);
+  daemonLogs = (networkId?: string) => this.daemonMethods.daemonLogs(networkId);
 
   // Backup Methods
   push = (repository: string, destMachine: string, datastorePath?: string) =>

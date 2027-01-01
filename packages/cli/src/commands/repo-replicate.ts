@@ -21,13 +21,14 @@
 
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
-import { getReplicaSetForRepo, replicaSetNameFor } from '../services/cluster/repo-replicate.js';
+import { replicaSetsOf } from '../services/cluster/repo-replicate.js';
 import { removeReplicaSet, replicateRepo } from '../services/cluster/repo-replicate-ops.js';
 import { refreshReplicaSet } from '../services/cluster/repo-replicate-refresh.js';
 import { outputService } from '../services/core/output.js';
 import { notFound } from '../utils/cli-exit-error.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { anyOf, rules } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { askConfirm } from '../utils/prompt.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 
 interface CreateOptions {
@@ -58,6 +59,27 @@ async function resolveClusterRepo(
   return { repoKey, cluster: kubeCluster, datastore };
 }
 
+/** Say what goes and what stays, and ask. A repository without replicas has nothing to ask about. */
+async function mayRemove(repository: string, isSure: boolean | undefined): Promise<boolean> {
+  const sets = isSure ? [] : await replicaSetsOf(repository);
+  if (sets.length === 0) return true;
+  const replicas = sets.flatMap(([, set]) => set.replicas);
+  const about = {
+    repository,
+    count: replicas.length,
+    machines: [...new Set(replicas.map(({ node }) => node))].join(', '),
+    cluster: [...new Set(sets.map(([, set]) => set.cluster))].join(', '),
+    sets: sets.map(([name, set]) => `${name} (${set.replicas.length})`).join(', '),
+  };
+  const question =
+    sets.length > 1
+      ? t('commands.repo.replicate.remove.confirmSets', about)
+      : t('commands.repo.replicate.remove.confirm', about);
+  if (await askConfirm(question)) return true;
+  outputService.info(t('status.cancelled'));
+  return false;
+}
+
 export function registerRepoReplicateCommands(repo: Command): void {
   const replicate = repo
     .command('replicate')
@@ -83,7 +105,6 @@ export function registerRepoReplicateCommands(repo: Command): void {
           if (!value) throw new ValidationError(`${flag} is required`);
         }
         const { repoKey, cluster, datastore } = await resolveClusterRepo(ref);
-        await assertCommandPolicy(CMD.REPO_REPLICATE, repoKey);
         await replicateRepo({
           repo: repoKey,
           cluster,
@@ -101,6 +122,7 @@ export function registerRepoReplicateCommands(repo: Command): void {
         handleError(error);
       }
     });
+  rules(replicate, [anyOf(['replicas']), anyOf(['image']), anyOf(['port'])]);
 
   replicate
     .command('status')
@@ -110,13 +132,13 @@ export function registerRepoReplicateCommands(repo: Command): void {
     .action(async (ref: string) => {
       try {
         const { repoKey } = await resolveRepoRef(ref, { readOnly: true });
-        const set = await getReplicaSetForRepo(repoKey);
-        if (!set) {
+        const sets = await replicaSetsOf(repoKey);
+        if (sets.length === 0) {
           throw notFound(`repository "${repoKey}" has no replica set.`, {
             details: [`create one with "rdc repo replicate ${repoKey} --replicas <n>"`],
           });
         }
-        outputService.print({ [replicaSetNameFor(repoKey)]: set }, getOutputFormat());
+        outputService.print(Object.fromEntries(sets), getOutputFormat());
       } catch (error) {
         handleError(error);
       }
@@ -127,11 +149,12 @@ export function registerRepoReplicateCommands(repo: Command): void {
     .summary(t('commands.repo.replicate.remove.descriptionShort'))
     .description(t('commands.repo.replicate.remove.description'))
     .argument('<ref>', t('options.repoRef'))
+    .option('-y, --yes', t('options.yes'))
     .option('--debug', t('options.debug'))
     .action(async function (this: Command, ref: string) {
       try {
         const { repoKey } = await resolveRepoRef(ref);
-        await assertCommandPolicy(CMD.REPO_REPLICATE_REMOVE, repoKey);
+        if (!(await mayRemove(repoKey, this.opts<{ yes?: boolean }>().yes))) return;
         await removeReplicaSet(repoKey, this.optsWithGlobals().debug);
       } catch (error) {
         handleError(error);
@@ -147,7 +170,6 @@ export function registerRepoReplicateCommands(repo: Command): void {
     .action(async function (this: Command, ref: string) {
       try {
         const { repoKey } = await resolveRepoRef(ref);
-        await assertCommandPolicy(CMD.REPO_REPLICATE_REFRESH, repoKey);
         await refreshReplicaSet(repoKey, this.optsWithGlobals().debug);
       } catch (error) {
         handleError(error);

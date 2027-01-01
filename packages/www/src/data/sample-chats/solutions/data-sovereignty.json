@@ -1,0 +1,54 @@
+{
+  "id": "data-sovereignty",
+  "title": "Where is our config kept?",
+  "family": "inspect",
+  "fixture": "synthetic",
+  "source": "config show: packages/cli/src/commands/config.ts:43-57 (encrypted mode, dataRegion for a remote config; secrets redacted unless --reveal). It shows encryption and region, not key holders (those are on the portal Config Storage Members page).",
+  "intent": {
+    "worry": "Our data protection officer asks where data lives",
+    "result": "The config's encryption mode and data region.",
+    "alternates": [
+      "A customer asks if our setup data is encrypted",
+      "I must show our config stays in the EU"
+    ],
+    "alsoWhen": "A new region is set up for a customer"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Where is our config kept, and is it encrypted? Our data protection officer asks"
+    },
+    {
+      "role": "assistant",
+      "text": "The config is encrypted with a master password and held in the eu data region. Who holds its keys is listed in the portal, not in this view.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-data-sovereignty-01",
+          "pathKey": "config show",
+          "commandLine": "rdc config show",
+          "ok": true,
+          "summary": "acme: encrypted master-password, dataRegion eu, 4 machines, 9 repositories"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "config_show",
+              "input": {},
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-data-sovereignty-01",
+              "output": "name          acme\nencrypted     master-password\ndataRegion    eu\nmachines      4\nrepositories  9"
+            }
+          ]
+        },
+        {
+          "textChars": 140
+        }
+      ]
+    }
+  ]
+}

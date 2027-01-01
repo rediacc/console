@@ -1,0 +1,22 @@
+{
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "until": "2027-01-01T20:15:00Z",
+  "earliestEnd": "2027-01-01T20:15:00Z",
+  "endless": false,
+  "size": 44023414784,
+  "sizeOnlyHere": 12884901888,
+  "freeBytes": 98784247808,
+  "alreadyAside": false,
+  "resumed": false,
+  "problem": null,
+  "problemText": null,
+  "reservedPorts": [
+    {
+      "port": 25,
+      "protocol": "tcp"
+    }
+  ],
+  "reservedPortsText": "Reserved for shop while it can be brought back, ports of this machine: 25/tcp. Another app that wants one of them is served at a different port, and its next start names the command that gives it this one"
+}

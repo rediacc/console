@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from rediacc_ci.proof import surfaces, vm_tier
 from rediacc_ci.release import local_gates as lg
 from rediacc_ci.tests.test_proof_vm_tier import make as vm_receipt
 from rediacc_ci.tests.test_proof_vm_tier import not_verified as vm_not_verified
@@ -225,6 +226,76 @@ def test_vm_check_a_verified_receipt_admits(tmp_path: pathlib.Path) -> None:
 def test_vm_check_no_hits_is_not_required(tmp_path: pathlib.Path) -> None:
     root = tagged_repo(tmp_path)
     assert lg.vm_check_refusal(root, tree_of(root), "v1.0.0") is None
+
+
+# PLAN-proof-tree D2: the release charges the sides changed since the tag and admits on their per-phase digests.
+
+RENET_SURFACE = "packages/cli/src/remote/ssh.ts"
+ACCOUNT_SURFACE = "packages/shared/src/x.ts"
+
+
+def renet_release_after_a_reverted_account_edit(
+    tmp_path: pathlib.Path, inputs_by: bool, keep_account: bool = False
+) -> pathlib.Path:
+    """v1.0.0, then a renet-surface commit X that also edits the account surface, a both-phase VERIFIED receipt of X's tree (with `inputsBy` when asked), then a commit reverting the account edit (kept when `keep_account`). HEAD's renet digest is X's; its tree and whole-tier digest are not."""
+    root = tagged_repo(tmp_path, {ACCOUNT_SURFACE: "export {};\n", ".gitignore": ".ci/cache/\n"})
+    git(root, "tag", "-d", "v1.0.0")
+    git(root, "tag", "v1.0.0")
+    (root / RENET_SURFACE).parent.mkdir(parents=True, exist_ok=True)
+    (root / RENET_SURFACE).write_text("export const r = 1;\n", encoding="utf-8")
+    (root / ACCOUNT_SURFACE).write_text("export const a = 1;\n", encoding="utf-8")
+    commit_all(root, "renet change plus an account edit")
+    tree = tree_of(root)
+    over = {"inputsBy": surfaces.inputs_by(root, tree)} if inputs_by else {}
+    vm_tier.write(
+        root,
+        vm_receipt(
+            tree=tree,
+            head=head_of(root),
+            inputs=surfaces.inputs(root, tree),
+            phases={
+                "renet": {"required": True, "ran": True},
+                "account": {"required": True, "ran": True},
+            },
+            **over,
+        ),
+    )
+    if not keep_account:
+        (root / ACCOUNT_SURFACE).write_text("export {};\n", encoding="utf-8")
+        commit_all(root, "revert the account edit")
+    else:
+        (root / "notes.txt").write_text("a later commit outside every trigger\n", encoding="utf-8")
+        commit_all(root, "a later non-trigger commit")
+    return root
+
+
+def test_vm_check_admits_a_renet_only_release_on_the_renet_phase_digest(
+    tmp_path: pathlib.Path,
+) -> None:
+    root = renet_release_after_a_reverted_account_edit(tmp_path, inputs_by=True)
+    assert set(surfaces.changed_paths(root, "v1.0.0", "push").sides) == {"renet"}
+    assert lg.vm_check_refusal(root, tree_of(root), "v1.0.0") is None
+
+
+def test_control_the_same_release_judged_whole_tier_refuses(tmp_path: pathlib.Path) -> None:
+    """The planted control: a receipt without `inputsBy` is judged whole-tier, and the reverted account edit moved the whole-tier digest."""
+    root = renet_release_after_a_reverted_account_edit(tmp_path, inputs_by=False)
+    got = lg.vm_check_refusal(root, tree_of(root), "v1.0.0")
+    assert got is not None
+    assert "[other-inputs]" in got.message, got.message
+
+
+def test_vm_check_a_release_touching_the_account_side_needs_its_digest(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The refusal twin: the account edit ships, so the account side is charged; the receipt matches it, and a later account move would not."""
+    root = renet_release_after_a_reverted_account_edit(tmp_path, inputs_by=True, keep_account=True)
+    assert lg.vm_check_refusal(root, tree_of(root), "v1.0.0") is None
+    (root / ACCOUNT_SURFACE).write_text("export const a = 2;\n", encoding="utf-8")
+    commit_all(root, "a second account edit after the run")
+    got = lg.vm_check_refusal(root, tree_of(root), "v1.0.0")
+    assert got is not None
+    assert "account" in got.message
 
 
 def test_backup_untouched_is_not_required(tmp_path: pathlib.Path) -> None:
@@ -530,11 +601,35 @@ def test_a_hung_check_existing_release_is_a_refusal_not_an_exception(
     def hang(*args: Any, **kwargs: Any) -> Any:
         raise subprocess.TimeoutExpired(args[0], kwargs.get("timeout", 0))
 
-    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
     monkeypatch.setattr(lg.subprocess, "run", hang)
     free_, said = lg.live_existing(tmp_path, "1.0.1")
     assert free_ is False
     assert "did not answer within %ds" % lg.FETCH_TIMEOUT_S in said
+
+
+def test_the_existing_release_probe_needs_no_github_repository(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The check reads the R2 manifest and the tag, so a tree whose origin is no GitHub repository still runs it, and it is handed no GITHUB_REPOSITORY."""
+    seen: list[dict[str, Any]] = []
+
+    def fake_run(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        if argv[0] == "git":
+            return subprocess.CompletedProcess(argv, 2, "", "error: No such remote 'origin'")
+        seen.append({"argv": argv, "env": kwargs["env"]})
+        return subprocess.CompletedProcess(
+            argv, 0, "Version v1.0.1 is available for publishing.\n", ""
+        )
+
+    # Set, as in any Actions job: the probe must drop it itself.
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setattr(lg.subprocess, "run", fake_run)
+    free_, said = lg.live_existing(tmp_path, "1.0.1")
+    assert free_ is True
+    assert "is available for publishing" in said
+    assert [s["argv"][-1] for s in seen] == ["rediacc_ci.release.check_existing_release"]
+    assert "GITHUB_REPOSITORY" not in seen[0]["env"]
+    assert seen[0]["env"]["VERSION"] == "1.0.1"
 
 
 # --------------------------------------------------------------------------- stable

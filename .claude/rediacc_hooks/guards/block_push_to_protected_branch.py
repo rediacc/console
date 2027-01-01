@@ -14,7 +14,7 @@ required-status-checks rule; the push output's own text, "Bypassed rule violatio
 The open PR for the branch then auto-flipped to MERGED, even though `ci.yml`'s last several runs on that branch were red: GitHub does that whenever a PR branch's commits land on the base branch by ANY means, push included, which is a second reason "check CI before push" is the wrong shape of fix here -- CI's colour was never consulted by GitHub either, once the commits were on
 `main`.
 
-WHY "CHECK CI FIRST" WAS NOT THE FIX, and is still not the whole of it. A guard conditioned only on CI colour would have let this exact incident through: nothing asked GitHub what colour CI was, the push simply ran, from a script, with HEAD as its source. So the default stays a refusal of every direct push to `main`, in every spelling below, and normal landings go through `gh pr merge <n> --rebase --auto` (`.claude/commands/pr-merge.md`).
+WHY "CHECK CI FIRST" WAS NOT THE FIX, and is still not the whole of it. A guard conditioned only on CI colour would have let this exact incident through: nothing asked GitHub what colour CI was, the push simply ran, from a script, with HEAD as its source. So the default stays a refusal of every direct push to `main`, in every spelling below, and normal landings go through `gh pr merge <n> --rebase --auto` (`.claude/commands/r-land.md`).
 
 THE ONE ADMITTED DIRECT PUSH, box M2 of PLAN-plan-per-pr-loop (operator ruling 2026-10-02, worklist #7c70e8b9). When GitHub cannot rebase the open PR ("This branch can't be rebased"), `main` may move by a fast-forward to that PR's pushed head. Every condition below must hold, and any one that cannot be READ is a refusal:
 
@@ -22,9 +22,24 @@ THE ONE ADMITTED DIRECT PUSH, box M2 of PLAN-plan-per-pr-loop (operator ruling 2
   (b) `<src>` names an `MMDD-N` branch `<b>` (`<b>`, `origin/<b>`, their `refs/` spellings) or a commit sha, never `HEAD` (the incident's shape), and the push runs in the console's own checkout. The branch is read from `<src>`, NEVER from the checkout (worklist #c1474aae: on 2026-10-08, with 1007-1's commits parked onto 1008-1, `git push origin origin/1007-1:main` was refused as "not the live branch 1008-1" while PR #599's head met every condition); a sha names every `MMDD-N` branch whose pushed tip it is;
   (c) the commit is exactly `origin/<b>`, the branch's pushed tip, and `origin/main` is its ancestor (`commit_policy.ff_fallback_refusal` and `commit_policy.pushed_live_branches`, shared with the git-level `pre-push` hook);
   (d) it is the head of the OPEN PR for `<b>` (`gh pr view <b>`), and CI Complete is SUCCESS on it, read through `.ci/scripts/ci/ci-trace.py --json --ref <b>`, the sanctioned tracer, never a raw check read;
-  (e) the plan gate (box L2, `plan_gate.plan_merge_refusal`, shared with `block_admin_merge`): the PR body's `Plan: agent/plans/PLAN-<slug>.md` line names a plan whose boxes are all ticked in the commit being pushed (with `turbo: on` in agent/plans/QUEUE.md in that same commit, any number of plans, each with every box ticked, agent/plans/PLAN-stop-hook-turbo.md D6), or the body carries an `Operational-Reason:` line. A body that cannot be read, or that names no plan and gives no reason, is refused.
+  (e) the plan gate (box L2, `plan_gate.plan_merge_refusal`, shared with `block_admin_merge`): the plan-group verdict between the merge base with `origin/main` and the commit being pushed refuses in block mode a group lit with an open box the push touches or a shipped group it reopens (merge groups R2, R6); any number of plans rides one PR (operator ruling #48709b8c), and no body line admits the push (R7); the `operational-reason` PR label admits a refused or reopened group, never a shape row (ruling ASKED:2026-12-09T11:13Z), and labels that cannot be read refuse.
 
-THE GITLAB MIRROR PUSH (operator ruling 2026-10-03, worklist #1cad85a1: "Allow the agent to push it"). Step 6b of `.claude/commands/pr-merge.md` copies GitHub's `main` to the self-hosted mirror after each merge. It is admitted only as:
+THE SUBMODULE FALLBACK (operator ruling ASKED:2026-11-22T11:11Z, worklist #fb93df1e). On 2026-11-22 GitHub refused `gh pr merge --rebase` on rediacc/account#102 and rediacc/renet#121 ("This branch can't be rebased", mergeable_state clean), and the operator pushed each submodule's PR head to its `main` by hand. The same fallback is admitted in a submodule, exactly as narrow:
+
+  (a') the shape of (a), and the source of (b), in a repository that a bound tree's `.gitmodules` registers (the console checkout's `private/<sm>`, or the landing tree's), never a gitignored repository that merely sits inside one;
+  (c') the commit is the submodule's own `origin/<b>` and its `origin/main` is an ancestor (the same `commit_policy.ff_fallback_refusal`);
+  (d') the GitHub repository is the one the registered URL names, `https://github.com/<owner of the console>/<name>`, and its OPEN PR for `<b>` has `<b>` as `headRefName`, the commit as `headRefOid`, `mergeStateStatus` CLEAN and zero unresolved review threads (GraphQL `reviewThreads.isResolved`);
+  (e') the console PR for the same branch name is OPEN: the submodule lands first, inside the console PR's coordinated land. A submodule has no CI Complete and no plan, so neither is read.
+
+THE AGENT HOTFIX PUSH (operator ruling ASKED 2026-12-05, worklist #c5ade565 (b): the agent pushes a main hotfix after a green ci:quick, with a `Hotfix-Evidence:` trailer naming the failing release run and a ledger row). Admitted only as:
+
+  (i) one `git push` to `origin` with exactly one refspec sending local `main` to `main` (`main`, `refs/heads/main`, or the two joined by a colon) and no flag but -q/-v: no `+`, --force, --force-with-lease, --delete, --tags, --follow-tags or --no-verify, from the console checkout;
+  (j) every commit between `origin/main` and local `main` passes `git/hotfix_push.py`, the predicate the git-level `pre-push` hook applies too: 1 to 5 commits, none a merge, each a well-formed `[hotfix]` (`commit_policy.hotfix_ok`) citing exactly one run by id or console actions/runs URL, a ci:quick receipt admitting the pushed tree, and each cited run a completed red `ci.yml` or `cd-*.yml` run on `main` whose head is in the history of `origin/main`, read through `gh api` and ci-trace;
+  (k) `core.hooksPath` carries that `pre-push` hook, which appends the push's row to `agent/ledgers/hotfix-pushes.jsonl`: the hook is the one writer, since it runs after every pre-bash guard.
+
+An `ASKED:` hotfix stays the operator's `! COMMIT_POLICY_OK=1 git push origin main`.
+
+THE GITLAB MIRROR PUSH (operator ruling 2026-10-03, worklist #1cad85a1: "Allow the agent to push it"). Step 6b of `.claude/commands/r-land.md` copies GitHub's `main` to the self-hosted mirror after each merge. It is admitted only as:
 
   (f) one `git push` to the remote named `gitlab`, with exactly one refspec `main:main` or `refs/heads/main:refs/heads/main` and no flag but `--follow-tags`, -q and -v: no --force, --force-with-lease, `+`, --delete, --tags, --all or --mirror;
   (g) every fetch and push URL `git remote get-url --all [--push] gitlab` reports is the console mirror (`githooks.mirror_url_refusal`, the pin and why it is a literal are there);
@@ -65,12 +80,21 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
-from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan
-from rediacc_hooks.guards import _backup_push
-from rediacc_hooks.wellknown import GH_REPO
+from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan, syspath
+from rediacc_hooks.guards import _backup_push, _repo_scope, tables
+from rediacc_hooks.wellknown import GH_ORIGIN, GH_REPO
+
+__getattr__ = tables("block_push_to_protected_branch", "EDGE_CASES", "ENVS")
+
+# The hook's own gh read budget (`_gh_json`), the same two attempts and 2 s pause every guard's retried read uses.
+GH_READ_ATTEMPTS = 2
+GH_READ_PAUSE_S = 2
 
 CHAIN = "pre-bash"
+# An overrun of this guard's budget REFUSES (dispatch.GUARD_BUDGET_S, #1198cd5a): its whole job is to refuse, and a refusal that never ran is not an allow.
+ON_TIMEOUT = "closed"
 OWN_SUITE = True
 # AHEAD OF block_unverified_push (its old position, now 40), deliberately: "this branch may not be pushed to at all" is the more fundamental refusal, and telling a session to go run `npm run ci:quick` for a push it was never going to be allowed to make, regardless of that run's colour, is the wrong message to lead with. Every guard from here on was re-keyed by one to make room.
 ORDER = 38
@@ -78,14 +102,6 @@ ORDER = 38
 # `run` reaching the branch check is the whole reason this guard exists for the IMPLICIT forms; the header records why the check itself must fire on "main" rather than skip it.
 DEFECT = ('if branch == "main":', "if False:")
 
-# THE THREE GIT WORLDS THE IMPLICIT FORMS DISTINGUISH, same reasoning as block_merge_with_unpushed.py's own ENVS: run against THIS checkout (whatever feature branch a session happens to be on) a bare `git push` always takes the "not main" branch of the fallback logic, so the corpus alone proves nothing about the branch check -- and the defect above would pass
-# silently planted, exactly as it did before this was added (test_the_differential_can_fail caught it live on 2026-09-22).
-ENVS = [
-    ("main-branch", {"CLAUDE_PROJECT_DIR": "{FIXTURE:git-main}"}, {}),
-    ("feature-branch", {"CLAUDE_PROJECT_DIR": "{FIXTURE:git-ahead}"}, {}),
-    # A FROZEN clone of this checkout rather than the live one, for the reason block_merge_with_unpushed.py:31 records: a shared tree's branch moves under a running differential. Same snapshot, built once per session.
-    ("this-worktree", {"CLAUDE_PROJECT_DIR": "{FIXTURE:this-worktree-snapshot}"}, {}),
-]
 
 GIT_AT_CMD = hookio.rx(
     r"(^|[;&|(]|\$\(|`)[{S}]*git([{S}]+-[A-Za-z-]+(=[^ ;&|]*|[{S}]+[^ ;&|]+)?)*[{S}]+"
@@ -114,7 +130,7 @@ BARE_HEAD = hookio.rx(r"git push[^;&|)]*[{S}]HEAD([{S})]|$)")
 # One match per `git push` statement in the text, to compare against what the lexer placed.
 ANY_PUSH = hookio.rx(r"git push([{S};&|)]|$)")
 
-# The fast-forward fallback (box M2): the one tracer it reads CI through, the flags it tolerates, and the proof line it requires in the PR body.
+# The fast-forward fallback (box M2): the one tracer it reads CI through and the flags it tolerates.
 # Anchored on the rediacc_hooks package, not on this file: the differential suite runs a planted copy of a guard from a temporary directory, where `__file__`'s parents name nothing in the repository.
 HOOKS_PKG = pathlib.Path(hookio.__file__).resolve().parent
 CI_TRACE = HOOKS_PKG.parents[1] / ".ci" / "scripts" / "ci" / "ci-trace.py"
@@ -131,53 +147,26 @@ if _GITHOOKS_SPEC is None or _GITHOOKS_SPEC.loader is None:
 githooks = importlib.util.module_from_spec(_GITHOOKS_SPEC)
 _GITHOOKS_SPEC.loader.exec_module(githooks)
 # Every field of the `gh pr view` answer the fallback reads. A missing one is refused by name (65f2a27e.2: it used to read "PR #None").
-PR_FIELDS = ("number", "state", "headRefOid", "body")
+PR_FIELDS = ("number", "state", "headRefOid", "labels")
+# The submodule fallback's reads (conditions d' and e'): its own PR, the console PR for the same branch, and the review threads, which `gh pr view` does not expose.
+SUB_PR_FIELDS = ("number", "state", "headRefName", "headRefOid", "mergeStateStatus")
+CONSOLE_PR_FIELDS = ("number", "state")
+SUB_URL = re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
+ORIGIN_SSH_URL = re.compile(
+    r"^(?:ssh://)?git@github\.com[:/]([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$"
+)
+THREADS_QUERY = (
+    "query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name)"
+    "{pullRequest(number:$number){reviewThreads(first:100){totalCount nodes{isResolved}}}}}"
+)
 
 MESSAGE = (
     "BLOCKED: this pushes straight to a PROTECTED branch (main). Direct pushes bypass code review and required status checks -- which is exactly what happened on 2026-09-22, when a script run through this tool's own Bash access (update-homebrew-tap.sh's update_submodule_pointer()) ran `git push origin HEAD:main` from the real working checkout, GitHub let it through as an admin bypass, and the branch's open PR auto-flipped to MERGED with red CI on its last several runs.\n"
     "\n"
     "Refused in every spelling: explicit (`git push origin main`, `HEAD:main`, `refs/heads/main`, `:main`, `--delete main`, `--all`, with or without `-C`/`-c` before `push`) or implicit (a bare `git push` / `git push origin` / `git push origin HEAD` while this checkout is ON main).\n"
     "\n"
-    "Land through the PR: `gh pr merge <n> --rebase --auto` (.claude/commands/pr-merge.md). The GitLab mirror push of step 6b (operator ruling 2026-10-03) is admitted as `git push gitlab refs/heads/main:refs/heads/main --follow-tags` (or `main:main`), nothing forced, from the console checkout, where `gitlab` is the console mirror and local `main` is exactly `origin/main`. The ONE admitted direct push to GitHub (operator ruling 2026-10-02) is the fast-forward fallback for a PR GitHub cannot rebase: `git push origin origin/<MMDD-N branch>:main` (or `<branch>:main`, or `<sha>:main`), one refspec, no force/lease/`+`/delete/tags, from the console checkout (on any branch: the PR is read from the source, not the checkout), where the commit is the branch's pushed tip AND its open PR's head, `origin/main` is its ancestor, CI Complete is SUCCESS on it (read through .ci/scripts/ci/ci-trace.py), and the PR body names its plan (`Plan: agent/plans/PLAN-<slug>.md`; several under `turbo: on` in agent/plans/QUEUE.md at that commit) with every box ticked, or carries an `Operational-Reason:` line."
+    "Land through the PR: `gh pr merge <n> --rebase --auto` (.claude/commands/r-land.md). The GitLab mirror push of step 6b (operator ruling 2026-10-03) is admitted as `git push gitlab refs/heads/main:refs/heads/main --follow-tags` (or `main:main`), nothing forced, from the console checkout, where `gitlab` is the console mirror and local `main` is exactly `origin/main`. The ONE admitted direct push to GitHub (operator ruling 2026-10-02) is the fast-forward fallback for a PR GitHub cannot rebase: `git push origin origin/<MMDD-N branch>:main` (or `<branch>:main`, or `<sha>:main`), one refspec, no force/lease/`+`/delete/tags, from the console checkout (on any branch: the PR is read from the source, not the checkout), where the commit is the branch's pushed tip AND its open PR's head, `origin/main` is its ancestor, CI Complete is SUCCESS on it (read through .ci/scripts/ci/ci-trace.py), and the plan gate holds at that commit: no plan group it lights or reopens has an open box, or the PR carries the `operational-reason` label. In a submodule the same push is admitted from its own directory (`git -C private/<sm> push origin <branch or sha>:main`) when the commit is its pushed tip and a fast-forward, the submodule PR for that branch is OPEN with that head, CLEAN and with no unresolved review thread, and the console PR for the same branch is OPEN. The agent hotfix push (operator ruling 2026-12-05) is `git push origin main` from the console checkout, nothing forced, when every commit between `origin/main` and local `main` is a well-formed `[hotfix]` citing a red Console CI or CD run on `main` (`Hotfix-Evidence: <run id or actions/runs URL>`), a ci:quick receipt admits the pushed tree, and `core.hooksPath` carries the `pre-push` hook that writes its row to agent/ledgers/hotfix-pushes.jsonl."
 )
-
-EDGE_CASES = [
-    ("the incident's own shape", "git push origin HEAD:main"),
-    ("a bare destination name", "git push origin main"),
-    ("an explicit source, destination main", "git push origin 0914-1:main"),
-    ("the refs-qualified long form", "git push origin refs/heads/main"),
-    ("the empty-source delete form", "git push origin :main"),
-    ("the flagged delete form", "git push origin --delete main"),
-    ("--all pushes every branch, main included", "git push --all origin"),
-    ("a bare push with no refspec at all", "git push"),
-    ("a remote with no refspec", "git push origin"),
-    ("HEAD with no colon aliases the current branch's own name", "git push origin HEAD"),
-    ("a wrapper payload is still scanned", 'eval "git push origin main"'),
-    # Controls: none of these are this guard's business.
-    ("an ordinary push to a feature branch", "git push origin 0914-1"),
-    ("a branch merely prefixed with main", "git push origin main-2"),
-    ("a branch merely suffixed onto main", "git push origin not-main"),
-    ("an explicit non-main destination overrides ambiguity", "git push origin feature-x"),
-    ("a dry run publishes nothing", "git push --dry-run origin main"),
-    ("tags only, no branch ref moves", "git push --tags origin"),
-    ("prose about pushing is not a push", "echo 'never push straight to main'"),
-    ("git pull is not git push", "git pull --rebase"),
-    (
-        "cd into a submodule pushing its own feature branch",
-        "cd private/renet && git push origin 0914-1",
-    ),
-    # Global options before `push` (measured rc 0 on 2026-10-02), and a dry run beside a real push.
-    ("-C before push, destination main", "git -C . push origin HEAD:main"),
-    ("-c before push, destination main", "git -c a=b push origin main"),
-    ("a dry run beside a real push", "git push --dry-run origin x; git push origin HEAD:main"),
-    # M2: the fallback's shape refused before any gh read (no PR world here, so every spelling refuses).
-    ("M2 the fallback shape with --force", "git push --force origin 0914-1:main"),
-    ("M2 the fallback shape with two refspecs", "git push origin 0914-1:main 0914-1"),
-    # The GitLab mirror push: no fixture here carries a `gitlab` remote, so every spelling refuses; the admitted worlds are in this guard's own suite.
-    ("mirror the 6b spelling", "git push gitlab refs/heads/main:refs/heads/main --follow-tags"),
-    ("mirror with --force", "git push --force gitlab main:main"),
-    ("mirror a bare --mirror push", "git push --mirror gitlab"),
-]
 
 
 # THE LANDING TREE IS THIS CHECKOUT TOO (agent/plans/PLAN-two-track-merge-dev.md, box LT12). With a landing record the main checkout and the landing tree are both bound (`commit_policy.bound_trees`): a push typed in either is judged from either root (`commit_policy.foreign_only` reads both as this checkout, box LT11), and the mirror push and the fast-forward fallback are admitted from either tree's own toplevel (`_console_tree`). Before this a push in the landing tree from the development root was skipped as a scratch repository's, every spelling of `main` included, and the admitted fallback typed there from the landing root's sibling was refused. Planted, the admission reads the session root alone again; the scope half is planted in the suite as a `bound_trees` mutant, since it lives in commit_policy.
@@ -185,7 +174,7 @@ TWO_TREE_DEFECT = ("trees = commit_policy.bound_trees(root)", "trees = [root]")
 
 
 def _console_tree(repo, root):
-    """Whether `repo` is the toplevel of one of the bound trees itself (a submodule of one is not: it has no mirror and no fallback)."""
+    """Whether `repo` is the toplevel of one of the bound trees itself (a submodule of one is not: it has no mirror, and its fallback is `_submodule_repo`'s)."""
     trees = commit_policy.bound_trees(root)
     return bool(repo) and os.path.realpath(repo) in {os.path.realpath(t) for t in trees}
 
@@ -194,7 +183,7 @@ def _count(pattern, text, distinct=False):
     compiled = re.compile(pattern)
     records, _ = hookio._records(text)
     if distinct:
-        # `shellscan.scan_target` appends a wrapper's payload as a record of its own, so `timeout 120 git push gitlab main:main` shows the same statement twice (measured 2026-10-03: the step-6b spelling inside pr-merge.md's own timeout wrapper was refused as "2 pushes"). The lexer's count of runs still catches two real pushes, identical or not.
+        # `shellscan.scan_target` appends a wrapper's payload as a record of its own, so `timeout 120 git push gitlab main:main` shows the same statement twice (measured 2026-10-03: the step-6b spelling inside r-land.md's own timeout wrapper was refused as "2 pushes"). The lexer's count of runs still catches two real pushes, identical or not.
         return len({m.group(0) for record in records for m in compiled.finditer(record)})
     return sum(len(list(compiled.finditer(record))) for record in records)
 
@@ -240,33 +229,50 @@ def _dry_run_only(cmd, text_scan):
     return all(_parsed(run).on("dry-run") for run in pushes)
 
 
-def _gh_pr(live):
-    """(pr dict, "") for the live branch's PR, or (None, why not)."""
+def _gh_json(args):
+    """(decoded JSON, "") from `gh <args>`, or (None, why not): every gh read of the fallback goes through here.
+
+    A transient 5xx is retried within the hook's budget (two attempts, one 2 s pause, `rediacc_ci.core.gh_retry.retry_transient`, as block_merge_with_unpushed does); a 4xx answers at once. A retry helper that cannot be imported is a refusal, never a one-shot read.
+    """
     try:
-        proc = subprocess.run(
-            ["gh", "pr", "view", live, "--repo", GH_REPO, "--json", "number,state,headRefOid,body"],
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        return None, "`gh pr view %s` could not run (%s)" % (live, exc)
-    if proc.returncode != 0:
-        err = (proc.stderr or proc.stdout or "").strip().split("\n")[0][:160]
-        return None, "no PR for `%s` could be read (gh: %s)" % (live, err or proc.returncode)
+        retry = syspath.import_from_ci("rediacc_ci.core.gh_retry")
+    except ImportError as exc:
+        return None, "gh_retry could not be imported (%s)" % str(exc)[:120]
+
+    def once():
+        try:
+            done = subprocess.run(
+                ["gh", *args], capture_output=True, text=True, timeout=30, check=False
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return 127, "", "gh could not run (%s)" % exc
+        return done.returncode, done.stdout, done.stderr or done.stdout or ""
+
+    rc, out, err = retry.retry_transient(
+        once,
+        lambda r: None if r[0] == 0 else (r[2] or "failed"),
+        attempts=GH_READ_ATTEMPTS,
+        sleep=lambda _scheduled: time.sleep(GH_READ_PAUSE_S),
+    )
+    if rc != 0:
+        return None, "gh: %s" % (err.strip().split("\n")[0][:160] or rc)
     try:
-        pr = json.loads(proc.stdout)
+        return json.loads(out), ""
     except ValueError:
-        return None, "`gh pr view %s` returned no JSON" % live
+        return None, "gh returned no JSON"
+
+
+def _gh_pr(branch, repo=GH_REPO, fields=PR_FIELDS):
+    """(pr dict, "") for the PR of `branch` in the GitHub repository `repo`, carrying every one of `fields`, or (None, why not)."""
+    view = "gh pr view %s --repo %s" % (branch, repo)
+    pr, why = _gh_json(["pr", "view", branch, "--repo", repo, "--json", ",".join(fields)])
+    if why:
+        return None, "no PR for `%s` in %s could be read (%s)" % (branch, repo, why)
     if not isinstance(pr, dict):
-        return None, "`gh pr view %s` returned no PR" % live
-    missing = [f for f in PR_FIELDS if f not in pr or pr[f] is None]
+        return None, "`%s` returned no PR" % view
+    missing = [f for f in fields if f not in pr or pr[f] is None]
     if missing:
-        return None, "`gh pr view %s` answered without %s" % (
-            live,
-            ", ".join("`%s`" % f for f in missing),
-        )
+        return None, "`%s` answered without %s" % (view, ", ".join("`%s`" % f for f in missing))
     return pr, ""
 
 
@@ -359,13 +365,19 @@ def ff_fallback_refusal(ev, cmd, scan, text_scan):
     remote, refspec = positionals
     if remote != "origin":
         return "the remote is `%s`, not origin" % remote
+    if _hotfix_refspec(refspec):
+        return _hotfix_refusal(ev, run)
     src, colon, dst = refspec.partition(":")
     if refspec.startswith("+") or not colon or not src or dst not in MAIN_NAMES:
         return "the refspec `%s` is not `<live branch or sha>:main`" % refspec
     root = ev.project_dir
     repo = commit_policy.run_repo(run, ev.field("cwd") or root)
+    # A registered submodule has the fallback too (conditions a' to e'), judged against its own GitHub repository; any other repository has none.
+    sub_repo = ""
     if not _console_tree(repo, root):
-        return "only the console checkout's own main has the fallback"
+        sub_repo, why = _submodule_repo(repo, root)
+        if why:
+            return why
     # THE BRANCH COMES FROM THE PUSHED SOURCE, NEVER FROM THE CHECKOUT (worklist #c1474aae). On 2026-10-08 the operator parked 1007-1's local commits onto a new branch 1008-1, and `git push origin origin/1007-1:main` was refused as "not the live branch 1008-1" although every condition held for PR #599's head 6779389a9. What moves `main` is the commit the refspec names, so that commit, and the PR whose head it is, are the whole question.
     named = _source_branch(src)
     if named is None and not SHA.match(src):
@@ -401,11 +413,43 @@ def ff_fallback_refusal(ev, cmd, scan, text_scan):
     # A sha names no branch, so every MMDD-N branch whose pushed tip it is gets asked for its open PR; the first that passes every remaining condition admits the push.
     reasons = []
     for branch in pushed:
-        why = _pr_refusal(repo, branch, sha)
+        why = (
+            _submodule_pr_refusal(sub_repo, branch, sha)
+            if sub_repo
+            else _pr_refusal(repo, branch, sha)
+        )
         if not why:
             return ""
         reasons.append(why)
     return "; ".join(reasons) or "`%s` is no MMDD-N branch's pushed tip" % sha[:12]
+
+
+def _hotfix_refspec(refspec):
+    """Whether a refspec sends local `main` to `main` and nothing else (`main`, `refs/heads/main`, or the two joined by a colon): the agent hotfix push's one shape. A `+` (forced) refspec never is."""
+    src, colon, dst = refspec.partition(":")
+    return src in MAIN_NAMES and (not colon or dst in MAIN_NAMES)
+
+
+def _hotfix_refusal(ev, run):
+    """ "" when this push is the agent hotfix push (operator ruling ASKED 2026-12-05, worklist #c5ade565 (b)), else why not. The predicate is `git/hotfix_push.py`, which the git-level `pre-push` hook applies again before it writes the ledger row."""
+    root = ev.project_dir
+    repo = commit_policy.run_repo(run, ev.field("cwd") or root)
+    if not _console_tree(repo, root):
+        return "the agent hotfix push is the console checkout's own `main`"
+    tip = commit_policy.git(["rev-parse", "--verify", "-q", "refs/heads/main^{commit}"], cwd=repo)
+    base = commit_policy.git(
+        ["rev-parse", "--verify", "-q", "refs/remotes/origin/main^{commit}"], cwd=repo
+    )
+    if not tip or not base:
+        return "local `main` or `origin/main` does not resolve here"
+    try:
+        hp = githooks.hotfix_module()
+    except (ImportError, OSError, SystemExit, AttributeError) as exc:
+        return "UNCHECKED: the hotfix predicate could not be loaded (%s)" % str(exc)[:160]
+    why = hp.hooks_refusal(repo)
+    if not why:
+        why, _facts = hp.hotfix_refusal(repo, base, tip)
+    return "not the agent hotfix push: %s" % why if why else ""
 
 
 def _source_branch(src):
@@ -431,10 +475,141 @@ def _pr_refusal(repo, branch, sha):
             pr.get("number"),
             str(pr.get("headRefOid"))[:12],
         )
-    plan = plan_gate.plan_merge_refusal(repo, pr.get("body"), rev=sha)
+    plan = plan_gate.plan_merge_refusal(repo, pr.get("labels"), rev=sha, pr=pr.get("number"))
     if plan:
         return "PR #%s fails the plan gate: %s" % (pr.get("number"), plan)
     return _ci_green(branch, pr.get("number"), sha)
+
+
+def _github_slug(url):
+    """The lower-cased `owner/name` of a github.com remote URL (https, `git@github.com:` or `ssh://git@github.com/`), "" for any other."""
+    match = SUB_URL.match(url) or ORIGIN_SSH_URL.match(url)
+    return ("%s/%s" % match.group(1, 2)).lower() if match else ""
+
+
+def _redact_url(url):
+    """`url` without any `user:token@` credentials, so a refusal that names an origin never echoes a secret embedded in it (review 0a034214.2)."""
+    # Greedy up to the LAST `@` before the first `/`: a credential may itself contain `@` (review 5def89ce.1).
+    return re.sub(r"^([a-z][a-z0-9+.-]*://)[^/]*@", r"\1", url, flags=re.IGNORECASE)
+
+
+def _submodule_repo(repo, root):
+    """("<owner>/<name>", "") for the GitHub repository of the submodule a bound tree's `.gitmodules` registers at `repo`, else ("", why not). The owner must be the console's own, the URL is read from `.gitmodules`, and the submodule's `origin` (where the push lands) must name that same repository."""
+    if not repo:
+        return "", "the pushing repository cannot be read"
+    tree = commit_policy.owning_tree(repo, commit_policy.bound_trees(root))
+    if tree is None or os.path.realpath(tree) == os.path.realpath(repo):
+        return "", (
+            "only the console checkout and the submodules its `.gitmodules` registers have the fallback"
+        )
+    rel = os.path.relpath(os.path.realpath(repo), os.path.realpath(tree))
+    listing = commit_policy.git(
+        ["config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$"],
+        cwd=tree,
+        foreign=True,
+    )
+    for line in (listing or "").splitlines():
+        key, _, path = line.partition(" ")
+        if os.path.normpath(path.strip()) != rel:
+            continue
+        url = commit_policy.git(
+            ["config", "-f", ".gitmodules", "--get", key[: -len(".path")] + ".url"],
+            cwd=tree,
+            foreign=True,
+        )
+        match = SUB_URL.match(url or "")
+        owner = GH_REPO.split("/")[0]
+        if not match or match.group(1) != owner or "%s/%s" % match.group(1, 2) == GH_REPO:
+            return "", "the submodule `%s` URL `%s` is not `%s/%s/<name>`" % (
+                rel,
+                _redact_url(url or ""),
+                GH_ORIGIN,
+                owner,
+            )
+        declared = "%s/%s" % match.group(1, 2)
+        # `git -C <sub> push origin` sends to the submodule's own `origin`, which `.gitmodules` does not decide: the repository the PR is read from must be the one the push lands in.
+        # `--push --all` names every URL a push to origin reaches: `remote.origin.pushurl` when set (the fetch URL alone would let a pushurl elsewhere through, review 0a034214.1), else the fetch URL.
+        pushed_to = commit_policy.git(
+            ["remote", "get-url", "--push", "--all", "origin"], cwd=repo, foreign=True
+        )
+        urls = [u.strip() for u in (pushed_to or "").splitlines() if u.strip()]
+        stray = [u for u in urls if _github_slug(u) != declared.lower()]
+        if not urls or stray:
+            return "", (
+                "the submodule `%s` pushes to origin `%s`, not to the `.gitmodules` repository `%s`"
+                % (rel, ", ".join(_redact_url(u) for u in stray or urls) or "(no origin)", declared)
+            )
+        return declared, ""
+    return "", "`.gitmodules` names no URL for the submodule `%s`" % rel
+
+
+def _unresolved_threads(gh_repo, number):
+    """ "" when PR `number` of `gh_repo` has zero unresolved review threads, else why not. A thread list that cannot be read whole is a refusal."""
+    owner, name = gh_repo.split("/", 1)
+    data, why = _gh_json(
+        [
+            "api",
+            "graphql",
+            "-f",
+            "query=" + THREADS_QUERY,
+            "-F",
+            "owner=" + owner,
+            "-F",
+            "name=" + name,
+            "-F",
+            "number=%s" % number,
+        ]
+    )
+    if why:
+        return "the review threads of %s#%s cannot be read (%s)" % (gh_repo, number, why)
+    try:
+        threads = data["data"]["repository"]["pullRequest"]["reviewThreads"]
+        nodes, total = threads["nodes"], threads["totalCount"]
+    except (KeyError, TypeError):
+        return "the review threads of %s#%s came back without `reviewThreads`" % (gh_repo, number)
+    if not isinstance(nodes, list) or total != len(nodes):
+        return "%s#%s has %s review thread(s) and they could not all be read" % (
+            gh_repo,
+            number,
+            total,
+        )
+    unresolved = sum(1 for node in nodes if not (node or {}).get("isResolved"))
+    if unresolved:
+        return "%s#%s has %d unresolved review thread(s)" % (gh_repo, number, unresolved)
+    return ""
+
+
+def _submodule_pr_refusal(gh_repo, branch, sha):
+    """ "" when `sha` is the head of the OPEN, CLEAN PR for `branch` in the submodule's `gh_repo` with no unresolved review thread, and the console PR for `branch` is OPEN, else why not (conditions d' and e')."""
+    pr, why = _gh_pr(branch, gh_repo, SUB_PR_FIELDS)
+    if pr is None:
+        return why
+    number = pr["number"]
+    if pr["state"] != "OPEN":
+        return "%s#%s for `%s` is %s, not open" % (gh_repo, number, branch, pr["state"])
+    if pr["headRefName"] != branch:
+        return "%s#%s heads `%s`, not `%s`" % (gh_repo, number, pr["headRefName"], branch)
+    if pr["headRefOid"] != sha:
+        return "`%s` is not the head of %s#%s (`%s`)" % (
+            sha[:12],
+            gh_repo,
+            number,
+            str(pr["headRefOid"])[:12],
+        )
+    if pr["mergeStateStatus"] != "CLEAN":
+        return "%s#%s merge state is %s, not CLEAN" % (gh_repo, number, pr["mergeStateStatus"])
+    why = _unresolved_threads(gh_repo, number)
+    if why:
+        return why
+    console, why = _gh_pr(branch, GH_REPO, CONSOLE_PR_FIELDS)
+    if console is None:
+        return "the console PR for the same branch cannot be read: %s" % why
+    if console["state"] != "OPEN":
+        return (
+            "the console PR #%s for `%s` is %s, not open; a submodule lands first, inside the console PR's land"
+            % (console["number"], branch, console["state"])
+        )
+    return ""
 
 
 def run(ev):
@@ -462,10 +637,11 @@ def run(ev):
         return hookio.ALLOW
 
     pushes = commit_policy.git_runs(cmd, "push")
+    # The walked refspecs join the text match: `git push origin +main` names `main` behind a `+` that DEST_MAIN's left boundary does not admit, and passed this guard at rc 0 until 2026-12-05 (`block_git_force_push` refused it later in the chain).
     if (
         hookio.grep_q(DEST_MAIN, scan)
         or hookio.grep_q(ALL_BRANCHES, scan)
-        or any(_pushes_every_branch(r) for r in pushes)
+        or any(_pushes_every_branch(r) or _names_main(r) for r in pushes)
     ):
         reason = ff_fallback_refusal(ev, cmd, scan, text_scan)
         if reason == "":
@@ -480,11 +656,18 @@ def run(ev):
     if not (hookio.grep_q(BARE_PUSH, scan) or hookio.grep_q(BARE_HEAD, scan)):
         return hookio.ALLOW
 
-    # `cd "${CLAUDE_PROJECT_DIR:-.}"`, same convention as block_merge_with_unpushed.py, then
-    # resolve any `-C <dir>` / `cd <dir>` hint the command itself carries (a chained dispatcher runs several guards in one interpreter, so this reads cwd rather than changing it).
+    # The checkout whose branch is read: each push's `cd` and `-C` composed onto the tool call's `cwd` the way bash and git compose them (`_repo_scope.placed_top`), so a chained dispatcher reads the directory rather than changing it. Resolved from the project root instead, `cd ../.. && git push` typed in `<root>/packages/cli` landed in the root's grandparent, a directory naming no repository, and a push to `main` was admitted (class sweep of 2026-12-02). A doubt, or runs in different repositories, read this checkout.
     root = ev.project_dir
-    target = shellscan.target_root(scan, root, verb="push", cmd=cmd)
-    git_root = target if target != "" else root
+    cwd = ev.field("cwd")
+    expected = _repo_scope.text_matches(GIT_PUSH_AT_CMD, text_scan)
+    target = _repo_scope.placed_top(
+        cmd,
+        cwd if cwd and os.path.isabs(cwd) else root,
+        _repo_scope.verb_is("push"),
+        expected,
+        root,
+    )
+    git_root = target or root
 
     branch = hookio.git_out(["symbolic-ref", "--short", "-q", "HEAD"], cwd=git_root, want_rc=True)
     if branch is None or branch == "":

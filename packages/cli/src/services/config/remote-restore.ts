@@ -1,6 +1,6 @@
 /**
  * Restore an earlier version of a remote config (PLAN-config-sync-hardening T16, operator ruling
- * D1 "plus versioning"): `rdc config remote versions` and `rdc config remote restore <version>`.
+ * D1 "plus versioning"): `rdc vault versions` and `rdc vault restore <version>`.
  *
  * A restore never moves the server backwards. The old version is read and decrypted
  * (`GET /configs/:id/versions/:v`), then pushed as a NEW version on top of the current one through
@@ -17,6 +17,7 @@ import type {
 import { t } from '../../i18n/index.js';
 import type { RdcConfig } from '../../types/index.js';
 import { ValidationError } from '../../utils/errors.js';
+import { assertAgentMayReplace } from './field-gate.js';
 import { pullOrPurge, writeRemoteCache } from './remote-cache.js';
 
 /** The archived versions of the config, newest first. */
@@ -28,7 +29,7 @@ export function listRemoteVersions(adapter: RemoteConfigAdapter): Promise<Remote
 export function parseVersionArgument(raw: string): number {
   const version = /^[1-9]\d{0,9}$/.test(raw.trim()) ? Number(raw.trim()) : Number.NaN;
   if (!Number.isSafeInteger(version)) {
-    throw new ValidationError(t('commands.config.remote.restore.invalidVersion', { version: raw }));
+    throw new ValidationError(t('commands.vault.restore.invalidVersion', { version: raw }));
   }
   return version;
 }
@@ -55,7 +56,7 @@ export async function restoreRemoteVersion(
   const current = await pullOrPurge(adapter, configName);
   if (current.version === version) {
     throw new ValidationError(
-      t('commands.config.remote.restore.alreadyCurrent', {
+      t('commands.vault.restore.alreadyCurrent', {
         version: String(version),
         config: configName,
       })
@@ -63,6 +64,9 @@ export async function restoreRemoteVersion(
   }
   const old = await adapter.pullVersion(version);
   const content = keepAllocatorAhead(old, current);
+  assertAgentMayReplace(current.config, content);
+  const { assertAgentMayCoverMore } = await import('../backup/strategy-cover-guard.js');
+  await assertAgentMayCoverMore(current.config, content);
 
   if (!(await confirm(current.version))) return null;
 

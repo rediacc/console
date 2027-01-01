@@ -1,6 +1,6 @@
 """ci-trace.py reads the runs of ANY workflow, not only Console CI (worklist #ff7812f9).
 
-After a merge `/pr-merge` step 5 must find the CD - Release to Edge dispatch run for the merged SHA, and the read guard refuses the raw runs list while `--runs` listed Console CI only. A pins-soaked workflow_dispatch run (39902213758, PLAN-pins-command.md T11) was invisible to `--scheduled`, and `--scheduled --workflow ops-pins-soaked --run 39902213758 --wait` dropped `--run` and `--wait` without a word. Every case here drives the real `main()` with the GitHub reads faked: `_fetcher` for the runs listings, `_run_snapshot` for one run, and a recording `wl_schedred` in `sys.modules`.
+After a merge `/r-land` step 5 must find the CD - Release to Edge dispatch run for the merged SHA, and the read guard refuses the raw runs list while `--runs` listed Console CI only. A pins-soaked workflow_dispatch run (39902213758, PLAN-pins-command.md T11) was invisible to `--scheduled`, and `--scheduled --workflow ops-pins-soaked --run 39902213758 --wait` dropped `--run` and `--wait` without a word. Every case here drives the real `main()` with the GitHub reads faked: `_fetcher` for the runs listings, `_run_snapshot` for one run, and a recording `wl_schedred` in `sys.modules`.
 """
 
 import importlib.util
@@ -459,3 +459,39 @@ def test_a_crlf_workflow_name_carries_no_carriage_return(ct, tmp_path):
     (wf / "crlfempty.yml").write_bytes(b"name:\r\non: push\r\n")
     known = {k["stem"]: k["name"] for k in ct._workflows(str(tmp_path))}
     assert known == {"crlf": "CD - Release to Edge", "crlfempty": ".github/workflows/crlfempty.yml"}
+
+
+@pytest.mark.usefixtures("quiet")
+@pytest.mark.parametrize(("verdict", "rc"), [("failure", 1), ("success", 0)])
+def test_one_run_as_json_is_one_document_that_names_its_commit(
+    ct, monkeypatch, capsys, verdict, rc
+):
+    job = {"name": "Report soaked pins", "conclusion": verdict, "head_sha": "c" * 40}
+    snapshots(ct, monkeypatch, [("completed", verdict, [job])])
+    assert ct.main(["--run", "39902213758", "--json"]) == rc
+    assert json.loads(capsys.readouterr().out)["head_sha"] == "c" * 40
+
+
+@pytest.mark.usefixtures("quiet")
+def test_a_run_red_without_a_failed_job_says_why_in_its_json(ct, monkeypatch, capsys):
+    snapshots(
+        ct,
+        monkeypatch,
+        [("completed", "success", [{"name": "Build", "conclusion": "success"}])],
+        workflow=ct.wl_ci.CONSOLE_CI_WORKFLOW,
+    )
+    assert ct.main(["--run", "39902213758", "--json"]) == 1
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["failing"] == []
+    assert answer["reason"]
+
+
+@pytest.mark.usefixtures("quiet")
+def test_a_cancelled_run_without_a_failed_job_says_why_in_its_json(ct, monkeypatch, capsys):
+    snapshots(
+        ct,
+        monkeypatch,
+        [("completed", "cancelled", [{"name": "Report soaked pins", "conclusion": "success"}])],
+    )
+    assert ct.main(["--run", "39902213758", "--json"]) == 1
+    assert "cancelled" in json.loads(capsys.readouterr().out)["reason"]

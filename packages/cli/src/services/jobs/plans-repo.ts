@@ -1,5 +1,6 @@
 /** Job plans of the J4 and J16 conversion boxes: repo and backup verbs (see plans.ts). */
 
+import { WK_ETC_DIR } from '@rediacc/shared/config/well-known.generated';
 import type { JobPlan } from './plans-types.js';
 
 export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
@@ -16,16 +17,20 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     form: 'single',
     fn: 'repository_down',
     lock: 'repo-exclusive',
-    timeout: '10m',
+    timeout: '24h',
     box: 'J4',
   },
   'repo fork': {
     form: 'precondition',
     fn: 'repository_fork',
+    orFn: ['backup_push'],
     lock: 'repo-shared',
     timeout: '24h',
     box: 'J4',
+    note: 'with --to the fork runs attached and backup_push is the job; its forkArrived step prepares the copy, removes the temporary one and starts it',
     steps: [
+      'reportPushStats',
+      'forkArrived',
       'identityRefresh',
       'reconcileBackupSchedules',
       'rollbackFork',
@@ -39,7 +44,13 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-shared',
     timeout: '24h',
     box: 'J4',
-    steps: ['reportPushStats', 'recordPushBase', 'syncCommitMeta'],
+    steps: [
+      'reportPushStats',
+      'reportTransfer',
+      'renewOutdatedLicence',
+      'recordPushBase',
+      'syncCommitMeta',
+    ],
     note: 'repository_commit_meta on the target after an immutable push is the syncCommitMeta successor step (J0 Surprise 7)',
   },
   'repo pull': {
@@ -48,7 +59,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '24h',
     box: 'J4',
-    steps: ['pullDeploy'],
+    steps: ['renewOutdatedLicence', 'reportTransfer', 'pullDeploy'],
     note: '--up runs repository_up {mount:true} as the pullDeploy successor step',
   },
   'repo migrate': {
@@ -57,8 +68,8 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '24h',
     box: 'J4',
-    steps: ['migratePlacement', 'reportMigrateResult', 'migrateComplete'],
-    note: 'the source job, then the migrateComplete step runs repository_up on the target and repository_delete on the source (J0b finding 1)',
+    steps: ['moveArrived', 'reportMigrateResult', 'reportTransfer', 'moveComplete'],
+    note: 'the source job, then the moveComplete step runs repository_up on the target and repository_move_confirm on the source (J0b finding 1)',
   },
   'backup snapshot': {
     form: 'single',
@@ -66,7 +77,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-shared',
     timeout: '24h',
     box: 'J4',
-    steps: ['recordBackupRun', 'recordBackupRunFailed'],
+    steps: ['recordSnapshotRun', 'recordBackupRunFailed'],
   },
   'backup restore': {
     form: 'single',
@@ -78,9 +89,14 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
       'reconcileBackupSchedules',
       'recordBackupRun',
       'recordBackupRunFailed',
+      'reportTransfer',
       'reportRestoreStats',
       'reportRestoreDamage',
       'rollbackRestoreRegistration',
+      'ownRestoredLicence',
+      'markRestoredCopy',
+      'sayFirstBackup',
+      'sayRulesLeftBehind',
       'reportRestorePath',
       'reportRestorePathFailure',
       'restoreDeploy',
@@ -110,6 +126,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
+    steps: ['warnWhatStaysDown'],
     note: 'with -m it has no repository; overlap.go still classes it repo-exclusive, where the audit asks machine-exclusive',
   },
   'repo admin autostart list': {
@@ -119,6 +136,31 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '10m',
     box: 'J16',
     steps: ['renderAutostartList'],
+  },
+  'repo exact-browse disable': {
+    form: 'single',
+    fn: 'repository_exact_browse_disable',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderExactBrowse'],
+    note: 'with -m it runs repository_exact_browse_disable_all, which overlap.go classes machine-exclusive',
+  },
+  'repo exact-browse enable': {
+    form: 'single',
+    fn: 'repository_exact_browse_enable',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderExactBrowse'],
+  },
+  'repo exact-browse status': {
+    form: 'single',
+    fn: 'repository_exact_browse_status',
+    lock: 'read',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderExactBrowse'],
   },
   'repo admin fsck': {
     form: 'compound',
@@ -225,13 +267,24 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     steps: ['identityRefresh', 'reconcileBackupSchedules', 'rollbackCreate'],
     note: 'network_id "auto" removes the conflict-retry leg (J0b finding 8)',
   },
+  'blueprint install': {
+    form: 'precondition',
+    fn: 'repository_install',
+    lock: 'repo-exclusive',
+    timeout: '24h',
+    box: 'J16',
+    steps: ['identityRefresh', 'reconcileBackupSchedules', 'settleInstall'],
+    note: 'create, files, starts and the test of a copy are one function of renet, which takes its own work back after a failure',
+  },
   'repo delete': {
     form: 'precondition',
     fn: 'repository_delete',
+    orFn: ['repository_delete_keep', 'repository_delete_end'],
     lock: 'repo-exclusive',
-    timeout: '10m',
+    timeout: '24h',
     box: 'J16',
     steps: ['settleRepoDelete'],
+    note: 'an original goes through repository_delete_keep or, on a running week, repository_delete_end: the same lock',
   },
   'repo diff': {
     form: 'single',
@@ -265,45 +318,39 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['reportRepoGc'],
   },
-  'repo gpu grant': {
+  // PLAN-ai-security-fixes-mobile RV3: overlap.go classifies repository_freeze and repository_thaw by the repository_ prefix (repo-exclusive): both pause or resume the repository's containers.
+  'repo freeze': {
     form: 'precondition',
-    fn: 'repository_gpu_grant',
+    fn: 'repository_freeze',
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
-    steps: ['mirrorGpuGrants'],
+    steps: ['renderFreezeResult'],
   },
-  'repo gpu revoke': {
+  'repo thaw': {
     form: 'precondition',
-    fn: 'repository_gpu_revoke',
+    fn: 'repository_thaw',
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
-    steps: ['mirrorGpuGrants'],
+    steps: ['renderThawResult'],
   },
-  'repo permission grant': {
+  // PLAN-ai-security-fixes-mobile RV4: the parent is the job's repository; repo-exclusive by the repository_ prefix in overlap.go.
+  'repo route switch': {
     form: 'precondition',
-    fn: 'repository_permission_grant',
+    fn: 'repository_route_switch',
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
-    steps: ['mirrorLifecycleGrants'],
+    steps: ['renderRouteResult'],
   },
-  'repo permission revoke': {
+  'repo route reset': {
     form: 'precondition',
-    fn: 'repository_permission_revoke',
+    fn: 'repository_route_reset',
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
-    steps: ['mirrorLifecycleGrants'],
-  },
-  'repo permission show': {
-    form: 'single',
-    fn: 'repository_permission_show',
-    lock: 'read',
-    timeout: '10m',
-    box: 'J16',
-    steps: ['renderPermissionShow'],
+    steps: ['renderRouteResult'],
   },
   'repo list': {
     form: 'single',
@@ -333,9 +380,17 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     form: 'precondition',
     fn: 'repository_merge',
     lock: 'repo-exclusive',
+    timeout: '24h',
+    box: 'J16',
+    steps: ['advanceHeadCommit', 'renewOutdatedLicence'],
+  },
+  'forensics level': {
+    form: 'single',
+    fn: 'forensics_level',
+    lock: 'read',
     timeout: '10m',
     box: 'J16',
-    steps: ['advanceHeadCommit'],
+    note: `overlap.go classifies forensics_level by its default rule (read): the level file it writes under ${WK_ETC_DIR}/forensics touches none of the repository's data`,
   },
   'repo policy get': {
     form: 'single',
@@ -359,9 +414,9 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     form: 'precondition',
     fn: 'repository_promote',
     lock: 'repo-exclusive',
-    timeout: '10m',
+    timeout: '24h',
     box: 'J16',
-    steps: ['settlePromote'],
+    steps: ['settlePromote', 'renewOutdatedLicence', 'promoteStart'],
   },
   'repo prune': {
     form: 'compound',
@@ -380,7 +435,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '24h',
     box: 'J16',
     steps: ['replicateTail', 'recordReplicaSet'],
-    note: 'replica_fork on control, then the tail step: replica_attach, a licence and datastore_volumes_open per fork, then replica_publish on control',
+    note: 'replica_fork on control, then the tail step: replica_attach, a license and datastore_volumes_open per fork, then replica_publish on control',
   },
   'repo replicate refresh': {
     form: 'compound',

@@ -172,6 +172,7 @@ describe('rdc machine repair never allows an undeclared repair()', () => {
         return Promise.resolve({ ok: true });
       },
       snapshot: () => Promise.resolve({ ok: true }),
+      whyLeft: () => Promise.resolve(undefined),
       journal: () => Promise.resolve(),
       now: () => new Date('2026-11-06T12:00:00Z'),
     };

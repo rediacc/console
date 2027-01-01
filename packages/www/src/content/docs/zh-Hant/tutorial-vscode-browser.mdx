@@ -1,0 +1,61 @@
+---
+title: "在瀏覽器中使用 VS Code"
+description: "從任何瀏覽器在任何儲存庫上開啟完整的 VS Code，不需在本機安裝，並看看核心沙箱如何將它限制在儲存庫內。"
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: zh-Hant
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：在瀏覽器中使用 VS Code](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# 在瀏覽器中使用 VS Code
+
+比起終端機，您更喜歡編輯器嗎？一個指令即可從儲存庫的沙箱內提供完整的 VS Code，任何瀏覽器都能連上：Linux、macOS、Windows，甚至平板。本機不需安裝任何東西。
+
+## 運作方式
+
+![編輯器位於沙箱內](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+編輯器不是在您的筆電上執行。它在伺服器上的**儲存庫沙箱內**執行，您的瀏覽器透過 SSH 通道連到它。檔案樹、整合終端機以及您從中啟動的任何程式，看到的內容都與儲存庫所見完全相同，除此之外什麼都看不到。
+
+## 步驟 1：連線
+
+<TutorialStep number={1} />
+
+第一次連線時，會在機器上安裝開放原始碼的編輯器伺服器（經校驗碼驗證，以唯讀方式共用）。之後重新連線會沿用正在執行的伺服器。
+
+隨時可以管理它：
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## 步驟 2：在瀏覽器中工作
+
+建立資料夾和檔案、編輯、儲存。所有內容直接寫入儲存庫。整合終端機也能使用，並受到與 `rdc term` 相同的沙箱限制。
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## 步驟 3：邊界是真實的
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+這些拒絕來自核心，而不是設定。在沙箱內執行的任何程式（編輯器、終端機、建置工具、AI 代理程式）都止步於儲存庫的邊界。
+
+> **使用本機 VS Code？** `rdc vscode connect my-app`（不加 `--browser`）會透過 Remote-SSH，在您已安裝的 VS Code 中開啟同一個儲存庫。
+
+---
+
+下一篇：[分叉儲存庫](/zh-Hant/docs/tutorial-forking)。

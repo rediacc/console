@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * CI freshness check for `packages/www/src/i18n/client/*.json` and
  * `packages/www/src/i18n/client-route/*.json`.
@@ -15,11 +16,11 @@
  *   "check:ci-client-i18n": "tsx packages/www/scripts/check-client-i18n-freshness.ts --selftest && tsx packages/www/scripts/check-client-i18n-freshness.ts"
  */
 
-import { SITE_LOCALES, type SiteLocale } from '@rediacc/locales';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { CLIENT_DIRS, buildClientCatalogs, type ClientBundleName } from './generate-client-i18n.ts';
+import { SITE_LOCALES, type SiteLocale } from '@rediacc/locales';
+import { buildClientCatalogs, CLIENT_DIRS, type ClientBundleName } from './generate-client-i18n.ts';
 
 const FIX = 'npm run i18n:generate-client -w @rediacc/www';
 

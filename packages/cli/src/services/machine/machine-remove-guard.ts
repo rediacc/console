@@ -18,9 +18,12 @@
 
 import { t } from '../../i18n/index.js';
 import type { RepositoryConfig } from '../../types/index.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
 import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { deleteCommand, keyRef } from '../repo/exact-ref.js';
+import { strangersOn } from '../repo/family-apart.js';
 
 /** Names of the repositories whose placement DIRECTLY names `machineName`. */
 export function reposPlacedOnMachine(
@@ -149,6 +152,56 @@ function strategyBoundError(machineName: string, strategies: string[]): CliExitE
   );
 }
 
+/** How long a machine has to say what lives there. Two tries of a connection that nobody answers fit into it. */
+export const STRANGERS_LIMIT_MS = 20_000;
+
+/**
+ * What lives there and has another place in the config. A machine that is gone for good cannot say it, and can be removed all
+ * the same: one that fails to answer, or does not within the limit, is named with what could not be checked.
+ */
+async function strangersToName(machineName: string): Promise<string[]> {
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), STRANGERS_LIMIT_MS);
+  });
+  const answer = strangersOn(machineName).catch(() => undefined);
+  const strangers = await Promise.race([answer, limit]).finally(() => clearTimeout(timer));
+  if (strangers === undefined) {
+    outputService.warn(t('commands.machine.remove.strangersUnknown', { name: machineName }));
+  }
+  return strangers ?? [];
+}
+
+function strangersError(machineName: string, strangers: string[]): CliExitError {
+  const repos = strangers.join(', ');
+  // Only a person hears how to delete one, or how to go on without it.
+  const ways = isAiAsking()
+    ? []
+    : [
+        ...strangers.map((repo) => ({
+          description: t('commands.machine.remove.nextDelete'),
+          run: deleteCommand(keyRef(repo), machineName),
+        })),
+        {
+          description: t('commands.machine.remove.nextForce'),
+          run: `rdc machine remove ${machineName} --force`,
+        },
+      ];
+  return stateMismatch(t('commands.machine.remove.strangers', { name: machineName, repos }), {
+    details: strangers,
+    next: {
+      summary: t('commands.machine.remove.placementConflictNext'),
+      options: [
+        {
+          description: t('commands.repo.list.elsewhere.look'),
+          run: 'rdc config reconcile --dry-run',
+        },
+        ...ways,
+      ],
+    },
+  });
+}
+
 /**
  * Refuse `machine remove` (exit 12) while anything still references the machine: a cluster
  * membership (never forceable, `cluster evict` owns that), repos placed on it directly or on a
@@ -166,12 +219,22 @@ export async function guardMachineRemoval(
     throw clusterMemberError(machineName, cluster.cluster);
   }
   const placed = archiveRepos ? [] : await placedRepoNames(machineName, cfg?.state?.datastores);
+  const strangers = await strangersToName(machineName);
   const strategies = cfg?.resources?.machines?.[machineName]?.backupStrategies ?? [];
   if (!force) {
     if (placed.length > 0) throw machineRemovePlacementError(machineName, placed);
+    if (strangers.length > 0) throw strangersError(machineName, strangers);
     if (strategies.length > 0) throw strategyBoundError(machineName, strategies);
     return;
   }
+  warnForced(machineName, { placed, strangers, strategies });
+}
+
+/** `--force`: name what is left behind, one line for each kind. */
+function warnForced(
+  machineName: string,
+  { placed, strangers, strategies }: Record<'placed' | 'strangers' | 'strategies', string[]>
+): void {
   if (placed.length > 0) {
     outputService.warn(
       t('commands.machine.remove.forceDangling', {
@@ -180,6 +243,10 @@ export async function guardMachineRemoval(
         repos: placed.join(', '),
       })
     );
+  }
+  if (strangers.length > 0) {
+    const repos = strangers.join(', ');
+    outputService.warn(t('commands.machine.remove.strangersForce', { name: machineName, repos }));
   }
   if (strategies.length > 0) {
     outputService.warn(

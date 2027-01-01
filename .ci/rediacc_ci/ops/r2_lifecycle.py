@@ -6,7 +6,10 @@ Modes: `apply` (default; idempotent, a rule whose name and values already match 
 
 Safety: only buckets in `ALLOWED_BUCKETS` are ever written. A name matching `PROTECTED_PATTERNS` (any name holding `backups` or `configs`) is refused before any call, because the account Worker's chunk GC is authoritative there and a lifecycle expiry would delete a chunk the index still references. `list` and `check` read the rules of every protected bucket (read-only) and report anything beyond the platform default as PLANTED.
 
-Auth is `cf_auth.resolve` (a ready `CF_MANAGEMENT_TOKEN`, or the Global API Key pair, from which a token carrying Workers R2 Storage Write is minted and self-destructed). The token reaches wrangler only through its environment, never argv.
+Auth is `cf_auth.resolve_scoped("r2-lifecycle")`: the per-job token the `r2-lifecycle` profile binds as `CF_JOB_TOKEN` (used as supplied, never deleted), else a ready `CF_MANAGEMENT_TOKEN`, else the Global API Key pair (break-glass, `CF_BREAK_GLASS=1`), from which a token carrying Workers R2 Storage Write is minted and self-destructed. The token reaches wrangler only through its environment, never argv. Run it under its own profile:
+
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile r2-lifecycle -- \\
+        env PYTHONPATH=.ci python3 -m rediacc_ci.ops.r2_lifecycle [apply|list|check]
 """
 
 from __future__ import annotations
@@ -364,7 +367,7 @@ def main(argv: list[str]) -> int:
             log.error(str(exc))
             return 2
     try:
-        auth = cf_auth.resolve(cf_auth.DEFAULT_ACCOUNT_ID)
+        auth = cf_auth.resolve_scoped("r2-lifecycle", cf_auth.DEFAULT_ACCOUNT_ID)
     except cf_auth.CfAuthError as exc:
         log.error(str(exc))
         return 1

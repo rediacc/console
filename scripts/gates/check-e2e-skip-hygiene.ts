@@ -43,6 +43,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { envRoot } from '../lib/repo-root.js';
 
 // ANCHORED ON THIS FILE, not on the caller's working directory. This read `process.env.E2E_HYGIENE_ROOT ?? process.cwd()`, which check:ci-gate-cwd-independence did not see: its pattern only matched cwd as the FIRST argument of path.resolve/join, so the commonest shape of its own rule passed. The seam is preserved -- E2E_HYGIENE_ROOT still overrides -- but the default is derived
@@ -79,9 +80,77 @@ function topologySubdirs(): string[] {
     .sort();
 }
 
-/** Extract the string entries of the base config's testIgnore array. */
+/**
+ * The ONE computed testIgnore this gate reads: every subdirectory of tests/, as `**\/<dir>/**` (packages/e2e-tests/playwright.config.ts since 1144ac67eb, so a new topology subdir cannot be forgotten):
+ *
+ *   testIgnore: fs.readdirSync(path.join(__dirname, 'tests'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `**\/${e.name}/**`)
+ *
+ * The shape is matched exactly (whitespace aside, any one identifier for the arrow parameter), and the subdirectories are read from disk the way the config reads them, so the gate sees what Playwright sees. Any other computed form is still refused as unreadable: a looser reading would count files as ignored that the real config does not ignore.
+ */
+const COMPUTED_SUBDIR_IGNORE =
+  /testIgnore:\s*fs\s*\.readdirSync\(\s*path\.join\(\s*__dirname\s*,\s*'tests'\s*\)\s*,\s*\{\s*withFileTypes:\s*true\s*\}\s*\)\s*\.filter\(\s*\(\s*(\w+)\s*\)\s*=>\s*\1\.isDirectory\(\)\s*\)\s*\.map\(\s*\(\s*(\w+)\s*\)\s*=>\s*`\*\*\/\$\{\2\.name\}\/\*\*`\s*\)/g;
+
+/** The patterns the computed form yields, or null when the source does not carry it. */
+function computedSubdirIgnores(src: string): string[] | null {
+  COMPUTED_SUBDIR_IGNORE.lastIndex = 0;
+  if (!COMPUTED_SUBDIR_IGNORE.test(src)) return null;
+  return readdirSync(TESTS_DIR, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => `**/${e.name}/**`);
+}
+
+/**
+ * The helper form the base config carries since ff97836692: `testIgnore: subdirectoryIgnores(__dirname)`, imported from `./src/utils/suiteDirs`. The gate imports that same module and calls it on the same directory, so it reads exactly what Playwright reads; the helper throws for a subdirectory no `playwright.<suite>.config.ts` owns, and that throw is a failure here, as it fails the config load.
+ */
+const HELPER_CALL = /testIgnore:\s*subdirectoryIgnores\(\s*__dirname\s*\)/;
+const HELPER_IMPORT =
+  /import\s*\{[^}]*\bsubdirectoryIgnores\b[^}]*\}\s*from\s*['"]\.\/src\/utils\/suiteDirs(?:\.js|\.ts)?['"]/;
+
+/** Every playwright*.config.ts of the package, the base config included. */
+function playwrightConfigs(): string[] {
+  return readdirSync(E2E)
+    .filter((e) => /^playwright.*\.config\.ts$/.test(e))
+    .map((e) => join(E2E, e));
+}
+
+type SuiteDirsModule = { subdirectoryIgnores: (packageDir: string) => string[] };
+
+/** The helper module, imported once by `loadHelper` before `main`, and only when a config calls it (a fixture tree without the helper has no such file). */
+let suiteDirs: SuiteDirsModule | null = null;
+
+async function loadHelper(configPaths: string[]): Promise<void> {
+  if (!configPaths.some((c) => HELPER_CALL.test(readFileSync(c, 'utf8')))) return;
+  suiteDirs = (await import(
+    pathToFileURL(join(E2E, 'src/utils/suiteDirs.ts')).href
+  )) as SuiteDirsModule;
+}
+
+/** The patterns the helper yields, or null when the source does not call it. */
+function helperSubdirIgnores(src: string, configPath: string): string[] | null {
+  if (!HELPER_CALL.test(src)) return null;
+  if (!HELPER_IMPORT.test(src) || suiteDirs === null) {
+    console.error(
+      `FAIL: ${configPath} calls subdirectoryIgnores(__dirname) without importing it from ./src/utils/suiteDirs, so the gate cannot read what it returns`
+    );
+    return process.exit(1);
+  }
+  try {
+    return suiteDirs.subdirectoryIgnores(E2E);
+  } catch (err) {
+    console.error(
+      `FAIL: ${configPath}'s testIgnore throws, so the config does not load: ${(err as Error).message}`
+    );
+    return process.exit(1);
+  }
+}
+
+/** Extract the string entries of the base config's testIgnore array (or one of its two computed forms). */
 function baseTestIgnore(): string[] {
   const src = readFileSync(BASE_CONFIG, 'utf8');
+  const helper = helperSubdirIgnores(src, BASE_CONFIG);
+  if (helper) return helper;
+  const computed = computedSubdirIgnores(src);
+  if (computed) return computed;
   const m = src.match(/testIgnore:\s*\[([^\]]*)\]/s);
   if (!m) {
     console.error(`FAIL: could not find a testIgnore array in ${BASE_CONFIG}`);
@@ -162,8 +231,17 @@ function quoted(src: string): string[] {
 /**
  * String entries of every `key: [..]` / `key: '..'` occurrence (top level and per project). A value this reader cannot enumerate (a RegExp literal, a variable, a call) makes the gate FAIL: falling back to Playwright's default pattern would count files as selected that the real matcher rejects.
  */
-function configValues(src: string, key: string): string[] {
+function configValues(configSrc: string, key: string, configPath: string): string[] {
   const out: string[] = [];
+  // A computed testIgnore (the helper call or the readdirSync form) is read for what it is, then blanked to an empty array so the string reader below sees only literals.
+  const helper = key === 'testIgnore' ? helperSubdirIgnores(configSrc, configPath) : null;
+  const computed = helper ?? (key === 'testIgnore' ? computedSubdirIgnores(configSrc) : null);
+  if (computed) out.push(...computed);
+  const src = helper
+    ? configSrc.replace(HELPER_CALL, 'testIgnore: []')
+    : computed
+      ? configSrc.replace(COMPUTED_SUBDIR_IGNORE, 'testIgnore: []')
+      : configSrc;
   const unreadable = (what: string): never => {
     console.error(
       `FAIL: ${key} is not a string or an array of strings (${what.slice(0, 60)}); this gate cannot read it`
@@ -192,10 +270,10 @@ function selectedBy(configPath: string, files: string[]): Set<string> {
   const dirM = src.match(/testDir:\s*['"]\.\/tests(?:\/([^'"]+))?['"]/);
   if (!dirM) return new Set();
   const sub = dirM[1] ? `${dirM[1].replace(/\/$/, '')}/` : '';
-  const declared = configValues(src, 'testMatch').map(globToRegExp);
+  const declared = configValues(src, 'testMatch', configPath).map(globToRegExp);
   // No testMatch means Playwright's own default, every *.spec / *.test script.
   const matchers = declared.length > 0 ? declared : [/\.(?:spec|test)\.[cm]?[jt]sx?$/];
-  const ignorers = configValues(src, 'testIgnore').map(globToRegExp);
+  const ignorers = configValues(src, 'testIgnore', configPath).map(globToRegExp);
   const selected = new Set<string>();
   for (const f of files) {
     if (!f.startsWith(sub)) continue;
@@ -224,9 +302,7 @@ function unselectedTests(): string[] {
     );
     process.exit(1);
   }
-  const configs = readdirSync(E2E)
-    .filter((e) => /^playwright.*\.config\.ts$/.test(e))
-    .map((e) => join(E2E, e));
+  const configs = playwrightConfigs();
   const selected = new Set<string>();
   for (const c of configs) for (const f of selectedBy(c, files)) selected.add(f);
   return files.filter((f) => !selected.has(f) && !DELIBERATE_OMISSIONS.has(f));
@@ -270,4 +346,5 @@ function main(): void {
   console.log(`OK: all ${subdirs.length} topology subdir(s) excluded from the base worker run.`);
 }
 
+await loadHelper(playwrightConfigs());
 main();

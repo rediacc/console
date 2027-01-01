@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: fr
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Pensez-y comme une clé USB pour la production : un fichier au repos, un serveur
 
 ![Un fichier chiffré se monte en dossier isolé](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-Sur disque, c'est une seule image chiffrée. Une fois montée, vous obtenez :
+Sur disque, il est chiffré avec sa propre clé. Une fois monté, vous obtenez :
 
 - Un daemon Docker dédié (distinct de celui de l'hôte)
 - Les données d'application à l'intérieur du volume chiffré
-- Des adresses IP loopback qui n'entrent pas en conflit avec quoi que ce soit d'autre sur la machine
+- Ses propres adresses IP, qui n'entrent pas en conflit avec quoi que ce soit d'autre sur la machine
 
 Les dépôts se déplacent. Copiez-en un entre machines, sauvegardez-le, ou forkez-le (les forks sont quasi-instantanés et en temps constant : un dépôt de 100 Go se forke aussi vite qu'un de 1 Go). Chaque dépôt est isolé de tous les autres sur le même serveur. Cet isolement est le but recherché.
 

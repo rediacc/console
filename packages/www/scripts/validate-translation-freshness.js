@@ -4,9 +4,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { localesOn, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import matter from 'gray-matter';
-
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { helpStaysEnglish } from './lib/english-help.js';
+import { isEnglishOnly } from './lib/english-only.js';
 import {
   detectChangedFiles,
   getFileAtCommit,
@@ -21,16 +22,6 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 export const SUPPORTED_LANGUAGES = NON_ENGLISH_LOCALES;
 const COLLECTIONS = ['docs', 'blog'];
 const SOURCE_PREFIX_RE = /^packages\/www\/src\/content\/(docs|blog)\/en\/.+\.mdx?$/;
-// The cli/ directory is auto-generated from CLI --help output and cannot be translated line-by-line, so it stays excluded. NO other entries belong here: every other English doc must have full translations in all supported languages, enforced by the freshness check below. Adding new entries here is an i18n debt sink and will be rejected in review.
-//
-// The one temporary exception is siem-integration.md — this branch (feat/audit-events-siem) ships the English source first and the translations land in a follow-up via the normal localization pipeline. Remove this entry as soon as the 12 translations are in place.
-const EXCLUDED_EN_PATHS = {
-  docs: ['packages/www/src/content/docs/en/siem-integration.md'],
-  blog: [
-    'packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md', // pending translation; remove after the 12 langs land
-  ],
-};
-
 function normalizeText(input) {
   return (
     String(input ?? '')
@@ -56,13 +47,10 @@ function countPaddingCommentLines(body) {
 }
 
 function isExcludedEnglishPath(relPath) {
-  for (const collection of COLLECTIONS) {
-    const prefixes = EXCLUDED_EN_PATHS[collection] ?? [];
-    if (prefixes.some((p) => relPath.startsWith(p))) {
-      return true;
-    }
-  }
-  return false;
+  return COLLECTIONS.some((collection) => {
+    const prefix = `packages/www/src/content/${collection}/en/`;
+    return relPath.startsWith(prefix) && isEnglishOnly(collection, relPath.slice(prefix.length));
+  });
 }
 
 export function computeSourceHash(frontmatter, body) {
@@ -77,6 +65,48 @@ export function computeSourceHash(frontmatter, body) {
 
   const digest = crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
   return digest.slice(0, 16);
+}
+
+/** What `computeSourceHash` covers, and what only one of the two pages has or says for itself. */
+const NOT_COMPARED = new Set([
+  ...['title', 'description', 'category', 'author', 'tags'],
+  ...['language', 'proofs', 'sourceHash', 'sourceCommit', 'translatedFrom'],
+]);
+
+/** The fields outside the hash that a person translates (the reader contract of a post, content.config.ts). */
+const TRANSLATED = new Set(['audience', 'readerProblem', 'benefit']);
+
+/** The front matter of the English page that a translation was made from, or null when it is not at hand. */
+function englishBefore(repoRoot, enRel, translated) {
+  const commit = String(translated.sourceCommit ?? '').trim();
+  const raw = /^[0-9a-f]{7,40}$/.test(commit) ? getFileAtCommit(repoRoot, commit, enRel) : null;
+  if (!raw) return null;
+  try {
+    return matter(raw).data;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether a translation is up to date without a change. It names the hash of this English text, and no field that the hash
+ * leaves out has changed. A translated field is compared with the English one that it was made from: what the translation says
+ * proves nothing, since a word can be the same in both languages. Without that English page it has to be looked at. Every other
+ * field, such as the order, is the same in both pages.
+ */
+function isUpToDate(english, translated, expectedHash, before) {
+  if (String(translated.sourceHash ?? '').trim() !== expectedHash) return false;
+  const isSame = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+  const fields = [...new Set([...Object.keys(english), ...Object.keys(translated)])].filter(
+    (field) => !NOT_COMPARED.has(field)
+  );
+  if (!fields.every((field) => TRANSLATED.has(field) || isSame(english[field], translated[field])))
+    return false;
+  const own = fields.filter((field) => TRANSLATED.has(field));
+  if (own.length === 0) return true;
+  if (!own.every((field) => field in english && field in translated)) return false;
+  const old = before();
+  return old !== null && own.every((field) => isSame(english[field], old[field]));
 }
 
 function parseMarkdown(filePath) {
@@ -324,6 +354,15 @@ function findOrphanedTranslations(repoRoot, languages) {
 
 // ─── Main validation ────────────────────────────────────────────────
 
+/** A page that the language shows in English: a post, all help pages, or a generated one. */
+function isEnglishOnPurpose(enRel, lang) {
+  if (enRel.includes('/content/blog/')) return !localesOn('blog').includes(lang);
+  return helpStaysEnglish(path.basename(enRel), lang);
+}
+
+/**
+ * @param {{ repoRoot?: string, changedFiles?: string[], strictAll?: boolean, baseRef?: string, languages?: readonly string[] }} [options]
+ */
 export function validateTranslationFreshness({
   repoRoot = ROOT_DIR,
   changedFiles,
@@ -357,6 +396,7 @@ export function validateTranslationFreshness({
     const latestEnCommit = getLatestCommitForFile(gitRepoRoot, enRel);
 
     for (const lang of languages) {
+      if (isEnglishOnPurpose(enRel, lang)) continue;
       const langRel = enRel.replace('/en/', `/${lang}/`);
       const langAbs = path.join(gitRepoRoot, langRel);
       const langChanged = changedSet.has(langRel);
@@ -378,7 +418,15 @@ export function validateTranslationFreshness({
         continue;
       }
 
-      if (!langChanged && !strictAll) {
+      const langParsed = parseMarkdown(langAbs);
+
+      // What changed can be no text at all, such as the stamp of a proof.
+      const before = () => englishBefore(gitRepoRoot, enRel, langParsed.data);
+      if (
+        !langChanged &&
+        !strictAll &&
+        !isUpToDate(enParsed.data, langParsed.data, expectedHash, before)
+      ) {
         errors.push({
           rule: 'translation-not-updated',
           file: langRel,
@@ -387,7 +435,6 @@ export function validateTranslationFreshness({
         });
       }
 
-      const langParsed = parseMarkdown(langAbs);
       const localeLineCount = countBodyLines(langParsed.content);
       const localePaddingCount = countPaddingCommentLines(langParsed.content);
       const minimumLineCount = Math.max(10, Math.floor(enLineCount * 0.4));

@@ -1,6 +1,6 @@
 ---
-title: "PCI DSS-Konformität"
-description: "So erfüllt Rediacc die PCI DSS-Anforderungen: unveränderbare Sicherungen, automatische Netzwerksegmentierung und Zugriffskontrolle auf Infrastruktur-Ebene."
+title: "PCI-DSS-Konformität"
+description: "Wie die Verschlüsselung, die Isolation pro Repository und das Audit-Log von Rediacc den Anforderungen von PCI DSS entsprechen."
 category: "Legal"
 tags:
   - compliance
@@ -8,52 +8,47 @@ tags:
 subcategory: frameworks
 order: 6
 language: de
-sourceHash: "d748e8f6b0b7e064"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9b62d022863d0938"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Mal ehrlich: PCI DSS v4.0.1. ist nicht optional, wenn Sie Karteninhaberdaten verarbeiten. Version 4.0.1. läuft auf eine Anforderung hinaus: infrastrukturelle Isolierung von allem anderen.
+PCI DSS v4.0.1 gilt für jede Organisation, die Karteninhaberdaten speichert, verarbeitet oder überträgt. Referenz: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
 
-Referenz: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/)
+Rediacc ist Infrastruktur-Tooling und kein PCI-zertifizierter Dienst. Seine Repository-Isolation und Verschlüsselung können die Systeme eingrenzen, die Karteninhaberdaten halten. Abgrenzung, Nachweise und Bewertung bleiben die Arbeit der Organisation mit ihrem Assessor.
 
-## Anforderungszuordnung
+## Zuordnung der Anforderungen
 
-| PCI DSS Anforderung | Beschreibung | Rediacc-Fähigkeit |
-|---------------------|-------------|-------------------|
-| **Anf. 1**, Netzwerksicherheitskontrollen | Netzwerksicherheitskontrollen installieren und pflegen | Pro-Repository-iptables-Regeln blockieren jeglichen repositoryübergreifenden Verkehr. Jedes Repository erhält sein eigenes Loopback-IP-Subnetz (/26). |
-| **Anf. 2**, Sichere Konfigurationen | Sichere Konfigurationen auf alle Systemkomponenten anwenden | Rediaccfile-Lebenszyklus-Hooks erzwingen deterministische, reproduzierbare Konfigurationen. Keine Standard-Anmeldedaten. LUKS-Schlüssel werden vom Operator generiert. |
-| **Anf. 3**, Gespeicherte Kontodaten schützen | Gespeicherte Kontodaten mit Verschlüsselung schützen | LUKS2 AES-256-Verschlüsselung auf allen Repository-Volumes. Verschlüsselung ist obligatorisch, nicht optional. Kryptographische Löschung via LUKS-Schlüsselzerstörung. |
-| **Anf. 4**, Daten bei Übertragung schützen | Karteninhaberdaten mit starker Kryptographie bei der Übertragung schützen | Alle Remote-Operationen über SSH. Backup-Transport Ende-zu-Ende verschlüsselt. Keine unverschlüsselten Datenpfade. |
-| **Anf. 6**, Sichere Entwicklung | Sichere Systeme und Software entwickeln und pflegen | CoW-Kloning erstellt isolierte Testumgebungen, ohne Produktions-Karteninhaberdaten Entwicklungsnetzwerken auszusetzen. Fork-Test-Promote-Workflow. |
-| **Anf. 7**, Zugriff einschränken | Zugriff auf Systemkomponenten und Karteninhaberdaten nach Geschäftsbedarf einschränken | Pro-Repository-Docker-Daemon-Sockets. Zugang zu einem Repository gewährt keinen Zugang zu einem anderen. SSH-Schlüssel-basierte Authentifizierung. |
-| **Anf. 8**, Benutzer identifizieren und authentifizieren | Benutzer identifizieren und Zugang zu Systemkomponenten authentifizieren | SSH-Schlüssel-Authentifizierung. API-Tokens mit IP-Bindung und bereichsbezogenen Berechtigungen. Zwei-Faktor-Authentifizierung (TOTP). |
-| **Anf. 9**, Physischen Zugang einschränken | Physischen Zugang zu Karteninhaberdaten einschränken | Self-Hosted: physische Sicherheit unter Ihrer direkten Kontrolle. LUKS-Verschlüsselung macht gestohlene Laufwerke unlesbar. |
-| **Anf. 10**, Protokollieren und überwachen | Alle Zugriffe auf Systemkomponenten und Karteninhaberdaten protokollieren und überwachen | 70+ Ereignistypen (Auth, API-Tokens, Config, Lizenzierung, Maschinenoperationen). Admin-Dashboard und Portal mit Filterung nach Benutzer, Team, Typ und Datum, plus JSON-Export für programmatische Nutzung. Maschinenoperationen auch in Systemlogs für Defense in Depth. |
-| **Anf. 12**, Organisatorische Richtlinien | Informationssicherheit mit organisatorischen Richtlinien und Programmen unterstützen | Self-Hosted eliminiert den Drittanbieter-Verarbeiter-Scope (Anf. 12.8). Reduziert die PCI DSS-Konformitätsgrenze. |
+| Anforderung | Rediacc-Fähigkeit |
+|-------------|--------------------|
+| Req 1, Netzwerksicherheitskontrollen | Jedes Repository läuft in einem eigenen Docker-Daemon und Netzwerk, und Container verschiedener Repositories kommunizieren nicht miteinander. |
+| Req 2, sichere Konfigurationen | Rediaccfile-Lifecycle-Hooks machen die Konfiguration reproduzierbar. Verschlüsselungs-Credentials sind zufällig erzeugt. |
+| Req 3, gespeicherte Kontodaten schützen | Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. |
+| Req 4, Daten bei der Übertragung schützen | Remote-Vorgänge laufen über SSH, und Backups übertragen verschlüsselte Volumes. |
+| Req 6, sichere Entwicklung | Ein Fork liefert eine Testumgebung ohne Verbindung zur Produktion. Ein Fork enthält weiterhin Produktionsdaten, bereinigen Sie ihn also oder behandeln Sie ihn als im Geltungsbereich. |
+| Req 7, Zugriff beschränken | Der Zugriff auf ein Repository gewährt keinen Zugriff auf ein anderes. SSH-Schlüssel-Authentifizierung. |
+| Req 8, identifizieren und authentifizieren | SSH-Schlüssel, API-Token mit Scope und IP-Bindung, optionale Zwei-Faktor-Authentifizierung. |
+| Req 9, physischer Zugang | Der Kunde kontrolliert die Maschinen. Verschlüsselte Volumes sind ohne die Credentials nicht lesbar. |
+| Req 10, protokollieren und überwachen | Das Audit-Log hält Authentifizierung, API-Token, Config-Store, Lizenzierung und Maschinenvorgänge fest, filterbar nach Benutzer, Team, Typ und Datum, mit JSON-Export. |
+| Req 12.8, Drittanbieter | Rediacc verarbeitet keine Repository-Daten, ausgenommen gehostete Backups, die es verschlüsselt speichert, und das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen, wenn die Organisation sie nutzt. |
 
 ## Netzwerksegmentierung
 
-PCI DSS setzt hart auf Segmentierung. Ich sehe immer wieder Teams, die iptables-Regeln auf unzureichende Isolierung aufsetzen. Das funktioniert nicht. Die Teams, die bestehen, haben Segmentierung in die Architektur eingebaut. Rediacc liefert Ihnen das standardmäßig:
+Isolation ist für jedes Repository die Voreinstellung, kein Satz von Firewall-Regeln, den man pflegen muss. Ein Repository für die Zahlungsabwicklung hat einen eigenen Docker-Daemon und ein eigenes Netzwerk, getrennt von anderen Anwendungen auf derselben Maschine.
 
-- Jedes Repository läuft in seinem eigenen Docker Daemon unter `/var/run/rediacc/net-<networkId>/docker-<networkId>.sock`
-- Repositories haben isolierte Loopback-IP-Subnetze (127.0.x.x/26, 61 nutzbare IPs pro Netzwerk)
-- Von renet erzwungene iptables-Regeln blockieren jeglichen Daemon-übergreifenden Verkehr
-- Container verschiedener Repositories können auf Netzwerkebene nicht kommunizieren
+Ob diese Segmentierung Req 1 für eine bestimmte Umgebung mit Karteninhaberdaten erfüllt, entscheidet der Assessor. Kontrollen auf Host-Ebene, die Firewall der Maschine selbst und der Zugriff auf die Maschine liegen außerhalb der Repository-Grenze.
 
-Ein Zahlungsverarbeitungs-Repository läuft auf seinem eigenen Docker Daemon und seinem eigenen Loopback-Subnetz, netzwerkisoliert von jeder anderen Anwendung auf derselben Maschine. Keine zusätzlichen Firewall-Regeln zu schreiben.
+## Geltungsbereich
 
-## Scope-Reduktion
+Self-Hosting kann den Geltungsbereich auf folgende Weise verkleinern:
 
-Self-Hosted Rediacc reduziert den PCI DSS-Konformitätsumfang. Sie müssen die Netzwerksegmentierung nicht manuell konfigurieren; sie ist automatisch nach Design. Unsere Dokumentation für diesen Teil muss noch verbessert werden, aber die Isolierung ist solide.
+- Kein Cloud-Anbieter sitzt im Fluss der Karteninhaberdaten durch Rediacc.
+- Verschlüsselungs-Credentials werden in der Config des Kunden aufbewahrt.
+- Der Kunde verantwortet die physische Sicherheit.
 
-- Kein Drittanbieter-Cloud-Provider im Karteninhaberdatenfluss
-- Kein SaaS-Anbieter zur Bewertung unter Anf. 12.8 (Drittanbieter-Dienstleister)
-- Physische Sicherheitskontrollen unter Ihrer direkten Verwaltung
-- Verschlüsselungsschlüssel nur in der lokalen Konfiguration des Operators gespeichert
+Der Account-Dienst von Rediacc verarbeitet Konto- und Lizenzdaten, keine Repository-Inhalte. Halten Sie Karteninhaberdaten aus Config-Store-Einträgen, Repository-Namen und Tags heraus.
 
-## Durchsetzungsfälle
+## Verwandte Themen
 
-Die meisten PCI-Audit-Ausfälle sind auf eines von zwei Dingen zurückzuführen: Segmentierung, die niemals ordnungsgemäß isoliert war, oder Verschlüsselung, die niemals gegen echte Angriffe getestet wurde.
-
-- Heartland Payment Systems (2008): Angreifer bewegten sich lateral über 48 Datenbanken aufgrund schlechter Netzwerksegmentierung und legten 130 Millionen Kartennummern offen. [Die Gesamtkosten überstiegen 200 Millionen Dollar.](https://www.philadelphiafed.org/-/media/frbp/assets/consumer-finance/discussion-papers/d-2010-january-heartland-payment-systems.pdf)
-- Target (2013): Angreifer wechselten vom Netzwerkzugang eines HVAC-Lieferanten zu Point-of-Sale-Systemen aufgrund flacher Netzwerkarchitektur und erbeuteten 40 Millionen Zahlungskarten. [Einigung auf 18,5 Millionen Dollar mit 47 Staatsanwaltschaften.](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data)
+- [Compliance-Übersicht](/de/docs/legal-overview)
+- [Architektur](/de/docs/architecture)
+- [Kontosicherheit](/de/docs/account-security)

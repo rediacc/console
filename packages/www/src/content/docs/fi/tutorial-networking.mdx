@@ -1,0 +1,69 @@
+---
+title: "Verkko ja verkkotunnukset"
+description: "Tee sovelluksesi saavutettavaksi internetistä verkkotunnuksella, automaattisella TLS:llä ja käänteisellä Traefik-välityspalvelimella."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: fi
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: verkko ja verkkotunnukset](/assets/tutorials/tutorial-networking.cast)
+
+# Verkko ja verkkotunnukset
+
+Sovelluksesi on käynnissä, mutta kukaan ei vielä tavoita sitä. Tässä opetusohjelmassa saat oikean verkkotunnuksen, automaattisen TLS:n Let's Encryptin kautta ja Traefik-välityspalvelimen, joka löytää konttisi automaattisesti. Tarvitset verkkotunnuksen Cloudflaressa ja API-tunnuksen.
+
+## Neljä vaihetta
+
+![Tunnus, määritä, lähetä, ota käyttöön](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Hae** Cloudflaren API-tunnus.
+2. **Määritä** infrastruktuuri `rdc`:ssä.
+3. **Lähetä** se palvelimellesi.
+4. **Ota** välityspalvelin käyttöön.
+
+## Vaihe 1: Cloudflaren API-tunnus
+
+Siirry Cloudflaren hallintapaneelissa kohtaan **My Profile → API Tokens** ja luo tunnus, jolla on **Zone DNS Edit** -oikeus. Kopioi tunnuksen arvo. Näet sen vain kerran.
+
+## Vaihe 2: Määritä infrastruktuuri
+
+Kerro `rdc`:lle julkinen IP-osoitteesi, perusverkkotunnus, varmenteen sähköpostiosoite ja tunnus. `--cert-email` ja `--cf-dns-token` ovat yhteisiä kaikille koneillesi, joten ne asetetaan vain kerran.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Vaihe 3: Lähetä palvelimelle
+
+<TutorialStep number={3} />
+
+Tämä luo DNS-tietueet Cloudflareen automaattisesti ja valmistelee välityspalvelimen määritykset palvelimellasi.
+
+## Vaihe 4: Ota välityspalvelin käyttöön
+
+Itse välityspalvelin ei vielä ole käynnissä. Ota se käyttöön sisäänrakennetusta `proxy`-mallipohjasta pienessä säilössä nimeltä `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Siinä kaikki. Traefik on nyt käynnissä. Sovelluksesi on saavutettavissa osoitteessa:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik etsii konttisi 5 sekunnin välein. TLS-varmenteet tulevat automaattisesti Let's Encryptiltä. Välityspalvelinta ei tarvitse määrittää käsin.
+
+---
+
+Seuraavaksi: [Tuotantotila](/fi/docs/tutorial-production-mode).

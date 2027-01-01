@@ -36,15 +36,17 @@ FASTPATH_SKIPS = {
     "RESULT_BUILD_DOCKER_FAST": "skipped",
     "RESULT_BUILD_CLI": "skipped",
     "RESULT_STAGE_ARTIFACTS": "skipped",
+    "RESULT_STAGE_ARTIFACTS_RELEASE": "skipped",
     "RESULT_VALIDATE_INSTALL": "skipped",
     "RESULT_VALIDATE_PROMOTE": "skipped",
     "RESULT_TESTS": "skipped",
     "RESULT_ELITE_RUN_TEST": "skipped",
     "RESULT_OPS_TESTS": "skipped",
+    "RESULT_WINDOWS_LANE": "skipped",
+    "RESULT_MOBILE": "skipped",
     "RESULT_UPDATE_FLOW_TEST": "skipped",
     "RESULT_DEPLOY_PREVIEW": "skipped",
     "RESULT_SMOKE_TEST_PREVIEW": "skipped",
-    "RESULT_STRIPE_SANDBOX": "skipped",
     "RESULT_PACKAGE_TESTS": "skipped",
     # label-guide is PR-gated, so a pointer-bump run skips it like the rest.
     "RESULT_LABEL_GUIDE": "skipped",
@@ -65,22 +67,25 @@ TWIN_BASELINE_NAMES = frozenset(
         "RUN_SH_TESTS",
         "QUALITY",
         "REVIEW_GATE",
-        "STRIPE_SANDBOX",
         "PACKAGE_TESTS",
         "CHECK_RELEASE_STATE",
         "STAGE_ARTIFACTS",
+        "STAGE_ARTIFACTS_RELEASE",
         "LABEL_GUIDE",
         "VALIDATE_INSTALL",
         "VALIDATE_PROMOTE",
         "TESTS",
         "ELITE_RUN_TEST",
         "OPS_TESTS",
+        "WINDOWS_LANE",
+        "MOBILE",
         "UPDATE_FLOW_TEST",
         "DEPLOY_PREVIEW",
         "SMOKE_TEST_PREVIEW",
         "BREAKPOINT_LIFECYCLE",
         "E2E_DEPENDENCY_PROBE",
         "CD_PREFLIGHT",
+        "PLAN_GROUPS",
     }
 )
 
@@ -217,4 +222,18 @@ def test_the_baseline_is_derived_and_covers_every_required_job(gate):
         "baseline derived from the subject: %d hard + %d soft = %d job(s), matching the "
         "twin's fixture exactly"
         % (len(jobs["HARD_REQUIRED"]), len(jobs["SOFT_REQUIRED"]), len(derived))
+    )
+
+
+def test_a_failed_release_stage_is_red(gate):
+    """Review 843e6730.2: STAGE_ARTIFACTS_RELEASE failing (the push-side stage job) must refuse CI Complete, on a normal run and on the fast path, while the all-green control passes."""
+    run_assert(gate, 0, "control: release stage green passes")
+    run_assert(
+        gate, 1, "a failed release stage is red", {"RESULT_STAGE_ARTIFACTS_RELEASE": "failure"}
+    )
+    run_assert(
+        gate,
+        1,
+        "fast path: a failed release stage is still red",
+        {"POINTER_BUMP_ONLY": "true", "RESULT_STAGE_ARTIFACTS_RELEASE": "failure"},
     )

@@ -1,0 +1,61 @@
+---
+title: "VS Code w przeglądarce"
+description: "Otwórz pełny VS Code na dowolnym repozytorium z dowolnej przeglądarki, bez lokalnej instalacji, i zobacz, jak piaskownica jądra trzyma go wewnątrz repozytorium."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: pl
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: VS Code w przeglądarce](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code w przeglądarce
+
+Wolisz edytor od terminala? Jedno polecenie udostępnia pełny VS Code z piaskownicy twojego repozytorium, dostępny z dowolnej przeglądarki: w systemie Linux, macOS i Windows, a nawet na tablecie. Niczego nie trzeba instalować lokalnie.
+
+## Jak to działa
+
+![Edytor działa w piaskownicy](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Edytor nie działa na twoim laptopie. Działa **wewnątrz piaskownicy repozytorium** na serwerze, a przeglądarka łączy się z nim przez tunel SSH. Drzewo plików, wbudowany terminal i wszystko, co z niego uruchomisz, widzą dokładnie to, co widzi repozytorium, i nic więcej.
+
+## Krok 1: Połącz się
+
+<TutorialStep number={1} />
+
+Pierwsze połączenie instaluje na maszynie serwer edytora o otwartym kodzie źródłowym (sprawdzany sumą kontrolną, współdzielony tylko do odczytu). Potem kolejne połączenia korzystają z już działającego serwera.
+
+Możesz nim zarządzać w każdej chwili:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Krok 2: Pracuj w przeglądarce
+
+Twórz foldery i pliki, edytuj, zapisuj. Wszystko trafia bezpośrednio do repozytorium. Wbudowany terminal też działa i podlega tej samej piaskownicy co `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Krok 3: Ściany są prawdziwe
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Odmowy pochodzą z jądra, a nie z konfiguracji. Wszystko, co działa w piaskownicy (edytory, terminale, narzędzia budowania, agenci AI), nie wyjdzie poza ściany repozytorium.
+
+> **Lokalny VS Code?** `rdc vscode connect my-app` (bez `--browser`) otwiera to samo repozytorium w zainstalowanym VS Code przez Remote-SSH.
+
+---
+
+Dalej: [Fork repozytorium](/pl/docs/tutorial-forking).

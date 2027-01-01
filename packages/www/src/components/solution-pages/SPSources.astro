@@ -1,4 +1,6 @@
 ---
+import { getLanguageFromPath, inLanguage } from '../../i18n/language-utils';
+
 /**
  * The citation list, collapsed.
  *
@@ -23,7 +25,8 @@
  *
  * `items` is `pages.*.references.items[]`, already authored and already translated in all
  * thirteen catalogs. Round 3 deleted the rendered section but deliberately kept this array,
- * so nothing new is authored here.
+ * so nothing new is authored here. The array names our own help pages by their English address, and the list
+ * links each in the language of the page.
  */
 interface ReferenceItem {
   text: string;
@@ -34,13 +37,21 @@ interface Props {
   items?: ReferenceItem[];
   /** Localized noun for the disclosure, e.g. "Sources". The count is appended. */
   title: string;
+  /**
+   * `band` (default): its own section on the page band. `inline`: right under the panel whose numbers it cites
+   * (the solution template's steps and disclosures; operator 2026-12-14: the sources belong beside what they
+   * support, not sections away), with no band of its own.
+   */
+  variant?: 'band' | 'inline';
 }
 
-const { items = [], title } = Astro.props;
+const { items = [], title, variant = 'band' } = Astro.props;
+const isInline = variant === 'inline';
+const lang = getLanguageFromPath(Astro.url.pathname);
 ---
 
 {items.length > 0 && (
-  <section class="sp-sources" id="sources">
+  <section class:list={['sp-sources', isInline && 'sp-sources--inline']} id="sources">
     <div class="sp-sources-inner">
       <details class="sp-sources-details">
         <summary class="sp-sources-summary">
@@ -52,7 +63,7 @@ const { items = [], title } = Astro.props;
             <li class="sp-sources-item" id={`sp-ref-${i + 1}`}>
               {item.url ? (
                 <a
-                  href={item.url}
+                  href={inLanguage(item.url, lang)}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="sp-source-link"

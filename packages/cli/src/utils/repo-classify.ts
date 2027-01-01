@@ -1,12 +1,11 @@
 /**
  * Tristate classification of a repository on a machine.
  *
- * - `grand`: top-level repo, registered in the local CLI config without a
- *   parent (i.e. `grandGuid` empty).
- * - `fork`: a copy-on-write fork of another repo. Identified either via the
- *   local config (`grandGuid` is set) or via the renet `.interim/state`
- *   mirror (`is_fork: true`). Either source is authoritative; both should
- *   agree once the mirror is populated.
+ * - `grand`: a repo of the local CLI config that is no fork, or that a person
+ *   called an original (repoLineageOf).
+ * - `fork`: a copy-on-write fork of another repo, or one that may be: the local
+ *   config carries another repo's lineage, or the renet `.interim/state` mirror
+ *   says so (`is_fork: true`).
  * - `unknown`: not in local config AND no fork-marked mirror. Most often a
  *   pre-mirror orphan (legacy fork created before the mirror code shipped),
  *   or a stale grand whose config entry was deleted. We refuse to guess; the
@@ -18,13 +17,10 @@
  * intend the repo to be", the mirror is a server-side observation that's
  * useful as a fallback only when the local registry is silent.
  */
-export type RepoTypeClassification = 'grand' | 'fork' | 'unknown';
 
-/** Local-config view of a repo, keyed by GUID. */
-export interface ConfigRepoEntry {
-  /** Set when the repo is a fork (its parent's GUID). Empty/missing for grand repos. */
-  grandGuid?: string;
-}
+import { type RepoLineageRecord, repoLineageOf } from '@rediacc/shared/policy';
+
+export type RepoTypeClassification = 'grand' | 'fork' | 'unknown';
 
 /** Renet-side view of a repo (subset of the `repository_list` payload). */
 export interface RenetRepoView {
@@ -39,10 +35,10 @@ export interface RenetRepoView {
  */
 export function classifyRepoType(
   renet: RenetRepoView,
-  cfg: ConfigRepoEntry | undefined
+  cfg: RepoLineageRecord | undefined
 ): RepoTypeClassification {
   if (cfg) {
-    return cfg.grandGuid ? 'fork' : 'grand';
+    return repoLineageOf(cfg) === 'original' ? 'grand' : 'fork';
   }
   if (renet.is_fork) {
     return 'fork';

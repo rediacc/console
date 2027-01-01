@@ -1,0 +1,19 @@
+// Negative-compile fixture of guard-pipeline.test.ts (GR1): a host context built without a gate.
+// It is a .txt so neither tsconfig.json nor tsconfig.test.json includes it; the test writes it out
+// twice, once as is (must fail to compile, naming the gate) and once with `gate: TEST_GATE` (must compile).
+import { TEST_GATE } from '__PIPELINE__';
+import type { AiToolContext } from '__TOOLS__';
+
+void TEST_GATE;
+
+export const ctx: AiToolContext = {
+  principal: { orgId: 'o', teamId: null, userId: 'u', userEmail: 'u@example.com', orgRole: 'owner' },
+  config: {} as AiToolContext['config'],
+  run: () => Promise.reject(new Error('never dispatched')),
+  redactor: {
+    redact: (text) => text,
+    redactWithSpans: (text) => ({ text, spans: [] }),
+    fenceKey: new Uint8Array(32),
+  },
+  /*__GATE__*/
+};

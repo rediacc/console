@@ -1,6 +1,6 @@
 ---
 title: Dinamik Kaynak Ölçeklendirme
-description: Yapay zeka eğitimi ve dinamik iş yükleri için sınırsız esnekliğe sahip bulut mimarisi oluşturun.
+description: Yapay zekâ eğitimi ve dinamik iş yükleri için sınırsız esnekliğe sahip bulut mimarisi oluşturun.
 category: Use Cases
 tags:
   - storage
@@ -8,19 +8,19 @@ tags:
 subcategory: scaling
 order: 1
 language: tr
-sourceHash: "3b4e598914ece1c4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "ba3896538af7b133"
+sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
 > **Bulut Mimariniz Sağlam mı? Sınırsız Esneklikle Oluşturun.**
 
-**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Bir startup olarak bu senaryolar, tamamlanmış vaka çalışmalarından ziyade potansiyel uygulamaları temsil ediyor.
+**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Rediacc bir startup'tır ve bu senaryolar tamamlanmış vaka çalışmaları değil, potansiyel uygulamalardır.
 
-**Kriz Senaryosu:** Yapay zeka eğitim süreleri **2-3 kat uzatıldı**, bu da projede gecikmelere neden oldu. Mühendisler kaynakları beklerken önemli bir üretkenlik kaybı yaşadılar ve bu durum şirketin rekabet avantajını tehdit etti.
+**Kriz Senaryosu:** Yapay zekâ eğitim süreleri **2-3 kat uzatıldı**, bu da projede gecikmelere neden oldu. Mühendisler kaynakları beklerken önemli bir üretkenlik kaybı yaşadılar ve bu durum şirketin rekabet avantajını tehdit etti.
 
 ## Sorun
 
-Şirketin yazılım mühendisleri, **yapay zeka modeli eğitimi** için kullanılan **şirket içi** sunucularda performans sorunları yaşıyor: 
+Şirketin yazılım mühendisleri, **yapay zekâ modeli eğitimi** için kullanılan **şirket içi** sunucularda performans sorunları yaşıyor: 
 * **mesai saatleri** sırasında (08:00-17:00), sunucu istekleri %99 kapasiteye ulaşır 
 * Yüksek işlem gücü gerektiren eğitimler donanımın **yetersiz** kalmasına neden olur
 
@@ -30,7 +30,7 @@ sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 
 ## Krizin Etkisi
 
-* Yapay zeka eğitim süreleri **2-3 kat uzar**, projeler ertelenir 
+* Yapay zekâ eğitim süreleri **2-3 kat uzar**, projeler ertelenir 
 * Mühendisler kaynakları beklerken **üretkenlik kaybı** yaşarlar 
 * Şirket **rekabet avantajını yavaş yavaş kaybetme** riskiyle karşı karşıyadır
 
@@ -42,26 +42,25 @@ Sistem mühendisi Yüksel, Rediacc ile **hibrit bir model** geliştiriyor:
 
 ### 1. **Anında Buluta Geçiş** 
 * Mesai saatleri sırasında şirket içi hizmetler **tüm veriler ve yapılandırmalarla** buluta kopyalanır 
-* Rediacc sayesinde **sadece değişen parçalar** aktarılarak 100 TB veri 9 dakikada senkronize edilir
 
 ### 2. **Dinamik Ölçeklendirme** 
 * Bulut ortamındaki sunucular **AI eğitimi için ihtiyaç duyulan miktar kadar** kiralanır 
-* Talebe göre işlem gücü **10 kat artırılabilir**
+* İşlem gücü, kiralanan sunucu sayısıyla artar
 
 ### 3. **Gece Senkronizasyonu** 
-* İş gününün sonunda, **buluttaki tüm değişiklikler** **otomatik olarak şirket içi ortama aktarılır** 
+* İş gününün sonunda ekip **buluttaki kopyayı geri çeker** ve şirket içi ortama alır
 * Gece çalışan mühendisler **güncel veriler** ile çalışmalarına devam ediyor
 
 ## Sonuç
 
 **Maliyet Avantajı:** 
-* **Bulut kaynaklarının saatlik olarak kiralanması** sayesinde aylık maliyet **%60** azaldı 
+* Bulut sunucuları **saatlik** olarak, yalnızca gerektiği sürece kiralanır
 * Şirket içi sunucuları yükseltme ihtiyacı **ortadan kaldırıldı**
 
 **Performans Artışı:** 
-* Yapay zeka eğitim süreleri **8 saatten 1,5 saate** düşürüldü 
-* Mühendis verimliliği **%40** arttı
+* Eğitim kiralanan sunucularda çalışır ve artık şirket içi sunucuları beklemez
+* Mühendisler mesai saatlerinde artık boş sunucu beklemez
 
 **Esnek Çalışma:** 
-* **Bulut ve şirket içi ortamlar arasında veri tutarlılığı** sorunsuz bir şekilde sağlandı 
-* Gece vardiyasındaki ekipler **güncel verilere anında erişime sahipti**
+* Geri çekilen kopya şirket içindekinin yerini alır, bu yüzden **aynı anda tek tarafta** çalışılır
+* Gece vardiyası **son aktarımın durumuyla** çalışır

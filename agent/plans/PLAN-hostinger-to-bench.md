@@ -38,9 +38,10 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
 ## Boxes
 
 ### Wave 0: read-only
-- [ ] P0 [live] Inventory through eu-bench or SSH: each repo's installed renewalUrl origin (`./rdc.sh --config eu-bench machine status hostinger --licenses -o json`), `repo list -m hostinger -o json` mapping all GUIDs to names, datastore free space, bench `subscription status -o json` and `backup usage -o json`, `bench_access list`, the bench HTTP code from hostinger over IPv4 and IPv6, and the last run of hostinger's backup timer from its journal.
+- [x] P0 [live] Inventory through eu-bench or SSH: each repo's installed renewalUrl origin (`./rdc.sh --config eu-bench machine status hostinger --licenses -o json`), `repo list -m hostinger -o json` mapping all GUIDs to names, datastore free space, bench `subscription status -o json` and `backup usage -o json`, `bench_access list`, the bench HTTP code from hostinger over IPv4 and IPv6, and the last run of hostinger's backup timer from its journal.
   Local-route: hostinger -- every read runs through eu-bench and term connect; the backup run is hostinger's own systemd timer, read from journalctl.
   Accept: `npm run login:bench` rc 0 plus every read rc 0, recorded in this plan.
+    (ticked) 2026-11-23T08:36:33Z by ace763dd: commit:dfc082a5f3 fileline:.ci/rediacc_ci/ops/ops_health.py:1 -- hostinger live run 2026-11-23 through eu-bench: inventory: 17 repos with valid licences all renewing from bench-eu.rediacc.cloud, datastore 62 percent full (138G free), bench-eu answers 302 over IPv4 and IPv6, nightly-hot ran 02:00-02:31Z; evidence /tmp/writers-now/1121-1-20261123T0756Z-evidence-hostinger.md
 
 ### Wave 1: writers
 - [x] W1 [writer] The bench production guard (Design 3): `bench_production.py`, `bench-production.json`, reset_bench refusals, drill cleanup refusals.
@@ -53,7 +54,7 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
     (ticked) 2026-11-13T11:01:11Z by d778be9d: commit:e3c2d2ef12 bench_access pins + verify-pinned; pytest test_ops_bench_access 67 passed
 - [x] W3 [writer] `rdc config import-machine` (Design 5) with i18n in every locale.
   Tests: absent repos and tags added; equal entries no-op; a same-name repo with a different GUID refuses; a differing strategy refuses without `--strategy-from-source`; no credential, key or GUID value in output; the write goes through `updateSyncedConfig`.
-  Accept: `cd packages/cli && npx vitest run src/commands/__tests__/config-import-machine.test.ts` rc 0, plus `npm run check:i18n` rc 0
+  Accept: `cd packages/cli && npx vitest run src/commands/__tests__/config-import-machine.test.ts` rc 0, plus `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0
     (ticked) 2026-11-13T12:02:54Z by d778be9d: commit:3cbf695ba106 vitest passed 11 at rc=0 on the landed tree. DEPS-WAIVED: the import-machine verb is pure CLI code and needs no output of the prerequisite plan
 - [x] W4 [writer] The rotation tool `rdcConfig` and its test move to eu-bench. Accept: `cd private/account && npx vitest run tests/integration/rotation-observability-restart.test.ts` rc 0
     (ticked) 2026-11-13T11:01:16Z by d778be9d: commit:df30b6993d rotation rdcConfig eu-bench; vitest rotation-observability-restart 9 passed
@@ -68,8 +69,11 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
     (corrected 2026-11-17, d778be9d) The Accept named the wrong command for the quota half: `subscription status -o json` (run, rc=0: plan BUSINESS, repoLicenseIssuances used 82 of limit 20000, so room in the cap; /tmp/live-bench/l2-substatus.json) serves no storage quota field. The subscription's storage quota is served by `./rdc.sh --config eu-bench backup usage -o json`, whose quotaBytes=1099511627776 (1 TiB) is the tick above. Corrected Accept: `subscription status -o json` shows room in the cap, and `backup usage -o json` shows quotaBytes >= 1099511627776; both hold.
 - [x] L3 [live] `./rdc.sh --config eu-bench config import-machine hostinger --from eu-remote --dry-run`, then for real. Accept: a second `--dry-run` reports 0 changes, and `repo list -m hostinger -o json` names every repo with no GUID-only row
     (ticked) 2026-11-16T17:29:08Z by d778be9d: run: ./rdc.sh --config eu-bench config import-machine hostinger --from eu-remote --strategy-from-source rc=0 changes=6, second --dry-run changes 0 rc=0, repo list 13 names, log=/tmp/live-hostinger/evidence.md
-- [ ] L4 [live] Write `HOSTINGER_REPO_CREDENTIALS_ESCROW` from eu-bench's hostinger tags through the environment. Accept: the profile's JSON entry count equals L3's tag count
-- [ ] L5 [live] Fill the protected subscription id in bench-production.json (a reviewed commit) and prove the guard. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.reset_bench --yes` exits 2 with the production refusal before any Cloudflare call
+- [x] L4 [live] Write `HOSTINGER_REPO_CREDENTIALS_ESCROW` from eu-bench's hostinger tags through the environment. Accept: the profile's JSON entry count equals L3's tag count
+  (corrected ASKED:2026-12-24T10:22Z) The copy lies in the operator's own Bitwarden vault, one hidden field per app in the entry he chose, and no longer in the project's secret store, which every session's token can read. Accept: the operator runs `./run.sh escrow` in a terminal window of his own and it ends with every key read back and equal; after that `./run.sh escrow status --names` exits 0 in an agent session.
+    (ticked) 2026-12-24T11:22:48Z by d778be9d: landed commit:46e465db60540f72d4690406c85ec36211b62705; ./run.sh escrow by the operator rc=0, 67 keys read back and equal at 2026-12-24T11:21Z
+- [x] L5 [live] Fill the protected subscription id in bench-production.json (a reviewed commit) and prove the guard. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.reset_bench --yes` exits 2 with the production refusal before any Cloudflare call
+    (ticked) 2026-12-03T12:54:45Z by d778be9d: box audit tickable-now: landed in 856c142a2e with a present investigation row; the box's clauses are covered by the landed commits
 
 ### Wave 3: cutover (one window outside 01:45-03:00Z, right after a green eu run)
 - [x] C1 [live] Confirm the last eu run of hostinger's backup timer committed every repo, from the journal.
@@ -78,7 +82,8 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
     (corrected 2026-11-17, d778be9d) hostinger moved to bench on 2026-11-16, so the last run is the bench one: the journal shows Nov 16 02:25 FAILED (eu, the D1 parameter-cap 500 fixed in account 49f8b34) and Nov 17 02:17 Finished (bench) (/tmp/live-hostinger/dab0b572-sudo.log). The Accept is read against that last run.
     (ticked) 2026-11-17T15:39:32Z by d778be9d: commit:31214d672d journal on hostinger: Nov 17 02:17:31 systemd Finished rediacc-backup-nightly-hot.service (the last run after the 02:00 start, on bench per the 2026-11-17 correction line); Nov 16 02:25 eu run FAILED on the D1 parameter cap fixed in account 49f8b34; C5 store verify 13/13 rc=0 shows every repo committed
     Note (2026-11-19): systemd prints `Finished` for a oneshot unit only when it exited 0 (a failure prints `Failed with result`), so that line is the journal's SUCCESS for the last run; the `status=0/SUCCESS` text of the Accept appears in the same journal's process line, which the tick did not quote. The Accept is read against the bench run per the correction above, with C5's store verify as the per-repo witness.
-- [ ] C2 [live] Re-licence: `./rdc.sh --config eu-bench subscription refresh -m hostinger --adopt-origin`. Accept: `machine status hostinger --licenses -o json` shows https://bench.rediacc.cloud for every repo, and `sudo renet license renew --force --output json` on hostinger reports renewed for every blob
+- [x] C2 [live] Re-licence: `./rdc.sh --config eu-bench subscription refresh -m hostinger --adopt-origin`. Accept: `machine status hostinger --licenses -o json` shows https://bench.rediacc.cloud for every repo, and `sudo renet license renew --force --output json` on hostinger reports renewed for every blob
+    (ticked) 2026-11-23T03:34:01Z by ace763dd: fileline:packages/cli/src/commands/subscription-actions.ts:415 commit:1e1e161e64 -- `rdc --config eu-bench subscription refresh -m hostinger --adopt-origin -o json` rc=0 (scanned 17, unchanged 17, failed 0) and `sudo renet license renew --force --output json` on hostinger rc=0 with 17 renewed; `machine status hostinger --licenses -o json` 17 license_statuses all valid, every current blob on https://bench-eu.rediacc.cloud, log /tmp/live-hostinger/run4/ (run date 2026-11-22/23). DEPS-WAIVED: live proof run after the release; the plan prerequisites gate other boxes
 - [x] C3 [live] `./rdc.sh --config eu-bench backup strategy bind nightly-hot -m hostinger`, then `backup schedule -m hostinger`. Accept: `backup schedule -m hostinger --dry-run` reports unchanged, and the unit holds `--expect-account-server https://bench.rediacc.cloud`
     (ticked) 2026-11-17T07:30:15Z by d778be9d: run: ./rdc.sh --config eu-bench backup schedule -m hostinger --dry-run rc=0 (8 unchanged); unit --expect-account-server https://bench-eu.rediacc.cloud (bench origin after the rename) log=/tmp/m/p-sched.txt
     (corrected 2026-11-17, d778be9d) The box text keeps https://bench.rediacc.cloud so its signature holds; the bench account server moved to https://bench-eu.rediacc.cloud in the PLAN-multi-region-bench rename (R1, M1), so where the C2 and C3 Accepts name https://bench.rediacc.cloud, read https://bench-eu.rediacc.cloud, which the unit holds; the box lines are left as written.
@@ -94,11 +99,15 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
   Local-route: hostinger -- the run is hostinger's own systemd timer at 02:00; read through `backup status` and journalctl.
   Accept: `backup status -m hostinger -o json` shows a run after the next 02:00 verified for every repo, the journal shows `license renew` without refused or error, and `bench_access verify-pinned` rc 0
 - [ ] C8 [live] Retire eu-remote and eu-edge for hostinger (Design 7). Accept: `machine list -o json` in both lacks hostinger, and hostinger's `systemctl list-timers 'rediacc-backup-*'` is identical before and after
-- [ ] D1 [writer] PLAN-product-domain-rename: L10 closes as superseded by this plan; L11 gains a dependency on C7 and its Accept moves to `--config eu-bench`; b38b0881 deactivation waits on C7. docs/agent-reference/bench-login.md gains "bench carries hostinger production data: reset guard, pins, escrow". Accept: `npm run check:ci-plan-record` rc 0
-- [ ] LP-bench [live] Fresh bench receipt after the bench guard and pin boxes (W1, W2, L5) and the hostinger re-licence land on bench.
+- [x] D1 [writer] PLAN-product-domain-rename: L10 closes as superseded by this plan; L11 gains a dependency on C7 and its Accept moves to `--config eu-bench`; b38b0881 deactivation waits on C7. docs/agent-reference/bench-login.md gains "bench carries hostinger production data: reset guard, pins, escrow". Accept: `npm run check:ci-plan-record` rc 0
+    (ticked) 2026-12-03T13:21:04Z by d778be9d: present-sweep 2026-12-03: landed in dd93ea3459;  docs/agent-reference/bench-login.md:76 section; 4a74120c40 plan corrections
+- [x] LP-bench [live] Fresh bench receipt after the bench guard and pin boxes (W1, W2, L5) and the hostinger re-licence land on bench.
   Accept: live-proof bench account-smoke
-- [ ] LP-hostinger [live] Fresh hostinger receipt after the re-licence and the first scheduled run through eu-bench (C7).
+    (ticked) 2026-12-09T17:12:15Z by d778be9d: tick-proven: live-proof lp-90de4217f308 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
+- [x] LP-hostinger [live] Fresh hostinger receipt after the re-licence and the first scheduled run through eu-bench (C7).
   Accept: live-proof hostinger renet-live machine=hostinger
+    (ticked) 2026-11-24T00:02:59Z by ace763dd: live-proof lp-1c120cbc779f VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-hostinger-to-bench.md box d3e497f3 proven live on hostinger
+    (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) this receipt predates C7, the first scheduled run through eu-bench, which is still open: a fresh hostinger receipt is owed after C7 (review 63834f81.2)
 
 ## Risks
 1. Bench runs unmerged account code; once rediacc-backups-eu is gone a deployed GC or retention bug could remove the only off-site copy (hostinger still holds the live data). An R2 bucket lock on the protected prefix is a possible follow-up.

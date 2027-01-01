@@ -1,0 +1,61 @@
+---
+title: "Gamybinis režimas"
+description: "Paleiskite programą taip, kad ji veiktų be jūsų nešiojamojo kompiuterio ir paleidus serverį iš naujo pasileistų automatiškai."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: lt
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: gamybinis režimas](/assets/tutorials/tutorial-production-mode.cast)
+
+# Gamybinis režimas
+
+Iki šiol programą saugyklos viduje paleisdavote komanda `renet dev up`; tai serveryje veikiančio Rediacc agento komanda. Programuojant tai puiku. Gamybinėje aplinkoje viską valdote iš savo nešiojamojo kompiuterio su `rdc`. Uždarykite kompiuterį, ir programa veiks toliau.
+
+## Programavimas ir gamybinė aplinka
+
+Skirtumas paprastas:
+
+- `renet dev up` veikia **saugyklos viduje**. Reikia būti prisijungus.
+- `rdc repo up` paleidžiama **iš jūsų nešiojamojo kompiuterio**. Po to ryšio nebereikia.
+
+Nuo programavimo prie gamybinės aplinkos veda trys žingsniai:
+
+![Sustabdymas, paleidimas, automatinis paleidimas](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Jei saugyklos viduje vis dar veikia `renet dev up` seansas, pirmiausia jį sustabdykite: prisijunkite komanda `rdc vscode connect my-app` ir įvykdykite `renet dev down`. Toliau viskas valdoma tik iš jūsų nešiojamojo kompiuterio.
+
+## 1 žingsnis: paleiskite gamybiniu režimu
+
+<TutorialStep number={1} />
+
+`rdc repo up` iškviečia tą pačią funkciją `up`, kurią kvietė `renet dev up`. Tas pats `Rediaccfile`, tik kitas iškvietimo būdas, tačiau dabar programa veikia ir jums atsijungus.
+
+## 2 žingsnis: įjunkite automatinį paleidimą
+
+<TutorialStep number={2} />
+
+Persikrovus serveriui, ši saugykla pasileis automatiškai.
+
+## 3 žingsnis: peržiūrėkite saugyklas su automatiniu paleidimu
+
+<TutorialStep number={3} />
+
+Greitas patikrinimas, ar jūsų programa yra paleidžiamų sąraše.
+
+## 4 žingsnis: sustabdykite iš nešiojamojo kompiuterio
+
+<TutorialStep number={4} />
+
+Viena komanda paleidžia, viena sustabdo. Viskas iš jūsų nešiojamojo kompiuterio.
+
+---
+
+Toliau: [Stebėjimas](/lt/docs/tutorial-monitoring).

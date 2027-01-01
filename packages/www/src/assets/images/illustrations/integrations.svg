@@ -12,16 +12,16 @@
     <rect x="585" y="300" width="60" height="60" rx="12"/>
   </g>
   <!-- Live flow -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="5">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="5">
     <line x1="400" y1="225" x2="570" y2="128"/>
     <path d="M545 122 L578 124 L562 152"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <rect x="585" y="90" width="60" height="60" rx="12"/>
   </g>
   <!-- Hub -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="400" cy="225" r="52" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="400" cy="225" r="52" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M378 225 L394 241 L424 207" stroke-width="5"/>
   </g>
 </svg>

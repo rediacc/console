@@ -106,6 +106,8 @@ function scriptedExec(scripts: ExecScript[]): void {
       }
       // The deploy reads the machine's core count for the unit's CPUQuota; an unscripted machine has eight.
       if (cmd === 'nproc') opts?.onStdout?.(Buffer.from('8\n'));
+      // An unscripted machine has no backup timers, and says so to the end (readDeployedSnapshots).
+      if (cmd.includes('read-to-the-end')) opts?.onStdout?.(Buffer.from('read-to-the-end\n'));
       // An unscripted machine holds a renet new enough to list the account-server flag (accountServerForRenet).
       if (cmd.includes('backup snapshot --help'))
         opts?.onStdout?.(
@@ -154,13 +156,14 @@ async function fullDesired() {
   const { machineUnitSpecs } = await import('../backup/backup-schedule-targets.js');
   const { sha256Hex } = await import('../backup/backup-schedule-unit-generator.js');
   const { expectedAccountServerOrigin } = await import('../backup/backup-store-universe.js');
+  const { REMOTE_RENET_PATH } = await import('../renet/renet-provisioner.js');
   const units = computeDesiredUnits(
     machineUnitSpecs(
       [{ name: 'hourly-hot', config: DEFAULT_STRATEGY as never }],
       rdcConfig() as never,
       'hostinger'
     ),
-    '/usr/bin/renet',
+    REMOTE_RENET_PATH,
     8,
     expectedAccountServerOrigin()
   );
@@ -294,7 +297,7 @@ describe('generateServiceUnit', () => {
       WK_DATASTORE_PATH,
       '/usr/bin/renet'
     );
-    expect(serviceContent).toContain('ExecStart=/usr/bin/renet backup snapshot');
+    expect(serviceContent).toContain(' run /usr/bin/renet backup snapshot');
     // Converted to bytes/second: `backup snapshot --bwlimit` is an Int64, and the unit-suffixed '6M' the schema declares would die at cobra's flag parse inside the timer, at run time, on a machine nobody is watching.
     expect(serviceContent).toContain('--bwlimit 6000000');
     expect(serviceContent).not.toContain('--bwlimit 6M');
@@ -354,8 +357,8 @@ describe('generateServiceUnit', () => {
     expect(gen('cold')).not.toContain('--mode');
   });
 
-  it('gives a cold unit a stop window longer than renet needs to restart', async () => {
-    // A SIGTERM inside the cold window leaves containers STOPPED, and renet's handler has to bring them all back before it exits, bounded at 15 min renet-side. The hot budget of 90s would SIGKILL mid-restart and leave the repositories down, turning a clean `systemctl stop` into the outage cold mode exists to keep brief.
+  it('gives a cold unit the time to finish its stops and then to start every app again', async () => {
+    // A cold run that is ended lets the stops under way finish, and only then starts the apps again. A window that is over earlier would SIGKILL renet in the middle of the start and leave the apps down.
     const { _testing } = await import('../backup/backup-schedule.js');
     const stopSec = (mode: 'hot' | 'cold') => {
       const { serviceContent } = _testing.generateServiceUnit(
@@ -370,11 +373,45 @@ describe('generateServiceUnit', () => {
       return Number(m[1]);
     };
 
-    // 15 min is renet's coldRestartTimeout; anything at or under it can SIGKILL
-    // a restart that is still working.
-    expect(stopSec('cold')).toBeGreaterThan(15 * 60);
-    // And the hot unit must NOT inherit it: a 16-minute shutdown wait on every reboot, for a path whose cleanup is bounded at 60s, is its own defect.
+    // Both are bounded at 15 minutes in renet, one after the other. Then it has 30 s to end, and a minute is left over.
+    expect(stopSec('cold')).toBe((15 + 15 + 1) * 60 + 30);
+    // And the hot unit must NOT inherit it: a shutdown wait of half an hour on every reboot, for a path whose cleanup is bounded at 60s, is its own defect.
     expect(stopSec('hot')).toBe(90);
+  });
+
+  it('ends a unit through renet alone', async () => {
+    const generator = await import('../backup/backup-schedule-unit-generator.js');
+    const scheduled = (mode: 'hot' | 'cold', destinations: (typeof HOSTED_DEST)[]) =>
+      generator.generateServiceUnit(
+        'nightly',
+        { schedule: '0 3 * * *', mode, destinations: [] },
+        destinations,
+        WK_DATASTORE_PATH,
+        '/usr/bin/renet',
+        ...[undefined, undefined, undefined, undefined, undefined],
+        // Two stores need a renet that knows them.
+        true
+      ).serviceContent;
+    const once = (mode: 'hot' | 'cold', commands: string[]) =>
+      generator.generateAdhocServiceUnit('nightly', commands, 8, 50, mode);
+
+    const two = [HOSTED_DEST, { ...HOSTED_DEST, name: 'second', target: 'second' }];
+    const single = once('cold', ['renet a']);
+    expect(single).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
+    expect(single).not.toContain('/bin/sh');
+    // The shell that runs several commands, or one and its verify, has to hand the signal on: `mixed` kills renet as soon as the shell has ended.
+    for (const unit of [
+      scheduled('cold', [HOSTED_DEST]),
+      scheduled('cold', two),
+      once('cold', ['renet a', 'renet b']),
+    ]) {
+      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
+      expect(unit).toContain('trap hand_on TERM');
+    }
+    expect(scheduled('hot', two)).toContain('trap hand_on TERM');
+    for (const unit of [scheduled('hot', [HOSTED_DEST]), once('hot', ['renet a'])]) {
+      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=90\nSuccessExitStatus=22\n');
+    }
   });
 
   it('defaults an unset mode to hot rather than to an outage', async () => {
@@ -420,7 +457,7 @@ describe('generateServiceUnit', () => {
     // The '-' prefix is the whole point: a refused renewal (one lapsed repo, a network blip) and an older renet that does not know the `license` verb must both leave the backup running.
     expect(serviceContent).toContain('ExecStartPre=-/usr/bin/renet license renew --jitter 45s');
     const preIdx = serviceContent.indexOf('ExecStartPre=');
-    const execIdx = serviceContent.indexOf('ExecStart=/usr/bin/renet backup');
+    const execIdx = serviceContent.indexOf('\nExecStart=');
     expect(preIdx).toBeGreaterThanOrEqual(0);
     expect(execIdx).toBeGreaterThan(preIdx);
   });
@@ -884,6 +921,36 @@ describe('pushBackupSchedule (reconcile)', () => {
     expectNoClientMutation();
   });
 
+  it('two strategies that call their destination alike both get their units, as on the page about schedules', async () => {
+    const hosted = [{ ...HOSTED_DEST, name: 'hosted' }];
+    const strategies: Record<string, object> = {
+      'hourly-hot': { ...DEFAULT_STRATEGY, destinations: hosted },
+      'weekly-cold': {
+        schedule: '15 3 * * 0',
+        mode: 'cold',
+        include: ['mail', 'gitlab'],
+        destinations: hosted,
+      },
+    };
+    mockGetBackupStrategy.mockImplementation((name: string) => Promise.resolve(strategies[name]));
+    const both = structuredClone(DEFAULT_LOCAL_CONFIG);
+    both.machines.hostinger.backupStrategies = Object.keys(strategies);
+    mockGetLocalConfig.mockResolvedValue(both);
+    scriptedExec([{ match: /find \/etc\/systemd\/system/, stdout: '' }]);
+
+    const { pushBackupSchedule } = await import('../backup/backup-schedule.js');
+    expect(await pushBackupSchedule('hostinger')).toBe('applied');
+
+    const { files, enable } = jobPayload();
+    const text = (unit: string, kind: string) =>
+      files.find((f) => f.name === unit && f.kind === kind)?.content ?? '';
+    expect(enable).toEqual(expect.arrayContaining(['hourly-hot', 'weekly-cold']));
+    expect(text('hourly-hot', 'timer')).toContain('OnCalendar=');
+    expect(text('weekly-cold', 'timer')).toContain('OnCalendar=');
+    expect(text('hourly-hot', 'service')).not.toContain('--cold');
+    expect(text('weekly-cold', 'service')).toContain('--cold');
+  });
+
   // The failure this covers is PARTIAL binding, which was completely silent: one strategy bound and deployed ("unchanged"), another enabled but bound to no machine, exit 0, no mention of the second. The operator's only signal was a backup that never ran.
   it('warns about an enabled strategy that no machine binds', async () => {
     mockListBackupStrategies.mockResolvedValueOnce({
@@ -1136,7 +1203,10 @@ describe('pushBackupSchedule (reconcile)', () => {
     const { pushBackupSchedule } = await import('../backup/backup-schedule.js');
     expect(await pushBackupSchedule('hostinger', { steps: [step] as never })).toBe('pending');
 
-    expect(mockRunCommandJob.mock.calls[0][2]).toEqual([step]);
+    expect(mockRunCommandJob.mock.calls[0][2]).toEqual([
+      step,
+      expect.objectContaining({ name: 'reportBackupExpectations', on: 'success' }),
+    ]);
   });
 
   it('test 8: --reset-failed does nothing when no touched service was in failed state', async () => {
@@ -1347,8 +1417,13 @@ describe('pushBackupSchedule (reconcile)', () => {
   it('G4: a failed re-render warns and does not throw (the repo change already happened)', async () => {
     mockGetBackupStrategy.mockResolvedValue({ ...DEFAULT_STRATEGY, include: ['ghost'] });
     const { reconcileSchedulesAfterRepoChange } = await import('../backup/backup-schedule.js');
+    const { expectedAccountServerOrigin } = await import('../backup/backup-store-universe.js');
+    const stdout = `--expect-account-server ${expectedAccountServerOrigin()}\n`;
+    scriptedExec([{ match: 'grep -ho', stdout }]);
     expect(await reconcileSchedulesAfterRepoChange('hostinger')).toBe(false);
-    expect(mockOutputWarn).toHaveBeenCalledWith(expect.stringContaining('was not re-rendered'));
+    expect(mockOutputWarn).toHaveBeenCalledWith(
+      expect.stringMatching(/was not re-rendered.*names repository "ghost"/)
+    );
   });
 
   it('G4: an unreadable config warns and does not throw either', async () => {

@@ -1,5 +1,5 @@
 /**
- * `rdc config remote disable` turns the cache back into a plain local config. The pull carries no host-local
+ * `rdc vault disable` turns the cache back into a plain local config. The pull carries no host-local
  * sections, so the written file must take them from the local copy through `overlayDeviceLocal`
  * (PLAN-config-sync-hardening T3): networkIds, renetPath, the master-password verifier, the encryption mode and
  * unknown top-level keys all survive, and only the remote pointer goes.
@@ -21,6 +21,12 @@ const { mockPull, fileState, secureDelete, tokenDelete, otherConfigs } = vi.hois
   };
 });
 
+// These cases are a person's; what an agent is refused is in agent-config-commands.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+  assertAgentMachineAccess: async () => undefined,
+}));
 vi.mock('../../adapters/config-file-storage.js', () => ({
   configFileStorage: {
     list: () => Promise.resolve(Object.keys(otherConfigs).concat('rediacc')),
@@ -69,7 +75,7 @@ vi.mock('../../utils/errors.js', async (importOriginal) => {
   };
 });
 
-const { registerRemoteCommands } = await import('../config-remote.js');
+const { registerVaultCommands } = await import('../config-remote.js');
 
 function localCache(): RdcConfig {
   return {
@@ -105,11 +111,11 @@ function pulled(): RdcConfig {
 async function runDisable(): Promise<void> {
   const program = new Command();
   program.exitOverride();
-  registerRemoteCommands(program);
-  await program.parseAsync(['node', 'rdc', 'remote', 'disable']);
+  registerVaultCommands(program);
+  await program.parseAsync(['node', 'rdc', 'vault', 'disable']);
 }
 
-describe('config remote disable', () => {
+describe('vault disable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     for (const key of Object.keys(otherConfigs)) delete otherConfigs[key];

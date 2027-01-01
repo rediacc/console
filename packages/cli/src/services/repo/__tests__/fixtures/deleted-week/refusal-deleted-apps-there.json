@@ -1,0 +1,19 @@
+{
+  "code": "deleted_apps_there",
+  "message": "Deleted repositories lie in the datastore fork 'data:test' that can still be brought back: shop. A discard destroys them. Nothing was changed. A person decides about each one first",
+  "guid": "",
+  "appStopped": false,
+  "name": null,
+  "datastore": "/mnt/rediacc-ds/data:test",
+  "earliestEnd": null,
+  "movedTo": null,
+  "unknown": [
+    {
+      "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "shop"
+    }
+  ],
+  "lastWriteHere": null,
+  "lastWriteAside": null,
+  "unfinished": null
+}

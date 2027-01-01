@@ -7,9 +7,14 @@
  * run time, inside a timer nobody watches.
  *
  * Name grammar, as in the rest of the strategy surface:
- *   - `name`      every tag of the family (the grand and its forks), so a fork made later joins the
- *                 schedule on the next render;
+ *   - `name`      the original of the family;
+ *   - `name:*`    the family with its forks, so a fork made later joins on the next render;
  *   - `name:tag`  exactly that tag.
+ *
+ * Automatic backups cover originals, and a fork is optional (operator order ASKED:2026-12-25T12:40Z). A strategy
+ * without `include` keeps its datastore-wide unit and excludes the GUIDs of the forks the config KNOWS, so a
+ * repository the config does not know stays covered. {@link knownForks} is the one place that says what a fork is.
+ * `includeForks` on the strategy takes every fork in.
  *
  * Placement decides the datastore. A family placed on `{ machine: m }` lives on m's implicit
  * datastore; one placed on `{ datastore: ref }` lives on that named datastore. A unit is rendered per
@@ -20,9 +25,10 @@
  */
 
 import { parseCellSizeBytes, parseDurationSeconds, rpoCron } from '@rediacc/shared/backup/duration';
-import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
+import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import type { RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import type { BackupStrategyConfig } from '../../types/index.js';
+import { isForkConfig, storedGrandTag } from '../config/grand-tag.js';
 
 /** One datastore of a machine that can carry a backup unit. */
 export interface ScheduleDatastore {
@@ -139,15 +145,151 @@ interface ResolvedRepo {
   guid: string;
 }
 
+type Families = Record<string, RepoFamily>;
+
+/** Every repository GUID the config records. */
+function recordedGuids(families: Families): Set<string> {
+  return new Set(
+    Object.values(families).flatMap((family) =>
+      Object.values(family.tags).map((record) => record.repositoryGuid)
+    )
+  );
+}
+
+/**
+ * Whether one record is provably a fork. An original that dropped out of a schedule would go unnoticed until it is
+ * needed, so everything short of proof counts as an original:
+ *
+ * - the family's bare-name tag, whatever its GUIDs say: an app restored by an older rdc is recorded fork-shaped;
+ * - `latest`, which `repo fork` refuses as a fork tag, so such a record was restored or created;
+ * - a record without another repository as its origin;
+ * - a family whose bare name points at no tag;
+ * - a record whose origin is neither in the config nor the origin its family's bare-name record shares.
+ */
+function isKnownFork(
+  name: string,
+  family: RepoFamily,
+  tag: string,
+  recorded: ReadonlySet<string>
+): boolean {
+  const record = family.tags[tag];
+  const grandTag = storedGrandTag(name, family);
+  if (!isForkConfig(record) || !(grandTag in family.tags)) return false;
+  if (tag === grandTag || tag === DEFAULTS.REPOSITORY.TAG) return false;
+  const grand = family.tags[grandTag];
+  return (
+    [record.grandGuid, record.parentGuid].some((g) => g !== undefined && recorded.has(g)) ||
+    record.grandGuid === (grand.grandGuid ?? grand.repositoryGuid)
+  );
+}
+
+/** The tags of a family that count as originals, sorted. */
+function originalTags(name: string, families: Families): string[] {
+  const recorded = recordedGuids(families);
+  return Object.keys(families[name].tags)
+    .filter((tag) => !isKnownFork(name, families[name], tag, recorded))
+    .sort(byText);
+}
+
+/** GUIDs of every known fork of the config, wherever it is. One that some record holds as an original is never among them. */
+export function knownForks(config: Pick<RdcConfig, 'resources'>): Set<string> {
+  const families = config.resources?.repositories ?? {};
+  const recorded = recordedGuids(families);
+  const forks = new Set<string>();
+  const originals = new Set<string>();
+  for (const [name, family] of Object.entries(families)) {
+    for (const [tag, { repositoryGuid }] of Object.entries(family.tags)) {
+      (isKnownFork(name, family, tag, recorded) ? forks : originals).add(repositoryGuid);
+    }
+  }
+  return new Set([...forks].filter((guid) => !originals.has(guid)));
+}
+
+/** The known forks on each datastore of a machine. A family with no placement is on none: which unit would exclude it is unknown. */
+export function knownForksByDatastore(
+  config: RdcConfig,
+  machineName: string
+): { path: string; guids: string[] }[] {
+  const forks = knownForks(config);
+  const families = config.resources?.repositories ?? {};
+  return scheduleDatastoresFor(config, machineName).map((ds) => ({
+    path: ds.path,
+    guids: guidsOnDatastore(families, machineName, ds).filter((guid) => forks.has(guid)),
+  }));
+}
+
+/** Everything on each datastore of a machine that is not a known fork. */
+export function originalsByDatastore(
+  config: RdcConfig,
+  machineName: string
+): { path: string; guids: string[] }[] {
+  const forks = knownForks(config);
+  const families = config.resources?.repositories ?? {};
+  return scheduleDatastoresFor(config, machineName).map((ds) => ({
+    path: ds.path,
+    guids: guidsOnDatastore(families, machineName, ds).filter((guid) => !forks.has(guid)),
+  }));
+}
+
+/**
+ * The forks of `guids` whose original this config does not have on the machine. Another config can have such a repository
+ * as an original, and only a config that has both can tell. An app restored by an older rdc is fork-shaped, so a record
+ * of the same origin that counts as an original here is one too.
+ */
+export function forksWithoutOriginal(
+  guids: ReadonlySet<string>,
+  config: RdcConfig,
+  machineName: string
+): Set<string> {
+  const here = new Set(originalsByDatastore(config, machineName).flatMap((ds) => ds.guids));
+  const records = Object.values(config.resources?.repositories ?? {}).flatMap((family) =>
+    Object.values(family.tags)
+  );
+  const origins = new Set(
+    records
+      .filter(({ repositoryGuid }) => here.has(repositoryGuid))
+      .flatMap(({ repositoryGuid, grandGuid }) => [repositoryGuid, grandGuid ?? repositoryGuid])
+  );
+  const hasOriginal = new Set(
+    records
+      .filter(({ grandGuid, parentGuid }) =>
+        [grandGuid, parentGuid].some((guid) => guid !== undefined && origins.has(guid))
+      )
+      .map(({ repositoryGuid }) => repositoryGuid)
+  );
+  return new Set([...guids].filter((guid) => !hasOriginal.has(guid)));
+}
+
+/**
+ * What a bare name takes: `originals` for a list that covers repositories, `exact` for one that singles a repository
+ * out (an exclusion, a per-repo target), `family` when the strategy takes forks in.
+ */
+type BareName = 'originals' | 'exact' | 'family';
+
+/** The tags one ref names. A bare name whose pointer names no tag takes every original of the family. */
+function tagsOf(
+  name: string,
+  tag: string | undefined,
+  families: Families,
+  bare: BareName
+): string[] {
+  const family = families[name];
+  if (tag !== undefined && tag !== '*') return [tag];
+  if (tag === '*' || bare === 'family') return Object.keys(family.tags).sort(byText);
+  const grandTag = storedGrandTag(name, family);
+  return bare === 'exact' && grandTag in family.tags ? [grandTag] : originalTags(name, families);
+}
+
 /**
  * Resolve one strategy ref to the repos it names on the given datastore. Throws on an unknown family
  * or tag; returns [] when the family lives elsewhere (another machine or datastore).
  */
 function resolveRef(
   ref: string,
-  families: Record<string, RepoFamily>,
+  families: Families,
   machineName: string,
-  ds: ScheduleDatastore
+  ds: ScheduleDatastore,
+  bare: BareName
 ): ResolvedRepo[] {
   const colon = ref.indexOf(':');
   const name = colon === -1 ? ref : ref.slice(0, colon);
@@ -158,26 +300,29 @@ function resolveRef(
     );
   }
   const family = families[name];
-  if (tag !== undefined && !(tag in family.tags)) {
+  if (tag !== undefined && tag !== '*' && !(tag in family.tags)) {
     throw new Error(
       `Backup strategy names "${ref}", but repository "${name}" has no tag "${tag}".`
     );
   }
   if (familyDatastoreKey(name, family, machineName) !== datastoreToken(ds)) return [];
-  const tags = tag === undefined ? Object.keys(family.tags).sort(byText) : [tag];
-  return tags.map((t) => ({ ref: `${name}:${t}`, guid: family.tags[t].repositoryGuid }));
+  return tagsOf(name, tag, families, bare).map((t) => ({
+    ref: `${name}:${t}`,
+    guid: family.tags[t].repositoryGuid,
+  }));
 }
 
 function resolveRefs(
   refs: string[] | undefined,
   families: Record<string, RepoFamily>,
   machineName: string,
-  ds: ScheduleDatastore
+  ds: ScheduleDatastore,
+  bare: BareName
 ): ResolvedRepo[] {
   const seen = new Set<string>();
   const out: ResolvedRepo[] = [];
   for (const ref of refs ?? []) {
-    for (const repo of resolveRef(ref, families, machineName, ds)) {
+    for (const repo of resolveRef(ref, families, machineName, ds, bare)) {
       if (seen.has(repo.guid)) continue;
       seen.add(repo.guid);
       out.push(repo);
@@ -198,26 +343,6 @@ interface RepoOverride {
 
 type RepoTarget = NonNullable<ScheduledStrategy['repoTargets']>[string];
 
-/**
- * Resolve one per-repo target ref to the repos it names, EXACTLY. Unlike an include or exclude name,
- * a bare `mail` is the grand alone and does not pull in `mail:trial`: a target applies to what it
- * names. `mail:*` asks for the family, one entry per tag. Throws on an unknown family or tag; returns
- * [] when the family lives on another machine or datastore.
- */
-function resolveExactRef(
-  ref: string,
-  families: Record<string, RepoFamily>,
-  machineName: string,
-  ds: ScheduleDatastore
-): ResolvedRepo[] {
-  const colon = ref.indexOf(':');
-  const name = colon === -1 ? ref : ref.slice(0, colon);
-  const tag = colon === -1 ? undefined : ref.slice(colon + 1);
-  if (tag === '*') return resolveRef(name, families, machineName, ds);
-  if (!(name in families)) return resolveRef(ref, families, machineName, ds);
-  return resolveRef(`${name}:${tag ?? families[name].grand}`, families, machineName, ds);
-}
-
 /** Exact refs sort before family refs, so a repo named both ways takes its own entry. */
 function targetRefOrder(a: string, b: string): number {
   const rank = (ref: string): number => (ref.endsWith(':*') ? 1 : 0);
@@ -226,7 +351,8 @@ function targetRefOrder(a: string, b: string): number {
 
 /**
  * The per-repo targets that apply on this datastore: a repo the strategy excludes, or does not
- * include, gets no unit of its own; the first entry naming a repo wins, exact before family.
+ * include, gets no unit of its own; the first entry naming a repo wins, exact before family. A target
+ * that names a fork opts that fork in.
  */
 function resolveOverrides(
   strategy: ScheduledStrategy,
@@ -241,7 +367,7 @@ function resolveOverrides(
     !excludedGuids.has(guid) && (!included || included.some((r) => r.guid === guid));
   const overrides: RepoOverride[] = [];
   for (const ref of Object.keys(targets).sort(targetRefOrder)) {
-    for (const repo of resolveExactRef(ref, families, machineName, ds)) {
+    for (const repo of resolveRef(ref, families, machineName, ds, 'exact')) {
       if (!inScope(repo.guid) || overrides.some((o) => o.repo.guid === repo.guid)) continue;
       overrides.push({ repo, target: targets[ref] });
     }
@@ -278,9 +404,14 @@ function scheduleOf(run: UnitRun | undefined, cron: string): string {
 function mainScope(
   included: ResolvedRepo[] | undefined,
   excludedGuids: Set<string>,
-  overrideGuids: Set<string>
+  overrideGuids: Set<string>,
+  forkGuids: string[]
 ): UnitScope | null {
-  if (!included) return { exclude: [...excludedGuids, ...overrideGuids].sort(byText) };
+  if (!included) {
+    return {
+      exclude: [...new Set([...excludedGuids, ...overrideGuids, ...forkGuids])].sort(byText),
+    };
+  }
   const guids = included
     .map((r) => r.guid)
     .filter((g) => !excludedGuids.has(g) && !overrideGuids.has(g));
@@ -305,13 +436,25 @@ export function strategyUnitSpecs(
   const families = config.resources?.repositories ?? {};
   const baseName = ds.key === undefined ? strategyName : `${strategyName}.ds.${unitPart(ds.key)}`;
   const included = strategy.include?.length
-    ? resolveRefs(strategy.include, families, machineName, ds)
+    ? resolveRefs(
+        strategy.include,
+        families,
+        machineName,
+        ds,
+        strategy.includeForks ? 'family' : 'originals'
+      )
     : undefined;
   const excludedGuids = new Set(
-    resolveRefs(strategy.exclude, families, machineName, ds).map((r) => r.guid)
+    resolveRefs(strategy.exclude, families, machineName, ds, 'exact').map((r) => r.guid)
   );
   const overrides = resolveOverrides(strategy, families, machineName, ds, included, excludedGuids);
-  const scope = mainScope(included, excludedGuids, new Set(overrides.map((o) => o.repo.guid)));
+  const forks = strategy.includeForks ? new Set<string>() : knownForks(config);
+  const scope = mainScope(
+    included,
+    excludedGuids,
+    new Set(overrides.map((o) => o.repo.guid)),
+    guidsOnDatastore(families, machineName, ds).filter((guid) => forks.has(guid))
+  );
 
   const common = { strategyName, strategy, datastore: ds };
   const specs: ScheduleUnitSpec[] = [];
@@ -418,4 +561,44 @@ export function specRepoGuids(
   return guidsOnDatastore(config.resources?.repositories ?? {}, machineName, spec.datastore).filter(
     (g) => !excluded.has(g)
   );
+}
+
+/** Every repository of the config as a person names it: `name` for the bare-name tag, else `name:tag`. */
+export function repoRefs(config: RdcConfig): { ref: string; guid: string }[] {
+  return Object.entries(config.resources?.repositories ?? {}).flatMap(([name, family]) =>
+    Object.entries(family.tags).map(([tag, { repositoryGuid: guid }]) => ({
+      ref: tag === storedGrandTag(name, family) ? name : `${name}:${tag}`,
+      guid,
+    }))
+  );
+}
+
+/** What a unit set does with the repositories the config places on a machine, as refs (`name` for the bare-name tag, else `name:tag`). */
+export interface ScheduleForkSplit {
+  /** Originals some unit covers. */
+  originals: string[];
+  /** Known forks no unit covers. */
+  forksLeftOut: string[];
+}
+
+/** Split a machine's repositories into the originals its units cover and the known forks they leave out. */
+export function scheduleForkSplit(
+  specs: ScheduleUnitSpec[],
+  config: RdcConfig,
+  machineName: string
+): ScheduleForkSplit {
+  const families = config.resources?.repositories ?? {};
+  const covered = coverageByGuid(specs, config, machineName);
+  const datastores = scheduleDatastoresFor(config, machineName);
+  const here = new Set(datastores.flatMap((ds) => guidsOnDatastore(families, machineName, ds)));
+  const forks = knownForks(config);
+  const placed = repoRefs(config)
+    .filter(({ guid }) => here.has(guid))
+    .sort((a, b) => byText(a.ref, b.ref));
+  const refs = (wanted: (guid: string) => boolean): string[] =>
+    placed.filter(({ guid }) => wanted(guid)).map(({ ref }) => ref);
+  return {
+    originals: refs((guid) => !forks.has(guid) && covered.has(guid)),
+    forksLeftOut: refs((guid) => forks.has(guid) && !covered.has(guid)),
+  };
 }

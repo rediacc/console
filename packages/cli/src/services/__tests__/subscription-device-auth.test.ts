@@ -16,7 +16,7 @@ const {
   mockGetSubscriptionServerUrl: vi.fn(() => `http://localhost:${WK_ACCOUNT_DEV_PORT}`),
   mockGetSubscriptionScopeMismatch: vi.fn((token, configTeamName) => {
     if (configTeamName && token.teamName && configTeamName !== token.teamName) {
-      return `Stored subscription token is bound to team "${token.teamName}", but the current config team is "${configTeamName}". Run "rdc subscription login" again after selecting the correct team.`;
+      return `Stored subscription token is bound to team "${token.teamName}", but the current config team is "${configTeamName}". Run "rdc auth login" again after selecting the correct team.`;
     }
     return null;
   }),
@@ -39,6 +39,7 @@ vi.mock('../account/subscription-auth.js', () => ({
   getSubscriptionServerUrl: mockGetSubscriptionServerUrl,
   saveStoredSubscriptionToken: mockSaveStoredSubscriptionToken,
   getSubscriptionScopeMismatch: mockGetSubscriptionScopeMismatch,
+  getSubscriptionTokenFile: () => '/cfg/api-token-test.json',
 }));
 
 vi.mock('node:child_process', () => ({
@@ -71,7 +72,7 @@ describe('authorizeSubscriptionViaDeviceCode', () => {
       authorizeSubscriptionViaDeviceCode(undefined, { interactive: false, announceIntro: true })
     ).rejects.toThrow('errors.subscription.notLoggedIn');
 
-    expect(mockOutputWarn).toHaveBeenCalledWith('commands.subscription.login.waitingApproval');
+    expect(mockOutputWarn).toHaveBeenCalledWith('commands.auth.login.waitingApproval');
     expect(mockOutputInfo).toHaveBeenCalledWith(
       `  http://localhost:${WK_ACCOUNT_DEV_PORT}/account/authorize?code=ABCD-EFGH-IJ`
     );
@@ -141,6 +142,11 @@ describe('authorizeSubscriptionViaDeviceCode', () => {
       orgName: 'Acme',
       teamId: 'team_1',
       teamName: 'Platform',
+    });
+    // The code request names the config, so the server replaces the config's previous login token.
+    expect(mockAccountServerFetch.mock.calls[0]?.[1]).toMatchObject({
+      method: 'POST',
+      body: { deviceKey: expect.stringMatching(/^[0-9a-f]{64}$/) },
     });
   });
 

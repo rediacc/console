@@ -1,5 +1,5 @@
 ---
-sourceHash: "3b4e598914ece1c4"
+sourceHash: "ba3896538af7b133"
 title: Dünaamiline ressursside skaleerimine
 description: Ehitage piiramatu paindlikkusega pilvearenhitektuur tehisintellekti treenimise ja dünaamiliste töökoormuste jaoks.
 category: Use Cases
@@ -13,7 +13,7 @@ language: et
 
 > **Kas teie pilvearenhitektuur on jäik? Ehitage piiramatu paindlikkusega.**
 
-**Märkus:** See on **kasutusjuhtumi näide**, mis demonstreerib, kuidas Rediacc suudab seda probleemi lahendada. Idufirmana esindavad need stsenaariumid potentsiaalseid rakendusi, mitte lõpetatud juhtumiuuringuid.
+**Märkus:** See on **kasutusjuhtumi näide**, mis demonstreerib, kuidas Rediacc suudab seda probleemi lahendada. Rediacc on idufirma ning need stsenaariumid on võimalikud rakendused, mitte lõpetatud juhtumiuuringud.
 
 **Kriisiolukord:** Tehisintellekti treenimisajad **pikenesid 2-3 korda**, põhjustades projekti viivitusi. Insenerid kogesid olulist tootlikkuse langust ressursside ootamise ajal, ähvardades organisatsiooni konkurentsieelist.
 
@@ -21,7 +21,7 @@ language: et
 
 Organisatsiooni tarkvarainsenerid kogevad jõudlusprobleeme **kohapealsete** serveritega, mida kasutatakse **tehisintellekti mudelite treenimiseks**:
 * **Tööajal** (08:00-17:00) jõuavad serveri päringud 99% läbilaskevõimeni
-* Suurt töötlusvõimsust nõudev treenimine põhjustab riistvara **ebapiisavuse**
+* Treenimine vajab palju töötlusvõimsust ja riistvarast **ei piisa**
 
 **Lahenduse otsimine:**
 * Serveri uuenduse kulu ei peeta sobivaks **6-7-tunnise igapäevase kasutuse** tõttu
@@ -41,26 +41,25 @@ Süsteemiinsener Yüksel arendab **hübriidmudeli** koos Rediacciga:
 
 ### 1. **Kohene pilverändamine**
 * Tööajal kloonitakse kohapealsed teenused pilve **koos kõigi andmete ja konfiguratsioonidega**
-* 100 TB andmeid sünkroniseeritakse 9 minutiga, edastades **ainult muutunud osad** tänu Rediaccile
 
 ### 2. **Dünaamiline skaleerimine**
 * Pilvekeskkonnas olevaid servereid renditakse **nii palju kui vaja tehisintellekti treenimiseks**
-* Töötlusvõimsust saab **suurendada 10 korda** vastavalt nõudlusele
+* Arvutusvõimsus kasvab koos renditud serverite arvuga
 
 ### 3. **Öine sünkroniseerimine**
-* Tööpäeva lõpus **tõmmatakse kõik pilves tehtud muudatused** automaatselt kohapealsesse keskkonda
+* Tööpäeva lõpus **toob meeskond pilvekoopia tagasi** kohapealsesse keskkonda
 * Öösel töötavad insenerid jätkavad tööd **ajakohaste andmetega**
 
 ## Tulemus
 
 **Kulude eelis:**
-* **Pilveressursside tunnipõhise rentimise** teel vähenes kuukulu **60%**
+* Pilveservereid renditakse **tunnikaupa**, ainult seni, kuni neid vaja on
 * Vajadus kohapealsete serverite uuendamiseks **kadus**
 
 **Jõudluse kasv:**
-* Tehisintellekti treenimisajad vähenesid **8 tunnilt 1,5 tunnini**
-* Inseneride tootlikkus kasvas **40%**
+* Treening töötab renditud serverites ega oota enam kohalikke
+* Insenerid ei oota tööajal enam vaba serverit
 
 **Paindlik töötamine:**
-* **Andmete järjepidevus** pilve ja kohapealsete keskkondade vahel tagati sujuvalt
-* Öise vahetuse meeskondadel **oli kohene ligipääs ajakohastele andmetele**
+* Tagasi toodud koopia asendab kohapealse, seega töötatakse **korraga ainult ühel poolel**
+* Öine vahetus töötab **viimase ülekande seisuga**

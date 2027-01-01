@@ -22,7 +22,7 @@ THE VERDICT reads commit TOPOLOGY only, never object types, because the CI lane 
   ok        a prefix of a commit reachable from origin/<base> (GITHUB_BASE_REF, default main);
   pending   a prefix of a commit only in origin/<base>..HEAD: the branch cites its own commit,
             which the rebase-merge will rewrite. Printed, never failing; remap it on main after
-            the merge (the /pr-merge follow-up);
+            the merge (the /r-land follow-up);
   dead      neither. A finding.
 
 A LEASE COMMIT. A writer commits on a lease's detached HEAD, the lead lands it with `git cherry-pick -x`, and the lease is garbage-collected, so the lease SHA survives only in the landed commit's `(cherry picked from commit <full sha>)` line (wl_planbox.landed_map reads it as data). A citation that is a prefix of a SHA named by such a line takes the verdict of the commit carrying the line: ok when that commit is reachable from origin/<base>, pending when it is only in origin/<base>..HEAD. The map is built once per run from one `git log --format=%H%x00%B` per range, commit messages only, so it stays a topology read. A SHA named by no commit and by no such line is still dead.
@@ -51,6 +51,7 @@ import sys
 import tempfile
 
 import _cipath
+import _gate_args
 from rediacc_ci.quality import shrink_only
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -578,4 +579,10 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    _gate_args.parse(
+        "check_commit_citations.py",
+        sys.argv[1:],
+        switches=("--selftest", "--write-baseline", "--init-baseline"),
+        valued=("--root",),
+    )
     raise SystemExit(main(sys.argv[1:]))

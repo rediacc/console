@@ -1,17 +1,44 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../i18n/index.js', () => ({
-  t: (key: string, params?: Record<string, unknown>) =>
-    params ? `${key}:${JSON.stringify(params)}` : key,
+// The sentences about left backups are checked as a person reads them, the others by their key.
+const asks = vi.hoisted(() => ({ agent: false }));
+vi.mock('../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => asks.agent,
 }));
+vi.mock('../../i18n/index.js', async (original) => {
+  const { t } = await original<typeof import('../../i18n/index.js')>();
+  return {
+    t: (key: string, params?: Record<string, unknown>) => {
+      if (key.startsWith('commands.repo.delete.backupsLeft.')) return t(key, params);
+      return params ? `${key}:${JSON.stringify(params)}` : key;
+    },
+  };
+});
 
+const repos = vi.hoisted(() => ({
+  list: [] as object[],
+  names: {},
+  config: null as object | null,
+}));
 const mockRemove = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockArchive = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { removeRepository: mockRemove, archiveRepository: mockArchive },
+  configService: {
+    getCurrent: () => Promise.resolve(repos.config),
+    removeRepository: mockRemove,
+    archiveRepository: mockArchive,
+    listRepositories: () => Promise.resolve(repos.list),
+    getRepositoryGuidMap: () => Promise.resolve(repos.names),
+  },
 }));
 
 const mockFetch = vi.hoisted(() => vi.fn());
+// The mark and the purge take the passkey of a person, so one is here; without one: backup-delete-approval.test.ts.
+vi.mock('../../utils/person-here.js', async (original) => ({
+  ...(await original<object>()),
+  personIsHere: () => true,
+}));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 const mockTokenState = vi.hoisted(() => ({ kind: 'ready' as 'ready' | 'missing' }));
 vi.mock('../../services/account/subscription-auth.js', () => ({
@@ -62,6 +89,57 @@ describe('repo delete settles the config entry', () => {
     expect(mockArchive).not.toHaveBeenCalled();
     expect(joined()).toContain('configRetainedElsewhere');
     expect(joined()).toContain('vm2, vm3');
+    expect(joined()).toContain('rdc repo delete lva:m1@vm2; rdc repo delete lva:m1@vm3');
+    // The archive gets no copy off a machine.
+    expect(joined()).not.toContain('archiveHint');
+  });
+
+  it('leaves the commands that delete the copies to a person', async () => {
+    asks.agent = true;
+    try {
+      await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState: { vm2: {} } }, false);
+    } finally {
+      asks.agent = false;
+    }
+    expect(joined()).toContain('"machines":"vm2"');
+    expect(joined()).not.toContain('rdc repo delete');
+  });
+
+  it('names no delete under a second name of the same server, and says how the record goes', async () => {
+    const server = { ip: '10.0.0.1' };
+    const machines = { vm1: server, again: server, vm3: { ...server, port: 2222 } };
+    repos.config = { resources: { machines } };
+    const pushState = { again: {}, vm3: {} };
+    await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState }, false);
+    repos.config = null;
+    expect(mockArchive).not.toHaveBeenCalled();
+    expect(infos).toHaveLength(2);
+    expect(infos[0]).toMatch(
+      /configRetainedElsewhereNext:.*"commands":"rdc repo delete lva:m1@vm3"/
+    );
+    expect(infos[1]).toMatch(
+      /configRetainedSecondName:.*"home":"vm1","machine":"again".*rdc repo delete lva:m1@again/
+    );
+    expect(joined()).not.toMatch(/archiveHint|archive-config|sameCode/);
+  });
+
+  it('knows a second address of the same server by the machine code', async () => {
+    const machines = Object.fromEntries(
+      ['vm1', 'dns', 'vm3', 'new'].map((name) => [name, { ip: `${name}.example.com` }])
+    );
+    const code = (machineCode: string) => ({ machineCode });
+    const state = { machines: { vm1: code('A'), dns: code('A'), vm3: code('B') } };
+    repos.config = { resources: { machines }, state };
+    const pushState = { dns: {}, vm3: {}, new: {} };
+    await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState }, false);
+    repos.config = null;
+    expect(infos).toHaveLength(2);
+    expect(infos[0]).toMatch(
+      /configRetainedElsewhereNext:.*"commands":"rdc repo delete lva:m1@vm3; rdc repo delete lva:m1@new"/
+    );
+    expect(infos[1]).toMatch(
+      /configRetainedSecondName:.*"home":"vm1","machine":"dns".*pushed\.sameCode:{"home":"vm1","machine":"dns"} .*SecondNameNext/
+    );
   });
 
   it('retains a grand repo with the plain retained message', async () => {
@@ -112,7 +190,6 @@ describe('repo delete settles the cloud backups (F8)', () => {
   it('marks the lineage of a grand repo orphaned', async () => {
     mockFetch.mockResolvedValue({ orphanExpiresAt: '2027-01-23T00:00:00.000Z' });
     await settleCloudBackups('lva', grand, false);
-    expect(mockFetch).toHaveBeenCalledTimes(1);
     const [url, init] = mockFetch.mock.calls[0] as [string, { method: string }];
     expect(url).toBe('/account/api/v1/backups/lineages/g1/orphan');
     expect(init.method).toBe('POST');
@@ -134,10 +211,77 @@ describe('repo delete settles the cloud backups (F8)', () => {
     expect(joined()).toContain('"count":4');
   });
 
-  it("leaves a fork alone: its lineage is its parent's", async () => {
-    await settleCloudBackups('lva:m1', fork, false);
-    await settleCloudBackups('lva:m1', fork, true);
-    expect(mockFetch).not.toHaveBeenCalled();
+  describe('what stays, because others store there', () => {
+    const NAMES = { g1: 'lva:latest', f1: 'lva:m1', b1: 'back:latest' };
+    const row = (repositoryGuid: string) => ({
+      ...{ repositoryGuid, lineageGuid: 'g1', streamId: `s-${repositoryGuid}` },
+    });
+    const account = (...guids: string[]) =>
+      mockFetch.mockImplementation((path: string) => {
+        if (path.endsWith('/orphan')) return Promise.resolve({ orphanExpiresAt: '2027-03-25T0' });
+        if (path.endsWith('/status')) return Promise.resolve({ streams: guids.map(row) });
+        const createdAt = '2026-12-01T00:00:00Z';
+        const manifests = guids.map((guid) => ({ streamId: `s-${guid}`, createdAt }));
+        return Promise.resolve({ manifests, total: manifests.length });
+      });
+    const m1 = { repositoryGuid: 'f1', grandGuid: 'g1' };
+    const writes = () => mockFetch.mock.calls.filter(([, init]) => init !== undefined);
+    beforeEach(() => {
+      repos.names = NAMES;
+      repos.list = [{ name: 'lva:latest', config: { repositoryGuid: 'g1' } }];
+    });
+
+    it('a fork: that they stay and count, the command, and what it takes along', async () => {
+      account('g1', 'f1', 'b1');
+      await settleCloudBackups('lva:m1', m1, false);
+      expect(warns.join()).toMatch(/The 1 cloud backup\(s\) of "lva:m1" stay, and they count/);
+      expect(warns.join()).toContain(
+        '"rdc backup purge lva". It also deletes the backups of: lva, back'
+      );
+      expect(writes()).toEqual([]);
+    });
+
+    it('a fork whose app is not in the config: the command by the id', async () => {
+      repos.list = [];
+      account('f1');
+      await settleCloudBackups('lva:m1', m1, false);
+      expect(warns.join()).toContain('"rdc backup purge --lineage g1"');
+    });
+
+    it('a fork without a backup: nothing is said', async () => {
+      account('g1');
+      await settleCloudBackups('lva:m1', m1, false);
+      expect([...infos, ...warns]).toEqual([]);
+    });
+
+    it('the app: its own expire, those of the others stay', async () => {
+      account('g1', 'f1', 'b1');
+      await settleCloudBackups('lva', grand, false);
+      expect(joined()).toContain('backupsOrphaned');
+      expect(joined()).toContain('"command":"rdc backup purge lva"');
+      expect(warns.join()).toMatch(
+        /stay, and count .*: lva:m1 \(1\), back \(1\)\. .*: rdc backup purge lva$/
+      );
+    });
+
+    it('the app whose entry is in the archive already: the command by the id', async () => {
+      repos.list = [];
+      account('g1');
+      await settleCloudBackups('lva', grand, false);
+      expect(joined()).toContain('"command":"rdc backup purge --lineage g1"');
+    });
+
+    it('the app alone: nothing more is said', async () => {
+      account('g1');
+      await settleCloudBackups('lva', grand, false);
+      expect(warns).toEqual([]);
+    });
+
+    it('nobody can tell: that is said, and the delete goes on', async () => {
+      mockFetch.mockRejectedValue(new Error('server down'));
+      await settleCloudBackups('lva:m1', m1, false);
+      expect(warns.join()).toMatch(/could not be read \(server down\).*rdc backup purge lva/);
+    });
   });
 
   it('says nothing and calls nothing when no account token exists', async () => {

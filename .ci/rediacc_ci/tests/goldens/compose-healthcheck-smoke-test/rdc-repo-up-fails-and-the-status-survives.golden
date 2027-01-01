@@ -45,6 +45,7 @@ exit: 7
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ],
   [
@@ -84,6 +85,7 @@ exit: 7
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ]
 ]

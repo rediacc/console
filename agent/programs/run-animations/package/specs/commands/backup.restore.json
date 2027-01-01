@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "backup restore",
+  "status": "predicted",
+  "family": "backup-vault",
+  "priority": "P1",
+  "destructive": false,
+  "preview": "cross-machine",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "summary": "Turn a backup artifact into a live repository",
+  "animationIdea": "Vault chunks assemble into a live card on {machine}; with --up the containers light.",
+  "docs": "§10.5",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Cancel is predicted. Keep it only if the backend can really abort this command."
+  ]
+}

@@ -20,11 +20,12 @@ import tempfile
 
 import pytest
 from rediacc_ci import xdist_groups
-from rediacc_ci.core import tmp_capacity
-from rediacc_ci.tests import differential
+from rediacc_ci.core import bao_env, bws_env, tmp_capacity
+from rediacc_ci.tests import differential, scratch_tmp
 
 # The sweep of basetemps a KILLED run left, for every test in both pytest roots; see that module for why it is a plugin rather than code here.
-pytest_plugins = ["rediacc_ci.pytest_tmp"]
+# The lease re-exec: an xdist run started past the session pytest wrapper (`python -m pytest -n auto`) re-execs through core_lease.py before its workers start; see that module.
+pytest_plugins = ["rediacc_ci.pytest_tmp", "rediacc_ci.pytest_lease_reexec"]
 
 
 # The lock's real-tree declarations, read ONCE per process. A dict rather than a module-level rebind so no `global` statement is needed; the key names the reason the entry exists rather than being a bare index.
@@ -35,6 +36,12 @@ def _real_tree_twins() -> set[str]:
     if "real_tree_twins" not in _CACHE:
         _CACHE["real_tree_twins"] = xdist_groups.real_tree_twins(xdist_groups.lock_path())
     return _CACHE["real_tree_twins"]
+
+
+def pytest_addoption(parser: pytest.Parser, pluginmanager: pytest.PytestPluginManager) -> None:
+    """Keep `-p no:cacheprovider` runnable. pyproject sets `cache_dir`, an ini key only the cacheprovider plugin registers, and `--strict-config` turns a key nobody registered into "ERROR: Unknown config option: cache_dir" followed by "no tests ran" (finding a2388ac0, measured 2026-12-07). With the plugin off the key is registered here as an inert one, so the run executes its tests."""
+    if not pluginmanager.has_plugin("cacheprovider"):
+        parser.addini("cache_dir", "inert: the cacheprovider plugin is disabled", default="")
 
 
 def pytest_report_header() -> list[str]:
@@ -89,6 +96,29 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 
 _GROUP_LOCK = pytest.StashKey[xdist_groups.MachineGroupLock]()
+_GROUP_LOCK_REFUSAL = pytest.StashKey[str]()
+GROUP_LOCK_REFUSED_PREFIX = "group lock not acquired: "
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    """Fail an item whose machine-wide group lock stayed with a live holder. First in the setup chain, so pytest's own setup (every fixture) never runs and nothing collides with the holder; a failure rather than a skip, so the unrun test is a red in every summary (check:ci-skip-constructs)."""
+    refusal = item.stash.get(_GROUP_LOCK_REFUSAL, None)
+    if refusal is not None:
+        pytest.fail(refusal, pytrace=False)
+
+
+def pytest_runtest_logreport(report: pytest.TestReport) -> None:
+    """Count every item failed because its machine-wide group lock stayed with a live holder (serial runs and the xdist controller both see each report)."""
+    if (
+        report.failed
+        and report.when == "setup"
+        and GROUP_LOCK_REFUSED_PREFIX in str(report.longrepr)
+    ):
+        _LOGREPORT_REFUSALS.append(report.nodeid)
+
+
+_LOGREPORT_REFUSALS: list[str] = []
 
 
 def _group_of(item: pytest.Item | None) -> str | None:
@@ -99,25 +129,17 @@ def _group_of(item: pytest.Item | None) -> str | None:
     return str(name) if name else None
 
 
-# A WRAPPER BECAUSE THE IDS MUST BE STAMPED FOR xdist's OWN pytest_collection_finish AND NOT A MOMENT LONGER: that impl (xdist/remote.py) sends the worker's id strings to the controller, and the scheduler knows nothing else. Only a worker under `--dist loadgroup` has `loadgroup` set (xdist/remote.py setup_config), so a serial run is untouched. Why this exists: the block above xdist_groups.stamp_group_ids.
-@pytest.hookimpl(wrapper=True)
-def pytest_collection_finish(session: pytest.Session):
-    if not session.config.getoption("loadgroup", default=False):
-        return (yield)
-    stamped = xdist_groups.stamp_group_ids(session.items, _group_of)
-    try:
-        return (yield)
-    finally:
-        xdist_groups.unstamp_group_ids(stamped)
-
-
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None):
     """Hold the item's group machine-wide (xdist_groups.MachineGroupLock) from the group's first item to its last, so a concurrent run's same group waits instead of colliding on its fixed ports or paths. Released when the next item leaves the group, which also covers a module fixture torn down in the last item's teardown."""
     group = _group_of(item)
     lock = item.config.stash.setdefault(_GROUP_LOCK, xdist_groups.MachineGroupLock())
     if group is not None:
-        lock.enter(group)
+        # A live holder past the bound gives the group up for this run: each of its items fails at setup naming that holder, rather than the session aborting with INTERNALERROR.
+        reason = lock.enter_or_skip_reason(group)
+        if reason is not None:
+            # Failed before its fixtures run (pytest_runtest_setup above), so they never collide with the live holder, and a gate whose tests did not run is red.
+            item.stash[_GROUP_LOCK_REFUSAL] = GROUP_LOCK_REFUSED_PREFIX + reason
     elif lock.held is not None:
         lock.release()
     # The write record ("Write attribution" below) names the test running when a tree write happened; setup, call and teardown all belong to it.
@@ -337,9 +359,14 @@ def _named_paths_or_exit(config: pytest.Config) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Drop the harness's project root and AWS_BIN, refuse a temp filesystem below its floor and a named path that does not exist, then install the write record once per process, rooted at the rootdir."""
+    """Drop the harness's project root and AWS_BIN, keep scratch space under the system temp base, refuse a temp filesystem below its floor and a named path that does not exist, then install the write record once per process, rooted at the rootdir."""
+    config.addinivalue_line(
+        "markers",
+        "real_bws_store: the test deliberately reaches the real Bitwarden store (the no_real_bws_store guard stands down)",
+    )
     for name in (*HARNESS_ROOT_ENV, *AWS_BIN_ENV):
         os.environ.pop(name, None)
+    scratch_tmp.install(config)
     _tmp_capacity_or_exit(config)
     _named_paths_or_exit(config)
     differential.set_basetemp(config.option.basetemp)
@@ -565,6 +592,13 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 def pytest_sessionfinish(session: pytest.Session) -> None:
     config = session.config
+    if _LOGREPORT_REFUSALS and not hasattr(config, "workerinput"):
+        # A group given up to a live holder leaves its tests unrun; the run must not read as a pass.
+        sys.stderr.write(
+            "group lock: %d test(s) failed unrun because a live process held their group past the bound, so the run fails (first: %s)\n"
+            % (len(_LOGREPORT_REFUSALS), _LOGREPORT_REFUSALS[0])
+        )
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
     if hasattr(config, "workerinput"):
         # A worker hands its write record and notes to the controller, which judges the run once.
         if os.environ.get(SNAPSHOT_ENV) != "0":
@@ -639,3 +673,93 @@ def pytest_terminal_summary(terminalreporter, config: pytest.Config) -> None:
     """The tripwire's verdict, printed in the summary: `pytest_sessionfinish` above runs inside the terminal reporter's own finish, before this section, and writing from there lands on the progress line."""
     for line in config.stash.get(_TRIPWIRE_LINES, []):
         terminalreporter.write_line(line)
+
+
+def _under_scratch(path: str, basetemp: pathlib.Path) -> bool:
+    """True when `path` resolves inside the system temp base or this run's basetemp, where a test's fake `bws` and scratch roots live."""
+    if not path:
+        # An empty or None path would resolve to the current directory, which a test that chdir'd under the temp base makes "scratch".
+        return False
+    real = os.path.realpath(path)
+    for base in (tempfile.gettempdir(), str(basetemp)):
+        root = os.path.realpath(base)
+        if real == root or real.startswith(root + os.sep):
+            return True
+    return False
+
+
+@pytest.fixture(autouse=True)
+def no_real_bws_store(request, monkeypatch, tmp_path_factory) -> None:
+    """No test in any of the three pytest roots reads or writes the real Bitwarden store, or opens a real OpenBao token file.
+
+    THE CHOKE POINTS in `rediacc_ci.core.bws_env`: `listing` (the one function that runs the `bws` binary, reached by `hydrate`, `load` and every verb), `write_secret` (the one writer, `npx tsx` in the account tree) and the two token readers (`read_token`, `read_profile_token`, the bootstrap token on disk). `bao_env.token_or_blank` is the one reader of an OpenBao token file, which `bws_env.hydrate` and `load` reach once `.ci/config/secret-store.json` says `openbao`. Each refuses unless the path it is handed lives under the temp base, which is where every test's fake `bws`, scratch account tree and token file already is. They are patched on the module object, so `hydrate`'s own later lookups see the guard, unlike a default bound at def time.
+
+    A test that must reach the store marks itself `@pytest.mark.real_bws_store`; one that stubs a seam of its own (a monkeypatched `listing` or `hydrate`) overrides the guard because its patch is applied after this fixture. A child process a test spawns is not covered: it inherits the environment, so its own `BWS_BIN` pin is the guard there for Bitwarden, and the BAO_ADDR set below for OpenBao, which the marker does not lift.
+    """
+    # A child process does not have the guards below, and OpenBao has no `BWS_BIN` to pin: every child that inherits this environment finds a closed loopback port instead of the live store. The marker opens Bitwarden only, so it comes after this.
+    monkeypatch.setenv("BAO_ADDR", "http://127.0.0.1:9")
+    monkeypatch.setenv("BAO_RETRY_DELAYS", "0")
+    if request.node.get_closest_marker("real_bws_store"):
+        return
+
+    basetemp = tmp_path_factory.getbasetemp()
+
+    def refuse(what: str, target: str) -> None:
+        raise bws_env.RefusalError(
+            [
+                "no_real_bws_store (conftest.py): a test reached a real secret store through %s (%s)."
+                % (what, target or "default path"),
+                "  Pin BWS_BIN / BWS_RELEASE_TOKEN_FILE / XDG_CONFIG_HOME / the account dir under tmp_path, monkeypatch the seam,",
+                "  or mark the test @pytest.mark.real_bws_store if it truly must read the store.",
+            ]
+        )
+
+    real_listing = bws_env.listing
+    real_write = bws_env.write_secret
+    real_read_token = bws_env.read_token
+    real_read_profile = bws_env.read_profile_token
+    real_token_or_blank = bao_env.token_or_blank
+
+    def listing(bws, *args, **kwargs):
+        if not _under_scratch(bws, basetemp):
+            refuse("bws_env.listing", bws)
+        return real_listing(bws, *args, **kwargs)
+
+    def write_secret(account_dir, *args, **kwargs):
+        if not _under_scratch(account_dir, basetemp):
+            refuse("bws_env.write_secret", account_dir)
+        return real_write(account_dir, *args, **kwargs)
+
+    def read_token(env=None):
+        environ = os.environ if env is None else env
+        path = bws_env.token_path(environ)
+        if not environ.get(bws_env.ACCESS_ENV) and not _under_scratch(path, basetemp):
+            refuse("bws_env.read_token", path)
+        return real_read_token(env)
+
+    def read_profile_token(file_name, env=None):
+        path = bws_env.profile_token_path(file_name, os.environ if env is None else env)
+        if not _under_scratch(path, basetemp):
+            refuse("bws_env.read_profile_token", path)
+        return real_read_profile(file_name, env)
+
+    def token_or_blank(kind, env=None):
+        path = bao_env.token_path(kind, env)
+        if not _under_scratch(path, basetemp):
+            refuse("bao_env.token_or_blank", path)
+        return real_token_or_blank(kind, env)
+
+    # The default token file is the operator's real one; a test that reads it through os.environ would hand the real bootstrap token to its fake child. Pin it to a scratch file holding an obvious fake, so the read succeeds without the real file ever being opened.
+    fake_dir = basetemp / "bws-guard"
+    fake_dir.mkdir(mode=0o700, exist_ok=True)
+    fake_dir.chmod(0o700)
+    fake_token = fake_dir / "bws-release-token"
+    fake_token.write_text("not-a-real-bws-token\n", encoding="utf-8")
+    fake_token.chmod(0o600)
+    monkeypatch.setenv(bws_env.BOOTSTRAP_FILE_ENV, str(fake_token))
+
+    monkeypatch.setattr(bws_env, "listing", listing)
+    monkeypatch.setattr(bws_env, "write_secret", write_secret)
+    monkeypatch.setattr(bws_env, "read_token", read_token)
+    monkeypatch.setattr(bws_env, "read_profile_token", read_profile_token)
+    monkeypatch.setattr(bao_env, "token_or_blank", token_or_blank)

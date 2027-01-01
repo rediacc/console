@@ -1,9 +1,15 @@
 {
   "$comment": [
-    "The one generic ops-health config (agent/plans/PLAN-health-checks-local.md D-config). Thresholds and limits only: no host name, no IP and no target list.",
+    "The one generic ops-health config (agent/plans/PLAN-health-checks-local.md D-config). Thresholds and limits only: no IP and no target list; the one host alias is the `@<host>` part of the ops repo's `ref` in the `targets` block below.",
     "The off-box Worker (workers/ops-health) bundles this file at build time and the Python side (rediacc_ci.ops) reads it, so no threshold is written twice.",
     "Targets reach the Worker as the OPS_HEALTH_TARGETS secret at deploy time (rediacc_ci.ops.deploy_ops_health); per-service thresholds live in each repo's own health().",
-    "github_mentions: GitHub logins or org/team slugs, without the leading @, mentioned by scripts/ci/report-budget-check.cjs (D-alerts)."
+    "ingest.expected: the sources that must keep reporting once they have posted; a heartbeat older than its max_age_h is red (workers/ops-health/src/state.ts ingestView). cron-ent-<job>-<key> is an Enterprise company Worker on Cloudflare, named by the masked key of its opaque id; a self-hosted install posts nothing (operator ruling ASKED:2026-11-28T18:14Z). cron-ent-ai-costs-<key> is the nightly check of what a company's AI calls cost: its `at` is the end of the last day really checked, not the time of the post, so 52 hours turn it red after two missed nights whether the check fails or the company stops posting.",
+    "ingest.expected, retire_h and first_report_h: retire_h drops a source that posted nothing for that long and that only a <prefix>* key covers, so a source nobody posts any more is forgotten after a week. first_report_h: how long after a company became active each of its jobs may stay silent (workers/ops-health/src/companies.ts); every job reports at its first run, the cost check too, even when it could check nothing.",
+    "ai-account-<provider>-* and ai-outage-<provider>-*: news about a provider of Rediacc AI (workers/account/src/provider-health.ts), posted when it changes and once a day while calls go on being refused. Not in ingest.expected, since no news is good news; 168 hours keep a red alive, with a mail a day, while no call comes that could show it is over.",
+    "cron-<region>-ai-logs: the nightly deletion of old entries in the AI gateways' logs, a cron of the ai-costs Workers (workers/proxy/src/ai-log-cleanup.ts). Red on a failure, on an entry in the gateway `default` (a call of ours that names no gateway) or on a gateway our config does not know, and after two missed nights. An expected source is judged from its first report on, so look for that one after the first deploy.",
+    "targets: where the offbox check reads the ops repo's target file for the ops.targets.drift comparison (the same ref, config and path rediacc_ci.ops.deploy_ops_health is run with); OPS_HEALTH_TARGETS_REF, _PATH and _CONFIG override each. Config is eu-bench.",
+    "alert_classes: the class of each probe id and ingest source (PLAN-account-api-health D-mail). An emergency transition (a customer-facing 5xx target or a release and CI presence source) mails at the first red pair from OPS_MAIL_FROM_EMERGENCY with an [EMERGENCY] subject; every id they do not cover is routine and waits for the daily digest at worker.digest.daily_hour_utc. Keys are an exact id or a <prefix>* pattern.",
+    "github_mentions: empty by operator ruling 4 (2026-11-16, agent/plans/PLAN-retire-nightlies-and-mentions.md): nothing @mentions anyone and no reader remains."
   ],
   "version": 1,
   "tls": {
@@ -25,6 +31,7 @@
     "cf_usage": 10080,
     "dmarc": 1440,
     "root_grants": 360,
+    "ci_presence": 15,
     "offbox_read": 15
   },
   "telemetry": {
@@ -33,11 +40,68 @@
   },
   "ingest": {
     "max_age_h": {
-      "drift": 36,
       "ci-weekly": 192,
+      "cron-eu-ai-logs": 48,
+      "cron-us-ai-logs": 48,
+      "cron-asia-ai-logs": 48,
+      "cron-bench-eu-ai-logs": 48,
+      "cron-eu-hourly": 2,
+      "cron-eu-daily": 26,
+      "cron-eu-detect": 1,
+      "cron-us-hourly": 2,
+      "cron-us-daily": 26,
+      "cron-us-detect": 1,
+      "cron-asia-hourly": 2,
+      "cron-asia-daily": 26,
+      "cron-asia-detect": 1,
+      "cron-bench-eu-hourly": 2,
+      "cron-bench-eu-daily": 26,
+      "cron-bench-eu-detect": 1,
+      "cron-bench-us-hourly": 2,
+      "cron-bench-us-daily": 26,
+      "cron-bench-us-detect": 1,
+      "cron-bench-asia-hourly": 2,
+      "cron-bench-asia-daily": 26,
+      "cron-bench-asia-detect": 1,
+      "cron-ent-hourly-*": 2,
+      "cron-ent-daily-*": 26,
+      "cron-ent-detect-*": 1,
+      "cron-ent-ai-costs-*": 52,
+      "ai-account-*": 168,
+      "ai-outage-*": 168,
       "local-*": 24,
       "default": 24
-    }
+    },
+    "expected": [
+      "cron-eu-ai-logs",
+      "cron-us-ai-logs",
+      "cron-asia-ai-logs",
+      "cron-bench-eu-ai-logs",
+      "cron-eu-hourly",
+      "cron-eu-daily",
+      "cron-eu-detect",
+      "cron-us-hourly",
+      "cron-us-daily",
+      "cron-us-detect",
+      "cron-asia-hourly",
+      "cron-asia-daily",
+      "cron-asia-detect",
+      "cron-bench-eu-hourly",
+      "cron-bench-eu-daily",
+      "cron-bench-eu-detect",
+      "cron-bench-us-hourly",
+      "cron-bench-us-daily",
+      "cron-bench-us-detect",
+      "cron-bench-asia-hourly",
+      "cron-bench-asia-daily",
+      "cron-bench-asia-detect",
+      "cron-ent-hourly-*",
+      "cron-ent-daily-*",
+      "cron-ent-detect-*",
+      "cron-ent-ai-costs-*"
+    ],
+    "first_report_h": { "detect": 1, "hourly": 2, "daily": 26, "ai-costs": 26 },
+    "retire_h": 168
   },
   "auto_repair": {
     "classes": ["auto-safe"],
@@ -50,8 +114,25 @@
     "ct_max_pages": 5,
     "digest": {
       "weekday_utc": 1,
-      "hour_utc": 6
+      "hour_utc": 6,
+      "daily_hour_utc": 6
     }
   },
-  "github_mentions": ["mfbayraktar"]
+  "targets": {
+    "ref": "ops@hostinger",
+    "config": "eu-bench",
+    "path": "ops-targets.json"
+  },
+  "alert_classes": {
+    "emergency": [
+      "health:*",
+      "account-api-*",
+      "www*",
+      "release-smoke",
+      "local-ci-presence",
+      "ai-account-*",
+      "ai-outage-*"
+    ]
+  },
+  "github_mentions": []
 }

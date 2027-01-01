@@ -13,11 +13,12 @@ WHY A DIFFERENTIAL AND NOT A TABLE OF EXPECTED STRINGS. The library this port ca
     purpose; this file pins it so nobody "fixes" one side.
   * `${v:+N cli sentinels}${v:-none}` glues the count to the WHOLE version list.
 
-They are NOT the whole gate: the whole gate is what the committed shadow ledger `.ci/shadow/w7p2-release-state.observations.jsonl` compares over five distinct trees, against a stub `aws` committed inside each fixture. This file covers the seams that ledger cannot isolate.
+They are NOT the whole gate: the whole gate is what the committed shadow ledger the ledger (deleted in commit:936280cd35) compares over five distinct trees, against a stub `aws` committed inside each fixture. This file covers the seams that ledger cannot isolate.
 """
 
 import os
 import pathlib
+import subprocess
 import tempfile
 
 import pytest
@@ -269,3 +270,62 @@ def test_require_var_treats_an_empty_value_as_unset(
 
 def test_selftest_passes() -> None:
     assert rs.selftest() == 0
+
+
+# --------------------------------------------------------------------------- A failed listing is not an empty bucket ---------------------------------------------------------------------------
+
+
+def _fake_aws(monkeypatch: pytest.MonkeyPatch, returncode: int, stdout: str, stderr: str) -> None:
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "fixture")
+    monkeypatch.setattr(
+        rs,
+        "_aws",
+        lambda args: subprocess.CompletedProcess(args, returncode, stdout, stderr),
+    )
+
+
+def test_list_sentinels_raises_when_aws_exits_non_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+    _fake_aws(monkeypatch, 255, "", "Could not connect to the endpoint URL\n")
+    with pytest.raises(rs.ListingError, match=r"255.*Could not connect"):
+        rs.list_sentinels("cli", "https://example.invalid")
+
+
+def test_list_sentinels_control_a_successful_empty_listing_is_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fake_aws(monkeypatch, 0, "None\n", "")
+    assert rs.list_sentinels("cli", "https://example.invalid") == []
+
+
+def test_list_sentinels_control_a_successful_listing_returns_the_versions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fake_aws(monkeypatch, 0, "cli/v1.0.0/.released\tcli/v1.0.1/.released\n", "")
+    assert rs.list_sentinels("cli", "https://example.invalid") == ["v1.0.0", "v1.0.1"]
+
+
+def test_the_gate_fails_unchecked_rather_than_ok_when_the_listing_fails(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Before the fix a failed listing made the gate print `no cli sentinels yet (contract not in effect)` and exit 0."""
+    for name in (
+        "CLOUDFLARE_R2_ACCESS_KEY_ID",
+        "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+        "CLOUDFLARE_R2_ENDPOINT",
+    ):
+        monkeypatch.setenv(name, "fixture")
+    monkeypatch.setattr(rs, "require_aws", lambda: None)
+    monkeypatch.setattr(rs, "_resolve_in_flight", lambda: "")
+    # main() assigns these into os.environ; setenv first so monkeypatch restores them.
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "x")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "x")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "x")
+    monkeypatch.setattr(
+        rs,
+        "_aws",
+        lambda args: subprocess.CompletedProcess(args, 255, "", "endpoint unreachable\n"),
+    )
+    assert rs.main([]) == 1
+    seen = capsys.readouterr()
+    assert "UNCHECKED" in seen.out + seen.err
+    assert "endpoint unreachable" in seen.out + seen.err

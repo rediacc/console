@@ -57,6 +57,7 @@ LISTEN 0 244 127.0.0.1:5432 0.0.0.0:*
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ],
   [
@@ -202,6 +203,7 @@ LISTEN 0 244 127.0.0.1:5432 0.0.0.0:*
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ]
 ]

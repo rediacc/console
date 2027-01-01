@@ -37,7 +37,7 @@ export function sdkGetEpoch(
 export function sdkDerive(sdkMaster: Uint8Array, epoch: number): Promise<CryptoKey> {
   // Use the epoch as salt (converted to bytes)
   const epochBytes = new TextEncoder().encode(String(epoch));
-  return hkdfDeriveKey(sdkMaster, epochBytes, HKDF_INFO.SDK_DERIVE);
+  return hkdfDeriveKey(sdkMaster, epochBytes, HKDF_INFO.SDK_DERIVE, true);
 }
 
 /**

@@ -1,6 +1,7 @@
-import { Turnstile } from '@marsidev/react-turnstile';
+import type { Turnstile } from '@marsidev/react-turnstile';
 import React from 'react';
 import type { CaptchaGuard } from '../hooks/useCaptchaGuard';
+import RobotWidget from './RobotWidget';
 
 interface CaptchaFieldProps {
   captcha: CaptchaGuard;
@@ -24,7 +25,7 @@ const CaptchaField: React.FC<CaptchaFieldProps> = ({
   if (!enabled) return null;
   return (
     <>
-      <Turnstile
+      <RobotWidget
         key={captcha.nonce}
         siteKey={siteKey}
         options={options}

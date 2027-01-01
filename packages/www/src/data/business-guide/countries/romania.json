@@ -1,0 +1,106 @@
+{
+  "code": "RO",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Oficiul Național al Registrului Comerțului (ONRC)",
+      "url": "https://onrc.ro/index.php/ro/inmatriculari"
+    },
+    {
+      "name": "Agenția Națională de Administrare Fiscală (ANAF)",
+      "url": "https://www.anaf.ro"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You must register before you start, for example as an authorised person (persoană fizică autorizată, PFA).",
+        "This is so for lasting, occasional and temporary business activity."
+      ],
+      "links": [
+        {
+          "name": "Activitatea independentă și formele de organizare",
+          "url": "https://static.anaf.ro/static/10/Iasi/material_informativ_27-01-2026.pdf"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You apply to the trade register office (oficiul registrului comerțului), at the desk, by post or online.",
+        "Online you need a qualified electronic signature.",
+        "The certificate comes within 3 working days."
+      ],
+      "links": [
+        {
+          "name": "Persoane fizice autorizate (PFA)",
+          "url": "https://onrc.ro/index.php/ro/inmatriculari/persoane-fizice/persoane-fizice-autorizate-pfa?id=29"
+        },
+        {
+          "name": "Înregistrare persoane fizice (PFA, II și IF)",
+          "url": "https://onrc.ro/index.php/ro/72-structurare-continut/1049-inregistrare-persoane-fizice-pfa-ii-si-if"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["By law, the trade register takes no fee for this registration."],
+      "links": [
+        {
+          "name": "Legea nr. 265/2022",
+          "url": "https://onrc.ro/documente/Legea%20nr.%20265_2022.pdf"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "You pay 10 percent income tax on your yearly net income.",
+        "For some activities a fixed income (normă de venit) can be used, if last year's income was not above 25,000 euros.",
+        "The VAT limit is 395,000 lei a year.",
+        "Even below it, you usually register for VAT before you serve a business in another EU country."
+      ],
+      "links": [
+        {
+          "name": "Activitatea independentă și formele de organizare",
+          "url": "https://static.anaf.ro/static/10/Iasi/material_informativ_27-01-2026.pdf"
+        },
+        {
+          "name": "Modificări aduse Codului fiscal cu privire la TVA",
+          "url": "https://static.anaf.ro/static/10/Ploiesti/modificari_tva.pdf"
+        },
+        {
+          "name": "Ordinul ANAF nr. 2.420/2025",
+          "url": "https://static.anaf.ro/static/10/Anaf/legislatie/OPANAF_2420_2025.pdf"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You can have a PFA and be an employee at the same time.",
+        "In 2026 you pay at least 2,430 lei health contribution on a net income, unless your salary was high enough.",
+        "Unemployment benefit stops if your monthly business income is above the reference value (indicator social de referință)."
+      ],
+      "links": [
+        {
+          "name": "Tratamentul fiscal aplicabil veniturilor realizate de persoanele fizice din activități independente",
+          "url": "https://static.anaf.ro/static/10/Brasov/Brasov/activ_independente.pdf"
+        },
+        {
+          "name": "Completarea și depunerea Declarației Unice",
+          "url": "https://static.anaf.ro/static/10/Cluj/cj_DU_activ_indep_22apr2026.pdf"
+        },
+        {
+          "name": "Activitatea independentă și formele de organizare",
+          "url": "https://static.anaf.ro/static/10/Iasi/material_informativ_27-01-2026.pdf"
+        },
+        {
+          "name": "Întrebări frecvente ANOFM",
+          "url": "https://www.anofm.ro/ialomita/wp-content/uploads/sites/25/2026/05/intrebari-frecvente-2026.pdf"
+        }
+      ]
+    }
+  }
+}

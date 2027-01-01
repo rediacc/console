@@ -51,6 +51,40 @@ describe('job step bindings', () => {
     );
   });
 
+  const pushed = (base?: object) =>
+    JSON.stringify({ push_result: { transferMode: 'full', transferredBytes: 1, base } });
+  it.each([
+    ['a new one is there', pushed({ guid: 'base-new', new: true, why: '' }), 'base-new'],
+    ['the older one stays', pushed({ guid: 'base-0', new: false, why: 'no room' }), 'base-0'],
+    ['none is there', pushed({ guid: '', new: false, why: 'no room' }), undefined],
+    ['an older renet says nothing of it', pushed(), 'base-1'],
+    ['the answer is lost', undefined, 'base-1'],
+  ])('recordPushBase notes the base that the machine names: %s', async (_what, output, base) => {
+    vi.spyOn(configService, 'getRepository').mockResolvedValue({
+      repositoryGuid: 'g',
+      pushState: { target: { verifiedBase: 'base-0' } },
+    } as never);
+    vi.spyOn(configService, 'getRepositoryKey').mockResolvedValue('key');
+    const add = vi.spyOn(configService, 'addRepository').mockResolvedValue(undefined as never);
+    const handler = await resolveStepHandler('recordPushBase');
+    const params = { repo: 'app', machine: 'target', method: 'rsync', verifiedBase: 'base-1' };
+    await handler(ctx({ params, output }));
+    const written = add.mock.calls[0][1] as { pushState: Record<string, object> };
+    expect(written.pushState.target).toHaveProperty('method', 'rsync');
+    expect((written.pushState.target as { verifiedBase?: string }).verifiedBase).toBe(base);
+  });
+
+  it('recordPushBase: a config that cannot be written is said, and the push stands', async () => {
+    vi.spyOn(configService, 'getRepository').mockResolvedValue({ repositoryGuid: 'g' } as never);
+    vi.spyOn(configService, 'getRepositoryKey').mockResolvedValue('key');
+    vi.spyOn(configService, 'addRepository').mockRejectedValue(new Error('disk full'));
+    const warn = vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
+    const handler = await resolveStepHandler('recordPushBase');
+    const params = { repo: 'app', machine: 'target', method: 'rsync', verifiedBase: 'base-1' };
+    await handler(ctx({ params }));
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/disk full.*sends everything again/));
+  });
+
   it('recordPushBase refuses a plan without a verified base instead of storing "undefined"', async () => {
     vi.spyOn(configService, 'getRepository').mockResolvedValue({ repositoryGuid: 'g' } as never);
     const add = vi.spyOn(configService, 'addRepository').mockResolvedValue(undefined as never);
@@ -67,8 +101,9 @@ describe('job step bindings', () => {
     const get = vi
       .spyOn(configService, 'getRepository')
       .mockResolvedValue({ repositoryGuid: 'g-1' } as never);
+    vi.spyOn(configService, 'getRepositoryKey').mockResolvedValue('app:latest');
     const remove = vi
-      .spyOn(configService, 'removeRepository')
+      .spyOn(configService, 'archiveRepository')
       .mockResolvedValue(undefined as never);
     vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
 
@@ -76,7 +111,7 @@ describe('job step bindings', () => {
     await handler(ctx({ state: 'failed', params: { repo: 'app', guid: 'g-1' } }));
 
     expect(get).toHaveBeenCalledWith('app');
-    expect(remove).toHaveBeenCalledWith('app');
+    expect(remove).toHaveBeenCalledWith('app:latest');
   });
 
   it('rollbackCreate leaves a same-named repo registered after the failure alone', async () => {
@@ -84,7 +119,7 @@ describe('job step bindings', () => {
       repositoryGuid: 'g-newer',
     } as never);
     const remove = vi
-      .spyOn(configService, 'removeRepository')
+      .spyOn(configService, 'archiveRepository')
       .mockResolvedValue(undefined as never);
 
     const handler = await resolveStepHandler('rollbackCreate');
@@ -95,7 +130,7 @@ describe('job step bindings', () => {
 
   it('rollbackCreate refuses a plan that carries no GUID', async () => {
     const remove = vi
-      .spyOn(configService, 'removeRepository')
+      .spyOn(configService, 'archiveRepository')
       .mockResolvedValue(undefined as never);
 
     const handler = await resolveStepHandler('rollbackCreate');

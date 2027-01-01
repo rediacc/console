@@ -8,11 +8,11 @@ LOCAL ROUTES (agent/plans/PLAN-local-first-delivery.md Design L, operator ruling
 
 TWO TIERS. A surface may have a VM phase (`tiers.vm.phases`: `renet` covers the renet and cli-remote surfaces, `account` the account surface) and live targets (`surfaces.<name>.live`). `tiers.vm.instrument` lists drill files whose change needs a new VM run though they deploy nothing. `Changed.hits` and `Changed.sides` are the VM tier (the paths that need a vm:check run and the phases they select; `sides` keeps its name because the vm:check receipt records it); `Changed.surfaces` is every surface a change reaches, VM phase or not.
 
-AREAS. `tiers.vm.areas` splits the renet surface by what proves it (agent/plans/PLAN-renet-change-test-triggers.md Design item 3): `areas_of` names the areas of one path, `Changed.areas` those of a change and `Changed.unmapped` the renet hits in no area, which get the base battery alone. An unknown renet range, or a diff that failed, selects every area. Each area's legs (`vmcheck`, `receipt`, `external`), its fleets and its CI jobs are parsed here and judged by vm_check; `.ci/scripts/ci/scope-map.cjs` reads the same globs for CI.
+AREAS. `tiers.vm.areas` splits the renet surface by what proves it (agent/plans/PLAN-renet-change-test-triggers.md Design item 3): `areas_of` names the areas of one path, `Changed.areas` those of a change and `Changed.unmapped` the renet hits in no area, which get the base battery alone. A renet cross-cutting path (`tiers.vm.all_areas`: go.mod, go.sum, build.sh, the embed-assets lock; `selects_all_areas`) selects every area, and so does an unknown renet range or a diff that failed. Each area's legs (`vmcheck`, `receipt`, `external`), its fleets and its CI jobs are parsed here and judged by vm_check; `.ci/scripts/ci/scope-map.cjs` reads the same globs for CI.
 
 Both submodules are diffed the same way. When a gitlink differs (push mode) or the submodule worktree has moved (worktree mode), the range is diffed inside the submodule. A range that cannot be computed is reported in `Changed.unknown` as `<submodule> <sha>: <why>`, adds every phase and surface living in that submodule, and counts as touched; it is never dropped.
 
-THE INPUTS DIGEST, version 3 (`inputs`): a `v3` line, the sorted `git ls-tree -r` blob lines of the console paths in the given surfaces and instrument globs (the whole tree listed, then filtered here with the map's own globs and excludes), then the gitlink pointer of each submodule a given surface lives in, sorted. With no surfaces given it is the VM tier's digest (every phase surface plus the instrument). A v2 digest never equals a v3 one, because the version line differs.
+THE INPUTS DIGEST, version 3 (`inputs`): a `v3` line, the sorted `git ls-tree -r` blob lines of the console paths in the given surfaces and instrument globs (the whole tree listed, then filtered here with the map's own globs and excludes), then the gitlink pointer of each submodule a given surface lives in, sorted. With no surfaces given it is the VM tier's digest (every phase surface plus the instrument). A v2 digest never equals a v3 one, because the version line differs. `inputs_by` is the same digest per VM phase (that phase's surfaces plus its own instrument), the `inputsBy` a VM receipt records beside the whole-tier `inputs` (agent/plans/PLAN-proof-tree.md D2), and `owns_sides` names the phases an `Owns:` line charges.
 
 The renet build identity lives here too: `go_buildinfo` reads `go version -m`, and `renet_identity` captures the pointer, the checkout, the build's `vcs.revision` and `vcs.modified` and the binary's sha256, rebuilding once when the build is not the checkout (the P1 rule of vm_check). It judges nothing; `rediacc_ci.proof.receipt.identity_refusal` does.
 """
@@ -20,18 +20,20 @@ The renet build identity lives here too: `go_buildinfo` reads `go version -m`, a
 from __future__ import annotations
 
 import dataclasses
+import functools
 import hashlib
 import importlib
 import json
 import os
+import pathlib
+import re
 import subprocess
 from typing import TYPE_CHECKING, Any, Literal
 
 from rediacc_ci import paths
+from rediacc_ci.dev import git_bounded
 
 if TYPE_CHECKING:
-    import pathlib
-    import re
     from collections.abc import Callable, Collection, Iterable, Sequence
 
 # The Owns glob grammar lives only in the Stop hooks; it is reachable once their directory is on sys.path (the check_plan_deps.py shape). The directory is taken from this checkout's code (paths.CI_DIR), as MAP_PATH is, never from $REDIACC_CI_ROOT: a drill run against a scratch root has no .claude/hooks there and failed with ModuleNotFoundError: wl_planconc.
@@ -128,6 +130,8 @@ class ProofMap:
     local_runners: dict[str, LocalRunner] = dataclasses.field(default_factory=dict)
     # `tiers.live.github_waits`: the phrases of a plan box that waits on GitHub (LP8).
     github_waits: tuple[str, ...] = ()
+    # `tiers.vm.all_areas`: the renet cross-cutting globs (go.mod, go.sum, build.sh, the embed-assets lock) whose change selects every area.
+    all_areas: tuple[str, ...] = ()
 
 
 def _normalised(globs: object, where: str) -> tuple[str, ...]:
@@ -307,8 +311,22 @@ def _parse_areas(
     return areas
 
 
+def _parse_all_areas(entries: object, renet: Surface | None) -> tuple[str, ...]:
+    """`tiers.vm.all_areas`, or MapError. The list is required and non-empty, and every glob must sit in private/renet/ and reach a path of the renet surface: a cross-cutting glob the renet phase cannot see would select every area's legs while the push guard never fired."""
+    globs = _normalised(entries, "tiers.vm.all_areas")
+    if renet is None:
+        raise MapError("tiers.vm.all_areas needs the renet surface")
+    outside = [g for g in globs if not g.startswith(f"{RENET_SUBMODULE}/")]
+    if outside:
+        raise MapError(f"tiers.vm.all_areas leaves {RENET_SUBMODULE}/: {outside}")
+    stray = [g for g in globs if not wl_planconc.owns_overlap([g], renet.globs)]
+    if stray:
+        raise MapError(f"tiers.vm.all_areas reaches no path of the renet surface: {stray}")
+    return globs
+
+
 def parse_map(raw: object) -> ProofMap:
-    """The map, or MapError naming the first defect. Zero surfaces, an unknown surface in a phase, a phase-less instrument entry, a missing renet or account phase, an empty area table, an area leg naming an unknown fleet, a surface with no `local` route and an empty `tiers.live.github_waits` are all defects."""
+    """The map, or MapError naming the first defect. Zero surfaces, an unknown surface in a phase, a phase-less instrument entry, a missing renet or account phase, an empty area table, an empty or stray `tiers.vm.all_areas`, an area leg naming an unknown fleet, a surface with no `local` route and an empty `tiers.live.github_waits` are all defects."""
     if not isinstance(raw, dict) or raw.get("schema") != MAP_SCHEMA:
         raise MapError(f"the map is not an object of schema {MAP_SCHEMA}")
     if raw.get("submodules") != list(SUBMODULES):
@@ -324,8 +342,12 @@ def parse_map(raw: object) -> ProofMap:
         raise MapError("tiers.live is missing")
     runners, waits, surfaces = _parse_local(live, raw.get("surfaces"), surfaces)
     fleets = _parse_fleets(tiers["vm"].get("fleets"))
-    areas = _parse_areas(tiers["vm"].get("areas"), fleets, surfaces.get(SIDE_RENET_SURFACE))
-    return ProofMap(surfaces, exclude, phases, instrument, live, fleets, areas, runners, waits)
+    renet = surfaces.get(SIDE_RENET_SURFACE)
+    areas = _parse_areas(tiers["vm"].get("areas"), fleets, renet)
+    all_areas = _parse_all_areas(tiers["vm"].get("all_areas"), renet)
+    return ProofMap(
+        surfaces, exclude, phases, instrument, live, fleets, areas, runners, waits, all_areas
+    )
 
 
 def load(path: pathlib.Path = MAP_PATH) -> ProofMap:
@@ -368,6 +390,7 @@ def matches(path: str, globs: Iterable[str]) -> bool:
     return any(rx.match(path) for rx in _regexes(globs))
 
 
+@functools.cache
 def excluded(path: str) -> bool:
     """True for a test file or a document, which changes neither a deployed binary nor served code. Works on console-relative and submodule-relative paths alike."""
     return any(rx.match(path) for rx in _EXCLUDE)
@@ -382,10 +405,16 @@ def surfaces_of(path: str) -> frozenset[str]:
 
 AREAS = tuple(MAP.areas)
 _AREA_RX = {name: _regexes(a.globs) for name, a in MAP.areas.items()}
+_ALL_AREAS_RX = _regexes(MAP.all_areas)
+
+
+def selects_all_areas(path: str) -> bool:
+    """True for a renet cross-cutting path (`tiers.vm.all_areas`: go.mod, go.sum, build.sh, the embed-assets lock): its change reaches every renet binary path, so it selects every area rather than the base battery alone."""
+    return not excluded(path) and any(rx.match(path) for rx in _ALL_AREAS_RX)
 
 
 def areas_of(path: str) -> frozenset[str]:
-    """Every area a console-relative `path` falls in; empty when it is excluded or in none. A renet runtime path in no area gets the base battery alone."""
+    """Every area whose globs a console-relative `path` falls in; empty when it is excluded or in none. A cross-cutting path (`selects_all_areas`) is in no area's globs and a change to it selects every area; any other renet runtime path in no area gets the base battery alone."""
     if excluded(path):
         return frozenset()
     return frozenset(n for n, rxs in _AREA_RX.items() if any(rx.match(path) for rx in rxs))
@@ -449,16 +478,44 @@ class Changed:
         return bool(self.hits or self.unknown)
 
 
+_PINNED_VERBS = frozenset({"cat-file", "ls-tree", "merge-base", "rev-parse", "show"})
+_PINNED_REV_RX = re.compile(r"[0-9a-f]{40}(?:\^\{tree\}|:.+)?")
+
+
+def pinned(args: Sequence[str]) -> bool:
+    """True when a git reading names its revisions only by full object id, so its answer never changes while the process runs. HEAD, a branch, a range or a short id is not pinned."""
+    revs = [a for a in args[1:] if not a.startswith("-")]
+    return (
+        bool(args)
+        and args[0] in _PINNED_VERBS
+        and bool(revs)
+        and all(_PINNED_REV_RX.fullmatch(r) for r in revs)
+    )
+
+
+#: Answers of pinned readings, by repository and arguments. A failure is not kept: a missing object can arrive with a fetch.
+_PINNED_ANSWERS: dict[tuple[str, tuple[str, ...]], str] = {}
+
+
 def make_git(cwd: pathlib.Path) -> Callable[[Sequence[str]], str | None]:
-    """A runner answering stdout (trailing newline stripped), or None on any failure."""
+    """A runner answering stdout (trailing newline stripped), or None on any failure. A pinned reading runs once per process."""
 
     def run(args: Sequence[str]) -> str | None:
+        key = (str(cwd), tuple(args)) if pinned(args) else None
+        if key is not None and key in _PINNED_ANSWERS:
+            return _PINNED_ANSWERS[key]
+        out = ask(args)
+        if key is not None and out is not None:
+            _PINNED_ANSWERS[key] = out
+        return out
+
+    def ask(args: Sequence[str]) -> str | None:
         try:
-            proc = subprocess.run(
-                ["git", "-C", str(cwd), "-c", "core.quotePath=false", *args],
+            proc = git_bounded.run(
+                ["git", "--no-optional-locks", "-C", str(cwd), "-c", "core.quotePath=false", *args],
+                timeout=git_bounded.bound_for(args),
                 capture_output=True,
                 text=True,
-                check=False,
             )
         except OSError:
             return None
@@ -550,7 +607,7 @@ class _Tally:
                 self.sides |= sides
                 found_hits.add(p)
             if SIDE_RENET_SURFACE in hit:
-                found = areas_of(p)
+                found = frozenset(AREAS) if selects_all_areas(p) else areas_of(p)
                 self.areas |= found
                 if not found:
                     self.unmapped.append(p)
@@ -675,8 +732,74 @@ def push_base(git: Callable[[Sequence[str]], str | None], branch: str | None) ->
     return BaseResolution(tried=tuple(tried), warnings=tuple(warnings))
 
 
-# The most branch commits `newest_verified_base` reads, newest first. A branch longer than this falls back to the push base for its older commits, which is the pre-V2 behaviour and never narrows a run.
-VERIFIED_SCAN_MAX = 200
+# THE VERIFIED BASE (agent/plans/PLAN-vmcheck-incremental.md V2, operator ruling ASKED:2026-12-07T13:00Z). `vm:check --changed` diffs against the newest commit on the branch's first-parent line whose own VERIFIED receipt is admitted, found from the receipt archives rather than by walking commits: a walk capped at 200 first-parent commits missed a VERIFIED receipt 271 commits back on a branch gaining about 400 a day, and every proof cycle fell back to origin/main. There is no commit-distance cap.
+VM_RECEIPT_REL = ".ci/cache/vm-check"
+# The archive file name: the receipt's tree (vm_tier._TREE, a sha1 or sha256 object name).
+_ARCHIVE_NAME = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?\.json$")
+# The proof tree is the main checkout's sibling named `<main>-proof` (rediacc_ci.dev.worktree_proof.SUFFIX, which imports this module, so the suffix is restated here).
+PROOF_SUFFIX = "-proof"
+
+
+@dataclasses.dataclass(frozen=True)
+class ArchivedReceipt:
+    """One archived vm:check receipt the light admit rule kept: its `head`, its `tree` and the file it came from."""
+
+    head: str
+    tree: str
+    path: pathlib.Path
+
+
+def receipt_archives(git: Callable[[Sequence[str]], str | None]) -> tuple[pathlib.Path, ...]:
+    """The vm:check archive folders `newest_verified_base` reads, each once and only when it exists: this checkout's, the main checkout's (the parent of the common git dir) and the proof tree's (`<main>-proof`). A lease or the proof tree thereby sees the receipts the main checkout recorded, and the reverse."""
+    roots: list[pathlib.Path] = []
+    top = git(["rev-parse", "--show-toplevel"])
+    if top:
+        roots.append(pathlib.Path(top))
+    common = git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+    if common and pathlib.Path(common).name == ".git":
+        main = pathlib.Path(common).parent
+        roots += [main, main.with_name(main.name + PROOF_SUFFIX)]
+    found: list[pathlib.Path] = []
+    for root in roots:
+        folder = (root / VM_RECEIPT_REL).resolve()
+        if folder.is_dir() and folder not in found:
+            found.append(folder)
+    return tuple(found)
+
+
+def _vm_receipt_rule() -> tuple[int, str]:
+    """(schema, VERIFIED status) of the vm tier. `vm_tier` imports this module, so it is resolved at call time, never at import."""
+    vm_tier = importlib.import_module("rediacc_ci.proof.vm_tier")
+    return vm_tier.SCHEMA, vm_tier.VERIFIED
+
+
+def archived_verified(folders: Iterable[pathlib.Path]) -> list[ArchivedReceipt]:
+    """Every archived receipt in `folders` the light admit rule keeps: status VERIFIED, `dirty` exactly false, the current vm schema, a string `head`, and a `tree` equal to the file's own name. A FAILED, NOT_VERIFIED, dirty, older-schema, unreadable or misnamed file is skipped, and so is `receipt.json` (the latest receipt, which repeats an archive)."""
+    schema, verified = _vm_receipt_rule()
+    kept: list[ArchivedReceipt] = []
+    for folder in folders:
+        try:
+            files = sorted(p for p in folder.iterdir() if _ARCHIVE_NAME.match(p.name))
+        except OSError:
+            continue
+        for path in files:
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(doc, dict):
+                continue
+            head, tree = doc.get("head"), doc.get("tree")
+            if (
+                doc.get("schema") == schema
+                and doc.get("status") == verified
+                and doc.get("dirty") is False
+                and isinstance(head, str)
+                and isinstance(tree, str)
+                and path.name == f"{tree}.json"
+            ):
+                kept.append(ArchivedReceipt(head, tree, path))
+    return kept
 
 
 def newest_verified_base(
@@ -684,19 +807,30 @@ def newest_verified_base(
     merge_base: str,
     admitted: Callable[[str, str], bool],
     tip: str = "HEAD",
-    limit: int = VERIFIED_SCAN_MAX,
+    archives: Iterable[pathlib.Path] | None = None,
 ) -> tuple[str, str] | None:
-    """(commit, tree) of the newest first-parent commit in `merge_base..tip` that `admitted(commit, tree)` accepts, or None when none does or git cannot list them (agent/plans/PLAN-vmcheck-incremental.md V2).
+    """(commit, tree) of the archived VERIFIED receipt whose head is the newest commit on the first-parent line `merge_base..tip` and that `admitted(commit, tree)` accepts, or None when none does or git cannot list the line.
 
-    `vm:check --changed` diffs against that commit instead of `merge_base`, so a batch after a VERIFIED run selects only what changed since it. `admitted` is `vm_tier.verified_base_admits`, the push guard's judgment of that tree; the merge base itself is never a candidate, since diffing against it is the fallback.
+    The candidates are `archived_verified(archives)` (default `receipt_archives(git)`), with no commit-distance cap. A receipt is refused when its head is not on the first-parent line (a side-branch commit, a commit of another branch, the merge base itself, which is the fallback) or when the head's tree is not the tree the receipt names. `admitted` is `vm_tier.verified_base_admits`, the push guard's judgment of that tree; it reads the caller's own archive, so a receipt that only a sibling checkout holds is listed here and refused there.
     """
-    listed = git(["rev-list", "--first-parent", f"--max-count={limit}", f"{merge_base}..{tip}"])
+    listed = git(["rev-list", "--first-parent", f"{merge_base}..{tip}"])
     if listed is None:
         return None
-    for commit in listed.split():
-        tree = git(["rev-parse", f"{commit}^{{tree}}"])
-        if tree and admitted(commit, tree):
-            return commit, tree
+    order = {commit: n for n, commit in enumerate(listed.split())}
+    folders = receipt_archives(git) if archives is None else archives
+    on_line = sorted(
+        (r for r in archived_verified(folders) if r.head in order), key=lambda r: order[r.head]
+    )
+    asked: set[tuple[str, str]] = set()
+    for receipt in on_line:
+        key = (receipt.head, receipt.tree)
+        if key in asked:
+            continue
+        asked.add(key)
+        if git(["rev-parse", f"{receipt.head}^{{tree}}"]) != receipt.tree:
+            continue
+        if admitted(receipt.head, receipt.tree):
+            return key
     return None
 
 
@@ -777,11 +911,11 @@ def _worktree_entry(root: pathlib.Path, rel: str) -> str | None:
         mode = "100755" if os.access(full, os.X_OK) else "100644"
     else:
         return None
-    blob = subprocess.run(
+    blob = git_bounded.run(
         ["git", "-C", str(root), "hash-object", "--stdin"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         input=data,
         capture_output=True,
-        check=False,
     )
     if blob.returncode != 0:
         return None
@@ -824,6 +958,45 @@ def inputs(
     if tree is None:
         return inputs_of_worktree(root, surfaces, instrument)
     return inputs_of_tree(root, tree, surfaces, instrument)
+
+
+def phase_instrument(phase: str) -> tuple[str, ...]:
+    """The instrument paths of the VM phase `phase` (`tiers.vm.instrument` entries naming it), sorted. KeyError on an unknown phase."""
+    if phase not in MAP.phases:
+        raise KeyError(phase)
+    return tuple(sorted(p for p, names in MAP.instrument.items() if phase in names))
+
+
+def inputs_by(root: pathlib.Path, tree: str | None = None) -> dict[str, str] | None:
+    """The per-phase receipt key (agent/plans/PLAN-proof-tree.md D2): `{phase: digest}` for every VM phase, each over that phase's surfaces plus its own instrument, of `tree` or of the worktree when `tree` is None. None when any one digest cannot be computed, so a partial map is never recorded or compared. A commit outside a phase's surfaces and instrument keeps that phase's digest: an account-only commit leaves the renet digest as it was."""
+    out: dict[str, str] = {}
+    for phase in SIDES:
+        digest = inputs(root, tree, MAP.phases[phase], phase_instrument(phase))
+        if not digest:
+            return None
+        out[phase] = digest
+    return out
+
+
+def product_by(root: pathlib.Path, tree: str | None = None) -> dict[str, str] | None:
+    """The per-phase PRODUCT digest: `{phase: digest}` over each VM phase's surfaces alone, with no instrument file, of `tree` or of the worktree when `tree` is None. A commit that edits only `tiers.vm.instrument` files (the drill scripts) keeps every product digest, so the live recorder may still admit a receipt for it (`vm_tier.admit(..., product_only=True)`). None when any one digest cannot be computed."""
+    out: dict[str, str] = {}
+    for phase in SIDES:
+        digest = inputs(root, tree, MAP.phases[phase], ())
+        if not digest:
+            return None
+        out[phase] = digest
+    return out
+
+
+def owns_sides(globs: Iterable[str]) -> frozenset[str]:
+    """The VM phases a plan's or box's `Owns:` globs charge: the phases of every surface they hit (`owns_surfaces`) plus the phases of every instrument file they overlap. Empty when they reach no VM phase."""
+    owns = list(globs)
+    found = set(phases_for(owns_surfaces(owns)))
+    for path, names in MAP.instrument.items():
+        if not excluded(path) and wl_planconc.owns_overlap(owns, [path]):
+            found |= names
+    return frozenset(found)
 
 
 # ----------------------------------------------------------------------------- worktree state

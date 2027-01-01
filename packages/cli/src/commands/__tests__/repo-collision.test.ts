@@ -30,17 +30,20 @@ vi.mock('../../services/cluster/repo-replicate-refresh.js', () => ({
   refreshReplicaSet: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../../services/cluster/repo-replicate.js', () => ({
-  getReplicaSetForRepo: vi.fn(() => Promise.resolve({ repo: 'shop' })),
-  replicaSetNameFor: (r: string) => `${r}-replicas`,
+  replicaSetsOf: vi.fn((r: string) => Promise.resolve([[`${r}-replicas`, { repo: 'shop' }]])),
 }));
 vi.mock('../../services/cluster/repo-release.js', () => ({
   canarySetNameFor: (r: string) => `${r}-canary`,
-  getCanaryForRepo: vi.fn(() => Promise.resolve({ repo: 'shop', cluster: 'prod' })),
+  canariesOf: vi.fn((r: string) =>
+    Promise.resolve([[`${r}-canary`, { repo: 'shop', repoGuid: 'guid-shop', cluster: 'prod' }]])
+  ),
+  namespaceOfCanary: (set: { repoGuid: string }) => set.repoGuid,
   listCanaries: vi.fn(() => Promise.resolve({})),
   renderCanaryOverlay: vi.fn(() => ''),
 }));
 vi.mock('../../services/cluster/cluster-target.js', () => ({
   resolveExecutionTarget: vi.fn(() => Promise.resolve({ machineName: 'ctl' })),
+  namespaceOfApp: vi.fn((app: string) => Promise.resolve(`guid-${app}`)),
 }));
 vi.mock('../../services/cluster/cluster-kube.js', () => ({ controlDatastoreMount: () => '/m' }));
 // The canary verbs run their main call as one job: the verb a call carries is the routing proof.
@@ -50,7 +53,7 @@ vi.mock('../../services/jobs/command-job.js', () => ({
 }));
 vi.mock('../../utils/command-policy.js', () => ({
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
-  assertCommandPolicy: vi.fn(() => Promise.resolve()),
+  enforceResolvedTarget: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: vi.fn((ref: string) =>
@@ -98,7 +101,9 @@ describe('repo replicate / canary: keyed by the repo ref (spec §4.4)', () => {
   });
 
   it('routes `repo replicate remove <ref>` to the child with the ref', async () => {
-    await repoProgram().parseAsync(['repo', 'replicate', 'remove', 'shop:test'], { from: 'user' });
+    await repoProgram().parseAsync(['repo', 'replicate', 'remove', 'shop:test', '--yes'], {
+      from: 'user',
+    });
     expect(removeReplicaSet).toHaveBeenCalledWith('shop:test', undefined);
   });
 
@@ -117,7 +122,10 @@ describe('repo replicate / canary: keyed by the repo ref (spec §4.4)', () => {
     await repoProgram().parseAsync(['repo', 'canary', 'remove', 'shop'], { from: 'user' });
     expect(runCommandJob).toHaveBeenCalledWith(
       'repo canary remove',
-      expect.objectContaining({ functionName: 'kube_delete' }),
+      expect.objectContaining({
+        functionName: 'kube_delete',
+        params: expect.objectContaining({ namespace: 'guid-shop' }),
+      }),
       expect.anything()
     );
   });

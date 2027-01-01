@@ -1,6 +1,6 @@
 ---
 title: "最初のサーバーを追加する"
-description: "最初のサーバーを rdc に登録してプロビジョニングし、rdc と renet のアーキテクチャを理解します。"
+description: "最初のサーバーを rdc に登録してプロビジョニングし、rdc がサーバー上の Rediaccエージェントとどう連携するかを理解します。"
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: ja
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "9564a3394dd46ae9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 最初のサーバーを追加する
 
-2つのツール: ラップトップ上の `rdc` とサーバー上の `renet` です。これが Rediacc のアーキテクチャの全体像です。サーバーを追加する前に、まずこれらの接続方法を紹介します。
+2つのツール: ラップトップ上の `rdc` とサーバー上の Rediaccエージェントです。これが Rediacc のアーキテクチャの全体像です。サーバーを追加する前に、まずこれらの接続方法を紹介します。
 
 ## なぜ2つのツールが必要なのか
 
-![ラップトップの rdc、サーバーの renet、SSH で接続](/img/tutorials/tutorial-add-server/slide-1.svg)
+![ラップトップの rdc、サーバーの Rediaccエージェント、SSH で接続](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** はラップトップ上の CLI です。ここでコマンドを入力します。
-- **`renet`** はサーバー上のオーケストレーターです。暗号化、Docker、分離を管理します。
+- **Rediaccエージェント** はサーバー上で動作します。暗号化、Docker、分離を担当します。
 
-ローカルでコマンドを実行すると、`rdc` が SSH 経由で接続し、サーバー上の `renet` を実行します。サーバーに手動で SSH 接続する必要はありません。`rdc` がすべて行います。
+ローカルでコマンドを実行すると、`rdc` が SSH 経由で接続し、サーバー上で対応する操作を実行します。サーバーに手動で SSH 接続する必要はありません。`rdc` がすべて行います。
 
 ## ステップ1: サーバーを登録する
 

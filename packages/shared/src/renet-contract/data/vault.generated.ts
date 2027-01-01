@@ -25,6 +25,8 @@ export interface TaskSection {
 export interface SSHSection {
   /** SSH private key (plain text) */
   private_key: string;
+  /** OpenSSH certificate line issued for private_key (member SSH pass) */
+  certificate?: string;
   /** SSH public key (plain text) */
   public_key: string;
   /** Known hosts entries */
@@ -71,15 +73,15 @@ export interface ContextSection {
   universal_user_name?: string;
 }
 
-/** Locale-related preferences */
+/** Locale-related preferences, accepted and not used */
 export interface LocalePreferences {
-  /** User's preferred language (en, de, es, fr, ja, ar, ru, tr, zh) */
+  /** Not used: task output is English whatever the value */
   language?: string;
 }
 
-/** User preferences for task execution */
+/** User preferences, accepted and not used */
 export interface PreferencesSection {
-  /** Locale preferences */
+  /** Locale preferences, not used */
   locale?: LocalePreferences;
 }
 
@@ -105,7 +107,7 @@ export interface RenetVault {
   expect?: 'repo_present' | 'repo_absent' | 'repo_unmounted' | 'ceph_datastores_exist';
   /** Organization and API context */
   context?: ContextSection;
-  /** User preferences for task execution */
+  /** User preferences, accepted and not used */
   preferences?: PreferencesSection;
 }
 

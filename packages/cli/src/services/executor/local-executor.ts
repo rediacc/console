@@ -10,16 +10,17 @@
  * Delegates to shared utilities in renet-execution.ts.
  */
 
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../../i18n/index.js';
 import { SshConnectError } from '../../remote/sftp/connect-error.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
-import { formatDuration } from '../../utils/format.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import { withExpectedAccountServer } from '../backup/backup-store-universe.js';
 import { clusterKubeconfigRemotePath } from '../cluster/cluster-target.js';
 import { configService } from '../config/config-resources.js';
 import { auditService } from '../core/audit.js';
+import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { buildLocalVault, readOptionalSSHKey, readSSHKey } from '../renet/renet-execution.js';
@@ -32,9 +33,9 @@ import {
   parseConvergeReport,
   routerRefreshAfterPass,
 } from '../renet/runtime-converge.js';
-import { fetchOtlpCredentials } from '../telemetry/otlp-credentials.js';
-import { isTelemetryDisabled } from '../telemetry/telemetry.js';
-import { runCommandKindSession } from './command-kind-session.js';
+import { type AgentTelemetry, agentTelemetry } from '../telemetry/otlp-credentials.js';
+import { hasAppText, ownLines, wordsOfRenet } from './app-output.js';
+import { pushRenetRunStep, runCommandKindSession } from './command-kind-session.js';
 import { runJobExecution, runsOutsideJob } from './detached-execution.js';
 import { resolveExtraMachines } from './extra-machines.js';
 import { createJobOutputCollector } from './job-client.js';
@@ -44,8 +45,9 @@ import {
   refreshRepoIdentityFor,
   resolveLicenseFailure,
 } from './license-recovery.js';
+import { beginStep, type CliStep, keepStep, RENET_RUN_STEP } from './live-steps.js';
 import { provisionAndVerify } from './local-executor-provision.js';
-import { createQuietStderrPump, shouldEchoRelayLive } from './output-lines.js';
+import { shouldEchoRelayLive } from './output-lines.js';
 import {
   buildRemoteRenetCommand,
   detectEnvironment,
@@ -61,10 +63,11 @@ import {
 } from './renet-output.js';
 import { settleRenetRun } from './renet-settle.js';
 import { prepareSessionVault, sessionConvergeDeps } from './session-converge.js';
+import { createQuietStderrPump } from './stderr-pump.js';
 import { timedStep } from './timed-step.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
-import { applyVaultDirectives } from './vault-directives.js';
-import { loadContextRepositories, resolveKnownHosts } from './vault-inputs.js';
+import { applyVaultDirectives, asksNetworkId } from './vault-directives.js';
+import { judgedKeyOf, loadContextRepositories, resolveKnownHosts } from './vault-inputs.js';
 
 // The pieces split out of this module stay importable from it, so no caller had to move.
 export { needsLicenseRecovery } from './license-recovery.js';
@@ -115,8 +118,9 @@ class LocalExecutorService {
       machine,
       sshPrivateKey
     );
+    const said = wordsOfRenet(result, options.functionName);
     const failure: RenetLicenseFailure | null = needsLicenseRecovery(result)
-      ? parseRenetLicenseFailure(result.stderr, result.stdout)
+      ? parseRenetLicenseFailure(said.stderr, said.stdout, said.error)
       : null;
     if (failure) {
       const recovered = await resolveLicenseFailure(
@@ -146,7 +150,17 @@ class LocalExecutorService {
 
     // A job still running past its window may already have created repos, but the identity refresh needs the finished repo on disk. The `identityRefresh` plan step (packages/cli/src/services/jobs/plans.ts) is meant to run it when the job is seen to finish; the step runner is not wired to repo verbs until PLAN-detached-jobs J16, so until then a backgrounded create refreshes no identity.
     if (result.success && result.state !== 'running' && !options.deferIdentityRefresh) {
-      await maybeRefreshRepoIdentity(options, machine, sshPrivateKey, remoteRenetPath, sftp);
+      // Warn-only, like the `identityRefresh` job step: renet already did the work, and a thrown refresh turned it into a failure whose record the caller never wrote (a `repo commit` image no config names). Licence enforcement is renet's, on the blob the machine holds.
+      try {
+        await maybeRefreshRepoIdentity(options, machine, sshPrivateKey, remoteRenetPath, sftp);
+      } catch (error) {
+        outputService.warn(
+          t('warnings.licenseIdentityRefreshFailed', {
+            machine: options.machineName,
+            reason: error instanceof Error ? error.message : String(error),
+          })
+        );
+      }
     }
 
     const operationDurationMs = result.operationDurationMs ?? result.durationMs;
@@ -183,12 +197,12 @@ class LocalExecutorService {
    * Thin wrapper around `buildRemoteRenetCommand` that pulls the
    * environment-detection logic from the service instance. Kept as a
    * class method so call sites don't need to recompute `isDevelopment`
-   * / `isTelemetryDisabled` themselves.
+   * themselves.
    */
   private buildRemoteCommand(
     remoteRenetPath: string,
+    telemetry: AgentTelemetry,
     eventsMode?: boolean,
-    otlpCreds?: { user: string; pass: string } | null,
     envSecrets?: Record<string, string>,
     kubeconfig?: string,
     timeoutMs?: number
@@ -198,8 +212,7 @@ class LocalExecutorService {
       eventsMode,
       timeoutMs,
       isDevelopment: detectEnvironment() === 'development',
-      telemetryDisabled: isTelemetryDisabled(),
-      otlpCreds,
+      telemetry,
       envSecrets,
       kubeconfig,
     });
@@ -211,9 +224,8 @@ class LocalExecutorService {
     vault: string,
     options: ExecuteOptions
   ): Promise<ExecuteResult> {
-    // Fetch OTLP credentials so renet inherits them as env vars and its telemetry init picks them up. Skip the fetch entirely when telemetry is opted out, no wasted network round-trip, no credentials in memory to accidentally propagate downstream. `buildRemoteCommand`
-    // still injects `REDIACC_TELEMETRY_DISABLED=1` for the remote end.
-    const otlpCreds = isTelemetryDisabled() ? null : await fetchOtlpCredentials();
+    // The telemetry login goes to renet only after the yes of the organization; otherwise renet gets the off signal.
+    const telemetry = await agentTelemetry();
     const repoRef =
       typeof options.params?.repository === 'string' ? options.params.repository : undefined;
     const envSecrets = await resolveEnvSecrets(repoRef);
@@ -222,14 +234,16 @@ class LocalExecutorService {
       : undefined;
     const { command, stdinPrefix } = this.buildRemoteCommand(
       remoteRenetPath,
+      telemetry,
       options.eventsMode,
-      otlpCreds,
       envSecrets,
       kubeconfig,
       resolveRenetTimeoutMs(options.functionName, options.timeout)
     );
     // Events mode streams NDJSON, not text. Reconstruct the real stdout from the events (below) instead of accumulating the raw stream: handing an event stream straight to parseCapturedJson is the pre-existing --proxy bug (#31).
-    const collector = options.eventsMode ? createJobOutputCollector() : undefined;
+    const collector = options.eventsMode
+      ? createJobOutputCollector(options.functionName)
+      : undefined;
     let stdout = '';
     let stderr = '';
     const stdoutHandler = createStdoutHandler(options, collector);
@@ -240,7 +254,11 @@ class LocalExecutorService {
     // This USES the shared pump rather than restating it: an inline copy lived here first, and it was a byte-for-byte duplicate of createQuietStderrPump whose only lasting effect was to push this function past the complexity gate. Two copies of a withhold-and-replay buffer is exactly how the two drift apart while both keep passing. BOTH the env var and the `--debug` FLAG. This
     // read only the env var, so `rdc repo up --debug` withheld renet's info-level lines anyway and a flag named --debug did not enable debug output. It cost a CI test: the concurrent-fork-isolation suite greps its `--debug` log for renet's "restored from checkpoint" (emitted with log.Infof), found nothing, and blamed console#440 for a regression that had not happened. The two
     // sibling call sites already pass options.debug; this one reached past it.
-    const stderrPump = createQuietStderrPump({ echoAll: shouldEchoRelayLive(options) });
+    const stderrPump = createQuietStderrPump({
+      echoAll: shouldEchoRelayLive(options),
+      functionName: options.functionName,
+      isAnswer: options.passthroughOutput,
+    });
     const execStart = Date.now();
     const exitCode = await sftp.execStreaming(command, {
       stdin: stdinPrefix + vault,
@@ -265,16 +283,21 @@ class LocalExecutorService {
       stderr,
       collector,
       machineName: options.machineName,
+      functionName: options.functionName,
     });
     stdout = settled.stdout;
     stderr = settled.stderr;
     const combined = settled.combined;
-    const renetDurationMatch = /operation completed.*?duration_ms=(\d+)/.exec(combined);
+    // What an app has written holds no step, no warning and no duration of renet.
+    const ofRenet = hasAppText(options.functionName)
+      ? ownLines(stderr, options.functionName)
+      : combined;
+    const renetDurationMatch = /operation completed.*?duration_ms=(\d+)/.exec(ofRenet);
     const operationMs = renetDurationMatch
       ? Number.parseInt(renetDurationMatch[1], 10)
       : Date.now() - execStart;
 
-    surfaceRenetWarnings(exitCode, combined, options);
+    surfaceRenetWarnings(exitCode, ofRenet, options);
 
     return {
       success: exitCode === 0,
@@ -284,7 +307,7 @@ class LocalExecutorService {
       stdout,
       stderr,
       outputEchoed: echoRenetFailure(exitCode, combined, options),
-      steps: extractStepsFromOutput(combined),
+      steps: extractStepsFromOutput(ofRenet),
     };
   }
 
@@ -295,7 +318,7 @@ class LocalExecutorService {
   private async loadConfigAndBuildVault(
     options: ExecuteOptions,
     startTime: number,
-    cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[]
+    cliSteps: CliStep[]
   ) {
     const config = await configService.getLocalConfig();
     const machine = await configService.getLocalMachine(options.machineName);
@@ -323,21 +346,28 @@ class LocalExecutorService {
       // fallback below is untouched and still correct: a machine with no named datastore keeps its own default. This only lets a caller stop staying silent.
       machine: options.datastore ? { ...machine, datastore: options.datastore } : machine,
       sshPrivateKey,
+      // Set only when sshPrivateKey is the member pass key (getLocalConfig); renet presents it to other machines.
+      sshCertificate: config.sshPrivateKey ? config.sshCertificate : undefined,
       sshPublicKey,
       sshKnownHosts,
       extraMachines,
       repositoryCredentials,
       repositoryConfigs,
+      judgedKey: await judgedKeyOf(params, repositoryConfigs),
     };
     // A command kind carries no vault (section 14): renet builds its argv from `--args`, and a payload kind's blob rides the session.
     const vault = options.commandKind
       ? ''
       : applyVaultDirectives(
-          buildLocalVault({ ...vaultInputs, functionName: options.functionName, params }),
+          buildLocalVault({
+            ...{ ...vaultInputs, functionName: options.functionName, params },
+            elsewhere: options.elsewhere,
+          }),
           options,
-          repositoryConfigs
+          repositoryConfigs,
+          asksNetworkId(options) ? (await configService.getCurrent())?.state?.repos : undefined
         );
-    cliSteps.push({ name: 'config', duration_ms: Date.now() - startTime, startedAtMs: startTime });
+    keepStep(cliSteps, 'config', startTime);
     return { config, machine, sshPrivateKey, vault, vaultInputs };
   }
 
@@ -348,12 +378,15 @@ class LocalExecutorService {
     sshPrivateKey: string,
     built: { vault: string; vaultInputs: VaultInputs },
     options: ExecuteOptions,
-    cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[],
+    cliSteps: CliStep[],
     quiet: boolean,
     startTime: number
   ): Promise<ExecuteResult> {
     if (options.commandKind) {
-      return runCommandKindSession(sftp, config, machine, sshPrivateKey, options, startTime);
+      return runCommandKindSession(sftp, config, machine, sshPrivateKey, options, {
+        startTime,
+        cliSteps,
+      });
     }
     const { remoteRenetPath, renetUploaded, routerRefreshDue } = await provisionAndVerify(
       config,
@@ -381,6 +414,7 @@ class LocalExecutorService {
       routerRefreshDue,
     });
 
+    const runStart = beginStep(RENET_RUN_STEP);
     const result = await this.executeWithConnectedSftp(
       sftp,
       options,
@@ -390,14 +424,21 @@ class LocalExecutorService {
       sshPrivateKey,
       startTime
     );
+    pushRenetRunStep(cliSteps, result, runStart);
     if (isConverge) {
+      const summary = parseConvergeReport(result.stdout)?.summary ?? null;
       const refresh = routerRefreshAfterPass({
         due: routerRefreshDue,
         dryRun: options.params?.dry_run === true,
-        summary: parseConvergeReport(result.stdout)?.summary ?? null,
+        summary,
         skipRouterRestart: options.skipRouterRestart,
       });
-      if (refresh) await deps.refreshRouter();
+      if (refresh && (await deps.refreshRouter((summary?.converged ?? 0) === 0))) {
+        const text = t('commands.machine.converge.routerRefreshed', {
+          machine: options.machineName,
+        });
+        notify({ level: 'info', text });
+      }
     }
     result.cliSteps = [...cliSteps];
     result.allSteps = [...cliSteps, ...(result.steps ?? [])];
@@ -421,6 +462,7 @@ class LocalExecutorService {
       exitCode: result.exitCode,
       durationMs: result.durationMs,
       error: result.success ? undefined : result.error,
+      params: options.params,
     });
   }
 
@@ -431,31 +473,29 @@ class LocalExecutorService {
     // KUBECONFIG is the k8s analog of DOCKER_HOST, and DOCKER_HOST never reroutes the machine either: it is still injected from options.kubeCluster in runRemoteExecution. The caller's derived machineName now stands, and a verb that genuinely must run FROM the control node resolves that machine
     // explicitly at its call site (resolveExecutionTarget({ cluster })) rather
     // than relying on an ambient rewrite.
-    const startTime = Date.now();
+    const startTime = beginStep('config');
     const configSpinner = options.quietSpinners ? null : startSpinner(t('timing.step.loading'));
-    const cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[] = [];
+    const cliSteps: CliStep[] = [];
 
+    let isSent = false;
     try {
       const { config, machine, sshPrivateKey, vault, vaultInputs } =
         await this.loadConfigAndBuildVault(options, startTime, cliSteps);
       const configText = t('timing.step.configLoaded', {
-        duration: formatDuration(cliSteps[0].duration_ms),
+        duration: formatElapsed(cliSteps[0].duration_ms),
       });
       if (configSpinner) stopSpinner(true, configText);
       else if (!options.quietSpinners) outputService.info(configText);
 
       const quiet = options.quietSpinners ?? false;
-      const sshStart = Date.now();
+      const sshStart = beginStep('ssh_connect');
       const acquireFn = () => machineConnections.acquireFor(machine, sshPrivateKey);
       const lease = quiet
         ? await acquireFn()
         : await timedStep(t('timing.step.connecting'), 'timing.step.connected', acquireFn);
-      cliSteps.push({
-        name: 'ssh_connect',
-        duration_ms: Date.now() - sshStart,
-        startedAtMs: sshStart,
-      });
+      keepStep(cliSteps, 'ssh_connect', sshStart);
 
+      isSent = true;
       try {
         const result = await this.executeSession(
           lease.sftp,
@@ -499,7 +539,8 @@ class LocalExecutorService {
           durationMs,
         };
       }
-      return { success: false, exitCode: 1, error: errorMessage, durationMs };
+      const base = { success: false, exitCode: 1, error: errorMessage, durationMs };
+      return isSent ? base : { ...base, neverSent: true };
     }
   }
 }

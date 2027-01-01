@@ -205,7 +205,7 @@
   gap: 8px;
   background: linear-gradient(135deg, var(--color-brand-fill), var(--color-brand-secondary));
   /* --color-on-brand, not the band ink: this is text on a brand FILL, which is
-     4.95:1 on #4a7c3f and 6.51:1 on #3d6834 and stays white in both themes.
+     6.25:1 on #526822 and 7.90:1 on #44581a and stays white in both themes.
      It read --sp-text-white until A7, where that name meant the same thing by
      coincidence; on a light band the coincidence would have been a bug. */
   color: var(--color-on-brand);
@@ -374,25 +374,6 @@
 .sp-problem-illustration picture {
   display: block;
 }
-/* Make the illustration a clickable trigger that opens the image modal */
-button.sp-illustration-trigger {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: zoom-in;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-button.sp-illustration-trigger:hover {
-  transform: scale(1.01);
-  box-shadow: var(--shadow);
-}
-button.sp-illustration-trigger:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 4px;
-}
 /* 900px, matching `.sp-hero-split` rather than inventing a breakpoint for this
    one section. The DOM order survives the collapse, so the title still leads and
    the drawing sits under the copy it illustrates. */
@@ -449,6 +430,10 @@ button.sp-illustration-trigger:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.65;
+}
+/* The stroke a stat glyph emphasises (the share's arc, the tallest bar): one step heavier than its outline. */
+.sp-stat-callout-glyph svg .sp-glyph-em {
+  stroke-width: 2.75;
 }
 
 .sp-stat-callout-number {
@@ -817,7 +802,7 @@ button.sp-illustration-trigger:focus-visible {
 }
 .sp-calc-result-col.with .sp-calc-result-tag {
   color: var(--sp-brand-primary);
-  background: rgba(74, 124, 63, 0.1);
+  background: rgba(82, 104, 34, 0.1);
 }
 .sp-calc-result-row {
   display: flex;
@@ -909,12 +894,15 @@ button.sp-illustration-trigger:focus-visible {
 .sp-step:not(:last-child)::after {
   content: '';
   position: absolute;
-  top: 28px;
-  /* Same reason as the timeline arrowhead above: `right` put this connector on the
-     wrong side of the step under RTL. The gradient is directional too, so it is
-     flipped for RTL rather than left running against the reading order. */
-  inset-inline-end: -16px;
-  width: 32px;
+  /* The connector runs from this step's circle to the next one's, on the circles'
+     centre line (F5 review, item 7: a short dash floated mid-gap). Steps share the
+     row equally (flex: 1) with a 32px gap, so the next circle's centre sits one
+     step width plus 32px away; the line leaves 8px clear of each 56px circle.
+     Logical insets keep it on the reading side under RTL; the gradient is
+     directional too, so it is flipped for RTL. */
+  top: 27px;
+  inset-inline-start: calc(50% + 36px);
+  width: calc(100% - 40px);
   height: 2px;
   background: linear-gradient(90deg, var(--color-brand-fill), var(--color-brand-glow));
 }
@@ -970,8 +958,9 @@ button.sp-illustration-trigger:focus-visible {
   height: 22px;
   padding: 0 4px;
   background: var(--sp-bg-white);
-  color: var(--color-brand-fill);
-  border: 2px solid var(--color-brand-fill);
+  /* The number sits on a surface that follows the theme, so it takes the accent that follows it too. */
+  color: var(--color-brand-primary);
+  border: 2px solid var(--color-brand-primary);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
   font-weight: 700;
@@ -981,12 +970,6 @@ button.sp-illustration-trigger:focus-visible {
   justify-content: center;
 }
 
-/* `property` pages render an unnumbered list (SPHowItWorks.astro): their steps
-   are facets, not an order, so the connector between them would assert a
-   sequence the content does not have. */
-.sp-steps--plain .sp-step:not(:last-child)::after {
-  content: none;
-}
 .sp-step h3 {
   font-size: var(--font-size-xl);
   font-weight: 600;
@@ -1048,7 +1031,7 @@ button.sp-illustration-trigger:focus-visible {
   letter-spacing: var(--tracking-wide);
 }
 .sp-server-card.production .sp-server-card-status {
-  background: rgba(74, 124, 63, 0.12);
+  background: rgba(82, 104, 34, 0.12);
   color: var(--sp-brand-primary);
 }
 .sp-server-card.clone .sp-server-card-status {
@@ -1099,7 +1082,7 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-brand-primary);
 }
 .sp-server-card.restored .sp-server-card-status {
-  background: rgba(74, 124, 63, 0.12);
+  background: rgba(82, 104, 34, 0.12);
   color: var(--sp-brand-primary);
 }
 .sp-server-card.restored .sp-server-service-dot {
@@ -1136,7 +1119,7 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-brand-primary);
 }
 .sp-cost-card.compliant .sp-cost-card-status {
-  background: rgba(74, 124, 63, 0.12);
+  background: rgba(82, 104, 34, 0.12);
   color: var(--sp-brand-primary);
 }
 .sp-cost-card.compliant .sp-cost-card-dot {
@@ -1192,8 +1175,10 @@ button.sp-illustration-trigger:focus-visible {
 .sp-clone-arrow-bolt svg {
   width: 22px;
   height: 22px;
+  /* The icons paint with currentColor (icons.ts), so their outline and their pale fill follow this one ink. */
+  color: var(--color-on-brand);
   fill: none;
-  stroke: white;
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1332,7 +1317,7 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--color-error);
 }
 .sp-cost-card.efficient .sp-cost-card-status {
-  background: rgba(74, 124, 63, 0.12);
+  background: rgba(82, 104, 34, 0.12);
   color: var(--sp-brand-primary);
 }
 .sp-cost-card-body {
@@ -1437,7 +1422,7 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-text-muted-light);
 }
 .sp-pipeline-card.clone .sp-pipeline-card-status {
-  background: rgba(74, 124, 63, 0.12);
+  background: rgba(82, 104, 34, 0.12);
   color: var(--sp-brand-primary);
 }
 .sp-pipeline-card.result .sp-pipeline-card-status {
@@ -1552,7 +1537,7 @@ button.sp-illustration-trigger:focus-visible {
    rung is the only one that collides with NEITHER neighbour, so this band
    never dissolves into the section next to it whichever page renders it.
 
-   Measured on the light accent band (#eef3ea) / the dark band (#111113):
+   Measured on the light accent band (#f0f6e8) / the dark band (#111113):
      --color-heading         15.45:1 / 14.86:1
      --color-text-secondary   5.72:1 /  7.36:1
      --color-brand-on-band    5.78:1 /  6.29:1
@@ -1585,7 +1570,7 @@ button.sp-illustration-trigger:focus-visible {
   /* --sp-border-light, i.e. --color-border: #d2d2d7 on the light accent band
      (1.34:1) and #2e2e32 on the dark one (1.39:1), so the card edge survives
      the flip. The old --sp-border-dark was rgba(255,255,255,0.1) and would
-     have been invisible on #eef3ea; it has no consumers left and is gone from
+     have been invisible on #f0f6e8; it has no consumers left and is gone from
      the token layer. */
   border: 1px solid var(--sp-border-light);
   border-radius: var(--radius-md);
@@ -1596,11 +1581,11 @@ button.sp-illustration-trigger:focus-visible {
   height: 48px;
   /* A 15% brand wash rather than a token, and deliberately so: it composites
      to #d5e1d0 on the light accent band and #1a211a on the dark one, i.e. it
-     tracks whatever it sits on. --color-brand-tint would have been #eef3ea,
+     tracks whatever it sits on. --color-brand-tint would have been #f0f6e8,
      identical to the band underneath it in light mode. The stroke below reads
      4.80:1 on the light chip and 5.49:1 on the dark one, past the 3:1 a
      graphic needs. */
-  background: rgba(74, 124, 63, 0.15);
+  background: rgba(82, 104, 34, 0.15);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -1627,6 +1612,64 @@ button.sp-illustration-trigger:focus-visible {
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
   line-height: 1.6;
+}
+
+/* ========== MEASURED PROOF ========== */
+.sp-proof {
+  background: var(--sp-bg-light);
+  padding: 72px 48px;
+}
+.sp-proof-inner {
+  max-width: var(--sp-content-max);
+  margin: 0 auto;
+}
+.sp-proof h2 {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-heading);
+  line-height: 1.2;
+  text-align: center;
+  margin-bottom: 40px;
+}
+.sp-proof-list {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sp-proof-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--sp-border-light);
+  border-radius: var(--radius-md);
+  padding: 28px;
+}
+.sp-proof-value {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--color-heading);
+  line-height: 1.1;
+}
+.sp-proof-label {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.sp-proof-method {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+}
+@media (max-width: 768px) {
+  .sp-proof {
+    padding: 48px 20px;
+  }
+  .sp-proof-list {
+    flex-direction: column;
+  }
 }
 
 /* ========== COMPETITOR COMPARISON ========== */
@@ -1685,6 +1728,24 @@ button.sp-illustration-trigger:focus-visible {
   background-attachment: local, local, scroll, scroll;
 }
 
+/* In dark the cue's shade is a light one: a black shade on a near-black page does not show (pages review r2). */
+:root[data-theme='dark'] .sp-comparison-scroll {
+  background:
+    linear-gradient(to right, var(--color-bg) 30%, rgba(0, 0, 0, 0)) left center,
+    linear-gradient(to left, var(--color-bg) 30%, rgba(0, 0, 0, 0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)) left
+    center,
+    radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0))
+    right center;
+  background-repeat: no-repeat;
+  background-size:
+    32px 100%,
+    32px 100%,
+    14px 100%,
+    14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
 .sp-comparison-scroll:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
@@ -1716,11 +1777,11 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-text-primary);
   min-width: 200px;
 }
-.sp-comparison-table th:last-child {
+.sp-comparison-table th.sp-comparison-ours {
   color: var(--sp-brand-primary);
   background: var(--sp-brand-light);
 }
-.sp-comparison-table td:last-child {
+.sp-comparison-table td.sp-comparison-ours {
   background: rgba(232, 245, 227, 0.4);
   font-weight: 700;
 }
@@ -1741,12 +1802,12 @@ button.sp-illustration-trigger:focus-visible {
 /* Dark-theme contrast overrides for comparison table — sp-* tokens are light-only,
    so the highlighted Rediacc column collapses to a fixed light-green tint that
    hides the (dark-green) check on the (dark) page. Override the offending cells. */
-:root[data-theme='dark'] .sp-comparison-table th:last-child {
-  background: rgba(74, 124, 63, 0.18);
+:root[data-theme='dark'] .sp-comparison-table th.sp-comparison-ours {
+  background: rgba(82, 104, 34, 0.18);
   color: var(--color-success);
 }
-:root[data-theme='dark'] .sp-comparison-table td:last-child {
-  background: rgba(74, 124, 63, 0.12);
+:root[data-theme='dark'] .sp-comparison-table td.sp-comparison-ours {
+  background: rgba(82, 104, 34, 0.12);
 }
 :root[data-theme='dark'] .sp-comparison-rediacc,
 :root[data-theme='dark'] .sp-comparison-check {
@@ -1754,119 +1815,6 @@ button.sp-illustration-trigger:focus-visible {
 }
 :root[data-theme='dark'] .sp-comparison-cross {
   color: var(--color-text-tertiary);
-}
-
-/* ========== SOCIAL PROOF ========== */
-.sp-social-proof {
-  background: var(--sp-bg-light);
-  padding: 96px 48px;
-}
-.sp-social-proof-inner {
-  max-width: var(--sp-content-max);
-  margin: 0 auto;
-  text-align: center;
-}
-.sp-quote-mark {
-  font-size: var(--font-size-4xl);
-  color: var(--sp-brand-primary);
-  line-height: 1;
-  margin-bottom: 16px;
-  opacity: 0.4;
-}
-.sp-quote-text {
-  font-size: var(--font-size-xl);
-  font-weight: 400;
-  color: var(--sp-text-primary);
-  line-height: 1.5;
-  font-style: italic;
-  margin-bottom: 24px;
-}
-.sp-quote-attribution {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-.sp-quote-photo {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-full);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-.sp-quote-author {
-  font-size: var(--font-size-base);
-  color: var(--sp-text-body);
-  font-weight: 500;
-  font-style: normal;
-}
-.sp-quote-title {
-  font-weight: 400;
-}
-.sp-quote-author span {
-  color: var(--sp-text-muted-light);
-  font-weight: 400;
-}
-.sp-impact-card {
-  max-width: 460px;
-  margin: 40px auto 0;
-  background: var(--sp-bg-white);
-  border: 1px solid var(--sp-border-light);
-  border-radius: var(--radius-md);
-  padding: 32px 36px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  justify-content: center;
-}
-.sp-impact-metric {
-  text-align: center;
-}
-.sp-impact-label {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-.sp-impact-before .sp-impact-label {
-  color: var(--color-error);
-}
-.sp-impact-after .sp-impact-label {
-  color: var(--sp-brand-primary);
-}
-.sp-impact-before .sp-impact-value {
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--color-error);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.1;
-}
-.sp-impact-after .sp-impact-value {
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--sp-brand-primary);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.1;
-}
-.sp-impact-arrow {
-  font-size: var(--font-size-xl);
-  color: var(--sp-text-muted-light);
-  flex-shrink: 0;
-}
-.sp-impact-improvement {
-  text-align: center;
-  padding-top: 16px;
-  margin-top: 16px;
-  border-top: 1px solid var(--sp-border-light);
-}
-.sp-impact-improvement span {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--sp-brand-primary);
-  background: var(--sp-brand-light);
-  padding: 4px 14px;
-  border-radius: var(--radius-full);
 }
 
 /* ========== BOTTOM CTA ==========
@@ -1878,7 +1826,7 @@ button.sp-illustration-trigger:focus-visible {
    decision A7 flips this band and keeps the footer dark, so that merge is
    deliberately over in light mode. What replaces it:
 
-     - The CTA takes `--color-bg-band-accent` (#eef3ea), NOT `--color-bg-band`.
+     - The CTA takes `--color-bg-band-accent` (#f0f6e8), NOT `--color-bg-band`.
        `SolutionConstellation` directly above it is #ffffff, so the raised rung
        would have made the closing call to action vanish into the section it is
        supposed to close. The accent rung reads 1.13:1 against it, the same
@@ -1890,7 +1838,7 @@ button.sp-illustration-trigger:focus-visible {
      - In DARK mode both tokens resolve to #111113, so the original merge is
        preserved exactly and this paragraph describes light mode only.
 
-   Measured on #eef3ea / #111113:
+   Measured on #f0f6e8 / #111113:
      --color-heading         15.45:1 / 14.86:1
      --color-text-secondary   5.72:1 /  7.36:1
      --color-text-tertiary    4.50:1 /  5.89:1
@@ -1937,26 +1885,124 @@ button.sp-illustration-trigger:focus-visible {
   font-size: var(--font-size-lg);
   padding: 16px 40px;
 }
+.sp-cta-secondary {
+  display: block;
+  margin-top: 20px;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+}
+.sp-cta-secondary:hover {
+  color: var(--color-text-primary);
+}
+/* The contact-first band (SPBottomCta `contact`: sector pages and the industries overview). The contact action is
+   the filled button, the free account the brand outline beside it at the same height, and pricing and Find a
+   partner sit under both as small links. On a phone the two buttons stack at full width. */
+.sp-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+.sp-bottom-cta .sp-cta-account {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  padding: 16px 32px;
+  border-radius: var(--radius-md);
+}
+.sp-cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+.sp-cta-links a {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sp-cta-links a:hover {
+  color: var(--color-text);
+}
+@media (max-width: 640px) {
+  .sp-cta-actions {
+    flex-direction: column;
+  }
+  /* A smaller size and padding so a sector's named action ("Plan an offline install with us") stays on one line
+     in a 390 px band (round 2 review: it wrapped as "...with / us"). */
+  .sp-cta-actions > a,
+  .sp-bottom-cta .sp-cta-actions > .sp-btn-primary,
+  .sp-bottom-cta .sp-cta-actions > .sp-cta-account {
+    justify-content: center;
+    white-space: normal;
+    font-size: var(--font-size-base);
+    line-height: var(--leading-tight);
+    padding: 14px 20px;
+  }
+  /* The outline button's 1 px border, matched, so the stacked pair is one height. */
+  .sp-bottom-cta .sp-cta-actions > .sp-btn-primary {
+    border: 1px solid transparent;
+  }
+}
 /* These three were translucent white and translucent green over #111113, which
    is unreadable on a light band and was already thin on the dark one. Their
    composites and what replaced them, all measured on #111113:
      rgba(255,255,255,0.45) -> #7c7c7d, 4.52:1  now --color-text-secondary 7.36:1
      rgba(255,255,255,0.25) -> #4c4c4e, 2.20:1  now --color-text-tertiary  5.89:1
-     rgba(74,124,63,0.5)    -> #2e4629, 1.82:1  now --color-brand-on-band  6.29:1
+     rgba(74,124,63,0.5)    -> #2e4629, 1.82:1  now --color-brand-on-band  6.26:1
    Two of the three failed AA on the surface they were authored for, so this is
    a legibility fix riding the flip, not only a re-token. The tier badge that
    used to sit here was deleted with its 13 i18n keys: it named the free trial
    a third time in one band, after the description and the button. The command
    line stays quieter than the paragraph above it. */
+/* One line that never breaks inside a token: a narrow screen scrolls it sideways, the "$" stays at its start
+   (F5 review, item 5). Centred while it fits; wider, it starts at the left edge. */
 .sp-cta-command {
   margin-top: 24px;
+  max-width: 100%;
+  overflow-x: auto;
+  text-align: center;
   font-family: var(--sp-font-mono);
   font-size: var(--font-size-sm);
   color: var(--color-text-tertiary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+}
+/* The command wraps between whole tokens, never inside one, at every width (pages review r2: a `white-space: pre`
+   line was cut on a laptop, and `overflow-wrap: anywhere` broke "-m" on a phone). Wrapped lines hang under the
+   first word, not under the prompt; a token wider than the line (none today) scrolls in the box. */
+.sp-cta-command-line {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 0 4px 1.25em;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  white-space: normal;
+  text-indent: -1.25em;
+  text-align: start;
+}
+/* A token stays whole while it fits a line and breaks only when a line cannot hold it, so a long one never widens the page. text-indent: 0 because the command's hanging indent is inherited and would indent each token. */
+.sp-cta-command-token {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-indent: 0;
+}
+/* On a wide screen the line may run past the band's 600 px text column, so a command fits on one line. */
+@media (min-width: 641px) {
+  .sp-cta-command {
+    width: min(92vw, 60rem);
+    max-width: none;
+    margin-inline-start: 50%;
+    translate: -50% 0;
+  }
+  [dir='rtl'] .sp-cta-command {
+    translate: 50% 0;
+  }
 }
 .sp-cta-command-prompt {
   color: var(--color-brand-on-band);
@@ -2041,7 +2087,6 @@ button.sp-illustration-trigger:focus-visible {
   .sp-tech-detail,
   .sp-benefits,
   .sp-comparison-section,
-  .sp-social-proof,
   .sp-bottom-cta {
     padding: 64px 24px;
   }
@@ -2134,9 +2179,64 @@ button.sp-illustration-trigger:focus-visible {
        it needs to win against the sticky body cells as well. */
     z-index: 2;
   }
-  .sp-impact-card {
-    flex-direction: column;
-    gap: 16px;
+}
+
+/* The stacked comparison (SPComparisonTable `layout="stack"`, the sector pages; round 2 review fix 1). Its cells
+   are sentences, not ticks, so a sideways scroll cut them off at 390 px with no cue. On a phone each row is a block:
+   the capability as its heading, then one line per product, the product's name (the cell's `data-label`) beside
+   its cell, Rediacc last and tinted as in the column. The header row stays for screen readers only. */
+@media (max-width: 768px) {
+  .sp-comparison-table.sp-comparison-table--stack {
+    min-width: 0;
+  }
+
+  .sp-comparison-table--stack,
+  .sp-comparison-table--stack tbody,
+  .sp-comparison-table--stack tr {
+    display: block;
+  }
+
+  .sp-comparison-table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sp-comparison-table--stack tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--sp-border-light);
+  }
+
+  .sp-comparison-table--stack td {
+    display: grid;
+    grid-template-columns: minmax(6rem, 2fr) 3fr;
+    gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-1) var(--space-2);
+    border-bottom: 0;
+    text-align: start;
+  }
+
+  .sp-comparison-table--stack td:first-child {
+    position: static;
+    display: block;
+    min-width: 0;
+    padding: 0 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    background: none;
+  }
+
+  .sp-comparison-table--stack td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--sp-text-muted-light);
+  }
+
+  .sp-comparison-table--stack td.sp-comparison-ours {
+    border-radius: var(--radius-sm);
   }
 }
 
@@ -2235,7 +2335,7 @@ button.sp-illustration-trigger:focus-visible {
 
 .sp-roi-size-btn-desc {
   font-size: var(--font-size-xs);
-  opacity: 0.7;
+  color: var(--color-text-tertiary);
 }
 
 /* Slider grid */
@@ -2272,6 +2372,11 @@ button.sp-illustration-trigger:focus-visible {
   border-radius: var(--radius-full);
   outline: none;
   cursor: pointer;
+}
+
+.sp-roi-slider input[type='range']:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 6px;
 }
 
 .sp-roi-slider input[type='range']::-webkit-slider-thumb {
@@ -2395,7 +2500,7 @@ button.sp-illustration-trigger:focus-visible {
   padding: 20px;
 }
 
-.sp-roi-card h4 {
+.sp-roi-card h3 {
   font-size: var(--font-size-sm);
   font-weight: 700;
   text-transform: uppercase;
@@ -2462,7 +2567,7 @@ button.sp-illustration-trigger:focus-visible {
   padding: 24px;
 }
 
-.sp-roi-gate-content h4 {
+.sp-roi-gate-content h3 {
   font-size: var(--font-size-base);
   margin-bottom: 8px;
   color: var(--color-text);
@@ -2486,6 +2591,14 @@ button.sp-illustration-trigger:focus-visible {
 
 /* Footnote */
 .sp-roi-footnote {
+  font-size: var(--font-size-xs);
+  color: var(--sp-text-muted-light);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+/* Contact-sales line, shown instead of Rediacc cost above 40 servers */
+.sp-roi-contact-sales {
   font-size: var(--font-size-xs);
   color: var(--sp-text-muted-light);
   line-height: 1.6;
@@ -2701,6 +2814,20 @@ button.sp-illustration-trigger:focus-visible {
     padding: 32px 20px;
   }
 }
+/* Inline: inside the panel whose numbers it cites, so no band and no padding of its own; the label is
+   centred under the disclosure row it belongs to, and the opened list reads left-aligned at its own width. */
+.sp-sources.sp-sources--inline {
+  background: transparent;
+  padding: var(--space-8) 0 0;
+  text-align: center;
+}
+.sp-sources--inline .sp-sources-summary {
+  margin-inline-start: 0;
+}
+.sp-sources--inline .sp-sources-list {
+  margin-inline: auto;
+  text-align: start;
+}
 
 /* Mobile breakpoint. */
 @media (max-width: 600px) {
@@ -2751,53 +2878,13 @@ button.sp-illustration-trigger:focus-visible {
   outline-offset: 2px;
 }
 
-/* THE MECHANISM, ONCE, INSIDE THE POPOVER.
-   Twelve pages each carried their own btrfs explainer mid-paragraph; this is the one
-   they were collapsed into. It sits under the table it explains, so a reader who opened
-   the disclosure to see HOW gets the how, and a reader who never opens it is not charged
-   for it. */
-.sp-mechanism {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin: 24px 0 0;
-  padding: 16px 20px;
-  background: var(--color-bg);
-  border: 1px solid var(--sp-border-light);
-  border-radius: var(--radius-md);
-}
-
-.sp-mechanism-figure {
-  flex: none;
-  width: 200px;
-}
-
-.sp-mechanism-figure svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
+/* THE MECHANISM, PER PAGE, INSIDE THE POPOVER (components/solution-pages/mechanism.ts): the note under the
+   page's own picture; SPTechDiff.astro lays out the pair. */
 .sp-mechanism-note {
   margin: 0;
   font-size: var(--font-size-sm);
   line-height: 1.55;
   color: var(--sp-text-muted-light);
-}
-
-/* Below 600px the drawing goes above the sentence rather than beside it: at 64px wide
-   the four forks stop being four things and become a smudge. */
-@media (max-width: 600px) {
-  .sp-mechanism {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .sp-mechanism-figure {
-    width: 100%;
-    max-width: 240px;
-  }
 }
 
 /* THE PICTURE ON THE TRIGGER.
@@ -2869,6 +2956,25 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--sp-text-body);
 }
 
+/* The scroll cue (pages review r2: rows cut at the popover's bottom edge read as the end of the table). A fade
+   pinned to the bottom of the scrolling popover covers the last 40 px of what is in view; at the end of the
+   content it rests over the popover's bottom padding, where there is nothing to cover. A popover that fits
+   has the fade over its padding only. */
+.sp-disclosure-pop {
+  padding-bottom: 40px;
+}
+
+.sp-disclosure-pop::after {
+  content: '';
+  position: sticky;
+  bottom: -40px;
+  display: block;
+  height: 40px;
+  margin: 0 -28px -40px;
+  background: linear-gradient(to bottom, transparent, var(--color-bg) 85%);
+  pointer-events: none;
+}
+
 .sp-disclosure-pop-title {
   margin: 0 0 20px;
   font-size: var(--font-size-xl);
@@ -2878,7 +2984,175 @@ button.sp-illustration-trigger:focus-visible {
 @media (max-width: 768px) {
   .sp-disclosure-pop {
     width: 94vw;
-    padding: 20px 16px;
+    padding: 20px 16px 40px;
+  }
+
+  .sp-disclosure-pop::after {
+    margin-inline: -16px;
+  }
+}
+
+/* ===== TEMPLATE DISCLOSURES =====
+   The solution page template (SolutionTemplate.astro) sets SPProblem, SPTechDiff and SPComparisonTable as
+   `variant="disclosure"`: each renders only its trigger and popover, in one row under the steps, and what its
+   section said around the trigger (title, description, cited numbers) moves into the popover. */
+.sp-detail .sp-disclosure-trigger {
+  margin-top: 0;
+}
+
+.sp-disclosure-pop-lead {
+  margin: 0 0 20px;
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--sp-text-muted-light);
+}
+
+/* The one line under a comparison table. */
+.sp-comparison-note {
+  margin: 16px 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.sp-detail-problem {
+  margin-bottom: 24px;
+}
+
+.sp-detail-problem-title {
+  margin: 0 0 8px;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--sp-text-primary);
+}
+
+.sp-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-detail-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--sp-border-light);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--sp-text-body);
+}
+
+.sp-detail-stat-number {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sp-text-primary);
+}
+
+.sp-detail-stat-source {
+  font-size: var(--font-size-xs);
+  color: var(--sp-text-muted-light);
+}
+
+a.sp-detail-stat-source {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .sp-detail .sp-disclosure-trigger {
+    width: 100%;
+  }
+}
+
+/* THE TIMELINE INSIDE ITS POPOVER (pages review 2026-12-14: uneven tiles, the "With Rediacc" strip half width).
+   The long form capped the strip at 700 px and the new one at 340 px, and centred each tile on its own text, so
+   a two-line tile stood taller than its neighbours and the three new steps sat in a third of the popover. In the
+   popover both strips take its full width, every tile of a strip takes the strip's height (stretch) with its text
+   centred in it, and the old strip's tiles share the width equally. */
+.sp-disclosure-pop .sp-timeline-contrast {
+  max-width: none;
+  margin-top: 8px;
+}
+
+.sp-disclosure-pop .sp-timeline-old,
+.sp-disclosure-pop .sp-timeline-new {
+  align-items: stretch;
+  max-width: none;
+}
+
+.sp-disclosure-pop .sp-timeline-old-step,
+.sp-disclosure-pop .sp-timeline-new-step {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Dark theme: --sp-brand-dark is a light-theme ink (dark olive) and read at about 1.5:1 on the dark tile. The
+   brand ink made for dark surfaces takes its place. */
+:root[data-theme='dark'] .sp-disclosure-pop .sp-timeline-new-step:not(:nth-child(2)) {
+  color: var(--color-brand-on-band);
+}
+
+/* The one command stays the widest tile, as in the long form, without pushing the other two to their text. */
+.sp-disclosure-pop .sp-timeline-new-step:nth-child(2) {
+  flex-grow: 1.4;
+}
+
+/* A phone stacks both strips: five tiles side by side at 340 px are 60 px each. The arrows turn down. */
+@media (max-width: 640px) {
+  .sp-disclosure-pop .sp-timeline-old,
+  .sp-disclosure-pop .sp-timeline-new {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step,
+  .sp-disclosure-pop .sp-timeline-new-step {
+    flex: none;
+    padding: 12px 16px;
+    border-radius: 0;
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step + .sp-timeline-old-step,
+  .sp-disclosure-pop .sp-timeline-new-step + .sp-timeline-new-step {
+    border-left: 1px solid var(--color-error-border);
+    border-top: none;
+  }
+
+  .sp-disclosure-pop .sp-timeline-new-step + .sp-timeline-new-step {
+    border-left-color: var(--color-success-border);
+  }
+
+  .sp-disclosure-pop .sp-timeline-new-step:nth-child(2) {
+    border-left-color: var(--sp-brand-primary);
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step:first-child,
+  .sp-disclosure-pop .sp-timeline-new-step:first-child {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step:last-child,
+  .sp-disclosure-pop .sp-timeline-new-step:last-child {
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  .sp-disclosure-pop .sp-timeline-old-step:not(:last-child)::after {
+    inset-inline-end: auto;
+    left: 50%;
+    top: auto;
+    bottom: -1px;
+    transform: translate(-50%, 50%);
+    border-top: 6px solid var(--color-error-border);
+    border-bottom: none;
+    border-inline-start: 6px solid transparent;
+    border-inline-end: 6px solid transparent;
   }
 }
 
@@ -2967,4 +3241,43 @@ button.sp-illustration-trigger:focus-visible {
 /* One column, equal widths: the ragged right edge is gone and the three read as a set. */
 .sp-stat-callout {
   width: 100%;
+}
+
+/* The mechanism's run picture at rest: a command row wraps rather than truncating at a phone's width, as in the
+   hero's stage (stage.css). The class is the portal's (account-ui), so it is matched as an attribute: no rule
+   here names a class this package does not render. */
+@media (max-width: 640px) {
+  .sp-mechanism-page code[class~='truncate'] {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A step's command (SPHowItWorks `command`): a code chip under the step's sentence. It wraps at spaces on a
+   narrow column and never inside a token (`--destination` stays whole); a token longer than the column scrolls
+   inside the chip rather than breaking. */
+.sp-step-command {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  border: 1px solid var(--sp-border-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  color: var(--sp-text-primary);
+  font-family: var(--sp-font-mono);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  white-space: normal;
+  text-align: start;
+}
+
+/* Whole while it fits a line; breaks only when a line cannot hold it. */
+.sp-step-token {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }

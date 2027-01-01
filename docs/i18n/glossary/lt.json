@@ -1,0 +1,1469 @@
+{
+  "language": "lt",
+  "name": "Lithuanian",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. EUR-Lex texts were read through publications.europa.eu (same CELEX number); the VAT and consumer rights directives in their consolidated form. Lithuanian statutes were read in the consolidated text on e-seimas.lrs.lt.",
+  "address": {
+    "ui": "Polite plural (jūs, jūsų), lowercase; buttons in the infinitive.",
+    "legalAndOrderMail": "jūs; \"Jūs/Jūsų\" capitalized only in a letter or mail addressed to one person.",
+    "never": [
+      "tu",
+      "a gendered participle aimed at the reader (prisijungęs / prisijungusi); rephrase"
+    ]
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licencija"
+      },
+      {
+        "en": "license key",
+        "term": "licencijos raktas"
+      },
+      {
+        "en": "activation",
+        "term": "aktyvinimas"
+      },
+      {
+        "en": "machine",
+        "term": "įrenginys",
+        "uncertain": true,
+        "note": "\"mašina\" alone is read as a car. \"virtualioji mašina\" is right for a virtual machine; \"serveris\" where a server is meant."
+      },
+      {
+        "en": "server",
+        "term": "serveris"
+      },
+      {
+        "en": "repository",
+        "term": "saugykla",
+        "uncertain": true,
+        "note": "Storage is always \"duomenų saugykla\", never \"saugykla\" alone."
+      },
+      {
+        "en": "backup (noun)",
+        "term": "atsarginė kopija"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "daryti atsarginę kopiją"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "atkurti"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "atkūrimas"
+      },
+      {
+        "en": "clone",
+        "term": "klonas"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "atšaka",
+        "uncertain": true
+      },
+      {
+        "en": "snapshot",
+        "term": "momentinė kopija"
+      },
+      {
+        "en": "storage",
+        "term": "duomenų saugykla",
+        "uncertain": true,
+        "note": "Never \"saugykla\" alone, which is the repository; for free space on a disk write \"vieta diske\"."
+      },
+      {
+        "en": "encryption",
+        "term": "šifravimas"
+      },
+      {
+        "en": "deployment",
+        "term": "diegimas"
+      },
+      {
+        "en": "container",
+        "term": "konteineris"
+      },
+      {
+        "en": "update",
+        "term": "atnaujinimas"
+      },
+      {
+        "en": "account",
+        "term": "paskyra"
+      },
+      {
+        "en": "portal",
+        "term": "portalas"
+      },
+      {
+        "en": "team",
+        "term": "komanda"
+      },
+      {
+        "en": "user",
+        "term": "naudotojas"
+      },
+      {
+        "en": "organization",
+        "term": "organizacija"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "planas"
+      },
+      {
+        "en": "subscription",
+        "term": "prenumerata"
+      },
+      {
+        "en": "free plan",
+        "term": "nemokamas planas"
+      },
+      {
+        "en": "upgrade",
+        "term": "pereiti į aukštesnį planą"
+      },
+      {
+        "en": "downgrade",
+        "term": "pereiti į žemesnį planą"
+      },
+      {
+        "en": "renewal",
+        "term": "pratęsimas"
+      },
+      {
+        "en": "trial",
+        "term": "bandomoji versija"
+      },
+      {
+        "en": "order (noun)",
+        "term": "užsakymas"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "komercinis pasiūlymas"
+      },
+      {
+        "en": "invoice",
+        "term": "sąskaita faktūra"
+      },
+      {
+        "en": "reseller",
+        "term": "perpardavėjas",
+        "note": "Not \"perpardavinėtojas\", which sounds derogatory."
+      },
+      {
+        "en": "partner",
+        "term": "partneris"
+      },
+      {
+        "en": "partner program",
+        "term": "partnerių programa"
+      },
+      {
+        "en": "end customer",
+        "term": "galutinis klientas"
+      },
+      {
+        "en": "customer",
+        "term": "klientas"
+      },
+      {
+        "en": "invitation",
+        "term": "pakvietimas"
+      },
+      {
+        "en": "commission",
+        "term": "komisiniai"
+      },
+      {
+        "en": "data location",
+        "term": "duomenų buvimo vieta"
+      },
+      {
+        "en": "seat of the data",
+        "term": "duomenų saugojimo vieta",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "šalis"
+      },
+      {
+        "en": "language",
+        "term": "kalba"
+      },
+      {
+        "en": "support",
+        "term": "pagalba"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentacija"
+      },
+      {
+        "en": "command line",
+        "term": "komandų eilutė"
+      },
+      {
+        "en": "passkey",
+        "term": "prieigos raktas",
+        "note": "Only for passkeys. An API token is \"žetonas\"."
+      },
+      {
+        "en": "API token",
+        "term": "API žetonas",
+        "uncertain": true,
+        "note": "Never \"prieigos raktas\" (passkey). \"API raktas\" is the API key of an AI provider."
+      },
+      {
+        "en": "verification or invitation token (in a link)",
+        "term": "kodas"
+      },
+      {
+        "en": "backup store, backup storage",
+        "term": "atsarginių kopijų duomenų saugykla",
+        "note": "In narrow places \"kopijų duomenų saugykla\"."
+      },
+      {
+        "en": "config storage",
+        "term": "konfigūracijų duomenų saugykla"
+      },
+      {
+        "en": "datastore",
+        "term": "duomenų talpykla"
+      },
+      {
+        "en": "bucket (S3)",
+        "term": "talpykla (bucket)",
+        "uncertain": true,
+        "note": "The addition \"(bucket)\" at the first mention."
+      },
+      {
+        "en": "Rediacc-hosted",
+        "term": "Rediacc debesijoje / Rediacc debesijos",
+        "uncertain": true,
+        "note": "After a long noun \"… Rediacc debesijoje\", before a short one \"Rediacc debesijos konsolė\".",
+        "avoid": [
+          "talpinamas (calque)"
+        ]
+      },
+      {
+        "en": "self-hosted",
+        "term": "savo (jūsų) serveriuose",
+        "note": "With a noun \"savo serveriuose diegiama programinė įranga\".",
+        "avoid": [
+          "savarankiškai talpinamas"
+        ]
+      },
+      {
+        "en": "vault",
+        "term": "seifas"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "atkūrimas po avarijos",
+        "avoid": [
+          "po nelaimės"
+        ]
+      },
+      {
+        "en": "managed recovery",
+        "term": "valdomas atkūrimas"
+      },
+      {
+        "en": "restore drill",
+        "term": "atkūrimo pratybos"
+      },
+      {
+        "en": "ransomware",
+        "term": "išpirkos programa"
+      },
+      {
+        "en": "downtime",
+        "term": "prastova"
+      },
+      {
+        "en": "outage",
+        "term": "sutrikimas"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "pasiekiamumo įsipareigojimas",
+        "note": "Uptime of the service is \"pasiekiamumas\"; \"veikimo laikas\" is read as opening hours."
+      },
+      {
+        "en": "service credit",
+        "term": "paslaugų kreditas"
+      },
+      {
+        "en": "grace period",
+        "term": "lengvatinis laikotarpis"
+      },
+      {
+        "en": "failover, cutover",
+        "term": "perjungimas"
+      },
+      {
+        "en": "health check",
+        "term": "būklės patikra"
+      },
+      {
+        "en": "command",
+        "term": "komanda",
+        "note": "The same word as team; where both stand together \"rdc komanda\" and \"naudotojų komanda\"."
+      },
+      {
+        "en": "node",
+        "term": "mazgas"
+      },
+      {
+        "en": "workload",
+        "term": "darbo krūvis"
+      },
+      {
+        "en": "executor",
+        "term": "vykdytojas"
+      },
+      {
+        "en": "approval",
+        "term": "patvirtinimas"
+      },
+      {
+        "en": "member",
+        "term": "narys"
+      },
+      {
+        "en": "developer",
+        "term": "programuotojas"
+      },
+      {
+        "en": "production",
+        "term": "gamybinė aplinka",
+        "avoid": [
+          "gamyba"
+        ]
+      },
+      {
+        "en": "staging",
+        "term": "bandomoji aplinka"
+      },
+      {
+        "en": "test copy",
+        "term": "bandomoji kopija"
+      },
+      {
+        "en": "test license",
+        "term": "bandomoji licencija"
+      },
+      {
+        "en": "checkpoint",
+        "term": "kontrolinis taškas"
+      },
+      {
+        "en": "hash",
+        "term": "maiša"
+      },
+      {
+        "en": "single sign-on",
+        "term": "bendrasis prisijungimas (SSO)",
+        "uncertain": true,
+        "avoid": [
+          "vienkartinis prisijungimas (read as a one-time sign-in)"
+        ]
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "dviejų veiksnių autentifikavimas"
+      },
+      {
+        "en": "session",
+        "term": "seansas"
+      },
+      {
+        "en": "browser tab",
+        "term": "skirtukas"
+      },
+      {
+        "en": "security advisory",
+        "term": "saugumo pranešimas"
+      },
+      {
+        "en": "penetration test",
+        "term": "įsilaužimo testas"
+      },
+      {
+        "en": "forensics",
+        "term": "ekspertizė"
+      },
+      {
+        "en": "host key",
+        "term": "SSH raktas (host key)"
+      },
+      {
+        "en": "account server, account service",
+        "term": "paskyrų serveris, paskyrų paslauga",
+        "note": "The account portal is \"paskyros portalas\"."
+      },
+      {
+        "en": "account manager",
+        "term": "vadybininkas"
+      },
+      {
+        "en": "offer",
+        "term": "pasiūlymas",
+        "note": "The written quote is \"komercinis pasiūlymas\"; the number of a quote may stand with \"pasiūlymas\" alone."
+      },
+      {
+        "en": "Free license",
+        "term": "nemokama licencija",
+        "note": "The plan keeps its name: \"Free planas\"."
+      },
+      {
+        "en": "large-machine pass",
+        "term": "didelio įrenginio leidimas"
+      },
+      {
+        "en": "limit",
+        "term": "riba",
+        "avoid": [
+          "limitas"
+        ]
+      },
+      {
+        "en": "sales agent",
+        "term": "prekybos agentas",
+        "uncertain": true
+      },
+      {
+        "en": "referral partner",
+        "term": "rekomenduojantis partneris"
+      },
+      {
+        "en": "fee (of a partner)",
+        "term": "atlygis"
+      },
+      {
+        "en": "bonus",
+        "term": "premija"
+      },
+      {
+        "en": "Docker daemon, daemon",
+        "term": "demonas",
+        "avoid": [
+          "tarnyba"
+        ]
+      },
+      {
+        "en": "systemd unit or service",
+        "term": "tarnyba",
+        "note": "Also \"pagalbos tarnyba\" (support team). Never for a Docker daemon."
+      },
+      {
+        "en": "service (in a repository or a compose file)",
+        "term": "paslauga",
+        "avoid": [
+          "tarnyba"
+        ],
+        "notIn": [
+          "Executor Service"
+        ]
+      },
+      {
+        "en": "option, flag (of a command)",
+        "term": "parinktis",
+        "avoid": [
+          "vėliavėlė"
+        ]
+      },
+      {
+        "en": "image (of a disk or container)",
+        "term": "atvaizdas",
+        "avoid": [
+          "atvaizdis"
+        ]
+      },
+      {
+        "en": "label, tag",
+        "term": "žyma",
+        "avoid": [
+          "etiketė",
+          "žymė"
+        ]
+      },
+      {
+        "en": "device (GPU)",
+        "term": "įtaisas",
+        "note": "\"įrenginys\" is the machine."
+      },
+      {
+        "en": "chunk",
+        "term": "fragmentas",
+        "note": "\"chunk store\" is \"fragmentų duomenų saugykla (chunk store)\". A block of the disk stays \"blokas\"."
+      },
+      {
+        "en": "cell (of a backup)",
+        "term": "langelis",
+        "avoid": [
+          "ląstelė"
+        ]
+      },
+      {
+        "en": "anchor (of a backup)",
+        "term": "inkaras"
+      },
+      {
+        "en": "retention, retention policy",
+        "term": "saugojimo trukmė, saugojimo politika"
+      },
+      {
+        "en": "parent repository",
+        "term": "pirminė saugykla",
+        "avoid": [
+          "pagrindinė saugykla (is the grand repository)"
+        ]
+      },
+      {
+        "en": "grand repository",
+        "term": "pagrindinė (grand) saugykla"
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "paversti pagrindine (promote)"
+      },
+      {
+        "en": "merge",
+        "term": "suliejimas, sulieti",
+        "avoid": [
+          "sujungimas"
+        ]
+      },
+      {
+        "en": "commit (of a repository)",
+        "term": "įrašas (commit)"
+      },
+      {
+        "en": "delta transfer",
+        "term": "delta perkėlimas",
+        "avoid": [
+          "delta perdavimas"
+        ]
+      },
+      {
+        "en": "live migration",
+        "term": "perkėlimas veikiant"
+      },
+      {
+        "en": "setup (of a machine)",
+        "term": "sąranka"
+      },
+      {
+        "en": "server setups per month (plan limit)",
+        "term": "serverių diegimai per mėnesį"
+      },
+      {
+        "en": "step (of a tutorial)",
+        "term": "žingsnis",
+        "note": "Headings: \"1 žingsnis: ...\".",
+        "avoid": [
+          "veiksmas"
+        ],
+        "notIn": [
+          "step in our books"
+        ]
+      },
+      {
+        "en": "Related (heading)",
+        "term": "Susiję puslapiai"
+      },
+      {
+        "en": "sandbox",
+        "term": "smėliadėžė"
+      },
+      {
+        "en": "shell",
+        "term": "apvalkalas, komandų apvalkalas"
+      },
+      {
+        "en": "JSON envelope",
+        "term": "JSON struktūra (envelope)",
+        "avoid": [
+          "apvalkalas"
+        ]
+      },
+      {
+        "en": "host (computer that runs the containers)",
+        "term": "pagrindinis kompiuteris",
+        "note": "\"serveris\" where simply the server is meant."
+      },
+      {
+        "en": "workstation",
+        "term": "darbo kompiuteris",
+        "avoid": [
+          "darbo vieta (is a seat)"
+        ]
+      },
+      {
+        "en": "package manager, password manager",
+        "term": "paketų tvarkytuvė, slaptažodžių tvarkytuvė",
+        "note": "\"tvarkyklė\" is a device driver."
+      },
+      {
+        "en": "app",
+        "term": "programa",
+        "note": "\"programėlė\" only for the phone app and the authenticator app."
+      },
+      {
+        "en": "pool (of storage)",
+        "term": "telkinys"
+      },
+      {
+        "en": "namespace",
+        "term": "vardų sritis"
+      },
+      {
+        "en": "credentials",
+        "term": "prisijungimo duomenys"
+      },
+      {
+        "en": "secret",
+        "term": "paslaptis"
+      },
+      {
+        "en": "grant (for an agent or a device)",
+        "term": "leidimas"
+      },
+      {
+        "en": "scope (of a token)",
+        "term": "teisė, teisių sritis"
+      },
+      {
+        "en": "approval key, unlock key",
+        "term": "tvirtinimo raktas, atrakinimo raktas"
+      },
+      {
+        "en": "security key (hardware)",
+        "term": "saugos raktas"
+      },
+      {
+        "en": "step-up",
+        "term": "papildomas patvirtinimas"
+      },
+      {
+        "en": "elevated session",
+        "term": "padidintų teisių seansas"
+      },
+      {
+        "en": "Dangerously allow",
+        "term": "Leisti rizikingai",
+        "note": "Name of the mode and of the setting in the portal.",
+        "avoid": [
+          "Leisti pavojingus veiksmus"
+        ]
+      },
+      {
+        "en": "magic link",
+        "term": "prisijungimo nuoroda"
+      },
+      {
+        "en": "timeline",
+        "term": "laiko juosta"
+      },
+      {
+        "en": "case (of an advisory)",
+        "term": "byla"
+      },
+      {
+        "en": "Notices (portal page)",
+        "term": "Pranešimai"
+      },
+      {
+        "en": "Notifications (portal page with the email switches)",
+        "term": "Pranešimų nustatymai",
+        "note": "Two pages must not have the same name."
+      },
+      {
+        "en": "release, release channel",
+        "term": "laida, laidų kanalas"
+      },
+      {
+        "en": "monitoring",
+        "term": "stebėjimas",
+        "avoid": [
+          "stebėsena"
+        ]
+      },
+      {
+        "en": "reconciler (autostart)",
+        "term": "suderinimo užduotis"
+      },
+      {
+        "en": "autostart on boot",
+        "term": "automatinis paleidimas įjungus įrenginį"
+      },
+      {
+        "en": "restart, reboot",
+        "term": "paleisti iš naujo",
+        "avoid": [
+          "perkrauti"
+        ]
+      },
+      {
+        "en": "by default",
+        "term": "pagal numatytuosius nustatymus"
+      },
+      {
+        "en": "base domain",
+        "term": "bazinis domenas"
+      },
+      {
+        "en": "GDPR",
+        "term": "BDAR"
+      },
+      {
+        "en": "id, ID",
+        "term": "ID",
+        "note": "Upper case in running text."
+      },
+      {
+        "en": "on-premise installation (before a noun)",
+        "term": "vietinio diegimo",
+        "note": "As a phrase \"diegimas savo serveriuose\"."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Prisijungti"
+      },
+      {
+        "en": "Sign out",
+        "term": "Atsijungti"
+      },
+      {
+        "en": "Sign up",
+        "term": "Registruotis"
+      },
+      {
+        "en": "Save",
+        "term": "Įrašyti"
+      },
+      {
+        "en": "Cancel",
+        "term": "Atšaukti",
+        "note": "Cancel button only; withdrawal from a contract is \"atsisakyti sutarties\"."
+      },
+      {
+        "en": "Delete",
+        "term": "Ištrinti",
+        "uncertain": true,
+        "note": "Microsoft uses \"Naikinti\", Google \"Ištrinti\"."
+      },
+      {
+        "en": "Edit",
+        "term": "Redaguoti"
+      },
+      {
+        "en": "Add",
+        "term": "Pridėti"
+      },
+      {
+        "en": "Remove",
+        "term": "Pašalinti"
+      },
+      {
+        "en": "Create",
+        "term": "Sukurti"
+      },
+      {
+        "en": "Continue",
+        "term": "Tęsti"
+      },
+      {
+        "en": "Back",
+        "term": "Atgal"
+      },
+      {
+        "en": "Next",
+        "term": "Toliau"
+      },
+      {
+        "en": "Close",
+        "term": "Uždaryti"
+      },
+      {
+        "en": "Confirm",
+        "term": "Patvirtinti"
+      },
+      {
+        "en": "Submit",
+        "term": "Pateikti"
+      },
+      {
+        "en": "Search",
+        "term": "Ieškoti"
+      },
+      {
+        "en": "Settings",
+        "term": "Nustatymai"
+      },
+      {
+        "en": "Download",
+        "term": "Atsisiųsti"
+      },
+      {
+        "en": "Upload",
+        "term": "Įkelti"
+      },
+      {
+        "en": "Copy",
+        "term": "Kopijuoti"
+      },
+      {
+        "en": "Home",
+        "term": "Pagrindinis"
+      },
+      {
+        "en": "Menu",
+        "term": "Meniu"
+      },
+      {
+        "en": "Help",
+        "term": "Pagalba"
+      },
+      {
+        "en": "Pricing",
+        "term": "Kainos"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Apžvalga",
+        "uncertain": true
+      },
+      {
+        "en": "Profile",
+        "term": "Profilis"
+      },
+      {
+        "en": "Password",
+        "term": "Slaptažodis"
+      },
+      {
+        "en": "Email address",
+        "term": "El. pašto adresas"
+      },
+      {
+        "en": "Privacy",
+        "term": "Privatumas"
+      },
+      {
+        "en": "Learn more",
+        "term": "Sužinoti daugiau"
+      },
+      {
+        "en": "Get started",
+        "term": "Pradėti"
+      },
+      {
+        "en": "Contact us",
+        "term": "Susisiekti"
+      },
+      {
+        "en": "Error",
+        "term": "Klaida"
+      },
+      {
+        "en": "Loading",
+        "term": "Įkeliama"
+      },
+      {
+        "en": "Something went wrong",
+        "term": "Įvyko klaida"
+      },
+      {
+        "en": "Try again",
+        "term": "Bandyti dar kartą"
+      },
+      {
+        "en": "Open",
+        "term": "Atverti"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "kaina"
+      },
+      {
+        "en": "total",
+        "term": "iš viso"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "suma be PVM"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "suma su PVM"
+      },
+      {
+        "en": "VAT rate",
+        "term": "PVM tarifas"
+      },
+      {
+        "en": "tax base",
+        "term": "apmokestinamoji vertė"
+      },
+      {
+        "en": "tax",
+        "term": "mokestis"
+      },
+      {
+        "en": "value added tax",
+        "term": "pridėtinės vertės mokestis"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "PVM mokėtojo kodas"
+      },
+      {
+        "en": "company registration number",
+        "term": "įmonės kodas"
+      },
+      {
+        "en": "payment",
+        "term": "mokėjimas"
+      },
+      {
+        "en": "bank transfer",
+        "term": "banko pavedimas"
+      },
+      {
+        "en": "payment card",
+        "term": "mokėjimo kortelė"
+      },
+      {
+        "en": "due date",
+        "term": "apmokėjimo terminas"
+      },
+      {
+        "en": "paid",
+        "term": "apmokėta"
+      },
+      {
+        "en": "unpaid",
+        "term": "neapmokėta"
+      },
+      {
+        "en": "overdue",
+        "term": "pradelsta"
+      },
+      {
+        "en": "refund",
+        "term": "pinigų grąžinimas"
+      },
+      {
+        "en": "discount",
+        "term": "nuolaida"
+      },
+      {
+        "en": "currency",
+        "term": "valiuta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "valiutos kursas"
+      },
+      {
+        "en": "per month",
+        "term": "per mėnesį"
+      },
+      {
+        "en": "per year",
+        "term": "per metus"
+      },
+      {
+        "en": "monthly payment",
+        "term": "mėnesinis mokėjimas"
+      },
+      {
+        "en": "yearly payment",
+        "term": "metinis mokėjimas"
+      },
+      {
+        "en": "billing details",
+        "term": "atsiskaitymo duomenys"
+      },
+      {
+        "en": "account statement",
+        "term": "sąskaitos išrašas"
+      },
+      {
+        "en": "balance",
+        "term": "likutis"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "išankstinė sąskaita faktūra"
+      },
+      {
+        "en": "payment reference (purpose line of a transfer)",
+        "term": "mokėjimo paskirtis"
+      },
+      {
+        "en": "list price",
+        "term": "kainoraščio kaina"
+      },
+      {
+        "en": "list value",
+        "term": "kainoraščio vertė"
+      },
+      {
+        "en": "US dollars, euros",
+        "term": "JAV doleriai, eurai",
+        "note": "With a number the code after it: 500 000 USD, 1,5 mln. EUR."
+      },
+      {
+        "en": "/mo, /yr (after a price)",
+        "term": "/mėn., /metus",
+        "note": "Not \"/m.\", which is easily read as a month."
+      },
+      {
+        "en": "new billing year",
+        "term": "naujas metinis laikotarpis",
+        "note": "\"nauji metai\" is New Year."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "užsakymas su prievole sumokėti",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(8) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "3 dalis"
+        },
+        "note": "Words of the Civil Code (capital first letter on the button). The Lithuanian Directive text says \"užsakymas su mokėjimo pareiga\"; the national wording is used.",
+        "avoid": [
+          "Pirkti",
+          "Užsakyti",
+          "Pateikti užsakymą",
+          "užsakymas su įsipareigojimu sumokėti"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "atsisakyti sutarties čia",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(10) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "11 dalis"
+        },
+        "note": "Capitalize the first letter on the button."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "teisė atsisakyti sutarties",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "atsisakyti sutarties",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(10) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "1 dalis"
+        },
+        "avoid": [
+          "nutraukti sutartį (means terminating)",
+          "atšaukti sutartį"
+        ]
+      },
+      {
+        "en": "withdrawal period",
+        "term": "sutarties atsisakymo terminas",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(10) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "9 dalis"
+        },
+        "note": "The Directive says \"sutarties atsisakymo laikotarpis\"."
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "pavyzdinė sutarties atsisakymo forma",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(10) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "6 dalis"
+        }
+      },
+      {
+        "en": "distance contract",
+        "term": "nuotolinė sutartis",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(8) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "title"
+        },
+        "note": "The Directive text says \"nuotolinės prekybos sutartis\"."
+      },
+      {
+        "en": "durable medium",
+        "term": "patvarioji laikmena",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "skaitmeninis turinys",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "skaitmeninė paslauga",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(16)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "verslininkas",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(8) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "3 dalis"
+        },
+        "note": "The Directive text says \"prekiautojas\"; the Civil Code word is used."
+      },
+      {
+        "en": "consumer",
+        "term": "vartotojas",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(8) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "3 dalis"
+        },
+        "note": "A user of the product is \"naudotojas\", never \"vartotojas\"."
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "komercinė garantija",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(14) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "1 dalis"
+        },
+        "note": "The Civil Code writes \"kokybės garantija (komercinė garantija)\"."
+      },
+      {
+        "en": "conformity with the contract",
+        "uncertain": true,
+        "term": "atitiktis sutarčiai",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 6(1)"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "sutarties sąlygos",
+        "source": {
+          "law": "Council Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Paslaugų teikimo sąlygos",
+        "note": "Customary title."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "bendrosios sutarties sąlygos",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.185 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "title"
+        },
+        "note": "Customary title. The Civil Code calls terms prepared in advance by one party \"standartinės sutarties sąlygos\"."
+      },
+      {
+        "en": "unfair terms",
+        "term": "nesąžiningos sąlygos",
+        "source": {
+          "law": "Council Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "atsakomybė",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 82"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "pranešimas apie sutarties nutraukimą",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.218 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "notice period",
+        "term": "įspėjimo terminas",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 2.165 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "notice periods for ending a contract"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "pridėtinės vertės mokestis (PVM)",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "Atvirkštinis apmokestinimas",
+        "source": {
+          "law": "Lietuvos Respublikos pridėtinės vertės mokesčio įstatymas, 80 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.163423/asr",
+          "day": "2026-12-24",
+          "place": "1 dalis, 17 punktas"
+        },
+        "note": "Mandatory invoice words.",
+        "avoid": [
+          "reverse charge"
+        ]
+      },
+      {
+        "en": "reverse charge (name of the procedure)",
+        "term": "atvirkštinis apmokestinimas",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 226(11a)"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "Sąskaitų faktūrų išsirašymas",
+        "source": {
+          "law": "Lietuvos Respublikos pridėtinės vertės mokesčio įstatymas, 80 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.163423/asr",
+          "day": "2026-12-24",
+          "place": "1 dalis, 19 punktas"
+        },
+        "note": "Mandatory invoice words."
+      },
+      {
+        "en": "credit note",
+        "uncertain": true,
+        "term": "kreditinė PVM sąskaita faktūra",
+        "note": "Name used in accounting practice; the VAT law says \"kreditinis dokumentas\".",
+        "source": {
+          "law": "Lietuvos Respublikos pridėtinės vertės mokesčio įstatymas, 83 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.163423/asr",
+          "day": "2026-12-24",
+          "place": "title and 1 dalis"
+        }
+      },
+      {
+        "en": "tax document (invoice for VAT)",
+        "term": "PVM sąskaita faktūra",
+        "note": "The invoice that shows PVM.",
+        "source": {
+          "law": "Lietuvos Respublikos pridėtinės vertės mokesčio įstatymas, 2 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.163423/asr",
+          "day": "2026-12-24",
+          "place": "30 dalis"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "apmokestinamasis asmuo",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "privatumo politika"
+      },
+      {
+        "en": "personal data",
+        "term": "asmens duomenys",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "sutikimas",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "užsakymo patvirtinimas"
+      },
+      {
+        "en": "binding language version",
+        "uncertain": true,
+        "term": "pirmenybę turinti kalbinė versija",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.194 straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "\"pirmenybė suteikiama\", between texts in several languages"
+        },
+        "note": "Not \"redakcija\", which in law means an amended version of a text. In a sentence: \"Pirmenybė teikiama tekstui anglų kalba.\""
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "patvirtinti sutarties atsisakymą",
+        "source": {
+          "law": "Lietuvos Respublikos civilinis kodeksas, 6.228(10) straipsnis",
+          "link": "https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr",
+          "day": "2026-12-24",
+          "place": "13 dalis"
+        },
+        "note": "Capitalize the first letter on the button."
+      },
+      {
+        "en": "data controller",
+        "term": "duomenų valdytojas",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(7)"
+        }
+      },
+      {
+        "en": "data processor",
+        "term": "duomenų tvarkytojas",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LT/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(8)"
+        }
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise",
+    "Free",
+    "rdc"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written and are not inflected; add a noun that carries the case. Three plural forms apply to counted words.",
+  "sameInEnglish": [
+    "Acme Labs",
+    "Free",
+    "Pro",
+    "SHA-256",
+    "Webhook URL (https)",
+    "auto",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Jūsų atsarginė kopija paruošta. Saugyklą galite atkurti bet kuriame įrenginyje."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Pasirinkite planą ir prieš mokėdami peržiūrėkite užsakymą."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Turite teisę per 14 dienų atsisakyti šios sutarties nenurodydami priežasties."
+    }
+  ]
+}

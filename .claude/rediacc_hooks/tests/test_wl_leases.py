@@ -6,6 +6,7 @@ Every case drives the real CLI and the real Stop hook through `wlfix`, and every
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -38,6 +39,15 @@ def shell(ident: str) -> dict:
     return {"id": ident, "type": "shell", "status": "running", "description": "a watch"}
 
 
+def hold(fix, ident: str) -> subprocess.Popen:
+    """A real process holding shell `ident`'s `tasks/<id>.output` as stdout, under a harness pid pointed at this test, so `wl_liveness.verify_background` (the stream-holder oracle) confirms the shell rather than calling it suspect. The caller kills it."""
+    tasks = fix.base / "bgshell" / "tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+    fix.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
+    with open(tasks / ("%s.output" % ident), "wb") as out:
+        return subprocess.Popen(["sleep", "300"], stdout=out, stderr=subprocess.DEVNULL)
+
+
 def ready(fix) -> None:
     fix.brief_now()
     fix.hand_now()
@@ -60,9 +70,26 @@ def test_l1_a_lead_lease_survives_a_shell_replacement_without_a_new_lease(wl):
         wl.bg = json.dumps([shell(sid)])
         wl.newturn()
         wl.say(said)
-        out = wl.run().out
+        holder = hold(wl, sid)
+        try:
+            out = wl.run().out
+        finally:
+            holder.kill()
+            holder.wait()
         assert "worker:lead with nothing of this session running" not in out, out[:600]
         assert "OPEN worklist item" not in out, out[:600]
+
+
+def test_l1f_inverse_a_lead_lease_on_a_shell_nothing_holds_is_open(wl):
+    """The stream-holder oracle (wl_stucksub.holders): a listed shell whose `tasks/<id>.output` no process holds is `suspect`, so it covers no lead lease. Under the old command-text match a shell with no command read `unverifiable` and covered it."""
+    ready(wl)
+    item = add(wl, "(deadbeef) driven inline by the lead")
+    wl.cli("--lease", wlfix.ME, item, "+30", "worker:lead", "driving it")
+    wl.bg = json.dumps([shell("bshell01")])
+    wl.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
+    wl.say("working\n\n## Remaining\n- #%s in flight, inline" % item)
+    out = wl.run().out
+    assert "worker:lead with nothing of this session running" in out, out[:800]
 
 
 def test_l1b_inverse_a_lead_lease_with_nothing_running_is_open(wl):
@@ -114,7 +141,12 @@ def test_l1d_a_covered_lead_lease_is_renewed_by_the_hook(wl):
     wl.cli("--lease", wlfix.ME, item, "+10", "worker:lead")
     wl.bg = json.dumps([shell("bshell01")])
     wl.say("working\n\n## Remaining\n- #%s in flight, inline" % item)
-    wl.run()
+    holder = hold(wl, "bshell01")
+    try:
+        wl.run()
+    finally:
+        holder.kill()
+        holder.wait()
     leases = [
         json.loads(ln)
         for ln in wl.wl_events().splitlines()
@@ -267,13 +299,13 @@ def queue_with(wl, block: str):
 
 
 def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
-    """agent/plans/PLAN-stop-hook-effort.md, replacing the 2026-10-04 `stop_hook: off` switch: `effort: quiet` keeps only the FLOOR, so an open item no longer holds the stop; verbs keep working; `stop_hook: off` is an unknown key that quiets nothing; a malformed `effort:` line is the fail-safe `high`; a stray `.ci/config/stop-hook.json` disables nothing."""
+    """agent/plans/PLAN-stop-hook-effort.md, replacing the 2026-10-04 `stop_hook: off` switch: `effort: off` (written by the verb) makes the hook exit at once, so an open item no longer holds the stop; verbs keep working; `stop_hook: off` is an unknown key that quiets nothing; a malformed `effort:` line, or a name of the retired dial, is the fail-safe `on`; a stray `.ci/config/stop-hook.json` disables nothing."""
     ready(wl)
     add(wl, "(deadbeef) open work that would block")
     wl.say("working\n\n## Remaining\n- the item")
     assert (
         "OPEN worklist item" in wl.run().out
-    )  # CONTROL: the fixture's level (high), the hook blocks
+    )  # CONTROL: the fixture's level (on), the hook blocks
     # The retired switch: a file at the old path, even one saying enabled:false, is not read.
     cfg = wl.proj / ".ci" / "config" / "stop-hook.json"
     cfg.parent.mkdir(parents=True, exist_ok=True)
@@ -282,14 +314,20 @@ def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
     wl.say("working\n\n## Remaining\n- the item")
     assert "OPEN worklist item" in wl.run().out
     # The retired key and a malformed level both keep every check on.
-    for bad in ("stop_hook: off", "effort: of", "effort: quiet\neffort: quiet", "effort: off"):
+    for bad in (
+        "stop_hook: off",
+        "effort: of",
+        "effort: off\neffort: off",
+        "effort: ultra",
+        "effort: high",  # a retired name is refused, so the level is the fail-safe `on`
+    ):
         queue_with(wl, bad)
         wl.newturn()
         wl.say("working\n\n## Remaining\n- the item")
         got = wl.run()
         assert "OPEN worklist item" in got.out, (bad, got.out[:300])
-    # quiet: the open item no longer blocks, rc 0, and the verbs are unaffected.
-    queue_with(wl, "effort: quiet -- operator test reason")
+    # off: the open item no longer blocks, rc 0, and the verbs are unaffected.
+    queue_with(wl, "effort: off -- pause: operator test reason")
     wl.newturn()
     wl.say("working\n\n## Remaining\n- the item")
     got = wl.run()
@@ -298,18 +336,18 @@ def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
     assert "OPEN worklist item" not in got.out
     assert wl.cli("--list", "--open", wlfix.ME).rc == 0  # verbs unaffected
     # A settings problem rides the stop as an advisory, at every level that advises it.
-    queue_with(wl, "effort: high\nturbo: onn")
+    queue_with(wl, "effort: on\nturbo: on")
     wl.newturn()
     wl.say("working\n\n## Remaining\n- the item")
     got = wl.run()
     state = json.loads(wl.wl.with_suffix(".state-%s.json" % wlfix.ME).read_text(encoding="utf-8"))
     texts = [e.get("text") or "" for e in (state.get("outq") or {}).get("items", [])]
-    # At high `open-items` still blocks, so the advisory waits in the queue behind the block: this pins the QUEUED path alone (review b4ce975b.2; at low it is delivered on the allowed stop instead and the queue stays empty).
+    # At `on` `open-items` still blocks, so the advisory waits in the queue behind the block: this pins the QUEUED path alone (review b4ce975b.2).
     assert got.rc == 0, (got.rc, got.err[:300])
     assert '"decision": "block"' in got.out, got.out[
         :300
-    ]  # open-items blocks at high, so the advisory queued
-    assert any("SETTINGS PROBLEM" in t and "turbo: expected on|off" in t for t in texts), texts
+    ]  # open-items blocks at on, so the advisory queued
+    assert any("SETTINGS PROBLEM" in t and "'turbo' is not a setting" in t for t in texts), texts
 
 
 # ---- R20260925.5: an expired queue lease on a waiting item reads as waiting ---------------------------
@@ -324,7 +362,10 @@ def queued_waiter_world(fix, with_token: bool) -> None:
     plant_queued(
         fix, "q0000old", text + (" BLOCKED_BY:#b10c0001" if with_token else ""), 30, expired=True
     )
-    fix.say("working\n\n## Remaining\n- #b10c0001 on the writer, #q0000old queued")
+    fix.say(
+        "working\n\n## Remaining\n"
+        "- the blocker (#b10c0001) on the writer, the golden update (#q0000old) queued"
+    )
 
 
 def test_l7_an_expired_queue_lease_waiting_on_an_open_blocker_does_not_fail_closed(wl):
@@ -398,23 +439,23 @@ def test_l7d_an_expired_worker_lease_that_took_the_named_remedy_reads_as_waiting
 
 
 def test_l7c_the_queue_slot_block_names_blocked_by_as_the_remedy(wl):
-    """V_QUEUE_SLOT: a free slot and a startable queued item; the block says how to mark one that is really waiting."""
+    """V_QUEUE_SLOT: a queued item no plan holds; the block says how to mark one that is really waiting."""
     ready(wl)
     mk_sub(wl, W1, "general-purpose", 1)
     plant_lease(wl, "b10c0001", W1)
     plant_queued(wl, "q0000new", "(deadbeef) independent writer work", 10)
     wl.say("working\n\n## Remaining\n- #b10c0001 on the writer, #q0000new queued")
     out = wl.run().out
-    assert "QUEUED WORK AND A FREE WRITER SLOT" in out, out[:1200]
+    assert "QUEUED WORK NOTHING HOLDS" in out, out[:1200]
     assert "start #q0000new" in out, out[:1200]
     assert "--update deadbeef <id> 'BLOCKED_BY:#<blocker>'" in out, out[:1600]
 
 
-# ---- agent/plans/PLAN-plan-priority-concurrency.md section 5b (T9): a queue lease beside a free slot, for an item a live plan holds ----
+# ---- agent/plans/PLAN-plan-priority-concurrency.md section 5b (T9): a queue lease is only for an item a live plan holds (agent/plans/PLAN-unlimited-writers.md) ----
 
 
 def held_world(fix, f_owns: str = "src/e/golden/**") -> tuple[str, str]:
-    """A PEER's fresh lease on an item of EXCLUSIVE plan E (the cross-session holder), and two open items of this session: one on plan F, which E's mutex holds, and one on E itself, which it does not. No writer of this session is live, so every slot is free.
+    """A PEER's fresh lease on an item of EXCLUSIVE plan E (the cross-session holder), and two open items of this session: one on plan F, which E's mutex holds, and one on E itself, which it does not. No writer of this session is live.
 
     F's Owns overlap E's by default, since an exclusive plan is a mutex over ITS files (711841c55, operator ruling 2026-10-28); `f_owns` sets a disjoint F for the twin."""
     ready(fix)
@@ -426,11 +467,11 @@ def held_world(fix, f_owns: str = "src/e/golden/**") -> tuple[str, str]:
     return add(fix, linked(f, "held work")), add(fix, linked(e, "free work"))
 
 
-def test_l8_a_queue_lease_beside_a_free_slot_is_accepted_for_a_held_item(wl):
+def test_l8_a_queue_lease_is_accepted_for_a_held_item(wl):
     held, _free = held_world(wl)
     got = wl.cli("--lease", wlfix.ME, held, "+60", "worker:queue", "waiting on E")
     assert got.rc == 0, got.err[:600]
-    assert "queued beside a free writer slot: PLAN-e.md is exclusive" in got.err, got.err[:600]
+    assert "queued behind a live plan: PLAN-e.md is exclusive" in got.err, got.err[:600]
     notes = [
         json.loads(line).get("note", "")
         for line in wl.wl_events().splitlines()
@@ -443,18 +484,18 @@ def test_l8_a_queue_lease_beside_a_free_slot_is_accepted_for_a_held_item(wl):
 
 
 def test_l8d_inverse_a_disjoint_plans_item_is_not_held_and_is_refused(wl):
-    """The overlap rule's twin of l8 (711841c55): F disjoint from the live exclusive E is startable, so a queue lease beside a free slot is refused."""
+    """The overlap rule's twin of l8 (711841c55): F disjoint from the live exclusive E is startable, so a queue lease on it is refused."""
     held, _free = held_world(wl, f_owns="src/f/**")
     got = wl.cli("--lease", wlfix.ME, held, "+60", "worker:queue", "waiting on E")
     assert got.rc != 0, got.out[:300]
     assert "#%s stays OPEN (not leased)" % held in got.err, got.err[:600]
 
 
-def test_l8b_inverse_an_unheld_item_is_still_refused_with_a_free_slot(wl):
+def test_l8b_inverse_an_unheld_item_is_refused(wl):
     _held, free = held_world(wl)
     got = wl.cli("--lease", wlfix.ME, free, "+60", "worker:queue")
     assert got.rc != 0, got.out[:300]
-    assert "worker:queue is only for writer work the cap forbids starting" in got.err, got.err[:600]
+    assert "no live plan holds it: start the work instead" in got.err, got.err[:600]
     # R20260925.7: the refusal says the item is still open, naming it.
     assert "#%s stays OPEN (not leased)" % free in got.err, got.err[:600]
 
@@ -479,7 +520,7 @@ def test_l9_add_warns_on_an_owned_near_duplicate(wl):
     second = wl.cli("--add", wlfix.ME, SECOND)
     assert second.rc == 0, second.err[:400]
     assert "added #" in second.out, second.out[:300]
-    assert "similar open item: #%s" % fid in second.err, second.err[:600]
+    assert "similar open item: %s" % fid in second.err, second.err[:600]
 
 
 def test_l9b_inverse_an_unrelated_add_does_not_warn(wl):
@@ -508,7 +549,7 @@ def test_l8c_inverse_an_expired_peer_lease_holds_nothing(wl):
 
 def test_l8m_without_the_held_branch_l8_is_refused_again(wl):
     held, _free = held_world(wl)
-    stop = private_stop(wl, "worklist.py", "                and not _held_by\n", "")
+    stop = private_stop(wl, "wl_cli.py", "            if not _held_by:\n", "            if True:\n")
     wl.hook = stop / "worklist.py"
     got = wl.cli("--lease", wlfix.ME, held, "+60", "worker:queue")
     assert got.rc != 0, "l8m: l8 does not depend on the held branch: %s" % got.err[:400]

@@ -85,6 +85,8 @@ def watcher_alive(pid):
     """True when `pid` is a live process whose command line is a ci-trace watch. A recycled pid running something else is not our watcher."""
     try:
         pid = int(pid)
+        if pid <= 0:
+            return False  # kill(0, 0) signals our own group and would read as alive
         os.kill(pid, 0)
     except (TypeError, ValueError, ProcessLookupError, PermissionError, OSError):
         return False

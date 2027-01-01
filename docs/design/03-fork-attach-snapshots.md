@@ -72,8 +72,8 @@ snapshotted immediately; the unsynced kine write was correctly absent from the p
 
 ## 4. Safe cross-site migration pipeline (user's four-step design, adopted)
 
-**Status: NOT LIVE-VALIDATED.** The **in-Ceph** migrate arm (04 §3) is built and proven with a
-measured cutover. This **cross-site** pipeline is not: a two-site validation needs two Ceph clusters running concurrently, which fits locally but never fits the 16GB GitHub-runner ceiling (tracked as rediacc/console#521, along with the concurrent parent-plus-fork case). It was deliberately deferred, not forgotten. Treat everything below as designed-but-unproven, and note that its
+**Status: BUILT, NOT LIVE-VALIDATED.** The pipeline is built (04 §3, the cross-site arm) and awaits the `PLAN-multicluster-local-suite.md` M6 run, which flips it to live-validated. The **in-Ceph** migrate arm (04 §3) is built and proven with a
+measured cutover. This **cross-site** pipeline is not yet proven: a two-site validation needs two Ceph clusters running concurrently, which fits locally but never fits the 16GB GitHub-runner ceiling (tracked as rediacc/console#521, along with the concurrent parent-plus-fork case). It was deliberately deferred, not forgotten. Treat everything below as designed-but-unproven, and note that its
 two load-bearing primitives (fenced attach and identity rewrite) ARE proven by the fork and in-Ceph migrate arms.
 
 ```

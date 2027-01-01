@@ -1,5 +1,5 @@
 /**
- * `REDIACC_TOKEN=$(rdc subscription proxy-token)` captures stdout, and inside `$(...)` stdout is no
+ * `REDIACC_TOKEN=$(rdc auth token)` captures stdout, and inside `$(...)` stdout is no
  * TTY, so the root hook resolves the output format to JSON. With the real error handler, a refusal
  * must still leave stdout empty: on bench (2026-11-05) the JSON error envelope landed there, the
  * substitution captured it as a token, and the next call failed with
@@ -69,19 +69,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('the subscription proxy-token command inside $(...)', () => {
+describe('the auth token command inside $(...)', () => {
   it('writes a refusal to stderr and nothing to stdout, even when the run resolved to JSON', async () => {
     // What the root preAction does when stdout is a pipe.
     setOutputFormat('json');
     fakeAccountServer.mockRejectedValueOnce(
       Object.assign(new Error('A proxy token cannot mint another proxy token.'), { status: 403 })
     );
-    const { registerSubscriptionCommands } = await import('../subscription.js');
+    const { registerAuthCommands } = await import('../auth.js');
     const program = new Command().exitOverride();
-    registerSubscriptionCommands(program);
+    registerAuthCommands(program);
 
     const outcome = await program
-      .parseAsync(['node', 'rdc', 'subscription', 'proxy-token'])
+      .parseAsync(['node', 'rdc', 'auth', 'token'])
       .then(() => undefined)
       .catch((error: unknown) => error);
 

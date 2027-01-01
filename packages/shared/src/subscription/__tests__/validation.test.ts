@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PLAN_FEATURES, PLAN_LIMITS } from '../constants.js';
+import {
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+  MONTHLY_MACHINES_PER_LICENSE,
+  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  PLAN_FEATURES,
+  PLAN_LIMITS,
+} from '../constants.js';
 import type {
   OrganizationSubscription,
   SignedSubscriptionBlob,
@@ -30,7 +36,7 @@ const createValidSubscriptionData = (
   planCode: 'PROFESSIONAL',
   status: 'ACTIVE',
   issuedAt: '2026-01-01T00:00:00Z',
-  expiresAt: '2027-01-01T00:00:00Z',
+  expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
   lastCheckIn: new Date().toISOString(),
   gracePeriodEnds: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
   maxRepositorySizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
@@ -85,6 +91,31 @@ describe('Subscription Validation', () => {
       delete (data as unknown as Record<string, unknown>).features;
       expect(validateSubscriptionData(data)).toBe(false);
     });
+    // The account server pools the monthly distinct-machine figure over the signed maxActivations (3 per slot at no
+    // charge, 5 per licence on a paid plan), so a blob without it cannot be valid.
+    it('accepts the no-charge shapes the monthly figure is pooled over: Free 1 slot, free Professional 3 slots', () => {
+      const free = createValidSubscriptionData({
+        planCode: 'FREE',
+        features: PLAN_FEATURES.FREE,
+        maxActivations: 1,
+      });
+      const freePro = createValidSubscriptionData({
+        maxActivations: FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+      });
+      expect(validateSubscriptionData(free)).toBe(true);
+      expect(validateSubscriptionData(freePro)).toBe(true);
+      expect(free.maxActivations * MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(3);
+      expect(freePro.maxActivations * MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(9);
+      expect(createValidSubscriptionData().maxActivations * MONTHLY_MACHINES_PER_LICENSE).toBe(25);
+    });
+
+    it("should return false when maxActivations, the monthly figure's multiplier, is missing or not a number", () => {
+      const missing = createValidSubscriptionData();
+      delete (missing as unknown as Record<string, unknown>).maxActivations;
+      expect(validateSubscriptionData(missing)).toBe(false);
+      const text = createValidSubscriptionData({ maxActivations: '3' as unknown as number });
+      expect(validateSubscriptionData(text)).toBe(false);
+    });
   });
 
   describe('validateSignedBlob', () => {
@@ -127,7 +158,7 @@ describe('Subscription Validation', () => {
           maxRepositorySizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
           maxRepoLicenseIssuancesPerMonth: PLAN_LIMITS.PROFESSIONAL.maxRepoLicenseIssuancesPerMonth,
           features: PLAN_FEATURES.PROFESSIONAL,
-          expiresAt: '2027-01-01T00:00:00Z',
+          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
           gracePeriodEnds: '2026-01-04T00:00:00Z',
         },
       };
@@ -142,7 +173,7 @@ describe('Subscription Validation', () => {
           status: 'ACTIVE',
           resources: {},
           features: {},
-          expiresAt: '2027-01-01T00:00:00Z',
+          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
           gracePeriodEnds: '2026-01-04T00:00:00Z',
         },
       };

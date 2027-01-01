@@ -4,14 +4,35 @@ import { escapeCSVValue } from '@rediacc/shared/utils';
 import chalk from 'chalk';
 import type CliTable3 from 'cli-table3';
 import { stringify as yamlStringify } from 'yaml';
-import type { OutputFormat } from '../../types/index.js';
+import { exitCodeName, isRetryableExitCode, type NextAction } from '../../types/errors.js';
+import { EXIT_CODES, type OutputFormat } from '../../types/index.js';
+import { plainWords, programLines } from './foreign-text.js';
 import { isMachineReadable } from './output-format.js';
+import { answerWithinLimits } from './outside-names.js';
 import {
   createOutputState,
+  currentExitCode,
   currentRequestContext,
   notifyStderr,
   type OutputState,
+  setExitCode,
 } from './request-context.js';
+
+let answerFilter: ((json: string) => string) | undefined;
+
+/** What this process takes out of its JSON answers from now on. A request is filtered where its answer leaves. */
+export function filterAnswers(filter: ((json: string) => string) | undefined): void {
+  answerFilter = filter;
+}
+
+/** One entry of the JSON envelope's `errors[]`: the shape handleError writes, so a parser reads both the same way. */
+interface EnvelopeError {
+  code: string;
+  message: string;
+  retryable: boolean;
+  exitCode: number;
+  next?: NextAction;
+}
 
 // esbuild statically bundles this literal `require` and wraps cli-table3 (→ string-width → chardet, ~16 ms of module init) in a lazy CJS initializer that only runs the first time a table is actually rendered. A top-level `import` would run it eagerly on every startup, including --version/--help/JSON-output runs that never draw a table.
 declare const require: NodeJS.Require;
@@ -37,8 +58,14 @@ interface TableColumn {
  * a 107-column budget produced an 87-column table of "Vers…"/"Adap…"/"1880…".
  */
 const CELL_PADDING = 2;
-/** Below this a column shows nothing useful, so stop shrinking and overflow honestly. */
+/** The floor every column is shrunk to first: six characters of content beside the padding. */
 const MIN_COL_WIDTH = 8;
+/**
+ * The floor of a second pass, for a table with so many columns that MIN_COL_WIDTH alone still overflows: the
+ * 13-column Repositories section of `rdc machine status` floored at 113 columns in a 107-column recording and the
+ * terminal wrapped every row (2026-12-01). Below this a column shows nothing useful, so stop and overflow honestly.
+ */
+const HARD_MIN_COL_WIDTH = 6;
 
 /**
  * Columns available on the destination terminal.
@@ -60,12 +87,14 @@ export function terminalWidth(): number {
  *
  * Shrinks the widest column repeatedly rather than scaling everything down, so
  * a table blown out by one long id (a 36-char GUID) keeps its short columns
- * intact instead of wrapping every one of them.
+ * intact instead of wrapping every one of them. The columns in `whole` are never
+ * shrunk: a part of what they say is of no use.
  */
 function fitColumnWidths(
   cols: { key: string; header: string }[],
   items: Record<string, unknown>[],
-  budget: number
+  budget: number,
+  whole: readonly string[] = []
 ): number[] | undefined {
   const natural = cols.map(
     (c) =>
@@ -73,7 +102,7 @@ function fitColumnWidths(
         c.header.length,
         ...items.map((it) => {
           const v = it[c.key];
-          return v === null || v === undefined ? 0 : String(v).length;
+          return v === null || v === undefined ? 0 : plainWords(String(v)).length;
         })
       ) + CELL_PADDING
   );
@@ -81,15 +110,26 @@ function fitColumnWidths(
   const total = () => natural.reduce((a, b) => a + b, 0) + chrome;
   if (total() <= budget) return undefined;
 
-  // Shrink the current widest column by one until it fits or nothing can give.
-  let guard = 10_000;
-  while (total() > budget && guard-- > 0) {
-    let widest = 0;
-    for (let i = 1; i < natural.length; i++) if (natural[i] > natural[widest]) widest = i;
-    if (natural[widest] <= MIN_COL_WIDTH) break;
-    natural[widest] -= 1;
-  }
+  const floors = (floor: number) =>
+    cols.map(({ key }, i) => (whole.includes(key) ? natural[i] : floor));
+  // First to the soft floor, then to the hard one.
+  for (const floor of [MIN_COL_WIDTH, HARD_MIN_COL_WIDTH])
+    shrinkWidest(natural, budget - chrome, floors(floor));
   return natural;
+}
+
+/** Shrink the current widest of `widths` by one until their sum fits `budget` or every column is at its floor. */
+function shrinkWidest(widths: number[], budget: number, floors: readonly number[]): void {
+  let sum = widths.reduce((a, b) => a + b, 0);
+  while (sum > budget) {
+    let widest = -1;
+    for (let i = 0; i < widths.length; i++) {
+      if (widths[i] > floors[i] && (widest === -1 || widths[i] > widths[widest])) widest = i;
+    }
+    if (widest === -1) return;
+    widths[widest] -= 1;
+    sum -= 1;
+  }
 }
 
 /**
@@ -126,6 +166,9 @@ export function wrapProse(text: string, width: number): string[] {
   if (width <= 0) return [text];
   return text.split('\n').flatMap((paragraph) => wrapParagraph(paragraph, width));
 }
+
+/** Prose without a colour of its own. */
+const unpainted = (line: string): string => line;
 
 class OutputService {
   private readonly ttyColor: boolean;
@@ -167,17 +210,24 @@ class OutputService {
    * Not wrapped when a request context is active: that buffer feeds the JSON
    * envelope consumed by the console and MCP, where inserted newlines would be
    * data corruption rather than layout.
+   *
+   * The message can hold words of a machine, so it is cleaned before rdc puts its own colour on it.
    */
   private writeProse(message: string, paint: (line: string) => string): void {
     const context = currentRequestContext();
+    const words = plainWords(message);
     if (context) {
-      context.stderr.push(message);
+      context.stderr.push(words);
       return;
     }
-    for (const line of wrapProse(message, terminalWidth())) {
+    for (const line of wrapProse(words, terminalWidth())) {
       notifyStderr(`${line}\n`);
       console.error(paint(line));
     }
+  }
+
+  isQuiet(): boolean {
+    return this.state.quiet;
   }
 
   setQuiet(quiet: boolean): void {
@@ -193,6 +243,70 @@ class OutputService {
     state.commandName = name;
     state.startTime = startTime;
     state.warnings = [];
+    state.failure = null;
+  }
+
+  /**
+   * Fail the command without throwing: set the exit code and record what failed, so
+   * a JSON envelope printed afterwards says `success: false` and carries the reason.
+   * For a command that still prints its data (per-machine rows, a verdict) when it
+   * fails; a command with nothing to print throws a CliExitError instead.
+   */
+  fail(exitCode: number, message: string, how: { code?: string; next?: NextAction } = {}): void {
+    this.state.failure = { exitCode, message, ...how };
+    setExitCode(exitCode);
+  }
+
+  /**
+   * The command did what it was asked for, and something is left for a person. The exit code is not 0, so that a script stops, and
+   * the envelope says what is true and which commands settle the rest, never that the command failed.
+   */
+  partLeft(message: string, next: NextAction): void {
+    this.state.failure = { exitCode: EXIT_CODES.PART_LEFT, message, code: 'PART_LEFT', next };
+    setExitCode(EXIT_CODES.PART_LEFT);
+  }
+
+  /** The command has looked, and something is not well. `message` names the field of the answer that says what, and `next` the way on. */
+  found(exitCode: number, message: string, next?: NextAction): void {
+    this.fail(exitCode, message, { code: 'PROBLEMS_FOUND', next });
+  }
+
+  /** The command could not look, or not everywhere, so its answer is no verdict. */
+  notChecked(exitCode: number, message: string): void {
+    this.fail(exitCode, message, { code: 'NOT_CHECKED' });
+  }
+
+  /** A repair has run, and not every part of it worked. */
+  repairFailed(exitCode: number, message: string): void {
+    this.fail(exitCode, message, { code: 'REPAIR_FAILED' });
+  }
+
+  /** The name that the running command gave its own ending, or undefined when it gave none for this exit code. */
+  recordedCode(exitCode: number): string | undefined {
+    const { failure } = this.state;
+    return failure?.exitCode === exitCode ? failure.code : undefined;
+  }
+
+  /**
+   * The failure the JSON envelope reports, derived from the exit code the command has
+   * set so far: a nonzero code is a failed command, whatever data it prints beside it.
+   * A recorded fail() supplies the message; a bare setExitCode() gets one naming the code. That one does not say "failed": a
+   * command also ends so when its work is done and a check of it, or a step after it, is not well.
+   */
+  private envelopeError(): EnvelopeError | null {
+    const exitCode = currentExitCode();
+    if (exitCode === undefined) return null;
+    const state = this.state;
+    const recorded = state.failure?.exitCode === exitCode ? state.failure : undefined;
+    const code = recorded?.code ?? exitCodeName(exitCode);
+    const message =
+      recorded?.message ??
+      `${state.commandName ?? DEFAULTS.TELEMETRY.UNKNOWN} ended with exit code ${exitCode} (${code}).`;
+    const next = recorded?.next;
+    return {
+      ...{ code, message, retryable: isRetryableExitCode(exitCode), exitCode },
+      ...(next && { next }),
+    };
   }
 
   getCommandName(): string | null {
@@ -251,11 +365,13 @@ class OutputService {
 
   formatJson<T>(data: T): string {
     const state = this.state;
+    // The envelope agrees with the exit code: a command that set a nonzero one before printing is not a success.
+    const error = this.envelopeError();
     const envelope = {
-      success: true,
+      success: error === null,
       command: state.commandName ?? DEFAULTS.TELEMETRY.UNKNOWN,
       data,
-      errors: null,
+      errors: error === null ? null : [error],
       warnings: state.warnings,
       metrics: {
         duration_ms: this.getDurationMs(),
@@ -264,14 +380,20 @@ class OutputService {
         }),
       },
     };
-    return JSON.stringify(envelope, null, 2);
+    const json = JSON.stringify(answerWithinLimits(envelope), null, 2);
+    return answerFilter && !currentRequestContext() ? answerFilter(json) : json;
   }
 
   formatYaml<T>(data: T): string {
     return yamlStringify(data);
   }
 
-  formatTable<T extends Record<string, unknown>>(data: T | T[], columns?: TableColumn[]): string {
+  /** `whole` are the keys of columns that no narrow terminal shortens. */
+  formatTable<T extends Record<string, unknown>>(
+    data: T | T[],
+    columns?: TableColumn[],
+    whole?: readonly string[]
+  ): string {
     const items = Array.isArray(data) ? data : [data];
     if (items.length === 0) {
       return this.dim('No data to display');
@@ -288,9 +410,9 @@ class OutputService {
     // tutorial (107 cols) and any 80-column SSH session. wordWrap makes cli-table3 wrap INSIDE each cell instead.
     //
     // colWidths must be OMITTED, not passed as undefined, when the table already fits. cli-table3 reads options.colWidths[0] unconditionally, so an explicit undefined throws "Cannot read properties of undefined (reading '0')" and takes down every table narrow enough to need no shrinking - which is most of them.
-    const widths = fitColumnWidths(cols, items, terminalWidth());
+    const widths = fitColumnWidths(cols, items, terminalWidth(), whole);
     const table = new Table({
-      head: cols.map((c) => this.bold(c.header)),
+      head: cols.map((c) => this.bold(plainWords(c.header))),
       style: {
         head: [],
         border: [],
@@ -303,10 +425,7 @@ class OutputService {
     for (const item of items) {
       const row = cols.map((col) => {
         const value = item[col.key];
-        if (col.format) {
-          return col.format(value);
-        }
-        return formatValue(value);
+        return plainWords(col.format ? col.format(value) : formatValue(value));
       });
       table.push(row);
     }
@@ -361,20 +480,22 @@ class OutputService {
   /**
    * A line of a command's primary result in prose form (a status report, a cost estimate): stdout, so a pipe or a
    * redirect captures it. Progress, notes and warnings stay on `info`/`warn` (stderr). Plain text, wrapped to the
-   * terminal as `info` is, and not suppressed by `--quiet`, which silences progress and not the result.
+   * terminal as `info` is, and not suppressed by `--quiet`, which silences progress and not the result. `paint` colours
+   * a line once it is clean.
    */
-  report(message: string): void {
+  report(message: string, paint: (line: string) => string = unpainted): void {
     if (isMachineReadable()) {
       // Under a machine-readable -o, stdout carries only the data; prose there would corrupt it, so it goes where info goes.
-      this.writeProse(message, (line) => line);
+      this.writeProse(message, unpainted);
       return;
     }
     const context = currentRequestContext();
+    const words = plainWords(message);
     if (context) {
-      context.stdout.push(message);
+      context.stdout.push(words);
       return;
     }
-    for (const line of wrapProse(message, terminalWidth())) this.writeOut(line);
+    for (const line of wrapProse(words, terminalWidth())) this.writeOut(paint(line));
   }
 
   dim(text: string): string {
@@ -387,7 +508,8 @@ class OutputService {
 
   print(data: unknown, format: OutputFormat = 'table'): void {
     if (typeof data === 'string') {
-      this.writeOut(data);
+      // A text for a person has the colours of rdc in it already. A document for a program stays as it is.
+      this.writeOut(isMachineReadable() ? data : programLines(data));
       return;
     }
 

@@ -37,6 +37,7 @@ const SSH_USER = process.env.E2E_SSH_USER ?? process.env.USER ?? 'root';
 export interface CliEnvelope<T> {
   success: boolean;
   data: T | null;
+  errors?: { code: string; message: string }[] | null;
 }
 
 /** The slice of rdc's config-v3 file this suite reads back after a create. */
@@ -162,6 +163,27 @@ export const trimFailureOutput = (output: string, maxChars = 8000): string => {
   return `${head}\n[... ${dropped} chars elided; diagnostic lines from the elided span follow ...]\n${middle}\n[... end of elided span ...]\n${tail}`;
 };
 
+/** The code and message of every error in a JSON answer of rdc; none for any other output. */
+const reasonsIn = (stdout: string): string[] => {
+  try {
+    return (parseEnvelope(stdout).errors ?? []).map(({ code, message }) => `${code}: ${message}`);
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * What an assertion says of a failed call. An output within `maxChars` is kept as it is.
+ * Of a longer one with a JSON answer the reasons stand first, then its last `maxChars` chars: rdc prints its answer on stdout and its steps on stderr, so the end alone shows the last steps and never the reason.
+ * The reasons, and a longer output without a JSON answer, are trimmed by `trimFailureOutput`.
+ */
+export const failureText = (r: { stdout: string; stderr: string }, maxChars: number): string => {
+  const output = bothChannels(r);
+  const reasons = reasonsIn(r.stdout).join('\n');
+  if (reasons === '' || output.length <= maxChars) return trimFailureOutput(output, maxChars);
+  return `${trimFailureOutput(reasons, maxChars)}\n[...]\n${output.slice(-maxChars)}`;
+};
+
 /**
  * Stand a CLI up against this account server, in its own config namespace, logged in
  * (licence.ts loginCliToAccount), so `repo create` can issue the licence renet demands.
@@ -174,7 +196,7 @@ export const loginCli = async (cfg: string): Promise<CliRunner> => {
   });
   await cli.initConfig(SSH_KEY);
   const login = await loginCliToAccount(cli);
-  expect(login.code, `subscription login: ${login.stderr.slice(-600)}`).toBe(0);
+  expect(login.code, `auth login: ${failureText(login, 600)}`).toBe(0);
   return cli;
 };
 
@@ -256,7 +278,7 @@ export const guidsBesides = (cli: CliRunner, own: string): string[] => {
  *
  * The obvious call — `datastoreInitPool(size, path, true)` — passes `--force`,
  * and force means `ds.Cleanup()`: it deletes every repository image on the
- * machine (datastore_init.go:106-120). On a fleet that other sessions and
+ * machine (datastore_init.go:107-121). On a fleet that other sessions and
  * suites share, that is not setup, it is collateral. So probe first and only
  * init when there is genuinely nothing there.
  */
@@ -315,7 +337,7 @@ export const ensureDatastoreSize = async (
 ): Promise<void> => {
   const init = await ops.init();
   if (init.code === 0) return;
-  // Without --force, renet REFUSES an existing BTRFS datastore by name ("datastore already exists", datastore_init.go:106-111). That refusal is the answer this function wants, so it is the success case, not a failure — and it is a more reliable probe than a shell test, whose `&&`/`||` has to survive two levels of SSH quoting to mean anything.
+  // Without --force, renet REFUSES an existing BTRFS datastore by name ("datastore already exists", datastore_init.go:107-112). That refusal is the answer this function wants, so it is the success case, not a failure — and it is a more reliable probe than a shell test, whose `&&`/`||` has to survive two levels of SSH quoting to mean anything.
   const output = ops.output(init);
   expect(
     /already exists/i.test(output),
@@ -345,7 +367,7 @@ export const registerMachines = async (cli: CliRunner): Promise<void> => {
     [M2, M2_IP],
   ] as const) {
     const added = await cli.addMachine(name, ip, SSH_USER);
-    expect(added.code, `machine add ${name}: ${bothChannels(added).slice(-600)}`).toBe(0);
+    expect(added.code, `machine add ${name}: ${failureText(added, 600)}`).toBe(0);
   }
 };
 
@@ -360,7 +382,7 @@ export const unmountRepo = async (
   const out = await runner.repositoryUnmount(repo.guid, DS, repo.networkId);
   expect(
     out.code,
-    `unmounting ${repo.guid} on network ${repo.networkId}: ${bothChannels(out).slice(-800)}`
+    `unmounting ${repo.guid} on network ${repo.networkId}: ${failureText(out, 800)}`
   ).toBe(0);
 };
 

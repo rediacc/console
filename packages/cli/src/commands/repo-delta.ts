@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { RepositoryConfig } from '@rediacc/shared/config-schema';
+import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { outputService } from '../services/core/output.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { bindStepHandler } from '../services/jobs/steps.js';
+import { extractPushResult } from './repo-push-stats.js';
 
 /**
  * Resolve a hands-free delta base for pushing `repoConfig` to `machine`.
@@ -103,30 +106,39 @@ bindStepHandler('syncCommitMeta', async ({ params }) => {
 });
 
 /**
- * Record the immutable base retained on `machine` after a successful push, so
- * the next push of this repo (or a descendant) auto-deltas with no operator
- * flag. Best-effort: a config write failure must not fail the completed push.
+ * The base that is on both machines after a push, by the answer of the machine: `planned` when a new one was made, an older one when
+ * that failed, undefined when there is none. A renet that says nothing of it, or a lost answer, leaves the planned one.
+ */
+function baseAfterPush(output: string | undefined, planned: string): string | undefined {
+  const base = extractPushResult(output ?? '')?.base;
+  return typeof base?.guid === 'string' ? base.guid || undefined : planned;
+}
+
+/**
+ * Record the base of the next push of `repo` to `machine`. The push is over and good, so a config that cannot be written does not
+ * fail it. It is said, since the next push then sends everything again.
  */
 async function recordPushBase(
   repo: string,
   machine: string,
   method: 'rsync' | 'delta',
-  verifiedBase: string,
+  verifiedBase: string | undefined,
   now: string
 ): Promise<void> {
   try {
     const cfg = await configService.getRepository(repo);
     if (!cfg) return;
     const pushState = { ...(cfg.pushState ?? {}) };
-    pushState[machine] = { verifiedBase, lastPushAt: now, method };
+    pushState[machine] = { ...(verifiedBase && { verifiedBase }), lastPushAt: now, method };
     const key = (await configService.getRepositoryKey(repo)) ?? repo;
     await configService.addRepository(key, { ...cfg, pushState });
-  } catch {
-    /* best-effort: retention already happened on the machine */
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    outputService.warn(t('commands.repo.push.baseNotRecorded', { repo, machine, reason }));
   }
 }
 
-bindStepHandler('recordPushBase', async ({ params, finishedAt }) => {
+bindStepHandler('recordPushBase', async ({ params, finishedAt, output }) => {
   // A plan without a verified base has nothing to record; String() would store the text "undefined" as a delta base.
   for (const key of ['repo', 'machine', 'verifiedBase'] as const) {
     if (typeof params[key] !== 'string' || params[key] === '') {
@@ -138,7 +150,7 @@ bindStepHandler('recordPushBase', async ({ params, finishedAt }) => {
     String(params.repo),
     String(params.machine),
     method,
-    String(params.verifiedBase),
+    baseAfterPush(output, String(params.verifiedBase)),
     finishedAt ?? new Date().toISOString()
   );
 });

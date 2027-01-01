@@ -15,7 +15,7 @@ dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
  *
  * on every worker (OpsManager.initializeAllDatastores). `--force` means
  * `ds.Cleanup()` -- it DELETES every repository image on the machine
- * (datastore_init.go:106-120). That is a reasonable isolation move for a suite
+ * (datastore_init.go:107-121). That is a reasonable isolation move for a suite
  * that owns the fleet, and it is collateral damage for one that does not: a
  * local fleet is shared with other sessions and suites.
  *

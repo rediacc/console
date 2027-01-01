@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 262">
+  <rect class="area-plain" x="0" y="0" width="300" height="168" rx="12"/>
+  <rect class="area-plain" x="380" y="0" width="300" height="168" rx="12"/>
+  <rect class="area" x="0" y="204" width="680" height="58" rx="12"/>
+  <text class="strong middle" x="150" y="26">First provider</text>
+  <text class="strong middle" x="530" y="26">Second provider</text>
+
+  <path class="box" d="M106 54v56c0 8 20 14 44 14s44-6 44-14V54"/>
+  <ellipse class="box" cx="150" cy="54" rx="44" ry="13"/>
+  <rect class="box" x="135" y="86" width="30" height="24" rx="4"/>
+  <path class="line" d="M141 86v-7a9 9 0 0 1 18 0v7"/>
+  <text class="middle" x="150" y="151">Your application runs here</text>
+
+  <path class="box" d="M486 54v56c0 8 20 14 44 14s44-6 44-14V54"/>
+  <ellipse class="box" cx="530" cy="54" rx="44" ry="13"/>
+  <rect class="box" x="515" y="86" width="30" height="24" rx="4"/>
+  <path class="line" d="M521 86v-7a9 9 0 0 1 18 0v7"/>
+  <text class="middle" x="530" y="151">An encrypted copy waits here</text>
+
+  <path class="line" d="M206 90h268m-9-7 9 7-9 7"/>
+  <text class="soft middle" x="340" y="78">Copy</text>
+
+  <path class="key" d="M150 204v-30m-7 9 7-9 7 9M530 204v-30m-7 9 7-9 7 9"/>
+  <circle class="key" cx="190" cy="233" r="8"/>
+  <path class="key" d="M198 233h26m-6 0v8m-8-8v6"/>
+  <text class="strong" x="240" y="229">Your side: the config with the keys</text>
+  <text class="soft" x="240" y="248">Keep it outside both providers</text>
+</svg>

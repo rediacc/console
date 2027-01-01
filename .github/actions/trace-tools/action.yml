@@ -1,0 +1,30 @@
+name: 'Tools of the traced gates'
+description: 'Installs what a gate installs in the step of its own lane, so check:ci-gate-paths-honest traces a gate and not its installer'
+
+# In run 52009317304 (2026-12-26) five gates were red under the trace for want of a tool: shellcheck, shfmt and actionlint were downloaded inside the trace, which names every connection, mypy was absent, and the worker suites had no node_modules. Each gate finds its tool here as it does in its own lane, at the pin.
+runs:
+  using: 'composite'
+  steps:
+    - name: Shell and workflow linters at the pin
+      shell: bash
+      run: |
+        PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain acquire shellcheck
+        PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain acquire shfmt
+        PYTHONPATH=.ci python3 -c "from rediacc_ci.security import actionlint as a; print(a.ensure_actionlint(a.actionlint_version(), a.actionlint_checksums()))"
+    # check:ci-proxy-linux-packages needs both: without nfpm it downloads it inside the trace, and without createrepo_c it exits 77.
+    - name: Package builders of the Linux package check
+      shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq createrepo-c
+        PYTHONPATH=.ci python3 -m rediacc_ci.build.ensure_nfpm >> "$GITHUB_PATH"
+    - name: mypy at the pin
+      shell: bash
+      run: |
+        MYPY_VERSION="$(PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain value MYPY_VERSION)"
+        for attempt in 1 2 3; do python3 -m pip install --user --disable-pip-version-check "mypy==${MYPY_VERSION}" && break; [ "$attempt" = 3 ] && exit 1; sleep 10; done
+    - name: Dependencies of the worker suites
+      shell: bash
+      run: npm ci --prefix workers/www && npm ci --prefix workers/proxy && npm ci --prefix workers/ops-health && npm ci --prefix workers/mcp
+    - name: Fonts of the tutorial cards
+      shell: bash
+      run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-jetbrains-mono fonts-wqy-zenhei

@@ -58,7 +58,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import {
   type Classification,
   classify,
@@ -66,6 +66,7 @@ import {
   type DomainRule,
   loadPartition,
 } from '../lib/domains.js';
+import { excludeArgs } from '../lib/record-dirs.js';
 import { envRoot } from '../lib/repo-root.js';
 import { commitBaseline, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 
@@ -98,8 +99,8 @@ const MIN_SCOPE = 120;
 export function scopeOf(root: string): string[] {
   const out = execFileSync(
     'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', 'scripts'],
-    { cwd: root, encoding: 'utf-8' }
+    ['ls-files', '--cached', '--others', '--exclude-standard', ...excludeArgs(), 'scripts'],
+    { cwd: root, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 }
   )
     .split('\n')
     .filter(Boolean);
@@ -108,10 +109,15 @@ export function scopeOf(root: string): string[] {
 
 /** Everything the incoming-* rules point at, which lives outside `scripts/` until P2 runs. */
 export function incomingOf(root: string, partition: DomainPartition): string[] {
-  const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
-    cwd: root,
-    encoding: 'utf-8',
-  })
+  const tracked = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', ...excludeArgs()],
+    {
+      cwd: root,
+      encoding: 'utf-8',
+      maxBuffer: 256 * 1024 * 1024,
+    }
+  )
     .split('\n')
     .filter(Boolean);
   const out = new Set<string>();
@@ -220,14 +226,7 @@ const readBaseline = (root: string): string[] | null => {
 };
 
 function selftest(): boolean {
-  let ok = true;
-  const check = (label: string, cond: boolean, detail = ''): void => {
-    if (cond) console.log(`  PASS  ${label}`);
-    else {
-      ok = false;
-      console.error(`  FAIL  ${label}${detail ? ` -- ${detail}` : ''}`);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   const fixture: DomainPartition = {
     version: 1,
@@ -313,7 +312,7 @@ function selftest(): boolean {
   );
 
   for (const c of sharedSelftestCases()) check(c.name, c.ok, c.detail);
-  return ok;
+  return controlsPass(cases);
 }
 
 function main(argv: string[]): number {

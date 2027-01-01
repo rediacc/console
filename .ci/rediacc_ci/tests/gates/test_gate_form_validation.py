@@ -78,7 +78,10 @@ def test_the_control_can_actually_fail(gate, tmp_path):
             "Re-point the mutation at the live captcha exclusion; do not delete the case."
             % (MUTATION, paths.relative_to_root(GATE))
         )
-    mutant = tmp_path / "mutant.ts"
+    # The gate imports `../lib/controls.js` (1bfd6338d2); symlink `scripts/lib` in at the tmp root and write the mutant under a `gates/` subdir so the relative import still resolves, as test_gate_client_bundle_budget.py does.
+    (tmp_path / "lib").symlink_to(paths.from_root("scripts", "lib"))
+    (tmp_path / "gates").mkdir()
+    mutant = tmp_path / "gates" / "mutant.ts"
     mutant.write_text(source.replace(MUTATION, ""), encoding="utf-8")
     result = run(mutant, "--selftest")
     gate.assert_exit(

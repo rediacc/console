@@ -22,12 +22,16 @@ export interface CliExitErrorOptions {
   retryable?: boolean;
   /** Override the exit code's default guidance line, when that line names the wrong remedy. */
   guidance?: string;
+  /** Only a person at a terminal may do it (`personOnly`): shown with its guidance, and never offered as a fault to report. */
+  forPerson?: boolean;
   /**
    * Override the derived exit code. Almost never needed, the whole point is
    * that the code determines the exit code, but a couple of §1 deviations
    * (e.g. propagating a remote exit code verbatim) want an explicit value.
    */
   exitCode?: number;
+  /** Facts a program needs to act on the failure, the `data` of the JSON envelope. Never a secret. */
+  data?: Record<string, unknown>;
 }
 
 export class CliExitError extends Error {
@@ -37,6 +41,8 @@ export class CliExitError extends Error {
   readonly next?: NextAction;
   readonly retryable?: boolean;
   readonly guidance?: string;
+  readonly forPerson?: boolean;
+  readonly data?: Record<string, unknown>;
 
   constructor(code: string, message: string, options: CliExitErrorOptions = {}) {
     super(message);
@@ -47,6 +53,8 @@ export class CliExitError extends Error {
     this.next = options.next;
     this.retryable = options.retryable;
     this.guidance = options.guidance;
+    this.forPerson = options.forPerson;
+    this.data = options.data;
   }
 }
 
@@ -87,4 +95,12 @@ export function authorizationExpired(message: string, rerun: string): CliExitErr
     retryable: true,
     guidance: `Run "${rerun}" again and approve it in the browser`,
   });
+}
+
+/** The same failure in other words: a refusal keeps its code, its details, its next step and the jobs that it met. */
+export function reworded(error: unknown, message: string): Error {
+  if (!(error instanceof CliExitError)) return new Error(message, { cause: error });
+  const { overlaps } = error as { overlaps?: unknown[] };
+  const same = new CliExitError(error.code, message, error);
+  return overlaps ? Object.assign(same, { overlaps }) : same;
 }

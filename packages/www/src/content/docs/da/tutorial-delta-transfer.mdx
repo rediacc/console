@@ -1,0 +1,54 @@
+---
+title: "Delta-overførsel"
+description: "Det første push til en anden maskine kopierer alt; hvert push derefter overfører automatisk kun de ændrede blokke."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: da
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Delta-overførsel](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Delta-overførsel
+
+Push et repository til en anden maskine to gange. Det første push tager alt med. Det andet tager kun det med, der er ændret: samme kommando, ingen flag, intet at holde styr på. Og du behøver ikke at tage det på tro, for outputtet fra push viser præcis, hvor meget der blev flyttet.
+
+## Blokke, ikke bytes
+
+![Blokke, ikke bytes](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Efter det første push beholder CLI'en et identisk, uforanderligt basisimage på begge maskiner. Det næste push sammenligner blokke med den base og sender kun forskellen.
+
+## Trin 1: Det første push
+
+<TutorialStep number={1} />
+
+Outputtet siger det direkte: `2.0 GB transferred in 44.4s (full)`. Hele imaget blev sendt, og en identisk delta-base blev gemt på begge sider.
+
+## Trin 2: Ændr lidt
+
+<TutorialStep number={2} />
+
+## Trin 3: Push forskellen
+
+<TutorialStep number={3} />
+
+Samme kommando, en helt anden linje: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Halvtreds megabyte var ændret, så der blev sendt cirka halvtreds megabyte ud af et image på to gigabyte.
+
+## Trin 4: Synkroniseret på få sekunder
+
+<TutorialStep number={4} />
+
+Begge maskiner har det samme repository, opdateret til en pris, der svarer til ændringen, ikke til størrelsen. Så er det ikke længere dyrt at tage sikkerhedskopier mellem maskiner hver time.
+
+> Har du brug for at styre det selv? `--delta-base <guid>` fastlåser sammenligningsbasen, og `--strategy` vælger algoritmen til blok-delta. Som standard finder den selv ud af begge dele.
+
+---
+
+Næste: [Administration af lagerplads](/da/docs/tutorial-storage-management).

@@ -10,6 +10,7 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
+import { assertHostKeyPinned } from '../../remote/host-key-policy.js';
 import type { SFTPClient, SFTPClientConfig } from '../../remote/sftp/index.js';
 import {
   createTempKnownHostsFile,
@@ -17,7 +18,7 @@ import {
   removeTempKnownHostsFile,
   removeTempSSHKeyFile,
 } from '../../remote/ssh/index.js';
-import { executeRsync, getRsyncCommand } from '../../remote/sync/index.js';
+import { executeRsync, getRsyncCommand, rsyncUserHost } from '../../remote/sync/index.js';
 import { debugEnabled } from '../../utils/debug.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { outputService } from '../core/output.js';
@@ -95,7 +96,13 @@ async function tryDeltaSyncStage(
       `cp -f ${shellQuote(seedCandidate.path)} ${shellQuote(stagingPath)} && chmod 600 ${shellQuote(stagingPath)}`
     );
     outputService.info(`Syncing renet delta to ${config.host}...`);
-    await deltaSyncBinary(config, binary, stagingPath, remoteRsyncPath);
+    // rsync dials the address this session reached, which is not the configured host after an IPv6 fallback.
+    await deltaSyncBinary(
+      { ...config, host: sftp.dialedHost },
+      binary,
+      stagingPath,
+      remoteRsyncPath
+    );
     const stagedHash = await getRemoteFileHash(sftp, stagingPath);
     if (stagedHash !== localHash) {
       throw new Error(
@@ -164,13 +171,18 @@ async function hasLocalRsync(): Promise<boolean> {
 }
 
 /**
- * ssh options for the rsync transport. A machine with recorded known_hosts lines is pinned: strict checking against only those lines. A machine with none keeps the unchecked transport, which is what the SFTP connection does for it too (`hostVerifier` is installed only when `knownHosts` is set, remote/sftp/client.ts), so a first `machine setup` is unchanged.
+ * ssh options for the rsync transport. A machine with recorded known_hosts lines is pinned: strict checking against only those lines. A machine with none keeps the unchecked transport on a laptop, which is what the SFTP connection does for it too (`hostVerifier` is installed only when `knownHosts` is set, remote/sftp/client.ts), so a first `machine setup` is unchanged. Inside an executor an unpinned machine is refused
+ * (remote/host-key-policy.ts), never sent over the unchecked transport.
  */
 export function buildDeltaSshOptions(
-  config: Pick<SFTPClientConfig, 'port'>,
+  config: Pick<SFTPClientConfig, 'port' | 'host'>,
   keyFilePath: string,
-  knownHostsPath: string | null
+  knownHostsPath: string | null,
+  env: NodeJS.ProcessEnv = process.env
 ): string {
+  if (knownHostsPath === null) {
+    assertHostKeyPinned({ host: config.host, port: config.port ?? DEFAULTS.SSH.PORT }, env);
+  }
   const hostKeyOptions =
     knownHostsPath === null
       ? ['-o StrictHostKeyChecking=no', '-o UserKnownHostsFile=/dev/null']
@@ -200,11 +212,14 @@ export async function deltaSyncBinary(
 
   try {
     if (config.knownHosts?.trim()) {
-      knownHostsPath = await createTempKnownHostsFile(config.knownHosts);
+      knownHostsPath = await createTempKnownHostsFile(config.knownHosts, {
+        host: config.host,
+        port: config.port ?? DEFAULTS.SSH.PORT,
+      });
     }
     await fs.writeFile(localBinaryPath, binary, { mode: 0o700 });
     const sshOptions = buildDeltaSshOptions(config, keyFilePath, knownHostsPath);
-    const destination = `${config.username}@${config.host}:${stagingPath}`;
+    const destination = `${rsyncUserHost(config.username, config.host)}:${stagingPath}`;
     const result = await executeRsync({
       sshOptions,
       source: localBinaryPath,

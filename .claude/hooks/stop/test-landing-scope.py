@@ -10,6 +10,7 @@ A landing stop sees only the PR branch's items and no queue; a development stop 
 
 import dataclasses
 import importlib.util
+import inspect
 import os
 import pathlib
 import subprocess
@@ -110,7 +111,7 @@ def node(number, body, draft=False):
     return {"number": number, "state": "OPEN", "body": body, "isDraft": draft}
 
 
-def loop(wl_prscope, wl_ci, tree, record, nodes, branches=None, settings=None, gh=True):
+def loop(wl_prscope, wl_ci, tree, record, nodes, branches=None, gh=True):
     """`loop_state` for `tree` with the PR read stubbed from `nodes` (branch -> node list)."""
     real = wl_ci.pr_link
     wl_ci.pr_link = lambda _top, _wl, _sid, branch: (list(nodes.get(branch, ())), "")
@@ -122,7 +123,6 @@ def loop(wl_prscope, wl_ci, tree, record, nodes, branches=None, settings=None, g
             today="1120",
             epics=lambda _rel: (),
             gh=gh,
-            settings=settings,
             landing=record,
             branches=branches,
         )
@@ -146,7 +146,9 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
     check("development: the role", dev.role, wl_prscope.DEVELOPMENT)
     check("development: the draft PR is live", (dev.kind, dev.pr), (wl_prscope.LIVE, 8))
     check("development: the queue head is read", dev.queue_head, rel("q"))
-    check("development: the next plan is read", dev.next_plan, rel("n"))
+    # Many plans at once (operator ruling #48709b8c): both Promoted plans are live work, so no Promoted plan waits as the next one.
+    check("development: every Promoted plan is live", dev.plans, (rel("q"), rel("n")))
+    check("development: no Promoted plan waits as the next one", dev.next_plan, "")
     check("development: the landing branch is named", dev.landing_branch, PR_BRANCH)
     check("development: the landing branch's items are foreign", dev.foreign_items, {"aaaa0001"})
     bare = loop(wl_prscope, wl_ci, main, None, nodes, branches=ITEMS)
@@ -161,14 +163,12 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
     )
 
     # The landing tree: the PR's babysit and merge loop, no queue, only its own branch's items.
-    on = dataclasses.replace(wl_prscope._hooks_pkg()[0].settings_at(str(landing))[0], turbo=True)
-    land = loop(wl_prscope, wl_ci, landing, record, nodes, branches=ITEMS, settings=on)
+    land = loop(wl_prscope, wl_ci, landing, record, nodes, branches=ITEMS)
     check("landing: the role", land.role, wl_prscope.LANDING)
     check("landing: the PR is live", (land.kind, land.pr), (wl_prscope.LIVE, 7))
     check("landing: the PR's plan set", land.plans, (rel("pr"),))
     check("landing: no queue head", land.queue_head, "")
     check("landing: no next plan", land.next_plan, "")
-    check("landing: turbo is off", land.turbo, False)
     check(
         "landing: every item of another branch is foreign",
         land.foreign_items,
@@ -177,7 +177,7 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
     # A detached landing tree (mid-rebase, a bisect): its own branch is the record's, so the PR's items stay in scope.
     git(landing, "switch", "-q", "--detach")
     try:
-        detached = loop(wl_prscope, wl_ci, landing, record, nodes, branches=ITEMS, settings=on)
+        detached = loop(wl_prscope, wl_ci, landing, record, nodes, branches=ITEMS)
     finally:
         git(landing, "switch", "-q", PR_BRANCH)
     check(
@@ -185,10 +185,14 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
         detached.foreign_items,
         {"bbbb0002", "dddd0004"},
     )
-    lbare = loop(wl_prscope, wl_ci, landing, None, nodes, branches=ITEMS, settings=on)
+    lbare = loop(wl_prscope, wl_ci, landing, None, nodes, branches=ITEMS)
     check("CONTROL landing, no record: the queue head", lbare.queue_head, rel("q"))
-    check("CONTROL landing, no record: the next plan", lbare.next_plan, rel("q"))
-    check("CONTROL landing, no record: turbo stays on", lbare.turbo, True)
+    check(
+        "CONTROL landing, no record: the Promoted plans join the PR's",
+        lbare.plans,
+        (rel("pr"), rel("q"), rel("n")),
+    )
+    check("CONTROL landing, no record: no next plan", lbare.next_plan, "")
     check("CONTROL landing, no record: nothing foreign", lbare.foreign_items, frozenset())
 
     # The merge offer: the landing tree's, never the development tree's draft.
@@ -199,7 +203,7 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
     ddone = loop(wl_prscope, wl_ci, main, record, done_nodes, branches={})
     text, block = wl_checks.loop_next_text(ddone, str(main), {}, False)
     check("development: the landing PR is read open", ddone.landing_open, True)
-    check("development: a finished draft is not offered the merge", "/pr-merge here" in text, True)
+    check("development: a finished draft is not offered the merge", "/r-land here" in text, True)
     check("development: the merge wait does not block", block, False)
     text, block = wl_checks.loop_next_text(
         dataclasses.replace(ddone, role=""), str(main), {}, False
@@ -307,13 +311,14 @@ def control_scope_and_parks(wl_prscope, wl_checks):
         wl_prscope.DEVELOPMENT_PARKS,
     )
     check("CONTROL no record parks nothing", wl_prscope.tree_parks(bare), frozenset())
+    # B2 (agent/plans/PLAN-simple-two-tree-loop.md): the tree role alone decides; a phase no longer overrides it, so tree_parks takes the state and nothing else.
     check(
-        "CONTROL a focus parks nothing",
-        wl_prscope.tree_parks(dev, {"mode": "babysit"}),
-        frozenset(),
+        "tree_parks reads no focus argument",
+        list(inspect.signature(wl_prscope.tree_parks).parameters),
+        ["state"],
     )
-    check("development parks ci-red", "ci-red" in wl_prscope.DEVELOPMENT_PARKS, True)
-    check("landing parks turbo-next", "turbo-next" in wl_prscope.LANDING_PARKS, True)
+    # operator ruling 2026-11-29T05:00Z: a red run on the head the development tree pushed blocks there too.
+    check("development does not park ci-red", "ci-red" in wl_prscope.DEVELOPMENT_PARKS, False)
 
     advised = []
     violations = [
@@ -451,6 +456,26 @@ def landing_record(repo_root):
 '''
 
 
+# A carried-only red, planted in the hook COPY's wl_ci: `ci_trouble` answers the `carried` state (the PR's red is only on findings .ci/config/carried-reds.json carries) when TEST_FORCE_CARRIED is set, so the real hook's handling of that state in each tree is driven end to end.
+CARRIED_STAND_IN = """
+
+_REAL_CI_TROUBLE = ci_trouble
+
+
+def ci_trouble(*args, **kwargs):
+    state, detail = _REAL_CI_TROUBLE(*args, **kwargs)
+    if os.environ.get("TEST_FORCE_CARRIED") and state != "ok":
+        info = dict((detail or {}).get("info") or {})
+        info.setdefault("pr", 543)
+        return "carried", {
+            "info": info,
+            "carried": [{"name": "Quality / Static", "carry": {"keys": ["K-1"]}}],
+            "live": False,
+        }
+    return state, detail
+"""
+
+
 def control_real_hook(tmp):
     """The real Stop hook with CI red on the PR: the development tree reports it, the landing tree and a checkout with no record block on it."""
     import json
@@ -474,6 +499,9 @@ def control_real_hook(tmp):
         with policy.open("a", encoding="utf-8") as fh:
             fh.write(LANDING_STAND_IN)
     (hooks.parents[1] / ".ci").symlink_to(wlfix.STOP_DIR.parents[2] / ".ci")
+    ci_copy = hooks / "stop" / "wl_ci.py"
+    with ci_copy.open("a", encoding="utf-8") as fh:
+        fh.write(CARRIED_STAND_IN)
     fix.hook = hooks / "stop" / "worklist.py"
 
     fix.git("init", "-q", "-b", "main")
@@ -497,7 +525,7 @@ def control_real_hook(tmp):
     if added.returncode != 0:
         raise SystemExit("fixture: the landing tree: %s" % added.stderr)
 
-    def stop(landing_path, tree=None):
+    def stop(landing_path, tree=None, extra=None):
         tree = tree or fix.proj
         if landing_path is None:
             record.unlink(missing_ok=True)
@@ -522,21 +550,48 @@ def control_real_hook(tmp):
             WORKLIST_PUBLISH_REF="pub",
             WORKLIST_JUDGE="off",
             GITHUB_ACTIONS="",
+            # three stops judge one red head (control, landing, development); the default budget of 2 would allow the third
+            WORKLIST_CI_MAX_BLOCKS="10",
         )
+        env.update(extra or {})
         return fix.python([], stdin=payload, env=env)
 
     red = "CI IS RED ON PR #543"
     got = stop(None)
     check("CONTROL no record: the red blocks", (red in got.out, got.decision), (True, "block"))
-    got = stop(landing)
-    check("development: the draft's red is no block", red in got.out, False)
-    check(
-        "development: the draft's red is reported",
-        "this is the development tree's draft PR" in got.out,
-        True,
-    )
     got = stop(landing, landing)
     check("landing: the PR's red blocks", (red in got.out, got.decision), (True, "block"))
+    # operator ruling 2026-11-29T05:00Z: the development tree blocks on the red of the head it pushed too (it ran after the landing
+    # stop here because the two share the per-head CI block budget, WORKLIST_CI_MAX_BLOCKS=2).
+    got = stop(landing)
+    check(
+        "development: the pushed head's red blocks", (red in got.out, got.decision), (True, "block")
+    )
+    # The negative twin of the block above, against a wording that still exists: a development stop that re-parked ci-red would say so.
+    check(
+        "development: ci-red is not a parked check",
+        "parks `ci-red`" in got.out,
+        False,
+    )
+    # bb126f89.2: a red only on carried findings is a one-line advisory in the development tree, never a block; the same stop with the red uncarried (above) blocks.
+    carried = {"TEST_FORCE_CARRIED": "1"}
+    got = stop(landing, extra=carried)
+    check(
+        "development: a carried-only red never blocks",
+        (got.decision, "CI IS RED ON PR #543" in got.out),
+        ("allow", False),
+    )
+    check(
+        "development: a carried-only red takes the one-line advisory",
+        "red only on carried finding(s) K-1" in got.out,
+        True,
+    )
+    got = stop(None, extra=carried)
+    check(
+        "CONTROL no record: a carried-only red does not block either",
+        (got.decision, "CI IS RED ON PR #543" in got.out),
+        ("allow", False),
+    )
 
     # An open item added on the landing branch, CI green: it blocks only where it is in scope.
     (fix.base / "ci-rollup.json").write_text(

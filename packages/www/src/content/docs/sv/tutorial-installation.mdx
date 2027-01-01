@@ -1,0 +1,58 @@
+---
+title: "Installation"
+description: "Installera rdc CLI på din bärbara dator med ett enda kommando och kontrollera den med rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: sv
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: installation](/assets/tutorials/tutorial-installation.cast)
+
+# Installation
+
+Att installera `rdc` är tre steg: öppna installationssidan, välj operativsystem och klistra in kommandot i terminalen. Allt brukar vara klart på en minut eller två.
+
+## De tre stegen
+
+![Översikt över de tre stegen](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Öppna [installationssidan](/sv/install).
+2. Välj operativsystem.
+3. Kopiera installationskommandot och klistra in det i terminalen.
+
+## Steg 1: Installera CLI:t
+
+<TutorialStep number={1} />
+
+Installationssidan tar fram rätt kommando åt dig. I Windows (PowerShell) är motsvarande enradskommando:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Steg 2: Kontrollera installationen
+
+<TutorialStep number={2} />
+
+Kör `rdc doctor` för att kontrollera Node, SSH och övriga beroenden för `rdc` och få en rapport om det som saknas.
+
+## Varför `rdc` finns på din bärbara dator
+
+![rdc på din bärbara dator, Rediacc-agenten på servern](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` är CLI:t på din bärbara dator. Servern kör Rediacc-agenten, som `rdc` installerar och styr över SSH. Du behöver aldrig logga in på en server med SSH för hand. `rdc` sköter det. Så här är modellen: ett verktyg på din dator och inget att sköta direkt på servern.
+
+Konfigureringen av servern går vi igenom i de två följande handledningarna. Den är mer omfattande än installationen av CLI:t, men du gör den bara en gång per maskin.
+
+Varje handledning står för sig själv: den konfigurerar den maskin, konfiguration och de repositoryn som den använder, och inget som en handledning lämnar efter sig förs vidare till nästa.
+
+---
+
+Nästa: [Konfigurera SSH-nycklar](/sv/docs/tutorial-ssh-keys).

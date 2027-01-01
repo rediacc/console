@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import dataclasses
+import json
+import os
 import pathlib
+import subprocess
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from rediacc_ci.enterprise import proof
+from rediacc_ci.enterprise import lab, proof
 from rediacc_ci.enterprise.proof import AddResult, Answer, LabError, ReleaseResult, Reply
+from rediacc_ci.ops import bench_production
+
+UNSETTLED = "the release did not settle in 1200 s (1 runs)"
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -59,10 +65,21 @@ class FakeLab:
     secret_fails: list[str] = dataclasses.field(default_factory=list)
     # company Worker -> the version it last rolled out; an absent one has no rollout row.
     caller_versions: dict[str, str] = dataclasses.field(default_factory=dict)
+    # The upload time per caller ("" when unknown) and the fix commit's time the proof compares it with.
+    uploaded: dict[str, str] = dataclasses.field(default_factory=dict)
+    fix_time: str = ""
+    # caller -> the commit its Worker was built from ("" unreadable; an absent caller reads a build that holds the fix), and the builds that lack the fix.
+    builds: dict[str, str] = dataclasses.field(default_factory=dict)
+    lacking: list[str] = dataclasses.field(default_factory=list)
+    # The (repo, commit) pairs commit_time was asked about.
+    commit_asked: list[tuple[str, str]] = dataclasses.field(default_factory=list)
     # The callers caller_version was asked about, in order.
     version_asked: list[str] = dataclasses.field(default_factory=list)
     # signer -> why it must not be stopped (bench_production declares a subscription).
     stop_refusals: dict[str, str] = dataclasses.field(default_factory=dict)
+    # The refusal that stands even with an operator answer (an empty or unreadable declaration).
+    unoverridable: dict[str, str] = dataclasses.field(default_factory=dict)
+    asked_seen: list[tuple[str, str, str]] = dataclasses.field(default_factory=list)
     _lag_left: int = 0
     _old: tuple[frozenset[str], frozenset[str]] = (frozenset(), frozenset())
     # add
@@ -85,6 +102,15 @@ class FakeLab:
     skip_without_order_admitted: bool = False
     stop_names: str = ""
     fast_moves_on_stop: bool = False
+    # The 2026-11-25 bench run: the planted run ends rc 1 on the settle bound after canary and small, before it reaches the planted company, so nothing is stopped.
+    planted_unsettled: bool = False
+    # An earlier rehearsal of the same version: the ring whose company it stopped on (the stop latches until a reset), or one that finished, so every ring company already runs it.
+    left_stop: str = ""
+    left_finished: bool = False
+    # A reset that runs without error and takes nothing out.
+    reset_keeps: bool = False
+    # The versions reset_release was asked to reset, in order.
+    resets: list[str] = dataclasses.field(default_factory=list)
     # replay / proxy
     cross_accepts: str = ""
     shared_container: bool = False
@@ -158,6 +184,21 @@ class FakeLab:
         self.version_asked.append(caller)
         return self.caller_versions.get(caller, "0.9.1")
 
+    def caller_uploaded_at(self, caller: str) -> str:
+        return self.uploaded.get(caller, "")
+
+    def caller_build_commit(self, caller: str) -> str:
+        return self.builds.get(caller, "b" * 8)
+
+    def commit_contains(self, repo: str, ancestor: str, commit: str) -> bool:
+        self.commit_asked.append((repo, ancestor))
+        return commit not in self.lacking
+
+    def commit_time(self, repo: str, commit: str) -> str:
+        self.commit_asked.append((repo, commit))
+        known = (repo, commit) == (proof.SIGNER_FIX_REPO, proof.SIGNER_FIX_COMMIT)
+        return self.fix_time if known else ""
+
     def signer_of(self, caller: str) -> str:
         return (
             "signer-bench-eu" if caller.endswith(("bench", "cabc123", "eu")) else "signer-bench-us"
@@ -226,12 +267,17 @@ class FakeLab:
         self._rec("gone_callers")
         return list(self.gone) if bench else []
 
-    def stop_refusal(self, signer: str) -> str:
+    def stop_refusal(self, signer: str, *, asked: str = "") -> str:
         self._rec("stop_refusal")
+        if asked:
+            self.asked_seen.append(("stop_refusal", signer, asked))
+            return self.unoverridable.get(signer, "")
         return self.stop_refusals.get(signer, "")
 
-    def stop_signer(self, signer: str) -> None:
+    def stop_signer(self, signer: str, *, asked: str = "") -> None:
         self._rec("stop_signer")
+        if asked:
+            self.asked_seen.append(("stop_signer", signer, asked))
         self._transition()
         self.stopped.add(signer)
 
@@ -241,8 +287,10 @@ class FakeLab:
         if not self.restart_breaks:
             self.stopped.discard(signer)
 
-    def cut_region(self, region: str) -> None:
+    def cut_region(self, region: str, *, asked: str = "") -> None:
         self._rec("cut_region")
+        if asked:
+            self.asked_seen.append(("cut_region", region, asked))
         self._transition()
         self.cut.add(region)
 
@@ -257,7 +305,7 @@ class FakeLab:
         self._rec("ensure_company")
         cid = "c" + format(abs(hash(label)) % (16**8), "08x")
         self.companies[cid] = (label, ring)
-        self.version.setdefault(cid, "0.9.0")
+        self.version.setdefault(cid, "0.9.1" if ring and self.left_finished else "0.9.0")
         self.version.setdefault("fast", "0.9.1")
         self.regions.append(region)
         if label in self.left_exported:
@@ -374,6 +422,14 @@ class FakeLab:
         if skip_pauses and not order and not self.skip_without_order_admitted:
             return ReleaseResult(rc=2, error="--skip-pauses needs --order")
         ids = self._ring_ids()
+        if self.left_stop:
+            # A latched stop: nothing deploys, whatever is planted, until the stopped company is resumed.
+            if resume != ids[self.left_stop]:
+                return ReleaseResult(rc=1, stopped=ids[self.left_stop])
+            self.left_stop = ""
+        if self.left_finished and plant_failure:
+            # Every ring already runs the version: the run is done before it reaches the planted company.
+            return ReleaseResult(rc=0)
         if plant_failure:
             for ring in proof.RELEASE_RINGS:
                 if ids[ring] == plant_failure:
@@ -381,11 +437,24 @@ class FakeLab:
                 self.version[ids[ring]] = "0.9.1"
             if self.fast_moves_on_stop:
                 self.version["fast"] = "0.9.2"
+            if self.planted_unsettled:
+                return ReleaseResult(rc=1, error=UNSETTLED)
             return ReleaseResult(rc=1, stopped=self.stop_names or plant_failure)
         for cid in ids.values():
             self.version[cid] = "0.9.1"
-        del resume
         return ReleaseResult(rc=0)
+
+    def reset_release(self, version: str) -> list[str]:
+        self._rec("reset_release")
+        self.resets.append(version)
+        if self.reset_keeps:
+            return []
+        ids = self._ring_ids()
+        self.left_stop, self.left_finished = "", False
+        for cid in ids.values():
+            if self.version.get(cid) == version:
+                self.version[cid] = "0.9.0"
+        return sorted(ids.values())
 
     # -- tokens, proxy, executor
     def mint(self, company: str, kind: str) -> str:
@@ -581,6 +650,19 @@ BREAKS: list[tuple[str, FakeLab, str]] = [
     ("release", FakeLab(skip_without_order_admitted=True), "--skip-pauses without --order"),
     ("release", FakeLab(stop_names="cdeadbeef"), "the stop names the failed company"),
     ("release", FakeLab(fast_moves_on_stop=True), "fast is unchanged by the stop"),
+    ("release", FakeLab(planted_unsettled=True), "a planted failure stops the release"),
+    # The 2026-11-24 bench run: a stop an earlier rehearsal latched, which a reset that takes nothing out leaves in place.
+    (
+        "release",
+        FakeLab(left_stop="canary", reset_keeps=True),
+        "the stop names the failed company",
+    ),
+    (
+        "release",
+        FakeLab(left_finished=True, reset_keeps=True),
+        "no ring company runs 0.9.1 before the release",
+    ),
+    ("release", FakeLab(raise_on="reset_release"), "progress on 0.9.1 is reset"),
     ("replay", FakeLab(cross_accepts="config-token"), "config-token: refused by the other"),
     ("proxy", FakeLab(cross_accepts="proxy-token"), "refused by the other proxy"),
     ("proxy", FakeLab(shared_container=True), "own container app"),
@@ -608,6 +690,60 @@ def test_a_broken_claim_exits_non_zero_and_is_named(verb: str, lab: FakeLab, cla
     rc, lines = run(verb, lab, bench=verb not in proof.PRODUCTION_VERBS)
     assert rc == 1
     assert any(claim in line for line in broken(lines)), broken(lines)
+
+
+@pytest.mark.parametrize(
+    "lab", [FakeLab(left_stop="canary"), FakeLab(left_finished=True)], ids=["stop", "finished"]
+)
+def test_release_resets_an_earlier_rehearsal_before_it_releases(lab: FakeLab) -> None:
+    rc, lines = run("release", lab)
+    assert broken(lines) == []
+    assert rc == 0, lines
+    assert lab.resets == ["0.9.1"]
+    assert lab.calls.index("reset_release") < lab.calls.index("release")
+
+
+def test_release_stops_after_a_failed_reset_and_releases_nothing() -> None:
+    lab = FakeLab(raise_on="reset_release")
+    rc, lines = run("release", lab)
+    assert rc == 1
+    assert "release" not in lab.calls
+    assert len(broken(lines)) == 1, lines
+
+
+@dataclasses.dataclass
+class ResumeFails(FakeLab):
+    """A resume that stops again with no error line, as the ring runner's latched `stop` decision does (it prints the decision on stdout only)."""
+
+    def release(
+        self,
+        *,
+        skip_pauses: bool = False,
+        order: str = "",
+        plant_failure: str = "",
+        resume: str = "",
+    ) -> ReleaseResult:
+        if resume:
+            return ReleaseResult(rc=1, stopped="c0badc0de")
+        return super().release(skip_pauses=skip_pauses, order=order, plant_failure=plant_failure)
+
+
+def test_a_resume_that_fails_names_its_rc_and_stop() -> None:
+    rc, lines = run("release", ResumeFails())
+    assert rc == 1
+    line = next(x for x in broken(lines) if "the resume finishes" in x)
+    assert "rc 1, stopped on 'c0badc0de': no error line" in line
+
+
+def test_a_planted_run_without_a_stop_breaks_both_stop_claims_and_quotes_its_error() -> None:
+    """An rc 1 that names no stopped company is no stop: the 2026-11-25 bench run passed `a planted failure stops the release` on the settle bound's rc 1, and `named ''` hid why."""
+    rc, lines = run("release", FakeLab(planted_unsettled=True))
+    assert rc == 1
+    bad = broken(lines)
+    stops = next(x for x in bad if "a planted failure stops the release" in x)
+    names = next(x for x in bad if "the stop names the failed company" in x)
+    assert UNSETTLED in stops
+    assert UNSETTLED in names
 
 
 def test_every_verb_has_at_least_one_break_case() -> None:
@@ -766,7 +902,8 @@ def test_signer_skips_a_stale_company_caller_by_name_and_judges_a_current_one() 
     assert len(skipped) == 1, lines
     assert "0.8.0" in skipped[0]
     assert "0.9.1" in skipped[0]
-    assert "enterprise release --bench --company" in skipped[0]
+    # The printed command names --version (rings_run requires it) with the edge version the company is behind; only the company id is left to fill in.
+    assert "`./run.sh enterprise release --version 0.9.1 --bench --company <id>`" in skipped[0]
     assert "SIGNER_FOREIGN_SUBSCRIPTION" in skipped[0]
     assert "add it again" in skipped[0]
     assert not any("account-cabc123" in line for line in lines if not line.startswith("skipped"))
@@ -779,6 +916,57 @@ def test_signer_skips_a_stale_company_caller_by_name_and_judges_a_current_one() 
     assert rc == 0, lines
     assert not any(line.startswith("skipped") for line in lines)
     assert any("account-cabc123: a legitimate licence is issued" in line for line in lines)
+
+
+def test_signer_reads_an_upload_after_the_fix_from_a_build_lacking_it_as_stale() -> None:
+    """Bench company acme: uploaded after the fix commit's time, from a build without it. The build ancestry decides, never the upload time."""
+    lab = FakeLab(
+        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+        builds={"account-cabc123": "deadbeef"},
+        lacking=["deadbeef"],
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "built from deadbeef" in skipped[0]
+    assert "enterprise reapply <id> --deploy" in skipped[0]
+    assert not any("legitimate licence" in line and "account-cabc123" in line for line in lines)
+
+
+def test_signer_reads_a_build_holding_the_fix_as_current_whatever_the_upload_time() -> None:
+    """Control: a build that contains the fix is current, even with an upload time before the fix commit's time."""
+    lab = FakeLab(
+        uploaded={"account-cabc123": "2026-12-01T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+        builds={"account-cabc123": "cafef00d"},
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    assert not any(line.startswith("skipped") for line in lines)
+    assert any("basis: build commit cafef00d" in line for line in lines)
+    assert any("account-cabc123: a legitimate licence is issued" in line for line in lines)
+    assert (proof.SIGNER_FIX_REPO, proof.SIGNER_FIX_COMMIT) in lab.commit_asked
+
+
+def test_signer_refuses_a_worker_whose_build_commit_is_unreadable() -> None:
+    """Fail closed: no readable build commit is never passed on upload time, and the skip prints the reapply line."""
+    lab = FakeLab(
+        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+        builds={"account-cabc123": ""},
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "cannot be read" in skipped[0]
+    assert (
+        "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench`"
+        in skipped[0]
+    )
+    assert not any("legitimate licence" in line and "account-cabc123" in line for line in lines)
 
 
 def test_signer_asks_no_version_of_a_shared_caller() -> None:
@@ -794,50 +982,264 @@ def test_signer_asks_no_version_of_a_shared_caller() -> None:
 PRODUCTION = "bench carries production data (.ci/config/bench-production.json): subscription x"
 
 
-def test_bench_region_loss_cuts_nothing_while_bench_carries_production_data() -> None:
-    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION, "signer-bench-us": PRODUCTION})
+def test_a_bench_signer_stop_is_admitted_when_the_lab_declares_nothing() -> None:
+    # operator ruling ASKED:2026-12-08T11:36Z: bench signers may be stopped briefly.
+    lab = FakeLab()
     rc, lines = run("region-loss", lab)
-    assert rc == 1
-    named = broken(lines)
-    assert any(
-        line.startswith("BROKEN  signer-bench-eu may be stopped:") and PRODUCTION in line
-        for line in named
-    ), named
-    for call in ("cut_region", "restore_region", "stop_signer", "start_signer", "ensure_company"):
-        assert call not in lab.calls, (call, lab.calls)
-    # control: with nothing declared, both signers may be stopped and the cut runs
-    healthy = FakeLab()
-    rc, lines = run("region-loss", healthy)
+    assert rc == 0, lines
+    assert "cut_region" in lab.calls
+    assert any(line.startswith("ok      signer-bench-eu may be stopped") for line in lines)
+    assert "stop_refusal" in lab.calls
+    lab = FakeLab()
+    rc, lines = run("signer", lab)
     assert rc == 0, lines
     assert any(line.startswith("ok      signer-bench-eu may be stopped") for line in lines)
-    assert "cut_region" in healthy.calls
+    assert "stop_signer" in lab.calls
 
 
-def test_bench_region_loss_cuts_nothing_when_only_the_us_signer_is_refused() -> None:
-    lab = FakeLab(stop_refusals={"signer-bench-us": PRODUCTION})
-    rc, _ = run("region-loss", lab)
-    assert rc == 1
-    assert "cut_region" not in lab.calls
+def test_a_bench_named_signer_the_lab_declares_protected_is_refused() -> None:
+    # review 72da208f.1: the name prefix never short-circuits; the lab's declaration is read first.
+    for verb in ("signer", "region-loss"):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run(verb, lab)
+        assert rc == 1, (verb, lines)
+        assert any(
+            line.startswith("BROKEN  signer-bench-eu may be stopped") and PRODUCTION in line
+            for line in lines
+        ), (verb, lines)
+        assert "stop_refusal" in lab.calls
+        for call in ("stop_signer", "cut_region"):
+            assert call not in lab.calls, (verb, call, lab.calls)
 
 
-def test_signer_stops_nothing_while_bench_carries_production_data() -> None:
+ASKED = "ASKED:2026-12-08T13:35Z"
+
+
+def plant_transcript(tmp_path: pathlib.Path, answered_at: str) -> pathlib.Path:
+    """A session transcript holding one AskUserQuestion whose answer the harness recorded at `answered_at`."""
+    ask = {
+        "timestamp": "2026-12-08T08:00:00.000Z",
+        "message": {"content": [{"type": "tool_use", "name": "AskUserQuestion", "id": "toolu_q"}]},
+    }
+    answer = {
+        "timestamp": answered_at,
+        "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_q"}]},
+    }
+    path = tmp_path / "session.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in (ask, answer)), encoding="utf-8")
+    return path
+
+
+def operator_answered(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path, at: str) -> None:
+    """This session's transcript holds an operator answer recorded at `at`."""
+    path = plant_transcript(tmp_path, at)
+    monkeypatch.setattr(proof, "session_transcript", lambda: str(path))
+
+
+@pytest.fixture(autouse=True)
+def _no_session_transcript(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No live session transcript proves anything here; a test that needs an operator answer plants one."""
+    monkeypatch.setattr(proof, "session_transcript", lambda: None)
+
+
+def run_asked(verb: str, lab: FakeLab, asked: str) -> tuple[int, list[str]]:
+    lines: list[str] = []
+    rc = proof.run_verb(verb, cast("proof.Lab", lab), bench=True, asked=asked, out=lines.append)
+    return rc, lines
+
+
+def test_a_protected_bench_signer_is_stopped_with_a_proven_operator_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
+    for verb, driver in (("signer", "stop_signer"), ("region-loss", "cut_region")):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 0, (verb, lines)
+        assert any(line.startswith("ok      signer-bench-eu may be stopped") for line in lines)
+        assert any(
+            line.startswith("note") and "signer-bench-eu" in line and ASKED in line
+            for line in lines
+        ), (verb, lines)
+        assert any(c[0] == driver and c[2] == ASKED for c in lab.asked_seen), lab.asked_seen
+        # control: without the answer the same lab refuses and stops nothing
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run(verb, lab)
+        assert rc == 1, (verb, lines)
+        assert driver not in lab.calls
+        assert not any(ASKED in line for line in lines)
+
+
+def test_the_operator_answer_note_is_printed_only_after_the_stop_held(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """Reviews 646208e7.2 and 646208e7.3: the note naming a protected signer stopped under the operator answer is printed only once the stop or cut held, so a failed stop never reads as a stopped signer. CONTROL: the same run whose stop holds prints it."""
+    operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:20.000Z")
+    for verb, driver in (("signer", "stop_signer"), ("region-loss", "cut_region")):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION}, raise_on=driver)
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 1, (verb, lines)
+        assert driver in lab.calls, (verb, lab.calls)
+        assert not any(line.startswith("note") and ASKED in line for line in lines), (verb, lines)
+        # control: the stop holds, and the note is printed
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 0, (verb, lines)
+        assert any(line.startswith("note") and ASKED in line for line in lines), (verb, lines)
+
+
+@pytest.mark.parametrize("answered_at", [None, "2026-12-08T09:00:00.000Z"])
+def test_a_well_formed_minute_no_operator_answer_proves_admits_nothing(
+    answered_at: str | None, monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """Review 646208e7.1: a minute of the right form that matches no AskUserQuestion answer in this session's transcript (or with no transcript at all) is refused, so a caller cannot type a minute the operator never gave."""
+    if answered_at:
+        operator_answered(monkeypatch, tmp_path, answered_at)
+    for verb, driver in (("signer", "stop_signer"), ("region-loss", "cut_region")):
+        lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+        rc, lines = run_asked(verb, lab, ASKED)
+        assert rc == 1, (verb, lines)
+        assert any(
+            line.startswith("BROKEN  signer-bench-eu may be stopped")
+            and "not proven" in line
+            and "transcript" in line
+            for line in lines
+        ), (verb, lines)
+        assert driver not in lab.calls
+        assert lab.asked_seen == []
+
+
+def test_the_session_transcript_is_found_by_the_harness_session_id(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """`session_transcript` reads `<CLAUDE_CONFIG_DIR>/projects/*/<CLAUDE_CODE_SESSION_ID>.jsonl` from any project directory. CONTROL: an unset, path-shaped or unknown id finds nothing."""
+    monkeypatch.undo()
+    sid = "d778be9d-a8e6-4b88-a419-e8a03e7e9888"
+    planted = tmp_path / "projects" / "-home-x-console" / f"{sid}.jsonl"
+    planted.parent.mkdir(parents=True)
+    planted.write_text("{}\n", encoding="utf-8")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
+    monkeypatch.setenv(proof.SESSION_ENV, sid)
+    assert proof.session_transcript() == str(planted)
+    for other in ("", "../projects/-home-x-console/" + sid, "d778be9d-0000-4000-8000-000000000000"):
+        monkeypatch.setenv(proof.SESSION_ENV, other)
+        assert proof.session_transcript() is None, other
+
+
+@pytest.mark.parametrize(
+    "asked",
+    ["2026-12-08T13:35Z", "ASKED:2026-12-08 13:35Z", "ASKED:2026-13-40T25:99Z", "ASKED:yes"],
+)
+def test_a_malformed_operator_answer_admits_nothing(asked: str) -> None:
     lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    rc, lines = run_asked("signer", lab, asked)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("BROKEN  signer-bench-eu may be stopped")
+        and "ASKED:<YYYY-MM-DDTHH:MM>Z" in line
+        for line in lines
+    ), lines
+    assert "stop_signer" not in lab.calls
+    assert lab.asked_seen == []
+
+
+def test_the_operator_answer_never_admits_a_production_signer() -> None:
+    lab = ProductionSigner(stop_refusals={"signer-eu": PRODUCTION})
+    rc, lines = run_asked("signer", lab, ASKED)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("BROKEN  signer-eu may be stopped") and "bench signer" in line
+        for line in lines
+    ), lines
+    assert "stop_signer" not in lab.calls
+    assert lab.asked_seen == []
+    # a production signer the lab declares nothing for is still refused
+    rc, lines = run_asked("signer", ProductionSigner(), ASKED)
+    assert rc == 1, lines
+
+
+def test_the_operator_answer_does_not_lift_a_refusal_the_lab_keeps() -> None:
+    unarmed = "declares no protected subscription"
+    lab = FakeLab(
+        stop_refusals={"signer-bench-eu": unarmed}, unoverridable={"signer-bench-eu": unarmed}
+    )
+    rc, lines = run_asked("signer", lab, ASKED)
+    assert rc == 1, lines
+    assert any(unarmed in line for line in broken(lines)), lines
+    assert "stop_signer" not in lab.calls
+
+
+def test_the_cli_takes_the_operator_answer_for_the_stopping_verbs_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    operator_answered(monkeypatch, tmp_path, "2026-12-08T13:35:00.000Z")
+    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    argv = ["signer", "--bench", "--protected-stop-asked", ASKED]
+    assert proof.main(argv, lab=cast("proof.Lab", lab)) == 0
+    assert "stop_signer" in lab.calls
+    bad = ["signer", "--bench", "--protected-stop-asked", "ASKED:yes"]
+    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    assert proof.main(bad, lab=cast("proof.Lab", lab)) == 2
+    assert lab.calls == []
+    other = ["replay", "--bench", "--protected-stop-asked", ASKED]
+    assert proof.main(other, lab=cast("proof.Lab", FakeLab())) == 2
+    # control: without the flag the protected bench signer is refused
+    lab = FakeLab(stop_refusals={"signer-bench-eu": PRODUCTION})
+    assert proof.main(["signer", "--bench"], lab=cast("proof.Lab", lab)) == 1
+
+
+class ProductionSigner(FakeLab):
+    def signer_of(self, caller: str) -> str:
+        del caller
+        return "signer-eu"
+
+
+def test_a_production_signer_stop_is_still_refused() -> None:
+    lab = ProductionSigner()
     rc, lines = run("signer", lab)
     assert rc == 1
+    assert any(line.startswith("BROKEN  signer-eu may be stopped") for line in lines), lines
     assert "stop_signer" not in lab.calls
-    assert "start_signer" not in lab.calls
-    assert any("signer-bench-eu may be stopped" in line for line in broken(lines))
+
+
+def test_a_refused_stop_ends_the_signer_verb_before_any_other_claim_or_lab_call() -> None:
+    lab = ProductionSigner(stop_refusals={"signer-eu": PRODUCTION})
+    rc, lines = run("signer", lab)
+    assert rc == 1
+    assert [line.split()[0] for line in lines if line.split()[0] in ("ok", "BROKEN")] == [
+        "BROKEN"
+    ], lines
+    assert any(PRODUCTION in line for line in broken(lines))
+    for call in (
+        "issue",
+        "renew",
+        "signer_props",
+        "secret_names",
+        "account_workers",
+        "stop_signer",
+    ):
+        assert call not in lab.calls, (call, lab.calls)
+
+
+def test_a_broken_binding_claim_names_the_props_it_expected() -> None:
+    lab = FakeLab(props_override={"account-bench": {"tier": "enterprise"}})
+    _, lines = run("signer", lab)
+    assert any(
+        "binding props: seen {'tier': 'enterprise'}, expected {'tier': 'shared'" in x
+        for x in broken(lines)
+    ), lines
 
 
 def test_a_stop_refusal_that_raises_is_a_refusal_and_cuts_nothing() -> None:
-    class Unreadable(FakeLab):
-        def stop_refusal(self, signer: str) -> str:
+    class Unreadable(ProductionSigner):
+        def stop_refusal(self, signer: str, *, asked: str = "") -> str:
+            del asked
             raise proof.LabError(f"cannot read the declaration for {signer}")
 
     lab = Unreadable()
-    rc, lines = run("region-loss", lab)
+    rc, lines = run("signer", lab)
     assert rc == 1
-    assert "cut_region" not in lab.calls
+    assert "stop_signer" not in lab.calls
     assert any("cannot read the declaration" in line for line in broken(lines))
 
 
@@ -878,13 +1280,17 @@ def test_two_region_bench_breaks_when_a_cut_reaches_the_other_regions_company() 
     assert rc == 0
 
 
-def test_two_region_bench_cuts_nothing_when_any_signer_is_refused() -> None:
+def test_two_region_bench_refuses_a_bench_signer_the_lab_declares_protected() -> None:
     lab = placed(stop_refusals={"signer-bench-us": PRODUCTION})
     rc, lines = run("region-loss", lab)
-    assert rc == 1
-    assert "cut_region" not in lab.calls
-    assert "ensure_company" not in lab.calls
+    assert rc == 1, lines
     assert any(line.startswith("BROKEN  signer-bench-us may be stopped") for line in lines)
+    assert "cut_region" not in lab.calls
+    # control: with nothing declared both bench signers are cut
+    lab = placed()
+    rc, lines = run("region-loss", lab)
+    assert rc == 0, lines
+    assert "cut_region" in lab.calls
 
 
 def test_two_region_bench_refuses_a_company_bound_to_another_regions_signer() -> None:
@@ -905,8 +1311,8 @@ def test_two_region_bench_restores_the_signer_when_its_cut_raises_a_non_lab_erro
     failing: str,
 ) -> None:
     class CutRaises(FakeLab):
-        def cut_region(self, region: str) -> None:
-            super().cut_region(region)
+        def cut_region(self, region: str, *, asked: str = "") -> None:
+            super().cut_region(region, asked=asked)
             if region == failing:
                 msg = "unexpected"
                 raise RuntimeError(msg)
@@ -922,11 +1328,11 @@ def test_two_region_bench_restores_a_signer_whose_cut_failed_and_breaks_only_the
     """Review 54face2b.2: a cut that answers a lab error may have half-applied, so its signer is restored all the same; the restore of a signer that was in fact running holds, so the only broken claim is the cut."""
 
     class UsCutFails(FakeLab):
-        def cut_region(self, region: str) -> None:
+        def cut_region(self, region: str, *, asked: str = "") -> None:
             if region == "us":
                 self._rec("cut_region:us")
                 raise LabError("us cut failed")
-            super().cut_region(region)
+            super().cut_region(region, asked=asked)
 
     lab = UsCutFails(bench_regions=["eu", "us"])
     rc, lines = run("region-loss", lab)
@@ -1006,11 +1412,11 @@ def test_bench_region_loss_refuses_an_eu_company_bound_to_another_signer() -> No
 
 def test_bench_region_loss_restores_us_when_the_eu_cut_fails() -> None:
     class EuCutFails(FakeLab):
-        def cut_region(self, region: str) -> None:
+        def cut_region(self, region: str, *, asked: str = "") -> None:
             if region == "eu":
                 self._rec("cut_region:eu")
                 raise LabError("eu cut failed")
-            super().cut_region(region)
+            super().cut_region(region, asked=asked)
 
     lab = EuCutFails()
     rc, lines = run("region-loss", lab)
@@ -1029,8 +1435,8 @@ def test_bench_region_loss_restores_both_signers_when_a_cut_raises_a_non_lab_err
     """Review 4ac41a6c.2: a cut that half-applies and raises a non-LAB error still has its signer restored, us and eu alike."""
 
     class CutRaises(FakeLab):
-        def cut_region(self, region: str) -> None:
-            super().cut_region(region)
+        def cut_region(self, region: str, *, asked: str = "") -> None:
+            super().cut_region(region, asked=asked)
             if region == failing:
                 msg = "unexpected"
                 raise RuntimeError(msg)
@@ -1046,8 +1452,8 @@ def test_region_loss_form_restores_eu_when_its_cut_raises_a_non_lab_error() -> N
     """Review 7b908fbe.1: the non-bench form (bench=False) restores the eu signer when `cut_region` half-applies and raises a non-LAB error."""
 
     class CutRaises(FakeLab):
-        def cut_region(self, region: str) -> None:
-            super().cut_region(region)
+        def cut_region(self, region: str, *, asked: str = "") -> None:
+            super().cut_region(region, asked=asked)
             msg = "unexpected"
             raise RuntimeError(msg)
 
@@ -1069,8 +1475,8 @@ def test_region_loss_form_restores_eu_after_a_clean_cut() -> None:
 
 def test_stop_that_raises_a_non_lab_error_still_restarts_the_signer() -> None:
     class StopRaises(FakeLab):
-        def stop_signer(self, signer: str) -> None:
-            super().stop_signer(signer)
+        def stop_signer(self, signer: str, *, asked: str = "") -> None:
+            super().stop_signer(signer, asked=asked)
             msg = "unexpected"
             raise RuntimeError(msg)
 
@@ -1625,3 +2031,93 @@ def test_a_composite_action_named_workflows_keeps_its_path(tmp_path: pathlib.Pat
         "runs:\n  steps:\n    - run: ./run.sh enterprise remove c1\n", encoding="utf-8"
     )
     assert proof.workflow_remove_calls(tmp_path) == ["actions/workflows/action.yml:3"]
+
+
+def test_commit_time_resolves_a_submodule_sha_in_the_repository_that_owns_it(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The signer fix is a private/account commit: the console root cannot resolve it, so the lookup must run in the named repository."""
+    sub = tmp_path / "private" / "account"
+    sub.mkdir(parents=True)
+    env = {
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_DATE": "2026-12-08T16:55:04+01:00",
+        "PATH": os.environ["PATH"],
+    }
+    for argv in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "fix"]):
+        subprocess.run(["git", *argv], cwd=sub, env=env, check=True, capture_output=True)
+    sha = subprocess.run(
+        ["git", "rev-parse", "--short=8", "HEAD"],
+        cwd=sub,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True, capture_output=True)
+    monkeypatch.setattr(lab, "root", lambda: tmp_path)
+    assert lab.commit_time("private/account", sha).startswith("2026-12-08T16:55:04")
+    # control: the console root alone does not resolve it, and an unknown sha reads as ""
+    assert lab.commit_time("", sha) == ""
+    assert lab.commit_time("private/account", "0" * 8) == ""
+
+
+def test_signer_reads_a_stale_label_with_a_late_upload_as_stale() -> None:
+    """Review 264e9de8.1: a rollback makes a new deployment after the fix, so a late upload alone must not clear an old label."""
+    lab = FakeLab(
+        caller_versions={"account-cabc123": "0.8.0"},
+        uploaded={"account-cabc123": "2026-12-11T10:00:00Z"},
+        fix_time="2026-12-10T09:00:00+00:00",
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "0.8.0" in skipped[0]
+    assert "basis: release label" in skipped[0]
+
+
+def test_a_standing_ruling_admits_a_bench_signer_with_no_transcript_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(proof.SESSION_ENV, raising=False)
+    # control: no recorded ruling names this minute, so the transcript proof still refuses
+    monkeypatch.setattr(bench_production, "load_standing", lambda *_args: [])
+    assert proof.asked_refusal("signer-bench-eu", ASKED) != ""
+    ruling = bench_production.StandingRuling(asked=ASKED, signers="signer-bench-*", reason="r")
+    monkeypatch.setattr(bench_production, "load_standing", lambda *_args: [ruling])
+    assert proof.asked_refusal("signer-bench-eu", ASKED) == ""
+    # another minute, a malformed answer and a production signer stay refused
+    assert proof.asked_refusal("signer-bench-eu", "ASKED:2026-12-09T10:00Z") != ""
+    assert proof.asked_refusal("signer-bench-eu", "ASKED:yes") != ""
+    assert proof.asked_refusal("signer-eu", ASKED) != ""
+
+
+def test_an_unreadable_standing_declaration_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(*_args: object) -> list[object]:
+        raise bench_production.ProductionRefusalError("not a list")
+
+    monkeypatch.setattr(bench_production, "load_standing", broken)
+    assert "cannot be read" in proof.asked_refusal("signer-bench-eu", ASKED)
+
+
+def test_signer_reads_a_late_upload_whose_binding_lacks_a_required_prop_as_stale() -> None:
+    """Worklist 8a62faff: account-acme was uploaded after the signer fix yet its LICENSE_SIGNER binding lacked the `hosts` props the template requires; the props the signer sees decide before the upload time, and the skip carries the redeploy command with the edge version."""
+    late = {"account-cabc123": "2026-12-11T10:00:00Z"}
+    lab = FakeLab(
+        uploaded=late,
+        fix_time="2026-12-10T09:00:00+00:00",
+        props_override={"account-cabc123": {"tier": "enterprise"}},
+    )
+    rc, lines = run("signer", lab)
+    assert rc == 0, lines
+    skipped = [line for line in lines if line.startswith("skipped account-cabc123: signing:")]
+    assert len(skipped) == 1, lines
+    assert "caller" in skipped[0]
+    assert "binding" in skipped[0]
+    assert "--version" in skipped[0]
+    assert "basis: binding props" in skipped[0]
+    assert not any("sees its binding props" in line and "account-cabc123" in line for line in lines)
+    assert not any("basis: upload time" in line for line in lines)

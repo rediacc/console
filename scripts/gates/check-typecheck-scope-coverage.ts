@@ -73,7 +73,14 @@ export interface Verdict {
   /** Source files no project in the chain compiles. */
   uncoveredFiles: string[];
   coveredFileCount: number;
+  /** Tracked design sketches left out of the file judgement by name (DESIGN_SKETCH_ROOTS). */
+  sketches: string[];
 }
+
+/**
+ * BLOCKER: a program package's reference code is a design sketch handed to a plan's writer, not source the repo builds. Its own files say so ("Sketch: ..."): they import `../../specs/*.json` and sibling modules that exist only in the program's package, so no tsconfig could compile them and the code is not part of any shipped artifact. Exempted by this one root pattern and PRINTED every run with its count (the sketches are the debt that stays visible), never widened to `agent/` as a whole: any other tracked .ts/.tsx under agent/ is judged like every other file. Delete the exemption when the programs' reference code is deleted or promoted into a workspace.
+ */
+export const DESIGN_SKETCH_ROOTS = /^agent\/programs\/[^/]+\/package\/reference\/code\//;
 
 const norm = (p: string) => p.split(path.sep).join('/').replace(/^\.\//, '');
 
@@ -159,9 +166,19 @@ export function judge(world: World): Verdict {
   const compiled = new Set<string>();
   for (const cfg of reached) for (const f of world.projectFiles(cfg)) compiled.add(f);
   // `.d.ts` files are excluded by construction: a declaration file has no independent compilation, it is pulled in by whoever needs it, so "no project INCLUDES it" is its normal state rather than a gap (packages/locales/index.d.ts is exactly this).
-  const uncoveredFiles = world.trackedSources.filter((f) => !compiled.has(f));
+  const sketches = world.trackedSources.filter((f) => DESIGN_SKETCH_ROOTS.test(f));
+  const uncoveredFiles = world.trackedSources.filter(
+    (f) => !compiled.has(f) && !DESIGN_SKETCH_ROOTS.test(f)
+  );
 
-  return { uncovered, dangling, covered, uncoveredFiles, coveredFileCount: compiled.size };
+  return {
+    uncovered,
+    dangling,
+    covered,
+    uncoveredFiles,
+    coveredFileCount: compiled.size,
+    sketches,
+  };
 }
 
 /** Assembled, never written whole: see the comment on the dangling control below. */
@@ -173,6 +190,8 @@ const ABSENT_CONFIG = ['packages', 'no-such-workspace', 'tsconfig.json'].join('/
  * path constants whose target is missing.
  */
 const FIXTURE_SRC = ['packages', 'cli', 'src', 'a.ts'].join('/');
+const FIXTURE_SKETCH = ['agent', 'programs', 'p', 'package', 'reference', 'code', 'a.ts'].join('/');
+const FIXTURE_NOT_SKETCH = ['agent', 'programs', 'p', 'package', 'other', 'a.ts'].join('/');
 const FIXTURE_ORPHAN_DIR = ['packages', 'orphan'].join('/');
 const FIXTURE_ORPHAN_SRC = `${FIXTURE_ORPHAN_DIR}/src/b.ts`;
 const FIXTURE_ORPHAN_CFG = `${FIXTURE_ORPHAN_DIR}/tsconfig.json`;
@@ -309,8 +328,37 @@ CONTROLS.push(
   }
 );
 
+CONTROLS.push(
+  {
+    name: 'a design sketch under a program package reference/code is named, not reported (the agent/programs shape)',
+    world: fakeWorld({
+      discovered: ['packages/cli/tsconfig.json'],
+      rootTypecheck: 'tsc -b packages/cli',
+      projectFiles: () => [FIXTURE_SRC],
+      trackedSources: [FIXTURE_SRC, FIXTURE_SKETCH],
+    }),
+    expect: (v) => v.uncoveredFiles.length === 0 && v.sketches.join() === FIXTURE_SKETCH,
+  },
+  {
+    name: 'the same file name under agent/ outside reference/code, or under packages/, is still reported',
+    world: fakeWorld({
+      discovered: ['packages/cli/tsconfig.json'],
+      rootTypecheck: 'tsc -b packages/cli',
+      projectFiles: () => [FIXTURE_SRC],
+      trackedSources: [FIXTURE_SRC, FIXTURE_NOT_SKETCH, FIXTURE_ORPHAN_SRC],
+    }),
+    expect: (v) =>
+      v.sketches.length === 0 &&
+      v.uncoveredFiles.join() === [FIXTURE_NOT_SKETCH, FIXTURE_ORPHAN_SRC].join(),
+  }
+);
+
 function realWorld(): World {
-  const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+  const tracked = execFileSync('git', ['ls-files'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  })
     .split('\n')
     .filter((f) => /(^|\/)tsconfig[^/]*\.json$/.test(f) && !f.includes('node_modules'));
 
@@ -381,7 +429,11 @@ function realWorld(): World {
 
 /** Tracked .ts/.tsx, minus .d.ts -- see the comment in judge() for why. */
 function tracked_sources(): string[] {
-  return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+  return execFileSync('git', ['ls-files'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  })
     .split('\n')
     .filter((f) => /\.tsx?$/.test(f) && !/\.d\.ts$/.test(f) && !f.includes('node_modules'))
     .sort();
@@ -450,6 +502,9 @@ function main(): void {
     process.exit(1);
   }
 
+  console.log(
+    `design sketches exempt by name (${v.sketches.length}, agent/programs/*/package/reference/code, BLOCKER in DESIGN_SKETCH_ROOTS): ${v.sketches.join(', ')}`
+  );
   console.log(
     `\x1b[32m✓\x1b[0m typecheck scope: ${world.discovered.length} tsconfig(s) all reached by ` +
       `\`npm run typecheck\`, and all ${world.trackedSources.length} tracked source file(s) ` +

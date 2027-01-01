@@ -1,0 +1,107 @@
+{
+  "code": "BE",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Guichet d'entreprises / Ondernemingsloket",
+      "url": "https://business.belgium.be/find-support/find-support/business-counters-your-starting-point-for-a-smooth-start"
+    },
+    {
+      "name": "INASTI",
+      "url": "https://www.inasti.be/fr"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You register your business before you start.",
+        "Before you start, you also join a social insurance fund, even if you have a job."
+      ],
+      "links": [
+        {
+          "name": "Business counters",
+          "url": "https://business.belgium.be/find-support/find-support/business-counters-your-starting-point-for-a-smooth-start"
+        },
+        {
+          "name": "Social insurance fund",
+          "url": "https://business.belgium.be/start-a-business/additional-steps/social-insurance-fund"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You always register through a business counter (guichet d'entreprises, ondernemingsloket), also online."
+      ],
+      "links": [
+        {
+          "name": "Business counters",
+          "url": "https://business.belgium.be/find-support/find-support/business-counters-your-starting-point-for-a-smooth-start"
+        },
+        {
+          "name": "Create a sole proprietorship",
+          "url": "https://business.belgium.be/4"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "Registration costs 111.50 euros (December 2026).",
+        "You can activate your VAT number online for free, or a business counter does it for 60 to 80 euros."
+      ],
+      "links": [
+        {
+          "name": "Create a sole proprietorship",
+          "url": "https://business.belgium.be/4"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "The tax office adds your self-employed income to your salary, and the tax rate rises with the total.",
+        "You can ask for a VAT exemption if your yearly turnover is less than 25,000 euros (December 2026).",
+        "EU rules also ask for a VAT number if your business customer in another EU country owes the VAT on your service."
+      ],
+      "links": [
+        {
+          "name": "hub.brussels: Indépendant à titre complémentaire",
+          "url": "https://info.hub.brussels/blog/independant-titre-complementaire-un-statut-aux-nombreux-atouts"
+        },
+        {
+          "name": "Create a sole proprietorship",
+          "url": "https://business.belgium.be/4"
+        },
+        {
+          "name": "VAT identification numbers",
+          "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-identification-numbers_en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You must be 18, or legally treated as an adult.",
+        "Citizens of countries outside the European Economic Area and Switzerland need a professional card.",
+        "Next to a main job, you pay no social contributions on a yearly income below 1,922.16 euros (December 2026).",
+        "If you get unemployment benefit, you declare the activity to your payment body before you start."
+      ],
+      "links": [
+        {
+          "name": "Requirements to start a business",
+          "url": "https://business.belgium.be/start-a-business/before-you-start/conditions-for-starting-your-own-business"
+        },
+        {
+          "name": "INASTI: Indépendant à titre complémentaire",
+          "url": "https://www.inasti.be/fr/independant-titre-complementaire"
+        },
+        {
+          "name": "ONEM: Tremplin-indépendants",
+          "url": "https://www.onem.be/citoyens/chomage-complet/pouvez-vous-travailler-pendant-le-chomage-/pouvez-vous-exercer-une-activite-independante-a-titre-accessoire-pendant-votre-chomage-dans-le-cadre-de-lavantage-tremplin-independants-"
+        }
+      ]
+    }
+  }
+}

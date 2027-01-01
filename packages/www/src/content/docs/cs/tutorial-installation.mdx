@@ -1,0 +1,58 @@
+---
+title: "Instalace"
+description: "Nainstalujte CLI rdc na svůj notebook jedním příkazem a ověřte ho pomocí rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: cs
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Instalace](/assets/tutorials/tutorial-installation.cast)
+
+# Instalace
+
+Instalace `rdc` má tři kroky: otevřete instalační stránku, vyberte svůj operační systém a vložte příkaz do terminálu. Celé to obvykle trvá minutu nebo dvě.
+
+## Tři kroky
+
+![Přehled tří kroků](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Otevřete [instalační stránku](/cs/install).
+2. Vyberte svůj operační systém.
+3. Zkopírujte instalační příkaz a vložte ho do terminálu.
+
+## Krok 1: Instalace CLI
+
+<TutorialStep number={1} />
+
+Instalační stránka vám připraví správný příkaz. Ve Windows (PowerShell) je odpovídající jednořádkový příkaz:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Krok 2: Ověření instalace
+
+<TutorialStep number={2} />
+
+Spusťte `rdc doctor`, který zkontroluje Node, SSH a ostatní závislosti `rdc` a nahlásí, co chybí.
+
+## Proč je `rdc` na vašem notebooku
+
+![rdc na vašem notebooku, agent Rediacc na serveru](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` je CLI na vašem notebooku. Na serveru běží agent Rediacc, který `rdc` nainstaluje a ovládá přes SSH. Na server se nikdy nemusíte přihlašovat přes SSH ručně. Zařídí to `rdc`. To je celý model: jeden nástroj na vašem stroji a nic, co byste museli spravovat přímo na serveru.
+
+Nastavení serveru probereme v dalších dvou tutoriálech. Je složitější než instalace CLI, ale dělá se jen jednou pro každý stroj.
+
+Každý tutoriál stojí sám o sobě: nastaví si stroj, konfiguraci a repozitáře, které používá, a nic, co po jednom tutoriálu zůstane, se nepřenáší do dalšího.
+
+---
+
+Dále: [Konfigurace klíče SSH](/cs/docs/tutorial-ssh-keys).

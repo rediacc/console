@@ -1,0 +1,103 @@
+{
+  "code": "BG",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Агенция по вписванията (Регистър БУЛСТАТ)",
+      "url": "https://www.registryagency.bg/bg/registri/registar-bulstat/"
+    },
+    {
+      "name": "Национална агенция за приходите (НАП)",
+      "url": "https://nra.web.egov.bg"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "If you work for yourself as a freelancer (свободна професия), you must register.",
+        "You do this within 7 days after you start."
+      ],
+      "links": [
+        {
+          "name": "Свободни професии",
+          "url": "https://nra.web.egov.bg/bg/taxes/godishen-danak-varhu-dohdite/svobodni-profesii"
+        },
+        {
+          "name": "Starting up a business as a self-employed person",
+          "url": "https://www.mi.government.bg/en/business-handbook-for-sme/starting-up-a-business-as-a-self-employed-person/"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "First you register in the BULSTAT register of the Registry Agency (Агенция по вписванията), on paper or online.",
+        "Online you need a qualified electronic signature.",
+        "Then you send a declaration to the tax office (НАП), also within 7 days after you start.",
+        "The Registry Agency decides by the end of the next working day."
+      ],
+      "links": [
+        {
+          "name": "Свободни професии",
+          "url": "https://nra.web.egov.bg/bg/taxes/godishen-danak-varhu-dohdite/svobodni-profesii"
+        },
+        {
+          "name": "Регистрация в регистър БУЛСТАТ",
+          "url": "https://iisda.government.bg/adm_services/services/service_provision/18829"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["In December 2026 the registration in BULSTAT costs 5.11 euros."],
+      "links": [
+        {
+          "name": "Регистрация в регистър БУЛСТАТ",
+          "url": "https://iisda.government.bg/adm_services/services/service_provision/18829"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "Freelancers usually deduct 25 percent of their income as costs, and pay 10 percent income tax on the rest after insurance contributions.",
+        "The VAT limit is 51,130 euros a year in 2026 and 60,000 euros from 1 January 2027.",
+        "Even below it, you usually register for VAT if you sell services to a business in another EU country."
+      ],
+      "links": [
+        {
+          "name": "Свободни професии",
+          "url": "https://nra.web.egov.bg/bg/taxes/godishen-danak-varhu-dohdite/svobodni-profesii"
+        },
+        {
+          "name": "Регистрация по ЗДДС",
+          "url": "https://nra.web.egov.bg/bg/taxes/dds-v-balgariya/registratsiya-po-zdds"
+        },
+        {
+          "name": "Държавен вестник, брой 110 от 2026 г.",
+          "url": "https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=248036"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Self-employed people pay their own social insurance contributions every month.",
+        "Since 1 August 2026 the minimum base for them is 620.20 euros a month.",
+        "If you also have a job, contributions are due on both incomes together, up to a maximum.",
+        "Unemployment benefit stops when you start work that needs social insurance."
+      ],
+      "links": [
+        {
+          "name": "Осигуряване на самоосигуряващите се лица",
+          "url": "https://nssi.bg/samoosiguryavashti-se-lica/osiguriavane-samoosiguriavashti-lica/"
+        },
+        {
+          "name": "Парични обезщетения за безработица по КСО",
+          "url": "https://nssi.bg/fizicheski-lica/po-bg-zakonodatelstvo/pri-bezrabotitsa/parichni-obezshteteniya-za-bezrabotista-po-kso/"
+        }
+      ]
+    }
+  }
+}

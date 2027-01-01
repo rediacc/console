@@ -1,0 +1,85 @@
+name: Mint BAO_PR_TOKEN
+
+# Mints the short-lived OpenBao token that pull-request jobs read their pr-safe secrets
+# with, and stores it as the repository secret BAO_PR_TOKEN
+# (agent/plans/PLAN-openbao-migration.md OB4). Pull-request jobs never get
+# `id-token: write` (PLAN-pr-path-ephemeral-credentials.md D2), so this main-only job logs
+# in with OIDC role `pr-minter` and creates an orphan, non-renewable token on the `pr-safe`
+# token role, whose policy reads ci/pr-safe/ only. The steps and refusals are in the
+# docstring of .ci/rediacc_ci/ops/bao_pr_token.py.
+#
+# LIFETIME. A 2 h token every 30 minutes: a token read at the start of a pull-request job
+# has at least 90 minutes left even when one scheduled run is skipped or late. The `pr-safe`
+# role's max TTL was raised from 1 h to 2 h on the live store for this (lead decision
+# 2026-12-08); a role that clamps the TTL fails the run rather than storing a shorter token.
+#
+# MAIN ONLY. Triggered by workflow_dispatch (and the schedule once it returns), never by a pull request; the job's
+# if: refuses a dispatch from any other branch, and the OpenBao role `pr-minter` is bound to
+# ref main and to this workflow file.
+on:
+  # The 30-minute schedule (cron "7,37 * * * *") returns once the rediacc-ci-cd App has Secrets read and write (worklist [?] #c15040a7).
+  workflow_dispatch:
+
+# Every job declares its own permissions.
+permissions: {}
+
+# One mint at a time; a queued mint is never cancelled, so the newest token always lands.
+concurrency:
+  group: ops-bao-pr-token
+  cancel-in-progress: false
+
+jobs:
+  mint:
+    name: Mint BAO_PR_TOKEN
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions
+            .ci/config
+            .ci/rediacc_ci
+
+      - name: Load well-known
+        run: grep '^WK_' .ci/config/well-known.env >> "$GITHUB_ENV"
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-latest
+
+      - name: Fetch secrets from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      # Called directly rather than through ./.github/actions/app-token: writing a
+      # repository secret needs `secrets: write`, and no preset there carries it. The token
+      # is scoped to this repository and to that one permission.
+      - name: Mint a GitHub App token that may write repository secrets
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: console
+          permission-secrets: write
+
+      - name: Mint the pr-safe token and store it as BAO_PR_TOKEN
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          BAO_ADDR: ${{ env.WK_BAO_ORIGIN }}
+          BAO_ROLE: pr-minter
+          BAO_TOKEN_ROLE: pr-safe
+          BAO_TTL_SECONDS: "7200"
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_pr_token

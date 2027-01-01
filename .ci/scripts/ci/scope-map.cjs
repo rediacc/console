@@ -47,6 +47,7 @@ const KNOWN_MODULES = [
   'account', // private/account submodule
   'elite', // private/elite submodule
   'homebrew-tap', // private/homebrew-tap submodule
+  'ai-lab', // private/ai-lab submodule
 ];
 
 // Root files that shape every job's environment: the npm tree (lockfile is the setup-workspace cache key for EVERY job, VM/E2E legs included), the build
@@ -89,6 +90,7 @@ const SUBMODULES = {
   'private/account': 'account',
   'private/elite': 'elite',
   'private/homebrew-tap': 'homebrew-tap',
+  'private/ai-lab': 'ai-lab',
 };
 
 // ---------------------------------------------------------------------------
@@ -160,7 +162,7 @@ const RULES = [
   //
   // The load-bearing half was the second clause -- "these also feed hooks and dev flows whose surface is unmapped" -- so the surface was mapped (2026-08-06, tracing execution rather than reading names). The subsets a gated job reaches are carved out below, and the rest becomes a zero-job module.
   //
-  // scripts/ci/*.cjs are EXECUTED by gated jobs: ci-quality.yml runs `node scripts/ci/write-shard-receipt.cjs` on every sharded lane, and ops-housekeeping.yml requires scripts/ci/report-budget-check.cjs. A delta touching only one of them changes what those jobs do, so it forces full CI like scripts-license-gen.
+  // scripts/ci/*.cjs are EXECUTED by gated jobs: ci-quality.yml runs `node scripts/ci/write-shard-receipt.cjs` on every sharded lane,. A delta touching only one of them changes what those jobs do, so it forces full CI like scripts-license-gen.
   { name: 'scripts-ci', match: matchExactOrPrefix('scripts/ci'), full: 'harness' },
 
   // The local gate runner is EXECUTED by a gated job: ops-housekeeping.yml's gate-costs-capture runs `scripts/ci-runner/run.ts --quick --jobs 1 --sched slots --json` (8670cdc00), and its budget-check job reads scripts/ci-runner/gates.lock.json, so a delta touching only the runner changes what that job measures.
@@ -168,6 +170,11 @@ const RULES = [
 
   // The GATE BINDER, which is executed by a gated job and also WRITES ci-quality.yml. It is the one file under scripts/ that both runs as a gate and generates the workflow other gates are stepped from, so a delta touching only it changes what every lane runs. check:ci-scope-scripts-reachability caught it as 'reduced'.
   { name: 'scripts-gate-bind', match: matchPrefix('scripts/gate-bind.ts'), full: 'harness' },
+  {
+    name: 'scripts-gen-manifest',
+    match: (p) => p === 'scripts/gen/gen-manifest.ts',
+    full: 'harness',
+  },
 
   // The E2E dependency probe's analysis step (spec W T2.12): ct-e2e-probe.yml's aggregate job runs it over the probe legs' results, so a delta touching only it changes that gated job's output.
   {
@@ -191,9 +198,44 @@ const RULES = [
     full: 'harness',
   },
 
+  // Referenced from .github/workflows and executed by gated jobs (check:ci-scope-scripts-reachability named all three as 'reduced').
+  {
+    name: 'scripts-docs-proof-cli',
+    match: (p) => p === 'scripts/docs-proof/cli.ts',
+    full: 'harness',
+  },
+  // Executed by the scheduled ops-rule-registry-semantic.yml, so a delta touching only it changes what that job judges.
+  {
+    name: 'scripts-rule-registry-semantic',
+    match: (p) => p === 'scripts/ops/rule-registry-semantic.ts',
+    full: 'harness',
+  },
+  // The tofu provider pins script and its data snapshot feed the pins freshness jobs in .github/workflows, so a delta touching only them changes what those jobs read.
+  {
+    name: 'scripts-tofu-provider-pins',
+    match: (p) =>
+      p === 'scripts/pins/tofu-provider-pins.ts' ||
+      matchPrefix('scripts/pins/data/tofu-providers')(p),
+    full: 'harness',
+  },
+
   {
     name: 'scripts-shard-receipt',
     match: (p) => p === 'scripts/ci/write-shard-receipt.cjs',
+    full: 'harness',
+  },
+
+  // The docs-proof CLI and the tofu provider pin tool plus its data are EXECUTED by workflow jobs: quality-docs-proof.yml runs `scripts/docs-proof/cli.ts --triage`, and tofu-provider-refresh.yml runs `scripts/pins/tofu-provider-pins.ts --lock` and diffs scripts/pins/data/tofu-providers. A delta touching only one of them changes what those jobs do.
+  {
+    name: 'scripts-docs-proof-cli',
+    match: (p) => p === 'scripts/docs-proof/cli.ts',
+    full: 'harness',
+  },
+  {
+    name: 'scripts-tofu-provider-pins',
+    match: (p) =>
+      p === 'scripts/pins/tofu-provider-pins.ts' ||
+      matchPrefix('scripts/pins/data/tofu-providers')(p),
     full: 'harness',
   },
 

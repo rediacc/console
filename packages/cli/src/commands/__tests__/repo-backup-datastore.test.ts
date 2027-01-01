@@ -18,6 +18,10 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -31,6 +35,7 @@ vi.mock('../../services/config/network-id-discovery.js', async (importOriginal) 
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listMachines: () => Promise.resolve([{ name: 'dst-machine' }]),
     getCurrent: mockGetCurrent,
     getRepository: vi
       .fn()
@@ -40,8 +45,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
 }));
 
 // The licence step before `repository_up` is pinned in job-tails-deploy.test.ts; here only the datastore each side declares is under test.
+const licenseMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('../../services/repo-migrate-license.js', () => ({
-  ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
+  ensureTargetRepoLicense: licenseMock,
 }));
 
 const mockExecute = vi.hoisted(() => vi.fn());
@@ -82,7 +88,7 @@ vi.mock('../repo-push-stats.js', () => ({
   extractPushResult: () => undefined,
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../../utils/local-execution-failures.js', () => ({
@@ -155,6 +161,56 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
     expect(callFor('backup_push')?.datastore).toBe(NAMED_MOUNT);
   });
 
+  it('push refuses the server of the app itself, also under a second name, and takes two ports for two servers', async () => {
+    const server = { ip: '10.0.0.1' };
+    const have = (target: object) =>
+      mockGetCurrent.mockResolvedValue({
+        resources: {
+          repositories: { app: {} },
+          machines: { 'src-machine': server, 'dst-machine': target },
+        },
+      });
+    have(server);
+    await expect(run(['push', 'app', '--to', 'dst-machine'])).rejects.toThrow(
+      /targetIsSecondName:.*"from":"src-machine","to":"dst-machine"/
+    );
+    await expect(run(['push', 'app', '--to', 'src-machine'])).rejects.toThrow('targetHasIt');
+    expect(mockExecute).not.toHaveBeenCalled();
+    have({ ...server, port: 2222 });
+    await run(['push', 'app', '--to', 'dst-machine']);
+    expect(callFor('backup_push')).toBeDefined();
+  });
+
+  it('push --provision asks about the license contact before it creates the server (N32)', async () => {
+    contactMock.mockRejectedValueOnce(new Error('declined'));
+    await expect(run(['push', 'app', '--to', 'new-server', '--provision', 'p'])).rejects.toThrow(
+      'declined'
+    );
+    expect(callFor('backup_push')).toBeUndefined();
+  });
+
+  it('B28: a pushed copy asks for no license on its machine until it is started', async () => {
+    await run(['push', 'app', '--to', 'dst-machine']);
+    expect(callFor('backup_push')?.machineName).toBe('src-machine');
+    expect(licenseMock).not.toHaveBeenCalled();
+    // Control: the start is what asks.
+    await postPushDeploy('app', 'dst-machine', {});
+    expect(licenseMock).toHaveBeenCalledExactlyOnceWith('app', 'dst-machine');
+  });
+
+  it('push goes on when two addresses have one machine code: servers from one image can have it', async () => {
+    const code = { machineCode: 'A' };
+    mockGetCurrent.mockResolvedValue({
+      resources: {
+        repositories: { app: {} },
+        machines: { 'src-machine': { ip: '10.0.0.1' }, 'dst-machine': { ip: '10.0.0.2' } },
+      },
+      state: { machines: { 'src-machine': code, 'dst-machine': code } },
+    });
+    await run(['push', 'app', '--to', 'dst-machine']);
+    expect(callFor('backup_push')).toBeDefined();
+  });
+
   it('pull writes into the repo own recorded mount', async () => {
     placeOnNamedDatastore();
 
@@ -169,13 +225,17 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
     expect(callFor('backup_push')?.datastore).toBeUndefined();
   });
 
-  // The control for the three above: the post-push deploy runs on the TARGET, and it must NOT inherit the source's mount even though the same options object is in scope carrying it.
-  it('post-push deploy on the target declares nothing, even with a named source', async () => {
+  it('the start of an uploaded repository runs in the datastore where the upload has registered it', async () => {
     placeOnNamedDatastore();
+    await postPushDeploy('app', 'dst-machine', {});
+    expect(callFor('repository_up')).toMatchObject({
+      machineName: 'dst-machine',
+      datastore: NAMED_MOUNT,
+    });
+  });
 
-    await postPushDeploy('app', 'dst-machine', { datastore: NAMED_MOUNT });
-
-    expect(callFor('repository_up')?.machineName).toBe('dst-machine');
+  it('one that was registered on the default datastore declares none', async () => {
+    await postPushDeploy('app', 'dst-machine', {});
     expect(callFor('repository_up')?.datastore).toBeUndefined();
   });
 });

@@ -1,0 +1,61 @@
+---
+title: "VS Code în browser"
+description: "Deschideți un VS Code complet pe orice depozit, din orice browser, fără instalare locală, și vedeți cum sandboxul din kernel îl ține în interiorul depozitului."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: ro
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: VS Code în browser](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code în browser
+
+Preferați un editor în locul terminalului? O singură comandă oferă un VS Code complet din interiorul sandboxului depozitului, accesibil din orice browser: Linux, macOS, Windows, chiar și de pe o tabletă. Nu trebuie instalat nimic local.
+
+## Cum funcționează
+
+![Editorul rulează în sandbox](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Editorul nu rulează pe laptopul dumneavoastră. Rulează **în sandboxul depozitului**, pe server, iar browserul ajunge la el printr-un tunel SSH. Arborele de fișiere, terminalul integrat și tot ce porniți din el văd exact ce vede depozitul și nimic altceva.
+
+## Pasul 1: conectarea
+
+<TutorialStep number={1} />
+
+La prima conectare se instalează pe sistem serverul editorului open-source (verificat prin sumă de control, partajat numai pentru citire). Apoi, reconectările folosesc serverul deja pornit.
+
+Îl puteți gestiona oricând:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Pasul 2: lucrul în browser
+
+Creați directoare și fișiere, editați, salvați. Totul ajunge direct în depozit. Funcționează și terminalul integrat, care respectă același sandbox ca `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Pasul 3: pereții sunt reali
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Refuzurile vin de la kernel, nu din configurație. Tot ce rulează în sandbox (editoare, terminale, instrumente de compilare, agenți AI) se oprește la pereții depozitului.
+
+> **VS Code local?** `rdc vscode connect my-app` (fără `--browser`) deschide același depozit în VS Code instalat la dumneavoastră, prin Remote-SSH.
+
+---
+
+Mai departe: [Crearea unui fork al unui depozit](/ro/docs/tutorial-forking).

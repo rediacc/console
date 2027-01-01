@@ -1,0 +1,52 @@
+---
+title: "Ustvarjanje prvega repozitorija"
+description: "Na svojem strežniku ustvarite šifriran repozitorij in ga odprite v VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: sl
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: ustvarjanje prvega repozitorija](/assets/tutorials/tutorial-create-repo.cast)
+
+# Ustvarjanje prvega repozitorija
+
+Repozitorij Rediacc je torej ena šifrirana datoteka na vašem strežniku. Priklopite ga in dobite mapo z lastnim demonom Docker in lastnimi podatki aplikacije, ločeno od vsega drugega na strežniku.
+
+Predstavljajte si ga kot ključek USB za produkcijo: v mirovanju datoteka, med delovanjem strežnik.
+
+## Na disku datoteka, ob priklopu okolje
+
+![Šifrirana datoteka se priklopi kot izolirana mapa](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Na disku je šifriran z lastnim ključem. Ob priklopu dobite:
+
+- Namenski demon Docker (ločen od gostiteljevega)
+- Podatke aplikacije znotraj šifriranega nosilca
+- Lastne naslove IP, ki niso v sporu z ničimer drugim na strežniku
+
+Repozitorije lahko premikate. Repozitorij lahko kopirate med stroji, ga varnostno kopirate ali forkate (forki so skoraj trenutni in trajajo vedno enako dolgo, repozitorij s 100 GB se forka enako hitro kot repozitorij z 1 GB). Vsak repozitorij je ločen od vseh drugih repozitorijev na istem strežniku. Prav ta izolacija je bistvo.
+
+## Ustvarite repozitorij
+
+<TutorialStep number={1} />
+
+To ustvari šifriran repozitorij z 2 GB in ga priklopi. Preverite:
+
+<TutorialStep number={2} />
+
+## Odprite ga v VS Code
+
+<TutorialStep number={3} />
+
+VS Code se prek SSH odpre znotraj repozitorija. Delovni prostor je namenoma prazen. Vse, kar ustvarite tukaj, je shranjeno znotraj šifriranega nosilca in nevidno za vse druge repozitorije na strežniku.
+
+---
+
+Naprej: [Uvedba prve aplikacije](/sl/docs/tutorial-deploy-app).

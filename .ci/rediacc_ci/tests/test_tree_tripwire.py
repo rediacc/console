@@ -19,7 +19,7 @@ import time
 
 import pytest
 
-from rediacc_ci import paths
+from rediacc_ci import core_lease, paths
 
 ROOT = paths.repo_root()
 CONFTEST = ROOT / "conftest.py"
@@ -82,7 +82,9 @@ def repo(tmp_path):
 
 
 def _env(root: pathlib.Path, **extra: str) -> dict[str, str]:
+    """The nested session's whole environment. It carries the mark of a run whose cores are leased: without the mark a session with `-n` starts again through core_lease.py and waits there for a free core, and the run around it holds all four of a GitHub runner until its last test ends (run 52009317304: five cases waited 240 to 300 s and failed)."""
     return {
+        core_lease.HELD_ENV: "1",
         "PATH": "/usr/bin:/bin",
         "HOME": str(root),
         "PYTHONPATH": str(ROOT / ".ci"),
@@ -95,7 +97,7 @@ def _argv(*extra: str) -> list[str]:
     return [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-p", "no:randomly", *extra]
 
 
-def _pytest(root: pathlib.Path, test_body: str, *extra: str) -> tuple[int, str]:
+def _pytest(root: pathlib.Path, test_body: str, *extra: str, **env: str) -> tuple[int, str]:
     (root / "tests" / "test_planted.py").write_text(test_body, encoding="utf-8")
     proc = subprocess.run(
         _argv(*extra),
@@ -104,7 +106,7 @@ def _pytest(root: pathlib.Path, test_body: str, *extra: str) -> tuple[int, str]:
         text=True,
         check=False,
         timeout=300,
-        env=_env(root),
+        env=_env(root, **env),
     )
     return proc.returncode, proc.stdout + proc.stderr
 
@@ -123,6 +125,24 @@ def test_the_tripwire_fires_from_the_controller_under_xdist(repo) -> None:
     rc, out = _pytest(repo, WRITER, "-n", "2")
     assert rc != 0, out
     assert "tests/data.txt" in out, out
+
+
+def test_a_nested_xdist_session_runs_while_every_core_is_leased(repo, tmp_path) -> None:
+    """The state of a GitHub runner, where the run around this one holds every core until it ends: the nested session runs all the same. Without the mark in `_env` it waits for a core until the bound of `_pytest`."""
+    cores = {
+        core_lease.DIR_ENV: str(tmp_path / "cores"),
+        core_lease.TOKENS_ENV: "1",
+    }
+    pool = core_lease.Pool.from_env(cores)
+    held = pool.acquire(1, 1, label="the run around the nested one")
+    assert len(held) == 1
+    try:
+        rc, out = _pytest(repo, READER, "-n", "2", **cores)
+    finally:
+        pool.release(held)
+    assert rc == 0, out
+    assert "1 passed" in out, out
+    assert "2 workers" in out, out
 
 
 def test_an_untracked_file_left_behind_fails_the_session(repo) -> None:

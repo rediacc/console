@@ -9,6 +9,11 @@ const { mockFetchServerInfo, mockUpdateConfigAtPointer, mockExists, mockWarn, mo
     mockInfo: vi.fn(),
   }));
 
+// These cases are a person's; what an agent is refused is in server-change-guard.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({ t: (key: string) => key }));
 vi.mock('../../services/account/account-client.js', () => ({
   accountServerFetch: vi.fn(),
@@ -35,7 +40,7 @@ vi.mock('../../services/core/output.js', () => ({
   outputService: { info: mockInfo, warn: mockWarn, success: vi.fn(), error: vi.fn() },
 }));
 
-import { resolveAndSyncServer } from '../subscription.js';
+import { resolveAndSyncServer } from '../auth.js';
 
 const INFO = { updateChannel: 'stable', e2e: { keys: [{ publicKeySpki: 'DEV-KEY' }] } };
 
@@ -58,7 +63,7 @@ describe('resolveAndSyncServer', () => {
       '/account/e2ePublicKey',
       '/account/updateChannel',
     ]);
-    expect(mockInfo).toHaveBeenCalledWith('commands.subscription.login.channelSynced');
+    expect(mockInfo).toHaveBeenCalledWith('commands.auth.login.channelSynced');
   });
 
   it('fails the login when the e2e key cannot be persisted, rather than falling back to the production key', async () => {
@@ -94,7 +99,7 @@ describe('resolveAndSyncServer', () => {
     await expect(resolveAndSyncServer({})).resolves.toBe('http://gateway.test:4800');
     expect(mockWarn).toHaveBeenCalledWith('update channel not saved: remote config offline');
     // A dropped write must not be announced as "Update channel set to ..."
-    expect(mockInfo).not.toHaveBeenCalledWith('commands.subscription.login.channelSynced');
+    expect(mockInfo).not.toHaveBeenCalledWith('commands.auth.login.channelSynced');
     expect(writtenPointers()).toContain('/account/e2ePublicKey');
   });
 

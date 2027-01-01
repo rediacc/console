@@ -74,6 +74,7 @@ export function fakeSocket(script: ScriptedRead[], options: { openedRejects?: bo
     closed: new Promise<void>(() => undefined),
     opened,
     upgraded: false,
+    protocol: 'tcp',
     secureTransport: 'off',
     close: () => {
       state.closes += 1;

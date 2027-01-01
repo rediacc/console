@@ -91,6 +91,7 @@ def test_a_404_fails_at_once_without_retry():
     [
         "read tcp 10.0.0.1:1->140.82.0.1:443: read: connection reset by peer",
         "stream error: stream ID 1; CANCEL; received from peer",
+        "error connecting to api.github.com\ncheck your internet connection or https://githubstatus.com",
         "gh: Bad Gateway (HTTP 502)",
         "gh: Service Unavailable (HTTP 503)",
     ],

@@ -4,11 +4,11 @@
  */
 
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, type Hash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
-import { Readable } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
 import { t } from '../../i18n/index.js';
@@ -90,10 +90,10 @@ async function uploadFile(machine: string, local: string, remote: string): Promi
 
 const RELEASE_TIMEOUT_MS = 600_000;
 
-async function releaseGet(url: string): Promise<Response> {
+async function releaseGet(url: string, headers?: Record<string, string>): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(url, { signal: AbortSignal.timeout(RELEASE_TIMEOUT_MS) });
+    response = await fetch(url, { headers, signal: AbortSignal.timeout(RELEASE_TIMEOUT_MS) });
   } catch (error) {
     throw new ServerError(
       t('commands.server.bundle.errors.cliDownloadFailed', {
@@ -113,17 +113,86 @@ async function releaseGet(url: string): Promise<Response> {
   return response;
 }
 
+async function sizeOf(path: string): Promise<number> {
+  return (await stat(path).catch(() => undefined))?.size ?? 0;
+}
+
+/** Feed the bytes already in `dest` to `hash` when the pass resumes; how many there are. */
+async function hashPartial(hash: Hash, dest: string, resume: boolean): Promise<number> {
+  const have = resume ? await sizeOf(dest) : 0;
+  if (have > 0) for await (const chunk of createReadStream(dest)) hash.update(chunk as Buffer);
+  return have;
+}
+
+/** Stream the body into `dest`, hashing it as it lands. */
+async function writeHashed(
+  response: Response,
+  url: string,
+  dest: string,
+  hash: Hash,
+  flags: 'a' | 'w'
+): Promise<void> {
+  const sink = new Transform({
+    transform(chunk: Buffer, _enc, done) {
+      hash.update(chunk);
+      done(null, chunk);
+    },
+  });
+  try {
+    await pipeline(
+      Readable.fromWeb(response.body as WebReadableStream),
+      sink,
+      createWriteStream(dest, { flags })
+    );
+  } catch (error) {
+    // A partial file stays for the next run to continue; the failure itself is the host's.
+    throw new ServerError(
+      t('commands.server.bundle.errors.cliDownloadFailed', {
+        url,
+        reason: error instanceof Error ? error.message : String(error),
+      })
+    );
+  }
+}
+
+/** One pass of `downloadResume`: the bytes already in `dest` are hashed, the rest is requested with `Range` and hashed as it lands. */
+async function streamInto(url: string, dest: string, resume: boolean): Promise<string> {
+  const hash = createHash('sha256');
+  const have = await hashPartial(hash, dest, resume);
+  const response = await releaseGet(url, have > 0 ? { Range: `bytes=${have}-` } : undefined);
+  if (have > 0 && response.status !== 206) {
+    // The host ignored the range and sent the whole body: start the hash and the file over.
+    await response.body?.cancel();
+    return streamInto(url, dest, false);
+  }
+  await writeHashed(response, url, dest, hash, resume && response.status === 206 ? 'a' : 'w');
+  return hash.digest('hex');
+}
+
 /** The live release host; exported so a test can drive its real fetch and stream path. */
 export const release: ReleaseHost = {
   baseUrl: () => getReleasesBaseUrl(),
   fetchText: async (url) => (await releaseGet(url)).text(),
-  download: async (url, dest) => {
+  downloadResume: async (url, dest, expectedSha256, expectedBytes) => {
+    const have = await sizeOf(dest);
+    if (have > 0) {
+      // A file already complete is kept as it is: a range request past its end would answer 416.
+      if ((await sha256File(dest)) === expectedSha256) return expectedSha256;
+      if (have >= expectedBytes) await rm(dest, { force: true });
+    }
+    const resumed = await streamInto(url, dest, true);
+    if (resumed === expectedSha256) return resumed;
+    // A corrupt partial would fail every run: the second pass starts from the first byte.
+    await rm(dest, { force: true });
+    return streamInto(url, dest, false);
+  },
+  download: async (url, dest, mode = 0o755) => {
     const response = await releaseGet(url);
     // `releaseGet` refuses a response without a body.
     try {
       await pipeline(
         Readable.fromWeb(response.body as WebReadableStream),
-        createWriteStream(dest, { mode: 0o755 })
+        createWriteStream(dest, { mode })
       );
     } catch (error) {
       // A body that fails mid-stream leaves a partial file, which must not stay in the bundle directory.

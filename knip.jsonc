@@ -6,6 +6,21 @@
   // blank line. Gate: scripts/gates/check-knip-blockers.ts (+ knip's own
   // --treat-config-hints-as-errors catches ignores that stop matching anything).
   // In-code exceptions use `/** @public BLOCKER: <reason> */` JSDoc tags.
+  // AN EXPORT USED INSIDE ITS OWN FILE IS NOT DEAD, and in this repo it is
+  // usually load-bearing. `check-doc-region-parity.ts:297` matches
+  // /^export const (\w+Provider): Provider =/ -- the KEYWORD is part of the
+  // contract it verifies -- and the gate-header probe in
+  // `.ci/rediacc_ci/tests/gates/test_gate_gate_header.py` imports
+  // `analyzeGateHeader` from an embedded TypeScript snippet, which knip cannot
+  // see at all. Dropping those `export`s to satisfy knip broke both gates.
+  // This setting keeps the finding that matters -- an export used NOWHERE, not
+  // even in its own file, is still reported, which is how the genuinely dead
+  // `rel` helper in scripts/lib/repo-root.ts was found and removed.
+  // TOP LEVEL, NOT IN A WORKSPACE: knip 6.47 applied this key from the "."
+  // workspace to every workspace; 6.49 reads it per workspace and falls back to
+  // the top level, so left under "." it covered scripts/ only and 111 in-file
+  // uses in packages/cli and private/account read as unused exports.
+  "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
       "entry": [
@@ -14,14 +29,10 @@
         // points (npm scripts run them directly), not imported by anything, so
         // without this glob knip reports every one of them as an unused file.
         "scripts/gates/*.ts",
-        // SAME REASON, one level out: these three are executed BY PATH from bash,
-        // from Python, or by hand, and knip only follows TypeScript imports. It
-        // reported all three as unused files, and acting on that would have been
-        // destructive rather than tidy:
-        //   shadow-gate.ts            <- .ci/rediacc_ci/tests/gates/test_gate_shadow_gate.py:70
-        //     runs it as `LIB`. It is the comparator that proves the W7P6 bash->Python
-        //     ports equivalent, so deleting it removes the instrument the port
-        //     campaign is measured with.
+        // SAME REASON, one level out: these two are executed BY PATH from Python
+        // or by hand, and knip only follows TypeScript imports. It reported both
+        // as unused files, and acting on that would have been destructive rather
+        // than tidy:
         //   generate-third-party-licenses.ts <- GENERATOR_REL in
         //     .ci/rediacc_ci/build/prepare_cli_assets.py:123, and named again in
         //     .ci/rediacc_ci/ci/generate_tag.py:176.
@@ -34,24 +45,30 @@
         // DELIBERATELY ABSENT, and measured rather than assumed: scripts/gen/gen-docs.ts
         // and scripts/gen/gen-gates-lock.ts left the "scripts/*.ts" glob when W9 P2 moved
         // them here on 2026-09-20, and listing them looked necessary for the same reason
-        // the three above are listed. It is not. Knip resolves a file named by a
+        // the two above are listed. It is not. Knip resolves a file named by a
         // package.json script as an entry on its own, and those two are named by
-        // `gen:docs`, `gen:gates-lock` and `check:ci-gates-lock`; adding them reds this
+        // `gen:docs`, `gen:gates-lock` and `check:ci-gen-gates`; adding them reds this
         // config with "Remove redundant entry pattern" under
-        // --treat-config-hints-as-errors. The three above are listed precisely because no
-        // npm script names them -- bash, Python and the operator's own hand run those.
-        "scripts/lib/shadow-gate.ts",
+        // --treat-config-hints-as-errors. The two above are listed precisely because no
+        // npm script names them -- Python and the operator's own hand run those.
         "scripts/gen/generate-third-party-licenses.ts",
         "scripts/gen/fetch-directive-snapshot.ts",
+        // Run BY PATH: the `animation-specs` entry of .ci/config/generated-artifacts.json names `npx tsx scripts/gen/gen-animation-specs.ts` as its generator and `--check` as its commit-time check, and packages/shared/src/cli-contract/__tests__/animation-spec.test.ts runs it against a contract copy; no npm script names it (the package.json key budget is shrink-only).
+        "scripts/gen/gen-animation-specs.ts",
+        // Run BY PATH: check:ci-locale-sources and packages/locales/README.md name it as the writer of everything that follows from packages/locales/site-locales.json.
+        "scripts/gen/gen-locale-list.ts",
         // Run BY PATH from .ci/rediacc_ci/quality/gate_tree_writes.py (check:ci-gate-tree-writes), which no npm script names.
         "scripts/lib/tree-write-sites.ts",
         // Run BY PATH from the transactions of `npm run pins`: scripts/lib/pins/drivers/npm.ts plans its freshness-guard and pin-group steps as shell commands over this file, so no import reaches it.
         "scripts/lib/pins/drivers/npm-steps.ts",
-        // BLOCKER: run BY PATH, never imported: the leaf of the cli-tool:tofu-providers pin in .ci/config/pins.json names `npx tsx scripts/pins/tofu-provider-pins.ts --lock` as the step that moves its exact provider versions, and --check/--write render the provider pin file. No npm script names it, because a pins driver compares one version per leaf and this leaf carries one per provider.
-        "scripts/pins/tofu-provider-pins.ts",
-        // Run BY PATH by hand (`npx tsx scripts/ci-runner/path-trace.ts --gate <id> --write`, `npx tsx scripts/ci-runner/trace-honest.ts --quick`): the PLAN-ciquick-cpu derivation and honesty tools, which no npm script names (the package.json key budget is shrink-only) and which only .ci/rediacc_ci/tests/test_path_trace*.py and each other reach.
+        // Run BY PATH by hand (`npx tsx scripts/ci-runner/path-trace.ts --gate <id> --write`): the PLAN-ciquick-cpu derivation tool, which no npm script names (the package.json key budget is shrink-only) and which only .ci/rediacc_ci/tests/test_path_trace*.py and trace-honest.ts reach. trace-honest.ts needs no entry here since 7b14bcfe49 made it the `run:` of check:ci-gate-paths-honest, which knip already reads.
         "scripts/ci-runner/path-trace.ts",
-        "scripts/ci-runner/trace-honest.ts",
+        // Run BY PATH by hand (`npx tsx scripts/dev/ciquick_schedule.ts <ranking-inputs.json> --receipt <receipt.json>`): the replay of a recorded ci:quick run through the real pool, which no npm script names (the package.json key budget is shrink-only).
+        "scripts/dev/ciquick_schedule.ts",
+        // Run BY PATH by hand (`npx tsx scripts/ops/ai-gateway-logs.ts` under the profile ai-gateway-logs, docs/agent-reference/cloudflare-spend.md): it counts, and with --delete deletes, old entries of the AI gateways' logs with the code of the nightly clean-up. No npm script names it (the package.json key budget is shrink-only).
+        "scripts/ops/ai-gateway-logs.ts",
+        // Run BY PATH (`npx tsx scripts/ci-runner/verify-changed.ts --changed`), the one verify command .claude/commands/r-writers.md names; no npm script carries it (the package.json key budget is shrink-only). Its controls are named by `check:ci-runner-selftest`, which makes them an entry on their own.
+        "scripts/ci-runner/verify-changed.ts",
         // scripts/ci-runner/trace-ledger.ts is the data module path-trace.ts writes by path (LEDGER_REL) and .ci/rediacc_ci/tests/test_path_trace.py reads; no TypeScript import reaches it.
         "scripts/ci-runner/trace-ledger.ts",
         // Loaded BY PATH, not by import: .ci/scripts/quality/lint-rule-liveness.mjs:449
@@ -73,19 +90,42 @@
         // Run BY PATH from scripts/gates/check-standalone-selftests.ts, like the one above.
         "scripts/__tests__/upstream-retry-note.control.ts",
         // Run BY PATH from scripts/gates/check-standalone-selftests.ts, like the one above.
-        "scripts/lib/entry-point-selftest.ts"
+        "scripts/__tests__/run-control.control.ts",
+        // Run BY PATH from scripts/gates/check-standalone-selftests.ts, like the one above.
+        "scripts/lib/entry-point-selftest.ts",
+        // Run BY PATH from scripts/gates/check-standalone-selftests.ts: every file below is a key of its SELFTESTS table. Named one by one, so a control that no gate runs is still reported.
+        "scripts/__tests__/check-ci-parity.spawn-buffer.control.ts",
+        "scripts/__tests__/check-docs-proofs-resolve.test.ts",
+        "scripts/__tests__/check-docs-proofs-shots.test.ts",
+        "scripts/__tests__/check-docs-proofs-triage.test.ts",
+        "scripts/__tests__/check-docs-proofs.control.test.ts",
+        "scripts/__tests__/check-domain-partition.spawn-buffer.control.test.ts",
+        "scripts/__tests__/gate-shapes-entry.control.ts",
+        "scripts/__tests__/generate-translation-hashes.control.ts",
+        "scripts/__tests__/git-listing-maxbuffer.control.ts",
+        "scripts/__tests__/i18n-stamp-keys.control.ts",
+        "scripts/__tests__/pins-diff-maxbuffer.control.ts",
+        "scripts/__tests__/summarize-controls-rc.control.ts",
+        "scripts/__tests__/sync-translations.control.ts",
+        "scripts/__tests__/verdict-rc.control.ts",
+        "scripts/ci-runner/advance-carry.test.ts",
+        "scripts/gates/__tests__/check-security-levels.test.ts",
+        "scripts/lib/gate-shapes-selftest.ts",
+        // Run BY PATH from the --selftest leg of scripts/gates/check-builder-env-contract.ts.
+        "scripts/gates/__tests__/check-builder-env-contract.test.ts",
+        // Run BY PATH: the generator of the theme CSS entry of .ci/config/generated-artifacts.json (`npx tsx scripts/gen/gen-theme-css.ts`, with --check as its check).
+        "scripts/gen/gen-theme-css.ts",
+        // Run BY PATH by hand: docs/i18n/CONVENTIONS.md names it as the way to stamp the naturalized ledger; its control above drives it.
+        "scripts/gen/i18n-stamp-keys.ts",
+        // Run BY PATH from packages/cli/src/config/__tests__/command-reversibility.test.ts, which checks the reversibility table with it.
+        "scripts/gen/reversibility.ts",
+        // Run BY PATH from .ci/rediacc_ci/ops/export_seal.py (CLI_REL), which seals and opens the D1 exports.
+        "scripts/ops/d1-export-seal.ts",
+        // Run BY PATH from packages/shared/src/pq-crosslang/__tests__/mldsa-pubkey-script.test.ts and by the preview deploy (scripts/data/domains.json).
+        "scripts/pq/mldsa-pubkey.ts"
       ],
-      // AN EXPORT USED INSIDE ITS OWN FILE IS NOT DEAD, and in this repo it is
-      // usually load-bearing. `check-doc-region-parity.ts:297` matches
-      // /^export const (\w+Provider): Provider =/ -- the KEYWORD is part of the
-      // contract it verifies -- and the gate-header probe in
-      // `.ci/rediacc_ci/tests/gates/test_gate_gate_header.py` imports
-      // `analyzeGateHeader` from an embedded TypeScript snippet, which knip cannot
-      // see at all. Dropping those `export`s to satisfy knip broke both gates.
-      // This setting keeps the finding that matters -- an export used NOWHERE, not
-      // even in its own file, is still reported, which is how the genuinely dead
-      // `rel` helper in scripts/lib/repo-root.ts was found and removed.
-      "ignoreExportsUsedInFile": true,
+      // The root's vitest.config.mjs refuses every root run by design, so the plugin would name test files as entries that nothing runs. The root declares vitest because check:test-workers runs it in workers/signer.
+      "vitest": false,
       "project": ["scripts/**/*.ts"],
       "ignoreBinaries": [
         // BLOCKER: .github/workflows/ops-cleanup-preview.yml runs `npx --no-install wrangler` against a global install it makes itself at the toolchain pin (WRANGLER_VERSION, --before the release-age window); the root workspace deliberately carries no wrangler dependency, since the Worker directories are not root workspaces
@@ -98,6 +138,15 @@
       "project": ["*.js"]
     },
     "packages/shared": {
+      "entry": [
+        // Run BY PATH by hand: writes the post-quantum known-answer fixtures and their sources.json, which .ci/config/pins.json reads.
+        "src/pq-kat/__tests__/tools/build-fixtures.ts"
+      ],
+      "project": [
+        "src/**/*.ts"
+      ]
+    },
+    "packages/ai-knowledge": {
       "project": [
         "src/**/*.ts"
       ]
@@ -115,14 +164,28 @@
     },
     "packages/cli": {
       "entry": [
-        "src/types/index.ts"
+        "src/types/index.ts",
+        // Started BY PATH as a process of its own: closed-output.test.ts runs the real entry with stand-ins behind real pipes.
+        "src/__tests__/fixtures/closed-output-program.ts"
       ],
       "project": [
         "src/**/*.ts"
       ],
       "ignore": [
         // BLOCKER: esbuild bundling script invoked by `npm run build:bundle`; it imports the root-hoisted transitive esbuild (rebuilt by install:natives), intentionally undeclared in this workspace to avoid pinning a second esbuild version
-        "bundle.mjs"
+        "bundle.mjs",
+        // BLOCKER: pass-through guard slots of the AI side session, which owns packages/cli/src/services/ai/**; guards/registry.ts took the real GR4, GR6 and GR25 guards and no longer imports these four; the entries go when that session deletes the files
+        // BLOCKER: the re-exports runStatusOf (tools.ts), maskedStepInput and maskedSteps (ai-chat-history.ts) have no reader through these two files, which the AI side session is editing; the entries go when that session drops the re-exports
+        "src/services/ai/tools.ts",
+        "src/services/serve/ai-chat-history.ts"
+      ],
+      "ignoreBinaries": [
+        // BLOCKER: the serve hardening test mints its throwaway self-signed TLS pair with the host's openssl (src/services/serve/__tests__/hardening-daemon-bind.test.ts); a host tool, not an npm dependency
+        "openssl",
+        // BLOCKER: the completion test sources the printed pwsh script into a real PowerShell when one is installed and skips otherwise (src/commands/__tests__/completion.test.ts); a host shell, not an npm dependency
+        "pwsh",
+        // BLOCKER: the Linux Secret Service backend stores the passkey secret through the host's libsecret CLI (src/utils/secure-storage.ts and its native test); a host tool, not an npm dependency
+        "secret-tool"
       ]
     },
     "packages/e2e-tests": {
@@ -136,6 +199,9 @@
       "entry": [
         "playwright*.config.ts",
         "tests/**/*.test.ts",
+        // Run BY PATH: `npx playwright test -c src/pq-kat/playwright.config.ts`, the Chromium known-answer runner, whose testMatch loads the spec beside it.
+        "src/pq-kat/playwright.config.ts",
+        "src/pq-kat/*.spec.ts",
         "src/base/*.ts",
         "src/reporters/*.ts"
       ],
@@ -147,24 +213,34 @@
       "entry": [
         "src/pages/**/*.astro",
         "src/layouts/**/*.astro",
-        "scripts/generate-search-index.js",
         "scripts/generate-json.js",
         "scripts/generate-route-manifest.js",
         "scripts/generate-tutorial-video.ts",
+        // Run by .ci/media/pool.sh and the tutorial render-queue gate (manifest run), neither of which knip reads.
+        "scripts/list-tutorial-render-pairs.js",
         "src/scripts/*.ts",
-        "src/components/Navigation.tsx",
         "src/components/Footer.tsx",
-        "src/components/Sidebar.tsx"
+        // Loaded by scripts/build-scenes.ts, which reads src/scenes/<group>/ and imports every .ts file not named `_*`; scripts/__tests__/build-scenes.test.ts fails on a scene that no page shows.
+        "src/scenes/*/!(_*).ts"
       ],
       "project": [
         "src/**/*.{ts,tsx,astro,mdx}",
         "scripts/**/*.{js,cjs,mjs,ts}"
       ],
       "ignore": [
-        // BLOCKER: intentionally unreferenced. Its render was disabled in SolutionPage.astro and PersonaPage.astro because every testimonial quote and impact metric behind it is invented and Rediacc has no public customers (rediacc/console#519). The component is kept, not deleted, so restoring it is a copy-paste once honest content exists; delete this entry when the render is re-enabled.
-        "src/components/solution-pages/SPSocialProof.astro"
+        // BLOCKER: the scenario replay waits for its first recorded run: box CT7 of agent/plans/PLAN-sma-content-translation.md embeds it in the scenario posts; delete this entry with that box
+        "src/components/scenario-replay/ScenarioReplay.astro",
+        // BLOCKER: AUDIENCES (size-it.ts) and FreeProfessionalApplyKind (free-professional-apply.ts) have no reader at all, so dropping the export alone fails biome's noUnusedVariables; the pricing session is editing both files, and the entries go when it deletes the two lines
+        "src/components/pricing/size-it.ts",
+        "src/components/pricing/free-professional-apply.ts"
+      ],
+      "ignoreDependencies": [
+        // BLOCKER: the shared chat part private/account/ui/src/chat/AssistantText.tsx imports it; that source-only package has no node_modules and resolves from the console root's, where this declaration hoists it (private/account/web/vite.config.ts dedupe comment)
+        "streamdown"
       ],
       "ignoreBinaries": [
+        // BLOCKER: build-brochures.ts draws the pages of a PDF as pictures for the eye with pdftoppm of poppler-utils, only when it is asked to; a host tool, not an npm dependency
+        "pdftoppm",
         // BLOCKER: the tutorial render takes its recording lock through util-linux flock(1) (scripts/lib/seg-lock.ts), so the kernel drops the lock when a render dies; a host tool, not an npm dependency
         "flock"
       ]
@@ -191,11 +267,12 @@
       ]
     },
     "private/account/web": {
-      "entry": [
-        "index.html"
-      ],
       "project": [
         "src/**/*.{ts,tsx,css}"
+      ],
+      "ignore": [
+        // BLOCKER: the unread type ComposerKeyAction sits in a file the AI side session owns (web/src/components/ai/**); the entry goes when that session drops the export
+        "src/components/ai/chat/Composer.tsx"
       ],
       "ignoreDependencies": [
         // BLOCKER: ui components import { Slot } from the radix-ui meta-package; this pins the underlying Slot implementation the meta resolves — no direct import ever appears
@@ -214,19 +291,28 @@
     // Declaring the workspace is the fix; suppressing the specifier would have hidden a
     // structural gap rather than closed it.
     // Entry points need no `entry` here: the wrangler plugin supplies `src/index.ts` from
-    // wrangler.toml's `main`, and the vitest plugin supplies the tests.
+    // wrangler.toml's `main`, and the vitest plugin supplies the tests. workers/account is the
+    // one exception: its vitest plugin is off, so it declares its test `entry` itself (below).
     // Its three siblings are declared below, on the same terms. They were held back on the
     // belief that none could `npm install`; probing each one separately showed that was
     // true of workers/proxy ALONE, which had no lockfile and so resolved wrangler to a
     // version peering `@cloudflare/workers-types@^5`. account and mta-sts install from
     // their lockfiles untouched.
     "workers/account": {
+      // BLOCKER: this worker's package.json declares no vitest, so knip's vitest plugin is off for it and its tests (workers/account/vitest.config.mjs) read as unused files
+      "entry": [
+        // The `main` of every wrangler.<region>.toml. Knip's wrangler plugin reads only a file named wrangler.toml, and Cloudflare binds the Durable Object classes and entrypoints this file exports by name.
+        "src/index.ts",
+        "src/**/__tests__/**/*.test.ts"
+      ],
       "project": [
         "src/**/*.ts"
       ],
       "ignoreDependencies": [
         // BLOCKER: same as workers/www below -- wrangler is invoked as `npx wrangler ...` from .ci/scripts/deploy/*.sh with this directory as the working directory, never from a package.json script, so knip has no call site to trace
-        "wrangler"
+        "wrangler",
+        // BLOCKER: src/__tests__/helpers/paid-client.ts plays the customer's side with the CLI's own chat loop, loaded from packages/cli, whose package.json declares this package; the Worker itself must not depend on it, and the test resolves the console root's copy
+        "ai"
       ]
     },
     "workers/mta-sts": {
@@ -252,7 +338,19 @@
       "entry": [
         "tests/**/*.ts",
         // Run BY PATH: `npx playwright test --config playwright.live.config.ts`; knip only follows imports.
-        "playwright.live.config.ts"
+        "playwright.live.config.ts",
+        // Run BY PATH from .ci/rediacc_ci/ops/bench_store.py (SETUP_SCRIPT_PARTS, run under tsx from private/account/e2e), which no npm script names.
+        "scripts/bench-store-setup.ts",
+        // Run BY PATH: `npx playwright test --config playwright.docs-shots.config.ts`; its testMatch loads every spec of docs-shots/, and scripts/docs-proof/shots.ts reads the same specs.
+        "playwright.docs-shots.config.ts",
+        "docs-shots/*.spec.ts",
+        // Run BY PATH: `npx playwright test --config helpers/playwright.bench-chat.config.ts`, the bench run of tests/27-console/27-93-ai-chat-bench.spec.ts.
+        "helpers/playwright.bench-chat.config.ts",
+        // Run BY PATH: `npx playwright test --config helpers/playwright.bench-premium.config.ts`, the paid bench run of tests/27-console/27-94-ai-premium-bench.spec.ts.
+        "helpers/playwright.bench-premium.config.ts",
+        // Run BY PATH (`npx tsx scripts/docs-fixture-seed.ts`) before the docs screenshots; its vitest file is run by hand.
+        "scripts/docs-fixture-seed.ts",
+        "scripts/__tests__/*.test.ts"
       ],
       "project": [
         "**/*.ts"

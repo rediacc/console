@@ -1,0 +1,18 @@
+{
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "networkId": {
+    "old": 11712,
+    "new": null
+  },
+  "started": false,
+  "searched": {
+    "done": false,
+    "complete": false,
+    "files": [],
+    "why": "The disk could not be opened, so nobody has looked."
+  },
+  "needs": ["network_id", "start", "licence"],
+  "dockerGrants": null
+}

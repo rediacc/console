@@ -1,0 +1,41 @@
+services:
+  db:
+    image: "mariadb:11.8@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "--bind-address=0.0.0.0"
+    tmpfs:
+      - "/run/mysqld:size=16m"
+    environment:
+      MARIADB_DATABASE: "app"
+      MARIADB_USER: "app"
+      MARIADB_PASSWORD: "${PASSWORD_DB}"
+      MARIADB_ROOT_PASSWORD: "${PASSWORD_ROOT}"
+    healthcheck:
+      test:
+        - "CMD"
+        - "healthcheck.sh"
+        - "--connect"
+        - "--innodb_initialized"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "120s"
+    volumes:
+      - "./data/db:/var/lib/mysql"
+    restart: "unless-stopped"
+    stop_grace_period: "1m"
+  app:
+    image: "example/app:1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    volumes:
+      - "./data/app:/srv/app"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "true"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "60s"

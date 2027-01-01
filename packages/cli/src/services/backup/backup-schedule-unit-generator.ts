@@ -16,7 +16,7 @@ import { isSensitiveKey } from '@rediacc/shared/telemetry';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../../types/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { envFilePath } from './backup-env-file.js';
-import { cronMaxGapSeconds } from './backup-schedule-interval.js';
+import { cronMaxGapSeconds, dayRuleOf } from './backup-schedule-interval.js';
 import type { UnitRun, UnitScope } from './backup-schedule-targets.js';
 import {
   ALERT_UNIT_SUFFIX,
@@ -54,48 +54,43 @@ export function sha256Hex(content: string): string {
   return createHash('sha256').update(content, 'utf8').digest('hex');
 }
 
-/** Convert a 5-field cron expression to systemd OnCalendar format. */
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** The values as systemd reads them: two digits, ascending, with commas. */
+function calendarList(values: Set<number>): string {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted.map((value) => String(value).padStart(2, '0')).join(',');
+}
+
+/**
+ * Convert a 5-field cron expression to the value of systemd's OnCalendar=. The day fields are written out as lists,
+ * because systemd refuses `1-5`, `*\/2` and month names there, and a timer that it refuses never runs.
+ *
+ * With both a day of the month and a weekday, cron runs on either and systemd only on a day that is both. Such a cron
+ * gets a second OnCalendar= line, since a timer with two of them runs on each.
+ */
 export function cronToOnCalendar(cron: string): string {
   const invalid = invalidCronReason(cron);
   if (invalid) throw new Error(invalid);
-  const parts = cron.trim().split(/\s+/);
-
-  const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
-  const dowMap: Record<string, string> = {
-    '0': 'Sun',
-    '1': 'Mon',
-    '2': 'Tue',
-    '3': 'Wed',
-    '4': 'Thu',
-    '5': 'Fri',
-    '6': 'Sat',
-    '7': 'Sun',
-  };
-
-  const monthPart = month === '*' ? '*' : month.padStart(2, '0');
-  const dayPart = dayOfMonth === '*' ? '*' : dayOfMonth.padStart(2, '0');
-  const datePart = `*-${monthPart}-${dayPart}`;
-
-  const hourStr = toTimerField(hour);
-  const minStr = toTimerField(minute);
-  const timePart = `${hourStr}:${minStr}:00`;
-
-  let dowPrefix = '';
-  if (dayOfWeek !== '*') {
-    const days = dayOfWeek.split(',').map((d) => dowMap[d] ?? d);
-    dowPrefix = `${days.join(',')} `;
-  }
-
-  return `${dowPrefix}${datePart} ${timePart}`;
+  const [minute, hour, dayOfMonth, month, dayOfWeek] = cron.trim().split(/\s+/);
+  const rule = dayRuleOf(dayOfMonth, month, dayOfWeek);
+  const months = month === '*' ? '*' : calendarList(rule.months);
+  const time = `${toTimerField(hour)}:${toTimerField(minute)}:00`;
+  const onDates = `*-${months}-${dayOfMonth === '*' ? '*' : calendarList(rule.doms)} ${time}`;
+  if (dayOfWeek === '*') return onDates;
+  const weekdays = DAY_NAMES.filter((_name, day) => rule.dows.has(day)).join(',');
+  return rule.domRestricted && rule.dowRestricted
+    ? `${onDates}\nOnCalendar=${weekdays} *-${months}-* ${time}`
+    : `${weekdays} ${onDates}`;
 }
 
 // systemd's OnCalendar syntax uses `..` for ranges (cron uses `-`) and comma-separated lists. Support list-of-ranges like cron's "0-2,4-23".
 function toTimerField(value: string): string {
   if (value === '*') return '*';
-  if (value.startsWith('*/')) return `00/${value.slice(2)}`;
   return value
     .split(',')
     .map((part) => {
+      if (part.startsWith('*/')) return `00/${part.slice(2)}`;
       const dashIndex = part.indexOf('-');
       if (dashIndex === -1) return part.padStart(2, '0');
       return `${part.slice(0, dashIndex).padStart(2, '0')}..${part
@@ -246,7 +241,11 @@ function cpuFlags(strategy: BackupStrategyConfig, cpuCount: number | undefined):
 /**
  * The scope of a strategy with no include or exclude list. A strategy that has
  * either must be resolved through the config first (strategyUnitSpecs), so this
- * default refuses rather than emitting names or widening to everything.
+ * default refuses rather than emitting names or widening to everything. The
+ * default is datastore-wide, forks included, because only the config knows
+ * which repositories are forks. No unit or run on demand reaches it: both
+ * callers (computeDesiredUnits, buildStrategyCommandsForMachine) pass the scope
+ * of a spec, which leaves the known forks out. A new caller has to do the same.
  */
 function unresolvedScope(strategy: BackupStrategyConfig): UnitScope {
   if (strategy.include?.length || strategy.exclude?.length) {
@@ -330,13 +329,52 @@ export function buildBackupCommands(
  * systemd stops a oneshot at its first failing ExecStart=, which would skip every later destination, and `ExecStart=-`
  * would run them all but report success. With more than one command they run in ONE `sh -c`: each is followed by
  * `|| rc=1`, so the next still runs, and the shell exits non-zero when any failed, which is what OnFailure= and the
- * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. A single command stays bare.
+ * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. The stop signal reaches the shell alone
+ * (stopDirectives), which hands it on.
+ *
+ * `verify` checks what the run has left on the machine, so it follows a run that failed too: one repository that fails does not
+ * leave the others unchecked. A failed verify fails the unit. It is not begun once the shell was told to stop, and a stop during it
+ * leaves the end of the run as it was, since the run itself is complete. A single command without a verify stays bare.
+ *
+ * The form `run <command> ;`, with one space before the `;`, is a contract: renet reads the destinations of a schedule from it, each
+ * `backup snapshot` up to the `;` being one, with the store that its `--store <id>` names and the home store without one.
  */
-export function isolateCommands(commands: string[]): string[] {
-  if (commands.length <= 1) return commands;
-  const script = `rc=0; ${commands.map((c) => `${c} || rc=1;`).join(' ')} exit $$rc`;
+export function isolateCommands(commands: string[], verify?: string): string[] {
+  if (commands.length <= 1 && verify === undefined) return commands;
+  // The space before the `;` ends the last value for whoever reads the unit as text (readRecordedScheduleOrigins).
+  const runs = commands.map((c) => `run ${c} ;`);
+  if (verify !== undefined) {
+    runs.push(
+      `[ -n "$$t" ] || { s=$$rc; r=${TOLD_TO_STOP}; run ${verify} ; [ "$$t/$$r" != 1/${TOLD_TO_STOP} ] || rc=$$s; };`
+    );
+  }
+  const script = `${HAND_ON_THE_TERM} rc=0; ${runs.join(' ')} exit $$rc`;
   return [`/bin/sh -c ${shellQuote(script)}`];
 }
+
+/** The exit code of `renet backup snapshot` for a run that was told to stop, with every app running again and nothing failed. */
+export const TOLD_TO_STOP = 22;
+/** What a shell says of a command that SIGTERM has ended. systemd takes that for a good end of a command of its own. */
+const ENDED_BY_TERM = 143;
+
+/**
+ * For the shell of a unit: it hands a SIGTERM on to the command that runs, waits until that has ended,
+ * and begins no other one. `wait` returns early when the signal comes, so it is asked again for as long as the command is
+ * there. `rc` becomes {@link TOLD_TO_STOP} only when the shell itself was told to stop, the command ended with it or by the signal,
+ * and none before had failed. Every other end that is not 0 makes it 1, and so does a command that is not begun after a good one.
+ *
+ * `tell` says it twice, a second apart: between the fork and the exec the new process still has the handler of this shell, which
+ * swallows the first one. The second one goes only to a child of this shell, since the number can be somebody else's by then.
+ * renet takes what comes within three seconds as one stop.
+ */
+export const HAND_ON_THE_TERM =
+  't=; p=; tell() { kill $$p; ( sleep 1; while read k v; do [ "$$k$$v" != "PPid:$$$$" ] || kill $$p; done < /proc/$$p/status ) 2>/dev/null & }; ' +
+  'hand_on() { t=1; [ -z "$$p" ] || tell; }; trap hand_on TERM; ' +
+  'run() { if [ -n "$$t" ]; then [ $$rc != 0 ] || rc=1; return; fi; ' +
+  '"$$@" & p=$$!; [ -z "$$t" ] || tell; wait $$p; r=$$?; ' +
+  'while kill -0 $$p 2>/dev/null; do wait $$p; r=$$?; done; p=; ' +
+  `[ "$$t/$$r" != 1/${ENDED_BY_TERM} ] || r=${TOLD_TO_STOP}; ` +
+  `if [ "$$t/$$r/$$rc" = 1/${TOLD_TO_STOP}/0 ]; then rc=${TOLD_TO_STOP}; elif [ $$r != 0 ]; then rc=1; fi; };`;
 
 /**
  * Jitter for the pre-backup renewal. A fleet of machines whose timers all fire
@@ -393,6 +431,24 @@ function cpuQuotaDirective(strategy: BackupStrategyConfig, cpuCount: number | un
 }
 
 /**
+ * How long a unit has to end after a SIGTERM, and who gets that signal.
+ *
+ * hot (90s): renet aborts the transfer. The snapshot that it may leave behind is removed by the next prune.
+ *
+ * cold (1890s): renet lets the stops under way finish (at most 15 minutes) and only then starts every stopped app again (at most 15 minutes more, both coldRestartTimeout). After that it has 30 s to end. The window is the sum of the three and a minute of slack: one that ends earlier would SIGKILL renet in the middle of the start and leave the apps down.
+ *
+ * KillMode=mixed: the signal goes to renet alone, and not to the docker client with which it is just stopping or starting an app. Where the commands have a shell it goes to that, which hands it on ({@link HAND_ON_THE_TERM}): a shell that ends at the signal would make systemd SIGKILL renet at once, and its exit code would be lost.
+ *
+ * SuccessExitStatus: a run that was told to stop has not failed ({@link TOLD_TO_STOP}), so OnFailure= starts no alert. The spot verify does not follow then. A unit that runs into one of its timeouts stays failed.
+ */
+function stopDirectives(mode: BackupStrategyConfig['mode']): string {
+  return `KillMode=mixed\nTimeoutStopSec=${isCold(mode) ? 1890 : 90}\nSuccessExitStatus=${TOLD_TO_STOP}`;
+}
+
+const isCold = (mode: BackupStrategyConfig['mode']): boolean =>
+  (mode ?? BACKUP_DEFAULTS.MODE) === 'cold';
+
+/**
  * The transient service `backup run` starts for a strategy with no deployed unit (PLAN-detached-jobs section 21): the
  * strategy's commands (which carry its cap and parallelism) as sequential `ExecStart=` lines of a oneshot unit at the
  * same low priority a scheduled unit gets. It is written to the machine first so the backup-unit job can start it by
@@ -403,7 +459,8 @@ export function generateAdhocServiceUnit(
   strategyName: string,
   commands: string[],
   cpuCount: number,
-  cpuLimit: number = DEFAULT_CPU_LIMIT_PERCENT
+  cpuLimit: number = DEFAULT_CPU_LIMIT_PERCENT,
+  mode?: BackupStrategyConfig['mode']
 ): string {
   const quota = cpuQuotaValue(parseCpuLimitPercent(cpuLimit), cpuCount);
   const quotaLine = quota === undefined ? '' : `CPUQuota=${quota}\n`;
@@ -415,7 +472,7 @@ After=network-online.target
 Type=oneshot
 ${LOW_PRIORITY_DIRECTIVES}
 ${quotaLine}TimeoutStartSec=infinity
-TimeoutStopSec=90
+${stopDirectives(mode)}
 ${isolateCommands(commands)
   .map((cmd) => `ExecStart=${cmd}`)
   .join('\n')}
@@ -459,16 +516,13 @@ export function generateServiceUnit(
     accountServer,
     renetHasStoreFlag
   );
-  // The spot verify is a second ExecStart of a oneshot unit: systemd runs them in order and stops at the first failure, so a failed snapshot is never verified, and a failed verify fails the unit (and with it OnFailure=). It carries the snapshot's scope; `scope ?? unresolved` already threw above for a name-bearing strategy.
+  // It carries the snapshot's scope; `scope ?? unresolved` already threw above for a name-bearing strategy.
   const verify = verifySettings(strategy);
-  const verifyLines: string[] = [];
-  if (!verify.off && verify.spotAfterRun) {
-    verifyLines.push(spotVerifyCommand(remoteRenetPath, datastore, scope ?? { exclude: [] }));
-  }
-  const execLines = [
-    ...isolateCommands(commands).map((cmd) => `ExecStart=${cmd}`),
-    ...verifyLines.map((cmd) => `ExecStart=${cmd}`),
-  ];
+  const spotVerify =
+    !verify.off && verify.spotAfterRun
+      ? spotVerifyCommand(remoteRenetPath, datastore, scope ?? { exclude: [] })
+      : undefined;
+  const execLines = isolateCommands(commands, spotVerify).map((cmd) => `ExecStart=${cmd}`);
   const envFileLine =
     Object.keys(envVars).length > 0 ? `EnvironmentFile=${envFilePath(strategyName)}\n` : '';
   const renewLine = `ExecStartPre=${licenseRenewCommand(remoteRenetPath)}\n`;
@@ -477,16 +531,8 @@ export function generateServiceUnit(
   // first full seed of a large repo. Any finite cap eventually bites.
   //
   // A unit with a declared target is the exception: renet ends the run at its deadline and hands a first seed to a detached unit, so the run is bounded, and a finite backstop (2 x deadline + 10 minutes) is what lets a hung run release its slot for the next tick. RuntimeMaxSec= is NOT used: systemd documents it as having no effect on Type=oneshot.
-  //
-  // TimeoutStopSec is what systemd allows renet AFTER a SIGTERM before it SIGKILLs, and the two modes need very different budgets:
-  //
-  // hot (90s): renet aborts the transfer and deletes its datastore snapshot, bounded at 60s renet-side. Without a window systemd would SIGKILL mid-cleanup and orphan the snapshot. cold (960s): a SIGTERM inside the outage window leaves containers STOPPED, and renet's handler must bring every one of them back before it exits. That restart is bounded at 15 min renet-side
-  // (coldRestartTimeout), so a 90s window would SIGKILL mid-restart and leave the repositories down, converting a clean shutdown into the exact outage cold mode exists to keep brief. The budget is the renet bound plus a minute of slack.
-  //
-  // Reconcile repairs a machine left in that state within a tick, but a backstop measured in minutes is not a reason to hand systemd a knife.
   const startTimeout =
     run?.rpoSeconds === undefined ? 'infinity' : String(startTimeoutSeconds(run.rpoSeconds));
-  const stopTimeout = (strategy.mode ?? BACKUP_DEFAULTS.MODE) === 'cold' ? 960 : 90;
   const serviceContent = `[Unit]
 Description=Rediacc Scheduled Backup (${strategyName})
 After=network-online.target
@@ -496,7 +542,7 @@ OnFailure=${alertUnitFileName(strategyName)}
 Type=oneshot
 ${LOW_PRIORITY_DIRECTIVES}
 ${cpuQuotaDirective(strategy, cpuCount)}TimeoutStartSec=${startTimeout}
-TimeoutStopSec=${stopTimeout}
+${stopDirectives(strategy.mode)}
 ${envFileLine}${renewLine}${execLines.join('\n')}
 
 [Install]

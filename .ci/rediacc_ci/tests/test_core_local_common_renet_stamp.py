@@ -3,7 +3,9 @@
 A rebase-merge replays renet's commits under new SHAs with byte-identical trees. bin/renet stamps `vcs.revision`, and `npm run vm:check` refuses a binary whose revision is not the checkout (renet-build-mismatch). On 2026-10-23 the stamp held only the tree fingerprint, so `./rdc.sh --version` found it current and never rebuilt, and vm:check refused on every run (c32bb4884efa built, 0a89e786caef checked out).
 """
 
+import os
 import subprocess
+import threading
 
 import pytest
 
@@ -183,3 +185,56 @@ def test_a_refused_rebuild_drops_the_stamp_of_the_earlier_good_build(tmp_path, m
         local_common.ensure_renet_built(other)
     assert len(builds) == 2
     assert not stamp.exists(), "a refused build left the earlier stamp in place"
+
+
+def test_a_stamp_written_in_one_tree_leaves_a_hard_linked_one_alone(tmp_path) -> None:
+    """A lease is seeded with hard links, so a write in place moved the stamp of every tree at once and each built renet again."""
+    ours, theirs = tmp_path / "ours.stamp", tmp_path / "theirs.stamp"
+    ours.write_text("first\n", encoding="utf-8")
+    os.link(ours, theirs)
+    local_common.write_stamp_hash(str(ours), "second")
+    assert local_common.read_stamp_hash(str(ours)) == "second"
+    assert local_common.read_stamp_hash(str(theirs)) == "first"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["ours.stamp", "theirs.stamp"]
+
+
+def test_a_failed_stamp_write_leaves_the_old_stamp_and_no_extra_file(tmp_path, monkeypatch) -> None:
+    stamp = tmp_path / "renet.stamp"
+    stamp.write_text("first\n", encoding="utf-8")
+
+    def refuse(*_args) -> None:
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(local_common.os, "replace", refuse)
+    with pytest.raises(OSError, match="no space left"):
+        local_common.write_stamp_hash(str(stamp), "second")
+    assert local_common.read_stamp_hash(str(stamp)) == "first"
+    assert [p.name for p in tmp_path.iterdir()] == ["renet.stamp"]
+
+
+def test_two_threads_write_one_stamp_without_taking_each_others_file(tmp_path, monkeypatch) -> None:
+    """Both threads hold their finished temporary file before either replaces the stamp; one shared name made the second replace fail."""
+    stamp = str(tmp_path / "packages.stamp")
+    both_written = threading.Barrier(2, timeout=10)
+    replace, errors = os.replace, []
+
+    def meet(src, dst) -> None:
+        both_written.wait()
+        replace(src, dst)
+
+    monkeypatch.setattr(local_common.os, "replace", meet)
+
+    def write(value: str) -> None:
+        try:
+            local_common.write_stamp_hash(stamp, value)
+        except OSError as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=write, args=(v,)) for v in ("one", "two")]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert local_common.read_stamp_hash(stamp) in ("one", "two")
+    assert [p.name for p in tmp_path.iterdir()] == ["packages.stamp"]

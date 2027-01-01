@@ -14,11 +14,13 @@ export default async ({ jsonRuleTester, runCases, withFixture }) => {
   const { translationCoverage } = await import('../i18n/translation-coverage.js');
   const results = [];
 
-  const run = (label, locale, cases) =>
-    withFixture({ 'en/emails.json': EN, 'xx/emails.json': locale }, (root) => {
+  const run = (label, locale, cases, { english = EN, ...more } = {}) => {
+    const files = { 'en/emails.json': english, 'xx/other.json': '{}' };
+    if (locale !== null) files['xx/emails.json'] = locale;
+    return withFixture(files, (root) => {
       const filename = path.join(root, 'en', 'emails.json');
-      const options = [{ localesDir: root, sourceLanguage: 'en', minimumCoverage: 100 }];
-      const withCtx = (list) => list.map((c) => ({ ...c, code: EN, filename, options }));
+      const options = [{ localesDir: root, sourceLanguage: 'en', minimumCoverage: 100, ...more }];
+      const withCtx = (list) => list.map((c) => ({ ...c, code: english, filename, options }));
       results.push(
         runCases(jsonRuleTester(), `${ruleId} (${label})`, translationCoverage, {
           valid: withCtx(cases.valid ?? []),
@@ -26,11 +28,31 @@ export default async ({ jsonRuleTester, runCases, withFixture }) => {
         })
       );
     });
+  };
 
   // Fails before the change: 2 locale leaves against en's 3.
   run('ja other alone', JSON.stringify({ title: 'x', count: { other: 'b' } }), {
     valid: [{}],
   });
+
+  // The same with flat forms, as the portal writes them: fails before the change, 2 keys against 3.
+  const FLAT = JSON.stringify({ title: 'x', days_one: 'a', days_other: 'b' });
+  run(
+    'flat, other alone',
+    JSON.stringify({ title: 'x', days_other: 'b' }),
+    { valid: [{}] },
+    { english: FLAT }
+  );
+  run(
+    'control: a flat plural missing',
+    JSON.stringify({ title: 'x' }),
+    { invalid: [{ errors: [{ messageId: 'lowCoverage' }] }] },
+    { english: FLAT }
+  );
+
+  // A file that the language leaves to English, and the same gap where nobody said so.
+  run('English for now', null, { valid: [{}] }, { englishForNow: { xx: ['emails'] } });
+  run('control: a missing file', null, { invalid: [{ errors: [{ messageId: 'missingFile' }] }] });
 
   // CONTROLS
   run('control: key missing', JSON.stringify({ count: { other: 'b' } }), {

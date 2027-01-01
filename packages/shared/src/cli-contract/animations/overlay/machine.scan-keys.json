@@ -1,0 +1,69 @@
+{
+  "command": "machine scan-keys",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "scan-host-keys",
+      "titleKey": "console.animations.cmd.machine-scan-keys.steps.scan-host-keys.title",
+      "detailKey": "console.animations.cmd.machine-scan-keys.steps.scan-host-keys.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "pin-keys",
+      "titleKey": "console.animations.cmd.machine-scan-keys.steps.pin-keys.title",
+      "detailKey": "console.animations.cmd.machine-scan-keys.steps.pin-keys.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run"
+    },
+    "fingerprint": {
+      "from": "output",
+      "path": "fingerprint"
+    },
+    "keys": {
+      "from": "output",
+      "path": "keys"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-scan-keys.badge.pinned",
+      "summaryKey": "console.animations.cmd.machine-scan-keys.end.succeeded",
+      "next": "machine status {name}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-scan-keys.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The scan is a direct ssh2 handshake from the CLI (scanHostKeys), not a renet call: no step events and no executor legs.",
+    "A replaced pin (security-relevant) is only a warn line in table mode; the json form of a real scan prints no key changes, only --dry-run reports them.",
+    "Without a name every machine is scanned in a loop with no per-machine event; a failed machine sets exit NETWORK_ERROR after the rest were tried."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/register.ts:114",
+      "packages/cli/src/commands/machine/register.ts:121",
+      "packages/cli/src/commands/machine/register.ts:166",
+      "packages/cli/src/commands/machine/register.ts:220",
+      "packages/cli/src/commands/machine/register.ts:221",
+      "packages/cli/src/utils/host-keys.ts:222"
+    ]
+  }
+}

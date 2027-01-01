@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: et
-sourceHash: "a565990a48aa0593"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **Kui katastroof tabab, kas teie andmed jäävad ellu? Rediacciga jäävad alati.**
+> **Kas sinu andmed jäävad katastroofis alles? Hoia koopiat teises masinas.**
 
 **Märkus:** See on **kasutusjuhtumi näide**, mis näitab, kuidas Rediacc suudab seda probleemi lahendada. Need stsenaariumid esindavad potentsiaalseid rakendusi, mitte lõpetatud juhtumiuuringuid.
 
@@ -20,15 +20,15 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Probleem
 
-Andmete varundamine samale masinale, millel nad asuvad, ei ole strateegia. Siin on, mida see rike tõestab:
+Ainsa varukoopia hoidmine samas masinas kui kaitstavad andmed ei ole strateegia. Üks sündmus võib hävitada mõlemad:
 * Riistvara rikked
 * Küberrünnakud
 * Füüsilised katastroofid nagu sõda, maavärin, tulekahju, üleujutus
-* Ebapiisav kaitse andmekao vastu
+* Eksimus, mis kustutab kogu masina
 
 **Lahenduse otsimine:**
 * Otsustatakse varundada 20 TB andmeid **kaugserverisse**
-* Traditsiooniliste meetoditega võtab see varukoopia aga **2 nädalat** ja kasutab ära **99,99% (sõltuvalt muudatuste osakaalust koguandmetes hetktõmmiste vahel)** ribalaiusest
+* Täiskoopia võtab tavapäraste meetoditega aga **2 nädalat** ja koormab ühenduse täis
 
 ## Kriisi mõju
 
@@ -50,20 +50,20 @@ Pärast kliendikõnet:
 * Esimesel korral võtab 20 TB andmete ülekanne kaugserverisse 2 nädalat
 
 ### 2. **Tunniajased ristivarukoopiad**
-* Iga tund luuakse täieliku varukoopia mulje, kuid edastatakse **ainult muutunud andmed**
+* Iga tund viiakse teises masinas olev koopia **ajakohaseks**, kuid edastatakse **ainult muutunud andmed**
 
 ### 3. **Ettevalmistus katastroofistsenaariumiteks**
 * Andmeid saab varundada isegi **mandritevahelist** serveritesse
-* Isegi kui peamine masin jookseb kokku, **aktiveeritakse** kuni 1 tund tagasi pärinevad andmed **minutitega**
+* Kui põhimasin rikki läheb, saab viimase tunnise käivituse koopia käivitada teises masinas
 
 ## Tulemus
 
 **Aja kokkuhoid:**
-* Varundusaeg vähenes **2 nädalalt keskmiselt 4 minutile**
-* Andmekao risk vähenes **1 tunnini**
+* Pärast esimest ülekannet saadab iga käivitus **ainult muutunud andmed**, mitte uuesti 20 TB
+* Rikke korral võivad kaduda muudatused pärast viimast käivitust, **kuni 1 tund**, kui käivitused lõpevad õigel ajal
 
 **Kulude optimeerimine:**
-* Ribalaiuse tarbimine vähenes **98%**
+* Iga tunnine käivitus kasutab ainult oma muudatuste jaoks vajalikku ribalaiust
 
 **Katkematu ärijätkuvus:**
-* Kui peamine server kokku jooksis, aktiveeriti kaugvarukoopia **7 minutiga**
+* Kui põhiserver rikki läheb, käivitub koopia teises serveris. Kestus sõltub rakendusest

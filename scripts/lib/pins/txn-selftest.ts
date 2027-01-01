@@ -4,12 +4,22 @@
  *
  *   npx tsx scripts/lib/pins/txn-selftest.ts
  */
+import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { type ControlCase, type RunControlsOptions, runControls } from '../controls.js';
 import { isEntryPoint } from '../entry-point.js';
+import {
+  DETECTOR_GATE,
+  DETECTOR_OUTPUTS,
+  DETECTOR_STEP,
+  detectorFollowers,
+  detectorGates,
+} from './detector.js';
+import type { PlanStep } from './driver.js';
 import {
   journalRoot,
   ledgerHolds,
@@ -18,6 +28,7 @@ import {
   RestoreRefused,
   restoreJournal,
   takeLock,
+  uncommittedRuns,
 } from './txn.js';
 
 const tmpRoot = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'txn-selftest-'));
@@ -620,6 +631,117 @@ function ledgerByHash(): ControlCase {
   };
 }
 
+/**
+ * #c1a663ab: a done run's write that is still uncommitted is named with its stamp and drafts, so a later run that wrote nothing is not read as its writer; the same bytes committed, other bytes on disk, or a run that did not finish name nothing.
+ */
+function uncommittedDoneRun(): ControlCase {
+  const root = tmpRoot();
+  const g = (...args: string[]): number =>
+    spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+      encoding: 'utf8',
+    }).status ?? 1;
+  const hash = (t: string): string => crypto.createHash('sha256').update(t).digest('hex');
+  const lock = path.join(root, 'package-lock.json');
+  fs.writeFileSync(path.join(root, '.gitignore'), '.ci/\n');
+  fs.writeFileSync(lock, 'syncpack 15.3.4\n');
+  const setup = [g('init', '-q'), g('add', '-A'), g('commit', '-qm', 'base')];
+  const put = (stamp: string, state: string): void => {
+    const dir = path.join(journalRoot(root), stamp);
+    fs.mkdirSync(dir, { recursive: true });
+    const files = {
+      'package-lock.json': {
+        repo: '.',
+        file: 'package-lock.json',
+        before: null,
+        wrote: hash('syncpack 15.3.5\n'),
+      },
+    };
+    fs.writeFileSync(
+      path.join(dir, 'journal.json'),
+      JSON.stringify({ stamp, state, pins: ['npm'], files })
+    );
+    fs.writeFileSync(path.join(dir, 'console.msg'), 'chore(pins): bump npm\n');
+  };
+  put('20261130T001536Z-b7477b', 'done');
+  put('20261130T001000Z-aaaaaa', 'restored');
+  fs.writeFileSync(lock, 'syncpack 15.3.5\n');
+  const named = uncommittedRuns(root);
+  fs.writeFileSync(lock, 'syncpack 15.3.5\nan edit since\n');
+  const edited = uncommittedRuns(root);
+  fs.writeFileSync(lock, 'syncpack 15.3.5\n');
+  const commit = [g('add', '--', 'package-lock.json'), g('commit', '-qm', 'lock')];
+  const committed = uncommittedRuns(root);
+  fs.rmSync(root, { recursive: true, force: true });
+  const first = named[0];
+  return {
+    name: 'uncommitted: a done run whose bytes are still dirty is named with its drafts; an edit since, a commit or an unfinished run names nothing',
+    ok:
+      [...setup, ...commit].every((rc) => rc === 0) &&
+      named.length === 1 &&
+      first.stamp === '20261130T001536Z-b7477b' &&
+      first.files.join() === 'package-lock.json' &&
+      first.drafts.length === 1 &&
+      first.drafts[0].endsWith(path.join('20261130T001536Z-b7477b', 'console.msg')) &&
+      edited.length === 0 &&
+      committed.length === 0,
+    detail: JSON.stringify({ setup, commit, named, edited, committed }),
+  };
+}
+
+/** A step shaped as a driver writes it: a command in `cwd` that declares go.mod and go.sum there. */
+const goStep = (repo: string, dir: string): PlanStep => ({
+  label: `go mod tidy (${repo}/${dir})`,
+  run: 'go mod tidy',
+  cwd: dir ? `${repo}/${dir}` : repo,
+  writes: [
+    { repo, file: dir ? `${dir}/go.mod` : 'go.mod' },
+    { repo, file: dir ? `${dir}/go.sum` : 'go.sum' },
+  ],
+});
+
+/**
+ * A run that writes private/renet go.sum is followed by the detector rebuild and its gate (the go-mod bump d44b9b777e left
+ * private/account's detect.wasm stale and check:ci-detect-wasm red); a run that already rebuilds it (toolchain:go's derive)
+ * gets no second one; a direct FileWrite of renet go.mod counts as a write; a run that touches only another module gets nothing.
+ */
+function detectorFollowsRenetGoSum(): ControlCase {
+  const gomod = [goStep('private/renet', ''), goStep('.', '.ci/scripts/private/license-mint')];
+  const bumped = detectorFollowers([{ writes: [] }], gomod);
+  const gates = detectorGates(['check:ci-go-deps', 'check:ci-go-module-sync'], bumped);
+  const derived = detectorFollowers(
+    [{ writes: [] }],
+    [goStep('private/renet', ''), { ...DETECTOR_STEP, label: 'derive: registry' }]
+  );
+  const direct = detectorFollowers(
+    [{ writes: [{ repo: 'private/renet', file: 'go.mod', after: 'go 1.27.6\n' }] }],
+    []
+  );
+  const unrelated = detectorFollowers(
+    [{ writes: [] }],
+    [goStep('.', '.ci/scripts/private/license-mint')]
+  );
+  const quiet = detectorGates(['check:ci-go-deps'], unrelated);
+  const declares = (s: PlanStep | undefined): boolean =>
+    s !== undefined &&
+    s.cwd === 'private/renet' &&
+    s.run.startsWith('./build.sh detect_wasm ') &&
+    DETECTOR_OUTPUTS.every((o) => s.writes.some((w) => w.repo === o.repo && w.file === o.file));
+  return {
+    name: 'detector: a run writing private/renet go.mod or go.sum rebuilds the server detector and runs its gate, once',
+    ok:
+      bumped.length === 1 &&
+      declares(bumped[0]) &&
+      gates.includes(DETECTOR_GATE) &&
+      gates.filter((g) => g === DETECTOR_GATE).length === 1 &&
+      derived.length === 0 &&
+      direct.length === 1 &&
+      declares(direct[0]) &&
+      unrelated.length === 0 &&
+      !quiet.includes(DETECTOR_GATE),
+    detail: JSON.stringify({ bumped, gates, derived, direct, unrelated, quiet }),
+  };
+}
+
 export function txnCases(): ControlCase[] {
   return [
     noHardLinkLock(),
@@ -638,6 +760,8 @@ export function txnCases(): ControlCase[] {
     liveRunRefusesReplay(),
     floorRefusesShortRun(),
     ledgerByHash(),
+    uncommittedDoneRun(),
+    detectorFollowsRenetGoSum(),
   ];
 }
 

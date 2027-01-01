@@ -1,8 +1,10 @@
 import type { SFTPClient } from '../remote/sftp/index.js';
+import type { ScheduledStrategy } from '../services/backup/backup-schedule-targets.js';
 import {
   ALERT_UNIT_SUFFIX,
   VERIFY_UNIT_SUFFIX,
 } from '../services/backup/backup-schedule-verify.js';
+import { programText } from '../services/core/foreign-text.js';
 import { outputService } from '../services/core/output.js';
 import { writeStderr } from '../services/core/request-context.js';
 import { shellQuote } from '../utils/shell-quote.js';
@@ -96,6 +98,15 @@ export async function deployedStrategyUnits(
 }
 
 /**
+ * The deployed `.repo.` unit of one repository (the per-repo cadence unit `backup schedule` renders), or
+ * undefined when the repo rides a shared unit. `repoRef` is `name:tag`; the unit part writes the colon as a dot.
+ */
+export function repoUnitOf(deployed: string[], repoRef: string): string | undefined {
+  const part = repoRef.replaceAll(':', '.');
+  return deployed.find((unit) => unit.endsWith(`.repo.${part}`));
+}
+
+/**
  * Stage the ad-hoc service of a strategy with no deployed unit, so the backup-unit job can start it by name
  * (PLAN-detached-jobs section 21). Returns the unit name, or undefined when the strategy covers no repository here.
  */
@@ -105,7 +116,8 @@ export async function stageAdhocUnit(
   name: string,
   config: import('../types/index.js').BackupStrategyConfig,
   remoteRenetPath: string,
-  debug?: boolean
+  debug?: boolean,
+  onlyRepoGuid?: string
 ): Promise<string | undefined> {
   outputService.info(`No deployed unit for "${name}", running ad-hoc...`);
   const [
@@ -117,14 +129,27 @@ export async function stageAdhocUnit(
     import('../services/backup/backup-schedule-reconcile.js'),
     import('../services/backup/backup-store-universe.js'),
   ]);
-  const commands = await buildStrategyCommandsForMachine(
-    machineName,
-    name,
-    config,
+  const accountServer = await accountServerForRenet(
+    sftp,
     remoteRenetPath,
-    await accountServerForRenet(sftp, remoteRenetPath, expectedAccountServerOrigin()),
-    await storeFlagForRenet(sftp, remoteRenetPath)
+    expectedAccountServerOrigin()
   );
+  const hasStoreFlag = await storeFlagForRenet(sftp, remoteRenetPath);
+  const commandsFor = (strategy: ScheduledStrategy): Promise<string[]> =>
+    buildStrategyCommandsForMachine(
+      machineName,
+      name,
+      strategy,
+      remoteRenetPath,
+      accountServer,
+      hasStoreFlag,
+      onlyRepoGuid
+    );
+  let commands = await commandsFor(config);
+  // `--repo` names its repository, so a fork the schedule leaves out is still backed up on demand.
+  if (commands.length === 0 && onlyRepoGuid !== undefined) {
+    commands = await commandsFor({ ...config, includeForks: true });
+  }
   if (commands.length === 0) {
     outputService.warn(`Backup strategy "${name}" covers no repository on ${machineName}`);
     return undefined;
@@ -140,16 +165,18 @@ export async function stageAdhocUnit(
     name,
     commands,
     await resolveMachineCpuCount(sftp),
-    config.cpuLimit
+    config.cpuLimit,
+    config.mode
   );
 
   if (debug) {
     outputService.info(`Writing ${adhocUnit}.service:\n${sanitizeBackupOutput(content)}`);
   }
 
+  const clean = programText();
   const exitCode = await sftp.execStreaming(
     `sudo tee ${shellQuote(`${SYSTEMD_DIR}/${adhocUnit}.service`)} > /dev/null && sudo systemctl daemon-reload`,
-    { stdin: content, onStdout: () => {}, onStderr: (data) => writeStderr(data) }
+    { stdin: content, onStdout: () => {}, onStderr: (data) => writeStderr(clean(data)) }
   );
   if (exitCode !== 0) {
     throw new Error(`Failed to stage the ad-hoc backup unit for "${name}" (exit ${exitCode})`);

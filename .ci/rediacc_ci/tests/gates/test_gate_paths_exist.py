@@ -88,7 +88,7 @@ SCAN_FLOOR = int(os.environ.get("GATE_PATHS_SCAN_FLOOR", "150"))
 def scan_targets(root: pathlib.Path = ROOT) -> list[str]:
     """The tooling files whose path constants we police, repo-relative.
 
-    The three legs are the twin's three `find` invocations. `.ci/scripts/test/**` is excluded on purpose: those files name planted fixture paths that do not exist by design. `*.py` is in the list because 45 quality gates exist ONLY as `check_*.py` with no `.sh` twin left to cover them by accident.
+    The three legs are the twin's three `find` invocations. `.ci/scripts/test/**` and every `__tests__` directory are excluded on purpose: those files name planted fixture paths that do not exist by design. `*.py` is in the list because 45 quality gates exist ONLY as `check_*.py` with no `.sh` twin left to cover them by accident.
     """
     found: list[str] = []
 
@@ -97,7 +97,8 @@ def scan_targets(root: pathlib.Path = ROOT) -> list[str]:
         if not base.is_dir():
             return
         for dirpath, dirnames, filenames in os.walk(base):
-            dirnames[:] = [d for d in dirnames if d != "node_modules"]
+            # A `__tests__` directory holds unit tests of the tooling, whose fixture arrays name made-up files on purpose (a planner fed `packages/cli/src/alpha.ts` is testing the planner), the same reason `.ci/scripts/test/` is out. The gates' own selftest fixtures are not exempt and are joined at run time instead.
+            dirnames[:] = [d for d in dirnames if d not in ("node_modules", "__tests__")]
             for name in filenames:
                 if not name.endswith(suffixes):
                     continue
@@ -111,6 +112,43 @@ def scan_targets(root: pathlib.Path = ROOT) -> list[str]:
     walk("packages/www/scripts", (".js",))
     walk(".ci/scripts", (".ts", ".sh", ".py"), exclude_prefix=".ci/scripts/test/")
     return found
+
+
+# The head of a TypeScript selftest; its indentation is the one of the brace that closes it.
+TS_SELFTEST_RE = re.compile(r"^([ \t]*)(?:async )?function selftest\(")
+
+
+class UnclosedSelftestError(ValueError):
+    """A selftest whose end is not in its file: everything behind it would be left out unseen."""
+
+
+def typescript_selftest_lines(lines: list[str]) -> set[int]:
+    """The numbers of the lines of each `function selftest(` in a TypeScript file, from its head to the brace that closes it.
+
+    The closing brace has the indentation of the head, and `;`, a comment or anything else may stand behind it. A line such as `}): number {` closes the parameters and opens the body, so it is not the end.
+    """
+    inside: set[int] = set()
+    start = 0
+    indent = ""
+    for number, line in enumerate(lines, start=1):
+        if not start:
+            head = TS_SELFTEST_RE.match(line)
+            if not head:
+                continue
+            inside.add(number)
+            # A function on one line ends where it begins.
+            if "{" in line and line.count("{") == line.count("}"):
+                continue
+            start, indent = number, head.group(1)
+            continue
+        inside.add(number)
+        if line.startswith(indent + "}") and not line.rstrip().endswith("{"):
+            start = 0
+    if start:
+        raise UnclosedSelftestError(
+            "%d: the function selftest has no closing brace in this file" % start
+        )
+    return inside
 
 
 def extract_literals(rel_path: str, root: pathlib.Path = ROOT) -> list[tuple[str, int, str]]:
@@ -132,10 +170,13 @@ def extract_literals(rel_path: str, root: pathlib.Path = ROOT) -> list[tuple[str
     out: list[tuple[str, int, str]] = []
     in_doc = False
     in_self = False
-    for number, line in enumerate(text.split("\n"), start=1):
+    lines = text.split("\n")
+    # The controls of a TypeScript gate, the same table of made-up paths as in a Python gate. What follows them is read again.
+    controls = typescript_selftest_lines(lines) if rel_path.endswith(".ts") else set()
+    for number, line in enumerate(lines, start=1):
         if is_py and line.startswith("def selftest("):
             in_self = True
-        if in_self:
+        if in_self or number in controls:
             continue
         if is_py:
             quotes = line.count('"""') + line.count("'''")
@@ -197,7 +238,12 @@ def collect_dead_paths(scan_root: pathlib.Path = ROOT) -> list[str]:
     declared_cache: dict[str, bool] = {}
     checkout_cache: dict[str, bool] = {}
     for rel_path in scan_targets(scan_root):
-        for file_name, line, candidate in extract_literals(rel_path, scan_root):
+        try:
+            literals = extract_literals(rel_path, scan_root)
+        except UnclosedSelftestError as unclosed:
+            findings.add("SELFTEST %s:%s" % (rel_path, unclosed))
+            continue
+        for file_name, line, candidate in literals:
             rest = candidate.split("/", 1)[1] if "/" in candidate else ""
             root = candidate.split("/", 1)[0] + "/" + rest.split("/", 1)[0]
             if not (ROOT / root).is_dir():
@@ -295,6 +341,84 @@ def test_detector_ignores_runtime_and_glob_paths(gate):
             "template literals, globs and comment prose must not be reported",
         )
     gate.log_pass("runtime-built paths, globs and comments are ignored")
+
+
+def test_unit_test_fixture_names_are_out_of_the_scan_but_a_tooling_file_is_in(gate):
+    """Control for the `__tests__` exclusion: the same dead literal is reported from a tooling file beside it and silent from a `__tests__` directory, so the exclusion cannot widen into skipping the tooling."""
+    with harness.temp_dir() as tmp:
+        tree = tmp / "tree"
+        unit = tree / "scripts" / "__tests__"
+        unit.mkdir(parents=True)
+        (unit / "unit.test.ts").write_text(FIXTURE_BODY, encoding="utf-8")
+        (tree / "scripts" / "tool.ts").write_text(FIXTURE_BODY, encoding="utf-8")
+        seen = scan_targets(tree)
+        gate.assert_eq("scripts/tool.ts" in seen, True, "the tooling file must be walked")
+        gate.assert_eq("scripts/__tests__/unit.test.ts" in seen, False, "the unit test is out")
+        dead = "\n".join(collect_dead_paths(tree))
+        gate.assert_contains(dead, "scripts/tool.ts", "the dead literal in tooling is reported")
+        gate.assert_not_contains(dead, "unit.test.ts", "the same literal in a unit test is not")
+    gate.log_pass("__tests__ fixtures are skipped and tooling files are still scanned")
+
+
+def test_a_typescript_selftest_is_out_but_the_code_around_it_is_in(gate):
+    """The controls of a TypeScript gate name made-up files, like those of a Python gate. Only the body of `selftest` is skipped: the same dead literal before and after it is still reported."""
+    dead_line = FIXTURE_BODY.strip()
+    with harness.temp_dir() as tmp:
+        tree = tmp / "tree"
+        (tree / "scripts").mkdir(parents=True)
+        for head in (
+            "function selftest(): number {",
+            "async function selftest(): Promise<number> {",
+        ):
+            (tree / "scripts" / "gate.ts").write_text(
+                "\n".join([dead_line, head, "  " + dead_line, "}", dead_line, ""]),
+                encoding="utf-8",
+            )
+            lines = [number for _, number, _ in extract_literals("scripts/gate.ts", tree)]
+            gate.assert_eq(lines, [1, 5], "%s: only the lines around the body are read" % head)
+    gate.log_pass("made-up paths in a TypeScript selftest are skipped, the code around it is read")
+
+
+def test_a_typescript_selftest_ends_at_the_brace_with_its_indentation(gate):
+    """Whatever stands behind the closing brace, the dead literal after the function is reported; the braces inside the body and of the parameters end nothing."""
+    dead_line = FIXTURE_BODY.strip()
+    head = "function selftest(): number {"
+    shapes = {
+        "};": [head, "  " + dead_line, "};"],
+        "} with a comment": [head, "  " + dead_line, "} // the end"],
+        "an indented function": ["  " + head, "    " + dead_line, "  }"],
+        "a block in the body": [head, "  if (x) {", "  }", "  " + dead_line, "}"],
+        "parameters on lines of their own": [
+            *("function selftest({", "  a,", "}: {", "  a: string;", "}): number {"),
+            *("  " + dead_line, "}"),
+        ],
+        "one line": ["function selftest(): number { return 0; }"],
+    }
+    with harness.temp_dir() as tmp:
+        tree = tmp / "tree"
+        (tree / "scripts").mkdir(parents=True)
+        for name, body in shapes.items():
+            (tree / "scripts" / "gate.ts").write_text(
+                "\n".join([*body, dead_line, "function other() {", "}", ""]), encoding="utf-8"
+            )
+            lines = [number for _, number, _ in extract_literals("scripts/gate.ts", tree)]
+            gate.assert_eq(lines, [len(body) + 1], "%s: only the line behind it is read" % name)
+    gate.log_pass("the skip of a TypeScript selftest ends with the function")
+
+
+def test_a_typescript_selftest_without_an_end_is_a_finding(gate):
+    """A function that never closes would take the rest of the file out of the scan, so the file itself is reported."""
+    with harness.temp_dir() as tmp:
+        tree = tmp / "tree"
+        (tree / "scripts").mkdir(parents=True)
+        body = ["const a = 1;", "function selftest(): number {", "  return 0;", "  }", FIXTURE_BODY]
+        (tree / "scripts" / "gate.ts").write_text("\n".join(body), encoding="utf-8")
+        gate.assert_eq(
+            collect_dead_paths(tree),
+            ["SELFTEST scripts/gate.ts:2: the function selftest has no closing brace in this file"],
+            "a selftest without an end is reported",
+        )
+    gate.log_pass("a TypeScript selftest without an end is reported")
 
 
 def test_no_dead_path_constants(gate):

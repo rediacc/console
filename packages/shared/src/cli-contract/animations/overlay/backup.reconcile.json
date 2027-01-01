@@ -1,0 +1,70 @@
+{
+  "command": "backup reconcile",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "reconcile-ledger",
+      "titleKey": "console.animations.cmd.backup-reconcile.steps.reconcile-ledger.title",
+      "detailKey": "console.animations.cmd.backup-reconcile.steps.reconcile-ledger.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "check": {
+      "from": "args",
+      "path": "--check"
+    },
+    "lineages": {
+      "from": "output",
+      "path": "lineages",
+      "required": true
+    },
+    "ledgerBytes": {
+      "from": "output",
+      "path": "ledgerBytes"
+    },
+    "bucketChunkBytes": {
+      "from": "output",
+      "path": "bucketChunkBytes"
+    },
+    "driftBytes": {
+      "from": "output",
+      "path": "driftBytes"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-reconcile.badge.reconciled",
+      "summaryKey": "console.animations.cmd.backup-reconcile.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-reconcile.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "One POST to /backups/reconcile; the server compares and corrects the ledger in a single call, so no step or progress events exist.",
+    "A skipped lineage (leased, unreadable) appears only in the result rows; no event or error_code.",
+    "--check turns drift into exit 1 on the CLI side only."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-reconcile.ts:160",
+      "packages/cli/src/commands/backup-reconcile.ts:166"
+    ]
+  }
+}

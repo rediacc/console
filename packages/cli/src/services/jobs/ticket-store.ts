@@ -28,6 +28,7 @@ import {
   writeSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import type { RequestNames } from '@rediacc/shared/config-slices';
 import { getConfigDir } from '@rediacc/shared/paths';
 
 const STATE_RUNNING = 'running';
@@ -53,16 +54,31 @@ export type TicketKind =
   | 'announced'
   | 'then-started'
   | 'step-done'
+  | 'step-open'
+  | 'unreached'
   | 'expired';
 
-/** Why a ticket was given up on: its job is gone, never started, too old, or dismissed by the operator. */
-export type ExpiredReason = 'gone' | 'never-started' | 'age' | 'dismissed';
+/**
+ * Why a step stays on its ticket undecided (step-guards.ts): `nobody` could be asked, something was `silent`, or the output
+ * that it needs is `too-long` for a command that passes by, or not in its reach (observed-log.ts).
+ */
+export type OpenReason = 'nobody' | 'silent' | 'too-long';
+
+/** Why the machine of a ticket could not be reached for a step: its host key is not the one on record, or anything else. */
+export type UnreachedReason = 'host-key' | 'no-answer';
+
+/** How long a silent machine or config is left alone before a later command tries the step again. */
+const SILENT_RETRY_MS = 60 * 60_000;
+
+/** Why a ticket was given up on: its job is gone, never started, too old, dismissed by the operator, or its machine left the config. */
+export type ExpiredReason = 'gone' | 'never-started' | 'age' | 'dismissed' | 'no-machine';
 
 const EXPIRED_REASONS = [
   'gone',
   'never-started',
   'age',
   'dismissed',
+  'no-machine',
 ] as const satisfies readonly ExpiredReason[];
 
 /** The reason an expiry event carries when it names none. */
@@ -109,12 +125,18 @@ export interface TicketEvent {
   exitCode?: number;
   finishedAt?: string;
   then?: TicketThen;
+  /** The names that a proxied run gave (`started`): its slice is cut again from them. */
+  names?: RequestNames;
   /** The step plan mirror (`starting`/`started` events). */
   steps?: TicketStep[];
   /** The step a `step-done` event reports. */
   step?: string;
   /** Why an `expired` event gave the ticket up. */
   reason?: ExpiredReason;
+  /** Why a `step-open` event left its step undecided. */
+  open?: OpenReason;
+  /** Why an `unreached` event could not reach the machine. */
+  unreached?: UnreachedReason;
 }
 
 /** The folded view of one request id. */
@@ -133,6 +155,8 @@ export interface Ticket {
   exitCode?: number;
   finishedAt?: string;
   then?: TicketThen;
+  /** The names that a proxied run gave; absent for a job that this device reaches itself. */
+  names?: RequestNames;
   thenStarted: boolean;
   steps: TicketStep[];
   stepsDone: string[];
@@ -141,9 +165,37 @@ export interface Ticket {
   expiredReason?: ExpiredReason;
   /** The finished notice was printed once; a ticket still owing a step gets only the pending line afterwards. */
   announced: boolean;
+  /** The last step that was left undecided, until it is done. */
+  open?: { step: string; reason: OpenReason; at: string };
+  /** The last time a command could not reach the machine, for the state of the job or for a step, until it answers. */
+  unreached?: { reason: UnreachedReason; at: string };
   /** Timestamp of the last event that observed the job (seen or finished). */
   lastCheckedAt?: string;
 }
+
+/**
+ * Whether the job is followed through a proxy: the ticket names the proxy's URL, as the client that
+ * started it wrote it. A `proxy` ticket with no URL is the executor's own record of a served job;
+ * the executor reaches that machine itself, over SSH.
+ */
+export function followedByProxy(ticket: Pick<Ticket, 'via'>): boolean {
+  return ticket.via?.kind === 'proxy' && Boolean(ticket.via.url);
+}
+
+/** Whether a passer-by tries the open steps of a ticket again. `rdc job wait` always does. */
+export function mayRetrySteps(
+  { open }: Pick<Ticket, 'open'>,
+  now: number,
+  personHere: boolean
+): boolean {
+  if (!open) return true;
+  if (open.reason === 'too-long') return false;
+  return open.reason === 'nobody' ? personHere : now - Date.parse(open.at) >= SILENT_RETRY_MS;
+}
+
+/** Whether a machine that another command could not reach is tried again: not before an hour has passed. */
+export const mayReachAgain = ({ unreached }: Pick<Ticket, 'unreached'>, now: number): boolean =>
+  !unreached || now - Date.parse(unreached.at) >= SILENT_RETRY_MS;
 
 export interface TicketInput extends Partial<Omit<TicketEvent, 'v' | 'ts' | 'kind' | 'requestId'>> {
   [extra: string]: unknown;
@@ -191,6 +243,19 @@ function cleanThen(raw: unknown): TicketThen | undefined {
   return { function: then.function, params: cleanParams(then.params) };
 }
 
+/** A name, a list of names, or a switch that is on; any other value is dropped. */
+function cleanNames(raw: unknown): RequestNames | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const { params, positionals } = raw as Partial<RequestNames>;
+  const isName = (value: unknown) =>
+    value === true ||
+    typeof value === 'string' ||
+    (Array.isArray(value) && value.every((one) => typeof one === 'string'));
+  const kept = (bag: object = {}) =>
+    Object.fromEntries(Object.entries(bag).filter(([, value]) => isName(value)));
+  return { params: kept(params), positionals: kept(positionals) };
+}
+
 function cleanSteps(raw: unknown): TicketStep[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   return (raw as TicketStep[])
@@ -200,6 +265,10 @@ function cleanSteps(raw: unknown): TicketStep[] | undefined {
       on: s.on === 'failure' ? 'failure' : 'success',
       params: cleanParams(s.params),
     }));
+}
+
+function oneOf<T>(known: readonly T[], value: unknown): T | undefined {
+  return known.find((one) => one === value);
 }
 
 /** Copy only the schema's fields. Anything else (a vault, env, payload) is dropped. */
@@ -220,8 +289,11 @@ export function sanitizeEvent(
   if (EXPIRED_REASONS.includes(input.reason as ExpiredReason)) {
     event.reason = input.reason as ExpiredReason;
   }
+  event.open = oneOf(['nobody', 'silent', 'too-long'], input.open);
+  event.unreached = oneOf(['host-key', 'no-answer'], input.unreached);
   event.via = cleanVia(input.via);
   event.then = cleanThen(input.then);
+  event.names = cleanNames(input.names);
   event.steps = cleanSteps(input.steps);
   // Drop the undefined keys so a line never carries a null placeholder.
   return JSON.parse(JSON.stringify(event)) as TicketEvent;
@@ -268,6 +340,7 @@ const COPIED_FIELDS = [
   'verb',
   'function',
   'repo',
+  'names',
   'startedAt',
 ] as const;
 
@@ -289,12 +362,14 @@ const KIND_EFFECTS: Partial<Record<TicketKind, (t: Ticket, e: TicketEvent) => vo
   seen: (t, e) => {
     t.lastCheckedAt = e.ts;
     if (e.state && !isTerminalTicketState(t.state)) t.state = e.state;
+    if (e.state) t.unreached = undefined;
   },
   finished: (t, e) => {
     t.state = e.state ?? STATE_UNKNOWN;
     t.exitCode = e.exitCode ?? t.exitCode;
     t.finishedAt = e.finishedAt ?? t.finishedAt;
     t.lastCheckedAt = e.ts;
+    t.unreached = undefined;
   },
   acknowledged: (t) => {
     t.acknowledged = true;
@@ -311,6 +386,14 @@ const KIND_EFFECTS: Partial<Record<TicketKind, (t: Ticket, e: TicketEvent) => vo
   },
   'step-done': (t, e) => {
     if (e.step && !t.stepsDone.includes(e.step)) t.stepsDone.push(e.step);
+    if (t.open?.step === e.step) t.open = undefined;
+    t.unreached = undefined;
+  },
+  'step-open': (t, e) => {
+    if (e.step && e.open) t.open = { step: e.step, reason: e.open, at: e.ts };
+  },
+  unreached: (t, e) => {
+    if (e.unreached) t.unreached = { reason: e.unreached, at: e.ts };
   },
 };
 
@@ -322,6 +405,13 @@ function applyEvent(t: Ticket, e: TicketEvent): void {
   t.steps = e.steps ?? t.steps;
   t.lastSeenLine = Math.max(t.lastSeenLine, e.lastSeenLine ?? 0);
   KIND_EFFECTS[e.kind]?.(t, e);
+}
+
+/** The newest first. Two starts can have the same time; the one that was written later is the newer one then. */
+function newestFirst(inFileOrder: Ticket[]): Ticket[] {
+  return [...inFileOrder]
+    .reverse()
+    .sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
 }
 
 function sleepSync(ms: number): void {
@@ -411,14 +501,12 @@ export class TicketStore {
 
   /** Every ticket, expired ones included, newest first (`rdc job list --all`). */
   all(): Ticket[] {
-    return this.tickets().sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+    return newestFirst(this.tickets());
   }
 
   /** Tickets that are pending or finished and not yet acknowledged, newest first. */
   pending(): Ticket[] {
-    return this.tickets()
-      .filter((t) => !t.acknowledged)
-      .sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+    return this.all().filter((t) => !t.acknowledged);
   }
 
   /** Find a ticket by job id or request id. */

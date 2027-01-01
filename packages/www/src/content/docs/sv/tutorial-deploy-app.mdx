@@ -1,0 +1,58 @@
+---
+title: "Driftsätt din första app"
+description: "Få igång en containeriserad app från en inbyggd mall med `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: sv
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: driftsätt din första app](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Driftsätt din första app
+
+Du har ett tomt repository. `rdc` har inbyggda mallar, så att du kan starta riktiga appar utan att skriva en `docker-compose` från grunden. Välj en mall, använd den och kör den.
+
+## Välj, använd, kör
+
+![Välj en mall, använd den, kör den](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Steg 1: Välj
+
+<TutorialStep number={1} />
+
+Här finns färdiga uppsättningar för vanliga appar: Postgres, Redis, webbservrar med mera.
+
+## Steg 2: Använd
+
+<TutorialStep number={2} />
+
+Klart. Mallens filer kopieras till repositoryt.
+
+## Steg 3: Se vad som hamnade i repositoryt
+
+<TutorialStep number={3} />
+
+Två filer: `docker-compose.yml` som beskriver containrarna och `Rediaccfile` som anger vad som händer när appen startar och stoppar (livscykelhookarna `up` och `down`). `2>/dev/null` döljer anslutningsloggarna så att bara fillistan visas.
+
+## Steg 4: Kör
+
+<TutorialStep number={4} />
+
+CLI:t startar containrarna, monterar den krypterade volymen och kopplar upp en isolerad Docker-daemon för repositoryt. (Är du redan inne i repositoryts sandlåda via VS Code? `renet dev up` är ett likvärdigt alternativ inne i sandlådan.)
+
+## Steg 5: Verifiera
+
+<TutorialStep number={5} />
+
+`docker ps` listar här bara containrarna i detta repository. Andra repositoryn på samma server kör egna Docker-daemoner: deras containrar är helt osynliga härifrån. Det är poängen med isoleringen: testa fritt utan att röra tjänsterna bredvid.
+
+---
+
+Nästa: [Arbeta med ditt repository](/sv/docs/tutorial-work-with-repo).

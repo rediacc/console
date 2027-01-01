@@ -4,7 +4,10 @@ import { CONFIG, ingestMaxAgeHours, type OpsHealthConfig } from '../config';
 
 const config: OpsHealthConfig = {
   ...CONFIG,
-  ingest: { max_age_h: { drift: 36, 'local-*': 12, default: 24 } },
+  ingest: {
+    first_report_h: CONFIG.ingest.first_report_h,
+    max_age_h: { drift: 36, 'local-*': 12, default: 24 },
+  },
 };
 
 describe('ingestMaxAgeHours', () => {

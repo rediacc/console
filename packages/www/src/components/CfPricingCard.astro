@@ -2,6 +2,7 @@
 import { EXTERNAL_LINKS } from '../config/constants';
 import { createTranslator } from '../i18n/utils';
 import type { Language } from '../i18n/types';
+import { moneyFormatter } from '../utils/money';
 import AccountLink from './AccountLink.astro';
 
 interface Props {
@@ -16,55 +17,41 @@ interface Props {
      */
     contactOnly?: boolean;
   };
-  metrics: Array<{ label: string; tooltip?: string; value: string }>;
+  metrics: Array<{ label: string; value: string }>;
   lang: Language;
-  /**
-   * Which catalog branch the card's copy comes from. A closed union, not a free
-   * string: it used to be a plain namespace string, and every key reached
-   * through it was invisible to check-dead-translation-keys, which reported
-   * seven live keys as unreachable because a component prop is not a literal it
-   * can resolve. The two branches below spell their paths out.
-   */
-  namespace?: 'pricing' | 'disasterRecovery';
-  useCheckout?: boolean;
 }
 
-const { plan, metrics, lang, namespace = 'pricing', useCheckout = false } = Astro.props;
+/*
+ * The disaster-recovery engagement card. The pricing page used to render its plan grid
+ * through here as well; it now has one plan table (pricing/PricingPlanTable.astro), so every
+ * key below is the disaster-recovery catalog's, spelled out for check-dead-translation-keys, except the two
+ * shared price keys (pages.pricing.ui.price.*).
+ */
+const { plan, metrics, lang } = Astro.props;
 const { t } = createTranslator(lang);
 
-const isDr = namespace === 'disasterRecovery';
-const planName = isDr
-  ? t(`pages.disasterRecovery.plans.${plan.id}.name`)
-  : t(`pages.pricing.plans.${plan.id}.name`);
-const contactUs = isDr
-  ? t('pages.disasterRecovery.ui.contactUs')
-  : t('pages.pricing.ui.contactUs');
-const contactUsSub = isDr
-  ? t('pages.disasterRecovery.ui.contactUsSub')
-  : t('pages.pricing.ui.contactUsSub');
-// Resolved lazily. Hoisting this out of the branch asked for
-// pages.pricing.ui.cta.<plan>.primary on every card, including the two that
-// render the checkout button instead, and the build printed
-// "Translation key not found" 26 times per page for keys nothing displays.
-const ctaLabel = () =>
-  isDr
-    ? t(`pages.disasterRecovery.ui.cta.${plan.id}.primary`)
-    : t(`pages.pricing.ui.cta.${plan.id}.primary`);
-
-const priceFormatter = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
+const planName = t(`pages.disasterRecovery.plans.${plan.id}.name`);
+const contactUs = t('pages.disasterRecovery.ui.contactUs');
+const contactUsSub = t('pages.disasterRecovery.ui.contactUsSub');
+const ctaLabel = t(`pages.disasterRecovery.ui.cta.${plan.id}.primary`);
+const formatPrice = moneyFormatter(lang);
+// Both prices on the card: the monthly one, then "or $X/yr" (the pricing page's shared price keys).
+const perMonth = t('pages.pricing.ui.price.perMonth');
+const orYearly = t('pages.pricing.ui.price.orYearly', { price: formatPrice(plan.annual) });
+/** What the script needs to show both prices in the price list of the location. */
+const inLists = (template: string, times?: number) => ({
+  ...{ 'data-usd-template': template, 'data-usd-amounts': plan.monthly },
+  ...{ 'data-usd-times': times, 'data-usd-service': '' },
 });
-const formatPrice = (amount: number) => priceFormatter.format(amount);
-
-const usesCheckout = useCheckout && !plan.contactOnly;
+/** A year in months. Both prices are rounded dollars, and in forint that rounding would show. */
+const yearInMonths = Math.round((plan.annual / plan.monthly) * 10) / 10;
 ---
 
+<!-- A contact-only card carries no price attribute: the attribute is what scrapers and the structured data read, and a placeholder number is never a published price. -->
 <div
   class="cf-pricing-card"
-  data-monthly-price={plan.monthly}
-  data-annual-price={plan.annual}
+  data-monthly-price={plan.contactOnly ? undefined : plan.monthly}
+  data-annual-price={plan.contactOnly ? undefined : plan.annual}
 >
   <h3 class="cf-plan-name">{planName}</h3>
   <div class="cf-price-block">
@@ -76,11 +63,14 @@ const usesCheckout = useCheckout && !plan.contactOnly;
     ) : (
       <>
         <div class="cf-price-line">
-          <span class="cf-price" data-monthly={formatPrice(plan.monthly)} data-annual={formatPrice(plan.annual)}>{formatPrice(plan.monthly)}</span>
-          <span class="cf-price-period" data-monthly="/mo" data-annual="/yr">/mo</span>
+          <span class="cf-price" {...inLists('{0}')}>{formatPrice(plan.monthly)}</span>
+          <span class="cf-price-period">{perMonth}</span>
         </div>
-        <div class="cf-price-subtitle cf-annual-note" data-monthly={`or ${formatPrice(plan.annual)}/yr`} data-annual={`or ${formatPrice(plan.monthly)}/mo`}>
-          or {formatPrice(plan.annual)}/yr
+        <div
+          class="cf-price-subtitle cf-annual-note"
+          {...inLists(t('pages.pricing.ui.price.orYearly', { price: '{0}' }), yearInMonths)}
+        >
+          {orYearly}
         </div>
       </>
     )}
@@ -88,14 +78,6 @@ const usesCheckout = useCheckout && !plan.contactOnly;
   <ul class="cf-features">
     {metrics.map((metric) => (
       <li>
-        <span
-          class="cf-feature-info"
-          data-tooltip={metric.tooltip ?? metric.label}
-          aria-label={metric.tooltip ?? metric.label}
-          tabindex="0"
-        >
-          i
-        </span>
         <span><strong>{metric.value}</strong> {metric.label}</span>
       </li>
     ))}
@@ -110,22 +92,11 @@ const usesCheckout = useCheckout && !plan.contactOnly;
       data-track-label="pricing-cta"
       data-track-dest={plan.id}
     >
-      {ctaLabel()}
+      {ctaLabel}
     </a>
-  ) : usesCheckout ? (
-    <button
-      type="button"
-      class="cf-cta-btn"
-      data-checkout={plan.id}
-      data-track="cta_click"
-      data-track-label="pricing-checkout"
-      data-track-dest={plan.id}
-    >
-      {t('pages.pricing.ui.startTrial')}
-    </button>
   ) : (
     <AccountLink
-      label={ctaLabel()}
+      label={ctaLabel}
       className="cf-cta-btn"
       trackEvent="cta_click"
       trackLabel="pricing-cta"
@@ -133,45 +104,3 @@ const usesCheckout = useCheckout && !plan.contactOnly;
     />
   )}
 </div>
-
-<script>
-  // Self-contained handlers for the card's CTAs. Astro deduplicates this
-  // script — it runs once regardless of how many cards are rendered.
-  document.addEventListener('DOMContentLoaded', () => {
-    // Stripe checkout buttons (Professional and Business plans).
-    // Marketing-host detection delegated to window.__rediaccIsMarketingHost
-    // (defined in BaseLayout.astro, mirrors src/utils/marketing-host.ts).
-    // On marketing hosts (www / localhost / *.rediacc.workers.dev) we open
-    // the region picker; on portal hosts (regional / edge / bench / on-prem)
-    // we navigate directly. Fallback to direct nav if the helper is missing.
-    const isMarketing =
-      typeof window.__rediaccIsMarketingHost === 'function' &&
-      window.__rediaccIsMarketingHost(window.location.hostname);
-
-    document.querySelectorAll<HTMLButtonElement>('[data-checkout]').forEach((btn) => {
-      if (btn.dataset.checkoutBound) return;
-      btn.dataset.checkoutBound = 'true';
-
-      btn.addEventListener('click', () => {
-        const planId = btn.dataset.checkout!;
-        const activeToggle = document.querySelector('.billing-toggle-btn.active') as HTMLElement | null;
-        const billingPeriod = activeToggle?.dataset.period === 'annual' ? 'annual' : 'monthly';
-
-        window.plausible?.('checkout_start', { props: { plan: planId, period: billingPeriod } });
-
-        const params = new URLSearchParams({
-          checkout: planId.toUpperCase(),
-          period: billingPeriod,
-          returnUrl: window.location.href,
-        });
-        const targetPath = `/account/?${params}`;
-
-        if (!isMarketing) {
-          window.location.href = targetPath;
-        } else {
-          window.openRegionPicker?.(targetPath);
-        }
-      });
-    });
-  });
-</script>

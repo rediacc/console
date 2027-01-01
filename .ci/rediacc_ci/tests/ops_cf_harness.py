@@ -70,8 +70,9 @@ if argv[:2] == ["--help", "all"]:
     sys.stdout.write("     --aws-sigv4 <provider1[:provider2:region:service]>\\n" + "     --other-option text\\n" * int(os.environ.get("FAKE_HELP_LINES", "5")))
     sys.exit(0)
 routes = json.load(open(os.environ["FAKE_ROUTES"]))
+# `body_has` narrows a route to requests whose `-d` body carries that text: every D1 query goes to one URL, so a port's extra SELECT needs its own answer.
 for route in routes:
-    if route["method"] == method and route["match"] in url:
+    if route["method"] == method and route["match"] in url and route.get("body_has", "") in (body or ""):
         if route.get("rc"):
             sys.exit(route["rc"])
         sys.stdout.write(route["raw"] if "raw" in route else json.dumps(route["body"]))
@@ -95,7 +96,11 @@ if argv[:3] == ["wrangler", "secret", "bulk"]:
 with open(os.environ["FAKE_LOG"], "a") as fh:
     fh.write(json.dumps({{"tool": "npx", "argv": raw, "cwd": os.path.relpath(os.getcwd(), os.environ["FAKE_ROOT"]),
                           "stdin": json.loads(stdin) if stdin else None,
-                          "cf_env": sorted(k for k in os.environ if k.startswith(("CLOUDFLARE_", "CF_")))}}) + "\\n")
+                          "cf_env": sorted(k for k in os.environ if k.startswith(("CLOUDFLARE_", "CF_")) and k != "CF_BREAK_GLASS")}}) + "\\n")
+# deploy_bench runs the rotation check directly through tsx, where the bash called `./run.sh rotation check`; it answers from the same FAKE_ROTATION_* variables.
+if argv[:3] == ["tsx", "scripts/rotation/index.ts", "check"]:
+    sys.stderr.write(os.environ.get("FAKE_ROTATION_STDERR", ""))
+    sys.exit(int(os.environ.get("FAKE_ROTATION_RC", "0")))
 if argv[:3] == ["wrangler", "d1", "export"] and "--remote" in argv:
     out = next(a for a in argv if a.startswith("--output="))[len("--output="):]
     if os.environ.get("FAKE_EXPORT_WRITES", "1") == "1":
@@ -146,6 +151,20 @@ TOKEN_ROUTES = [
     {"method": "GET", "match": "/user", "body": {"result": {"id": "USER1"}}},
     {"method": "GET", "match": "/zones", "body": {"result": [{"id": "ZONE1"}, {"id": "ZONE2"}]}},
     {"method": "POST", "match": "/user/tokens", "body": {"result": {"value": "MINTED"}}},
+]
+
+# The permission-group listing a scoped mint (`cf_auth.resolve_scoped`) reads. Like PROBE_ROUTES it is NOT in TOKEN_ROUTES: a twin golden's key holds the route table, so a test adds it AFTER its `twin_run`.
+PERMISSION_GROUP_ROUTES = [
+    {
+        "method": "GET",
+        "match": "/user/tokens/permission_groups",
+        "body": {
+            "success": True,
+            "result": [
+                {"id": "D1ID", "name": "D1 Write", "scopes": ["com.cloudflare.api.account"]},
+            ],
+        },
+    }
 ]
 
 # The read-only GETs `cf_auth.await_propagation` sends for a minted token (verify is answered by TOKEN_ROUTES). NOT in TOKEN_ROUTES: the route table is part of a twin golden's key, so a test adds these with `World.add_routes` AFTER its `twin_run`, or in a port-only test.
@@ -215,7 +234,6 @@ class World:
             "scripts/ops/lib/cf-auth.sh",
             ".ci/config/well-known.env",
             ".ci/config/well-known.generated.sh",
-            ".ci/config/bench-production.json",  # reset_bench fails closed without the declaration
             "regions.json",  # backup_d1 names the shared databases from it
         ):
             if not (ROOT / rel).is_file():  # a retired twin: only a re-freeze from bash needs it
@@ -223,6 +241,22 @@ class World:
             dest = self.root / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dest)
+        # reset_bench fails closed on a missing or EMPTY declaration, so the world arms it with an entry for a region no test wipes (asia); the eu wipes the twins replay are then admitted.
+        (self.root / ".ci/config").mkdir(parents=True, exist_ok=True)
+        (self.root / ".ci/config/bench-production.json").write_text(
+            json.dumps(
+                {
+                    "protected": [
+                        {
+                            "subscription_id": "00000000-0000-4000-8000-000000000000",
+                            "region": "asia",
+                            "machine": "fixture",
+                            "reason": "arms the reset guard in the test world",
+                        }
+                    ]
+                }
+            )
+        )
         (self.root / "workers/account/node_modules").mkdir(parents=True)
         (self.root / "workers/account/wrangler.bench-eu.toml").write_text(
             # The [assets] line deploy_bench.bench_assets_refusal requires: the keyless bench portal builds outside ./dist.
@@ -351,7 +385,12 @@ class World:
             capture_output=True,
             text=True,
             # A port takes the bench lock; the per-test lock directory (conftest `_isolated_lock_dir`) keeps it off the operator's real one. Set here, not in `env()`, because the golden keys hash the twin's env.
-            env={"XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", ""), **env},
+            # CF_BREAK_GLASS is set for the same reason: the Global API Key mint is break-glass only (PLAN-cf-token-hardening B6), and the twin never had the gate.
+            env={
+                "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", ""),
+                "CF_BREAK_GLASS": "1",
+                **env,
+            },
             input=stdin,
             cwd=str(self.root),
             check=False,

@@ -20,9 +20,9 @@
     <path d="M83 59 L89 65 M89 59 L83 65"/>
   </g>
   <!-- The Rediacc column: present on every row, which is the whole point of the table -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="105" cy="30" r="6" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
-    <circle cx="105" cy="46" r="6" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
-    <circle cx="105" cy="62" r="6" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="105" cy="30" r="6" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
+    <circle cx="105" cy="46" r="6" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
+    <circle cx="105" cy="62" r="6" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
   </g>
 </svg>

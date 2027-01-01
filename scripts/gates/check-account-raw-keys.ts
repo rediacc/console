@@ -21,6 +21,12 @@
  *         - a plural base resolves through `_one` / `_other` / ...
  *       A key that resolves in `nav` or `offerUi` (the two namespaces this plan created) must
  *       also exist in every locale directory, so a locale that lost one fails by name.
+ *   (b2) THIS FILE too: a camelCase identifier rendered as text in a .tsx file (JSX text
+ *       `<span>allowGrandRepos</span>`, a literal child `{'allowGrandRepos'}`, or a text-bearing
+ *       attribute `title="allowGrandRepos"`), the class the settings UI brief found on screen
+ *       (agent/plans/PLAN-settings-ui-gates.md SU8c). A field name rendered through a variable
+ *       (`{flag.key}`) is invisible here; the same class in the English copy is
+ *       scripts/gates/check-account-i18n-casing.ts.
  *   (c) the rendered DOM: private/account/web/src/test/__tests__/raw-key-render.test.tsx,
  *       through the shared scanner src/test/raw-key-scan.ts, run by check:ci-test-account-web.
  *   scripts/__tests__/check-account-raw-keys.control.ts plants a raw key in each layer and
@@ -46,7 +52,7 @@
  * step: Account raw i18n keys
  * needs: node, submodules
  * lane: quality-i18n
- * run: tsx scripts/__tests__/check-account-raw-keys.control.ts && tsx scripts/gates/check-account-raw-keys.ts
+ * selftest: true
  * why: a label held in config (`t(item.labelKey)`) is invisible to the key-usage gate, so a
  *      missing nav or offer key would render raw with every gate green (P8, Design 7)
  * ---- end gate ----
@@ -55,16 +61,17 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { globSync } from 'glob';
+import { accountWebFiles } from '../lib/account-web-files.js';
 import { type BlockerValidationFailure, validateBlockerQuality } from '../lib/blocker-validator.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { refuseFindings } from '../lib/findings-report.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 import { catalogsFrom } from './check-account-i18n-key-usage.js';
 import { stripComments } from './check-translation-key-usage.js';
+import { foldedControl } from './lib/run-control.js';
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 type Catalogs = Map<string, Set<string>>;
@@ -221,6 +228,85 @@ export function scanSources(
     }
   }
   return scan;
+}
+
+// ---------------------------------------------------------------- rendered identifiers (b2)
+
+const CAMEL = String.raw`[a-z][a-z0-9]+(?:[A-Z][a-z0-9]+)+`;
+const CAMEL_TOKEN = new RegExp(String.raw`(?<![\w.$/-])${CAMEL}(?![\w(-])`, 'g');
+/** Attributes whose literal value reaches the screen or a screen reader. */
+const TEXT_ATTRS = ['title', 'label', 'aria-label', 'alt', 'description', 'heading', 'tooltip'];
+const TEXT_ATTR = new RegExp(
+  String.raw`(?<![\w-])(${TEXT_ATTRS.join('|')})=(?:"(${CAMEL})"|\{\s*(['"\`])(${CAMEL})\3\s*\})`,
+  'g'
+);
+const LITERAL_CHILD = new RegExp(String.raw`>\s*\{\s*(['"\`])(${CAMEL})\1\s*\}`, 'g');
+
+export interface IdentScan {
+  findings: Finding[];
+  /** JSX tags read (opening and closing), the layer's vacuity measure. */
+  tags: number;
+  /** JSX text runs read; few, since the portal renders translated labels. */
+  texts: number;
+}
+
+/** The end of the JSX tag starting at `start` (`<Card ...>`), at the `>` at brace depth 0, or -1. */
+function tagEnd(src: string, start: number): number {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = start + 1; i < src.length; i++) {
+    const c = src[i];
+    if (quote) {
+      if (c === quote && src[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') quote = c;
+    else if (c === '{') depth++;
+    else if (c === '}') depth--;
+    else if (c === '>' && depth === 0) return i;
+    else if (c === '\n' && depth === 0 && src[i - 1] === ';') return -1;
+  }
+  return -1;
+}
+
+/** camelCase identifiers a .tsx file renders as text. Pure, so the selftest drives it with fixtures. */
+export function renderedIdentifiers(rel: string, raw: string): IdentScan {
+  const src = stripComments(raw);
+  const lineOf = (idx: number) => src.slice(0, idx).split('\n').length;
+  const out: IdentScan = { findings: [], tags: 0, texts: 0 };
+  const push = (idx: number, token: string, how: string) =>
+    out.findings.push({
+      file: rel,
+      line: lineOf(idx),
+      key: token,
+      message: `camelCase identifier '${token}' rendered as text (${how}); render a translated label instead`,
+    });
+  // JSX text: after an opening or closing tag's `>`, up to the next `<` or `{`. Code between a
+  // generic's `>` and the next `<` (`<T,>(p) => f<T>`) is skipped by the test below.
+  for (const m of src.matchAll(/<\/?[A-Za-z][\w.]*/g)) {
+    const start = m.index ?? 0;
+    const end = tagEnd(src, start);
+    if (end < 0) continue;
+    out.tags++;
+    if (src[end - 1] === '/' || src[end - 1] === '=') continue;
+    const next = /[<{]/g;
+    next.lastIndex = end + 1;
+    const stop = next.exec(src)?.index ?? -1;
+    if (stop < 0) continue;
+    const text = src.slice(end + 1, stop);
+    // Code, not text: a run that OPENS with code punctuation (one of `, ( ) ] } : ? & | .`: a
+    // generic's call `<T>(x)`, a column definition's `</span>,`), or carries `;`, `=` or `=>`.
+    // A call is never a token (CAMEL_TOKEN refuses a name glued to `(`). Parentheses inside prose
+    // stay text (review d38dc677.1); prose that opens with one of those characters is the price, pinned by the KNOWN-GAP controls.
+    if (!/\S/.test(text) || /[;=]/.test(text) || /^\s*[,()\]}:?&|.]/.test(text)) continue;
+    if (!/^(?:<\/?[A-Za-z]|\{)/.test(src.slice(stop, stop + 3))) continue;
+    out.texts++;
+    for (const t of text.matchAll(CAMEL_TOKEN)) push(end + 1 + (t.index ?? 0), t[0], 'JSX text');
+  }
+  for (const m of src.matchAll(LITERAL_CHILD)) push(m.index ?? 0, m[2], 'a literal child');
+  for (const m of src.matchAll(TEXT_ATTR))
+    push(m.index ?? 0, m[2] ?? m[4], `the ${m[1]} attribute`);
+  return out;
 }
 
 // ---------------------------------------------------------------- allowlist
@@ -414,6 +500,84 @@ function controls(): ControlCase[] {
     return { name, ok: ok(got), detail: `got ${JSON.stringify(got)}` };
   });
 
+  const ident = (src: string) =>
+    renderedIdentifiers('p.tsx', src)
+      .findings.map((f) => `${f.line}:${f.key}`)
+      .join(' ');
+  const identCases: [string, string, string][] = [
+    [
+      'CONTROL: a rendered allowGrandRepos in JSX text fires',
+      ident('export const P = () => <span>allowGrandRepos</span>;'),
+      '1:allowGrandRepos',
+    ],
+    [
+      'CONTROL: an identifier inside a sentence of JSX text fires',
+      ident('const P = () => (\n  <p>\n    Set singleDevice first\n  </p>\n);'),
+      '3:singleDevice',
+    ],
+    [
+      'CONTROL: a literal child fires',
+      ident("const P = () => <Badge>{'mutationScopes'}</Badge>;"),
+      '1:mutationScopes',
+    ],
+    [
+      'CONTROL: a text-bearing attribute fires',
+      ident('const P = () => <Tip title="aiModesDisabled" aria-label={\'aiModesDisabled\'} />;'),
+      '1:aiModesDisabled 1:aiModesDisabled',
+    ],
+    ['SILENT: a translated label', ident("const P = () => <span>{t('x.allowGrand')}</span>;"), ''],
+    ['SILENT: prose JSX text', ident('const P = () => <p>Grand repos stay</p>;'), ''],
+    [
+      'CONTROL: an identifier in JSX text that carries parentheses fires',
+      ident('const P = () => <p>Turn on allowGrandRepos (see docs)</p>;'),
+      '1:allowGrandRepos',
+    ],
+    [
+      'SILENT: a typed generic call is not JSX text',
+      ident(
+        'const [v, setV] = useState<string | null>(null);\nconst m: Map<string, Foo> = new Map();'
+      ),
+      '',
+    ],
+    [
+      'SILENT: a generic arrow is not JSX text',
+      ident('const post = <T,>(path: string) =>\n  configFetch<T>(path);'),
+      '',
+    ],
+    [
+      'SILENT: code after an element closed inside an object literal',
+      ident("const c = {\n  cell: (x) => <span>{x}</span>,\n  className: 'text-right',\n};"),
+      '',
+    ],
+    [
+      'SILENT: an id attribute is not text',
+      ident('const P = () => <i id="allowGrandRepos" />;'),
+      '',
+    ],
+    ['SILENT: an identifier in a comment', ident('// <span>allowGrandRepos</span>\n'), ''],
+    [
+      'SILENT: a call after a closed element is not a token (CAMEL_TOKEN refuses a name before `(`)',
+      ident('const y = <span>a</span> + getAllowGrandRepos(x) <b>c</b>;'),
+      '',
+    ],
+    [
+      'KNOWN-GAP: prose that opens with a parenthesis is read as code and missed',
+      ident('const P = () => <p>(allowGrandRepos is off)</p>;'),
+      '',
+    ],
+    [
+      'KNOWN-GAP: prose that opens with a dot is read as code and missed',
+      ident('const P = () => <p>.allowGrandRepos</p>;'),
+      '',
+    ],
+    ['SILENT: mixed-case brands', ident('const P = () => <p>macOS and iOS</p>;'), ''],
+  ];
+  const identOut: ControlCase[] = identCases.map(([name, got, want]) => ({
+    name,
+    ok: got === want,
+    detail: `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`,
+  }));
+
   const dyn = keyProps('const a = { labelKey: item.labelKey, titleKey: `x.${y}` };');
   out.push({
     name: 'CONTROL: non-literal values are counted as dynamic, never resolved',
@@ -507,18 +671,28 @@ function controls(): ControlCase[] {
       detail: '',
     }
   );
+  out.push(...identOut, {
+    name: 'CONTROL: no JSX tag read is vacuous',
+    ok: isIdentVacuous(0),
+    detail: '',
+  });
   return out;
 }
 
-// VACUITY FLOORS, measured 2026-11-19 on the landed tree (see the success line for today's
-// numbers): the floors sit well below it, so a refactor never trips them, and far above zero,
-// so a glob or a property regex that goes blind cannot pass as a clean tree.
+// VACUITY FLOORS, measured 2026-11-19 on the landed tree (see the success line for today's numbers): the floors sit well below it, so a refactor never trips them, and far above zero, so a glob or a property regex that goes blind cannot pass as a clean tree.
 const MIN_FILES = 3;
 const MIN_KEYS = 40;
 const MIN_LOCALE_CHECKS = 100;
 
 export function isVacuous(files: number, keys: number, localeChecks: number): boolean {
   return files < MIN_FILES || keys < MIN_KEYS || localeChecks < MIN_LOCALE_CHECKS;
+}
+
+// Layer (b2)'s floor, measured 2026-12-11 (JSX tags read across the portal's .tsx files; see the success line): a tag regex that goes blind reads none. JSX text runs are too few to floor (the portal renders translated labels), so the tags carry the measure.
+const MIN_JSX_TAGS = 5000;
+
+export function isIdentVacuous(tags: number): boolean {
+  return tags < MIN_JSX_TAGS;
 }
 
 function loadLocales(dir: string): Map<string, Catalogs> {
@@ -538,12 +712,9 @@ function loadLocales(dir: string): Map<string, Catalogs> {
 }
 
 async function main(): Promise<void> {
-  console.log('account-raw-keys controls');
-  if (summarizeControls(controls()) !== 0) {
-    console.error('controls failed; the gate cannot be trusted');
-    process.exit(1);
-  }
-  if (process.argv.includes('--selftest')) process.exit(0);
+  requireControls('account-raw-keys controls', controls);
+  // `--selftest` adds the three-layer harness that used to be registered ahead of this gate (PLAN-tooling-code-reduction.md D4).
+  if (foldedControl(() => import('../__tests__/check-account-raw-keys.control.ts'))) return;
 
   const webSrc = submodulePath('private/account/web/src');
   const localesDir = path.join(webSrc, 'i18n/locales');
@@ -552,15 +723,32 @@ async function main(): Promise<void> {
     process.exit(0);
 
   const locales = loadLocales(localesDir);
-  const files = globSync('**/*.{ts,tsx}', {
-    cwd: webSrc,
-    absolute: true,
-    ignore: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', '**/*.d.ts', 'test/**'],
-  });
+  const files = accountWebFiles('**/*.{ts,tsx}', webSrc, [
+    '**/__tests__/**',
+    '**/*.test.ts',
+    '**/*.test.tsx',
+    '**/*.d.ts',
+    'test/**',
+  ]);
   const scan = scanSources(
     files.map((f) => ({ rel: path.relative(webSrc, f), text: readFileSync(f, 'utf8') })),
     locales
   );
+  let jsxTags = 0;
+  let jsxTexts = 0;
+  for (const file of files) {
+    if (!file.endsWith('.tsx')) continue;
+    const ids = renderedIdentifiers(path.relative(webSrc, file), readFileSync(file, 'utf8'));
+    jsxTags += ids.tags;
+    jsxTexts += ids.texts;
+    scan.findings.push(...ids.findings);
+  }
+  if (isIdentVacuous(jsxTags)) {
+    console.error(
+      `${RED}✗${NC} VACUOUS: ${jsxTags} JSX tag(s) read for rendered identifiers; floor ${MIN_JSX_TAGS}. The layer is not seeing the tree, so its green would mean nothing.`
+    );
+    process.exit(1);
+  }
   if (isVacuous(scan.filesWithKeys, scan.checked, scan.localeChecks)) {
     console.error(
       `${RED}✗${NC} VACUOUS: ${scan.checked} config key(s) in ${scan.filesWithKeys} file(s), ${scan.localeChecks} locale check(s); floors ${MIN_KEYS}, ${MIN_FILES} and ${MIN_LOCALE_CHECKS}. The gate is not seeing the tree, so its green would mean nothing.`
@@ -592,7 +780,7 @@ async function main(): Promise<void> {
       `${YELLOW}!${NC} allowlisted: web/src/${finding.file}:${finding.line}: ${finding.message} -- ${entry.reason}`
     );
   }
-  const shape = `${scan.checked} config key(s) in ${scan.filesWithKeys} file(s) resolved, ${scan.localeChecks} nav/offerUi locale check(s) across ${locales.size} locale(s), ${scan.dynamic} non-literal value(s) not statically checkable, ${verdict.suppressed.length} allowlisted.`;
+  const shape = `${scan.checked} config key(s) in ${scan.filesWithKeys} file(s) resolved, ${scan.localeChecks} nav/offerUi locale check(s) across ${locales.size} locale(s), ${scan.dynamic} non-literal value(s) not statically checkable, ${jsxTags} JSX tag(s) and ${jsxTexts} JSX text run(s) read for rendered identifiers, ${verdict.suppressed.length} allowlisted.`;
   const items = [
     ...verdict.problems,
     ...verdict.remaining.map((f) => `web/src/${f.file}:${f.line}: ${f.message}`),
@@ -604,7 +792,7 @@ async function main(): Promise<void> {
       limit: 60,
       remedy: [
         `\n${shape}`,
-        'A config key that resolves nowhere renders as the raw key. Add it to locales/en/<ns>.json and the 12 other locales (naturalized, docs/i18n/CONVENTIONS.md), or correct the literal. Do not add it to the allowlist.',
+        'A config key that resolves nowhere renders as the raw key. Add it to locales/en/<ns>.json and the other locales (naturalized, docs/i18n/CONVENTIONS.md), or correct the literal. Do not add it to the allowlist.',
       ],
     });
   }

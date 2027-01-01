@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo commit",
+  "status": "predicted",
+  "family": "history",
+  "priority": "P1",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Freeze a working fork into a new immutable commit",
+  "animationIdea": "Working card freezes (lock), shrinks into a new node on the commit graph with its id.",
+  "docs": "§6.11",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing."
+  ]
+}

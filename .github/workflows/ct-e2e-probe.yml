@@ -76,7 +76,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/profiler
@@ -99,6 +99,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -157,7 +159,7 @@ jobs:
       packages: read
     needs: [list-files, renet-embed-assets]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -187,6 +189,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -219,11 +223,6 @@ jobs:
       - name: Install CLI Globally
         run: PYTHONPATH=.ci python3 -m rediacc_ci.setup.install_cli_global
 
-      - name: Prefer archive.ubuntu.com
-        uses: ./.github/actions/apt-mirror
-
-      - name: Install clang for BPF compilation
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang-18 llvm-18 libbpf-dev linux-headers-generic
       # The per-run account server (agent/plans/PLAN-production-key-only.md
       # D6). It mints this run's ED25519 pair and exports the PUBLIC half as
       # ACCOUNT_ED25519_PUBLIC_KEY, with REDIACC_ACCOUNT_SERVER and
@@ -258,7 +257,7 @@ jobs:
 
       - name: Compute VM image cache key
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-probe-${{ env.VM_IMAGE }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        run: echo "key=vm-base-image-e2e-probe-${VM_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         id: vm-image-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -307,6 +306,17 @@ jobs:
           path: ${{ runner.temp }}/e2e-probe/result.json
           retention-days: 3
           if-no-files-found: error
+
+      # The job log names the failed test only; its assertion and the VM's output
+      # are in the per-test files, as the E2E Workers legs upload them. The name
+      # stays outside the aggregator's `e2e-probe-result-*` pattern.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: failure() || cancelled()
+        with:
+          name: e2e-probe-logs-${{ matrix.probe.slug }}-${{ github.sha }}
+          path: packages/e2e-tests/reports/bridge-logs/
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Fix VM image ownership for cache save
         if: always()

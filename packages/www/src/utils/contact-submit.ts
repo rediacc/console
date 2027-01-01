@@ -17,7 +17,7 @@ async function postContact(payload: Record<string, unknown>, fallbackError: stri
 /** Report a successful submission to Plausible, carrying the UTM props and the last solution seen. */
 function trackContactSubmit(subject: string, source: string): void {
   const utm = window.__pa_get_utm?.() ?? {};
-  const lastSolution = sessionStorage.getItem('__pa_last_solution') ?? undefined;
+  const lastSolution = window.__pa_get_last_solution?.();
   window.plausible?.('contact_submit', {
     props: {
       subject,

@@ -6,6 +6,7 @@ import {
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
+import { yesGiven } from '../services/core/request-context.js';
 import {
   fetchReports,
   findReport,
@@ -26,6 +27,7 @@ import {
 import { ERROR_CODES, type NextAction } from '../types/errors.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
+import { anyOf, oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 
@@ -50,7 +52,7 @@ const defaultDeps: ReportDeps = {
   readRing,
   resolveAuth: () => resolveFeedbackAuth(),
   confirm: (message) => askConfirm(message, false),
-  yes: () => process.env.REDIACC_YES === '1',
+  yes: yesGiven,
   agent: isAgentEnvironment,
 };
 
@@ -229,6 +231,10 @@ export function registerFeedbackCommand(program: Command): void {
         handleError(error);
       }
     });
+  rulesOn(feedback, 'report', [
+    oneOf(['last', 'command']),
+    anyOf(['last', 'command', 'message', 'list-recent']),
+  ]);
 
   feedback
     .command('list')

@@ -15,12 +15,16 @@ import shlex
 import stat
 import time
 
-from rediacc_ci.core import bws_env
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.core import bao_env, bws_env
 from rediacc_ci.tests import differential as diff
 
+REPO = paths.repo_root()
 VALUE = "SENTINEL-STORE-FROM-ENV-9d2b7e"
 ENTRY_ID = "c0ffee00-0000-4000-8000-000000000001"
-PROJECT = "proj-ci-shared-fixture"
+PROJECT = "c0ffee00-0000-4000-8000-0000000000aa"
 
 FAKE_BWS = r"""#!/usr/bin/env python3
 import json, os, sys
@@ -86,7 +90,12 @@ def _fixture(root, *, with_writer: bool = True):
     return root
 
 
-def _run(root, *, extra: dict | None = None) -> tuple[int, str, str]:
+def _run(
+    root,
+    *,
+    extra: dict | None = None,
+    argv: str = "store-from-env 'DEMO_KEY_DEV > DEMO_KEY'",
+) -> tuple[int, str, str]:
     env = diff.env_for(
         PATH="%s:/usr/local/bin:/usr/bin:/bin" % (root / "bin"),
         BWS_ENV_ROOT=str(root),
@@ -97,7 +106,7 @@ def _run(root, *, extra: dict | None = None) -> tuple[int, str, str]:
         **(extra or {}),
     )
     return diff.bash_streams(
-        "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env store-from-env 'DEMO_KEY_DEV > DEMO_KEY'",
+        "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env %s" % argv,
         env=env,
     )
 
@@ -172,7 +181,9 @@ def test_a_failed_write_is_refused_without_the_value(tmp_path) -> None:
     assert "editing DEMO_KEY_DEV failed (rc=1: the writer failed; its stderr is withheld" in err
     assert "HTTP 500" not in err
     assert not carries_secret(err, VALUE)
-    assert [s["prog"] for s in _spawns(root)] == ["bws", "npx"], "no read-back after a failure"
+    assert [s["prog"] for s in _spawns(root)] == ["bws", "npx", "bws"], (
+        "the read-back says it did not land"
+    )
 
 
 def test_a_missing_writer_is_refused_before_any_write(tmp_path) -> None:
@@ -315,12 +326,144 @@ def _run_spec(root, spec: str, *, create: bool) -> tuple[int, str, str]:
     )
 
 
+# ---- what a write that is not read back as written means for the value
+
+
+@pytest.fixture
+def one(tmp_path, monkeypatch):
+    """`put` and `store-from-env` over one row. `row` is what Bitwarden lists after the write, `behind` the names OpenBao did not take, `places` the ones its map holds."""
+    before = {"key": "A", "id": ENTRY_ID, "projectId": PROJECT, "value": "old"}
+    state: dict = {
+        "row": {**before, "value": VALUE},
+        "behind": [],
+        "places": ["A"],
+        "failure": None,
+    }
+    script = tmp_path / "private" / "account" / bws_env.WRITER_SCRIPT_REL
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    value = tmp_path / "value"
+    value.write_text(VALUE, encoding="utf-8")
+    value.chmod(0o600)
+    wrote: list[str] = []
+
+    def write(_account, request, _env):
+        wrote.append(request["key"])
+        return state["failure"]
+
+    def listing(_bws, _env):
+        if wrote and state["row"] is None:
+            raise bws_env.RefusalError(["the store could not be read"])
+        return [dict(state["row"] if wrote else before)]
+
+    monkeypatch.setenv("LOCAL", VALUE)
+    monkeypatch.setattr(bws_env, "root", lambda _env=None: str(tmp_path))
+    monkeypatch.setattr(bws_env, "with_token", lambda _env=None: {})
+    monkeypatch.setattr(bws_env, "binary", lambda _env=None: "bws")
+    monkeypatch.setattr(bws_env, "listing", listing)
+    monkeypatch.setattr(bws_env, "write_secret", write)
+    monkeypatch.setattr(bws_env, "refresh_map", lambda _bws, _env: 0)
+    monkeypatch.setattr(bao_env, "bitwarden_refusal", lambda _names: "")
+    monkeypatch.setattr(bao_env, "second_store", lambda _values: list(state["behind"]))
+    monkeypatch.setattr(
+        bao_env, "load_map", lambda: {"secrets": {n: "ci/main/" + n for n in state["places"]}}
+    )
+    state["argv"] = {
+        "store-from-env": ["store-from-env", "A > LOCAL"],
+        "put": ["put", "A", "--from-file", str(value), "--update"],
+    }
+    return state
+
+
+VERBS = pytest.mark.parametrize("verb", ["store-from-env", "put"])
+
+
+@pytest.mark.parametrize(("took", "rc"), [(["A", "B"], 7), (["A"], 1), ([], 1)])
+def test_one_value_in_neither_store_makes_the_batch_a_lost_one(monkeypatch, capsys, took, rc):
+    monkeypatch.setattr(bao_env, "placed", lambda _names: list(took))
+    assert bws_env._mismatch("put", ["A", "B"], []) == rc
+    assert ("neither store does for B" in capsys.readouterr().err) is (took == ["A"])
+
+
+def test_an_unknown_write_still_says_which_store_lacks_an_earlier_name() -> None:
+    said = bws_env._failed_write("C", [], ["A"], [], unknown=True)
+    assert said.startswith("Bitwarden alone holds the new value of A. Of C ")
+
+
+@VERBS
+def test_a_mismatch_whose_value_openbao_holds_is_no_lost_value(one, capsys, verb) -> None:
+    """Review 8ce75760.1: exit 1 says that no store has the value, and its callers then make another one."""
+    one["row"]["value"] = "somebody else's"
+    rc = bws_env.main(one["argv"][verb])
+    assert rc == bws_env.MISMATCH_RC == 7
+    note = bws_env.stored_note(rc)
+    assert note
+    assert "OpenBao holds the new value" in note
+    assert "do not make another one" in note
+    err = capsys.readouterr().err
+    assert "OpenBao does for A" in err
+    assert VALUE not in err
+
+
+def test_the_commands_a_mismatch_names_are_the_ones_the_tools_take(tmp_path, monkeypatch) -> None:
+    note = bws_env.stored_note(bws_env.MISMATCH_RC) or ""
+    got = re.search(r"rediacc_ci\.core\.bao_env (get [^`]*)`", note)
+    put = re.search(r"rediacc_ci\.core\.bws_env put ([^`]*)`", note)
+    assert got
+    assert put
+    path = str(tmp_path / "value")
+    monkeypatch.setattr(bao_env, "load_map", lambda: {"secrets": {"A": "ci/deploy/A"}})
+    monkeypatch.setattr(bao_env, "default_kind", lambda *_a: "release")
+    monkeypatch.setattr(bao_env, "read_token", lambda *_a: "")
+    monkeypatch.setattr(bao_env, "read_value", lambda *_a, **_kw: VALUE)
+
+    def words(text: str) -> list[str]:
+        return [{"NAME": "A", "PATH": path}.get(w, w) for w in text.split()]
+
+    assert bao_env.main(words(got[1])) == 0
+    assert bws_env._put_args(words(put[1])) == ("A", path, "", True)
+    assert bws_env._read_value_file(path) == (VALUE, "")
+
+
+@VERBS
+@pytest.mark.parametrize("why", ["OpenBao refused it", "OpenBao has no place for it"])
+def test_a_mismatch_whose_value_no_store_holds_is_a_lost_value(one, capsys, verb, why) -> None:
+    one["row"]["value"] = "old"
+    one["behind" if why == "OpenBao refused it" else "places"] = (
+        ["A"] if why == "OpenBao refused it" else []
+    )
+    rc = bws_env.main(one["argv"][verb])
+    assert rc == 1
+    assert bws_env.stored_note(rc) is None
+    assert "OpenBao does for" not in capsys.readouterr().err
+
+
+@VERBS
+def test_an_entry_listed_without_a_value_is_not_read_back(one, capsys, verb) -> None:
+    """Review 8ce75760.4: `put` took a listing without a value for a confirmation and answered 0."""
+    one["row"]["value"] = None
+    assert bws_env.main(one["argv"][verb]) == bws_env.UNREAD_RC
+    err = capsys.readouterr().err
+    assert "lists A without a value" in err
+    assert "Do not make another value" in err
+
+
+@VERBS
+def test_an_unknown_write_does_not_say_that_nothing_was_stored(one, capsys, verb) -> None:
+    """Review 8ce75760.3: the same message then said that the write may have landed."""
+    one["failure"], one["row"] = "rc=1: the writer failed", None
+    assert bws_env.main(one["argv"][verb]) == bws_env.UNKNOWN_RC
+    err = capsys.readouterr().err
+    assert "no new value was stored" not in err
+    assert "Of A Bitwarden holds the earlier value or" in err
+
+
 def _with_map(root, project: str | None) -> None:
     cfg = root / ".ci" / "config"
     cfg.mkdir(parents=True, exist_ok=True)
     body: dict = {"secrets": {}}
     if project is not None:
-        body["project"] = project
+        body["projects"] = {"release": project}
     (cfg / "bws-secret-map.json").write_text(json.dumps(body), encoding="utf-8")
 
 
@@ -359,7 +502,7 @@ def test_create_without_a_map_project_is_refused_before_any_write(tmp_path) -> N
     _with_map(root, None)
     code, _out, err = _run_spec(root, "NEW_TOKEN > DEMO_KEY", create=True)
     assert code == 1
-    assert "names no `project`" in err
+    assert "no `projects` table" in err
     assert [s["prog"] for s in _spawns(root)] == ["bws"]
 
 
@@ -392,9 +535,9 @@ def test_create_with_an_unreadable_map_names_that_cause_not_a_missing_project(tm
     (cfg / "bws-secret-map.json").write_text("[1, 2]", encoding="utf-8")
     code, _out, err = _run_spec(root, "NEW_TOKEN > DEMO_KEY", create=True)
     assert code == 1
-    assert "names no `project`" in err
+    assert "no `projects` table" in err
     (cfg / "bws-secret-map.json").write_text("{not json", encoding="utf-8")
     code, _out, err = _run_spec(root, "NEW_TOKEN > DEMO_KEY", create=True)
     assert code == 1
     assert "cannot read" in err
-    assert "names no `project`" not in err
+    assert "no `projects` table" not in err

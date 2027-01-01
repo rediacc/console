@@ -1,6 +1,6 @@
 """The blocked stop surfaces what the hook already computed (agent/plans/PLAN-stop-hook-continuity.md, P0).
 
-Operator ruling 2026-09-24 (/ask), "One quoted + others named": a blocked stop quotes ONE rotating check in full and NAMES every other outstanding one, plus a digest of the queued advisories. Before it, the rotating tail was a bare count and the advisory queue was a bare count, so N outstanding checks cost N full turns and a busy session never saw a queued advisory at all.
+Operator ruling 2026-09-24 (/r-ask), "One quoted + others named": a blocked stop quotes ONE rotating check in full and NAMES every other outstanding one, plus a digest of the queued advisories. Before it, the rotating tail was a bare count and the advisory queue was a bare count, so N outstanding checks cost N full turns and a busy session never saw a queued advisory at all.
 
 Every case drives the real hook through `wlfix`, the way test_wl_roster.py does.
 """
@@ -8,6 +8,7 @@ Every case drives the real hook through `wlfix`, the way test_wl_roster.py does.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from typing import TYPE_CHECKING
@@ -164,6 +165,8 @@ def test_p02_a_one_line_advisory_is_delivered_and_a_body_stays_queued(wl):
 
 def test_p02_the_digest_is_capped_at_six_lines(wl):
     """At most six sections are named; the rest are counted, never dropped."""
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     three_rotating(wl)
     wl.run()
     plant_outq(wl, [outq_entry("adv%d" % i, "body %d\nmore" % i, 2, i) for i in range(1, 10)])
@@ -199,12 +202,14 @@ def test_p04_inverse_a_blocked_stop_without_an_admission_writes_nothing(wl):
 
 
 def test_p05_the_block_footer_names_the_hint_propose_outlet(wl):
-    """CONTROL: before P0.5 the footer ordered a fix and offered no way to record a misfire that cannot be fixed this turn."""
+    """CONTROL: before P0.5 the footer ordered a fix and offered no way to record a misfire that cannot be fixed this turn. Since 4b01a9ce9b (operator ruling 2026-12-07) a misfire is fixed in the turn that meets it, inline or by a tracked lease writer, and `--hint-propose` is named only for a lesson no code can enforce."""
     three_rotating(wl)
     reason = json.loads(wl.run().out)["reason"]
-    assert "worklist.py --hint-propose deadbeef '<lesson>' SOURCE: <check-key>" in reason, reason[
+    assert "this session fixes it in this turn" in reason, reason[-500:]
+    assert "worklist.py --add deadbeef '<the misfire, with the exact output>'" in reason, reason[
         -500:
     ]
+    assert "--hint-propose is only for a lesson no code can enforce" in reason, reason[-500:]
 
 
 AGENT = "a1234567890abcdef"
@@ -334,3 +339,55 @@ def test_p12_post_compact_carries_the_computed_facts(wl):
     out = wl.post_compact().out
     assert "=== computed facts" in out, out[:600]
     assert "an open thing for the slice" in out, out[:1200]
+
+
+PEER = "cafebabe"
+
+
+def plant_peer(fix, transcript_min_ago: float) -> None:
+    """The planted report becomes a peer session's: its `session` is PEER, and PEER's only liveness evidence is its transcript, written `transcript_min_ago` minutes ago under the projects directory."""
+    index = fix.base / "reports" / "index.jsonl"
+    entry = json.loads(index.read_text(encoding="utf-8"))
+    entry["session"] = PEER
+    index.write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    projects = fix.base / "projects"
+    projects.mkdir(parents=True, exist_ok=True)
+    tx = projects / ("%s-1111-2222-3333-444455556666.jsonl" % PEER)
+    tx.write_text('{"type":"user"}\n', encoding="utf-8")
+    stamp = time.time() - transcript_min_ago * 60
+    os.utime(tx, (stamp, stamp))
+    fix.env["WORKLIST_PROJECTS_DIR"] = str(projects)
+
+
+def test_a_live_peers_report_proven_by_its_transcript_is_held_for_that_peer(wl):
+    """2026-12-07 misfire: 8 reports of live session 164e0358's writers blocked d778be9d's stop. The peer read `idle` because the liveness reading was built without a projects directory, so its fresh transcript (the one source that showed it running) was never consulted."""
+    quiet_world(wl)
+    plant_report(wl)
+    plant_peer(wl, transcript_min_ago=5)
+    got = wl.run()
+    assert "UNREAD SUB-AGENT REPORTS" not in got.out, got.out[:800]
+
+
+def test_control_a_peer_whose_transcript_is_hours_old_still_surfaces_its_report(wl):
+    """Silent control: one fact differs, the peer's transcript is 3 hours old, so the peer reads dead and its report stays visible (a predecessor's reports are inherited)."""
+    quiet_world(wl)
+    plant_report(wl)
+    plant_peer(wl, transcript_min_ago=180)
+    got = wl.run()
+    assert "UNREAD SUB-AGENT REPORTS" in got.out, got.out[:800]
+
+
+def test_the_unread_listing_holds_a_live_peers_report_too(tmp_path, monkeypatch):
+    """The CLI's `--list --unread` builds the same liveness reading, so it must see the transcript as well."""
+    report = wlfix.import_wl("wl_report")
+    projects = tmp_path / "projects"
+    projects.mkdir()
+    tx = projects / ("%s-1111-2222-3333-444455556666.jsonl" % PEER)
+    tx.write_text("{}\n", encoding="utf-8")
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("WORKLIST_PROJECTS_DIR", str(projects))
+    live = report._peer_live(str(tmp_path))
+    assert live(PEER) is True
+    old = time.time() - 3 * 3600
+    os.utime(tx, (old, old))
+    assert live(PEER) is False

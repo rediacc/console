@@ -1,12 +1,12 @@
-"""The live-state brief printed by the `/standing-orders` slash command, ported from a 120-line bash twin that W7 P6 deleted.
+"""The live-state brief printed by the `/r-orders` slash command, ported from a 120-line bash twin that W7 P6 deleted.
 
 What it prints: the session identity, the open worklist slice, the ownership split against peer sessions, whether the `[>]` leases are believable, and the durable context under `agent/`.
 
 THE ONLY LIVE CALLER, repointed onto this module when the twin went:
-  * `.claude/commands/standing-orders.md:10` -- the `!`python3
+  * `.claude/commands/r-orders.md:10` -- the `!`python3
     .ci/rediacc_ci/review/standing_orders_brief.py`` block that renders the
     command.
-  * `.claude/commands/standing-orders.md:5` -- `allowed-tools: Bash(python3
+  * `.claude/commands/r-orders.md:5` -- `allowed-tools: Bash(python3
     .ci/rediacc_ci/review/standing_orders_brief.py)`, which pins the exact
     command STRING the permission matcher will accept. The two lines must stay
     in lockstep: a frontmatter that does not match the body is a permission
@@ -71,7 +71,7 @@ def _agent_dir() -> pathlib.Path:
     return pathlib.Path(CWD_SEAM) / "agent"
 
 
-# `grep -o 'worker:[A-Za-z0-9._-]*'`. Explicit ASCII ranges, matching the twin's bracket expression under the C collation CI and the shadow-gate harness set.
+# `grep -o 'worker:[A-Za-z0-9._-]*'`. Explicit ASCII ranges, matching the twin's bracket expression under the C collation CI and the shadow gate harness set.
 WORKER_RE = re.compile(r"worker:[A-Za-z0-9._-]*")
 
 # `grep -c '^ - \['` and `grep -c '^ - \[?\]'`. In a BRE `\[` and `\]` are literal brackets and `?` is an ordinary character, so the second pattern is the literal text ` - [?]` anchored at the start of a line.

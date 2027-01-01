@@ -76,11 +76,11 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   {
     name: 'purgeExpiredArchives',
     on: 'success',
-    params: ['graceDays'],
+    params: [],
     load: async () => {
       const { purgeExpiredArchives } = await import('../repo/prune.js');
-      return async (ctx) => {
-        await purgeExpiredArchives(optNum(ctx.params, 'graceDays'));
+      return async () => {
+        await purgeExpiredArchives();
       };
     },
   },
@@ -131,7 +131,7 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'ensureMachineDns',
     'success',
-    ['machine'],
+    ['machine', 'onRefusal'],
     () => import('../provision/infra-provision.js'),
     true
   ),
@@ -181,17 +181,29 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
     },
   },
   {
-    // Resize changes one field, and a job can outlive the plan, so the merge reads the record as it is now.
+    // Resize changes one field, and a job can outlive the plan, so the merge reads the record as it is now. renet says which datastore it resized, and only that one gets the new size: a name that got lost on the way once resized another datastore under this record.
     name: 'setDatastoreSize',
     on: 'success',
+    needsOutput: true,
     params: ['datastore', 'size'],
     load: async () => {
-      const { getDatastore, recordDatastore } = await import('../config/config-datastores.js');
+      const [{ getDatastore, recordDatastore }, { parseCapturedJson }] = await Promise.all([
+        import('../config/config-datastores.js'),
+        import('../executor/renet-output.js'),
+      ]);
       return async (ctx) => {
         const name = str(ctx.params, 'datastore');
+        const done = parseCapturedJson<{ name?: string; path?: string; size?: string }>(ctx.output);
+        if (done.name !== name || !done.size) {
+          throw new Error(
+            `${ctx.machine} does not report a resize of "${name}" to ${str(ctx.params, 'size')}, but ${JSON.stringify(done)}. ` +
+              'The size in the config is unchanged.'
+          );
+        }
         await recordDatastore(name, {
           ...(await getDatastore(name)),
-          size: str(ctx.params, 'size'),
+          // The size the filesystem has, which is not always the text that was asked for (`90%`, `1.5T`).
+          size: done.size,
         });
       };
     },
@@ -242,12 +254,19 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
       return async (ctx) => {
         const name = str(ctx.params, 'datastore');
         const record = await getDatastore(name);
+        const live = parseCapturedJson<{ name?: string }>(ctx.output);
+        if (live.name !== name) {
+          throw new Error(
+            `${ctx.machine} did not answer for the datastore "${name}": ${JSON.stringify(live)}. ` +
+              `A renet older than this CLI shows the machine's own datastore instead. Update it with: rdc machine setup ${ctx.machine}`
+          );
+        }
         outputService.print(
           {
             name,
             ...record,
             attachedTo: ctx.machine,
-            live: parseCapturedJson<unknown>(ctx.output),
+            live,
           },
           getOutputFormat()
         );
@@ -276,7 +295,19 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'relocateDatastore',
     'success',
-    ['datastore', 'to', 'detach', 'writes', 'cowSize', 'force', 'noAuto', 'lastHolder', 'debug'],
+    [
+      'datastore',
+      'to',
+      'detach',
+      'writes',
+      'cowSize',
+      'force',
+      'forcedMove',
+      'oldMachineIsGone',
+      'noAuto',
+      'lastHolder',
+      'debug',
+    ],
     () => import('../../commands/datastore.js'),
     true
   ),
@@ -289,14 +320,14 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'deleteDatastoreTail',
     'success',
-    ['datastore', 'debug'],
+    ['datastore', 'holds', 'debug'],
     () => import('../../commands/datastore.js')
   ),
   // The second phase of `cluster evict` (services/cluster/cluster-membership.ts).
   privateStep(
     'evictClusterTail',
     'success',
-    ['member', 'cluster', 'startedAt', 'debug'],
+    ['member', 'cluster', 'startedAt', 'force', 'debug'],
     () => import('../cluster/cluster-membership.js')
   ),
   {

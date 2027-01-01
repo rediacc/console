@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CareersFacts from '../../components/careers/CareersFacts.astro';
+import DesignPartnerBand from '../../components/careers/DesignPartnerBand.astro';
+import SetupFlow from '../../components/careers/SetupFlow.astro';
+import SetupExpert from '../../components/careers/SetupExpert.astro';
+import WhoAnswers from '../../components/careers/WhoAnswers.astro';
+import PartnerCountries from '../../components/availability/PartnerCountries.astro';
+import Sentences from '../../components/Sentences.astro';
+import { CAREERS_ROLES, careersHref } from '../../config/careers';
+import { careersStaticPaths } from '../../config/careers-switch';
+import { calmHeadings } from '../../config/page-culture';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import '../../components/careers/careers.css';
+
+export const getStaticPaths = () => careersStaticPaths();
+
+const { lang } = Astro.params as { lang: Language };
+const { t } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t(`${ns}.breadcrumb`), url: careersHref(lang) },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.meta.title`)}
+  description={t(`${ns}.meta.description`)}
+  ogType="website"
+  ogImage={`${Astro.site}assets/images/share/work-with-us.png`}
+>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <h1>{t(`${ns}.hero.title`)}</h1>
+        <p class="cw-hero-sub"><Sentences text={t(`${ns}.hero.subtitle`)} lang={lang} /></p>
+        <a
+          href={`/${lang}/contact?interest=partnership`}
+          class="btn btn--primary"
+          data-track="cta_click"
+          data-track-label="careers-setup-hero"
+          data-track-dest="contact"
+        >
+          {t(`${ns}.hero.cta`)}
+        </a>
+        <SetupFlow lang={lang} />
+      </div>
+    </header>
+
+    <SetupExpert lang={lang} />
+    <WhoAnswers lang={lang} />
+
+    <section class="cw-section cw-section--alt">
+      <div class="container">
+        <h2>{t(`${ns}.list.title`)}</h2>
+        <p class="cw-lede"><Sentences text={t(`${ns}.list.lede`)} lang={lang} /></p>
+        <PartnerCountries lang={lang} />
+        <ul class="cw-grid cw-grid--two" role="list">
+          {
+            CAREERS_ROLES.map((role, index) => (
+              <li class={`card cw-role${index === 0 ? ' card--raised' : ''}`}>
+                <span class="eyebrow cw-role-status">
+                  {t(`${ns}.roles.${role.id}.card.status`)}
+                </span>
+                <h3>{t(`${ns}.roles.${role.id}.card.title`)}</h3>
+                <p>
+                  <Sentences text={t(`${ns}.roles.${role.id}.card.body`)} lang={lang} />
+                </p>
+                <a
+                  href={careersHref(lang, role.id)}
+                  class={`btn ${index === 0 ? 'btn--primary' : 'btn--secondary'} cw-role-link`}
+                  aria-label={`${t(`${ns}.list.cta`)}: ${t(`${ns}.roles.${role.id}.card.title`)}`}
+                  data-track="cta_click"
+                  data-track-label="careers-role"
+                  data-track-dest={role.slug}
+                >
+                  {t(`${ns}.list.cta`)}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <CareersFacts lang={lang} />
+    <DesignPartnerBand lang={lang} from="careers" />
+
+    <section class="cw-final">
+      <div class="container cw-center">
+        <h2 class:list={{ 'cw-display': !calmHeadings(lang) }}>{t(`${ns}.setup.final.title`)}</h2>
+        <p><Sentences text={t(`${ns}.setup.final.body`)} lang={lang} /></p>
+        <a
+          href={`/${lang}/contact?interest=partnership`}
+          class="btn cw-final-btn"
+          data-track="cta_click"
+          data-track-label="careers-setup-final"
+          data-track-dest="contact"
+        >
+          {t(`${ns}.hero.cta`)}
+        </a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

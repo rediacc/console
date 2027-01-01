@@ -13,7 +13,7 @@ Repositories are isolated application deployments. Each gets an encrypted LUKS v
 `rdc repo up <ref>` runs the Rediaccfile lifecycle: `up()`. The machine is derived from the ref.
 - Mounting is automatic. First deploy and forks are mounted for you, so the old `repo mount` command is gone, and so is `repo up --mount`.
 - `--no-start`: Mount and prepare the repo without running `up()`. This is what folded in the retired `repo mount`.
-- `--skip-checkpoint`: Force a fresh start instead of restoring a CRIU checkpoint. Checkpoint restore is auto-detected by default; when checkpoint data is found the Rediaccfile is **not executed** and containers resume from saved state.
+- `--skip-checkpoint`: No effect in this version: the app always starts from its disk.
 - Fork credentials are resolved automatically. A fork inherits the parent's encryption key, so there is no `--grand` flag on `repo up` any more.
 - `--all -m <machine>`: Batch form. Deploy every repository whose home is that machine.
 
@@ -21,10 +21,10 @@ Repositories are isolated application deployments. Each gets an encrypted LUKS v
 `rdc repo down <ref>` runs Rediaccfile `down()`. Stops containers but does NOT unmount: the repo stays mounted and can be restarted with `repo up`. Use `--unmount` to also close the LUKS volume (this folded in the retired `repo unmount`).
 
 ### Delete
-`rdc repo delete <ref>` destroys containers, volumes, and encrypted image. The config entry is preserved by default; pass `--archive-config` to move the credentials into the archive, recoverable with `rdc repo admin archive restore <name>`. `--purge-backups` also deletes the repository's cloud backups now instead of letting them expire. A bare name resolves to the grand line and is refused when several repos share the base name, so pass `name:tag` to target a fork.
+`rdc repo delete <ref>` stops an original and keeps its disk for at least 7 days (`rdc repo undelete <ref>` brings it back); a fork goes at once. The config entry moves to the archive; with `--now` an original's stays unless `--archive-config` is passed. `--purge-backups` needs `--now` and a person, is refused for a fork, and also deletes the cloud backups, after the account's delay for deletions. A bare name resolves to the grand line and is refused when several repos share the base name, so pass `name:tag` to target a fork.
 
 ### Prune orphaned resources
-`rdc machine prune <machine>` removes empty mount dirs, orphan immovable markers, and stale lock files left behind by deleted repos or failed operations. Only removes resources with no matching repository image. Non-empty mount directories are never removed. Add `--orphaned-repos` to also delete repo images that are in no config.
+`rdc machine prune <machine>` removes empty mount dirs, orphan immovable markers, and stale lock files left behind by deleted repos or failed operations. Only removes resources with no matching repository image. Non-empty mount directories are never removed. It looks first, names what goes and asks; `-y` skips the question, and `--dry-run` changes nothing and never asks. Add `--orphaned-repos` to also delete repo images that are in no config.
 
 ### Garbage-collect commits
 `rdc repo gc -m <machine>` deletes immutable commit objects that no branch or HEAD reaches. Dry-run by default; pass `--apply` to actually delete. It never touches a mounted object or a working fork.
@@ -35,8 +35,7 @@ Repositories are isolated application deployments. Each gets an encrypted LUKS v
 ## Advanced operations
 
 ### Fork (copy-on-write clone)
-`rdc repo fork <parent-ref> --tag <tag>` creates an independent copy using the name:tag model, so the fork is named `<parent>:<tag>` (e.g., `my-app:staging`). It gets a new GUID, networkId, and IP range while sharing the parent's name. Parent can remain running. Use `--checkpoint` to capture CRIU process state before forking; the fork auto-restores on first `repo up` (in-memory
-state preserved for containers with `rediacc.checkpoint=true` label). Cross-machine fork: fork locally first, then `repo push` to the target.
+`rdc repo fork <parent-ref> --tag <tag>` creates an independent copy using the name:tag model, so the fork is named `<parent>:<tag>` (e.g., `my-app:staging`). It gets a new GUID, networkId, and IP range while sharing the parent's name. Parent can remain running. `--checkpoint` is not accepted in this version. The app starts from its disk. Cross-machine fork: fork locally first, then `repo push` to the target.
 
 **Agent guard**: AI agents operate in fork-only mode by default — they can only modify fork repositories. Use `repo fork` to create a fork first, then operate on the fork. Grand repo access requires `REDIACC_ALLOW_GRAND_REPO=<name>` (or a comma-separated list like `repo1,repo2`, or `*` for all repos) or `--allow-grand` on the MCP server.
 
@@ -94,8 +93,8 @@ The Rediaccfile is a bash script with lifecycle functions. Key rules:
   ```
 - For services configured via environment variables (not command flags), use `${SERVICE_IP:-0.0.0.0}` (single `$` — Compose substitutes directly).
 
-### CRIU compatibility
-- Apps must handle both `ECONNRESET` (stale socket) and `ECONNREFUSED` (service not yet ready) on persistent connections — after CRIU restore, TCP socket FDs are restored but connections are stale, and dependent services (databases) may need a few seconds to accept connections.
+### Connections that are cut
+- Apps must handle both `ECONNRESET` (stale socket) and `ECONNREFUSED` (service not yet ready) on persistent connections after a move, a restore or a restart: dependent services (databases) may need a few seconds to accept connections.
 - Use connection pool libraries with automatic reconnection.
 - Add `process.on("uncaughtException")` safety net for stale socket errors from internal library objects (e.g., `pg` library's `BoundPool`).
 - See the [heartbeat template](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) for a reference implementation.

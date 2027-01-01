@@ -1,7 +1,7 @@
 /**
  * Per-org instance sizing for the `durable_object` backend (agent/plans/PLAN-executor-durable-object-policy.md Design item 4, box W4).
  *
- * The size is chosen at each container start, and a running container keeps its size until it stops (`OrgExecutor.pin` answers the running size). HEAVY is `standard-1`, for an org whose account route answers `tier: 'high'` (a BUSINESS or ENTERPRISE plan) or whose OrgExecutor recorded an out-of-memory exit within OOM_WINDOW_MS. LIGHT is everything else.
+ * The size is chosen at each container start, and a running container keeps its size until it stops (`OrgExecutor.pin` answers the running size). HEAVY is the larger one, for an org whose account route answers `tier: 'high'` (a BUSINESS or ENTERPRISE plan) or whose OrgExecutor recorded an out-of-memory exit within OOM_WINDOW_MS. LIGHT is everything else.
  *
  * Heavy slots are capped by the coordinator (src/capacity.ts `HARD_HEAVY_CAP`). When they are full, an org that is HEAVY only by its tier starts LIGHT, its size before this backend existed; an org that is HEAVY by an OOM exit is refused with `EXECUTOR_CAPACITY`, because LIGHT is known to fail it.
  */
@@ -11,11 +11,11 @@ import type { ExecutorSize } from './capacity';
 /**
  * The instance each size class starts on. Each `instance:` value is a literal, which the cost guard (box G1) reads.
  *
- * LIGHT is the basic-equivalent custom size S1 chose (Spike record, DU3: `lite` would need a measured `machine status` peak below 200 MiB, and none exists). HEAVY is `standard-1`.
+ * Memory and disk are the ones of `basic` (LIGHT; Spike record, DU3: `lite` would need a measured `machine status` peak below 200 MiB, and none exists) and of `standard-1` (HEAVY). Both have a whole CPU, because Cloudflare bills CPU by use: a start takes 1.8 CPU seconds whatever the size, so it is 7.3 s at a quarter, 3.8 s at a half and 2.3 s at one, for the same price (measured 2026-12-28, three starts each; two CPUs bring 2.0 s).
  */
 export const INSTANCE_BY_SIZE = {
-  light: { instance: { vcpu: 0.25, memoryMib: 1024, diskMb: 4000 } },
-  heavy: { instance: 'standard-1' },
+  light: { instance: { vcpu: 1, memoryMib: 1024, diskMb: 4000 } },
+  heavy: { instance: { vcpu: 1, memoryMib: 4096, diskMb: 8000 } },
 } as const satisfies Record<ExecutorSize, Pick<ContainerStartupOptions, 'instance'>>;
 
 /** An out-of-memory exit flags the org HEAVY for this long after it happened. */

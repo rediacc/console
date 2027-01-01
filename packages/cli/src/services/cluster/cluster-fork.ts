@@ -35,6 +35,12 @@ import {
   resolveK8sMembers,
   serverUrl,
 } from './cluster-kube.js';
+import {
+  captureDatastoreRecord,
+  detectCrossSite,
+  runCrossSite,
+  verifyDatastoreRegistered,
+} from './cluster-migrate-cross-site.js';
 import { describeMigrateAttachFailure, type RollbackState } from './cluster-migrate-messages.js';
 
 export interface ForkClusterOptions {
@@ -173,6 +179,12 @@ export async function forkCluster(
   // 0b. Give the dest members SOURCE-ceph access + the rbd/sqlite3 tooling the adopt/attach + kine-scrub need (findings #7/#15), createCluster only seeds a cluster's own nodes with its own ceph.
   await prepareForkDest(clusterName, source, dstMembers, options.debug);
 
+  // A node that does not say its numbers is found out before anything is made. The control node is asked again once the clones are
+  // attached, which bring numbers of their own.
+  await targetFloor({ machine: dstControl.name });
+  const agentNets = new Map<string, number>();
+  for (const { name } of dstAgents) agentNets.set(name, await allocateAgentNetworkId(name));
+
   const snapshot = `fork-${options.tag}`;
   outputService.info(
     `Fork "${clusterName}" -> "${options.cluster}" [${options.tag}, writes=${writes}]: ` +
@@ -264,13 +276,12 @@ export async function forkCluster(
   const forkEndpoint = serverUrl(dstControl.ip);
   for (const agent of dstAgents) {
     outputService.info(`  fresh agent join ${agent.name} (${agent.ip})...`);
-    const agentNet = await allocateAgentNetworkId(agent.name);
     await dispatch(
       'kube_join',
       agent.name,
       {
         mount_path: clusterMount(options.cluster),
-        network_id: agentNet,
+        network_id: agentNets.get(agent.name),
         role: 'agent',
         token,
         endpoint: forkEndpoint,
@@ -499,11 +510,9 @@ export interface MigrateClusterOptions {
  * Node-to-node moves inside one Ceph reach stop being "migrate" and become this
  * failover; today's backup_push block transfer disappears for this case.
  *
- * Cross-site migrate (different Ceph reach: rbd-mirror / iterated export-diff
- * between separate ceph clusters, or ceph→local) needs a datastore-level transfer
- * transport that is NOT a landed primitive (the old backup_push was repo-image
- * level, from the pre-anchor model), it is a documented P3 follow-up; this path
- * refuses cleanly rather than do a half-correct transfer.
+ * A dest machine in a cluster whose Ceph fsid differs from the source's is routed to
+ * the cross-site arm (cluster-migrate-cross-site.ts: a host-relayed rbd stream per
+ * datastore); the same fsid keeps this remap. A local-tier source refuses cleanly.
  */
 export async function migrateCluster(
   clusterName: string,
@@ -519,14 +528,35 @@ export async function migrateCluster(
   if (resolveControlDsBackend(source, {}) !== 'ceph') {
     throw new Error(
       `cluster migrate "${clusterName}" currently supports the in-Ceph fenced remap only ` +
-        `(ceph-backed control datastore). Cross-site / local-tier cluster migrate (datastore ` +
-        `transfer via rbd-mirror or export-diff) is a P3 follow-up.`
+        `(ceph-backed control datastore). Local-tier cluster migrate is a P3 follow-up.`
     );
   }
 
   const destMachine = await configService.getLocalMachine(options.to);
   const controlDs = controlDatastore(clusterName);
   const controlDsMount = controlDatastoreMount(clusterName);
+
+  // Route by fact: a different Ceph fsid on the dest's cluster is the cross-site arm.
+  const crossSite = await detectCrossSite(
+    clusterName,
+    source.pools.filter((p) => p.role === 'ceph'),
+    options.to,
+    destMachine
+  );
+  if (crossSite) {
+    await runCrossSite({
+      clusterName,
+      control,
+      options,
+      destMachine,
+      crossSite,
+      controlDs,
+      controlDsMount,
+      listDatastores: listClusterCephDatastores,
+      healthGate: clusterHealthGate,
+    });
+    return;
+  }
 
   outputService.info(
     `Migrate "${clusterName}" -> "${options.to}" (in-Ceph fenced remap, zero copy)...`
@@ -570,27 +600,26 @@ export async function migrateCluster(
   // 2. Detach the control datastore from the source (release its exclusive lock).
   await dispatch('datastore_detach', control.name, { name: controlDs }, { debug: options.debug });
 
-  // 3. Attach on the destination, FENCING any stale holder (rbd lock break + osd
-  //    blocklist). Same mount path (mount-path stability, 04 §6), PV objects in
+  // 3. Attach on the destination, WITHOUT force: the source has just given the datastore back, so nobody is in the way, and
+  //    if somebody is, evicting them is an operator's decision (`datastore attach --force`). Same mount path (mount-path stability, 04 §6), PV objects in
   //    kine reference it and need zero rewriting. On an attach-layer failure, roll
   //    back to the source (re-attach + restart its CP) so a mid-cutover error never
   //    leaves BOTH sides down; the found registry failure mode is already excluded
   //    by step 0, so a failure here can only be attach-layer (fencing / rbd map).
   try {
-    await dispatch(
-      'datastore_attach',
-      options.to,
-      { name: controlDs, force: true },
-      { debug: options.debug }
-    );
+    await dispatch('datastore_attach', options.to, { name: controlDs }, { debug: options.debug });
   } catch (attachErr) {
     let rollback: RollbackState = 'rolled-back';
-    await rollbackMigrateToSource(control, controlDs, controlDsMount, options.debug).catch(
-      (rollbackErr: unknown) => {
-        rollback = rollbackErr instanceof ClusterPhasePendingError ? 'running' : 'failed';
-        warnPendingTeardown(rollbackErr);
-      }
-    );
+    await rollbackMigrateToSource(
+      control,
+      options.to,
+      controlDs,
+      controlDsMount,
+      options.debug
+    ).catch((rollbackErr: unknown) => {
+      rollback = rollbackErr instanceof ClusterPhasePendingError ? 'running' : 'failed';
+      warnPendingTeardown(rollbackErr);
+    });
     throw new Error(
       describeMigrateAttachFailure({
         clusterName,
@@ -656,78 +685,38 @@ export async function migrateCluster(
 }
 
 /**
- * Capture a datastore's full registry record (base64 of its JSON) from
- * `datastore_list` on a machine, the migrate record-ferry (finding #18), mirroring
- * how the fork path ferries `datastore fork --json`. The list emits each row as the
- * flattened Record plus its `name`, so the captured object carries the ceph
- * pool/image + cluster backref the dest needs to reconstruct the row.
- */
-async function captureDatastoreRecord(
-  machineName: string,
-  name: string,
-  debug?: boolean
-): Promise<string> {
-  const res = await dispatch('datastore_list', machineName, {}, { debug, capture: true });
-  const records = parseCapturedJson<Record<string, unknown>[]>(res.stdout);
-  const rec = records.find((r) => r.name === name);
-  if (!rec) {
-    throw new Error(
-      `Datastore "${name}" is not registered on ${machineName}; cannot migrate its cluster.`
-    );
-  }
-  return Buffer.from(JSON.stringify(rec)).toString('base64');
-}
-
-/**
- * Post-adopt gate: confirm a datastore name is now in a machine's registry. Runs
- * BEFORE the source is downed, so a registry miss aborts cleanly with the source
- * still serving (finding #18: the failure can never strand a downed source).
- */
-async function verifyDatastoreRegistered(
-  machineName: string,
-  name: string,
-  debug?: boolean
-): Promise<void> {
-  const res = await dispatch('datastore_list', machineName, {}, { debug, capture: true });
-  const records = parseCapturedJson<{ name: string }[]>(res.stdout);
-  if (!records.some((r) => r.name === name)) {
-    throw new Error(
-      `Migrate pre-flight failed: after adopt, "${name}" is still not registered on ${machineName}. ` +
-        `Refusing to down the source. Nothing destructive has happened.`
-    );
-  }
-}
-
-/**
- * Best-effort rollback after a failed destination attach: re-attach the control
- * datastore on the SOURCE (force-fencing any partial dest holder) and restart its
+ * Best-effort rollback after a failed destination attach: detach the control datastore on the DESTINATION, which may have
+ * attached it although its answer was lost, re-attach it on the SOURCE and restart its
  * control plane via an identity rewrite to its OWN IP (operation=migrate preserves
- * the CA and starts the k3s unit prep_fork stopped). Both steps are tried even when
- * the first fails, so a secondary failure still surfaces the original error + manual
+ * the CA and starts the k3s unit prep_fork stopped). Nothing is forced: a destination that does not let go keeps the
+ * datastore, renet refuses the source, and the failure names both. The steps are tried even when one fails, so a secondary failure still surfaces the original error + manual
  * recovery path; a step that failed makes this reject, so the caller does not report
  * a rollback that did not happen.
  */
 async function rollbackMigrateToSource(
   control: K8sMember,
+  dest: string,
   controlDs: string,
   controlDsMount: string,
   debug?: boolean
 ): Promise<void> {
-  const steps: [string, Record<string, unknown>][] = [
-    ['datastore_attach', { name: controlDs, force: true }],
+  const steps: [string, string, Record<string, unknown>][] = [
+    [dest, 'datastore_detach', { name: controlDs }],
+    [control.name, 'datastore_attach', { name: controlDs }],
     [
+      control.name,
       'kube_identity_rewrite',
       { mount_path: controlDsMount, operation: 'migrate', mode: 'server', new_node_ip: control.ip },
     ],
   ];
   const failures: string[] = [];
-  for (const [functionName, params] of steps) {
+  for (const [machine, functionName, params] of steps) {
     try {
-      await runClusterPhase(functionName, control.name, params, { debug });
+      await runClusterPhase(functionName, machine, params, { debug });
     } catch (err) {
       // A phase still running has not failed: the next step must not start beside it.
       if (err instanceof ClusterPhasePendingError) throw err;
-      failures.push(`${functionName} on ${control.name} failed: ${err}`);
+      failures.push(`${functionName} on ${machine} failed: ${err}`);
     }
   }
   if (failures.length > 0) throw new Error(failures.join('; '));

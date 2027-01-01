@@ -32,9 +32,11 @@ const ACCESS_CALLEES: Record<string, number | { arg: number; property: string }>
 /** `file::enclosingFunction::callee` -> the declared access of each call, in source order. */
 const LEDGER: Record<string, string[]> = {
   'commands/backup-ops.ts::runBackupNow::acquireRemoteRenet': ['provision'],
-  'commands/job.ts::withJobConnection::connectForJobs': ['<forwarded>'],
+  'commands/job-reading.ts::withJobConnection::connectForJobs': ['<forwarded>'],
   // `job list`, `job status`.
   'commands/job.ts::registerJobCommands::withJobConnection': ['read-only', 'read-only'],
+  // `job status` for a connection with limits.
+  'commands/job-reading.ts::readWithinLimits::withJobConnection': ['read-only'],
   'commands/job.ts::runJobLogs::withJobConnection': ['read-only'],
   'commands/job.ts::runJobCancel::withJobConnection': ['provision'],
   'commands/job.ts::runJobGc::withJobConnection': ['provision'],
@@ -65,11 +67,15 @@ const LEDGER: Record<string, string[]> = {
   // `rdc job wait` and the finished-while-away notice: they follow a job and read its status, which an observer must never do by replacing the machine's binary.
   'services/jobs/remote-deps.ts::withConnection::connectForJobs': ['read-only'],
   // `renet job claim` writes a step marker into the spool of a job the machine's own renet already ran, so that renet has `job claim`; an observer (the notice, `job wait`) claiming steps must not provision.
-  'services/jobs/run-job.ts::liveClaimExec::connectForJobs': ['read-only'],
+  'services/jobs/run-job-live.ts::liveClaimExec::connectForJobs': ['read-only'],
+  // A step that runs late reads the finished job's log.
+  'services/jobs/run-job-live.ts::liveStepRunnerDeps::connectForJobs': ['read-only'],
+  // Settings are checked with the renet that is to serve them, so an older one is replaced first.
+  'services/provision/private-address.ts::ask::acquireRemoteRenet': ['provision'],
   'services/renet/machine-bootstrap.ts::bootstrapMachine::acquireRemoteRenet': ['provision'],
   // The serve job routes moved out of server.ts; the ledger had not followed (found by J17, pre-existing).
   'services/serve/job-routes.ts::pollOnce::connectForJobs': ['read-only'],
-  'services/serve/job-routes.ts::registerJobRoutes::connectForJobs': ['read-only'],
+  'services/serve/job-routes.ts::cancelOnMachine::connectForJobs': ['read-only'],
   'services/tofu/provision.ts::runProvisionSetupJob::acquireRemoteRenet': ['provision'],
 };
 

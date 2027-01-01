@@ -1,0 +1,82 @@
+---
+title: "Un indice di frammentazione alto non significa letture lente. Lo abbiamo misurato."
+description: "I repository più attivi e le loro copie di lunga durata mostrano un indice di frammentazione alto nel report dello storage. Sugli SSD, nel nostro test, non è costato nulla in velocità di lettura, e i fork continuano a condividere lo spazio su disco."
+author: Rediacc
+publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
+category: guide
+tags:
+  - storage
+  - performance
+  - benchmarks
+  - monitoring
+featured: false
+language: it
+audience: "Team che eseguono database e container molto attivi nei repository Rediacc e leggono il report dello storage"
+readerProblem: "Il report dello storage segnala con un indice di frammentazione alto i repository scritti di continuo, e l'istinto spinge verso una pulizia che potrebbe rallentare tutto o riempire il disco."
+benefit: "I repository di lunga durata scritti di continuo, e le loro copie, restano veloci sugli SSD, e l'uso del disco resta prevedibile perché niente riscrive i dati condivisi."
+proofSource:
+  - packages/www/src/content/blog/en/fragmentation-score-and-read-speed.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
+---
+
+> **In breve.** I team che eseguono database in Rediacc vedono un indice di frammentazione alto sui loro repository più attivi e si chiedono se le letture stiano rallentando e se convenga fare pulizia. Nel nostro test su storage SSD, un repository con un indice 16 volte più alto ha letto altrettanto velocemente (149 MB/s contro 143 MB/s) e ha risposto più rapidamente alle piccole letture casuali (719 contro 957 microsecondi), quindi l'indice non richiede alcun intervento e i fork continuano a condividere il loro spazio su disco.
+
+## Il problema
+
+`rdc machine status --storage-health` mostra per ogni repository la dimensione, quanta parte ne è unica e un indice di frammentazione. Database e workload di container scrivono tutto il giorno a piccoli pezzi casuali, quindi i loro repository mostrano un indice alto, spesso etichettato "high".
+
+Il riflesso maturato in anni di dischi magnetici è deframmentare. Su una macchina piena di copie, quel riflesso ha un costo: una pulizia che riscrive i dati darebbe a ogni fork e a ogni snapshot una propria copia privata dei dati che oggi condividono. L'uso del disco salirebbe di colpo, e su una macchina quasi piena la pulizia si interromperebbe a metà.
+
+La vera domanda è se l'indice costi qualcosa.
+
+## Cosa cambia
+
+- **Nessuna penalità in lettura sugli SSD.** Un indice alto non rallenta le letture delle applicazioni su storage flash, quindi i repository attivi e di lunga durata restano veloci nel tempo.
+- **L'uso del disco resta prevedibile.** Rediacc non include alcun comando di deframmentazione, quindi niente riscrive i dati condivisi e fork e snapshot continuano a condividere lo spazio.
+- **Un numero migliore da tenere d'occhio.** La colonna Divergence mostra quanta parte di un repository è soltanto sua, cioè lo spazio su disco che una pulizia libererebbe davvero.
+
+La [guida al monitoraggio dello storage](/it/docs/monitoring-storage) spiega ogni colonna.
+
+## Come si presenta
+
+```bash
+rdc machine status --storage-health
+```
+
+Leggi le colonne in questo ordine:
+
+1. **Allocated** e **Unique**: ciò che il repository occupa nel pool e la parte che possiede da solo.
+2. **Divergence**: la quota unica di questo repository. Un fork appena creato sta vicino allo 0% perché condivide quasi tutto con il genitore. Un repository scritto molto dopo il fork sale verso il 100%.
+3. **Frag**: informativa. Alta con workload di database e container, e non indica la velocità di lettura sugli SSD.
+
+Per fare pulizia, i byte stanno dove la divergenza è alta. Eliminare un repository con divergenza bassa non libera quasi nulla, perché i suoi dati sono condivisi.
+
+## Prove
+
+Misurato su una macchina di produzione attiva. Due repository agli estremi opposti della scala, uno con un indice di frammentazione 16 volte più alto dell'altro. Le letture andavano direttamente al disco, senza passare dalla cache.
+
+| Misura | Indice alto | Indice basso |
+|---|---|---|
+| Lettura sequenziale | **149 MB/s** | 143 MB/s |
+| Latenza di lettura casuale 4K | **719 µs** | 957 µs |
+| Letture casuali 4K al secondo | **1.390** | 1.045 |
+| Scansione in background dell'intero repository | 3,19 s | 0,74 s |
+
+Il repository più frammentato non era più lento; le piccole differenze dipendono dalla dimensione dei file e dalla cache. L'unico costo misurabile sono alcuni secondi di scansione in background, che pesano su attività come il report dello storage, non sull'applicazione.
+
+La macchina era un server virtuale su SSD in un host condiviso, il che fissa per entrambi i repository un tetto assoluto di circa 145 MB/s e 1.000 letture al secondo.
+
+## Limiti
+
+- **Solo storage flash.** Il risultato vale per gli SSD. Sui dischi magnetici la frammentazione costa tempo di seek, e l'indice merita più attenzione.
+- **Una macchina, due repository.** Hardware diverso dà numeri assoluti diversi. Il risultato è il confronto tra indice alto e indice basso.
+- **Le scansioni in background crescono con l'indice.** Le attività che percorrono un intero repository, come la scansione dello storage, impiegano qualche secondo in più su quelli più frammentati.
+- **Nessuna pulizia manuale.** Un team che vuole un indice più basso non ha un comando Rediacc per ottenerlo, per scelta progettuale.
+
+## Prossimo passo
+
+Esegui `rdc machine status --storage-health` su una macchina e leggi per prima la colonna Divergence, con la [guida al monitoraggio dello storage](/it/docs/monitoring-storage) aperta.

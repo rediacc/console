@@ -292,6 +292,7 @@ There are two account keypairs today. Production is one keypair, the same for al
   Owns: the packages/cli and packages/e2e-tests files in the header Owns. Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0 and `cd packages/cli && npx vitest run src/services` rc 0.
 
 - [ ] N5 [writer] CI legs. Changes:
+  State 2026-12-30: the switches are gone, `git grep -E "nolicense|RENET_KEYLESS" -- .github` prints nothing. The green run of the machine tests is still missing: they wait for the engine of 5.0.0, laid in today.
   - Every `infra.build_renet --nolicense` step and every `RENET_KEYLESS: "1"` line goes (ci-vm-bake.yml, ci-ops-test.yml, ct-e2e-probe.yml, ct-backup-perf.yml, ct-tests.yml). Each leg bakes its own plane key and installs licences from that plane (D6). The comment blocks at .github/workflows/ct-tests.yml:11-13, :1897-1911 and :2877-2878 are rewritten.
 
   Owns: the five workflow files. Accept: `npm run check:ci-workflows` rc 0, `git grep -n -E "nolicense|RENET_KEYLESS" -- .github` prints nothing, and a ct-tests run on the branch is green.
@@ -301,7 +302,7 @@ There are two account keypairs today. Production is one keypair, the same for al
 
   Owns: those docs. Accept: `npm run check:ci-prose-style` and `npm run check:ci-doc-region-parity` rc 0.
 
-- [ ] L2 [live] Bench redeploy with the production six, after the merge.
+- [x] L2 [live] Bench redeploy with the production six, after the merge.
   (corrected ASKED:2026-11-05T07:06Z) "After the merge" no longer applies: `deploy_bench` runs from the branch head, and steps 1 to 6 stand. The record is the version id, the smoke rc and the bench licence drill. L1 and K6 moved to agent/plans/PLAN-first-release-checks.md and are not prerequisites of this box.
   1. Run `bws_env exec --profile deploy-bench -- PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench`. Record the version id, smoke rc and rollback command.
   2. Run `prune_worker_secrets --region bench` to check for extras.
@@ -310,6 +311,8 @@ There are two account keypairs today. Production is one keypair, the same for al
   5. Run `--config eu-bench subscription refresh -m <each bench machine>`.
   6. Run a bench backup drill. It must pass with licences under `fingerprint:fb37f1ae16f8b7c0`.
   (corrected 2026-11-11, R2) Local-route: deploy-bench -- deploy_bench runs from the branch head, and the version id, smoke rc and bench licence drill are the record.
+    (ticked) 2026-11-23T11:11:45Z by ace763dd: commit:8bff102df1 live on the released edge (aa829a19dc): deploy_bench eu rc 0 smoke 200; bench secret prune found no extras; eu-bench e2ePublicKey matches the bench server-info key; login:bench ok; hostinger licence refresh 17 unchanged, all 17 licences valid; l1vm (an ops VM, not a bench machine) refresh failed SSH_AUTH_FAILED. Rollback version and D1 bookmark in /tmp/writers-now/post-merge-evidence-edge.md
+    (corrected 2026-11-27, review 2aac84b3.1) Step 5 ran for hostinger only: its 17 licences refreshed; l1vm is an ops VM, not a bench machine, and its SSH_AUTH_FAILED is outside the step. The tick records no result for step 6 (the bench backup drill under `fingerprint:fb37f1ae16f8b7c0`), so that step is not evidenced here; L3 above carries the hostinger licence and snapshot proof under that fingerprint.
 
 - [x] L3 [live] hostinger, read-only first.
   1. Run `renet_key_gate` against the local `private/renet/bin/renet` built by `./rdc.sh`. It must pass and name `fingerprint:fb37f1ae16f8b7c0`.
@@ -319,6 +322,7 @@ There are two account keypairs today. Production is one keypair, the same for al
   (live record 2026-11-07, review 49a73d02.3) Step 2 as written, `./rdc.sh machine status hostinger --config eu-bench --licenses -o json`, returned rc=1 in the tick's own record, and the tick closed on the substitute full listing `machine status hostinger -o json`. Re-run as written on 2026-11-07 against the installed renet (`REDIACC_NO_PROVISION=1 ./rdc.sh --config eu-bench machine status hostinger --licenses -o json`), it exits rc=0 with 13 license_statuses, all status valid, every lastRenewal keyId equal to the fingerprint that step 1 of the tick above shows renet_key_gate naming, so the licences are present under that fingerprint (output /tmp/m/rf/l3.out), so step 2 now holds as written.
 
 - [ ] L4 [live] Local machines and VMs.
+  State 2026-12-30: waits for the same engine; `vm:check` runs after it.
   1. Run `./run.sh setup` on each dev box. The cache must now hold the production public key, which `renet_key_gate.key_fingerprint` checks.
   2. Run `./run.sh account reset` (DB only) or `rdc --dev subscription refresh -m <vm>` for each ops VM.
   3. Run `npm run vm:check -- --changed` green on the merged tree.

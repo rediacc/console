@@ -1,0 +1,35 @@
+---
+/**
+ * The small "i" that explains the words beside it: the site's one info tip. The icon is a real button named after what it
+ * explains, and the text is its description, so a screen reader reads each once. utils/info-tip.ts opens, places and
+ * closes it; without that script it still opens on focus and hover (styles/info-tip.css).
+ *
+ * The text is `text`, or the slot when the tip holds more than words (`card` then draws it as a small card). Any other
+ * attribute lands on the wrapper.
+ */
+import '../styles/info-tip.css';
+
+interface Props {
+  /** The button's name: the label the tip explains. */
+  label: string;
+  /** Unique per page: the id of the text. */
+  id: string;
+  text?: string;
+  /** The id of a control the open text must not cover, such as the slider under the label. */
+  control?: string;
+  card?: boolean;
+  class?: string;
+  hidden?: boolean;
+  [attribute: `data-${string}`]: string | boolean | undefined;
+}
+
+const { label, id, text, control = '', card = false, class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['info-tip', className]} data-info-tip={control} {...rest}><button type="button" class="info-tip-icon" aria-label={label} aria-describedby={id}><span aria-hidden="true">i</span></button><span class:list={['info-tip-text', card && 'info-tip-card']} id={id} role="tooltip" tabindex="-1">{text}<slot /></span></span>
+
+<script>
+  import { installInfoTips } from '../utils/info-tip';
+
+  installInfoTips();
+</script>

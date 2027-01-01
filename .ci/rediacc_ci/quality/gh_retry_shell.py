@@ -44,7 +44,6 @@ import fnmatch
 import functools
 import hashlib
 import json
-import os
 import pathlib
 import re
 import sys
@@ -914,12 +913,15 @@ _PRUNE = frozenset({".git", "node_modules", "__pycache__", ".venv", "dist", "bui
 
 
 def _files(root: pathlib.Path, base: str, patterns: tuple[str, ...]) -> list[pathlib.Path]:
-    """Files under `root/base` whose NAME matches one of `patterns`, never descending into EXCLUDED_DIRS or a vendored tree. `rglob` walked all of `.ci/cache` (131k directory reads) before the filter could drop it."""
+    """Files under `root/base` whose NAME matches one of `patterns`, never descending into EXCLUDED_DIRS, a vendored tree or a sibling checkout. `rglob` walked all of `.ci/cache` (131k directory reads) before the filter could drop it.
+
+    `paths.walk_tree` and not `os.walk`: `.claude/worktrees/` holds whole copies of this repository, and on 2026-12-23 a raw walk of `.claude` read 283,722 Python files out of 98 of them (3.9 GB resident, 87 s, against 860 files of this tree's own) and let a stale lease decide which scripts are live here.
+    """
     out: list[pathlib.Path] = []
     top = root / base
     if not top.is_dir():
         return out
-    for dirpath, dirnames, filenames in os.walk(top):
+    for dirpath, dirnames, filenames in paths.walk_tree(top):
         rel_dir = pathlib.Path(dirpath).relative_to(root).as_posix() + "/"
         dirnames[:] = sorted(
             d

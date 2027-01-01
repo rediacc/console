@@ -2,6 +2,7 @@
 
 import datetime
 import http.client
+import ipaddress
 import json
 import subprocess
 from collections.abc import Callable
@@ -178,7 +179,7 @@ def test_the_rule_blocks_without_a_custom_response():
         assert '"%s"' % host in expr
     # The exemption that keeps ops-telemetry-probe.yml working, and nothing wider.
     assert 'http.request.method eq "GET"' in expr
-    assert '"/account/api/v1/health" "/v1/health"' in expr
+    assert '"/account/api/v1/health" "/v1/health" "/account/api/v1/portal/me"' in expr
 
 
 def test_add_past_the_limit_evicts_the_oldest():
@@ -389,13 +390,13 @@ def test_each_ip_carries_its_add_time_in_the_rule_description():
     assert [ip for ip, _ in _stored(api)] == ["203.0.113.1", "203.0.113.2"]
 
 
-def test_an_ip_older_than_seven_days_is_dropped_before_adding():
+def test_an_ip_older_than_three_days_is_dropped_before_adding():
     api = FakeCloudflare()
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=6, hours=23)
+    CLOCK.advance(days=2, hours=23)
     _run(api, "add", "203.0.113.2")
     assert [ip for ip, _ in _stored(api)] == ["203.0.113.1", "203.0.113.2"]
-    CLOCK.advance(hours=2)  # .1 is now 7d 1h old, .2 is 2h old
+    CLOCK.advance(hours=2)  # .1 is now 3d 1h old, .2 is 2h old
     _run(api, "add", "203.0.113.3")
     assert [ip for ip, _ in _stored(api)] == ["203.0.113.2", "203.0.113.3"]
 
@@ -414,21 +415,21 @@ def test_expiry_applies_to_remove_and_clear_runs_too():
 def test_readding_a_live_ip_refreshes_its_stamp():
     api = FakeCloudflare()
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=5)
+    CLOCK.advance(days=2)
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=5)  # 10 days after the first add, 5 after the refresh
+    CLOCK.advance(days=2)  # 4 days after the first add, 2 after the refresh
     _run(api, "add", "203.0.113.2")
     stored = dict(_stored(api))
     assert set(stored) == {"203.0.113.1", "203.0.113.2"}
-    assert stored["203.0.113.1"] == CLOCK.now - datetime.timedelta(days=5)
+    assert stored["203.0.113.1"] == CLOCK.now - datetime.timedelta(days=2)
 
 
 def test_the_cap_counts_after_expiry():
     api = FakeCloudflare()
     for n in range(1, 6):
         _run(api, "add", "203.0.113.%d" % n)
-        CLOCK.advance(days=1)
-    CLOCK.advance(days=2)  # .1 is 7d old and .2 is 6d old at the next run: .1 expires
+        CLOCK.advance(hours=12)
+    CLOCK.advance(hours=13)  # .1 is 73h old and .2 is 61h old at the next run: .1 expires
     _run(api, "add", "203.0.113.9")
     ips = [ip for ip, _ in _stored(api)]
     assert ips == ["203.0.113.%d" % n for n in (2, 3, 4, 5, 9)]  # five, none evicted
@@ -481,7 +482,7 @@ def test_readding_inside_a_slash_64_refreshes_that_one_entry():
     api = FakeCloudflare()
     _run(api, "add", "2001:db8:1:2:aaaa::1")
     _run(api, "add", "203.0.113.1")
-    CLOCK.advance(days=3)
+    CLOCK.advance(days=2)
     _run(api, "add", "2001:db8:1:2:bbbb::2")
     stored = dict(_stored(api))
     assert list(stored) == ["203.0.113.1", "2001:db8:1:2::/64"]
@@ -685,10 +686,15 @@ def test_main_preflight_returns_zero_without_credentials(monkeypatch):
     assert ba.main(["preflight"]) == 0
 
 
-STRIPE_WEBHOOK = "/account/api/v1/webhooks/stripe"
-
-
-def _blocked(expr: str, *, method: str, path: str, ip: str, host: str = BENCH_HOST) -> bool:
+def _blocked(
+    expr: str,
+    *,
+    method: str,
+    path: str,
+    ip: str,
+    host: str = BENCH_HOST,
+    at: datetime.datetime | None = None,
+) -> bool:
     """Evaluate the rule expression for one request by its own clauses: the rule is `(host) and (not ip) and (not (...exempt...))`, and a request is blocked when every clause holds."""
     clauses = expr[1:-1].split(") and (")
     for clause in clauses:
@@ -696,6 +702,9 @@ def _blocked(expr: str, *, method: str, path: str, ip: str, host: str = BENCH_HO
             holds = '"%s"' % host in clause
         elif clause.startswith("not ip.src in"):
             holds = ip not in clause[clause.index("{") + 1 : clause.index("}")].split()
+        elif clause.startswith("not (http.host eq"):
+            assert at is not None, "a rule with a door is judged at a time"
+            holds = not _through_the_door("(%s)" % clause, host=host, ip=ip, at=at)
         elif clause.startswith("not ("):
             exempt = False
             for alt in clause[len("not (") : -1].split(" or "):
@@ -715,36 +724,34 @@ def _blocked(expr: str, *, method: str, path: str, ip: str, host: str = BENCH_HO
     return True
 
 
-def test_the_rule_admits_only_a_post_of_the_exact_stripe_webhook_path():
-    """Stripe's deliveries come from rotating AWS addresses; the handler verifies Stripe-Signature, so the exact path is open to POST from any IP and nothing broader."""
+def test_the_rule_exempts_only_a_get_of_the_health_paths():
+    """ops-telemetry-probe.yml probes the health paths from runners with no fixed IP, so a GET of exactly those is open from any address and nothing broader is."""
     expr = ba.expression(HOSTS, ["198.51.100.7"])
     stranger = "203.0.113.9"
-    assert not _blocked(expr, method="POST", path=STRIPE_WEBHOOK, ip=stranger)
-    assert _blocked(expr, method="POST", path="/account/api/v1/auth/login", ip=stranger)
-    assert _blocked(expr, method="POST", path=STRIPE_WEBHOOK + "/x", ip=stranger)
-    assert _blocked(expr, method="POST", path="/account/api/v1/webhooks", ip=stranger)
-    assert _blocked(expr, method="GET", path=STRIPE_WEBHOOK, ip=stranger)
-    assert _blocked(expr, method="PUT", path=STRIPE_WEBHOOK, ip=stranger)
     assert not _blocked(expr, method="GET", path="/v1/health", ip=stranger)
-    # The rule covers both bench hosts with the same exemption.
-    assert not _blocked(
-        expr, method="POST", path=STRIPE_WEBHOOK, ip=stranger, host=PROXY_BENCH_HOST
+    assert not _blocked(expr, method="GET", path="/account/api/v1/health", ip=stranger)
+    assert not _blocked(expr, method="GET", path="/account/api/v1/portal/me", ip=stranger)
+    assert _blocked(expr, method="POST", path="/account/api/v1/portal/me", ip=stranger)
+    assert _blocked(expr, method="GET", path="/account/api/v1/portal/me/x", ip=stranger)
+    assert _blocked(expr, method="POST", path="/v1/health", ip=stranger)
+    assert _blocked(expr, method="GET", path="/v1/health/x", ip=stranger)
+    assert _blocked(expr, method="POST", path="/account/api/v1/auth/login", ip=stranger)
+    assert _blocked(expr, method="POST", path="/account/api/v1/webhooks/stripe", ip=stranger), (
+        "the retired Stripe webhook route is no longer exempt"
     )
+    # The rule covers both bench hosts with the same exemption.
+    assert not _blocked(expr, method="GET", path="/v1/health", ip=stranger, host=PROXY_BENCH_HOST)
 
 
-def test_an_allowlisted_ip_passes_login_root_and_the_stripe_webhook():
+def test_an_allowlisted_ip_passes_login_and_root():
     expr = ba.expression(HOSTS, ["198.51.100.7"])
-    for method, path in (
-        ("POST", "/account/api/v1/auth/login"),
-        ("GET", "/"),
-        ("POST", STRIPE_WEBHOOK),
-    ):
+    for method, path in (("POST", "/account/api/v1/auth/login"), ("GET", "/")):
         assert not _blocked(expr, method=method, path=path, ip="198.51.100.7")
 
 
 def test_with_no_ips_only_the_exempt_requests_pass():
     expr = ba.expression(HOSTS, [])
-    assert not _blocked(expr, method="POST", path=STRIPE_WEBHOOK, ip="203.0.113.9")
+    assert not _blocked(expr, method="GET", path="/v1/health", ip="203.0.113.9")
     assert _blocked(expr, method="POST", path="/account/api/v1/auth/login", ip="203.0.113.9")
 
 
@@ -779,10 +786,12 @@ def test_a_first_write_includes_every_pin_first():
     assert _stored_ips(_pinned_rule_api()) == [PIN4, PIN6, "198.51.100.7"]
 
 
-def test_a_pinned_entry_survives_thirty_days_and_a_full_rotating_list():
+def test_a_pinned_entry_survives_fifteen_days_and_a_full_rotating_list():
     api = _pinned_rule_api()
     for day in range(30):
-        CLOCK.advance(days=1)
+        CLOCK.advance(
+            hours=12
+        )  # two runs a day, so the newest five stay inside the three-day expiry
         assert _run(api, "add-current", detect=lambda d=day: ["203.0.113.%d" % d]) == 0
     stored = _stored_ips(api)
     assert stored[:2] == [PIN4, PIN6]
@@ -929,3 +938,137 @@ def test_the_committed_tree_lists_every_regional_account_and_proxy_host():
     for region in ("us", "asia"):
         assert f"bench-{region}.rediacc.cloud" in found
         assert f"proxy.bench-{region}.rediacc.cloud" in found
+
+
+def test_a_stored_job_token_skips_the_profile_reexec(monkeypatch):
+    for name in ("CF_MANAGEMENT_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL", "REDIACC_BWS_PROFILES"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("CF_JOB_TOKEN", "stored")
+    assert ba._reexec_under_profile(["list"]) is None
+
+
+def test_is_edge_block_tells_cloudflares_block_from_an_api_refusal():
+    assert ba.is_edge_block(403, {}, "<title>Attention Required! | Cloudflare</title>")
+    assert ba.is_edge_block(403, {"CF-Mitigated": "block"}, b"")
+    assert ba.is_edge_block(403, {}, b"error code: 1020")
+    assert not ba.is_edge_block(403, {}, '{"error": "Not your organization"}')
+    assert not ba.is_edge_block(401, {"cf-mitigated": "block"}, "")
+    assert not ba.is_edge_block(403, None, b"")
+
+
+class StampDroppingCloudflare(FakeCloudflare):
+    """A Cloudflare that stores the expression whole but cuts the description back to its marker."""
+
+    def request(self, method, path, body=None):
+        if body is not None and "description" in body:
+            body = {**body, "description": ba.RULE_DESCRIPTION}
+        elif body is not None and "rules" in body:
+            body = {"rules": [{**r, "description": ba.RULE_DESCRIPTION} for r in body["rules"]]}
+        return super().request(method, path, body)
+
+
+def test_a_write_whose_ips_read_back_is_a_success_even_when_stamps_are_not_kept(capsys, caplog):
+    PINS[:] = [PIN4, PIN6]
+    api = StampDroppingCloudflare()
+    assert _run(api, "add-current") == 0
+    assert set(ba.ips_of(api.mine()[0]["expression"])) == {PIN4, PIN6, "198.51.100.7"}
+    assert "after writing" not in capsys.readouterr().err + caplog.text
+
+
+def test_a_write_whose_ips_do_not_read_back_is_still_a_failure():
+    class Lossy(FakeCloudflare):
+        def request(self, method, path, body=None):
+            answer = super().request(method, path, body)
+            if method == "PUT":
+                self.ruleset["rules"][0]["expression"] = ba.expression(HOSTS, ["192.0.2.1"])
+            return answer
+
+    with pytest.raises(ba.AccessError, match="after writing"):
+        _run(Lossy(), "add-current")
+
+
+MCP = "mcp." + BENCH_HOST
+START = datetime.datetime(2026, 12, 25, 7, 0, tzinfo=datetime.UTC)
+
+
+def _minutes(n: int) -> Callable[[], datetime.datetime]:
+    return lambda: START + datetime.timedelta(minutes=n)
+
+
+def _through_the_door(expr: str, *, host: str, ip: str, at: datetime.datetime) -> bool:
+    """Whether the rule's own door clause lets this request pass, read clause by clause as Cloudflare does."""
+    found = ba.DOOR_RE.search(expr)
+    return (
+        found is not None
+        and host == found.group(1)
+        and any(ipaddress.ip_address(ip) in ipaddress.ip_network(r) for r in found.group(2).split())
+        and at.timestamp() < int(found.group(3))
+    )
+
+
+@pytest.fixture
+def door_api(monkeypatch):
+    monkeypatch.setattr(ba, "bench_hosts", lambda _root=None: [*HOSTS, MCP])
+    api = FakeCloudflare()
+    ba.run("add", "198.51.100.7", api, clock=_minutes(0))
+    return api
+
+
+def test_the_door_lets_one_client_reach_one_host_for_a_time(door_api, capsys):
+    assert ba.run("open-door", "claude", door_api, clock=_minutes(0)) == 0
+    (rule,) = door_api.mine()
+    expr = rule["expression"]
+    inside, outside = "160.79.104.9", "203.0.113.9"
+    soon = START + datetime.timedelta(minutes=ba.DOOR_MINUTES - 1)
+    late = START + datetime.timedelta(minutes=ba.DOOR_MINUTES)
+    call = {"method": "POST", "path": "/g/abc"}
+    assert not _blocked(expr, host=MCP, ip=inside, at=soon, **call)
+    assert _blocked(expr, host=MCP, ip=inside, at=late, **call), "it shuts itself"
+    assert _blocked(expr, host=MCP, ip=outside, at=soon, **call)
+    assert _blocked(expr, host=BENCH_HOST, ip=inside, at=soon, **call)
+    assert not _blocked(expr, host=BENCH_HOST, ip="198.51.100.7", at=soon, **call)
+    assert ba.ips_of(expr) == [ip for ip, _ in ba.current_entries(door_api) or []]
+    assert ba.ips_of(expr)[-1] == "198.51.100.7"
+    assert ba.ips_of(expr)[:-1] == ba.load_pinned()
+    assert "until 2026-12-25T09:00:00Z" in capsys.readouterr().out
+
+
+def test_close_door_leaves_the_rule_as_it_was_before(door_api):
+    before = door_api.mine()[0]["expression"]
+    ba.run("open-door", "claude", door_api, clock=_minutes(1))
+    assert door_api.mine()[0]["expression"] != before
+    ba.run("close-door", None, door_api, clock=_minutes(2))
+    assert door_api.mine()[0]["expression"] == before
+
+
+@pytest.mark.parametrize(("minute", "still"), [(30, True), (ba.DOOR_MINUTES + 1, False)])
+def test_another_verb_keeps_an_open_door_and_drops_one_that_ran_out(door_api, minute, still):
+    ba.run("open-door", "claude", door_api, clock=_minutes(0))
+    ba.run("add", "198.51.100.8", door_api, clock=_minutes(minute))
+    expr = door_api.mine()[0]["expression"]
+    assert (ba.DOOR_RE.search(expr) is not None) is still
+    assert ba.ips_of(expr)[-2:] == ["198.51.100.7", "198.51.100.8"]
+
+
+def test_the_door_is_refused_for_an_unknown_client_and_without_the_rule(door_api):
+    with pytest.raises(ba.AccessError, match="known: claude"):
+        ba.run("open-door", "cursor", door_api, clock=_minutes(0))
+    for verb, argument in (("open-door", "claude"), ("close-door", None)):
+        with pytest.raises(ba.AccessError, match="no bench allowlist rule"):
+            ba.run(verb, argument, FakeCloudflare(), clock=_minutes(0))
+
+
+def test_a_door_that_cloudflare_did_not_store_is_an_error(door_api, monkeypatch):
+    real = door_api.request
+
+    def forgetful(method, path, body=None):
+        if body and "expression" in body:
+            body = {
+                **body,
+                "expression": body["expression"].split(") and (not (http.host")[0] + ")",
+            }
+        return real(method, path, body)
+
+    monkeypatch.setattr(door_api, "request", forgetful)
+    with pytest.raises(ba.AccessError, match="not as intended"):
+        ba.run("open-door", "claude", door_api, clock=_minutes(0))

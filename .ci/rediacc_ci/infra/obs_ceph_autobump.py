@@ -1,4 +1,4 @@
-"""Move the openSUSE Leap 16.0 Ceph pin to each new OBS build once ci-obs-mirror has captured it (PLAN-plan-per-pr-loop R1, operator /ask 2026-10-23 "Scheduled auto-bump").
+"""Move the openSUSE Leap 16.0 Ceph pin to each new OBS build once ci-obs-mirror has captured it (PLAN-plan-per-pr-loop R1, operator /r-ask 2026-10-23 "Scheduled auto-bump").
 
 OBS `filesystems:ceph:squid/16.0` keeps only its latest build and rebuilds every few days (2.98, 2.100, 2.103, 2.105 in October 2026). ci-obs-mirror captures every build within six hours, but the pin in private/renet still had to be moved by hand, and until it was the nightly's `OBS upstream serves the pin` step stayed red. This module is the two jobs of `.github/workflows/ops-obs-ceph-autobump.yml`:
 
@@ -57,7 +57,7 @@ PIN_REL = ".ceph-image-pin"
 LIVE_BRANCH_RE = re.compile(r"^[0-9]{4}-[0-9]+$")
 TASK_RE = re.compile(r"^`?PR-TASK:\s*([0-9a-f]{6,32})`?\s*$", re.MULTILINE)
 BUMP_RE = re.compile(r"^%s: (\S+) -> (\S+)$" % re.escape(ENTRY_ID), re.MULTILINE)
-CURRENT_RE = re.compile(r"^REFUSED %s: current\b" % re.escape(ENTRY_ID), re.MULTILINE)
+CURRENT_RE = re.compile(r"^REFUSED %s: already current\b" % re.escape(ENTRY_ID), re.MULTILINE)
 # Not one of rediacc_ci.ci.initialize.BOT_AUTHORS: those skip a push run's downstream jobs, and this commit is tested like any other.
 GIT_NAME = "rediacc obs-ceph-autobump"
 GIT_EMAIL = "obs-ceph-autobump@users.noreply.github.com"

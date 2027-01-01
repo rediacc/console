@@ -36,6 +36,7 @@ import { t } from '../../i18n/index.js';
 import { notFound } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
 import { configService } from './config-resources.js';
+import { storedGrandTag } from './grand-tag.js';
 import { updateSyncedConfig } from './synced-write.js';
 
 type DatastoreConfig = NonNullable<NonNullable<RdcConfig['resources']>['datastores']>[string];
@@ -135,6 +136,27 @@ export async function requireDatastoreHost(ref: string): Promise<string> {
   return host;
 }
 
+/**
+ * The machine whose renet knows a datastore, attached or not: its holder, else the one that held it last, else the
+ * home of a local pool. Undefined for a Ceph datastore that no machine ever held.
+ */
+export function datastoreHome(
+  { backend }: DatastoreConfig,
+  state: DatastoreState | undefined
+): string | undefined {
+  return (
+    state?.attachedTo ??
+    state?.lastHolder ??
+    (backend.kind === 'local' ? backend.machine : undefined)
+  );
+}
+
+/** {@link datastoreHome} for an offline operation, which needs the datastore detached; refuses when there is none. */
+export async function requireDatastoreHome(ref: string): Promise<string> {
+  const home = datastoreHome(await getDatastore(ref), at(await listDatastoreState(), ref));
+  return home ?? requireDatastoreHost(ref);
+}
+
 export async function recordDatastore(name: string, record: DatastoreConfig): Promise<void> {
   await updateSyncedConfig(configService.getEffectiveConfigName(), (cfg) => ({
     ...cfg,
@@ -184,8 +206,9 @@ export async function reposInDatastore(ref: string): Promise<string[]> {
     // Placement is a property of the FAMILY (every tag of a repo lives in the same datastore; a fork that moved is a different family). Report each tag so the operator sees exactly what a --force delete would take with it.
     const placement = family.placement;
     if (!placement || !('datastore' in placement) || placement.datastore !== ref) continue;
+    const grand = storedGrandTag(name, family);
     for (const tag of Object.keys(family.tags)) {
-      found.push(tag === family.grand ? name : `${name}:${tag}`);
+      found.push(tag === grand ? name : `${name}:${tag}`);
     }
   }
   return found.sort((a, b) => Number(a > b) - Number(a < b));

@@ -10,9 +10,9 @@ itself canonical, regardless of which implementation produced it).
 
 USAGE-ERROR TEXT IS NOT COMPARED. See `canonicalise_gpg_key`'s own docstring:
 the twin's `${1:?msg}` diagnostic embeds bash's own script path and interpreter
-line number, which `scripts/lib/shadow-gate.ts` classifies as CHATTER (no `::error::`/`✗`/`ERROR:` marker, no `path:line` shape), and which this port does not attempt to reproduce. Exit code 1 is the ported behaviour.
+line number, which the shadow gate (commit:bf054adcd4) classifies as CHATTER (no `::error::`/`✗`/`ERROR:` marker, no `path:line` shape), and which this port does not attempt to reproduce. Exit code 1 is the ported behaviour.
 
-K=5 LEDGER: `.ci/shadow/w7p6-canonicalise-gpg-key.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -481,3 +481,22 @@ def test_a_passphrase_on_argv_is_refused(tmp_path: pathlib.Path) -> None:
     assert proc.returncode == 2
     assert "RELEASE_GPG_PASSPHRASE" in proc.stderr
     assert PASSPHRASE not in proc.stderr
+
+
+def _agents_under(folder: pathlib.Path) -> list[str]:
+    listed = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, check=True)
+    return [ln for ln in listed.stdout.splitlines() if "gpg-agent" in ln and str(folder) in ln]
+
+
+def test_no_agent_outlives_the_call(
+    tmp_path: pathlib.Path, real_key: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The home of the tool is deleted, and an agent of it would hold the unlocked key for hours."""
+    homes = tmp_path / "homes"
+    homes.mkdir()
+    monkeypatch.setenv("TMPDIR", str(homes))
+    key = tmp_path / "key.asc"
+    key.write_text(_weld(real_key), encoding="utf-8")
+    done = _run_port(key, PASSPHRASE)
+    assert done.returncode == 10, done.stderr
+    assert _agents_under(homes) == []

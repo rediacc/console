@@ -1,0 +1,360 @@
+{
+  "title": "A full copy for every change",
+  "subtitle": "Development environments with Rediacc: how a fork copies an application with its data, and which rules real data needs.",
+  "audience": "For technical leads",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "production-and-copy.svg",
+      "alt": "Production and its fork side by side. Each has its own services, its own addresses and its own changes. Production has secrets, the fork starts without them. Both stand on the same shared data, which is stored once: application, files and databases at the moment of the fork."
+    },
+    "heading": "In short",
+    "points": [
+      "A repository is an application with its data on one encrypted disk image. A fork is a separate copy of it that shares unchanged data on the disk.",
+      "The copy is ready in seconds, for a small and for a large repository. The services then need their normal time to start, so measure this with your own application.",
+      "Repository secrets do not go into a fork unless you set a test value. A new fork can reach only image registries and name servers until you allow more.",
+      "Files and databases do go into it, with all personal data in them. Rediacc does not hide personal data. This guide shows a way to do it with your own script.",
+      "A fork is not a backup and not a second server. It uses the same disk, memory and processors as production."
+    ]
+  },
+  "pages": [
+    {
+      "title": "Code has branches. Data usually does not",
+      "lead": "A new branch of the code takes a moment. A database that fits to it often takes much longer.",
+      "blocks": [
+        {
+          "type": "text",
+          "text": [
+            "AI makes this more visible. In a survey of 1,155 developers, 87% say that AI helps them ship work faster. [^atlassian] Atlassian sells developer tools itself. Each change still needs a place where someone can try it.",
+            "Many teams share one staging system. With time, its versions and data become old. An error that needs real data then shows up only in production."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "The whole application",
+              "text": "Code, settings, files and databases should come from the same moment."
+            },
+            {
+              "title": "One copy for each task",
+              "text": "People who share a test system also share its errors. A copy must be cheap to throw away."
+            },
+            {
+              "title": "No way back into production",
+              "text": "A copy must not send mails to customers, charge a card or write into the real database."
+            },
+            {
+              "title": "Rules for real data",
+              "text": "A copy holds the same personal data as production, but often more people can open it."
+            }
+          ]
+        },
+        {
+          "type": "numbers",
+          "title": "Sensitive data outside production",
+          "items": [
+            {
+              "value": "84%",
+              "text": "of organizations allow exceptions from their data rules in these systems. [^perforce]"
+            },
+            {
+              "value": "43%",
+              "text": "had problems in an audit that involved sensitive data in these systems. [^perforce]"
+            },
+            {
+              "value": "34%",
+              "text": "had a breach or theft of sensitive data from these systems. [^perforce]"
+            }
+          ],
+          "after": "These systems are for development, tests and analysis. The survey asked 518 leaders in companies with at least 1,000 employees. [^perforce] Perforce sells software that hides sensitive data in copies."
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "Parts of the GDPR, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "Article 5(1)(b)",
+              "Collect personal data for a clear purpose. Do not use it later in a way that does not fit this purpose. [^gdpr]"
+            ],
+            [
+              "Article 5(1)(c)",
+              "Use only the personal data that is necessary for the purpose. [^gdpr]"
+            ],
+            [
+              "Article 25(2)",
+              "By default, use only what is necessary. This also covers how long data is kept and who can open it. [^gdpr]"
+            ],
+            [
+              "Article 32(1)",
+              "Protect personal data in a way that fits the risk. Encryption is named as an example. [^gdpr]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How a fork works",
+      "lead": "A fork is a new repository with its own identity. Only what you change in it takes new space.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "Make a copy and start it",
+          "lines": [
+            "rdc repo fork my-app --tag feature-x --up",
+            "# Which repositories, containers and addresses are on the machine?",
+            "rdc machine status server-1",
+            "# How much space do forks save by sharing data?",
+            "rdc machine status server-1 --storage-health"
+          ],
+          "after": "Production can keep running. On the default local storage, the copy is a reflink of the disk image: new metadata that points to the same blocks. [^btrfs] When one side writes, only that side gets new blocks."
+        },
+        {
+          "type": "table",
+          "title": "What comes along, and what does not",
+          "caption": "A new fork of a repository",
+          "head": ["Part", "In the fork"],
+          "rows": [
+            [
+              "Files, databases, images, volumes",
+              "All of them, as they were at the moment of the fork"
+            ],
+            ["Passwords in files, such as `.env`", "Copied too. This is a common trap"],
+            [
+              "Repository secrets",
+              "Not copied. For a direct fork, you can set a separate test value for each secret"
+            ],
+            [
+              "Docker and network",
+              "Its own Docker daemon and its own private addresses. A connection to an address of the parent ends at the fork's own services"
+            ],
+            [
+              "Web address",
+              "Its own address under the one of the parent, for services with a web route"
+            ],
+            [
+              "Outgoing connections",
+              "Only image registries and name servers, until you allow more"
+            ],
+            ["Limits for memory and processors", "The same as those of the parent"],
+            ["Disk key", "The same key as the parent"]
+          ]
+        },
+        {
+          "type": "text",
+          "title": "The state of the databases",
+          "text": [
+            "A fork of a running application is like the disk after a sudden power cut. Most databases with a journal, such as PostgreSQL and MySQL, repair this when they start. Data that was only in memory is missing. For a fully quiet state, stop the application with `rdc repo down` first."
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Do not believe a number, measure it",
+          "text": "The copy itself takes seconds. The start of the services and the space for a week of work depend on your application. Try it with your largest repository."
+        }
+      ]
+    },
+    {
+      "title": "Prepare real data before you share it",
+      "lead": "Rediacc has no function that hides personal data. This is one way to do it.",
+      "blocks": [
+        {
+          "type": "picture",
+          "file": "prepared-copy.svg",
+          "alt": "Production with real data leads to a first fork, where your script removes personal data. Only a few people use these two. The prepared fork is frozen as a commit that cannot change. From the commit come separate forks for development: feature A, feature B and a bug fix.",
+          "caption": "A commit is a frozen fork. It cannot be started or changed, only copied."
+        },
+        {
+          "type": "commands",
+          "title": "One prepared state, many copies",
+          "intro": "In this example, `mask.sh` is your own script, and `db` is the container with the database.",
+          "lines": [
+            "rdc repo fork my-app --tag prepared --up",
+            "rdc repo exec my-app:prepared -c db -- sh /scripts/mask.sh",
+            "# Stop the services, so that the state is quiet. Then freeze it",
+            "rdc repo down my-app:prepared",
+            "rdc repo commit my-app:prepared --message \"personal data removed\"",
+            "rdc repo branch my-app:prepared --branch dev-data",
+            "# Each task gets its own copy of this state",
+            "rdc repo checkout dev-data --from my-app:prepared --tag feature-x"
+          ],
+          "after": "Your script must know all places with personal data: tables, files, logs and search indexes. A database can also keep old rows for some time. [More about commits](${WK_SITE_ORIGIN}/en/docs/repo-branching)."
+        },
+        {
+          "type": "commands",
+          "title": "Keep the copy away from real services, then start it",
+          "lines": [
+            "# A copy of a commit has no secrets. Give it a test key, not the real one",
+            "rdc repo secret set my-app:feature-x --key PAYMENT_KEY --value - --current \"\"",
+            "# Allow one address. With \"none\" instead, it reaches nothing outside",
+            "rdc repo policy set my-app:feature-x --egress sandbox.example.com",
+            "rdc repo up my-app:feature-x"
+          ],
+          "after": "`--value -` reads the value from the standard input. The network rule covers the containers, the terminal and VS Code. [More](${WK_SITE_ORIGIN}/en/docs/repositories-secrets)."
+        },
+        {
+          "type": "list",
+          "title": "Before the first copy",
+          "items": [
+            "Move real passwords from `.env` files into repository secrets.",
+            "Use names of services in connection settings, not raw addresses.",
+            "Decide who may open a fork with real data, and how long."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Work, compare, keep or delete",
+      "lead": "You can also use these commands in a script or a build job.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "Work in the copy",
+          "lines": [
+            "rdc term connect my-app:feature-x",
+            "rdc vscode connect my-app:feature-x --browser",
+            "# So that a test does not slow down production",
+            "rdc repo policy set my-app:feature-x --memory-max 8G --cpu-max 2"
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "See what has changed",
+          "lines": [
+            "rdc repo diff my-app:feature-x",
+            "rdc repo diff my-app:feature-x --content config/app.yaml"
+          ],
+          "after": "This compares files, not rows of a database. A changed table shows up as a changed database file."
+        },
+        {
+          "type": "commands",
+          "title": "End it",
+          "lines": [
+            "# Usual way: bring the code and the migration to production, delete the copy",
+            "rdc repo delete my-app:feature-x",
+            "# Other way: the data of the fork replaces the data of production",
+            "rdc repo promote my-app:upgrade-test"
+          ],
+          "after": "`rdc repo promote` is for a tested upgrade, not for daily work. It stops both sides for the change and keeps the old production data as a fork. **What production has written since the fork is not in the new data.** Never promote a copy with removed personal data. [Read about upgrades first](${WK_SITE_ORIGIN}/en/docs/risk-free-upgrades)."
+        },
+        {
+          "type": "cards",
+          "title": "AI agents in a copy",
+          "items": [
+            {
+              "title": "What an agent may do",
+              "text": "When `rdc` detects an AI agent, the agent can work in forks. To change production, it needs a permission from a person and from the rules of the organization."
+            },
+            {
+              "title": "Where this ends",
+              "text": "These are rules in `rdc`. An agent that runs as your user can read the config file on your computer. It also reads every password that is in a file of the fork."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "On another machine",
+          "text": [
+            "A fork starts on the machine of its parent. To take load away from production, fork first, send the fork to another machine with `rdc repo push`, and restore it there with `rdc backup restore`. Do not restore while a push of it runs. This moves data over the network, so it takes time."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What a fork does not do",
+          "items": [
+            "**It does not remove personal data.** Without your own script, a developer works with the real data of real people.",
+            "**It copies only what is in the repository.** A database or a file store at another provider is not in it.",
+            "**It is not a hard border for people.** A fork has the disk key of its parent. A person whose config holds this key can also open a copy of the production disk. For a hard border, make a separate repository for development and load prepared data into it.",
+            "**It is not hidden.** If the machine has a public web address, the services of a fork can be opened there too. The application itself must ask for a login.",
+            "**It is not a backup.** Production and fork share blocks on one disk. If this disk breaks, both are lost.",
+            "**It shares the machine.** Each running fork needs its own memory. Without limits, a heavy test can slow down production.",
+            "**It costs space over time.** Commits and forks stay until someone deletes them. A backup plan leaves out the forks that your config knows, unless you add `--include-forks`. Forks that it does not know are still saved. A plan from an older version of `rdc`, such as `4.0.1`, still saves forks, with the data in them. Run `rdc backup schedule -m server-1` once after the update.",
+            "**It needs the account server.** A new fork gets a license from there.",
+            "**The web console that we host opens keys while it works.** With `rdc` on your computer, this does not happen. [What it opens](${WK_SITE_ORIGIN}/en/docs/security-model-console)."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "items": [
+            {
+              "question": "What exactly is in the copy?",
+              "why": "Ask for code, databases, files and settings, one by one."
+            },
+            {
+              "question": "In which state is the database after the copy?",
+              "why": "“Consistent” can mean different things."
+            },
+            {
+              "question": "Which passwords go into the copy?",
+              "why": "Ask for files and for managed secrets."
+            },
+            {
+              "question": "What can the copy reach on the network?",
+              "why": "Try to send a mail from it."
+            },
+            {
+              "question": "Who removes personal data?",
+              "why": "If the answer is “you”, plan the work."
+            },
+            {
+              "question": "What does the tenth copy cost?",
+              "why": "Ask for disk, memory and the price."
+            }
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "atlassian",
+      "title": "The State of Developer Experience in 2026",
+      "publisher": "Atlassian",
+      "year": "2026",
+      "place": "pages 6 and 24",
+      "url": "https://dam-cdn.atl.orangelogic.com/CDNLink/AT12P1R5.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "perforce",
+      "title": "High Confidence, Persistent Risk: Why Data Protection Isn’t Adding Up",
+      "publisher": "Perforce Delphix",
+      "year": "2026",
+      "place": "chapter of its yearly report on sensitive data, 2026 Edition, with the chapters “A Letter from the Authors” and “Respondents Snapshot”",
+      "url": "https://www.perforce.com/resources/pdx/state-of-data-compliance-and-security-report/high-confidence-persistent-risk",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Articles 5, 25 and 32",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "btrfs",
+      "title": "BTRFS documentation: Reflink",
+      "publisher": "BTRFS project",
+      "year": "read in 2026",
+      "url": "https://btrfs.readthedocs.io/en/latest/Reflink.html",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

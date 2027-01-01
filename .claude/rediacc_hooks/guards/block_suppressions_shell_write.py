@@ -14,7 +14,9 @@ SHAPE 3 OVER-REFUSES, and says so. A program that REMOVES markers names them too
 
 A WRITER'S OWN TEXT IS ITS CONTENT (review fc3f376a.2): `echo`, `printf`, `tee` and a file-less `cat` write their words as bash expands them plus their own heredoc, here-string or piped words (`shellscan.writer_text`), and a text the walk cannot expand is an unknown write, refused. Any other redirect into a code file is read with EVERY heredoc in the command, because its content is not on the command line; a command that writes a code file that way AND carries an unrelated heredoc naming a marker (a commit message, say) is refused, so split it into two commands.
 
-WHAT IT DOES NOT SEE: `cp`/`mv` of a file that already carries markers, `git apply`/`patch`, a script it cannot read at hook time, and code assembled at run time. `check:ci-inline-suppressions` sees all of them, because it reads the tree rather than the command.
+A COPY CARRIES ITS SOURCE (#52a62529): a `cp`/`mv`/`install`/`ln`/`rsync` onto a code file is judged as an overwrite with the source file's text (`copied_texts`, the source placed as block_user_only_command_shell_write places it), so `cp staging/x.txt a.py` with a marker in x.txt is refused while restoring a file with the markers it already holds passes. A `mv` of a code file moves markers the tree already counts and passes. A source this hook cannot read (an unexpanded word, a missing file, a directory) FAILS OPEN like a script by path, unless the command's own text names a marker: `printf <marker> > s.txt && cp s.txt a.py` is refused.
+
+WHAT IT DOES NOT SEE: `git apply`/`patch`, a script it cannot read at hook time, and code assembled at run time. `check:ci-inline-suppressions` sees all of them, because it reads the tree rather than the command.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`); it is judged by `test-block_suppressions.py` (the shared harness for both halves) and against its own DEFECT.
 
@@ -23,17 +25,20 @@ IT FAILS OPEN, LOUDLY, as its edit sibling does: a scanner that cannot be import
 
 import importlib
 import io
-import os
 import pathlib
 import re
 import sys
 import tokenize
 
 from rediacc_hooks import hookio, shellscan, syspath
+from rediacc_hooks.guards import block_user_only_command_shell_write as USER_ONLY
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_suppressions_shell_write", "EDGE_CASES", "_NQ", "_SC", "_TSI")
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
-ORDER = 58
+ORDER = 57
 
 # Planting `False` here drops shape 1, the redirect: `cat > a.py <<EOF` with a marker in the body goes through, and the redirect cases flip.
 DEFECT = ("if language is not None:", "if False:")
@@ -49,6 +54,8 @@ WRITERS = ("echo", "printf", "cat")
 WRITE_CODE = re.compile(
     r"open\([^)]*,\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]|write_text|write_bytes|\.write\(|writeFileSync"
     r"|appendFileSync|os\.replace|os\.rename|shutil\.(copy|move)"
+    # `fileinput` in place rewrites each file it reads with what the program prints (item #0462d302).
+    r"|\binplace\s*=\s*(?!False\b|0\b|None\b)"
 )
 # A program that RUNS text it was handed (review 13505e0b.2): for one of these the stdin is program text as well as data.
 # THE RULE (648366c8.1): stdin is program text unless the source can be classified as not evaluating it. In Python, Perl and Ruby an evaluator is ordinarily reached by a NAME, so a source naming none of `_RUNS_TEXT` is classified. That is a reading of the plain spelling, not a proof: a name assembled at run time (`getattr(__builtins__, 'ex' + 'ec')`) is not seen, and such a program's stdin is read as data. JavaScript has plain spellings that name nothing a list can hold (a bare `Function(...)` call, `import('data:...')`, `x.constructor.constructor(...)`), beside the ones the list does hold (`new Function`), so no JavaScript program is classified and every one of `_UNCLASSIFIED` that is fed anything is read as running it.
@@ -83,55 +90,6 @@ Instead:
     is refused here.
 """
 
-_NQ = "# noq" + "a"
-_TSI = "@ts-ignor" + "e"
-_SC = "# shellcheck disabl" + "e"
-
-EDGE_CASES = [
-    (
-        "a heredoc writing a python file with a marker",
-        "cat > /r/x.py <<'EOF'\nimport os  %s: F401\nEOF" % _NQ,
-    ),
-    ("an append to a shell script", "echo '%s=SC2086' >> scripts/x.sh" % _SC),
-    ("tee into a TS file", "printf '// %s\\n' | tee src/a.ts" % _TSI),
-    ("sed -i adding a marker", "sed -i 's/x = 1/x = 1  %s: B010/' a.py" % _NQ),
-    ("sed -i appending a marker line", "sed -i '/^import/a %s: E402' a.py" % _NQ),
-    (
-        "python -c writing a marker",
-        "python3 -c \"open('a.py','a').write('x = 1  %s: B010')\"" % _NQ,
-    ),
-    (
-        "python heredoc writing a marker",
-        "python3 - <<'EOF'\nimport pathlib\npathlib.Path('a.py').write_text('x = 1  %s: B010\\n')\nEOF"
-        % _NQ,
-    ),
-    ("inside sh -c", "sh -c \"echo 'x = 1  %s: B010' >> a.py\"" % _NQ),
-    # CONTROLS.
-    ("sed -i removing a marker", "sed -i 's/  %s: B010//' a.py" % _NQ),
-    ("echo to the terminal", "echo 'never write %s: B010'" % _NQ),
-    (
-        "a commit message heredoc naming the marker",
-        "git commit -F - <<'EOF'\nfix: drop the %s: B010 swaps\nEOF" % _NQ,
-    ),
-    (
-        "a heredoc into a Markdown file",
-        "cat > docs/x.md <<'EOF'\nNever write `%s: B010`.\nEOF" % _NQ,
-    ),
-    ("grep for markers", "grep -rnP '%s' .ci" % _NQ),
-    (
-        "a python program that only reads",
-        "python3 -c \"print(open('a.py').read().count('%s'))\"" % _NQ,
-    ),
-    ("an unrelated redirect", "echo hello > /tmp/out.txt"),
-    ("a heredoc python file with no marker", "cat > /r/x.py <<'EOF'\nimport os\nEOF"),
-    # #503f0ba8: a command `npx` or `find -exec` LAUNCHES is judged as a run of its own.
-    (
-        "sed -i launched by find -exec on the *.py it names",
-        "find . -name '*.py' -exec sed -i 's/$/  %s: E501/' {} +" % _NQ,
-    ),
-    ("a launched grep only reads", "find . -name '*.py' -exec grep -n '%s' {} +" % _NQ),
-]
-
 
 def _engine():
     root = hookio.repo_root()
@@ -150,17 +108,6 @@ def _language(engine, target, content):
     return engine.language_for(target, head)
 
 
-def _abs(target, run_cwd, cwd):
-    # A kept `<name>/..` pair is read where the disk resolves it (review 2925782e.1), so the baseline counted is the file the write replaces.
-    run_cwd = shellscan.write_directory(run_cwd, cwd)
-    base = (
-        cwd
-        if run_cwd is None
-        else (run_cwd if os.path.isabs(run_cwd) else os.path.join(cwd, run_cwd))
-    )
-    return target if os.path.isabs(target) else os.path.normpath(os.path.join(base, target))
-
-
 def _disk_counts(engine, path, language):
     try:
         with open(path, encoding="utf-8", errors="surrogateescape") as handle:
@@ -169,14 +116,9 @@ def _disk_counts(engine, path, language):
         return engine.count_markers("", language)
 
 
-def _operands(argv):
-    """`run.argv` is the ARGUMENTS, without the command name."""
-    return [a for a in argv if not (a.startswith("-") and len(a) > 1)]
-
-
 def _run_operands(run, argv):
-    """`_operands`, with a `find -exec` run's `{}` read as what the find names (#503f0ba8): `find . -name '*.py' -exec sed -i ... {} +` edits the `*.py` files, so the find's own words (`run.feed`) stand in for `{}`. Every word counts, which over-reads, never under-reads, the files touched."""
-    ops = _operands(argv)
+    """`shellscan.plain_operands`, with a `find -exec` run's `{}` read as what the find names (#503f0ba8): `find . -name '*.py' -exec sed -i ... {} +` edits the `*.py` files, so the find's own words (`run.feed`) stand in for `{}`. Every word counts, which over-reads, never under-reads, the files touched."""
+    ops = shellscan.plain_operands(argv)
     if (
         run.launch is not None
         and run.launch.launcher == "find"
@@ -188,6 +130,21 @@ def _run_operands(run, argv):
         # What xargs reads becomes this command's words, appended or put where its marker stands, whatever the marker is (`shellscan.xargs_fed_operands`): `echo a.py | xargs sed -i ...` named no file among sed's own words and was allowed.
         ops = shellscan.xargs_fed_operands(run, ops)
     return ops
+
+
+def copied_texts(run, cwd):
+    """`(source word, text or None)` for each file a copier run copies (`shellscan.run_copies` over the expanded words), read where block_user_only_command_shell_write places a copy's source (`_abs`), its first 4 MiB; None is a source this hook cannot read."""
+    copies = shellscan.run_copies(run, run.xargv, cwd)
+    out: list[tuple[str, str | None]] = []
+    for source in copies[0] if copies is not None else ():
+        try:
+            path = USER_ONLY._abs(source, shellscan.write_directory(run.cwd, cwd), cwd)
+            with open(path, encoding="utf-8", errors="surrogateescape") as handle:
+                out.append((source, handle.read(1 << 22)))
+        except (OSError, ValueError):
+            # ValueError: a word carrying a NUL byte (an unexpanded or binary operand) names no file this hook can read.
+            out.append((source, None))
+    return out
 
 
 def _python_strings(source):
@@ -208,15 +165,16 @@ def _render(engine, grew):
     return ", ".join(engine.render_marker(kind, code) for kind, code, _b, _a in grew)
 
 
-_redirects = shellscan.analysis_redirects
+# The `shellscan.write_records` readings whose content is the run's text: an output redirect (`>`, `>>`) and a `tee`. A record's `path` is where the write lands (a kept `<name>/..` pair placed where the disk resolves it, review 2925782e.1), so the baseline counted is the file the write replaces, and its `append` says whether the file's own markers stay.
+_TEXT_WRITES = frozenset(("redirect", "append", "tee"))
 
 
-def _offending(engine, cmd, cwd):
-    """A one-line description of the first marker-adding write in `cmd`, or ""."""
-    analysis = shellscan._analyse(cmd)
+def _offending(engine, cmd, cwd, records=None):
+    """A one-line description of the first marker-adding write in `cmd`, or "". `records` is the chain's one walk (`shellscan.event_write_records`); without it the walk is made here."""
+    if records is None:
+        records = shellscan.write_records(cmd, cwd)
     # A nested heredoc's offsets index its payload, not `cmd` (#78afdc0b): the body is read from its own text.
     bodies = shellscan.heredoc_bodies(cmd)
-    appends = {target for op, target in _redirects(analysis) if op in (">>", "&>>")}
     # What a `tee` writes is its UPSTREAM stage's output; read as every writer's arguments in the command, plus the heredocs.
     # THE LAUNCHED COMMANDS TOO (#503f0ba8): a `sed -i` or an interpreter that `find -exec` or `npx -c` starts writes the same files, so the runs are `shellscan.every_run`.
     runs = shellscan.every_run(cmd)
@@ -230,8 +188,10 @@ def _offending(engine, cmd, cwd):
         written = shellscan.writer_text(run, cmd) if pure else ""
         # A pure writer's text carries its own heredoc or feed; any other redirect (`python3 gen.py > a.py`) is read with every heredoc in the command, as before.
         content = (written or "") if pure else "\n".join(bodies)
-        targets = shellscan.redirect_targets(run) + (_operands(argv) if name == "tee" else [])
-        for target in targets:
+        for write in records:
+            if write.run is not run or write.how not in _TEXT_WRITES:
+                continue
+            target = write.word
             language = _language(engine, target, content)
             if language is not None and pure and written is None:
                 return "a write of text this hook cannot read into %s (%s)" % (
@@ -240,15 +200,27 @@ def _offending(engine, cmd, cwd):
                 )
             if language is not None:
                 new = engine.count_markers(content, language)
-                appending = target in appends or (name == "tee" and "-a" in argv)
                 old = (
                     engine.count_markers("", language)
-                    if appending
-                    else _disk_counts(engine, _abs(target, run.cwd, cwd), language)
+                    if write.append
+                    else _disk_counts(engine, write.path, language)
                 )
                 grew = engine.growth(old, new)
                 if grew:
                     return "%s into %s" % (_render(engine, grew), target)
+        for write in records:
+            language = engine.language_for(write.path) if write.run is run else None
+            if write.how != "copy" or language is None:
+                continue
+            for source, text in copied_texts(run, cwd):
+                if text is None and _PREFILTER.search(cmd):
+                    return "a copy of %s, unreadable here, into %s" % (source, write.word)
+                if text is None or (name == "mv" and engine.language_for(source)):
+                    continue
+                old = _disk_counts(engine, write.path, language)
+                grew = engine.growth(old, engine.count_markers(text, language))
+                if grew:
+                    return "%s copied from %s into %s" % (_render(engine, grew), source, write.word)
         # In place is sed's or perl's own option parse (review 3f53e99e.2 sweep): `sed -Ei` and `perl -pi -e` are in place.
         edit = shellscan.in_place_edit(run)
         if edit is not None and any(engine.language_for(a) for a in _run_operands(run, argv)):
@@ -326,20 +298,19 @@ def run(ev):
     cmd = ev.field("tool_input", "command")
     if not cmd:
         return hookio.ALLOW
-    # A script run by path names no marker in the command text (#f3f36655), so such a command is let through only when a script it runs names one; the scanner is loaded for nothing else.
+    # A script run by path (#f3f36655) or a copy's source (#52a62529) names no marker in the command text, so such a command is let through only when a script it runs or a file it copies names one; the scanner is loaded for nothing else.
+    cwd = ev.default(("cwd",), str(hookio.repo_root()))
+    copied = [t for r in shellscan.every_run(cmd) for _s, t in copied_texts(r, cwd) if t]
     if not _PREFILTER.search(cmd) and not any(
-        _PREFILTER.search(text)
-        for text in shellscan.interpreter_scripts(
-            cmd, ev.default(("cwd",), str(hookio.repo_root()))
-        )
+        _PREFILTER.search(text) for text in [*shellscan.interpreter_scripts(cmd, cwd), *copied]
     ):
         return hookio.ALLOW
     try:
-        root, engine = _engine()
+        _root, engine = _engine()
     except (ImportError, OSError, RuntimeError, SyntaxError) as exc:
         ev.warn(UNEXAMINED % exc)
         return hookio.ALLOW
-    what = _offending(engine, cmd, ev.default(("cwd",), str(root)))
+    what = _offending(engine, cmd, cwd, shellscan.event_write_records(ev))
     if not what:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % (what, cmd.split("\n", 1)[0][:160]))

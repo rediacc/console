@@ -16,7 +16,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Monitoring
 
-So your app is deployed and backed up. Now keep it healthy. That's what rdc does. `rdc` gives you the full picture of any server (health, containers, repos) from your laptop.
+So your app is deployed and backed up. Now keep it healthy. That's what `rdc` does. `rdc` gives you the full picture of any server (health, containers, repos) from your laptop.
 
 ## Three things you can check
 
@@ -44,11 +44,11 @@ You see every repo: its size, mount status, Docker status, and disk usage.
 
 <TutorialStep number={4} />
 
-`query` with no flags gives you the full picture: system info, repos, and containers. Add `--system`, `--containers`, `--repositories`, `--services`, `--network`, or `--block-devices` to narrow it to just that section.
+`rdc machine status` with no flags gives you the full picture: system info, repos, and containers. Add `--system`, `--containers`, `--repositories`, `--services`, `--network`, or `--block-devices` to narrow it to just that section.
 
 ## Local sanity check
 
-`rdc doctor` checks your local setup (Node, SSH key, `renet`, Docker), independent of any specific server:
+`rdc doctor` checks your local setup (Node, SSH key, the Rediacc agent, Docker), independent of any specific server:
 
 <TutorialStep number={5} />
 

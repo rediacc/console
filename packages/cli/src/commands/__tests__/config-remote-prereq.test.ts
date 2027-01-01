@@ -1,5 +1,5 @@
 /**
- * `rdc config remote enable` states and checks the portal prerequisites
+ * `rdc vault enable` states and checks the portal prerequisites
  * (signed in, two-factor authentication, a recently verified session) BEFORE it
  * prints or opens any portal URL. A missing 2FA used to surface only mid-flow in
  * the browser (operator report, 2026-09-24). With no login token for the server
@@ -66,13 +66,13 @@ vi.mock('../../utils/secure-storage.js', () => ({
 
 vi.mock('node:child_process', () => ({ execFile: mockExecFile }));
 
-const { registerRemoteCommands } = await import('../config-remote.js');
+const { registerVaultCommands } = await import('../config-remote.js');
 
 async function runEnable(...flags: string[]) {
   const program = new Command();
   program.exitOverride();
-  registerRemoteCommands(program.command('config'));
-  await program.parseAsync(['node', 'rdc', 'config', 'remote', 'enable', ...flags]);
+  registerVaultCommands(program);
+  await program.parseAsync(['node', 'rdc', 'vault', 'enable', ...flags]);
 }
 
 const REQS_PATH = '/account/api/v1/configs/enable-requirements';
@@ -113,7 +113,7 @@ beforeEach(() => {
   mockExecFile.mockReset();
 });
 
-describe('config remote enable: prerequisites before the portal URL', () => {
+describe('vault enable: prerequisites before the portal URL', () => {
   it('refuses without 2FA, naming the account and the settings page, before any URL', async () => {
     loggedIn();
     routeFetch({ email: 'op@example.com', totpEnabled: false, configServiceAvailable: true });
@@ -129,7 +129,7 @@ describe('config remote enable: prerequisites before the portal URL', () => {
     expect(msg).toContain('op@example.com');
     expect(msg).toContain('Two-factor authentication (TOTP)');
     expect(msg).toContain(`${API}/account/settings`);
-    expect(msg).toContain('rdc config remote enable');
+    expect(msg).toContain('rdc vault enable');
     expect(msg).not.toContain('not available');
     expect(urlPrinted()).toBe(false);
     expect(mockExecFile).not.toHaveBeenCalled();
@@ -177,7 +177,7 @@ describe('config remote enable: prerequisites before the portal URL', () => {
     expect(urlPrinted()).toBe(false);
     expect(mockExecFile).not.toHaveBeenCalled();
     const msg = errorText();
-    expect(msg).toContain('rdc subscription login');
+    expect(msg).toContain('rdc auth login');
     expect(msg).toContain(API);
   });
 
@@ -206,7 +206,7 @@ describe('config remote enable: prerequisites before the portal URL', () => {
     await runEnable();
 
     expect(mockFetch).not.toHaveBeenCalled();
-    expect(errorText()).toContain('rdc subscription login');
+    expect(errorText()).toContain('rdc auth login');
     expect(urlPrinted()).toBe(false);
   });
 

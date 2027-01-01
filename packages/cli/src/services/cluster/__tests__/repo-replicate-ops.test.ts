@@ -11,12 +11,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ReplicaSet } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { issueFreeRepoLicense } from '../../account/free-license.js';
 import { configService } from '../../config/config-resources.js';
 import { outputService } from '../../core/output.js';
 import { setCommandJobDeps } from '../../jobs/command-job.js';
 import { runTicketSteps, type StepRunnerDeps } from '../../jobs/run-job.js';
 import { resolveStepHandler } from '../../jobs/steps.js';
 import { TicketStore } from '../../jobs/ticket-store.js';
+import { ensureForkLicense } from '../repo-replicate.js';
 import { removeReplicaSet, replicateRepo } from '../repo-replicate-ops.js';
 import { __setReplicateClock } from '../repo-replicate-phase.js';
 import { refreshReplicaSet } from '../repo-replicate-refresh.js';
@@ -38,6 +40,8 @@ const lic = vi.hoisted(() => ({
   issued: [] as string[],
   guid: 'guid-sqldb',
 }));
+/** What the cluster answers when it is asked for volumes. */
+const cluster = vi.hoisted(() => ({ exec: vi.fn() }));
 vi.mock('../../account/free-license.js', () => ({
   issueFreeRepoLicense: vi.fn(
     (machine: string, _config: unknown, _key: unknown, params: { datastoreId: string }) => {
@@ -62,17 +66,16 @@ vi.mock('../../account/license.js', () => ({
     )
   ),
 }));
-vi.mock('../../account/license-preflight.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../account/license-preflight.js')>()),
-  assertMachineSlotsAvailable: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../account/subscription-device-auth.js', () => ({
   authorizeSubscriptionViaDeviceCode: vi.fn(),
 }));
 vi.mock('../../machine/machine-connection.js', () => ({
   machineConnections: {
     acquire: vi.fn(() =>
-      Promise.resolve({ machine: {}, sshPrivateKey: 'key', sftp: {}, release: vi.fn() })
+      Promise.resolve({
+        ...{ machine: {}, sshPrivateKey: 'key', sftp: {}, release: vi.fn() },
+        ensure: () => Promise.resolve({ exec: cluster.exec }),
+      })
     ),
   },
 }));
@@ -345,7 +348,8 @@ afterEach(() => {
 function settleOwed(requestId: string, output?: string) {
   const ticket = store.find(requestId);
   if (!ticket) throw new Error('no such ticket');
-  return runTicketSteps(store, ticket, { state: 'succeeded', output }, stepDeps);
+  // By the client that still waits: whoever comes later is asked first (step-guards-records.test.ts).
+  return runTicketSteps(store, ticket, { state: 'succeeded', output }, stepDeps, { own: true });
 }
 
 /** The handler itself, past the claim: what a retake of a stale claim runs. */
@@ -375,6 +379,12 @@ function expectSettledCreate(): void {
 }
 
 describe('replicateRepo (create)', () => {
+  it('starts nothing for a value that is no plain name', async () => {
+    await expect(replicateRepo({ ...CREATE, pvc: 'data/x' })).rejects.toThrow('--pvc');
+    expect(names()).toEqual([]);
+    expect(set()).toBeUndefined();
+  });
+
   it('runs the fork, then per replica attach and open, then the publish, and records ready', async () => {
     await replicateRepo(CREATE);
 
@@ -408,7 +418,7 @@ describe('replicateRepo (create)', () => {
       machineName: 'cp1',
       params: {
         mount_path: '/mnt/rediacc-ds/ds-control-prod',
-        namespace: 'sqldb',
+        namespace: 'guid-sqldb',
         name: 'replicate-sqldb-replicas.yaml',
         cluster: 'prod',
         datastore: '/mnt/rediacc-ds/ds-data',
@@ -463,7 +473,7 @@ describe('replicateRepo (create)', () => {
     answer = undefined;
     const fork = replicaFork(model, calls[0]);
     const report = await settleOwed(
-      ticketOwing('replicateTail').requestId,
+      ticketOwing('replicateTail-guarded').requestId,
       'stdout' in fork ? fork.stdout : undefined
     );
 
@@ -478,7 +488,7 @@ describe('replicateRepo (create)', () => {
     answer = undefined;
     replicaFork(model, calls[0]);
 
-    await settleOwed(ticketOwing('replicateTail').requestId, undefined);
+    await settleOwed(ticketOwing('replicateTail-guarded').requestId, undefined);
 
     expect(names().filter((n) => n === 'replica_fork')).toHaveLength(2);
     expectSettledCreate();
@@ -504,7 +514,7 @@ describe('replicateRepo (create)', () => {
     expect(warnings.join('\n')).toContain('rdc repo replicate sqldb --replicas 2');
 
     // The owed step retaken on its own ticket issues nothing, and neither does a rerun.
-    const report = await settleOwed(ticketOwing('replicateTail').requestId);
+    const report = await settleOwed(ticketOwing('replicateTail-guarded').requestId);
     expect(report.failed).toEqual([]);
     expectSettledCreate();
     expect(lic.issued).toEqual(['id-1', 'id-2']);
@@ -527,7 +537,7 @@ describe('replicateRepo (create)', () => {
   it('a stale retake of the tail after the set is ready does nothing', async () => {
     await replicateRepo(CREATE);
     const before = calls.length;
-    const { params } = ticketOwing('replicateTail').steps?.[0] ?? {};
+    const { params } = ticketOwing('replicateTail-guarded').steps?.[0] ?? {};
     await runHandler('replicateTail', params);
     expect(calls.length).toBe(before);
   });
@@ -607,6 +617,7 @@ describe('replicateRepo (create)', () => {
 const seededSet: ReplicaSet = {
   repo: 'sqldb',
   repoGuid: 'guid-sqldb',
+  label: 'guid-sqldb-replicas',
   datastore: 'ds-data',
   cluster: 'prod',
   snapshot: OLD_SNAPSHOT,
@@ -653,7 +664,7 @@ describe('removeReplicaSet', () => {
     expect(calls[0]).toMatchObject({
       machineName: 'cp1',
       captureOutput: true,
-      params: { namespace: 'sqldb', replica_set: SET },
+      params: { namespace: 'guid-sqldb', replica_set: 'guid-sqldb-replicas' },
     });
     expect(calls[0].params.pod_ordinal).toBeUndefined();
     expect(calls[1]).toMatchObject({
@@ -663,6 +674,63 @@ describe('removeReplicaSet', () => {
     expect(calls[3].params).toMatchObject({ datastore: 'ds-data-sqldb-replicas-r1', remove: true });
     expect(calls[5].params).toMatchObject({ name: 'ds-data', snapshot: OLD_SNAPSHOT });
     expect(stored).toEqual({});
+  });
+
+  describe('of an earlier rdc, which marked it with its name alone', () => {
+    const without = (key: string, from: ReplicaSet) =>
+      Object.fromEntries(Object.entries(from).filter(([name]) => name !== key)) as ReplicaSet;
+    const old = without('label', seededSet);
+    const volume = (guid: string) => ({
+      spec: { local: { path: `/mnt/rediacc-ds/ds-data-x-r1/mounts/volumes/${guid}/data` } },
+    });
+    const answers = (...guids: string[]) =>
+      cluster.exec.mockResolvedValue(JSON.stringify({ items: guids.map(volume) }));
+    beforeEach(() => {
+      cluster.exec.mockReset();
+      seedPlaced();
+      stored = { [SET]: old };
+    });
+
+    it('goes by that mark, in the namespace it was made in, when all volumes with it are its own', async () => {
+      answers('guid-sqldb', 'guid-sqldb');
+      await removeReplicaSet('sqldb');
+      expect(cluster.exec.mock.calls[0][0]).toMatch(
+        /renet kube --mount-path \S+ -- get persistentvolume --selector \S*replica-set=sqldb-replicas\S* -o json$/
+      );
+      expect(calls[0].params).toMatchObject({ namespace: 'sqldb', replica_set: SET });
+      expect(stored).toEqual({});
+    });
+
+    it('stays when another app has volumes with the same mark', async () => {
+      answers('guid-sqldb', 'guid-of-another');
+      await expect(removeReplicaSet('sqldb')).rejects.toThrow(/1 of the 2 volumes/);
+      expect(calls).toEqual([]);
+      expect(stored).toEqual({ [SET]: old });
+    });
+
+    it('stays when its record does not say which app it is of', async () => {
+      stored = { [SET]: without('repoGuid', old) };
+      answers('guid-sqldb');
+      await expect(removeReplicaSet('sqldb')).rejects.toThrow(/1 of the 1 volumes/);
+      expect(calls).toEqual([]);
+    });
+
+    it.each([
+      ['the cluster cannot be asked', () => cluster.exec.mockRejectedValue(new Error('no route'))],
+      ['its answer is none', () => cluster.exec.mockResolvedValue('{}')],
+    ])('stays when %s', async (_name, prepare) => {
+      prepare();
+      await expect(removeReplicaSet('sqldb')).rejects.toThrow(/did not say whose/);
+      expect(calls).toEqual([]);
+    });
+
+    it('is refreshed where it is, and one that was not finished is not gone on with', async () => {
+      await refreshReplicaSet('sqldb');
+      const bounce = calls.find((c) => c.functionName === 'kube_delete');
+      expect(bounce?.params).toMatchObject({ namespace: 'sqldb', replica_set: SET });
+      stored = { [SET]: { ...old, phase: 'placing' } };
+      await expect(replicateRepo(CREATE)).rejects.toThrow(/earlier version of rdc/);
+    });
   });
 
   it('is a no-op without a set', async () => {
@@ -710,7 +778,7 @@ describe('removeReplicaSet', () => {
     expect(stored?.[SET]).toEqual(seededSet);
 
     answer = undefined;
-    await settleOwed(ticketOwing('removeTail').requestId, 'deleted');
+    await settleOwed(ticketOwing('removeTail-guarded').requestId, 'deleted');
     expect(stored).toEqual({});
   });
 
@@ -786,7 +854,7 @@ describe('refreshReplicaSet (rolling one-at-a-time)', () => {
 
     answer = undefined;
     replicaFork(model, calls[0]);
-    await settleOwed(ticketOwing('refreshTail').requestId);
+    await settleOwed(ticketOwing('refreshTail-guarded').requestId);
     expectSettledRefresh();
   });
 
@@ -821,7 +889,7 @@ describe('refreshReplicaSet (rolling one-at-a-time)', () => {
     seedPlaced();
     await refreshReplicaSet('sqldb');
     const before = calls.length;
-    const { params } = ticketOwing('refreshTail').steps?.[0] ?? {};
+    const { params } = ticketOwing('refreshTail-guarded').steps?.[0] ?? {};
     await runHandler('refreshTail', params);
     expect(calls.length).toBe(before);
   });
@@ -878,5 +946,17 @@ describe('refreshReplicaSet (rolling one-at-a-time)', () => {
         });
       }
     }
+  });
+});
+
+it('a license is of the app whose id the set has, whatever its name means by now', async () => {
+  const config = { repositoryGuid: 'guid-app', grandGuid: 'guid-grand' };
+  vi.spyOn(configService, 'listRepositories').mockResolvedValue([
+    { name: 'desk:old', config },
+  ] as never);
+  await ensureForkLicense({ repo: 'desk', repoGuid: 'guid-app' }, 'ds:r1', 'w-1', 'id-9');
+  expect(vi.mocked(issueFreeRepoLicense).mock.lastCall?.[3]).toMatchObject({
+    repositoryGuid: 'guid-app',
+    grandGuid: 'guid-grand',
   });
 });

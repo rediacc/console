@@ -63,6 +63,8 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   // ── Directional flags whose long says nothing about the noun ────────────
   'datastore attach --to': ['machine'],
   'datastore fork --attach-to': ['machine'],
+  'repo import-check --to': ['machine'],
+  'repo fork --to': ['machine'],
   'repo push --to': ['machine'],
   'repo pull --from': ['machine'],
   'repo migrate --to': ['machine', 'cluster'],
@@ -73,16 +75,14 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   'repo checkout --from': ['repo'],
   'repo merge --from': ['repo'],
   'repo diff --base': ['repo'],
+  'repo route switch --to': ['repo'],
 
   // ── Longs outside the noun set that still bind a resource ─────────────── `--provision <provider>` names a configured cloudProviders entry to auto-provision the destination with.
   'repo push --provision': ['provider'],
   'repo migrate --provision': ['provider'],
-  // `--grand <name>` names the parent credential repository to share secrets
-  // with: a repo binding under a role name.
-  'repo admin template apply --grand': ['repo'],
 
   // ── Waivers: the long is in the noun set, the option binds no resource ──
-  'machine provider add --provider': {
+  'provider add --provider': {
     waived:
       'names the upstream registry source of a NEW provider being added (e.g. linode/linode), not a configured cloudProviders entry',
   },
@@ -99,6 +99,10 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   'backup strategy remove --destination': {
     waived:
       'a destination is a named sub-entry INSIDE the strategy being edited, not one of the contract resource kinds',
+  },
+  'blueprint install --repo': {
+    waived:
+      'names the NEW repository the app is installed in; there is no existing repository to pick from',
   },
   'backup restore --to': {
     waived:
@@ -166,7 +170,18 @@ export const SENSITIVE_BY_NAME: ReadonlySet<string> = new Set([
 export const SENSITIVE_OVERRIDES: Readonly<Record<string, boolean>> = {
   // The secret plaintext itself; `--key` beside it is just the secret's name.
   'repo secret set --value': true,
+  'machine add --password': true,
+  'backup store key set --key-id': true,
+  'backup store key set --secret': true,
+  'backup store key set --api-token': true,
 };
+
+/** Options that work only in the caller's own terminal, on a command an executor serves (ContractOption.proxyCapable). */
+export const TERMINAL_ONLY_OPTIONS: ReadonlySet<string> = new Set([
+  'machine add --ask-password',
+  'machine add --password-env',
+  'backup store key set --stdin',
+]);
 
 // ---------- Format hints (console picks a control, validates client-side) --
 
@@ -221,6 +236,8 @@ export const FORMAT_BY_NAME: Readonly<Record<string, FormatHint>> = {
   folder: 'path',
   'ssh-key': 'path',
   'renet-path': 'path',
+  'password-file': 'path',
+  'master-password-file': 'path',
   'datastore-path': 'path',
   apply: 'path',
   'server-archive': 'path',
@@ -240,6 +257,9 @@ export const FORMAT_OVERRIDES: Readonly<Record<string, FormatHint | null>> = {
   'vscode connect --local': 'port',
   // A JSON Pointer glob (/credentials/*), not a filesystem path.
   'config audit log --path': null,
+  // An address, or `none` to take it away.
+  'machine infra set --public-ipv4': null,
+  'machine infra set --public-ipv6': null,
 };
 
 // ---------- Tier (progressive disclosure in rendered forms) ----------------
@@ -254,6 +274,11 @@ export const FORMAT_OVERRIDES: Readonly<Record<string, FormatHint | null>> = {
  * {@link collectClassificationProblems}.
  */
 export const TIER_OVERRIDES: Readonly<Record<string, OptionTier>> = {
+  'backup store key set --key-id': 'common',
+  'backup store key set --secret': 'common',
+  'backup store key set --api-token': 'common',
+  'machine add --password': 'common',
+  'machine add --host-key': 'common',
   'repo fork --tag': 'common',
   'repo checkout --tag': 'common',
   'datastore fork --tag': 'common',
@@ -299,6 +324,51 @@ export function resolveOptionFormat(pathKey: string, long: string): FormatHint |
 /** Whether an option's value is a secret. */
 export function resolveOptionSensitive(pathKey: string, long: string): boolean {
   return SENSITIVE_OVERRIDES[overrideKey(pathKey, long)] ?? SENSITIVE_BY_NAME.has(long);
+}
+
+/**
+ * Slots an approval shows in plain (ContractOption.display, ContractPositional.display): the approver of a
+ * first login reads the machine, address, port, user and fingerprint the tap is for, and the approver of a resize, a
+ * cleanup or a limit reads the number. What belongs here is short and read at a glance: a name, an address, a public
+ * fingerprint, a number, or the few named numbers of `--io-max rbps=200M,wbps=100M`. No secret and no free text, since the
+ * account server can read it too.
+ */
+const READABLE_SLOTS: ReadonlySet<string> = new Set([
+  'machine add <name>',
+  'machine add --ip',
+  'machine add --port',
+  'machine add --user',
+  'machine add --host-key',
+  'backup store key set <store>',
+  'backup store key remove <store>',
+  'repo resize --size',
+  'repo expand --size',
+  'repo create <name>',
+  'repo create --size',
+  'datastore resize <datastore>',
+  'datastore resize --size',
+  'machine prune --grace-days',
+  'repo policy set --max-quota',
+  'repo policy set --grow-threshold',
+  'repo policy set --grow-step',
+  'repo policy set --grow-when-free-bytes',
+  'repo policy set --trim-interval',
+  'repo policy set --memory-max',
+  'repo policy set --memory-high',
+  'repo policy set --cpu-max',
+  'repo policy set --io-max',
+  'repo policy set --pids-max',
+  'repo policy set --ram-volume',
+]);
+
+/** Whether an approval shows the value of a slot in plain; `slot` is `--<long>` or `<name>`. */
+export function resolveSlotReadable(pathKey: string, slot: string): boolean {
+  return READABLE_SLOTS.has(`${pathKey} ${slot}`);
+}
+
+/** Whether an option works only in the caller's own terminal. */
+export function resolveOptionTerminalOnly(pathKey: string, long: string): boolean {
+  return TERMINAL_ONLY_OPTIONS.has(overrideKey(pathKey, long));
 }
 
 /**
@@ -400,6 +470,12 @@ export function collectClassificationProblems(commands: readonly GateCommand[]):
     } else {
       checkKindsArray(`OPTION_KIND_OVERRIDES["${key}"]`, entry);
     }
+  }
+  for (const key of TERMINAL_ONLY_OPTIONS) {
+    checkOverrideKey(key, 'TERMINAL_ONLY_OPTIONS');
+  }
+  for (const key of READABLE_SLOTS) {
+    if (key.includes(' --')) checkOverrideKey(key, 'READABLE_SLOTS');
   }
   for (const key of Object.keys(SENSITIVE_OVERRIDES)) {
     checkOverrideKey(key, 'SENSITIVE_OVERRIDES', { requireValueTaking: true });

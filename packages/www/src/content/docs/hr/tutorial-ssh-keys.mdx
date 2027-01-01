@@ -1,0 +1,51 @@
+---
+title: "Konfiguracija SSH ključa"
+description: "Konfigurirajte svoj SSH ključ kako bi se rdc mogao povezivati s vašim poslužiteljima bez lozinki."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: hr
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: konfiguracija SSH ključa](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Konfiguracija SSH ključa
+
+SSH ključevi omogućuju pristup poslužiteljima bez lozinki. Ovo je običan SSH, neovisan o `rdc`: na prijenosnom računalu generirate jedan ključ, a zatim ga autorizirate na svakom poslužitelju.
+
+## Kako funkcionira
+
+![Generirajte ključ, a zatim ga autorizirajte na svakom poslužitelju](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Generirajte** SSH ključ na prijenosnom računalu. Samo jednom.
+2. **Autorizirajte** ga na svakom poslužitelju naredbom `ssh-copy-id`. Ponovite za svaki poslužitelj.
+
+## 1. korak: generirajte ključ
+
+Ako već imate ključ koji želite koristiti, preskočite ovaj korak. Inače:
+
+<TutorialStep number={1} />
+
+`ed25519` je suvremeni zadani izbor: malen, brz i dobro podržan.
+
+## 2. korak: autorizirajte prvi poslužitelj
+
+<TutorialStep number={2} />
+
+Zamijenite `<user>` i `<server-ip>` SSH korisnikom i IP adresom svog poslužitelja. Još samo ovaj put morat ćete upisati lozinku poslužitelja. Nakon toga prijava lozinkom više nije potrebna.
+
+## 3. korak: autorizirajte ostale poslužitelje
+
+<TutorialStep number={3} />
+
+Ponovite `ssh-copy-id` za svaki stroj kojim upravljate. To je sve što SSH treba. U sljedećem vodiču `rdc` automatski koristi ovaj ključ.
+
+---
+
+Dalje: [Dodavanje prvog poslužitelja](/hr/docs/tutorial-add-server).

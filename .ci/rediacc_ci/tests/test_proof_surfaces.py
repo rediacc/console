@@ -973,6 +973,7 @@ def _census_owns() -> dict[str, tuple[str, ...]]:
     found: dict[str, tuple[str, ...]] = {}
     plans = REPO / "agent" / "plans"
     for slug in CENSUS:
+        # A plan moves once, at close, and leaves a stub with no `Owns:` at its old path, so the first file found is not the plan when the stub is; read on to the moved copy.
         for folder in (plans, plans / "_done", plans / "_removed"):
             path = folder / f"PLAN-{slug}.md"
             if not path.is_file():
@@ -980,7 +981,7 @@ def _census_owns() -> dict[str, tuple[str, ...]]:
             owns = trig.wl_planconc.declared_owns(path.read_text(encoding="utf-8"))
             if owns:
                 found[slug] = tuple(owns)
-            break
+                break
     return found
 
 
@@ -1272,63 +1273,163 @@ def test_the_naturalization_ledger_is_no_www_surface() -> None:
     assert "www" in trig.owns_surfaces(["packages/www/src/i18n/translations/en.json"])
 
 
-# ----------------------------------------------------------------------------- V2: the newest VERIFIED base on the branch
+# V2, the newest VERIFIED base on the branch, is in test_proof_surfaces_verified_base.py.
 
 
-def branch_git(
-    commits: Sequence[str], calls: list[list[str]] | None = None
-) -> Callable[[Sequence[str]], str | None]:
-    """A git that lists `commits` (newest first) for `rev-list` and answers `t-<commit>` as each tree."""
-
-    def git(args: Sequence[str]) -> str | None:
-        if calls is not None:
-            calls.append(list(args))
-        if args[0] == "rev-list":
-            return "\n".join(commits)
-        if args[0] == "rev-parse" and args[1].endswith("^{tree}"):
-            return "t-" + args[1][: -len("^{tree}")]
-        return None
-
-    return git
+# ------------------------------------------------------------------ per-phase inputs (agent/plans/PLAN-proof-tree.md D2)
 
 
-def test_with_no_admitted_commit_the_push_base_stands() -> None:
-    asked: list[tuple[str, str]] = []
-
-    def admitted(commit: str, tree: str) -> bool:
-        asked.append((commit, tree))
-        return False
-
-    assert trig.newest_verified_base(branch_git(["c3", "c2", "c1"]), "mb", admitted) is None
-    assert asked == [("c3", "t-c3"), ("c2", "t-c2"), ("c1", "t-c1")]
+def _whole_tier_by(root: pathlib.Path, tree: str) -> dict[str, str | None]:
+    """The planted control: the whole-tier digest substituted for every phase, the reading before D2."""
+    return {phase: trig.inputs(root, tree) for phase in trig.SIDES}
 
 
-def test_the_newest_admitted_commit_is_the_base_and_older_ones_are_not_read() -> None:
+def test_inputs_by_names_every_phase_and_differs_from_the_whole_tier(world: World) -> None:
+    got = trig.inputs_by(world.root, _tree(world))
+    assert got is not None
+    assert set(got) == set(trig.SIDES)
+    assert all(len(v) == 64 for v in got.values())
+    assert got["renet"] != got["account"]
+    assert trig.inputs(world.root, _tree(world)) not in got.values()
+
+
+@pytest.mark.parametrize(
+    ("change", "moved"),
+    [
+        ("account", {"account"}),
+        ("shared", {"account"}),
+        ("renet", {"renet"}),
+        ("cli-remote", {"renet"}),
+        ("renet-instrument", {"renet"}),
+        ("account-instrument", {"account"}),
+        ("both-instrument", {"renet", "account"}),
+    ],
+)
+def test_a_commit_moves_only_the_phase_digests_it_reaches(
+    world: World, change: str, moved: set[str]
+) -> None:
+    before = trig.inputs_by(world.root, _tree(world))
+    whole_before = _whole_tier_by(world.root, _tree(world))
+    if change == "account":
+        world.account_commit({"src/index.ts": "export const a = 1;\n"})
+        world.commit_pointer("account only")
+    elif change == "renet":
+        world.renet_commit({"cmd/renet/other.go": "package main // 2\n"})
+        world.commit_pointer("renet only")
+    else:
+        rel = {
+            "shared": "packages/shared/src/x.ts",
+            "cli-remote": "packages/cli/src/remote/ssh.ts",
+            "renet-instrument": ".ci/rediacc_ci/drills/upgrade_converge.py",
+            "account-instrument": ".ci/rediacc_ci/drills/license.py",
+            "both-instrument": ".ci/rediacc_ci/drills/vm_check.py",
+        }[change]
+        _write(world.root, rel, f"# {change}\n")
+        _commit(world.root, change)
+    after = trig.inputs_by(world.root, _tree(world))
+    assert before is not None
+    assert after is not None
+    assert {p for p in trig.SIDES if before[p] != after[p]} == moved
+    # The control: the whole-tier digest moves on every phase, so it would void the untouched one too.
+    whole_after = _whole_tier_by(world.root, _tree(world))
+    assert {p for p in trig.SIDES if whole_before[p] != whole_after[p]} == set(trig.SIDES)
+
+
+def test_a_commit_outside_every_phase_keeps_every_phase_digest(world: World) -> None:
+    before = trig.inputs_by(world.root, _tree(world))
+    _write(world.root, "docs/guide.md", "guide\n")
+    _write(world.root, "packages/cli/src/commands/repo.ts", "export {};\n")
+    _commit(world.root, "docs and a non-remote CLI file")
+    assert trig.inputs_by(world.root, _tree(world)) == before
+
+
+def test_the_worktree_per_phase_digests_equal_the_trees_on_a_clean_checkout(world: World) -> None:
+    """vm:check records the worktree digests and the judges read the tree's, so on a clean checkout they must agree."""
+    _write(world.root, "packages/shared/src/x.ts", "export {};\n")
+    _write(world.root, ".ci/rediacc_ci/drills/vm_check.py", "# drill\n")
+    _commit(world.root, "inputs")
+    assert trig.inputs_by(world.root) == trig.inputs_by(world.root, _tree(world))
+
+
+def test_inputs_by_is_none_when_git_cannot_read_the_tree(world: World) -> None:
+    assert trig.inputs_by(world.root, "0" * 40) is None
+
+
+def test_phase_instrument_names_only_that_phases_files() -> None:
+    renet = trig.phase_instrument("renet")
+    account = trig.phase_instrument("account")
+    assert ".ci/rediacc_ci/drills/vm_check.py" in renet
+    assert ".ci/rediacc_ci/drills/vm_check.py" in account
+    assert ".ci/rediacc_ci/drills/upgrade_converge.py" in renet
+    assert ".ci/rediacc_ci/drills/upgrade_converge.py" not in account
+    assert ".ci/rediacc_ci/drills/license.py" in account
+    assert ".ci/rediacc_ci/drills/license.py" not in renet
+    with pytest.raises(KeyError):
+        trig.phase_instrument("gpu")
+
+
+@pytest.mark.parametrize(
+    ("owns", "sides"),
+    [
+        (["private/renet/**"], {"renet"}),
+        (["packages/cli/src/remote/**"], {"renet"}),
+        (["packages/shared/src/**"], {"account"}),
+        (["private/account/src/**"], {"account"}),
+        ([".ci/rediacc_ci/drills/upgrade_converge.py"], {"renet"}),
+        ([".ci/rediacc_ci/drills/license.py"], {"account"}),
+        ([".ci/rediacc_ci/drills/vm_check.py"], {"renet", "account"}),
+        (["private/renet/**", "packages/shared/src/**"], {"renet", "account"}),
+        (["docs/**", "packages/cli/src/commands/**"], set()),
+        (["private/renet/**/*_test.go"], set()),
+        ([], set()),
+    ],
+)
+def test_owns_sides_charges_the_phases_an_owns_line_reaches(
+    owns: list[str], sides: set[str]
+) -> None:
+    assert trig.owns_sides(owns) == frozenset(sides)
+
+
+# ---- pinned git readings: asked once per process, and only when the answer cannot change ----
+
+_A, _B = "a" * 40, "b" * 40
+
+
+@pytest.mark.parametrize(
+    ("args", "want"),
+    [
+        (["merge-base", "--is-ancestor", _A, _B], True),
+        (["show", f"{_A}:.ci/config/proof-tiers.json"], True),
+        (["rev-parse", f"{_A}^{{tree}}"], True),
+        (["ls-tree", "-r", "-z", "--full-tree", _A], True),
+        (["merge-base", "--is-ancestor", _A, "HEAD"], False),
+        (["show", "HEAD:package.json"], False),
+        (["rev-parse", "HEAD"], False),
+        (["rev-parse", _A[:12]], False),
+        (["log", "-1", "--format=%aI", _A], False),
+        (["log", "--name-only", f"{_A}..{_B}"], False),
+        (["cat-file", "-e"], False),
+        ([], False),
+    ],
+)
+def test_only_a_reading_by_full_object_id_is_pinned(args: list[str], want: bool) -> None:
+    assert trig.pinned(args) is want
+
+
+def test_a_pinned_answer_is_kept_a_failure_and_a_moving_head_are_not(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     asked: list[str] = []
+    answers = iter(["", "one", "two", "three"])
 
-    def admitted(commit: str, _tree: str) -> bool:
-        asked.append(commit)
-        return commit in ("c2", "c1")
+    def fake(argv: list[str], **_kw: Any) -> Any:
+        asked.append(argv[-1])
+        out = next(answers)
+        return subprocess.CompletedProcess(argv, 0 if out else 128, out, "")
 
-    got = trig.newest_verified_base(branch_git(["c3", "c2", "c1"]), "mb", admitted)
-    assert got == ("c2", "t-c2")
-    assert asked == ["c3", "c2"]
-
-
-def test_the_scan_walks_first_parent_commits_since_the_merge_base() -> None:
-    calls: list[list[str]] = []
-    trig.newest_verified_base(branch_git([], calls), "mb", lambda _c, _t: True, limit=7)
-    assert calls == [["rev-list", "--first-parent", "--max-count=7", "mb..HEAD"]]
-
-
-def test_a_branch_git_cannot_list_falls_back_to_the_push_base() -> None:
-    assert trig.newest_verified_base(lambda _args: None, "mb", lambda _c, _t: True) is None
-
-
-def test_a_commit_whose_tree_cannot_be_read_is_skipped() -> None:
-    def git(args: Sequence[str]) -> str | None:
-        if args[0] == "rev-list":
-            return "c2\nc1"
-        return None if args[1] == "c2^{tree}" else "t-c1"
-
-    assert trig.newest_verified_base(git, "mb", lambda _c, _t: True) == ("c1", "t-c1")
+    monkeypatch.setattr(trig.git_bounded, "run", fake)
+    git = trig.make_git(tmp_path)
+    assert git(["show", f"{_A}:f"]) is None
+    assert [git(["show", f"{_A}:f"]) for _ in range(2)] == ["one", "one"]
+    assert [git(["rev-parse", "HEAD"]) for _ in range(2)] == ["two", "three"]
+    assert asked == [f"{_A}:f", f"{_A}:f", "HEAD", "HEAD"]

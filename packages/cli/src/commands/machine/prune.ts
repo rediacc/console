@@ -1,3 +1,4 @@
+import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import {
@@ -11,9 +12,14 @@ import { setExitCode } from '../../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { requireStepOutput } from '../../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
-import { deleteRepoImageByGuid } from '../../services/repo/orphan-repos.js';
-import type { PruneReport } from '../../services/repo/prune.js';
-import { getOutputFormat, handleError } from '../../utils/errors.js';
+import { deleteJudgedImage } from '../../services/repo/orphan-repos.js';
+import {
+  buildPruneReport,
+  machineClock,
+  type PruneAnalysis,
+  type PruneReport,
+} from '../../services/repo/prune.js';
+import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { assertMachineExists } from '../_validate.js';
 import {
@@ -21,48 +27,28 @@ import {
   countPrunedResources,
   parseDatastorePruneOutput,
 } from '../datastore-prune-parser.js';
-
-interface PruneOptions {
-  dryRun?: boolean;
-  orphanedRepos?: boolean;
-  pruneUnknown?: boolean;
-  forceDeleteMounted?: boolean;
-  force?: boolean;
-  graceDays?: number;
-  debug?: boolean;
-}
+import { failureFor } from '../repo-delete-week.js';
+import { prunePushBases } from './prune-push-bases.js';
+import {
+  type Covered,
+  mayPrune,
+  type PruneForms as PruneOptions,
+  splitPrunePhases,
+} from './prune-question.js';
 
 /** What the phases found, folded into one document for the non-table output formats. */
 interface PruneOutcome {
   datastore?: unknown;
   units?: unknown;
-  report?: PruneReport;
+  report: PruneReport;
   failed: boolean;
+  /** What the yes covers; undefined when nobody was asked. */
+  covered?: Covered;
 }
 
 /** Table output renders as each phase runs; any other format is printed once, at the end. */
 function isTableOutput(): boolean {
   return getOutputFormat() === 'table';
-}
-
-/** The two phase outputs of one `machine_prune` job, split at its `{"prune_phase": ...}` marker lines. */
-export function splitPrunePhases(output: string | undefined): { datastore: string; units: string } {
-  const phases: Record<string, string[]> = { datastore: [], units: [] };
-  let current: string[] | undefined;
-  for (const line of (output ?? '').split('\n')) {
-    try {
-      const marker = (JSON.parse(line) as { prune_phase?: string } | null)?.prune_phase;
-      if (marker !== undefined) {
-        // Only the two known phases own lines; `constructor` and the like are not phases.
-        current = Object.hasOwn(phases, marker) ? phases[marker] : undefined;
-        continue;
-      }
-    } catch {
-      // Not a marker line.
-    }
-    current?.push(line);
-  }
-  return { datastore: phases.datastore.join('\n').trim(), units: phases.units.join('\n').trim() };
 }
 
 /** What the last rendered job found, for the orphaned-repos and prune-unknown forms that print one document after their client-side phases. */
@@ -118,7 +104,7 @@ function renderPruneOutcome(parsed: Record<string, unknown>, dryRun: boolean): v
  * Delete a list of orphaned repo GUIDs from a machine, returning how many renet deleted.
  *
  * Each `repository_delete` is its own SSH session today, `localExecutorService`
- * has no sticky connection, but `quietSpinners: true` on calls 2..N hides
+ * has no sticky connection, and each is judged again first (`deleteJudgedImage`), but `quietSpinners: true` on calls 2..N hides
  * the visible "Config loaded / Connected / Renet provisioned / Machine
  * verified" ladder so the output is one summary line per GUID instead of
  * five. The actual work is unchanged; only the user-facing repetition goes
@@ -126,23 +112,36 @@ function renderPruneOutcome(parsed: Record<string, unknown>, dryRun: boolean): v
  * we did `backup_delete`, see TODO.)
  */
 async function deleteOrphanedItems(
-  orphaned: { guid: string }[],
+  orphaned: { name: string }[],
   machineName: string,
-  debug: boolean | undefined
+  options: PruneOptions,
+  report: PruneReport,
+  keepForks = false
 ): Promise<number> {
   let firstCall = true;
   let deleted = 0;
-  for (const item of orphaned) {
-    outputService.info(`Deleting ${item.guid.slice(0, 8)}…`);
-    const deleteResult = await deleteRepoImageByGuid(machineName, item.guid, {
-      debug,
-      quietSpinners: !firstCall,
-    });
+  const { force, graceDays, forceDeleteMounted, debug } = options;
+  for (const { name: guid } of orphaned) {
+    outputService.info(`Deleting ${guid.slice(0, 8)}…`);
+    const result = await deleteJudgedImage(
+      machineName,
+      guid,
+      { force, graceDays, forceDeleteMounted, keepForks },
+      { debug, quietSpinners: !firstCall }
+    );
     firstCall = false;
-    if (deleteResult.success) {
+    if ('skipped' in result) {
+      outputService.warn(`Skipping ${guid.slice(0, 8)}…: ${result.skipped}`);
+      report.skipped_repos.push({ guid, reason: result.skipped });
+    } else if (result.keptUntil !== undefined) {
+      report.set_aside_repos.push({ guid, until: result.keptUntil });
+    } else if (result.success) {
       deleted += 1;
+      report.deleted_repos.push(guid);
     } else {
-      outputService.error(`Failed to delete ${item.guid}: ${deleteResult.error}`);
+      const { error } = failureFor(guid, machineName, result);
+      outputService.error(`Failed to delete ${guid}: ${error}`);
+      report.skipped_repos.push({ guid, reason: `delete failed: ${error}` });
       // A failed delete leaves the image on the machine, so the run must not exit 0.
       setExitCode(1);
     }
@@ -178,10 +177,30 @@ interface MountableRepo {
   docker_running?: boolean;
 }
 
+/** A disk that the question did not name stays: the yes was not about it. */
+function onlyAsked<T extends { name: string }>(
+  candidates: T[],
+  { report, covered }: PruneOutcome
+): T[] {
+  if (!covered?.disks) return candidates;
+  const { disks: asked, isUnread } = covered;
+  const reason = isUnread
+    ? t('commands.machine.prune.notSeen')
+    : t('commands.machine.prune.notAsked');
+  for (const { name: guid } of candidates.filter(({ name }) => !asked.has(name))) {
+    outputService.warn(`Skipping ${guid.slice(0, 8)}…: ${reason}`);
+    if (!report.skipped_repos.some((r) => r.guid === guid)) {
+      report.skipped_repos.push({ guid, reason });
+    }
+  }
+  return candidates.filter(({ name }) => asked.has(name));
+}
+
 function filterMountedReposForDeletion<T extends MountableRepo>(
   candidates: T[],
   machineName: string,
-  options: PruneOptions
+  options: PruneOptions,
+  report: PruneReport
 ): T[] {
   const mounted = candidates.filter((r) => Boolean(r.mounted) || Boolean(r.docker_running));
   if (mounted.length === 0) return candidates;
@@ -192,6 +211,9 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
     return candidates;
   }
   for (const m of mounted) {
+    if (!report.skipped_repos.some((r) => r.guid === m.name)) {
+      report.skipped_repos.push({ guid: m.name, reason: 'mounted or running' });
+    }
     outputService.warn(
       `Skipping ${m.name.slice(0, 8)}…: currently mounted or running on "${machineName}". Pass --force-delete-mounted to override.`
     );
@@ -202,11 +224,11 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
 
 /**
  * Phase 3 (opt-in): Delete repositories the renet `.interim/state` mirror
- * cannot classify, i.e. those that are NOT in the operator's local CLI
- * config AND have no fork-marked mirror. This is a strictly narrower set
+ * cannot classify, i.e. those that are in NO config this run can read AND
+ * have no fork-marked mirror. This is a strictly narrower set
  * than `--orphaned-repos`:
  *
- *   --orphaned-repos    deletes everything not in local config (includes
+ *   --orphaned-repos    deletes everything not in any config (includes
  *                       forks created by other tools, even when the renet
  *                       mirror correctly identifies them as forks).
  *
@@ -217,16 +239,25 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
  * Mount-safety preflight: unconditionally skip any repo that's currently
  * mounted on the machine (or has running Docker containers). The override
  * is `--force-delete-mounted`, distinct from `--force` (which controls the
- * archive grace period).
+ * archive grace period). No flag deletes an image another config names, and a
+ * config that cannot be read refuses the run (`analyzePrune`).
+ *
+ * A hosted run cannot see the other configs of the machine, so it lists the
+ * images this config archived itself and deletes none (`deleteJudgedImage`).
  */
-async function pruneUnknownRepos(machineName: string, options: PruneOptions): Promise<void> {
+async function pruneUnknownRepos(
+  machineName: string,
+  options: PruneOptions,
+  outcome: PruneOutcome
+): Promise<void> {
+  const { report } = outcome;
   const { fetchMachineStatus } = await import('../../services/machine/machine-status.js');
   const { classifyRepoType } = await import('../../utils/repo-classify.js');
 
   outputService.info(t('commands.machine.prune.unknownStarting', { machine: machineName }));
 
   const listResult = await fetchMachineStatus(machineName, {
-    sections: ['repositories'],
+    sections: ['repositories', 'system'],
     debug: options.debug,
   });
   const repos = listResult.repositories;
@@ -236,22 +267,31 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
     return;
   }
 
-  const configRepos = await configService.listRepositories().catch(() => []);
-  const configLookup = new Map<string, { grandGuid?: string }>();
+  // A failed read must stop here: with no entries every image would look unknown.
+  const configRepos = await configService.listRepositories();
+  const configLookup = new Map<string, RepoLineageRecord>();
   for (const rc of configRepos) {
-    configLookup.set(rc.config.repositoryGuid, { grandGuid: rc.config.grandGuid });
+    configLookup.set(rc.config.repositoryGuid, rc.config);
   }
 
-  const unknownAll = repos.filter(
-    (r) => classifyRepoType({ is_fork: Boolean(r.is_fork) }, configLookup.get(r.name)) === 'unknown'
+  const { orphans: unknownAll, analysis } = await judgeUnknown(
+    repos.filter(
+      (r) =>
+        classifyRepoType({ is_fork: Boolean(r.is_fork) }, configLookup.get(r.name)) === 'unknown'
+    ),
+    { ...options, machine: machineName, machineNow: machineClock(listResult) }
   );
+  addToReport(report, analysis);
 
   if (unknownAll.length === 0) {
     outputService.success(t('commands.machine.prune.noUnknownRepos'));
     return;
   }
 
-  const deletable = filterMountedReposForDeletion(unknownAll, machineName, options);
+  const deletable = onlyAsked(
+    filterMountedReposForDeletion(unknownAll, machineName, options, report),
+    outcome
+  );
 
   outputService.info(
     t('commands.machine.prune.unknownFound', {
@@ -261,7 +301,12 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
   );
 
   for (const r of deletable) {
-    outputService.info(`  ${r.name.slice(0, 8)}… (${r.size_human}, modified ${r.modified_human})`);
+    outputService.info(`  ${r.name} (${r.size_human}, modified ${r.modified_human})`);
+  }
+  if (deletable.length > 0) {
+    outputService.warn(
+      t('commands.machine.prune.unknownConfigsRead', { names: analysis.configsRead.join(', ') })
+    );
   }
 
   if (options.dryRun) {
@@ -273,14 +318,45 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
     return;
   }
 
-  const deleted = await deleteOrphanedItems(
-    deletable.map((r) => ({ guid: r.name })),
-    machineName,
-    options.debug
-  );
+  const deleted = await deleteOrphanedItems(deletable, machineName, options, report, true);
   if (deleted > 0) {
     outputService.success(t('commands.machine.prune.unknownCompleted', { count: deleted }));
   }
+}
+
+/** Fold the verdicts of one phase into the report; an image both phases judged stands once. */
+function addToReport(report: PruneReport, analysis: PruneAnalysis): void {
+  const known = new Set([...report.orphaned_repos, ...report.protected_repos].map((r) => r.guid));
+  report.orphaned_repos.push(...analysis.orphaned.filter((r) => !known.has(r.guid)));
+  report.protected_repos.push(...analysis.protected.filter((r) => !known.has(r.guid)));
+}
+
+/** Judge the unknown images against every config this run can read (`analyzePrune`), and name each one that stays. */
+async function judgeUnknown<T extends { name: string }>(
+  unknown: T[],
+  options: PruneOptions & { machine: string; machineNow?: number }
+): Promise<{ orphans: T[]; analysis: PruneAnalysis }> {
+  const { analyzePrune } = await import('../../services/repo/prune.js');
+  const analysis = await analyzePrune(
+    unknown.map((r) => r.name),
+    {
+      machine: options.machine,
+      force: options.force,
+      graceDays: options.graceDays,
+      quietUnknown: options.orphanedRepos,
+      machineNow: options.machineNow,
+    }
+  );
+  if (!options.orphanedRepos) {
+    for (const kept of analysis.protected) {
+      outputService.info(`  ${kept.guid.slice(0, 8)}…: ${kept.reason}`);
+    }
+  }
+  const orphaned = new Set(analysis.orphaned.map((o) => o.guid));
+  return {
+    orphans: unknown.filter((r) => orphaned.has(r.name)),
+    analysis,
+  };
 }
 
 /** Phase 2: Prune orphaned repos not in any config. */
@@ -289,7 +365,8 @@ async function pruneOrphanedRepos(
   options: PruneOptions,
   outcome: PruneOutcome
 ): Promise<void> {
-  const { analyzePrune, buildPruneReport, printPruneAnalysis, purgeExpiredArchives } = await import(
+  const { report } = outcome;
+  const { analyzePrune, printPruneAnalysis, purgeExpiredArchives } = await import(
     '../../services/repo/prune.js'
   );
   const { fetchMachineStatus } = await import('../../services/machine/machine-status.js');
@@ -300,7 +377,7 @@ async function pruneOrphanedRepos(
   outputService.info(t('commands.machine.prune.orphanedReposStarting', { machine: machineName }));
 
   const listResult = await fetchMachineStatus(machineName, {
-    sections: ['repositories'],
+    sections: ['repositories', 'system'],
     debug: options.debug,
   });
   const deployed = getRepositories(listResult);
@@ -308,66 +385,79 @@ async function pruneOrphanedRepos(
 
   if (deployedGuids.length === 0) {
     outputService.info(t('commands.machine.prune.noReposFound'));
-    outcome.report = buildPruneReport({ orphaned: [], protected: [] }, Boolean(options.dryRun));
     return;
   }
 
   const analysis = await analyzePrune(deployedGuids, {
+    machine: machineName,
     force: options.force,
     graceDays: options.graceDays,
+    machineNow: machineClock(listResult),
   });
   printPruneAnalysis(analysis, Boolean(options.dryRun));
-  outcome.report = buildPruneReport(analysis, Boolean(options.dryRun));
+  addToReport(report, analysis);
 
   // The mount-safety preflight the help text promises for both deletion paths: a mounted or running orphan is skipped unless --force-delete-mounted.
   const orphanedGuids = new Set(analysis.orphaned.map((o) => o.guid));
-  const deletable = filterMountedReposForDeletion(
-    deployed.filter((r) => orphanedGuids.has(r.name)),
-    machineName,
-    options
+  const deletable = onlyAsked(
+    filterMountedReposForDeletion(
+      deployed.filter((r) => orphanedGuids.has(r.name)),
+      machineName,
+      options,
+      report
+    ),
+    outcome
   );
   if (!options.dryRun && deletable.length > 0) {
-    const deleted = await deleteOrphanedItems(
-      deletable.map((r) => ({ guid: r.name })),
-      machineName,
-      options.debug
-    );
+    const deleted = await deleteOrphanedItems(deletable, machineName, options, report);
     if (deleted > 0) {
       await cleanupSshArtifacts(machineName);
       outputService.success(t('commands.machine.prune.orphanedReposCompleted', { count: deleted }));
     }
   }
 
-  await purgeExpiredArchives(options.graceDays);
+  // An expired record holds a disk key, and dropping it is a write.
+  if (!options.dryRun && outcome.covered?.records !== false) await purgeExpiredArchives();
 }
 
 /** Fold the phases into exactly one document for json/yaml; a failed phase already printed its own error envelope. */
-function printPruneOutcome(outcome: PruneOutcome, dryRun: boolean): void {
+function printPruneOutcome(outcome: PruneOutcome): void {
   const format = getOutputFormat();
   if (format === 'table' || outcome.failed) return;
-  outputService.print(buildPruneData(outcome, dryRun), format);
+  outputService.print(buildPruneData(outcome), format);
 }
 
 /** The `data` payload of the single document: datastore, units and the orphaned-repos report; the report keys are always present (empty when that phase did not run). */
-function buildPruneData(outcome: PruneOutcome, dryRun: boolean): Record<string, unknown> {
+function buildPruneData(outcome: PruneOutcome): Record<string, unknown> {
   return {
     datastore: outcome.datastore ?? null,
     units: outcome.units ?? null,
-    ...(outcome.report ?? { dry_run: dryRun, orphaned_repos: [], protected_repos: [] }),
+    ...outcome.report,
   };
 }
+
+const emptyReport = (dryRun: boolean): PruneReport =>
+  buildPruneReport({ orphaned: [], protected: [] }, dryRun);
 
 bindStepHandler('renderPruneOutcome', ({ output, params }) => {
   renderPrunePhases(output, params.dryRun === true);
   // A plain prune prints its one document here; the orphan forms print theirs after their client-side phases.
   if (!isTableOutput() && params.orphaned !== true) {
     outputService.print(
-      buildPruneData({ failed: false, ...renderedPhases }, params.dryRun === true),
+      buildPruneData({
+        failed: false,
+        report: emptyReport(params.dryRun === true),
+        ...renderedPhases,
+      }),
       getOutputFormat()
     );
   }
   return Promise.resolve();
 });
+
+/** `7x` and `-1` are no number of days: NaN, which the action refuses. */
+const parseGraceDays = (value: string): number =>
+  /^\d+$/.test(value) ? Number(value) : Number.NaN;
 
 const hasOrphanForm = (options: PruneOptions): boolean =>
   options.orphanedRepos === true || options.pruneUnknown === true;
@@ -408,17 +498,48 @@ async function runPruneJob(machineName: string, options: PruneOptions): Promise<
   return true;
 }
 
+/** A run that broke after its first delete: say what is gone, what was left and why, and exit 1. The document is still printed. */
+function reportStopped({ report }: PruneOutcome, error: unknown): void {
+  const reason = error instanceof Error ? error.message : String(error);
+  const settled = new Set([
+    ...report.deleted_repos,
+    ...report.set_aside_repos.map((r) => r.guid),
+    ...report.skipped_repos.map((r) => r.guid),
+  ]);
+  const left = report.orphaned_repos.filter((r) => !settled.has(r.guid));
+  report.skipped_repos.push(...left.map(({ guid }) => ({ guid, reason })));
+  outputService.error(
+    t('commands.machine.prune.stopped', {
+      count: report.deleted_repos.length,
+      deleted: report.deleted_repos.join(', '),
+      left: left.length,
+      error: reason,
+    })
+  );
+  setExitCode(1);
+}
+
 async function handlePrune(machineName: string, options: PruneOptions): Promise<void> {
-  if (!(await runPruneJob(machineName, options))) return;
+  const { goOn, covered } = await mayPrune(machineName, options);
+  if (!goOn || !(await runPruneJob(machineName, options))) return;
   const outcome: PruneOutcome = {
+    covered,
     failed: false,
+    report: emptyReport(options.dryRun === true),
     datastore: renderedPhases.datastore,
     units: renderedPhases.units,
   };
-  if (options.orphanedRepos) await pruneOrphanedRepos(machineName, options, outcome);
-  if (options.pruneUnknown) await pruneUnknownRepos(machineName, options);
-  outputService.success(t('commands.machine.prune.completed'));
-  if (hasOrphanForm(options)) printPruneOutcome(outcome, Boolean(options.dryRun));
+  try {
+    if (options.orphanedRepos) await pruneOrphanedRepos(machineName, options, outcome);
+    if (options.pruneUnknown) await pruneUnknownRepos(machineName, options, outcome);
+    outputService.success(t('commands.machine.prune.completed'));
+  } catch (error) {
+    // With nothing done the refusal is the whole answer, under its own exit code.
+    const { deleted_repos, set_aside_repos } = outcome.report;
+    if (deleted_repos.length + set_aside_repos.length === 0) throw error;
+    reportStopped(outcome, error);
+  }
+  if (hasOrphanForm(options)) printPruneOutcome(outcome);
 }
 
 export function registerPruneCommand(machine: Command): void {
@@ -430,14 +551,19 @@ export function registerPruneCommand(machine: Command): void {
     .option('--dry-run', t('commands.machine.prune.dryRunOption'))
     .option('--orphaned-repos', t('commands.machine.prune.orphanedReposOption'))
     .option('--prune-unknown', t('commands.machine.prune.pruneUnknownOption'))
+    .option('--push-bases', t('commands.machine.prune.pushBases.option'))
     .option('--force-delete-mounted', t('commands.machine.prune.forceDeleteMountedOption'))
     .option('--force', t('options.force'))
-    .option('--grace-days <days>', t('options.graceDays'), Number.parseInt)
+    .option('--grace-days <days>', t('options.graceDays'), parseGraceDays)
+    .option('-y, --yes', t('options.yes'))
     .option('--debug', t('options.debug'))
     .action(async (machineName: string, options: PruneOptions) => {
       try {
+        if (options.graceDays !== undefined && !(options.graceDays >= 0)) {
+          throw new ValidationError(t('commands.machine.prune.badGraceDays'));
+        }
         await assertMachineExists(machineName);
-        await handlePrune(machineName, options);
+        await (options.pushBases ? prunePushBases : handlePrune)(machineName, options);
       } catch (error) {
         handleError(error);
       }

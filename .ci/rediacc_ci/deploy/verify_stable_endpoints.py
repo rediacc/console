@@ -199,6 +199,8 @@ def _region_health() -> None:
         if http_code != "200":
             print("::warning::%s health check returned HTTP %s" % (domain, http_code), flush=True)
             continue
+        for line in edge.api_smoke_failures(domain):
+            print("::warning::%s API smoke: %s" % (domain, line), flush=True)
         header_lines = edge.lines(edge.headers(info_url))
         if any(HSTS.search(line) for line in header_lines):
             if not any(NOSNIFF.search(line) for line in header_lines):

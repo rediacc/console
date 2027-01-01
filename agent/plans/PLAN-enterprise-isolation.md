@@ -165,24 +165,28 @@ This plan is public: no customer name appears in it or in any tracked file. `acm
 - [x] V3 [live] `enterprise add` end to end for two fake companies: a killed run resumes, a rerun changes nothing, owner mail is captured, the lookup hits for one and misses for an unlisted one, a free-mail domain is refused.
   Accept: `./run.sh enterprise proof add --bench` rc 0.
     (ticked) 2026-11-16T17:16:03Z by d778be9d: run: ./run.sh enterprise proof add --bench rc=0, 11 claims 0 broken log=/tmp/live-bench/ent-add-run2.log
-- [ ] V4 [live] Routing: the wildcard record and routes reach each Worker, the Universal certificate serves `<company>` and `<company>-proxy`, `eu` and company hosts do not collide, specific records win over the wildcard, certificate logs lack the fake name, Turnstile covers the subdomains.
+- [x] V4 [live] Routing: the wildcard record and routes reach each Worker, the Universal certificate serves `<company>` and `<company>-proxy`, `eu` and company hosts do not collide, specific records win over the wildcard, certificate logs lack the fake name, Turnstile covers the subdomains.
   Accept: `./run.sh enterprise proof routing --bench` rc 0.
+    (ticked) 2026-11-23T09:16:28Z by ace763dd: V4 bench routing proof rc 0, 32 claims 0 broken, /tmp/bench-live4/proof-routing.log (bench-only proof) DEPS-WAIVED: live bench proof run 2026-11-23; the plan prerequisite gates other boxes, not this run
 - [ ] V5 [live] Rings: 4 fake companies across canary, small, medium, large with shortened pauses. A planted failure stops and names one company, the others and the fast tier stay unchanged, and `--skip-pauses` without `--order` is refused.
   Accept: `./run.sh enterprise proof release --bench` rc 0.
+  (corrected 2026-12-20, d778be9d) The run needs both enterprise bws profiles, as the 2026-12-20 bench drill log showed: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise --profile enterprise-mint -- ./run.sh enterprise proof release --bench` rc 0. The reset that refused every rehearsal after a ring re-smoke is fixed in lease agent-a3ff301b38701cccd (entry 2729); if the run then refuses on a foreign company's failed latch, it names `--resume 4.0.1 --company <id>`.
 - [x] V6 [live] Sessions, API tokens, config tokens and E2E envelopes from one fake company all fail on the other.
   Accept: `./run.sh enterprise proof replay --bench` rc 0.
     (ticked) 2026-11-16T17:16:05Z by d778be9d: run: ./run.sh enterprise proof replay --bench rc=0, 8 claims 0 broken log=/tmp/live-bench/ent-replay.log
 - [x] V7 [live] Proxy and executor per company: separate container app and Durable Object, one company's token refused by the other's proxy, a console command runs, and the allowlist blocks a foreign IP while renewal still passes.
   Accept: `./run.sh enterprise proof proxy --bench` rc 0.
     (ticked) 2026-11-16T17:16:07Z by d778be9d: run: ./run.sh enterprise proof proxy --bench rc=0, 14 claims 0 broken log=/tmp/live-bench/ent-proxy.log
-- [ ] V8 [live] Cost and time per company and per release, from records and `cf_usage_report`, with the image rebuild measured and the Cloudflare limits re-read.
+- [x] V8 [live] Cost and time per company and per release, from records and `cf_usage_report`, with the image rebuild measured and the Cloudflare limits re-read.
   Accept: `./run.sh enterprise proof cost --bench` rc 0.
+    (ticked) 2026-12-06T10:53:12Z by d778be9d: run: PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise -- ./run.sh enterprise proof cost --bench rc=0, proof cost: 6 claim(s), 0 broken; deploy records exist, the live company record has an opaque id and a duration (182 s), appears in usage report, image rebuild measured 48 s, Cloudflare workers_scripts still 500, routes_per_zone still 1000; log=/tmp/live-bench/ent-cost.log
 - [ ] V9 [live] Renet order on a fleet VM: a mutating verb moves renet and a read-only verb does not, an executor refuses to upload, the previous renet renews against the new Worker, and the new renet renews against the previous Worker.
   Accept: `./run.sh enterprise proof renet --bench` rc 0.
 - [ ] V10 [live] GitHub path, after this workflow reaches the default branch: dispatch a release for a fake company, then grep the logs, the jobs API, the run API and the step summary for the fake name and hosts. Any hit fails the box, and the design changes before a real company rides it. This settles the visibility claim.
   Accept: `./run.sh enterprise proof github --bench` rc 0.
   (corrected 2026-11-18, PLAN-push-decoupling D3.4) GitHub-only: CD -- the proof dispatches the enterprise release workflow from the default branch and greps GitHub's own logs and APIs
     Needs: pushed-head
+  (corrected ASKED:2026-11-27T19:35Z) no local route, stays open: No local route: whether GitHub logs, the jobs API and the step summary show the name is a property of GitHub itself; under the ruling enterprise releases ride the local path (redacted_tee), so the lead can retire this box or leave it open.
 - [x] V11 [live] Both paths of delete: the local script exports, then removes one fake company with data, and a second attempt under `GITHUB_ACTIONS=1` and a scan of the workflows both refuse. The GitHub path has no delete to run.
   Accept: `./run.sh enterprise proof remove --bench` rc 0.
     (ticked) 2026-11-16T17:16:09Z by d778be9d: run: ./run.sh enterprise proof remove --bench rc=0, 8 claims 0 broken log=/tmp/live-bench/ent-remove.log

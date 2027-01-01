@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: pt
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -17,21 +17,20 @@ Resumo: o `.cursorrules` carrega o contexto do Rediacc na IA do Cursor; o termin
 ## Configuração Rápida
 
 1. Instalar a CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. Copiar o [modelo AGENTS.md](/en/docs/agents-md-template) para a raiz do projeto como `.cursorrules`
+2. Copiar o [modelo AGENTS.md](/pt/docs/agents-md-template) para a raiz do projeto como `.cursorrules`
 3. Abrir o projeto no Cursor
 
 O Cursor lê o `.cursorrules` no arranque. Importante: os limites da janela de contexto aplicam-se, por isso mantenha o ficheiro focado nas suas máquinas e repositórios reais em vez de texto genérico de referência.
 
 ## Configuração do .cursorrules
 
-Crie o `.cursorrules` na raiz do projeto com o contexto de infraestrutura Rediacc. Consulte o [modelo AGENTS.md](/en/docs/agents-md-template) completo para uma versão completa.
+Crie o `.cursorrules` na raiz do projeto com o contexto de infraestrutura Rediacc. Consulte o [modelo AGENTS.md](/pt/docs/agents-md-template) completo para uma versão completa.
 
 As secções principais a incluir:
 
 - Nome da ferramenta CLI (`rdc`) e instalação
 - Comandos comuns com a flag `--output json`
 - Visão geral da arquitetura (isolamento de repositórios, daemons Docker)
-- Regras de terminologia (adaptadores, não modos)
 
 ## Integração com o Terminal
 

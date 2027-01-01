@@ -760,6 +760,9 @@ def test_failed_vault_write_after_rotation_is_named(admin_factory, monkeypatch, 
     err = capsys.readouterr().err
     assert "writing ROOT_API_TOKEN_EU" in err
     assert NEW_TOKEN not in err
+    # The server answers 409 to a second rotation of the same token, so a rerun is no way out.
+    assert "cannot be rotated again" in err
+    assert "rerun --rotate" not in err
 
 
 def test_no_rotation_with_plenty_of_days_even_when_enabled(admin_factory, monkeypatch):

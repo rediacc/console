@@ -201,6 +201,25 @@ function decide(
   );
 }
 
+/** The run's own lifecycle events: the sampler's `load-sample` rows are time-driven and can land anywhere in a stream, run-end included. */
+function lifecycleEvents(events: Record<string, unknown>[]): Record<string, unknown>[] {
+  const routine = ['load-sample', 'gate-start', 'gate-end', 'hold'];
+  return events.filter((e) => !routine.includes(String(e.ev)));
+}
+
+/** Whether a stopped run's events are the stage-stop stream: lifecycle only, ending in run-end with no receipt and exit 3. */
+function isStageStopStream(events: Record<string, unknown>[]): boolean {
+  const lifecycle = lifecycleEvents(events);
+  const end = lifecycle.at(-1);
+  const after = events.slice(events.findIndex((e) => e.ev === 'run-end') + 1);
+  return (
+    after.every((e) => e.ev === 'load-sample') &&
+    lifecycle.map((e) => e.ev).join() === 'run-start,gate-red,stage-done,run-end' &&
+    end?.receipt === 'none' &&
+    end?.exit === 3
+  );
+}
+
 /** The lock ids that `text` names: a colon id as a whole token, a colon-less id only when quoted. */
 // A gate id with a colon (`check:x`) cannot be an English word, so any whole-token use names it. A colon-less id (the `pins` entry point) is also an ordinary word, so only a quoted use (a string literal naming it) counts as naming the gate.
 function gateIdsIn(text: string, ids: readonly string[]): string[] {
@@ -301,8 +320,8 @@ export async function learnedSelftest(): Promise<{
         `${sched}: today's order is longest first, got ${today}`
       );
       check(
-        learned === 'po:long,po:pre,po:cheap,po:mid',
-        `${sched}: the learned order must run pinned, then preflight, then by value, got ${learned}`
+        learned === 'po:pre,po:long,po:cheap,po:mid',
+        `${sched}: the learned order must run preflight, then pinned, then by value, got ${learned}`
       );
       check(
         [...specs]
@@ -568,13 +587,28 @@ export async function learnedSelftest(): Promise<{
         fs.readFileSync(receipt, 'utf8') === receiptBytes,
         'T8: a stopped run must leave the receipt file byte-identical'
       );
-      const kinds = stopped.events.map((e) => e.ev).join();
-      const end = stopped.events.at(-1);
       check(
-        kinds === 'run-start,gate-red,stage-done,run-end' &&
-          end?.receipt === 'none' &&
-          end?.exit === 3,
+        isStageStopStream(stopped.events),
         `T8: the events stream must be run-start, gate-red, stage-done, run-end (receipt none, exit 3), got ${JSON.stringify(stopped.events)}`
+      );
+      check(
+        isStageStopStream([
+          { ev: 'run-start' },
+          { ev: 'load-sample' },
+          { ev: 'gate-red' },
+          { ev: 'stage-done' },
+          { ev: 'run-end', receipt: 'none', exit: 3 },
+          { ev: 'load-sample' },
+        ]) &&
+          !isStageStopStream([
+            { ev: 'run-start' },
+            { ev: 'gate-red' },
+            { ev: 'stage-done' },
+            { ev: 'run-end', receipt: 'none', exit: 3 },
+            { ev: 'gate-end' },
+          ]) &&
+          !isStageStopStream([{ ev: 'run-start' }, { ev: 'run-end', receipt: 'none', exit: 3 }]),
+        'T8 CONTROL: a load-sample before or after run-end must not fail the stage-stop stream; a gate-end after run-end, or a stream missing its events, must'
       );
       check(
         control.code === 1 &&
@@ -583,8 +617,9 @@ export async function learnedSelftest(): Promise<{
         `T8 CONTROL: without --stop-on-stage-red the same run must stream the red and go to the end (exit 1), got ${control.code}`
       );
       check(
-        control.events.at(-1)?.ev === 'run-end' && control.events.at(-1)?.exit === 1,
-        `T8 CONTROL: the finished run must end its events with run-end exit 1, got ${JSON.stringify(control.events.at(-1))}`
+        lifecycleEvents(control.events).at(-1)?.ev === 'run-end' &&
+          lifecycleEvents(control.events).at(-1)?.exit === 1,
+        `T8 CONTROL: the finished run must end its events with run-end exit 1, got ${JSON.stringify(lifecycleEvents(control.events).at(-1))}`
       );
       // THE WIRE, end to end, once gate_ledger.py exists: what the real writer stored for the stopped run is a run row, the red's fail, the killed gate's cancel, and a last end row cut short. Both runs share the fixture ledger, so the stopped one is found by its end row.
       if (fs.existsSync(path.join(REPO_ROOT, '.ci', 'rediacc_ci', 'ci', 'gate_ledger.py'))) {

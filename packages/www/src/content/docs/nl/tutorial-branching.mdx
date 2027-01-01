@@ -1,0 +1,76 @@
+---
+title: "Branchen: commit en terugdraaien"
+description: "Bevries repositorytoestanden in onveranderlijke commits, geef ze namen met branches en check elke commit weer uit als beschrijfbare fork."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: nl
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: branchen, commit en terugdraaien](/assets/tutorials/tutorial-branching.cast)
+
+# Branchen: commit en terugdraaien
+
+Geef uw repository's versies, net als code. Een **commit** bevriest een fork in een onveranderlijke image; een **branch** geeft die een naam; **checkout** maakt van elke commit weer een nieuwe, beschrijfbare fork. In deze tutorial committen we een toestand waarvan we weten dat die goed is, verwijderen we een echte PostgreSQL-tabel en krijgen we in enkele seconden elke rij terug.
+
+## Het model
+
+![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commits veranderen nooit: ze laten zich niet eens aankoppelen. Forks wachten nooit: een checkout is vrijwel direct klaar, omdat een nieuwe fork ongewijzigde gegevens met zijn bron deelt. Het volledige denkmodel staat in de [gids over branchen zoals in Git](/nl/docs/repo-branching).
+
+## Een checkpoint maken
+
+Een markeringsbestand maakt de versie zichtbaar, en een echte database geeft het terugdraaien betekenis: de tabel `customers` bevat drie rijen.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+De commit legt alles vast: bestanden *en* de gegevensmap van PostgreSQL. De branch `stable` geeft die bevroren toestand nu een naam.
+
+## Verder werken
+
+<TutorialStep number={5} />
+
+## Ramp
+
+Een riskante wijziging verwijdert de tabel. Daarna bevestigt de query dat de schade echt is.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Drie rijen, weg. In het echt is dit het moment waarop de moed u in de schoenen zakt; hier is het de aanloop naar de ontknoping.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+De geschiedenis legt vast wat er echt is gebeurd, inclusief de kapotte toestand: `v2 risky change` bovenaan, `v1 baseline` eronder.
+
+## Binnen seconden terugdraaien
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+De rollbackfork leest `v1`, en de tabel `customers` is terug met alle drie de rijen. Het terugdraaien heeft de database hersteld, niet alleen bestanden. Er is niets overschreven: de werkfork heeft nog versie twee, en de video opent beide in VS Code om dat te bewijzen.
+
+---
+
+Volgende: [Live migratie](/nl/docs/tutorial-live-migration).

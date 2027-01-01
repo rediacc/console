@@ -1,6 +1,6 @@
-"""Check for Claude attribution in a PR's commits and description.
+"""Check for Claude attribution in a PR's commits (the PR body is not read, R1).
 
-Ported from `.ci/scripts/quality/check-claude-attribution.sh`, which W7 P5 batch G1 retired once `.ci/shadow/w7p2-claude-attribution.observations.jsonl` asserted equivalence over five distinct trees and the twin's own output was recorded as goldens.
+Ported from `.ci/scripts/quality/check-claude-attribution.sh`, which W7 P5 batch G1 retired once the ledger (deleted in commit:936280cd35) asserted equivalence over five distinct trees and the twin's own output was recorded as goldens.
 
 The twin's header:
 
@@ -61,7 +61,7 @@ import sys
 from rediacc_ci import log
 from rediacc_ci.controls import Controls
 from rediacc_ci.core import gh_retry as gh_retry_core
-from rediacc_ci.well_known import CLAUDE_CODE_URL, GH_ORIGIN, GH_REPO
+from rediacc_ci.well_known import CLAUDE_CODE_URL, GH_REPO
 
 # The default repository, matching the twin's `${GITHUB_REPOSITORY:-rediacc/console}`.
 DEFAULT_REPO = GH_REPO
@@ -225,18 +225,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print("Checking for Claude attribution in PR #%s..." % pr_number)
 
-    # Check PR description
-    print("  Checking PR description...")
-    ok, pr_body = gh_retry(
-        "PR body for #%s" % pr_number,
-        ["api", "repos/%s/pulls/%s" % (repo, pr_number), "--jq", '.body // ""'],
-    )
-    if not ok:
-        return probe_failed()
-
-    if attributed(pr_body):
-        issues.append('PR description contains: "%s"' % first_match(pr_body))
-
+    # R1 (operator ruling ASKED:2026-12-09T09:41Z, PLAN-local-load-github-feed.md LG1): the PR body is not read here; an empty body is allowed. Only commit messages are judged.
     # Check commit messages
     print("  Checking commit messages...")
     # NOT `pulls/{n}/commits`: that endpoint caps at 250 EVEN WITH --paginate,
@@ -345,15 +334,6 @@ def main(argv: list[str] | None = None) -> int:
     print("  # Remove %s lines, session links and Claude-Session lines, and save" % _TRAILER)
     print("  git push --force")
     print()
-    print("To fix PR description:")
-    print()
-    print(
-        "  gh pr edit %s --body \"$(gh pr view %s --json body -q .body | sed '/Claude/d')\""
-        % (pr_number, pr_number)
-    )
-    print()
-    print("Or edit directly on GitHub:")
-    print(("  " + GH_ORIGIN + "/%s/pull/%s") % (repo, pr_number))
     print("------------------------------------------------------------")
     return 1
 
@@ -515,4 +495,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("claude_attribution.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

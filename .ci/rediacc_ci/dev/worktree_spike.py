@@ -31,6 +31,8 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 
+from rediacc_ci.dev import git_bounded
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 HOLDER = pathlib.PurePath(".claude", "worktrees")
 PREFIX = "spike-"
@@ -75,14 +77,14 @@ def git(cwd, *args, env=None):
         if not merged.get(key):
             merged[key] = value
     merged.update(env or {})
-    return subprocess.run(
+    # A hung git comes back as rc 124 with stderr naming the command, so `must` refuses by name and `out` answers empty.
+    return git_bounded.run(
         ["git", *args],
         cwd=str(cwd),
         env=merged,
         capture_output=True,
         text=True,
         errors="replace",
-        check=False,
         timeout=GIT_TIMEOUT,
     )
 
@@ -366,7 +368,7 @@ def probe_hooks(tree, expected, result):
 
 
 def probe_gitlink_row(tree, result):
-    row = out(tree.lease, "status", "--porcelain=v2", "--", tree.sub)
+    row = out(tree.lease, "--no-optional-locks", "status", "--porcelain=v2", "--", tree.sub)
     fields = row.split()
     moved = out(tree.path, "rev-parse", "HEAD") != tree.sha
     ok = moved and len(fields) > 2 and fields[2] == "SC.."
@@ -421,7 +423,7 @@ def build_and_probe(repo, lease, tip, candidate, result):
     trees = build_submodules(repo, lease, tip, make, result)
     seed(repo, lease, result)
     if len(trees) == len(repo.submodules):
-        status = out(lease, "status", "--porcelain")
+        status = out(lease, "--no-optional-locks", "status", "--porcelain")
         result.answer(CONSOLE, "console_status_clean", not status, status[:300])
     for tree in trees:
         expected = out(repo.store(tree.sub), "config", "--get", "core.hooksPath")

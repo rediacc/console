@@ -1,6 +1,6 @@
 """Behaviour suite for `rediacc_ci.security.audit`, the live gate `check:ci-security-audit`.
 
-THIS WAS A DIFFERENTIAL AGAINST `.ci/scripts/security/audit.sh` UNTIL W7P5-b, and the twin it compared against is now deleted. The differential did its job: it licensed the deletion, alongside the K=5 ledger in `.ci/shadow/w7p6-audit.observations.jsonl`. What survives here is every expectation it established, restated as a LITERAL.
+THIS WAS A DIFFERENTIAL AGAINST `.ci/scripts/security/audit.sh` UNTIL W7P5-b, and the twin it compared against is now deleted. The differential did its job: it licensed the deletion, alongside the K=5 ledger in the ledger (deleted in commit:936280cd35). What survives here is every expectation it established, restated as a LITERAL.
 
 A CASE THAT COULD ONLY EVER SAY "the port matches the bash" says nothing once the bash is gone. The three cases that COMPUTED their expectation by running the twin were therefore rewritten rather than carried over: `describe_fix`'s seven answers and the three jq programs are now written out in full, captured from the twin at deletion time. The control was rewritten the same way,
 and runs each plant against the unplanted gate.
@@ -42,7 +42,7 @@ import typing
 
 import pytest
 
-from rediacc_ci import paths
+from rediacc_ci import paths, well_known
 from rediacc_ci.core import gh_retry as _gh_retry
 from rediacc_ci.core import ghx as _ghx
 from rediacc_ci.core import toolchain
@@ -58,7 +58,7 @@ NPM_PIN = toolchain.pin_for("npm", toolchain.load_pins(ROOT / ".devcontainer" / 
 PORT_REL = ".ci/rediacc_ci/security/audit.py"
 PORT = ROOT / PORT_REL
 
-# THE FAKES RECORD BEFORE THEY ANSWER, and they record TWICE: once into `$FAKE_LOG` (which the call-log channel compares) and once onto stderr with the same `call: ` prefix (which the shadow-gate ledger's `--finding-re` scopes to). The second copy is not decoration: `shadow-gate.ts` classifies `-> ` and `v ` lines as CHATTER before any message regex sees them, so a gate that
+# THE FAKES RECORD BEFORE THEY ANSWER, and they record TWICE: once into `$FAKE_LOG` (which the call-log channel compares) and once onto stderr with the same `call: ` prefix (which the shadow gate ledger's `--finding-re` scopes to). The second copy is not decoration: the shadow gate (commit:bf054adcd4) classifies `-> ` and `v ` lines as CHATTER before any message regex sees them, so a gate that
 # reports mostly through log_info would record VACUOUS_BOTH_EMPTY rows forever.
 FAKE_NPM = r"""#!/bin/bash
 printf 'call: npm %s\n' "$*" >>"$FAKE_LOG"
@@ -83,6 +83,22 @@ case "$*" in
     "audit --json")
         [[ -f "$FAKE_DATA/audit-all" ]] && cat "$FAKE_DATA/audit-all"
         exit "$(cat "$FAKE_DATA/audit-all.exit" 2>/dev/null || echo 0)"
+        ;;
+    "audit --json "*"--package-lock-only --prefix "*)
+        # Another lockfile. `sub-all.<folder>` and `sub-prod.<folder>` answer, a missing file is a clean one, and `sub-mute.<folder>` holds how many more times the registry stays silent.
+        dir="${*: -1}"
+        key="${dir//\//_}"
+        mute=$(cat "$FAKE_DATA/sub-mute.$key" 2>/dev/null || echo 0)
+        if ((mute > 0)); then
+            echo $((mute - 1)) >"$FAKE_DATA/sub-mute.$key"
+            echo '{"message": "request to the registry failed", "error": {"summary": "", "detail": ""}}'
+            exit 1
+        fi
+        kind=all
+        [[ "$*" == *--omit=dev* ]] && kind=prod
+        f="$FAKE_DATA/sub-$kind.$key"
+        [[ -f "$f" ]] || f="$FAKE_DATA/clean"
+        cat "$f"
         ;;
     "view "*" time --json")
         f="$FAKE_DATA/npmview.${2//\//_}"
@@ -300,6 +316,12 @@ DEV_ALLOWLIST_VITEST = """# vitest path traversal in the mocker, dev-only
 1193684
 """
 
+LOCKFILE = """{
+  "lockfileVersion": 3,
+  "packages": {"": {"name": "fixture"}, "node_modules/astro": {"version": "7.0.0"}}
+}
+"""
+
 EMPTY_PROD_ALLOWLIST = "# no production suppressions\n"
 EMPTY_DEV_ALLOWLIST = "# no dev suppressions\n"
 EMPTY_BLOCKLIST = "# no packages held back\n"
@@ -354,6 +376,14 @@ class Fixture:
     def advisories(self, *bodies: tuple[str, str]) -> None:
         for slug, body in bodies:
             self.data("ghsa.%s.json" % slug, body)
+
+    def lockfile(self, folder: str, text: str = LOCKFILE) -> None:
+        """A tracked lockfile with its package.json in one folder."""
+        target = self.root / folder
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "package.json").write_text('{"name": "fixture"}\n', encoding="utf-8")
+        (target / "package-lock.json").write_text(text, encoding="utf-8")
+        _git(self.root, "add", "--", "%s/package-lock.json" % folder)
 
     def unfake(self, name: str) -> None:
         """Remove a fake binary, so the call finds NOTHING on PATH."""
@@ -505,6 +535,10 @@ def fx(tmp_path: pathlib.Path) -> Fixture:
     fixture.policy(".audit-prod-allowlist", EMPTY_PROD_ALLOWLIST)
     fixture.policy(".audit-allowlist", EMPTY_DEV_ALLOWLIST)
     fixture.policy(".deps-upgrade-blocklist", EMPTY_BLOCKLIST)
+    fixture.data("clean", CLEAN_REPORT)
+    # A repository with one tracked lockfile, since the gate lists them through git and refuses a tree without any.
+    _git(root, "init", "-q", "-b", "main")
+    fixture.lockfile(".")
     return fixture
 
 
@@ -715,17 +749,36 @@ def test_a_low_effort_blocker_is_refused(fx: Fixture) -> None:
 # --------------------------------------------------------------------------- the six defects ---------------------------------------------------------------------------
 
 
-def test_defect1_an_empty_audit_report_is_a_green_run(fx: Fixture) -> None:
-    """A ZERO-BYTE `npm audit --json` passes `jq empty` and the gate reports clean.
-
-    This is the vacuity case: the gate audits nothing and says so in green. It is pinned as the behaviour the bash had and the port kept, not fixed here.
-    """
-    fx.reports("", "")
+@pytest.mark.parametrize(
+    ("report", "reason"),
+    [
+        pytest.param("", "npm wrote nothing", id="empty"),
+        pytest.param('{"hello": 1}\n', "no vulnerabilities and no total", id="wrong-shape"),
+        # What npm 12.2.3 prints for a registry that refuses the connection, measured 2026-12-31.
+        pytest.param(
+            '{"message": "request to %s failed", "error": {"summary": ""}}\n'
+            % well_known.NPM_REGISTRY,
+            "request to %s failed" % well_known.NPM_REGISTRY,
+            id="registry-down",
+        ),
+        pytest.param(
+            CLEAN_REPORT.replace('"total": 0', '"total": 3'),
+            "counts vulnerabilities and names no advisory",
+            id="count-without-an-id",
+        ),
+    ],
+)
+def test_defects_1_and_5_a_report_that_is_no_answer_is_red(
+    fx: Fixture, report: str, reason: str
+) -> None:
+    """Each of these was a green run until 2026-12-31: the gate audited nothing and said the tree was clean."""
+    fx.reports(report)
     run = run_gate(fx)
-    assert run.exit == 0
-    assert "✓ No production vulnerabilities" in run.stdout
-    assert "✓ Security audit passed" in run.stdout
-    assert run.artifacts["audit-report.json"] == "", "the empty report really is empty"
+    assert run.exit == 1
+    assert "✗ npm audit could not ask about the root lockfile: " in run.stderr
+    assert reason in run.stderr
+    assert run.calls.count("call: npm audit --json --omit=dev") == 2, "asked twice"
+    assert "Security audit passed" not in run.stdout
 
 
 def test_defect2_a_non_numeric_allowlist_entry_kills_the_gate_with_exit_5(fx: Fixture) -> None:
@@ -777,20 +830,163 @@ def test_defect6_a_failed_gh_fetch_kills_the_gate_with_a_silent_exit_5(fx: Fixtu
     )
 
 
-def test_defect5_a_wrong_shaped_report_passes_with_a_jq_error(fx: Fixture) -> None:
-    """Valid JSON, no `.vulnerabilities`: jq complains on stderr and the gate is green."""
-    fx.reports('{"hello": 1}\n')
-    run = run_gate(fx)
-    assert run.exit == 0
-    assert "jq: error (at audit-prod.json:1): null (null) has no keys" in run.stderr
-    assert "✓ Security audit passed" in run.stdout
+def test_a_multiline_wrong_shaped_report_names_the_closing_line(
+    tmp_path: pathlib.Path, monkeypatch, capsys
+) -> None:
+    """jq's `(at <file>:<line>)` is where the DOCUMENT ENDS, not where the fault is. The gate refuses such a report before this point, so the function is driven alone."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "audit-prod.json").write_text('{\n  "hello": 1,\n  "x": [1,\n2]\n}\n')
+    port.Audit().build_advisory_map("audit-prod.json")
+    assert "jq: error (at audit-prod.json:5): null (null) has no keys" in capsys.readouterr().err
 
 
-def test_a_multiline_wrong_shaped_report_names_the_closing_line(fx: Fixture) -> None:
-    """jq's `(at <file>:<line>)` is where the DOCUMENT ENDS, not where the fault is."""
-    fx.reports('{\n  "hello": 1,\n  "x": [1,\n2]\n}\n')
+# --------------------------------------------------------------------------- the other lockfiles ---------------------------------------------------------------------------
+
+
+def _vitest_only() -> str:
+    """A report with the one dev advisory of AUDIT_ALL."""
+    document = json.loads(AUDIT_ALL)
+    document["vulnerabilities"] = {"vitest": document["vulnerabilities"]["vitest"]}
+    document["metadata"]["vulnerabilities"] = {"high": 0, "critical": 0, "total": 1}
+    return json.dumps(document)
+
+
+def _vulnerable_subfolder(fx: Fixture, folder: str = "tools/web") -> None:
+    fx.lockfile(folder)
+    fx.data("sub-all.%s" % folder.replace("/", "_"), _vitest_only())
+    fx.advisories(("GHSA-82fw-gwwq-j7x9", GHSA_VITEST))
+    fx.data("npmview.vitest", '{"modified":"2020-01-02T03:04:05.000Z"}\n')
+
+
+def test_a_clean_subfolder_is_asked_and_passes(fx: Fixture) -> None:
+    fx.lockfile("tools/web")
     run = run_gate(fx)
-    assert "jq: error (at audit-prod.json:5): null (null) has no keys" in run.stderr
+    assert run.exit == 0, run.stderr
+    assert "Asked npm about 1 of 1 other lockfile(s), 1 packages" in run.stdout
+    assert "call: npm audit --json --package-lock-only --prefix tools/web" in run.calls
+
+
+def test_a_vulnerable_lockfile_in_a_subfolder_is_red(fx: Fixture) -> None:
+    """The gap of 2026-12-31: the root is clean, and only the lockfile of a folder is not. A second folder with the same advisory joins the line instead of repeating the advisory."""
+    _vulnerable_subfolder(fx)
+    _vulnerable_subfolder(fx, "tools/e2e")
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert "✗ 1 advisories in 2 other lockfile(s)" in run.stderr
+    assert "In: tools/e2e/package-lock.json, tools/web/package-lock.json" in run.stderr
+    assert "above 1193684 in .ci/policy/.audit-allowlist" in run.stdout
+    assert "✓ No production vulnerabilities" in run.stdout, "the root had its turn all the same"
+    assert "Security audit passed" not in run.stdout
+
+
+def test_a_production_finding_in_a_subfolder_needs_the_production_list(fx: Fixture) -> None:
+    _vulnerable_subfolder(fx)
+    fx.data("sub-prod.tools_web", _vitest_only())
+    fx.policy(".audit-allowlist", DEV_ALLOWLIST_VITEST)
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert "above 1193684 in .ci/policy/.audit-prod-allowlist" in run.stdout
+
+
+def test_an_entry_lives_while_one_subfolder_needs_it(fx: Fixture) -> None:
+    """Allowed in the folder, and not condemned as stale because the root never had it."""
+    _vulnerable_subfolder(fx)
+    fx.policy(".audit-allowlist", DEV_ALLOWLIST_VITEST)
+    run = run_gate(fx)
+    assert run.exit == 0, run.stderr
+    assert "Allowed vulnerabilities in tools/web/package-lock.json: 1" in run.stdout
+
+
+def test_an_entry_that_fires_nowhere_is_stale_in_a_clean_tree(fx: Fixture) -> None:
+    fx.policy(".audit-allowlist", DEV_ALLOWLIST_VITEST)
+    fx.lockfile("tools/web")
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert "Stale allowlist entry: 1193684" in run.stderr
+    assert "nor in another lockfile" in run.stderr
+
+
+def test_a_registry_that_answers_the_second_time_is_no_finding(fx: Fixture) -> None:
+    fx.lockfile("tools/web")
+    fx.data("sub-mute.tools_web", "1\n")
+    run = run_gate(fx)
+    assert run.exit == 0, run.stderr
+    assert run.calls.count("call: sleep 5") == 1
+
+
+def test_a_registry_that_never_answers_is_red_and_condemns_no_entry(fx: Fixture) -> None:
+    fx.lockfile("tools/web")
+    fx.data("sub-mute.tools_web", "9\n")
+    fx.policy(".audit-allowlist", DEV_ALLOWLIST_VITEST)
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert (
+        "Could not ask npm about tools/web/package-lock.json (asked 2 times): request to the "
+        "registry failed" in run.stderr
+    )
+    assert "Stale allowlist entry" not in run.stderr
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        pytest.param('{"lockfileVersion": 3', "cannot be read", id="broken-json"),
+        # npm reports zero vulnerabilities over zero packages for this one, measured 2026-12-31.
+        pytest.param("{}", "names no packages", id="says-nothing"),
+    ],
+)
+@pytest.mark.parametrize("folder", [".", "tools/web"])
+def test_an_unreadable_lockfile_is_red(fx: Fixture, folder: str, text: str, reason: str) -> None:
+    fx.lockfile(folder, text)
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert reason in run.stderr
+    assert "Security audit passed" not in run.stdout
+
+
+def test_a_deleted_lockfile_that_is_still_tracked_is_red(fx: Fixture) -> None:
+    fx.lockfile("tools/web")
+    (fx.root / "tools/web/package-lock.json").unlink()
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert "tools/web/package-lock.json cannot be read" in run.stderr
+
+
+def test_a_lockfile_of_another_package_manager_is_red(fx: Fixture) -> None:
+    (fx.root / "yarn.lock").write_text("# yarn lockfile v1\n", encoding="utf-8")
+    _git(fx.root, "add", "--", "yarn.lock")
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert "yarn.lock npm cannot read a yarn.lock" in run.stderr
+
+
+def test_no_lockfile_at_all_is_red(fx: Fixture) -> None:
+    _git(fx.root, "rm", "-q", "--cached", "--", "package-lock.json")
+    run = run_gate(fx)
+    assert run.exit == 1
+    assert "No tracked lockfile found" in run.stderr
+
+
+def test_a_tree_that_git_cannot_list_is_red(fx: Fixture) -> None:
+    shutil.rmtree(fx.root / ".git")
+    run = run_gate(fx, GIT_CEILING_DIRECTORIES=str(fx.root.parent))
+    assert run.exit == 1
+    assert "could not be listed" in run.stderr
+
+
+@pytest.mark.parametrize(
+    ("submodule", "exit_code"), [("private/account", 1), ("private/ai-lab", 0)]
+)
+def test_an_absent_submodule_is_named_and_red_unless_it_may_be_absent(
+    fx: Fixture, submodule: str, exit_code: int
+) -> None:
+    _git(fx.root, "update-index", "--add", "--cacheinfo", "160000,%s,%s" % ("1" * 40, submodule))
+    run = run_gate(fx)
+    assert run.exit == exit_code
+    if exit_code:
+        assert "Submodule private/account is not checked out" in run.stderr
+    else:
+        assert "NOT ASKED: the lockfiles of private/ai-lab" in run.stdout
 
 
 def test_invalid_json_is_refused_with_the_registry_advice(fx: Fixture) -> None:
@@ -978,6 +1174,12 @@ def test_an_allowlist_entry_older_than_the_fail_window_is_refused(fx: Fixture) -
 
 
 def test_an_allowlist_entry_past_the_warn_window_only_warns(fx: Fixture) -> None:
+    # The entries fire, or the stale sweep would condemn them.
+    fx.reports(AUDIT_PROD)
+    fx.advisories(
+        ("GHSA-j687-52p2-xcff", GHSA_ASTRO_XSS),
+        ("GHSA-2pvr-wf23-7pc7", GHSA_ASTRO_SSRF),
+    )
     fx.policy(".audit-prod-allowlist", PROD_ALLOWLIST_BOTH)
     _git(fx.root, "init", "-q", "-b", "main")
     _git(fx.root, "add", ".ci/policy/.audit-prod-allowlist")

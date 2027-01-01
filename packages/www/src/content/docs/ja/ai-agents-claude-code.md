@@ -1,106 +1,79 @@
 ---
-title: Claude Code セットアップガイド
-description: Claude CodeをRediaccインフラストラクチャの自律管理用に設定するためのステップバイステップガイド。
-category: Guides
+title: "Claude Codeセットアップガイド"
+description: "Rediaccのインフラを自律的に管理できるよう、Claude Codeを設定する手順を順を追って説明します。"
+category: "Guides"
 tags:
   - ai-agents
   - cli
 subcategory: ai-agents
 order: 31
 language: ja
-sourceHash: "2c925f7e46d63e9a"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "3202010b720b586d"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Codeは `rdc` CLIを通じてRediaccとネイティブに連携します。このガイドでは、セットアップ、権限、一般的なワークフローについて説明します。
+Claude Codeは、`rdc` CLIを通じてRediaccと連携します。プロジェクトファイルにコマンドとルールを一度書いておけば、あとはCLIがClaude Codeをエージェントとして認識し、[エージェントのガードレール](/ja/docs/ai-agents-safety)を適用します。重要な変更には`--current`が必要で、`rdc config edit`は拒否され、grandリポジトリは人が許可しない限り閉じたままです。
 
-## クイックセットアップ
+## セットアップ
 
-1. CLIをインストール: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. [AGENTS.md テンプレート](/ja/docs/agents-md-template)をプロジェクトルートに `CLAUDE.md` としてコピー
-3. プロジェクトディレクトリでClaude Codeを起動
+1. CLIをインストールします：`curl -fsSL https://www.rediacc.com/install.sh | bash`
+2. [AGENTS.mdテンプレート](/ja/docs/agents-md-template)を、プロジェクトのルートに`CLAUDE.md`としてコピーします。
+3. プロジェクトのディレクトリでClaude Codeを起動します。起動時に`CLAUDE.md`を読み込み、コンテキストとして保持します。
 
-Claude Codeは起動時に `CLAUDE.md` を読み込み、すべてのインタラクションの永続的なコンテキストとして使用します。
-
-## CLAUDE.md の設定
-
-プロジェクトルートに配置してください。完全版は [AGENTS.md テンプレート](/ja/docs/agents-md-template) を参照してください。主要なセクション:
+最小限の`CLAUDE.md`には、よく使う操作と3つのルールがあれば十分です。
 
 ```markdown
 # Rediacc Infrastructure
 
 ## CLI Tool: rdc
-
-### Common Operations
 - Status: rdc machine status <machine> -o json
-- Deploy: rdc repo up <repo>@<machine> --yes
 - Containers: rdc machine status <machine> --containers -o json
 - Health: rdc machine health <machine> -o json
-- SSH: rdc term connect <machine> [repo]
+- Deploy: rdc repo up <repo>@<machine> --yes
+- Shell: rdc term connect <repo>@<machine>
 
-### Rules
-- Always use --output json when parsing output
-- Always use --yes for automated confirmations
+## Rules
+- Use --output json when parsing output
+- Use --yes for automated confirmations
 - Use --dry-run before destructive operations
 ```
 
-## ツールの権限
+## 読み取り専用コマンドを事前に許可する
 
-Claude Codeは `rdc` コマンドの実行許可を要求します。一般的な操作をClaude Codeの設定で事前に許可できます:
+Claude Codeは、`rdc`を実行する前に許可を求めます。読み取り専用のチェックでこの確認を省くには、Claude Codeの設定で次のパターンを許可します。
 
-- `rdc machine status *` を許可, 読み取り専用のステータス確認
-- `rdc machine status * --containers` を許可, コンテナ一覧の取得
-- `rdc machine health *` を許可, ヘルスチェック
-- `rdc repo list` を許可, リポジトリ一覧の取得
+- `rdc machine status *`
+- `rdc machine health *`
+- `rdc repo list`
 
-破壊的な操作（`rdc repo up`、`rdc repo delete`）については、明示的に許可しない限り、Claude Codeは常に確認を求めます。
+`rdc repo up`と`rdc repo delete`は許可リストに入れず、Claude Codeが毎回確認するようにしておきます。
 
-## ワークフローの例
+## タスクの例
 
-### インフラストラクチャのステータス確認
+マシンを確認する：`prod-1`の状態を尋ねます。Claude Codeは`rdc machine status prod-1 -o json`を実行し、マシン、リポジトリ、コンテナー、サービスを読み取ります。
 
-```
-You: "What's the status of prod-1?"
+リポジトリをデプロイする：
 
-Claude Code runs: rdc machine status prod-1 -o json
-→ Shows machine status, repositories, containers, services
-```
+1. `mail`を`prod-1`にデプロイするよう依頼します。
+2. Claude Codeは`rdc repo up mail@prod-1 --dry-run -o json`でプレビューします。
+3. 承認後に、`rdc repo up mail@prod-1 --yes`を実行します。
 
-### リポジトリのデプロイ
+異常なコンテナーを診断する：
 
-```
-You: "Deploy the mail repo to prod-1"
+1. Claude Codeは、`rdc machine status prod-1 --containers -o json --fields name,status,repository`でコンテナーの状態を一覧表示します。
+2. `rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50`で、直近のログを読み取ります。
 
-Claude Code runs: rdc repo up mail@prod-1 --dry-run -o json
-→ Shows what would happen
-Claude Code runs: rdc repo up mail@prod-1 --yes
-→ Deploys the repository
-```
-
-### コンテナの問題診断
-
-```
-You: "Why is the nextcloud container unhealthy?"
-
-Claude Code runs: rdc machine status prod-1 --containers -o json --fields name,status,repository
-→ Lists container states
-Claude Code runs: rdc term prod-1 -c "docker logs nextcloud-app --tail 50"
-→ Checks recent logs
-```
-
-### ファイル同期
-
-```
-You: "Upload the local config to the mail repo"
-
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config --dry-run
-→ Shows files that would be synced
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config
-→ Syncs the files
-```
+ファイルを同期する：`rdc repo sync upload mail@prod-1 --local ./config --dry-run`でプレビューし、`--dry-run`を外した同じコマンドで転送します。
 
 ## ヒント
 
-- Claude Codeは非TTYを自動検出してJSON出力に切り替えます, ほとんどの場合 `-o json` の指定は不要です
-- `rdc --help-all` を使用すると、Claude Codeが利用可能なすべてのコマンドを発見できます
-- `--fields` フラグを使用すると、特定のデータのみが必要な場合にコンテキストウィンドウの使用量を抑えられます
+- Claude Codeはターミナルなしで動作するため、出力はすでにJSONになっており、`-o json`は省略できます。
+- `rdc --help-all`を使えば、Claude Codeがすべてのコマンドを自分で見つけられます。
+- 一部のキーだけが必要なときは、`--fields`でコンテキストの使用量を抑えられます。
+- 前提条件を満たさずに失敗した場合、Claude Codeはエラーの`next.options[].run`フィールドにあるコマンドを、そのままユーザーに伝えます。
+
+## 関連ページ
+
+- [AIエージェントの安全性](/ja/docs/ai-agents-safety)
+- [MCPサーバーのセットアップ](/ja/docs/ai-agents-mcp)
+- [JSON出力リファレンス](/ja/docs/ai-agents-json-output)

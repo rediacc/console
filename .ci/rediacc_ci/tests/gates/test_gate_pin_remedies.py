@@ -4,8 +4,8 @@ The line is built in one place per language, `scripts/lib/pins/remedy.ts` and `r
 
   check:actions                     ACTIONS_API_BASE stub, actions/checkout one release ahead     bump actions
   check:ci-embed-asset-freshness    EMBED_FRESHNESS_FIXTURE, k3s ahead                           bump embed:k3s
-  check:ci-devcontainer-pins        DEVCONTAINER_FRESHNESS_FIXTURE, bw ahead                     bump devcontainer:bw
-  check:ci-real-provider-pins       REAL_PROVIDER_FRESHNESS_FIXTURE, the extension ahead         bump real-provider:bitwarden
+  check:ci-pin-freshness (dc)       PIN_FRESHNESS_ROOT + PIN_FRESHNESS_FIXTURE, bw a patch ahead  bump devcontainer:bw
+  check:ci-pin-freshness (rp)       PIN_FRESHNESS_ROOT + PIN_FRESHNESS_FIXTURE, the extension     bump real-provider:bitwarden
   check:ci-ceph-image-pin           CEPH_IMAGE_PIN_ROOT, a copy of the pin with review= past      bump ceph-image
   check:ci-go-deps                  REDIACC_CI_ROOT plus a GOPROXY stub, a minor ahead           bump go-mod
   check:ci-lockfile                 REDIACC_CI_ROOT plus an `npx` stub that rewrites the lock    lockfiles <dir>
@@ -39,13 +39,17 @@ from rediacc_ci.quality import lockfile
 from rediacc_ci.tests.gates import harness
 from rediacc_ci.tests.gates.test_gate_go_deps_upstream import OSV_ROUTE, proxy_script
 from rediacc_ci.tests.gates.test_gate_go_deps_upstream import run_gate as run_go_deps
-from rediacc_ci.tests.gates.test_gate_real_provider_pin_freshness import (
+from rediacc_ci.tests.gates.test_gate_pin_freshness_families import (
     BITWARDEN,
-    current_listing,
+    PIN_BW,
+    build_root,
+    dc_listing,
+    patch_up,
+    pinned,
     release,
-)
-from rediacc_ci.tests.gates.test_gate_real_provider_pin_freshness import (
-    run_gate as run_real_provider,
+    rp_listing,
+    run_fixture,
+    source,
 )
 from rediacc_ci.tests.gates.upstream_stub import ok, stub_upstream
 
@@ -199,64 +203,44 @@ def test_embed_asset_freshness(gate, tmp_path):
     gate.log_pass("check:ci-embed-asset-freshness names `npm run pins -- bump embed:k3s`")
 
 
-# ---- check:ci-devcontainer-pins --------------------------------------------------------
-
-
-def devcontainer_map(**ahead: str) -> dict:
-    data = {}
-    for e in entries():
-        if "check:ci-devcontainer-pins" not in e["gates"]:
-            continue
-        arg = next(s["arg"] for s in e["sites"] if s["role"] == "version" and s.get("arg"))
-        data[arg.removesuffix("_VERSION").lower()] = {"version": "0.0.1"}
-    for base, version in ahead.items():
-        data[base] = {"version": version, "publishedAt": LONG_AGO}
-    return data
-
-
-def run_devcontainer(gate, tmp: pathlib.Path, mapping: dict) -> harness.RunResult:
-    (tmp / "dc.json").write_text(json.dumps(mapping), encoding="utf-8")
-    (tmp / "dc-holds").write_text("# no holds\n", encoding="utf-8")
-    shutil.copyfile(paths.from_root(".devcontainer", "Dockerfile"), tmp / "Dockerfile")
-    return tsx(
-        gate,
-        "check-devcontainer-pin-freshness.ts",
-        {
-            "DEVCONTAINER_FRESHNESS_FIXTURE": str(tmp / "dc.json"),
-            "DEVCONTAINER_BLOCKLIST_FILE": str(tmp / "dc-holds"),
-            "DEVCONTAINER_DOCKERFILE": str(tmp / "Dockerfile"),
-        },
-    )
+# ---- check:ci-pin-freshness: the devcontainer leaves -------------------------------------
+# The devcontainer and real-provider pins were judged by two family gates until PLAN-tooling-code-reduction.md CR4c;
+# check:ci-pin-freshness judges them now, driven here through its fixture seams (test_gate_pin_freshness_families.py).
 
 
 def test_devcontainer_pins(gate, tmp_path):
-    green = run_devcontainer(gate, tmp_path, devcontainer_map())
+    root = build_root(gate, tmp_path, "dc")
+    green = run_fixture(gate, root, dc_listing(gate, root))
     gate.assert_exit(0, green, "CONTROL: every devcontainer pin current")
     gate.assert_not_contains(green.combined, "fix: npm run pins", "no fix line when green")
-    red = run_devcontainer(gate, tmp_path, devcontainer_map(bw="9999.1.0"))
+    listing = dc_listing(gate, root)
+    bw = source("devcontainer:bw")
+    listing[bw["repo"]].insert(
+        0, release(bw["tagPrefix"] + patch_up(pinned(root, "devcontainer:bw"), 50))
+    )
+    red = run_fixture(gate, root, listing)
     gate.assert_exit(1, red, "bw behind is red")
     gate.assert_contains(red.err, line("bump devcontainer:bw"), "the fix names the exact id")
     gate.assert_not_contains(red.combined, "--upgrade", "the retired --upgrade is not offered")
-    gate.log_pass("check:ci-devcontainer-pins names `npm run pins -- bump devcontainer:bw`")
+    gate.log_pass("check:ci-pin-freshness names `npm run pins -- bump devcontainer:bw`")
 
 
-# ---- check:ci-real-provider-pins -------------------------------------------------------
+# ---- check:ci-pin-freshness: the real-provider leaves ------------------------------------
 
 
 def test_real_provider_pins(gate, tmp_path):
-    green = run_real_provider(gate, tmp_path, current_listing())
+    root = build_root(gate, tmp_path, "rp")
+    green = run_fixture(gate, root, rp_listing())
     gate.assert_exit(0, green, "CONTROL: both pins current")
     gate.assert_not_contains(green.combined, "fix: npm run pins", "no fix line when green")
-    listing = current_listing()
-    listing[BITWARDEN].insert(0, release("browser-v2026.10.0"))
-    red = run_real_provider(gate, tmp_path, listing)
+    listing = rp_listing()
+    listing[BITWARDEN].insert(0, release("browser-v%s" % patch_up(PIN_BW, 1)))
+    red = run_fixture(gate, root, listing)
     gate.assert_exit(1, red, "the extension behind is red")
     gate.assert_contains(
         red.err, line("bump real-provider:bitwarden"), "the fix names the exact id"
     )
-    gate.log_pass(
-        "check:ci-real-provider-pins names `npm run pins -- bump real-provider:bitwarden`"
-    )
+    gate.log_pass("check:ci-pin-freshness names `npm run pins -- bump real-provider:bitwarden`")
 
 
 # ---- check:ci-ceph-image-pin -----------------------------------------------------------
@@ -417,6 +401,7 @@ def docker_tree(tmp: pathlib.Path) -> pathlib.Path:
         "literalExclude": [],
         "entries": [leaf],
         "ignores": [],
+        "lines": {"dockerhub:node": real["lines"]["dockerhub:node"]},
     }
     (root / ".ci" / "config").mkdir(parents=True)
     (root / ".ci" / "config" / "pins.json").write_text(

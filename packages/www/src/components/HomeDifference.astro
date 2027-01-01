@@ -1,168 +1,234 @@
 ---
 /**
- * The homepage's proof section: what the day looks like without Rediacc, and
- * with it.
+ * The homepage's "The Difference": three rows, each a before line, an after line and one large picture of the
+ * product (picture first, words second; cyber redesign phase 5, step 3, 2026-12-13).
  *
- * HISTORY, because this section has swung twice and the next reader should
- * know why. It was once 2,176px of desktop and 4,059px of mobile for 73 words
- * and 12 pieces of clipart: a two-up lead block, four alternating full-width
- * illustrated rows, a `<dialog>` zoom lightbox and 22 lines of script to drive
- * it. That was cut to two bordered cards of four sentences each, 532px at
- * 1440x900, with no image, icon or diagram anywhere in it.
+ * It was four before/after pairs beside 320px phase-1 illustrations, and three of the "before" lines carried
+ * numbers no source backs ("waits days", "Backups take weeks", "4 hours ... 4 days"). Now every "after" line is a
+ * shipped behaviour with a source, and the "before" lines state a plain situation, no statistic:
+ *   1. Copy: a fork shares the original's blocks; only what changes takes new space (btrfs reflinks).
+ *      Source: src/content/docs/en/tutorial-forking.mdx, public/assets/tutorials/tutorial-forking.cast.
+ *      Picture: the Fork chat's run at rest (live/RunStill.astro, cow-clone family).
+ *   2. Backup: only changed 4 MiB cells upload, the store sees only ciphertext, snapshots climb from
+ *      unverified to verified by being read back. Source: agent/plans/PLAN-backup-program.md live records.
+ *      Picture: the Backup chat's run at rest (backup-vault family).
+ *   3. Approval: an approval signs exactly one command, once, with a passkey.
+ *      Source: agent/plans/PLAN-console-ai-*.md, PLAN-sma-security-first.md. Picture: the home approval diagram (its own, not /ai's).
+ * The run pictures replay SYNTHETIC fixtures, so each is captioned as an illustration (home.stage.illustration).
  *
- * Round 5 puts the visual back, deliberately smaller than the version that was
- * cut. Four rows, one per before/after pair, each with ONE house illustration
- * capped at 320px rather than a full-width drawing, no lightbox and no script.
- * The claims are unchanged: all eight `beforeAfter.*.points` still render, and
- * so do both labels.
- *
- * The alternation is not implemented here. It comes from `AlternatingRows`,
- * which derives the flip from the row index and so mirrors correctly under
- * `/ar`. The illustrations are inlined rather than referenced by URL because
- * they paint from the theme-aware `--illustration-*` custom properties, which
- * an `<img>`-referenced SVG can never see.
- *
- * The `.difference-row*` / `.difference-zoom*` remains of the old
- * implementation are GONE from `public/styles/main.css`, verified by grep on
- * 2026-08-23 rather than assumed: the file holds no `difference-` class at all
- * beyond `.home-difference` and `.home-difference-container`.
+ * The rows are server-rendered: no island, no script.
  */
 import { createTranslator } from '../i18n/utils';
 import type { Language } from '../i18n/types';
-import { resolveSolutionIllustration } from '../utils/solution-illustration';
-import AlternatingRows from './AlternatingRows.astro';
+import RunStill from './live/RunStill.astro';
+import DiagramFigure from './visual/DiagramFigure.astro';
+import ProductFrame from './visual/ProductFrame.astro';
 
 interface Props {
   lang: Language;
 }
 
 const { lang } = Astro.props;
-const { t, ta } = createTranslator(lang);
+const { t, ta, to } = createTranslator(lang);
 
 const before = (ta('beforeAfter.before.points') as string[]) ?? [];
 const after = (ta('beforeAfter.after.points') as string[]) ?? [];
 
-/**
- * One illustration per pair, in the order the catalogue lists them: copy in 60
- * seconds, hourly backups, recovery tested, a fresh copy per developer. Reused
- * from `src/assets/images/illustrations/`, not newly drawn.
- */
-const illustrationSlugs = [
-  'environment-cloning',
-  'backup-verification',
-  'instant-recovery',
-  'production-parity',
-];
+/** One picture per pair, in the catalogue's order: a sample chat's run at rest, or a diagram. */
+const pictures = [
+  { kind: 'run', chat: 'fork-a-repo' },
+  { kind: 'run', chat: 'back-up-now' },
+  { kind: 'diagram', slug: 'home-approval', key: 'homeApproval' },
+] as const;
 
-// The two arrays are authored as a pair, and there is one drawing per pair, so
-// a catalogue that grew or shrank should shorten the section rather than render
-// a row with an empty visual column.
-const pairCount = Math.min(before.length, after.length, illustrationSlugs.length);
-
-// Shape checked at the call site by `AlternatingRows`'s own Props, so the
-// `as const` on each tone is what keeps it from widening to `string`.
-const rows = Array.from({ length: pairCount }, (_, i) => ({
-  statements: [
-    { text: before[i], tone: 'negative' as const },
-    { text: after[i], tone: 'positive' as const },
-  ],
-}));
-
-const visuals = illustrationSlugs
-  .slice(0, pairCount)
-  .map((slug) => resolveSolutionIllustration(slug));
+// A catalogue that grew or shrank shortens the section rather than render a row without its picture.
+const rows = pictures
+  .slice(0, Math.min(before.length, after.length))
+  .map((picture, i) => ({ picture, before: before[i], after: after[i] }));
 ---
 
 <section class="home-difference">
   <div class="home-difference-container">
     <header class="section-header">
       <h2 class="section-title">{t('beforeAfter.title')}</h2>
-      <p class="difference-legend">
-        <span class="difference-legend-item difference-legend-item--before">
-          <svg
-            class="difference-legend-mark"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" />
-          </svg>
-          {t('beforeAfter.before.label')}
-        </span>
-        <span class="difference-legend-item difference-legend-item--after">
-          <svg
-            class="difference-legend-mark"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" />
-          </svg>
-          {t('beforeAfter.after.label')}
-        </span>
-      </p>
     </header>
 
-    <AlternatingRows rows={rows}>
-      {visuals[0] && <Fragment slot="visual-0" set:html={visuals[0]} />}
-      {visuals[1] && <Fragment slot="visual-1" set:html={visuals[1]} />}
-      {visuals[2] && <Fragment slot="visual-2" set:html={visuals[2]} />}
-      {visuals[3] && <Fragment slot="visual-3" set:html={visuals[3]} />}
-    </AlternatingRows>
+    <ol class="hd-rows">
+      {
+        rows.map((row, i) => (
+          <li class:list={['hd-row', i % 2 === 1 && 'hd-row--reverse']}>
+            <div class="hd-row__text">
+              <p class="hd-row__before">
+                <svg
+                  class="hd-row__mark"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4.5 4.5 L11.5 11.5 M11.5 4.5 L4.5 11.5" />
+                </svg>
+                <span class="hd-row__label">{t('beforeAfter.before.label')}</span>
+                <span class="hd-row__said">{row.before}</span>
+              </p>
+              <h3 class="hd-row__after">
+                <span class="hd-row__label hd-row__label--after">
+                  <svg
+                    class="hd-row__mark"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3.5 8.5 L6.5 11.5 L12.5 4.5" />
+                  </svg>
+                  {t('beforeAfter.after.label')}
+                </span>
+                {row.after}
+              </h3>
+            </div>
+            <div class="hd-row__visual">
+              {row.picture.kind === 'run' ? (
+                <figure class="hd-run">
+                  <ProductFrame variant="panel">
+                    <RunStill lang={lang} chat={row.picture.chat} />
+                  </ProductFrame>
+                  <figcaption class="hd-run__caption">{t('home.stage.illustration')}</figcaption>
+                </figure>
+              ) : (
+                <DiagramFigure
+                  slug={row.picture.slug}
+                  alt={t(`visual.diagrams.${row.picture.key}.alt`)}
+                  legend={to('visual.diagrams.homeApproval.legend')}
+                />
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
 
 <style>
-  .difference-legend {
+  .hd-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The picture takes three fifths of the row, as in the visual kit's FeatureShowcase. */
+  .hd-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-16);
+    align-items: center;
+  }
+
+  .hd-row--reverse {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .hd-row--reverse .hd-row__text {
+    order: 2;
+  }
+
+  .hd-row__before {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-6);
-    margin: var(--space-4) 0 0;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+  }
+
+  /* Always under its label, also where the sentence is short enough to stand beside it. */
+  .hd-row__said {
+    flex-basis: 100%;
+  }
+
+  .hd-row__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-wide);
   }
 
-  .difference-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .difference-legend-item--before {
-    color: var(--color-text-secondary);
-  }
-
-  .difference-legend-item--after {
+  .hd-row__label--after {
+    display: flex;
+    margin-bottom: var(--space-2);
     color: var(--color-brand-primary);
   }
 
-  .difference-legend-mark {
+  .hd-row__mark {
+    flex: none;
     width: 1rem;
     height: 1rem;
+    align-self: center;
+  }
+
+  .hd-row__after {
+    margin: 0;
+    color: var(--color-heading);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.25;
+  }
+
+  .hd-row__visual {
+    min-width: 0;
+  }
+
+  .hd-run {
+    margin: 0;
   }
 
   /*
-    Tighter than the component default: this section earns its visuals by
-    staying compact, which is the lesson of the version that was cut.
-
-    Declared HERE, on an element of this file's own template, rather than on a
-    class handed to `AlternatingRows`. A scoped rule cannot reach the child's
-    root: measured live, that div carried only `data-astro-cid-jn5afeb2`, the
-    CHILD's scope, so `.difference-rows { --alt-rows-gap: ... }` matched
-    nothing and both rows and drawings silently kept the component defaults
-    (64px gap, 400px drawings). Custom properties INHERIT, so declaring them on
-    the section is the mechanism that actually crosses the boundary.
+    The backup family hides its picture below a 400px viewport (the portal's narrow rule, `max-[399px]:hidden`)
+    and keeps only its step list. Here the picture is the point of the row, and its 264-unit drawing still reads
+    at a phone's column width, so it stays.
   */
-  .home-difference {
-    --alt-rows-gap: var(--space-10);
-    --alt-row-visual-max: 320px;
+  .hd-run :global([data-testid='vault-picture']) {
+    display: block;
+  }
+
+  .hd-run__caption {
+    margin: var(--space-3) 0 0;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-sm);
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .hd-rows {
+      gap: var(--space-12);
+    }
+
+    .hd-row,
+    .hd-row--reverse {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .hd-row--reverse .hd-row__text {
+      order: 0;
+    }
+
+    .hd-row__after {
+      font-size: var(--font-size-xl);
+    }
   }
 </style>

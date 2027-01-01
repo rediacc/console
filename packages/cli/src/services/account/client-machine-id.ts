@@ -1,8 +1,7 @@
 /**
- * The CLIENT host's identity: the id the account server records as
- * `clientMachineId` on issued blobs and feedback reports. Everything here reads
- * the local host only and never reaches a machine; the licensed machine's id
- * is read remotely by `readRemoteMachineId` in `license-machine.ts`.
+ * The identity of the computer the CLI runs on. It never leaves that computer: its one reader hashes it into the marker
+ * that tells whether a configuration was enrolled here or copied from another computer (remote-token-storage.ts). The
+ * licensed machine's code is another one, read by `readRemoteMachineId` in `license-machine.ts`.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -49,10 +48,7 @@ export interface LinuxClientIdSources {
 }
 
 /**
- * The client id on Linux. The account server stores `clientMachineId` as the
- * identity of the CLIENT host (it rides the signed blob and the audit log; it
- * is never compared, renet only carries the field). The licensed machine is
- * identified separately by `machineId`, read remotely as root.
+ * The client id on Linux.
  *
  * A caller without a host id is normal, not broken: a proxied command runs in
  * the executor container, which has no /etc/machine-id. It then uses a

@@ -1,0 +1,58 @@
+---
+title: "Implementarea primei aplicații"
+description: "Puneți în funcțiune o aplicație în containere dintr-un șablon integrat, folosind `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: ro
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: implementarea primei aplicații](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Implementarea primei aplicații
+
+Aveți un depozit gol. `rdc` vine cu șabloane integrate, astfel încât să porniți aplicații reale fără să scrieți un `docker-compose` de la zero. Alegeți un șablon, aplicați-l, rulați-l.
+
+## Alegeți, aplicați, rulați
+
+![Alegeți un șablon, aplicați-l, rulați-l](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Pasul 1: alegeți
+
+<TutorialStep number={1} />
+
+Veți găsi configurații gata făcute pentru aplicații uzuale: Postgres, Redis, servere web și altele.
+
+## Pasul 2: aplicați
+
+<TutorialStep number={2} />
+
+Gata. Comanda copiază fișierele șablonului în depozit.
+
+## Pasul 3: vedeți ce a ajuns
+
+<TutorialStep number={3} />
+
+Două fișiere: `docker-compose.yml`, care descrie containerele, și `Rediaccfile`, care definește ce se întâmplă când aplicația pornește și se oprește (hook-urile de ciclu de viață `up` și `down`). `2>/dev/null` ascunde jurnalele de conexiune, astfel încât apare numai lista de fișiere.
+
+## Pasul 4: rulați
+
+<TutorialStep number={4} />
+
+CLI-ul pornește containerele, montează volumul criptat și configurează un daemon Docker izolat pentru acest depozit. (Sunteți deja în sandboxul depozitului prin VS Code? `renet dev up` este o alternativă echivalentă în sandbox.)
+
+## Pasul 5: verificați
+
+<TutorialStep number={5} />
+
+`docker ps` listează aici numai containerele acestui depozit. Celelalte depozite de pe același server rulează daemoni Docker separați: containerele lor sunt complet invizibile de aici. Tocmai acesta este rostul izolării: testați liber, fără să atingeți serviciile vecine.
+
+---
+
+Mai departe: [Lucrul cu depozitul](/ro/docs/tutorial-work-with-repo).

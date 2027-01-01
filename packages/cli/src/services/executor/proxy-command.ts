@@ -15,22 +15,42 @@
 
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import type { Command } from 'commander';
+import { t } from '../../i18n/index.js';
 import { getOutputFormat } from '../../utils/errors.js';
-import { formatStepDuration, getActiveLabel, getDoneLine } from '../../utils/timeline.js';
-import { exitProcess, writeStderr, writeStdout } from '../core/request-context.js';
+import {
+  formatStepProgressLine,
+  formatStepRetryLine,
+  getActiveLabel,
+  getDoneLine,
+  type StepProgressFields,
+  type StepRetryFields,
+} from '../../utils/timeline.js';
+import { plainEvent, plainWords, programLines } from '../core/foreign-text.js';
+import { writeNames } from '../core/names-on-stdout.js';
+import { outputService } from '../core/output.js';
+import { answersItself } from '../core/own-answer.js';
+import { exitProcess, writeStderr, writeStdout, yesGiven } from '../core/request-context.js';
 import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
-import { ProxyClient, type ProxyCommandOutcome } from './proxy-client.js';
+import type { ProxyCommandOutcome } from './proxy-client.js';
+import { proxyClientOf } from './proxy-client-of-login.js';
+import type { ProxyClientOptions, ProxyGate, ProxyRunOptions } from './proxy-client-options.js';
 import type { RenetEvent } from './types.js';
 
 /**
- * Commands that talk to the account server directly and never take the proxy branch, whatever
- * `--proxy` or REDIACC_PROXY_URL say. `subscription proxy-token` mints the credential the proxy
- * itself needs: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc subscription proxy-token)`
+ * Commands that always run here and never take the proxy branch, whatever `--proxy` or REDIACC_PROXY_URL say. The
+ * `telemetry` verbs switch the usage data of THIS device, also for somebody who works through a proxy. `auth token` mints the credential the proxy
+ * itself needs, from the account server: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc auth token)`
  * used to hit the proxy branch, print its refusal envelope on stdout, and hand that JSON to the next
  * call as a token (bench, 2026-11-05).
  */
-const ACCOUNT_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['subscription proxy-token']);
+const NEVER_PROXIED_COMMANDS: ReadonlySet<string> = new Set([
+  'auth token',
+  'telemetry off',
+  'telemetry on',
+  'telemetry status',
+]);
 
 /** The proxy URL a command runs through, or undefined when it runs here. */
 export function proxyUrlFor(
@@ -38,7 +58,7 @@ export function proxyUrlFor(
   flag: string | undefined,
   env: string | undefined
 ): string | undefined {
-  if (ACCOUNT_DIRECT_COMMANDS.has(commandPath)) return undefined;
+  if (NEVER_PROXIED_COMMANDS.has(commandPath)) return undefined;
   return flag ?? env;
 }
 
@@ -149,6 +169,11 @@ export function paramsFromCommand(
   const params: Record<string, unknown> = {};
 
   for (const option of entry.options) {
+    if (!option.valueTaking && option.long.startsWith('no-')) {
+      // Commander stores `--no-start` as `start: false`, so the flag is read there: under its own name it never existed, and a proxied `repo up --no-start` started the services.
+      if (opts[optionKey(option.long.slice(3))] === false) params[option.long] = true;
+      continue;
+    }
     const value = opts[optionKey(option.long)];
     if (value === undefined) continue;
     // A switch the operator did not pass is absent, not false. Sending `false` would be harmless but noisy in the audit record of what was asked for.
@@ -202,24 +227,36 @@ function targetMachine(
   return typeof fromPositional === 'string' ? fromPositional : undefined;
 }
 
+/** The engine sends each line without its line break, and an empty one without a text. */
+const asLine = (msg = ''): string => (msg.endsWith('\n') ? msg : `${msg}\n`);
+
 /**
  * Render a proxied event exactly as a local run renders it.
  *
  * The events ARE renet's events, forwarded verbatim, so they go through the same
  * timeline helpers. An operator watching `rdc --proxy repo up` sees the same
  * steps ticking over in the same shapes as `rdc repo up`; the only difference is
- * where the SSH happened.
+ * where the SSH happened. The output of a program that was asked for itself (`repo exec`) is printed as it is.
  */
-function renderEvent(event: RenetEvent): void {
+export function renderEvent(said: RenetEvent, isAnswerOfRdc = true): void {
+  const event = plainEvent(said);
+  // Under `-o json` stdout is the one envelope, so the step timeline goes to stderr.
+  const writeStep = getOutputFormat() === 'json' ? writeStderr : writeStdout;
   switch (event.type) {
     case 'step_start':
-      writeStdout(`⠋ ${getActiveLabel(event.name ?? '')}...`);
+      writeStep(`⠋ ${getActiveLabel(event.name ?? '')}...`);
       break;
     case 'step_done':
       if (!event.name || event.duration_ms === undefined) break;
-      writeStdout(
-        `\r✔ ${getDoneLine(event.name, event.detail)} (${formatStepDuration(event.duration_ms)})\n`
+      writeStep(
+        `\r✔ ${getDoneLine(event.name, event.detail)} (${formatElapsed(event.duration_ms)})\n`
       );
+      break;
+    case 'step_progress':
+      writeStep(`\r${formatStepProgressLine(event as RenetEvent & StepProgressFields)}`);
+      break;
+    case 'step_retry':
+      writeStep(`\r${formatStepRetryLine(event as RenetEvent & StepRetryFields)}\n`);
       break;
     case 'log':
       if (event.level === 'error' || event.level === 'fatal' || event.level === 'warning') {
@@ -227,55 +264,18 @@ function renderEvent(event: RenetEvent): void {
       }
       break;
     case 'output':
-      if (event.msg) writeStdout(event.msg);
+      writeStdout(asLine(isAnswerOfRdc ? programLines(event.msg ?? '') : event.msg));
       break;
   }
 }
 
-export interface ProxyRunContext {
+/** Where a run goes and how; the rest is what this device's login holds (proxy-client-of-login.ts), unless it is given here. */
+export interface ProxyRunContext extends Partial<Omit<ProxyClientOptions, 'baseUrl'>> {
   baseUrl: string;
-  getToken: () => Promise<string>;
-  contractVersion: string;
-  fetchImpl?: typeof fetch;
-  /** The config key to grant a container executor. Defaults to the enrolled one. */
-  getCek?: () => Promise<CryptoKey>;
   /** `-b` / `--background`: ask the executor for the job's ticket at once instead of following the job. */
   background?: boolean;
-}
-
-/**
- * This device's config key, unwrapped from its `config remote` enrollment.
- *
- * Only a container executor asks for it (ProxyClient.ensureSession), and it is
- * sealed to that executor's session key before it leaves this process. Reads
- * the local config POINTER only: the config itself is never pulled here.
- */
-async function loadEnrolledCek(): Promise<CryptoKey> {
-  const { configFileStorage } = await import('../../adapters/config-file-storage.js');
-  const { configService } = await import('../config/config-resources.js');
-  const { hasRemoteConfig } = await import('../../types/index.js');
-  const name = configService.getEffectiveConfigName();
-  const config = await configFileStorage.load(name);
-  if (!hasRemoteConfig(config)) {
-    throw new Error(
-      `This executor runs in a container, and it can open your config only with the config key from config storage. ` +
-        `Config "${name}" is not in config storage yet: run "rdc config remote enable", then retry.`
-    );
-  }
-  const { RemoteConfigAdapter } = await import('../../adapters/remote-config-adapter.js');
-  const { remoteTokenStorage } = await import('../../adapters/remote-token-storage.js');
-  const { getSecureStorage } = await import('../../utils/secure-storage.js');
-  return new RemoteConfigAdapter(
-    config.remote,
-    name,
-    remoteTokenStorage,
-    getSecureStorage()
-  ).unwrapCek();
-}
-
-/** The CEK provider for a run: the injected one, else the enrolled key. */
-function cekProviderFor(context: ProxyRunContext): () => Promise<CryptoKey> {
-  return context.getCek ?? loadEnrolledCek;
+  /** The approval that the account server wants before the command is sent. */
+  gate?: ProxyGate;
 }
 
 /**
@@ -296,33 +296,55 @@ export async function runCommandThroughProxy(
     throw new Error(`"rdc ${commandPath}" is not in the contract, so it cannot be proxied.`);
   }
 
-  const client = new ProxyClient({
-    baseUrl: context.baseUrl,
-    getToken: context.getToken,
-    contractVersion: context.contractVersion,
-    ...(context.fetchImpl ? { fetchImpl: context.fetchImpl } : {}),
-    getCek: cekProviderFor(context),
-  });
+  const { baseUrl, background = false, gate, ...given } = context;
+  const client = proxyClientOf(baseUrl, given);
 
   const params = paramsFromCommand(entry, actionCommand);
   const positionals = positionalsFromCommand(entry, actionCommand);
   const machine = targetMachine(entry, params, positionals);
 
-  const outcome = await client.run(
-    commandPath,
-    params,
-    positionals,
-    renderEvent,
-    machine ? { machine } : undefined,
-    { background: context.background === true }
-  );
+  const isAnswerOfRdc = answersItself(entry);
+  const render = (event: RenetEvent) => renderEvent(event, isAnswerOfRdc);
+  const run = (answered: Pick<ProxyRunOptions, 'confirmed' | 'question' | 'askFirst'>) =>
+    client.run(commandPath, params, positionals, render, machine ? { machine } : undefined, {
+      background,
+      ...(gate ? { gate } : {}),
+      ...answered,
+    });
+  const outcome = await runConfirmed(run);
+  if (!outcome) return exitProcess(0);
 
   const ticketed = Boolean(outcome.running && outcome.jobId && outcome.machine);
-  writeOutcome(ticketed && getOutputFormat() === 'json' ? withoutCapturedOutput(outcome) : outcome);
+  writeOutcome(
+    ticketed && getOutputFormat() === 'json' ? withoutCapturedOutput(outcome) : outcome,
+    isAnswerOfRdc
+  );
   if (ticketed && outcome.jobId && outcome.machine) {
     writeTicket(outcome.jobId, outcome.machine, commandPath);
   }
   return exitProcess(outcome.exitCode);
+}
+
+/**
+ * Run the command, and put the question it was refused at to this terminal: a yes sends it again as
+ * confirmed, a no ends it here (undefined). With no terminal the refusal is the answer, as it is for
+ * a run without `--proxy`. Where the first run was approved with a passkey, the second needs an approval of its own, which names
+ * the question: the first one covered a command that had not asked yet.
+ */
+export async function runConfirmed(
+  run: (
+    answered: Pick<ProxyRunOptions, 'confirmed' | 'question' | 'askFirst'>
+  ) => Promise<ProxyCommandOutcome>
+): Promise<ProxyCommandOutcome | undefined> {
+  const outcome = await run({ confirmed: yesGiven() });
+  const question = outcome.confirmQuestion;
+  if (question === undefined || process.stdin.isTTY !== true) return outcome;
+  const { askConfirm } = await import('../../utils/prompt.js');
+  if (await askConfirm(question)) {
+    return run({ confirmed: true, question, askFirst: outcome.isApproved === true });
+  }
+  outputService.info(t('status.cancelled'));
+  return undefined;
 }
 
 /** Under `-o json` a `-b` ticket is the one envelope on stdout, so the output the starting result line carried is not printed beside it. */
@@ -342,14 +364,18 @@ function writeTicket(jobId: string, machine: string, verb: string): void {
 }
 
 /** Print what the command produced at the executor, the way it would have printed locally. */
-function writeOutcome(outcome: ProxyCommandOutcome): void {
-  // Whatever the command printed at the executor is printed here, verbatim, so `rdc --proxy repo status` shows what `rdc repo status` shows.
+function writeOutcome(outcome: ProxyCommandOutcome, isAnswerOfRdc: boolean): void {
+  // Whatever the command printed at the executor is printed here, so `rdc --proxy repo status` shows what `rdc repo status` shows. A list of file
+  // names came raw, and is cleaned here when this is a terminal (names-on-stdout.ts).
   // Bytes are written exactly as the executor captured them: no newline, no re-encoding.
   if (outcome.stdoutBytes) writeStdout(outcome.stdoutBytes);
-  else if (outcome.stdout) writeStdout(`${outcome.stdout}\n`);
-  if (outcome.stderr) writeStderr(`${outcome.stderr}\n`);
+  else if (outcome.stdout) (isAnswerOfRdc ? writeNames : writeStdout)(`${outcome.stdout}\n`);
+  if (outcome.stderr) {
+    // What a program wrote for `repo exec` or `repo logs` is the answer itself; anything else is progress.
+    writeStderr(`${isAnswerOfRdc ? programLines(outcome.stderr) : outcome.stderr}\n`);
+  }
 
   // Renet's raw capture is deliberately NOT carried or printed. A local run drops every renet line that is not a step (or that a captureOutput verb did not choose to print itself), so printing the capture put renet's own JSON (the machine probe's repository list) on the stdout of `repo up` and `repo down`. What a verb wants shown is in `outcome.stdout` (what its action body printed) or arrives live as `output` events (passthroughOutput verbs).
 
-  if (outcome.error) writeStderr(`${outcome.error}\n`);
+  if (outcome.error) writeStderr(`${plainWords(outcome.error)}\n`);
 }

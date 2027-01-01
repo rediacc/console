@@ -108,14 +108,78 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/gates/check-env-credential-drift.ts': { args: ['--selftest'] },
   '.ci/scripts/quality/check_proxy_image_smoke.py': { args: ['--selftest'] },
   '.ci/scripts/housekeeping/retire-shadowed-secrets.py': { args: ['--selftest'] },
+  // The root-gate plants and controls of check-security-levels.ts (every hole of the review rounds c3bb4ff2, 4275628d, e284dacf, 0147fb2e).
+  'scripts/gates/__tests__/check-security-levels.test.ts': {
+    args: [],
+    controls: /check-security-levels selftest: (\d+) plant\(s\) and control\(s\) passed/,
+  },
+  // treeChainBetween (scripts/ci-runner/advance-carry.ts): the chain starts at the oldest occurrence of the start tree, so a revert cannot drop the widening commit.
+  'scripts/ci-runner/advance-carry.test.ts': {
+    args: [],
+    controls: /advance-carry\.test: ok \((\d+) controls?\)/,
+  },
   // isEntryPoint (scripts/lib/entry-point.ts) through a symlink and a spaced path, with the old comparison as the control.
   'scripts/__tests__/entry-point.control.ts': { args: [] },
   // isEntryPoint's refusal of a module URL (scripts/lib/entry-point.ts): the throw that keeps a gate's main() from being skipped silently.
   'scripts/lib/entry-point-selftest.ts': { args: [] },
+  // flagValue and shrinkOnlyRefusal (scripts/lib/gate-shapes.ts): flagValue's present, absent, last-token, first-occurrence, empty-argv and next-token-is-a-flag cases, and shrinkOnlyRefusal's shrink, unchanged, growth, swap and baselineExists cases.
+  'scripts/lib/gate-shapes-selftest.ts': { args: [] },
+  // The gate-shapes selftest launched through a symlinked directory still runs its cases (the silent rc 0 of a raw argv[1] comparison).
+  'scripts/__tests__/gate-shapes-entry.control.ts': { args: [] },
+  // foldedControl (scripts/gates/lib/run-control.ts): the rejected-import rc 1, the harness name in it, and a late-settling harness not cut off.
+  'scripts/__tests__/run-control.control.ts': { args: [] },
+  // verdictRc (scripts/lib/controls.ts): rc 1 with the failure line on stderr for failed above zero, rc 0 with the ok line on stdout otherwise.
+  'scripts/__tests__/verdict-rc.control.ts': { args: [] },
+  // summarizeControls (scripts/lib/controls.ts) returns an exit status of 0 or 1, never the failure count, so 256 failures cannot wrap to 0.
+  'scripts/__tests__/summarize-controls-rc.control.ts': { args: [] },
   // retryUpstream (scripts/lib/upstream.ts) keeps its retry note on stderr, so a --json stdout stays parseable.
   'scripts/__tests__/upstream-retry-note.control.ts': { args: [] },
+  // loadScripts (scripts/gates/check-ci-parity.ts) reads a tracked listing past Node's 1 MiB spawn default whole (08861a0c34).
+  'scripts/__tests__/check-ci-parity.spawn-buffer.control.ts': { args: [] },
+  // every whole-tree git listing under scripts/ and .ci/ sets maxBuffer, and check-typecheck-scope-coverage survives a 2 MiB listing (5009954e48).
+  'scripts/__tests__/git-listing-maxbuffer.control.ts': { args: [] },
+  // writeOut (scripts/pins/pins.ts) builds its `git diff` patches through gitPatch, whose spawn sets a maxBuffer, so a patch past 1 MiB is not cut short (5fd8ab50.1).
+  'scripts/__tests__/pins-diff-maxbuffer.control.ts': { args: [] },
   // the settings verb (scripts/settings/settings.ts): its controls for range, peer-dirty files, restore-on-failure and unit parsing.
   'scripts/settings/settings.ts': { args: ['--selftest'] },
+  // the guard refusal census (scripts/census/guard-fires.py): its fingerprint, dedup and chain-filter controls, both directions.
+  'scripts/census/guard-fires.py': {
+    args: ['--selftest'],
+    controls: /selftest: (\d+) checks passed/,
+  },
+  // the docs-proof resolver and hasher (scripts/docs-proof/): hash holds under whitespace and comment edits, moves on a body change.
+  'scripts/__tests__/check-docs-proofs-resolve.test.ts': { args: [] },
+  // check:ci-docs-proofs end to end on a real temp git repository: each red plant beside its green twin.
+  'scripts/__tests__/check-docs-proofs.control.test.ts': { args: [] },
+  // the five settings-UI Biome plugins (biome-plugins/no-raw-*.grit, no-inline-style-prop.grit): each goes red on a planted element, silent in components/ui and on a clean page.
+  'scripts/__tests__/check-settings-ui-plugins.control.ts': { args: [] },
+  // the screenshot proofs (scripts/docs-proof/shots.ts): a changed component flags its page and image, an unchanged tree flags nothing.
+  'scripts/__tests__/check-docs-proofs-shots.test.ts': {
+    args: [],
+    controls: /^ok: (\d+) of \d+ docs-proof screenshot case/,
+  },
+  // the docs-proof triage module (scripts/docs-proof/triage.ts): its stale-section input and finding shapes, both directions.
+  'scripts/__tests__/check-docs-proofs-triage.test.ts': {
+    args: [],
+    controls: /^ok: (\d+) of \d+ docs-proof triage case/,
+  },
+  // check-domain-partition's tracked-file listing reads a 2 MB git ls-files whole instead of failing with ENOBUFS (0667277af8).
+  'scripts/__tests__/check-domain-partition.spawn-buffer.control.test.ts': { args: [] },
+  // i18n:sync (scripts/gen/sync-translations.ts): idempotence and delta-only insertion, with the pre-fix sort-and-rewrite as the mutant.
+  'scripts/__tests__/sync-translations.control.ts': {
+    args: [],
+    controls: /^sync-translations control ok: (\d+) controls?;/,
+  },
+  // i18n:generate-hashes (scripts/gen/generate-translation-hashes.ts): no restamp without a source change, --surface scoping, with an always-restamp writer as the mutant.
+  'scripts/__tests__/generate-translation-hashes.control.ts': {
+    args: [],
+    controls: /^OK: (\d+) controls?; unchanged manifests stay byte-identical/,
+  },
+  // the naturalized-ledger stamper (scripts/gen/i18n-stamp-keys.ts): prefix scope, append-only, refusals and --restamp/--since, with the pre-dot matcher as the mutant.
+  'scripts/__tests__/i18n-stamp-keys.control.ts': {
+    args: [],
+    controls: /^OK: (\d+) controls?; prefix-scoped append-only stamps/,
+  },
 };
 
 /** Where the table and the tree disagree over the pins selftests. */
@@ -193,6 +257,7 @@ export function runSelftest(
 export function pinsSelftests(root: string = REPO_ROOT): string[] {
   const out = spawnSync('git', ['-C', root, 'ls-files', '--', PINS_SELFTEST_PATHSPEC], {
     encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
   });
   if (out.status !== 0) {
     throw new Error(`git ls-files failed (exit ${out.status}): ${out.stderr}`);

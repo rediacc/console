@@ -1,11 +1,18 @@
 ---
 import { createTranslator } from '../i18n/utils';
 import type { Language } from '../i18n/types';
+import { type ListSentence, sentenceData } from './pricing/list-sentence';
 
 interface Props {
   faqs?: Array<{
     question: string;
     answer: string;
+    /** Anchor id of the item (`faq-<id>`), so a link elsewhere on the page can open it. */
+    id?: string;
+    /** A link after the answer, to the page section that says more. */
+    link?: { href: string; label: string };
+    /** The answer as a sentence of pricing/buyer-prices.ts: a template, and the dollar amounts that it names. */
+    usd?: ListSentence['usd'];
   }>;
   heading?: string;
   lang?: Language;
@@ -15,21 +22,48 @@ const { lang = 'en', faqs, heading } = Astro.props;
 const { t, to } = createTranslator(lang);
 
 // Use provided FAQs or fall back to translations
-const faqData = faqs || to('pages.pricing.faq.items');
+const faqData: NonNullable<Props['faqs']> = faqs || to('pages.pricing.faq.items');
 const faqHeading = heading || t('pages.pricing.faq.heading');
 ---
 
-<section class="faq-section section-light">
+<section class="faq-section section-light" data-list-prices data-lang={lang}>
   <div class="container">
     <h2>{faqHeading}</h2>
 
     <div class="faq-grid">
       {faqData.map((faq) => (
-        <details class="faq-item">
+        <details class="faq-item" id={faq.id ? `faq-${faq.id}` : undefined}>
           <summary>{faq.question}</summary>
-          <p>{faq.answer}</p>
+          <p>
+            {faq.usd ? (
+              <span {...sentenceData(faq.usd)}>{faq.answer}</span>
+            ) : (
+              faq.answer
+            )}
+            {faq.link && <a class="faq-item-link" href={faq.link.href}>{faq.link.label}</a>}
+          </p>
         </details>
       ))}
     </div>
   </div>
 </section>
+
+<script>
+  import { anchorId } from './pricing/anchor-links';
+
+  // A link to a question (#faq-machines) opens it: a closed <details> would scroll into view and hide its answer.
+  function openTarget() {
+    const id = anchorId(location.hash);
+    const target = id ? document.getElementById(id) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  openTarget();
+  window.addEventListener('hashchange', openTarget);
+  // The site's smooth scroll (public/scripts/main.js) takes same-page links over with
+  // history.pushState, which fires no hashchange: open the question on the click itself.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#faq-"]');
+    const target = link ? document.getElementById(anchorId(link.hash)) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  });
+</script>

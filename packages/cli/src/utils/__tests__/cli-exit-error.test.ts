@@ -26,7 +26,9 @@ vi.mock('../../services/telemetry/telemetry.js', () => ({
 }));
 
 const { handleError, setOutputFormat } = await import('../errors.js');
-const { CliExitError, ambiguous, stateMismatch, notFound } = await import('../cli-exit-error.js');
+const { CliExitError, ambiguous, busy, reworded, stateMismatch, notFound } = await import(
+  '../cli-exit-error.js'
+);
 const { ERROR_CODES, errorToExitCode } = await import('../../types/errors.js');
 const { EXIT_CODES } = await import('../../types/index.js');
 
@@ -132,6 +134,16 @@ describe('handleError round-trip (JSON envelope)', () => {
     expect(exitMock).toHaveBeenCalledWith(5);
     const env = JSON.parse(stdoutChunks.join(''));
     expect(env.errors[0].details).toEqual(['known: shop, mail']);
+    expect(env.data).toBeNull();
+  });
+
+  it('carries the facts of a failure as the data of the envelope', () => {
+    const data = { publicKey: 'ssh-ed25519 AAAA rediacc' };
+    expect(() => handleError(new CliExitError('PASSWORD_LOGIN_OFF', 'no', { data }))).toThrow(
+      /process\.exit/
+    );
+    const env = JSON.parse(stdoutChunks.join(''));
+    expect(env).toMatchObject({ success: false, data, errors: [{ code: 'PASSWORD_LOGIN_OFF' }] });
   });
 });
 
@@ -147,8 +159,24 @@ describe('namedFailureOf', () => {
     });
   });
 
-  it('leaves a coded error outside the RENET_ family to the caller', async () => {
+  it('names a failed first login by its code', async () => {
+    const { namedFailureOf } = await import('../errors.js');
+    const refusal = new CliExitError('HOST_KEY_CHANGED', 'another server', { guidance: 'compare' });
+    expect(namedFailureOf(refusal)).toEqual({ errorCode: 'HOST_KEY_CHANGED', guidance: 'compare' });
+  });
+
+  it('leaves a coded error of neither family to the caller', async () => {
     const { namedFailureOf } = await import('../errors.js');
     expect(namedFailureOf(new CliExitError('BUSY', 'locked'))).toBeUndefined();
   });
+});
+
+it('reworded keeps all of a refusal but the words, and an unknown error stays one', () => {
+  const next = { summary: 'then', options: [{ description: 'do', run: 'rdc repo list' }] };
+  const refused = Object.assign(busy('held', { details: ['why'], next }), { overlaps: [1] });
+  const same = reworded(refused, 'held, and two are placed');
+  expect(same).toBeInstanceOf(CliExitError);
+  expect({ ...same }).toEqual({ ...refused });
+  expect(same.message).toBe('held, and two are placed');
+  expect(reworded(new Error('x'), 'y')).not.toBeInstanceOf(CliExitError);
 });

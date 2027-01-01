@@ -14,9 +14,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { localesOn, SITE_LOCALES } from '@rediacc/locales';
 import matter from 'gray-matter';
+import { helpStaysEnglish } from './lib/english-help.js';
+import { isEnglishOnly } from './lib/english-only.js';
 
-import { SITE_LOCALES } from '@rediacc/locales';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT_DIR, 'src', 'content');
@@ -24,22 +26,6 @@ const CONTENT_DIR = path.join(ROOT_DIR, 'src', 'content');
 const SUPPORTED_LANGUAGES = SITE_LOCALES;
 const SOURCE_LANGUAGE = 'en';
 const COLLECTIONS = ['blog', 'docs'];
-
-// English-only paths (permanently excluded - no translations needed)
-const EXCLUSIONS = {
-  docs: [
-    'cli/', // CLI API reference docs are English-only
-    'release-channels.md', // New docs pending translation
-    'data-regions.md',
-    'on-premise.md',
-    'siem-integration.md', // pending translation; remove after the 12 langs land
-    'repo-diff.md', // pending translation; remove after the 12 langs land
-  ],
-  blog: [
-    'git-diff-for-encrypted-disk-images.md', // pending translation; remove after the 12 langs land
-    'fork-a-running-kubernetes-cluster.md', // pending translation; remove after the 12 langs land
-  ],
-};
 
 // Required frontmatter fields per collection (must match Astro content schema)
 const REQUIRED_FIELDS = {
@@ -79,7 +65,6 @@ function getFilesForLanguage(collection, lang) {
   }
 
   const files = [];
-  const exclusions = EXCLUSIONS[collection] ?? [];
 
   function walkDir(dir, relativePath = '') {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -87,7 +72,7 @@ function getFilesForLanguage(collection, lang) {
       const entryPath = path.join(relativePath, entry.name);
 
       // Check exclusions
-      if (exclusions.some((exc) => entryPath.startsWith(exc))) {
+      if (isEnglishOnly(collection, entryPath)) {
         continue;
       }
 
@@ -136,7 +121,7 @@ function validateContent(_strict = false) {
     const englishSlugs = new Set(englishFiles.map((f) => f.relativePath));
 
     // Check each language
-    for (const lang of SUPPORTED_LANGUAGES) {
+    for (const lang of localesOn(collection)) {
       if (lang === SOURCE_LANGUAGE) continue;
 
       const langFiles = getFilesForLanguage(collection, lang);
@@ -144,7 +129,19 @@ function validateContent(_strict = false) {
 
       // Check for missing translations (content-parity)
       for (const englishFile of englishFiles) {
-        if (!langSlugs.has(englishFile.relativePath)) {
+        const isEnglish = collection === 'docs' && helpStaysEnglish(englishFile.relativePath, lang);
+        if (isEnglish && langSlugs.has(englishFile.relativePath)) {
+          errors.push({
+            rule: 'english-page-translated',
+            severity: 'error',
+            file: `${collection}/${lang}/${englishFile.relativePath}`,
+            message:
+              'The page is English in this language (scripts/lib/english-help.js), so nobody would update this file',
+            suggestion:
+              'Delete it, or open the surface it follows in packages/locales/site-locales.json',
+          });
+        }
+        if (!isEnglish && !langSlugs.has(englishFile.relativePath)) {
           errors.push({
             rule: 'content-parity',
             severity: 'error',

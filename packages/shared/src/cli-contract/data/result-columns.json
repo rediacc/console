@@ -1,0 +1,20 @@
+{
+  "machine status --repositories": {
+    "rowsAt": "repositories",
+    "rowId": "name",
+    "rowType": "RepositoryInfo",
+    "maxRows": 512,
+    "columns": [
+      { "id": "repo", "kind": "name", "name": "name", "fork": "is_fork" },
+      {
+        "id": "state",
+        "kind": "state",
+        "containers": "container_count",
+        "mounted": "mounted",
+        "docker": "docker_running",
+        "fork": "is_fork"
+      },
+      { "id": "used", "kind": "usage", "used": "disk_space.used", "size": "size" }
+    ]
+  }
+}

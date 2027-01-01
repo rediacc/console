@@ -9,6 +9,8 @@ vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch:
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn(), print: vi.fn() },
 }));
+// Which repository a bare name means: backup-ways-on.test.ts and backup-named.test.ts.
+vi.mock('../backup-named.js', () => ({ assertNamesTheApp: () => Promise.resolve() }));
 vi.mock('../../services/core/request-context.js', () => ({ setExitCode: vi.fn() }));
 vi.mock('../../services/backup/backup-runs-state.js', () => ({ recordBackupRun: vi.fn() }));
 vi.mock('../../utils/errors.js', () => ({
@@ -21,6 +23,8 @@ vi.mock('../../utils/errors.js', () => ({
 vi.mock('../../utils/repo-executor.js', () => ({ executeRepoFunction: mockExecute }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: vi.fn().mockResolvedValue({ repoKey: 'shop', machineName: 'm1' }),
+}));
+vi.mock('../../utils/repo-ref-local.js', () => ({
   resolveRepoRefLocal: vi.fn().mockResolvedValue({ repoKey: 'shop' }),
 }));
 vi.mock('../backup-storage-browse.js', () => ({
@@ -30,6 +34,8 @@ vi.mock('../backup-storage-browse.js', () => ({
 }));
 
 import { registerBackupStorageCommands } from '../backup-storage.js';
+
+const PLANNED = JSON.stringify({ guid: 'g1', status: 'planned' });
 
 async function snapshot(args: string[]) {
   const backup = new Command('backup');
@@ -49,7 +55,7 @@ function sentParams(): Record<string, unknown> {
 describe('backup snapshot carries the upload cap and parallelism to the renet function', () => {
   beforeEach(() => {
     mockExecute.mockReset();
-    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: '' });
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: PLANNED });
   });
 
   it('sends --bwlimit 100Mbps as bytes/second and --parallelism 2 as a number', async () => {
@@ -95,7 +101,7 @@ describe('snapshotUploadParams refuses a blank or unparseable --bwlimit', () => 
 describe('backup snapshot carries the read cap and hash parallelism', () => {
   beforeEach(() => {
     mockExecute.mockReset();
-    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: '' });
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: PLANNED });
   });
 
   it('sends --read-bwlimit 50M as bytes/second and --hash-parallelism 1 as a number', async () => {
@@ -138,7 +144,7 @@ describe('backup snapshot carries the read cap and hash parallelism', () => {
 describe('backup snapshot carries the CPU ceiling', () => {
   beforeEach(() => {
     mockExecute.mockReset();
-    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: '' });
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: PLANNED });
   });
 
   it('sends --cpu-limit 30 as the number cpu_limit', async () => {
@@ -184,7 +190,7 @@ describe('the snapshot summary prints the CPU limit', () => {
       vi.mocked(executeRepoFunction).mockResolvedValue({
         success: true,
         exitCode: 0,
-        stdout: JSON.stringify({ status: 'ok', ...record }),
+        stdout: JSON.stringify({ guid: 'g1', status: 'planned', ...record }),
       } as never);
       vi.mocked(outputService.info).mockClear();
       const backup = new Command('backup');
@@ -212,7 +218,7 @@ describe('the snapshot summary prints the CPU limit', () => {
 describe('backup snapshot --accept-identity-change', () => {
   beforeEach(() => {
     mockExecute.mockReset();
-    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: '' });
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: PLANNED });
   });
 
   it('sends accept_identity_change true when the flag is given, and omits it otherwise', async () => {
@@ -224,11 +230,15 @@ describe('backup snapshot --accept-identity-change', () => {
   });
 
   it.each([
-    ['an identity-changed record', { stdout: JSON.stringify({ status: 'identity-changed' }) }],
+    [
+      'an identity-changed record',
+      { stdout: JSON.stringify({ guid: 'g1', status: 'identity-changed' }) },
+    ],
     [
       'a commit the account refused as licence-uuid-mismatch',
       {
         stdout: JSON.stringify({
+          guid: 'g1',
           status: 'failed',
           reason: 'commit refused: licence-uuid-mismatch',
         }),
@@ -253,7 +263,7 @@ describe('backup snapshot --accept-identity-change', () => {
     mockExecute.mockResolvedValue({
       success: false,
       exitCode: 1,
-      stdout: JSON.stringify({ status: 'failed', reason: 'disk full' }),
+      stdout: JSON.stringify({ guid: 'g1', status: 'failed', reason: 'disk full' }),
     });
     vi.mocked(outputService.warn).mockClear();
     await snapshot([]);

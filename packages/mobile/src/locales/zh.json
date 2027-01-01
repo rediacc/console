@@ -1,0 +1,21 @@
+{
+  "title": "选择服务器",
+  "explain": "请选择此账户所在的 Rediacc 服务器。例如，自行部署 Rediacc 的公司可输入 https://rediacc.example.com。",
+  "cloudHeading": "Rediacc 云",
+  "savedHeading": "已保存的服务器",
+  "customHeading": "其他服务器",
+  "customLabel": "服务器地址",
+  "connect": "连接",
+  "checking": "正在检查服务器…",
+  "remove": "移除",
+  "errEmpty": "请输入服务器地址。",
+  "errInvalid": "这不是有效的网址。",
+  "errInsecure": "服务器必须使用 https。",
+  "errUnreachable": "无法连接到服务器。请检查地址和网络。",
+  "errNotRediacc": "此地址上没有 Rediacc 服务器响应。",
+  "errApiVersion": "此服务器运行的版本不受本应用支持。请更新应用或服务器。",
+  "offlineTitle": "无网络连接",
+  "offlineBody": "无法加载服务器。请检查网络后重试。",
+  "retry": "重试",
+  "changeServer": "选择其他服务器"
+}

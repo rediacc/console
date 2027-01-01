@@ -18,6 +18,7 @@ import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { AcmeCertCache } from '../../types/index.js';
 import { parseCertAnchor } from '../../utils/cert-anchor.js';
 import { configService } from '../config/config-resources.js';
+import { machineNotFoundError } from '../config/machine-lookup.js';
 import { outputService } from '../core/output.js';
 import { machineConnections } from '../machine/machine-connection.js';
 
@@ -42,7 +43,7 @@ const MS_PER_HOUR = 60 * 60 * 1000;
 /** Minimum hours between auto-sync attempts for a given baseDomain.
  *  Keeps `rdc repo up` fast when run repeatedly and prevents redundant SSH
  *  round-trips. Operators can force a sync with `rdc config cert-cache pull`
- *  or `rdc machine query --sync-certs`. */
+ *  or `rdc machine status --sync-certs`. */
 const AUTO_SYNC_MIN_INTERVAL_HOURS = 6;
 
 /**
@@ -413,8 +414,7 @@ async function connectToMachine(
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
   if (!machine) {
-    const available = Object.keys(localConfig.machines).join(', ');
-    throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+    throw await machineNotFoundError(machineName, localConfig.machines);
   }
 
   if (sharedSftp) {

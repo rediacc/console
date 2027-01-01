@@ -1,0 +1,100 @@
+{
+  "code": "SI",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "SPOT (Slovenska poslovna točka)",
+      "url": "https://spot.gov.si/sl"
+    },
+    {
+      "name": "Finančna uprava Republike Slovenije (FURS)",
+      "url": "https://www.fu.gov.si"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "A person who does business independently is a sole trader (samostojni podjetnik, s.p.).",
+        "You may start only when you are in the business register (Poslovni register Slovenije)."
+      ],
+      "links": [
+        {
+          "name": "Postopek registracije s.p.",
+          "url": "https://spot.gov.si/sl/teme/ustanovitev-s-p"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register online on the SPOT portal with a digital certificate, or at a SPOT office.",
+        "Within 8 days after the entry you send your details to the tax office (FURS) and register for social insurance."
+      ],
+      "links": [
+        {
+          "name": "Postopek registracije s.p.",
+          "url": "https://spot.gov.si/sl/teme/ustanovitev-s-p"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "Registration is free.",
+        "Next to a full-time job you pay flat contributions of about 113 euros a month (from April 2026)."
+      ],
+      "links": [
+        {
+          "name": "Postopek registracije s.p.",
+          "url": "https://spot.gov.si/sl/teme/ustanovitev-s-p"
+        },
+        {
+          "name": "Plačevanje pavšalnih prispevkov v letu 2026",
+          "url": "https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Prispevki_za_socialno_varnost/Opis/Pavsalni_prispevki_2026.docx"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "You can use flat costs (normirani odhodki) if your business income averaged at most 50,000 euros in the last two years.",
+        "Next to a job, they are 80 percent of income up to 12,500 euros, then 40 percent up to 30,000 euros.",
+        "The VAT limit is 60,000 euros of turnover a year.",
+        "Even below it, you usually need a VAT number before you sell services to a business in another EU country."
+      ],
+      "links": [
+        {
+          "name": "Davki za začetnike",
+          "url": "https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Dohodnina/Dohodek_iz_dejavnosti/Opis/Davki_za_zacetnike_-_fizicne_osebe_ki_opravljajo_dejavnost.pdf"
+        },
+        {
+          "name": "Identifikacija za DDV",
+          "url": "https://www.fu.gov.si/poslovni_dogodki_podjetja/identifikacija_za_ddv/"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Next to a full-time job, your main social insurance stays with the job (popoldanski s.p.).",
+        "If you become self-employed, you leave the register of unemployed people.",
+        "Citizens of countries outside the EU, the European Economic Area and Switzerland need a permit."
+      ],
+      "links": [
+        {
+          "name": "Postopek registracije s.p.",
+          "url": "https://spot.gov.si/sl/teme/ustanovitev-s-p"
+        },
+        {
+          "name": "Odjava iz evidence",
+          "url": "https://www.ess.gov.si/iskalci-zaposlitve/koraki-ob-izgubi-zaposlitve/prijava-v-evidenco/odjava-iz-evidence/"
+        },
+        {
+          "name": "Samostojni podjetnik",
+          "url": "https://spot.gov.si/sl/teme/samostojni-podjetnik"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+---
+title: "Deploy Aplikasi Pertama Anda"
+description: "Jalankan aplikasi dalam kontainer dari templat bawaan dengan `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: id
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Men-deploy aplikasi pertama Anda](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Men-deploy Aplikasi Pertama Anda
+
+Anda memiliki repositori kosong. `rdc` menyertakan templat bawaan, sehingga Anda dapat menjalankan aplikasi sungguhan tanpa menulis `docker-compose` dari nol. Pilih templat, terapkan, jalankan.
+
+## Pilih, terapkan, jalankan
+
+![Pilih templat, terapkan, jalankan](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Langkah 1: Pilih
+
+<TutorialStep number={1} />
+
+Anda akan menemukan pengaturan siap pakai untuk aplikasi umum: Postgres, Redis, server web, dan lainnya.
+
+## Langkah 2: Terapkan
+
+<TutorialStep number={2} />
+
+Selesai. Langkah ini menyalin file templat ke dalam repositori.
+
+## Langkah 3: Lihat hasilnya
+
+<TutorialStep number={3} />
+
+Dua file: `docker-compose.yml` yang mendeskripsikan kontainer, dan `Rediaccfile` yang menentukan apa yang terjadi saat aplikasi dijalankan dan dihentikan (hook siklus hidup `up` dan `down`). `2>/dev/null` menyembunyikan log koneksi sehingga hanya daftar file yang tampil.
+
+## Langkah 4: Jalankan
+
+<TutorialStep number={4} />
+
+CLI menjalankan kontainer, memasang volume terenkripsi, dan menyiapkan daemon Docker terisolasi untuk repositori ini. (Sudah berada di dalam sandbox repositori lewat VS Code? `renet dev up` adalah alternatif setara di dalam sandbox.)
+
+## Langkah 5: Verifikasi
+
+<TutorialStep number={5} />
+
+`docker ps` di sini hanya menampilkan kontainer repositori ini. Repositori lain di server yang sama menjalankan daemon Docker terpisah: kontainernya sama sekali tidak terlihat dari sini. Itulah gunanya isolasi: uji dengan bebas tanpa menyentuh layanan di sebelahnya.
+
+---
+
+Berikutnya: [Bekerja dengan Repositori Anda](/id/docs/tutorial-work-with-repo).

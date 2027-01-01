@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WK_BENCH_ORIGIN } from '../../config/well-known.generated.js';
 import {
   clearPublicKeys,
   importPrivateKey,
@@ -10,6 +11,7 @@ import type { SignedSubscriptionBlob } from '../../subscription/types.js';
 import {
   BAKED_IN_REGIONS,
   DEFAULT_REGION,
+  isBenchServer,
   type RegionInfo,
   verifySignedRegions,
 } from '../index.js';
@@ -155,5 +157,28 @@ describe('Regions', () => {
       const valid = await verifySignature(blob);
       expect(valid).toBe(true);
     });
+  });
+});
+
+describe('isBenchServer', () => {
+  it('knows the bench of every region', () => {
+    for (const { id } of BAKED_IN_REGIONS) {
+      expect(isBenchServer(WK_BENCH_ORIGIN.replace('bench-eu', `bench-${id}`)), id).toBe(true);
+    }
+    expect(isBenchServer(WK_BENCH_ORIGIN)).toBe(true);
+  });
+
+  it('knows no other address', () => {
+    for (const { domain } of BAKED_IN_REGIONS)
+      expect(isBenchServer(`https://${domain}`)).toBe(false);
+    const host = new URL(WK_BENCH_ORIGIN).host;
+    for (const url of [
+      `http://${host}`,
+      `https://${host}:8443`,
+      `https://${host}.example.com`,
+      '',
+    ]) {
+      expect(isBenchServer(url), url).toBe(false);
+    }
   });
 });

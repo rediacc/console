@@ -1,0 +1,52 @@
+---
+title: "Forkens isolation i praksis"
+description: "Fork en kørende app med PostgreSQL og pgAdmin, og rediger den side om side med originalen: det synlige bevis på, at forks er uafhængige."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: da
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Forkens isolation i praksis](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Forkens isolation i praksis
+
+[Tutorialen om forking](/da/docs/tutorial-forking) viste kommandoerne. Denne viser, hvad de betyder: en kørende databaseapp, kopieret på få sekunder og redigeret frit i browseren, mens originalen intet mærker.
+
+## Udgangspunktet
+
+![En kørende database og dens tvilling](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+En rigtig PostgreSQL med brugerfladen pgAdmin, der kører på serveren. En fork er en øjeblikkelig tvilling af det hele: de samme data ved fødslen, helt adskilte liv bagefter.
+
+## Trin 1: Den kørende app
+
+<TutorialStep number={1} />
+
+## Trin 2: Fork den
+
+<TutorialStep number={2} />
+
+Videoen åbner pgAdmin for begge i browseren. Originalen beder om login, fordi produktionen forbliver beskyttet. Forken åbner direkte i arbejdsfladen: Forks er sandboxes til engangsbrug, så der kræves intet login (repositoryet afgør det selv ud fra, om det er en fork).
+
+## Trin 3: To verdener, én server
+
+<TutorialStep number={3} />
+
+Rediger, slet og ødelæg hvad som helst i forken. Originalen kører videre. De samme tabeller i det øjeblik, der forkes, og derefter helt uafhængige.
+
+## Trin 4: Smid den væk
+
+<TutorialStep number={4} />
+
+Det tager sekunder at oprette den og sekunder at smide den væk. Det gør ”klon produktionen, ødelæg intet” til en daglig vane i stedet for en særlig begivenhed.
+
+---
+
+Næste: [Administrer hemmeligheder](/da/docs/tutorial-managing-secrets).

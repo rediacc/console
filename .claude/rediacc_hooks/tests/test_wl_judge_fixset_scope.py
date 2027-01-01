@@ -237,8 +237,8 @@ SWEEP_OUTSTANDING = {
 
 
 def plant_demand(fix, name: str, fields: dict, fired_ago_s: float) -> None:
-    """A rule's demand marker exactly as `wl_rules.Demand.bank` writes it. The path is keyed on the hook's cwd, which is this process's cwd."""
-    key = hashlib.sha1(os.getcwd().encode("utf-8", "replace")).hexdigest()[:12]
+    """A rule's demand marker exactly as `wl_rules.Demand.bank` writes it. The path is keyed on the hook's project root, the fixture project."""
+    key = hashlib.sha1(str(fix.proj).encode("utf-8", "replace")).hexdigest()[:12]
     path = fix.base / "tmp" / "claude-worklist" / ".judge" / ("%s-%s.json" % (name, key))
     path.parent.mkdir(parents=True, exist_ok=True)
     at = time.time() - fired_ago_s
@@ -1074,3 +1074,60 @@ def test_progress_only_refresh_of_queue_md_is_not_fixset_work(tmp_path):
         encoding="utf-8",
     )
     assert not rg._hook_refresh_only(str(tmp_path), pq.QUEUE_REL)
+
+
+# ---- a hook-appended ledger is exempt only for appended rows ------------------------------------
+
+
+def _ledger_repo(tmp_path, rows):
+    rel = "agent/ledgers/effort-outcomes.jsonl"
+    _pq, rg, _ = _queue_repo(tmp_path, "# Queue\n")
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True)
+    path.write_text(rows, encoding="utf-8")
+    for args in (
+        ["add", "-A"],
+        ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "ledger"],
+    ):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+    return rg, rel, path
+
+
+def test_ledger_rows_appended_by_the_stop_are_not_fixset_work(tmp_path):
+    rg, rel, path = _ledger_repo(tmp_path, '{"id": 1}\n')
+    path.write_text('{"id": 1}\n{"id": 2}\n', encoding="utf-8")
+    assert rg._hook_refresh_only(str(tmp_path), rel)
+
+
+def test_ledger_hand_edit_or_rewrite_stays_in_the_fixset(tmp_path):
+    """RED-FIRST (9ad6a759.1): the unconditional exemption hid a rewritten row; only an append keeps the exemption."""
+    rg, rel, path = _ledger_repo(tmp_path, '{"id": 1}\n{"id": 2}\n')
+    path.write_text('{"id": 1}\n{"id": 9}\n', encoding="utf-8")
+    assert not rg._hook_refresh_only(str(tmp_path), rel)
+    assert rel in rg.fixset_files(str(tmp_path), [])[0]
+    path.write_text('{"id": 1}\n', encoding="utf-8")
+    assert not rg._hook_refresh_only(str(tmp_path), rel)
+
+
+def test_ledger_append_check_fails_closed_when_git_fails(tmp_path, monkeypatch):
+    """efc0896d.1: a failed git call is not 'HEAD lacks the file'; the rewritten ledger stays in the fix-set."""
+    rg, rel, path = _ledger_repo(tmp_path, '{"id": 1}\n')
+    path.write_text('{"id": 9}\n', encoding="utf-8")
+    # Both git paths fail the way a broken repo fails: the old reader went through C._git, which answers "" on any
+    # failure and so read a failed show as "HEAD lacks the file"; the test fails against that reader.
+    monkeypatch.setattr(rg.C, "_git", lambda *_a, **_k: "")
+    monkeypatch.setattr(rg.C, "git_run", lambda *_a, **_k: (128, b""))
+    assert not rg._hook_refresh_only(str(tmp_path), rel)
+    monkeypatch.setattr(rg.C, "git_run", lambda *_a, **_k: None)
+    assert not rg._hook_refresh_only(str(tmp_path), rel)
+
+
+def test_untracked_ledger_directory_is_hook_state_only_for_hook_ledgers(tmp_path):
+    """9ad6a759.3: the untracked-directory arm, both ways."""
+    _pq, rg, _ = _queue_repo(tmp_path, "# Queue\n")
+    d = tmp_path / "agent" / "ledgers"
+    d.mkdir(parents=True)
+    (d / "effort-outcomes.jsonl").write_text('{"id": 1}\n', encoding="utf-8")
+    assert rg._hook_refresh_only(str(tmp_path), "agent/ledgers/")
+    (d / "other.jsonl").write_text("x\n", encoding="utf-8")
+    assert not rg._hook_refresh_only(str(tmp_path), "agent/ledgers/")

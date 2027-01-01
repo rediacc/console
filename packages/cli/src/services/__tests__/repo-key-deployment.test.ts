@@ -13,6 +13,8 @@ import {
   deployAllRepoKeys,
   deployRepoKey,
   deployRepoKeyIfNeeded,
+  openRepoKey,
+  placeRepoKey,
   removeRepoKeyIfDeployed,
 } from '../repo/repo-key-deployment.js';
 
@@ -50,31 +52,30 @@ vi.mock('../config/config-resources.js', () => ({
   configService: mockConfigService,
 }));
 
-vi.mock('../../utils/repo-executor.js', () => ({
-  recordedDatastoreMount: mockRecordedMount,
+const mockGive = vi.hoisted(() => ({ one: vi.fn(), all: vi.fn() }));
+vi.mock('../repo/repo-key.js', () => ({
+  giveRepoKey: mockGive.one,
+  giveKeysToReposOn: mockGive.all,
+}));
+
+vi.mock('../repo/repo-location.js', () => ({
+  repoDatastorePath: async (repoKey: string, machineDatastore: string | undefined) =>
+    (await mockRecordedMount(repoKey)) ?? machineDatastore ?? WK_DATASTORE_PATH,
 }));
 
 const DS = WK_DATASTORE_PATH;
 
-const PUB_KEY = `ssh-ed25519 ${'A'.repeat(60)} test@rediacc`;
+const BARE_KEY = `ssh-ed25519 ${'A'.repeat(60)}`;
+const PUB_KEY = `${BARE_KEY} test@rediacc`;
 
 describe('buildKeyDeploymentScript', () => {
   it('produces the exact deployment script (byte-identical snapshot)', () => {
     const script = buildKeyDeploymentScript('myrepo', PUB_KEY, 'guid-123', DS);
 
     // The remote authorized_keys surgery is load-bearing for sandbox-gateway isolation, so the script must never drift. --datastore follows --guid: renet's prune scanner reads "<repo> --guid <uuid>" as one unit.
-    const expected = [
-      'set -e',
-      'SSH_DIR="$HOME/.ssh"',
-      'AUTH_KEYS="$SSH_DIR/authorized_keys"',
-      'mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"',
-      `KEY_BLOB="${PUB_KEY.split(' ')[1]}"`,
-      `if [ -f "$AUTH_KEYS" ] && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) f = 1 } END { exit !f }' "$AUTH_KEYS"; then TEMP=$(mktemp) && awk -v b="$KEY_BLOB" '{ for (i = 1; i <= NF; i++) if ($i == b) next } 1' "$AUTH_KEYS" > "$TEMP" && mv "$TEMP" "$AUTH_KEYS" || { rm -f "$TEMP"; echo "authorized_keys rewrite failed; key not appended" >&2; exit 1; }; fi`,
-      `echo 'command="${REMOTE_RENET_PATH} sandbox-gateway myrepo --guid guid-123 --datastore ${DS}" ${PUB_KEY}' >> "$AUTH_KEYS"`,
-      'chmod 600 "$AUTH_KEYS"',
-    ].join('; ');
-
-    expect(script).toBe(expected);
+    expect(script).toContain(
+      `KEY_LINE='restrict,pty,command="${REMOTE_RENET_PATH} sandbox-gateway myrepo --guid guid-123 --datastore ${DS}" ${BARE_KEY} rediacc-repo-key'`
+    );
     expect(script).toMatchSnapshot();
   });
 
@@ -106,6 +107,30 @@ describe('buildKeyDeploymentScript', () => {
     }
   });
 
+  it('keeps a line that renet has opened for the app, and closes any other line of the key', () => {
+    const key = `ssh-ed25519 ${'C'.repeat(60)}`;
+    const command = `command="${REMOTE_RENET_PATH} sandbox-gateway repoa --guid g1 --datastore ${DS}"`;
+    const closed = `restrict,pty,${command} ${key} rediacc-repo-key`;
+    const opened = `restrict,pty,${command},port-forwarding,permitopen="127.2.9.1:*" ${key}`;
+    const rewritten = (before: string): string => {
+      const home = mkdtempSync(join(tmpdir(), 'keydeploy-'));
+      try {
+        mkdirSync(join(home, '.ssh'));
+        const keys = join(home, '.ssh', 'authorized_keys');
+        writeFileSync(keys, `${before}\n`);
+        execFileSync('bash', ['-c', buildKeyDeploymentScript('repoa', key, 'g1', DS)], {
+          env: { ...process.env, HOME: home },
+        });
+        return readFileSync(keys, 'utf8').trim();
+      } finally {
+        rmSync(home, { recursive: true, force: true });
+      }
+    };
+    expect(rewritten(opened)).toBe(opened);
+    expect(rewritten(`${command} ${key}`)).toBe(closed);
+    expect(rewritten(opened.replace('--guid g1', '--guid g2'))).toBe(closed);
+  });
+
   it('fails without appending when rewriting the old line fails, so the key never lands twice', () => {
     const key = `ssh-ed25519 ${'B'.repeat(60)}`;
     const home = mkdtempSync(join(tmpdir(), 'keydeploy-'));
@@ -118,7 +143,7 @@ describe('buildKeyDeploymentScript', () => {
       // An awk whose rewrite pass (the program with `next`) fails, as on a full disk.
       writeFileSync(
         join(home, 'bin', 'awk'),
-        '#!/bin/bash\ncase "$*" in *next*) exit 2;; *) exec /usr/bin/env -i PATH=/usr/bin:/bin awk "$@";; esac\n',
+        '#!/bin/bash\ncase "$*" in *next*) echo partial; exit 2;; *) exec /usr/bin/env -i PATH=/usr/bin:/bin awk "$@";; esac\n',
         { mode: 0o755 }
       );
       expect(() =>
@@ -133,11 +158,48 @@ describe('buildKeyDeploymentScript', () => {
     }
   });
 
-  it('refuses a public key without a base64 blob', () => {
-    expect(() => buildKeyDeploymentScript('r', 'ssh-ed25519', 'g', DS)).toThrow(/no base64 blob/);
-    expect(() => buildKeyDeploymentScript('r', 'ssh-ed25519 a"b', 'g', DS)).toThrow(
-      /no base64 blob/
-    );
+  it.each([
+    'ssh-ed25519',
+    'ssh-ed25519 a"b',
+    `${BARE_KEY}\nssh-ed25519 ${'B'.repeat(60)}`,
+    `${BARE_KEY} me\r\nssh-ed25519 ${'B'.repeat(60)}`,
+    `command="id" ${'A'.repeat(60)}`,
+    `pty,${BARE_KEY}`,
+  ])('refuses %j, which is not one line of a type and a blob', (key) => {
+    expect(() => buildKeyDeploymentScript('r', key, 'g', DS)).toThrow(/not one line of a type/);
+  });
+
+  it('writes the type and the blob of it, whatever stands behind them', () => {
+    const script = buildKeyDeploymentScript('r', `${BARE_KEY} a comment of words\n`, 'g', DS);
+    expect(script).toBe(buildKeyDeploymentScript('r', BARE_KEY, 'g', DS));
+    expect(script).not.toContain('a comment');
+  });
+
+  it('leaves one line for an app when another computer made a key for it at the same time', () => {
+    const [winner, loser] = ['D', 'E'].map((c) => `ssh-ed25519 ${c.repeat(60)}`);
+    const line = (repo: string, guid: string, key: string) =>
+      `restrict,pty,command="${REMOTE_RENET_PATH} sandbox-gateway ${repo} --guid ${guid} --datastore ${DS}" ${key} rediacc-repo-key`;
+    const others = [
+      'ssh-ed25519 TEAM me@home',
+      line('repoa:qa', 'g2', loser),
+      line('myrepoa', 'g1', `ssh-ed25519 ${'F'.repeat(60)}`),
+      line('repoa', 'g10', `ssh-ed25519 ${'G'.repeat(60)}`),
+    ];
+    const home = mkdtempSync(join(tmpdir(), 'keydeploy-'));
+    try {
+      mkdirSync(join(home, '.ssh'));
+      const keys = join(home, '.ssh', 'authorized_keys');
+      writeFileSync(keys, `${[line('repoa', 'g1', loser), ...others].join('\n')}\n`);
+      execFileSync('bash', ['-c', buildKeyDeploymentScript('repoa', winner, 'g1', DS)], {
+        env: { ...process.env, HOME: home },
+      });
+      expect(readFileSync(keys, 'utf8').trim().split('\n')).toEqual([
+        ...others,
+        line('repoa', 'g1', winner),
+      ]);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 
   it('refuses to build a key line without a repository GUID', () => {
@@ -147,7 +209,7 @@ describe('buildKeyDeploymentScript', () => {
   it('binds a custom datastore after the --guid flag', () => {
     const script = buildKeyDeploymentScript('myrepo', PUB_KEY, 'guid-123', '/srv/ds-2');
     expect(script).toContain(
-      `sandbox-gateway myrepo --guid guid-123 --datastore /srv/ds-2" ${PUB_KEY}`
+      `sandbox-gateway myrepo --guid guid-123 --datastore /srv/ds-2" ${BARE_KEY} rediacc-repo-key`
     );
   });
 
@@ -180,6 +242,8 @@ describe('deployRepoKey', () => {
   });
 });
 
+const limit = (name = '') => `sudo ${REMOTE_RENET_PATH} repository app-keys${name}`;
+
 describe('deployRepoKeyIfNeeded', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -197,10 +261,35 @@ describe('deployRepoKeyIfNeeded', () => {
     await deployRepoKeyIfNeeded('myrepo', 'm1');
 
     expect(mockAcquire).toHaveBeenCalledExactlyOnceWith('m1');
-    expect(mockExec).toHaveBeenCalledExactlyOnceWith(
+    expect(mockExec).toHaveBeenNthCalledWith(
+      1,
       buildKeyDeploymentScript('myrepo', PUB_KEY, 'guid-123', DS)
     );
+    expect(mockExec).toHaveBeenNthCalledWith(2, limit(' --name guid-123'));
+    expect(mockExec).toHaveBeenCalledTimes(2);
     expect(mockRelease).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens a tunnel only with a key that reaches the app', async () => {
+    mockConfigService.getRepository.mockResolvedValue({
+      sshPublicKey: PUB_KEY,
+      repositoryGuid: 'guid-123',
+    });
+    const answers = (last: string) =>
+      mockExec.mockResolvedValueOnce('').mockResolvedValueOnce(last);
+    answers('{"changed":1,"forwards":true,"ports":"61000-61009"}\n');
+    await expect(openRepoKey('myrepo', 'm1')).resolves.toEqual({
+      forwards: true,
+      ports: '61000-61009',
+    });
+    answers('{"changed":1,"forwards":true}\n');
+    await expect(openRepoKey('myrepo', 'm1')).resolves.toEqual({ forwards: true });
+    for (const answer of ['{"changed":0,"forwards":false}\n', 'unknown command "app-keys"']) {
+      answers(answer);
+      await expect(openRepoKey('myrepo', 'm1')).rejects.toThrow(/opens no tunnel yet/);
+      answers(answer);
+      await expect(deployRepoKeyIfNeeded('myrepo', 'm1')).resolves.toBeUndefined();
+    }
   });
 
   it("binds the key to the machine's datastore when the repo records none", async () => {
@@ -214,7 +303,8 @@ describe('deployRepoKeyIfNeeded', () => {
 
     await deployRepoKeyIfNeeded('myrepo', 'm1');
 
-    expect(mockExec).toHaveBeenCalledExactlyOnceWith(
+    expect(mockExec).toHaveBeenNthCalledWith(
+      1,
       buildKeyDeploymentScript('myrepo', PUB_KEY, 'guid-123', '/srv/custom')
     );
   });
@@ -232,17 +322,45 @@ describe('deployRepoKeyIfNeeded', () => {
     await deployRepoKeyIfNeeded('myrepo:dev', 'm1');
 
     expect(mockRecordedMount).toHaveBeenCalledWith('myrepo:dev');
-    expect(mockExec).toHaveBeenCalledExactlyOnceWith(
+    expect(mockExec).toHaveBeenNthCalledWith(
+      1,
       buildKeyDeploymentScript('myrepo:dev', PUB_KEY, 'guid-123', '/mnt/rediacc-ds/fast')
     );
   });
 
-  it('does nothing when the repo has no public key', async () => {
-    mockConfigService.getRepository.mockResolvedValue({});
+  it('makes a key first for a repo that has none, and deploys it', async () => {
+    mockConfigService.getRepository
+      .mockResolvedValueOnce({ repositoryGuid: 'guid-123' })
+      .mockResolvedValueOnce({ repositoryGuid: 'guid-123', sshPublicKey: PUB_KEY });
 
     await deployRepoKeyIfNeeded('myrepo', 'm1');
 
+    expect(mockGive.one).toHaveBeenCalledExactlyOnceWith('myrepo');
+    expect(mockExec).toHaveBeenNthCalledWith(
+      1,
+      buildKeyDeploymentScript('myrepo', PUB_KEY, 'guid-123', DS)
+    );
+  });
+
+  it('makes none for a command that leaves the repo as it is', async () => {
+    mockConfigService.getRepository.mockResolvedValue({ repositoryGuid: 'guid-123' });
+
+    await deployRepoKeyIfNeeded('myrepo', 'm1', { make: false });
+
+    expect(mockGive.one).not.toHaveBeenCalled();
     expect(mockAcquire).not.toHaveBeenCalled();
+  });
+
+  it('says so when the new key cannot be stored, and deploys nothing', async () => {
+    mockConfigService.getRepository.mockResolvedValue({ repositoryGuid: 'guid-123' });
+    mockGive.one.mockRejectedValueOnce(new Error('the config store is offline'));
+    const warnSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+
+    await deployRepoKeyIfNeeded('myrepo', 'm1');
+
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('config store is offline'));
+    expect(mockAcquire).not.toHaveBeenCalled();
+    warnSpy.mockRestore();
   });
 
   it('does nothing when the machine is unknown', async () => {
@@ -269,6 +387,36 @@ describe('deployRepoKeyIfNeeded', () => {
   });
 });
 
+describe('the line of a session', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockConfigService.getLocalConfig.mockResolvedValue({
+      machines: { m1: { ip: '127.0.0.1', user: 'root' } },
+    });
+    mockConfigService.getRepository.mockResolvedValue({
+      sshPublicKey: PUB_KEY,
+      repositoryGuid: 'guid-123',
+    });
+  });
+
+  it.each([
+    ['a terminal', placeRepoKey],
+    ['a tunnel', openRepoKey],
+  ])('%s is refused when it cannot be written, with the reason', async (_name, place) => {
+    mockExec.mockRejectedValueOnce(new Error('No space left on device'));
+    await expect(place('myrepo', 'm1')).rejects.toThrow(
+      /No session was opened.*myrepo.*m1.*No space left on device/
+    );
+    expect(mockRelease).toHaveBeenCalledTimes(1);
+  });
+
+  it('is enough for a terminal where renet does not know tunnels yet', async () => {
+    mockExec.mockResolvedValueOnce('').mockRejectedValueOnce(new Error('unknown command'));
+    await expect(placeRepoKey('myrepo', 'm1')).resolves.toEqual({ forwards: false });
+    expect(mockGive.one).not.toHaveBeenCalled();
+  });
+});
+
 describe('deployAllRepoKeys', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -287,12 +435,30 @@ describe('deployAllRepoKeys', () => {
     const deployed = await deployAllRepoKeys('m1');
 
     expect(deployed).toBe(2);
+    expect(mockGive.all).toHaveBeenCalledExactlyOnceWith('m1');
+    expect(mockGive.all.mock.invocationCallOrder[0]).toBeLessThan(
+      mockConfigService.listRepositories.mock.invocationCallOrder[0]
+    );
     expect(mockAcquire).toHaveBeenCalledExactlyOnceWith('m1');
-    expect(mockExec).toHaveBeenCalledTimes(3);
-    expect(mockExec).toHaveBeenNthCalledWith(3, COUNT_UNGUIDED_KEY_LINES_SCRIPT);
+    expect(mockExec).toHaveBeenCalledTimes(4);
+    expect(mockExec).toHaveBeenNthCalledWith(3, limit());
+    expect(mockExec).toHaveBeenNthCalledWith(4, COUNT_UNGUIDED_KEY_LINES_SCRIPT);
     expect(mockExec).toHaveBeenNthCalledWith(1, buildKeyDeploymentScript('a', PUB_KEY, 'g-a', DS));
     expect(mockExec).toHaveBeenNthCalledWith(2, buildKeyDeploymentScript('b', PUB_KEY, 'g-x', DS));
     expect(mockRelease).toHaveBeenCalledTimes(1);
+  });
+
+  it('deploys the keys that exist when the missing ones cannot be stored', async () => {
+    mockGive.all.mockRejectedValueOnce(new Error('the config store is offline'));
+    mockConfigService.listRepositories.mockResolvedValue([
+      { name: 'a', config: { sshPublicKey: PUB_KEY, repositoryGuid: 'g-a' } },
+    ]);
+    const warnSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+
+    expect(await deployAllRepoKeys('m1')).toBe(1);
+
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('config store is offline'));
+    warnSpy.mockRestore();
   });
 
   it('skips connecting entirely when no repo has a key', async () => {
@@ -375,12 +541,10 @@ describe('buildKeyRemovalScript', () => {
       const keys = join(home, '.ssh', 'authorized_keys');
       const before = `command="renet sandbox-gateway app:stage --guid ${GUID} --datastore /mnt/x" ssh-ed25519 A\nssh-rsa team\n`;
       writeFileSync(keys, before);
-      // A grep that finds the line but fails the -v rewrite with a read error (exit 2) after printing part of the file.
-      writeFileSync(
-        join(home, 'bin', 'grep'),
-        '#!/bin/bash\ncase "$1" in -vF) echo partial; exit 2;; *) exec /usr/bin/env -i PATH=/usr/bin:/bin grep "$@";; esac\n',
-        { mode: 0o755 }
-      );
+      // An awk that fails with a read error (exit 2) after printing part of the file.
+      writeFileSync(join(home, 'bin', 'awk'), '#!/bin/bash\necho partial; exit 2\n', {
+        mode: 0o755,
+      });
       expect(() =>
         execFileSync('bash', ['-c', buildKeyRemovalScript('app:stage', GUID)], {
           env: { ...process.env, HOME: home, PATH: `${join(home, 'bin')}:${process.env.PATH}` },
@@ -411,7 +575,7 @@ describe('removeRepoKeyIfDeployed', () => {
   });
 
   it('reports a failed removal on stderr without throwing', async () => {
-    mockExec.mockRejectedValueOnce(new Error('ssh down'));
+    mockExec.mockRejectedValueOnce(new Error('cut')).mockRejectedValueOnce(new Error('ssh down'));
     const spy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     try {
       await expect(removeRepoKeyIfDeployed('app:stage', 'm1', 'guid-1')).resolves.toBeUndefined();
@@ -419,6 +583,20 @@ describe('removeRepoKeyIfDeployed', () => {
     } finally {
       spy.mockRestore();
     }
-    expect(mockRelease).toHaveBeenCalledTimes(1);
+    expect(mockRelease).toHaveBeenCalledTimes(2);
+  });
+
+  it('tries a second time, with a new connection, before it says anything', async () => {
+    mockAcquire.mockClear();
+    mockExec.mockRejectedValueOnce(new Error('cut'));
+    const spy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    try {
+      await removeRepoKeyIfDeployed('app:stage', 'm1', 'guid-1');
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+    expect(mockExec).toHaveBeenLastCalledWith(buildKeyRemovalScript('app:stage', 'guid-1'));
+    expect(mockAcquire).toHaveBeenCalledTimes(2);
   });
 });

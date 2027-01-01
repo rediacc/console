@@ -35,17 +35,53 @@ export function buildPointer(segments: string[]): string {
   return `/${segments.map(escapePointerSegment).join('/')}`;
 }
 
+/** One segment of the templates with a `*`, by the segment that follows it. */
+interface TemplateNode {
+  next: Map<string, TemplateNode>;
+  /** The template that ends here, and its place in the registry. */
+  ends?: { template: PointerTemplate; order: number };
+}
+
+const newNode = (): TemplateNode => ({ next: new Map() });
+
 /**
- * Match a concrete pointer against a registry template. A template segment `*`
- * matches any single segment. All other segments must match exactly (after
- * RFC 6901 escape normalization).
+ * The templates with a `*` as a tree of their segments, so a pointer walks down its own segments and is not held against
+ * every template: a walk asks for each value of a config, and an answer of the assistant walks the config several times.
  */
-function matchTemplate(concrete: string, template: PointerTemplate): boolean {
-  if (concrete === template) return true;
-  const concreteSegments = concrete.split('/').slice(1);
-  const templateSegments = template.split('/').slice(1);
-  if (concreteSegments.length !== templateSegments.length) return false;
-  return templateSegments.every((t, i) => t === '*' || t === concreteSegments[i]);
+let templates: { root: TemplateNode; size: number } | undefined;
+
+function templateTree(): TemplateNode {
+  if (templates?.size === SENSITIVITY_REGISTRY.size) return templates.root;
+  const root = newNode();
+  let order = 0;
+  for (const template of SENSITIVITY_REGISTRY.keys()) {
+    order += 1;
+    if (!template.includes('*')) continue;
+    let node = root;
+    for (const segment of template.split('/').slice(1)) {
+      const child = node.next.get(segment) ?? newNode();
+      node.next.set(segment, child);
+      node = child;
+    }
+    node.ends = { template, order };
+  }
+  templates = { root, size: SENSITIVITY_REGISTRY.size };
+  return root;
+}
+
+/**
+ * The template that matches `segments` from `at` on, the one registered first where several do. A segment `*` of a template
+ * matches any single segment; every other one matches exactly.
+ */
+function endOf(node: TemplateNode, segments: readonly string[], at: number): TemplateNode['ends'] {
+  if (at === segments.length) return node.ends;
+  const ways = new Set([node.next.get(segments[at]), node.next.get('*')]);
+  let first: TemplateNode['ends'];
+  for (const way of ways) {
+    const end = way && endOf(way, segments, at + 1);
+    if (end && (!first || end.order < first.order)) first = end;
+  }
+  return first;
 }
 
 /**
@@ -55,12 +91,8 @@ function matchTemplate(concrete: string, template: PointerTemplate): boolean {
 export function metaForPointer(pointer: string): SensitivityMeta | undefined {
   const direct = SENSITIVITY_REGISTRY.get(pointer);
   if (direct) return direct;
-  for (const [template, meta] of SENSITIVITY_REGISTRY) {
-    if (template.includes('*') && matchTemplate(pointer, template)) {
-      return meta;
-    }
-  }
-  return undefined;
+  const end = endOf(templateTree(), pointer.split('/').slice(1), 0);
+  return end && SENSITIVITY_REGISTRY.get(end.template);
 }
 
 export interface WalkEntry {
@@ -114,7 +146,11 @@ function advanceCursorRead(cursor: unknown, segment: string): { next: unknown } 
     return { next: cursor[idx] };
   }
   if (typeof cursor === 'object') {
-    return { next: (cursor as Record<string, unknown>)[segment] };
+    return {
+      next: Object.hasOwn(cursor, segment)
+        ? (cursor as Record<string, unknown>)[segment]
+        : undefined,
+    };
   }
   return undefined;
 }
@@ -138,21 +174,62 @@ export function getByPointer(root: unknown, pointer: string): unknown {
   return cursor;
 }
 
+function isContainer(value: unknown): value is Record<string, unknown> | unknown[] {
+  return value !== null && typeof value === 'object';
+}
+
+/** A segment that is a plain array index, so a missing parent it descends into is an array. */
+function isIndexSegment(segment: string | undefined): boolean {
+  return segment !== undefined && /^(0|[1-9]\d*)$/.test(segment);
+}
+
+/** `__proto__` is never a member: reading or writing it would reach Object.prototype. */
+function isForbiddenSegment(segment: string): boolean {
+  return segment === '__proto__';
+}
+
 /**
  * Advance a mutable cursor (Record or Array) by one intermediate segment.
  * Returns the child container, or `undefined` if traversal should abort
- * (invalid array index or out-of-bounds).
+ * (invalid array index, an index past the end of an array, a primitive on the
+ * path, or the `__proto__` segment). With `create` set, a missing member is
+ * created: an array when the segment after it (`nextSegment`) is an array index
+ * and an object otherwise; an array grows only by appending at its end.
  */
 function advanceCursorWrite(
   cursor: Record<string, unknown> | unknown[],
-  segment: string
+  segment: string,
+  nextSegment: string | undefined,
+  create: boolean
 ): Record<string, unknown> | unknown[] | undefined {
-  if (Array.isArray(cursor)) {
-    const idx = Number.parseInt(segment, 10);
-    if (!Number.isFinite(idx) || idx < 0 || idx >= cursor.length) return undefined;
-    return cursor[idx] as Record<string, unknown> | unknown[];
+  if (isForbiddenSegment(segment)) return undefined;
+  const fresh = (): Record<string, unknown> | unknown[] => (isIndexSegment(nextSegment) ? [] : {});
+  if (Array.isArray(cursor)) return advanceArrayWrite(cursor, segment, fresh, create);
+  const child = Object.hasOwn(cursor, segment) ? cursor[segment] : undefined;
+  if (isContainer(child)) return child;
+  if (child !== undefined || !create) return undefined;
+  const created = fresh();
+  cursor[segment] = created;
+  return created;
+}
+
+/** The array half of `advanceCursorWrite`: an index within the array, or exactly one past its end when creating. */
+function advanceArrayWrite(
+  cursor: unknown[],
+  segment: string,
+  fresh: () => Record<string, unknown> | unknown[],
+  create: boolean
+): Record<string, unknown> | unknown[] | undefined {
+  const idx = Number.parseInt(segment, 10);
+  if (!Number.isFinite(idx) || idx < 0 || idx > cursor.length) return undefined;
+  if (idx < cursor.length) {
+    const item = cursor[idx];
+    return isContainer(item) ? item : undefined;
   }
-  return cursor[segment] as Record<string, unknown> | unknown[];
+  if (!create) return undefined;
+  const created = fresh();
+  cursor.push(created);
+  return created;
 }
 
 /**
@@ -166,14 +243,18 @@ function writeAtLeaf(
   if (Array.isArray(cursor)) {
     const idx = Number.parseInt(segment, 10);
     if (Number.isFinite(idx)) cursor[idx] = newValue;
-  } else {
+  } else if (!isForbiddenSegment(segment)) {
     cursor[segment] = newValue;
   }
 }
 
 /**
  * Set a value at a JSON Pointer within a deep-cloned tree. Returns the cloned root.
- * Intermediate objects/arrays are created as needed; missing paths are a no-op on the clone.
+ * Missing intermediate members are created (an array when the next segment is an array index,
+ * an object otherwise), except when `newValue` is undefined (removing a leaf under a missing parent
+ * creates nothing). A path through a primitive, through the `__proto__` segment, or through an
+ * array index more than one past the array's end is a no-op on the clone. The final segment is
+ * written as given: a leaf index past the end of an array extends it, leaving holes.
  */
 export function setByPointer(root: unknown, pointer: string, newValue: unknown): unknown {
   if (pointer === '') return newValue;
@@ -184,7 +265,7 @@ export function setByPointer(root: unknown, pointer: string, newValue: unknown):
   const clone = deepClone(root);
   let cursor: Record<string, unknown> | unknown[] = clone as Record<string, unknown>;
   for (let i = 0; i < segments.length - 1; i++) {
-    const next = advanceCursorWrite(cursor, segments[i]);
+    const next = advanceCursorWrite(cursor, segments[i], segments[i + 1], newValue !== undefined);
     if (next === undefined) return clone;
     cursor = next;
   }

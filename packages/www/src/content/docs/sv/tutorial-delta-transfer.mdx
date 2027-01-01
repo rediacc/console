@@ -1,0 +1,54 @@
+---
+title: "Deltaöverföring"
+description: "Den första överföringen till en annan maskin kopierar allt. Varje överföring därefter skickar bara de ändrade blocken, automatiskt."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: sv
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: Deltaöverföring](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Deltaöverföring
+
+Skicka ett repository till en annan maskin två gånger. Den första överföringen tar med allt. Den andra tar bara med det som har ändrats: samma kommando, inga flaggor, ingen bokföring. Och du behöver inte bara lita på det, för utdata visar exakt hur mycket som flyttades.
+
+## Block, inte byte
+
+![Block, inte byte](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Efter den första överföringen behåller CLI:t en identisk, oföränderlig basavbildning på båda maskinerna. Nästa överföring jämför block mot den basen och skickar bara skillnaden.
+
+## Steg 1: Den första överföringen
+
+<TutorialStep number={1} />
+
+Utdata säger det rakt ut: `2.0 GB transferred in 44.4s (full)`. Hela avbildningen skickades, och en identisk deltabas behölls på båda sidor.
+
+## Steg 2: Ändra lite
+
+<TutorialStep number={2} />
+
+## Steg 3: Skicka skillnaden
+
+<TutorialStep number={3} />
+
+Samma kommando, en helt annan rad: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Femtio megabyte hade ändrats, så ungefär femtio megabyte skickades, av en avbildning på två gigabyte.
+
+## Steg 4: I synk på några sekunder
+
+<TutorialStep number={4} />
+
+Båda maskinerna har samma repository, uppdaterat till en kostnad som följer ändringen, inte storleken. Säkerhetskopior varje timme mellan maskiner är inte längre dyra.
+
+> Vill du styra det själv? `--delta-base <guid>` låser basen för jämförelsen, och `--strategy` väljer algoritmen för blockdelta. Som standard väljs båda åt dig.
+
+---
+
+Nästa: [Hantera lagring](/sv/docs/tutorial-storage-management).

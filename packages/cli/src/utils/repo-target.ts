@@ -9,24 +9,29 @@
  * repo verb resolves through here and passes { machineName, kubeCluster } down
  * to executeRepoFunction / localExecutorService.execute.
  */
+import type { RepoFamily } from '@rediacc/shared/config-schema';
 import { termConnectCollisionError } from '../services/addressing/place-rules.js';
+import { refOfIdIn, unknownIdRefusal } from '../services/addressing/ref-of-id.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
 import {
   placementViewFromConfig,
   type ResolveMachineOptions,
   resolveMachine,
-  resolveRefLocal,
 } from '../services/addressing/resolve-machine.js';
-import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
+import { namedDatastoreMount, resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
+import { areNamesHidden } from '../services/core/request-context.js';
 import { expectRepoState } from '../services/executor/executor-factory.js';
 import { probeRepoPresent } from '../services/repo/repo-mount-check.js';
-import { ambiguous, notFound } from './cli-exit-error.js';
+import { wayBackOf } from '../services/repo/way-back.js';
+import { ambiguous, CliExitError, notFound } from './cli-exit-error.js';
 
 /** The machine-arm presence check `resolveRepoRef` hands to the next job instead of probing. */
 interface DeferredPresence {
   machine: string;
   repoGuid: string;
+  /** The named datastore mount, when the repo is placed on one. */
+  datastoreMount?: string;
 }
 
 /**
@@ -44,10 +49,14 @@ interface DeferredPresence {
  * and refuses with exit 12 (detached-execution JobPreconditionRefusedError).
  * `onDeferred` receives the machine and GUID so the caller records it.
  *
- * Two arms still answer here. A converge-to-absent verb (`absentOk`) needs the
- * answer BEFORE it decides whether to dispatch at all, so it keeps the probe
- * (failing open on a probe-infrastructure failure, repo-mount-check
- * convention). The datastore arm is verified at dispatch, as before (#92).
+ * Two arms still answer here. A converge-to-absent verb (`absentOk`) on a
+ * machine repo needs the answer BEFORE it decides whether to dispatch at all, so
+ * it keeps the probe (failing open on a probe-infrastructure failure,
+ * repo-mount-check convention). On a named datastore the same verb dispatches
+ * with no probe at all (it returns true before the probe), because renet's
+ * `probeRepoState` also reads `<datastore>/repos/<guid>`, which is where a kube
+ * repo lives (#92 was the docker-only `repository_list` probe, never run here).
+ * A mutating verb that is not `absentOk` defers on both arms.
  */
 function withDefaultVerifier(
   options: ResolveMachineOptions,
@@ -57,14 +66,17 @@ function withDefaultVerifier(
   return {
     ...options,
     verifyMount: async ({ machine, datastore, repoGuid }) => {
-      // #92: the presence check serves the MACHINE arm only. repository_list enumerates DOCKER repos under <datastore>/repositories; a kube repo lives at <ds>/repos/<guid> on a NAMED datastore and was structurally invisible to it, so probing the datastore arm false-refused every mutating verb on a cluster repo with exit 12 (found live by the B1
-      // window, the arm's first-ever execution). The datastore arm's routing is verified at dispatch instead: derivation rides the attach hint, and renet errors loudly on an unmounted datastore, a wrong host cannot silently succeed there.
-      if (datastore !== undefined) return true;
+      // A converge-to-absent verb on a named datastore dispatches without the docker-only repository_list probe (#92): renet answers for a kube repo.
+      if (datastore !== undefined && options.absentOk) return true;
       if (options.absentOk) {
         const present = await probeRepoPresent(repoGuid, machine);
         return present !== false;
       }
-      onDeferred({ machine, repoGuid });
+      onDeferred({
+        machine,
+        repoGuid,
+        ...(datastore !== undefined && { datastoreMount: namedDatastoreMount(datastore) }),
+      });
       return true;
     },
   };
@@ -113,6 +125,13 @@ export interface ResolvedRepoRef {
   imageAbsent?: boolean;
 }
 
+/** The refusal of a name that is not in the config, with the way back when a machine still keeps the app. */
+async function withWayBack(error: unknown, repoKey: string): Promise<unknown> {
+  if (!(error instanceof CliExitError) || error.next) return error;
+  const next = await wayBackOf(repoKey);
+  return next ? notFound(error.message, { details: error.details, next }) : error;
+}
+
 /**
  * Resolve a positional repo `<ref>` to its verified execution machine and the
  * identifiers downstream code consumes (spec/03 §2.3). Read-only verbs pass
@@ -121,24 +140,30 @@ export interface ResolvedRepoRef {
  * the spec's exit code at the first failing step.
  */
 export async function resolveRepoRef(
-  ref: string,
+  given: string,
   options: ResolveMachineOptions = {}
 ): Promise<ResolvedRepoRef> {
-  const parsed = parseRef(ref);
   const config = await configService.getCurrent();
+  const ref = refOfIdIn(given, config);
+  const parsed = parseRef(ref);
   if (!config) {
     throw notFound(`repository "${parsed.name}" is not in this config.`);
   }
   const view = placementViewFromConfig(config);
   let deferred: DeferredPresence | undefined;
+  const repoKey = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
   const resolved = await resolveMachine(
     ref,
     view,
     withDefaultVerifier(options, (presence) => {
       deferred = presence;
     })
-  );
-  const repoKey = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
+  ).catch(async (error: unknown) => {
+    const family = parsed.name in view.families ? view.families[parsed.name] : undefined;
+    const isKnown = family !== undefined && (!parsed.tag || parsed.tag in family.tags);
+    // For a command that wants it gone, an app that is deleted is as it should be.
+    throw isKnown || options.absentOk ? error : await withWayBack(error, repoKey);
+  });
   if (deferred) {
     expectRepoState({
       machine: deferred.machine,
@@ -146,6 +171,7 @@ export async function resolveRepoRef(
       repoGuid: deferred.repoGuid,
       repoName: parsed.name,
       expect: 'repo_present',
+      ...(deferred.datastoreMount !== undefined && { datastore: deferred.datastoreMount }),
     });
   }
   return {
@@ -157,47 +183,6 @@ export async function resolveRepoRef(
     tag: resolved.tag,
     ...(resolved.place !== undefined && { place: resolved.place }),
     ...(resolved.imageAbsent && { imageAbsent: true }),
-  };
-}
-
-/**
- * The config-local resolution of a positional repo `<ref>`: the family/tag and
- * the derived identifiers, WITHOUT resolving (or requiring) a placement machine.
- * For verbs whose whole effect lands in the local config and that never dispatch
- * to a machine (`repo secret get|list|set|unset`, `repo branch`), resolving a
- * machine there is both unnecessary and harmful, because it would refuse the verb
- * on a repo whose datastore is currently detached or whose placement has not been
- * reconciled yet.
- */
-export interface ResolvedRepoRefLocal {
-  /** The repo family name parsed from the ref (`shop` for `shop:test`). */
-  name: string;
-  /** The config/renet identifier: the ref minus any `@place` (`shop`, `shop:test`). */
-  repoKey: string;
-  /** The resolved stored tag key (the family's grand tag for a bare/base ref). */
-  tag: string;
-  /** The `@place` the ref carried (advisory for config-local verbs; not verified). */
-  place?: string;
-}
-
-/**
- * Resolve a positional repo `<ref>` to its family/tag WITHOUT machine derivation
- * (spec/03 §2.3 tail). Throws a `CliExitError` (exit 2 grammar / exit 5 unknown
- * family or tag) but never exit 12 for a missing placement or detached datastore.
- */
-export async function resolveRepoRefLocal(ref: string): Promise<ResolvedRepoRefLocal> {
-  const parsed = parseRef(ref);
-  const config = await configService.getCurrent();
-  if (!config) {
-    throw notFound(`repository "${parsed.name}" is not in this config.`);
-  }
-  const view = placementViewFromConfig(config);
-  const { name, tag, place } = resolveRefLocal(ref, view);
-  return {
-    name,
-    repoKey: parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name,
-    tag,
-    ...(place !== undefined && { place }),
   };
 }
 
@@ -271,9 +256,10 @@ export type ConnectTarget =
  * for a mutating caller that injects one, the step-5 mount check).
  */
 export async function resolveConnectTarget(
-  target: string,
+  given: string,
   options: ResolveMachineOptions = {}
 ): Promise<ConnectTarget> {
+  const target = refOfIdIn(given, await configService.getCurrent());
   const parsed = parseRef(target);
 
   // Step 1: `:tag` or `@place` makes the intent unambiguous, it is a repo ref, even when the name also happens to be a place. `resolveRepoRef` raises the exit-5 "no such repository" (or the exit-12 @place conflict) if it is not one.
@@ -307,8 +293,14 @@ export async function resolveConnectTarget(
 interface ConnectNamespaces {
   machines: Record<string, unknown>;
   clusters: Record<string, unknown>;
-  families: Record<string, unknown>;
+  families: Record<string, RepoFamily>;
 }
+
+const neitherError = (name: string, ns: ConnectNamespaces): Error =>
+  unknownIdRefusal(name, ns.families) ??
+  notFound(`"${name}" is neither a repository nor a machine in this config.`, {
+    details: candidateLines(ns),
+  });
 
 /**
  * Steps 2-4 of the §3.3 rule for a BARE name: the place target when it names a
@@ -326,9 +318,7 @@ async function resolveBarePlace(
   if (!isMachine && !isCluster) {
     if (isRepo) return undefined;
     // Step 4: neither namespace knows the name.
-    throw notFound(`"${name}" is neither a repository nor a machine in this config.`, {
-      details: candidateLines(ns),
-    });
+    throw neitherError(name, ns);
   }
 
   // Step 3: both namespaces claim the bare name, refuse, never guess.
@@ -366,6 +356,7 @@ function clusterCollisionError(name: string) {
 /** The exit-5 candidate listing for an unknown connect target (§3.3 step 3). */
 function candidateLines(ns: ConnectNamespaces): string[] {
   const lines: string[] = [];
+  if (areNamesHidden()) return lines;
   const repos = Object.keys(ns.families).sort((a, b) => Number(a > b) - Number(a < b));
   const places = [...Object.keys(ns.machines), ...Object.keys(ns.clusters)].sort(
     (a, b) => Number(a > b) - Number(a < b)

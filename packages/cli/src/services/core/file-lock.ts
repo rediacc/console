@@ -65,6 +65,8 @@ async function readHolderPid(pidPath: string): Promise<number | null> {
 }
 
 function isPidAlive(pid: number): boolean {
+  // kill(0, 0) and kill(-1, 0) signal a whole group and succeed.
+  if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     // Signal 0 checks for existence without delivering anything.
     process.kill(pid, 0);

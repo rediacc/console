@@ -15,8 +15,6 @@ export interface QueueRequestContext {
   params: Record<string, unknown>;
   priority: number;
   addedVia: string;
-  /** User's preferred language for task output (en, de, es, fr, ja, ar, ru, tr, zh) */
-  language?: string;
   teamVault?: VaultContent;
   machineVault?: VaultContent;
   repositoryVault?: VaultContent;

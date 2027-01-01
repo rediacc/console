@@ -3,14 +3,14 @@
  *
  * The account Worker's `ExecutorIssuer` entrypoint mints a short-lived token (scopes `proxy:exec` and `audit:write`, ip binding `service-binding`) for one org on each `issue(orgId)` call (agent/plans/PLAN-proxy-cd-six-targets.md, Design items 3 and 5; agent/plans/PLAN-console-executor-multi-org.md, Design item 2). No long-lived token is configured anywhere: the Worker asks for an org's token when it first needs it, keeps it in module scope per org (at most MAX_CACHED_ORGS, least recently used forgotten first), and asks again at 80% of its life.
  *
- * A failed renewal is remembered per org for FAILURE_BACKOFF_MS, so a failing issuer is asked at most once per window however many requests arrive.
+ * A failed renewal is remembered per org for FAILURE_BACKOFF_MS, so once a failure is on record no request asks the issuer again inside the window. Requests already in flight when it fails have each asked once (see the next paragraph).
  *
- * One isolate renews once per org: concurrent requests for an org that find the token due share a single in-flight `issue()` call. A renewal that fails while the cached token has not yet expired keeps serving the cached token, and the first request after the FAILURE_BACKOFF_MS window tries again.
+ * Each request that finds an org's token due calls `issue()` itself: a promise another request started can never settle in this one (the Workers runtime refuses it), so only the resolved token is shared. A renewal that fails while the cached token has not yet expired keeps serving the cached token, and the first request after the FAILURE_BACKOFF_MS window tries again.
  *
  * The token value is never logged and never handed to the container (src/egress.ts swaps it in on the way out).
  */
 
-import type { RelocateAnswer } from './org-executor';
+import type { RelocateAnswer } from './org-executor-support';
 
 /** What `ExecutorIssuer.issue()` answers: the token and its expiry as an ISO 8601 instant. */
 export interface IssuedToken {
@@ -31,6 +31,8 @@ export interface ExecutorIssuerRpc extends Rpc.WorkerEntrypointBranded {
   relocate(orgId: string, fromPlacement: number): Promise<RelocateAnswer>;
   /** Writes nothing: whether the issuer env parses and D1 answers, and what a token it issues would carry. */
   probe(): Promise<{ ok: true; scopes: string[]; ttlMs: number }>;
+  /** Whether `credential` is a live internal credential the account Worker minted for its occupancy read (D52): true only for an authentic, unexpired one, false for anything else. */
+  verifyInternal(credential: string): Promise<boolean>;
 }
 
 /** The share of a token's life after which it is renewed. */
@@ -65,7 +67,6 @@ interface Cached {
 /** Everything remembered for one org. Keyed by org: a token minted for one org is never returned for another. */
 interface OrgState {
   cached?: Cached;
-  inflight?: Promise<Cached>;
   failure?: { error: IssuerError; until: number };
 }
 
@@ -91,18 +92,18 @@ function touch(orgId: string): OrgState {
   return state;
 }
 
-/** Forget every org's token, in-flight renewal and backoff. Tests only: an isolate never needs it. */
+/** Forget every org's token and backoff. Tests only: an isolate never needs it. */
 export function resetIssuedTokenCache(): void {
   states.clear();
 }
 
-/** Forget one org's cached token and backoff, after the account server answered 401 for it: the next request mints afresh. An in-flight renewal is left to finish. */
+/** Forget one org's cached token and backoff, after the account server answered 401 for it: the next request mints afresh. */
 export function dropIssuedToken(orgId: string): void {
   const state = states.get(orgId);
   if (!state) return;
   delete state.cached;
   delete state.failure;
-  if (!state.inflight) states.delete(orgId);
+  states.delete(orgId);
 }
 
 /** Epoch milliseconds of an ISO 8601 expiry, or NaN for anything else. */
@@ -155,22 +156,11 @@ export async function issuedToken(
   if (cached && now() < cached.renewAt) return cached.token;
   const { failure } = state;
   if (failure && now() < failure.until) return staleOrThrow(cached, failure.error, now());
-  let { inflight } = state;
-  if (!inflight) {
-    const started: Promise<Cached> = mint(issuer, orgId, now)
-      .then((fresh) => {
-        state.cached = fresh;
-        delete state.failure;
-        return fresh;
-      })
-      .finally(() => {
-        if (state.inflight === started) delete state.inflight;
-      });
-    state.inflight = started;
-    inflight = started;
-  }
   try {
-    return (await inflight).token;
+    const fresh = await mint(issuer, orgId, now);
+    state.cached = fresh;
+    delete state.failure;
+    return fresh.token;
   } catch (error) {
     if (error instanceof IssuerError) {
       state.failure = { error, until: now() + FAILURE_BACKOFF_MS };

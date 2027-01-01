@@ -87,7 +87,7 @@ export function groupByCategory<
  * what makes a two-axis filter worth having: "Tutorials" plus "backup" is a question the
  * category alone cannot answer.
  *
- * The values are identifiers, NOT display text, and are identical in all thirteen locales.
+ * The values are identifiers, NOT display text, and are identical in every locale.
  * `content.config.ts` builds its `z.enum` from this array, so a value added here is the
  * only edit needed to make it legal in frontmatter, and a value that is NOT here fails the
  * build rather than silently creating a filter nobody can reach.
@@ -174,7 +174,7 @@ export function tagCounts<T extends { data: { tags?: readonly string[] } }>(
  * category has its own ordered shelf list because "Setup" means nothing inside Legal and
  * "Regulations" means nothing inside Guides.
  *
- * The values are identifiers, NOT display text, identical in all thirteen locales. An
+ * The values are identifiers, NOT display text, identical in every locale. An
  * identifier may appear under several categories when the concept genuinely repeats
  * (`ai-agents` shelves exist in Guides, Concepts and Reference); it is still ONE label
  * key. `content.config.ts` builds its `z.enum` from DOC_SUBCATEGORY_VALUES and checks

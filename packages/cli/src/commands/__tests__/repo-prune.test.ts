@@ -28,12 +28,6 @@ vi.mock('../../services/core/output.js', () => ({ outputService: out }));
 const mockIsAgent = vi.hoisted(() => vi.fn());
 vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: mockIsAgent }));
 
-const mockAssertPolicy = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: mockAssertPolicy,
-  CMD: { REPO_PRUNE: 'repo prune' },
-}));
-
 const outputFormat = vi.hoisted(() => ({ value: 'table' }));
 vi.mock('../../utils/errors.js', () => {
   class ValidationError extends Error {}
@@ -169,7 +163,6 @@ describe('repo prune refusals (before any execution)', () => {
 describe('repo prune execution', () => {
   it('runs repository_docker_prune as a dry run with the repo guid', async () => {
     await run('shop');
-    expect(mockAssertPolicy).toHaveBeenCalledWith('repo prune', 'shop');
     const call = mockExecute.mock.calls[0][0];
     expect(call.functionName).toBe('repository_docker_prune');
     expect(call.captureOutput).toBe(true);
@@ -194,6 +187,21 @@ describe('repo prune execution', () => {
     expect(out.info).toHaveBeenCalledWith(
       expect.stringContaining('"offline":"5.0 GB","online":"2.0 MB"')
     );
+  });
+
+  it('names each container once that a clean-up leaves, and nothing where none is left', async () => {
+    await run('shop');
+    expect(JSON.stringify(out.info.mock.calls)).not.toContain('containersAside');
+    const kept = (...names: string[]) => ({
+      containers_kept: names.map((name) => ({ name, bytes: 1024 })),
+    });
+    const rec = record({ daemon_report: kept('tool', 'old'), api_reclaimed: kept('tool') });
+    mockExecute.mockResolvedValue({ success: true, stdout: JSON.stringify(rec) });
+    await run('shop');
+    const said = JSON.stringify(out.info.mock.calls);
+    expect(said).toContain('containersAside.kept');
+    expect(said.split('tool')).toHaveLength(2);
+    expect(said).toContain('old');
   });
 
   it('passes the record through unchanged for JSON output', async () => {
@@ -239,5 +247,12 @@ describe('repo prune execution', () => {
     ]);
     expect(mockExecute.mock.calls[1][0].params).toEqual({ name: 'g1' });
     expect(mockExecute.mock.calls[2][0].params).toEqual({ name: 'g3' });
+  });
+
+  it('a machine without a mounted app is an empty list for a script', async () => {
+    outputFormat.value = 'json';
+    mockExecute.mockResolvedValueOnce({ success: true, stdout: '[]' });
+    await run('-m', 'm1');
+    expect(out.print.mock.calls).toEqual([[[], 'json']]);
   });
 });

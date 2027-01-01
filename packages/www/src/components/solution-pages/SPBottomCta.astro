@@ -1,5 +1,7 @@
 ---
 import type { Language } from '../../i18n/types';
+import AccountLink from '../AccountLink.astro';
+import { opensAccountSignup } from '../../config/solution-pages';
 
 interface Props {
   bottomCta: {
@@ -9,21 +11,89 @@ interface Props {
     command?: string;
   };
   ctaHref: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
   lang?: Language;
+  /**
+   * The contact-first variant (sector pages and the industries overview, operator decision 2026-12-14, round 1
+   * review fix 5): this action leads as the band's button, the free account (`ctaHref`,
+   * `bottomCta.primaryCta`) follows as the quieter outline button, and `links` (pricing, Find a partner) sit under
+   * both as small links in place of the one `secondaryHref` link. This variant has no command line, so the band is
+   * the same on every sector page and the overview (round 2 review fix 10: a command showed on two of three).
+   * Unset: the band as every other page has it.
+   */
+  contact?: { href: string; label: string; trackLabel: string };
+  links?: { href: string; label: string }[];
 }
 
-const { bottomCta, ctaHref } = Astro.props;
+const { bottomCta, ctaHref, secondaryHref, secondaryLabel, contact, links = [] } = Astro.props;
+// A primary that opens the account sign-up fires cta_click (as home does); any other primary is a plain link.
+const isSignup = opensAccountSignup(ctaHref);
 ---
 
 <section class="sp-bottom-cta">
   <div class="sp-bottom-cta-inner">
     <h2>{bottomCta.title}</h2>
     <p>{bottomCta.description}</p>
-    <a href={ctaHref} class="sp-btn-primary">{bottomCta.primaryCta}</a>
-    {bottomCta.command && (
+    {contact ? (
+      <Fragment>
+        <div class="sp-cta-actions">
+          <a
+            href={contact.href}
+            class="sp-btn-primary"
+            data-track="cta_click"
+            data-track-label={contact.trackLabel}
+            data-track-dest="contact"
+          >
+            {contact.label}
+          </a>
+          <AccountLink
+            label={bottomCta.primaryCta}
+            href={ctaHref}
+            className="btn btn--brand-outline sp-cta-account"
+            trackEvent="cta_click"
+            trackLabel="solution-bottom"
+            trackDest="account"
+          />
+        </div>
+        {links.length > 0 && (
+          <ul class="sp-cta-links" role="list">
+            {links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fragment>
+    ) : (
+      <Fragment>
+        {isSignup ? (
+          <AccountLink
+            label={bottomCta.primaryCta}
+            href={ctaHref}
+            className="sp-btn-primary"
+            trackEvent="cta_click"
+            trackLabel="solution-bottom"
+            trackDest="account"
+          />
+        ) : (
+          <a href={ctaHref} class="sp-btn-primary">{bottomCta.primaryCta}</a>
+        )}
+        {secondaryHref && secondaryLabel && (
+          <a href={secondaryHref} class="sp-cta-secondary">{secondaryLabel}</a>
+        )}
+      </Fragment>
+    )}
+    {!contact && bottomCta.command && (
       <div class="sp-cta-command">
-        <span class="sp-cta-command-prompt">$</span>
-        {bottomCta.command}
+        {/* Whole tokens only: the spaces between them are the only places a line may wrap (pages review r2: the
+            desktop line was cut at "--as shop-restored --", a phone broke "-m" as "-" and "m"). */}
+        <code class="sp-cta-command-line"
+          ><span class="sp-cta-command-prompt">$</span>{bottomCta.command.split(' ').map((token) => (
+            <Fragment> <span class="sp-cta-command-token">{token}</span></Fragment>
+          ))}</code
+        >
       </div>
     )}
   </div>

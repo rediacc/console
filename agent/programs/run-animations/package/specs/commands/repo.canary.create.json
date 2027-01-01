@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo canary create",
+  "status": "predicted",
+  "family": "traffic",
+  "priority": "P1",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Run a new image on a share of live traffic",
+  "animationIdea": "New image card beside production; the traffic stream splits {weight}% to the canary.",
+  "docs": "§6.19",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing."
+  ]
+}

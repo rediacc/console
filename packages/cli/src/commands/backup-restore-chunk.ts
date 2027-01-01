@@ -1,12 +1,18 @@
+import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
+import {
+  type NamedRepository,
+  type SnapshotFinder,
+  snapshotsOf,
+} from '../services/backup/backup-lines.js';
 import {
   type AttemptFailure,
   HOME_STORE,
   storeParam,
 } from '../services/backup/backup-store-pick.js';
-import { configService } from '../services/config/config-resources.js';
+import { shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
@@ -16,18 +22,22 @@ import {
   runCommandJob,
 } from '../services/jobs/command-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
+import { sayArrived } from '../services/repo/arrived.js';
+import { notRunningYet } from '../services/repo/never-started.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
-import { compositeKey } from '../utils/config-schema.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { namesAtHand } from '../utils/names-at-hand.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import type { RestoreOptions } from './backup.js';
+import { forkParam, markRestoredCopy } from './backup-restore-lineage.js';
 import type { BackupManifestEntry } from './backup-storage.js';
 import {
   parseRestoreStats,
   parseVerifyVerdict,
   type RestoreStats,
 } from './backup-storage-parser.js';
+import { dropRegistrationAfterFailure, startOrDrop } from './registration-cleanup.js';
 
 /**
  * A snapshot id as `MintSnapshotID` writes it: RFC3339-basic UTC, a dash, and
@@ -71,15 +81,11 @@ function formatGap(ms: number): string {
   return `${minutes}m`;
 }
 
-/** The instant `--at` names, refused before any call when it is no time or when a time has no stream to resolve in. */
-function parseAtTime(at: string, scope: StreamScope): Date {
+/** The instant `--at` names, refused before any call when it is no time. */
+function parseAtTime(at: string): Date {
   const when = new Date(at);
   if (Number.isNaN(when.getTime())) {
     throw new ValidationError(t('commands.backup.restore.atUnparsable', { at }));
-  }
-  // A time without an anchor would land on any machine's stream.
-  if (!scope.anyStream && !scope.anchorSnapshotId) {
-    throw new ValidationError(t('commands.backup.restore.streamUnknown'));
   }
   return when;
 }
@@ -106,23 +112,22 @@ export interface ResolveOptions {
 export async function resolveSnapshotAt(
   lineage: string,
   at: string,
-  // Omitted means every stream: read-only `backup browse --at` calls it this way (plan E4 scopes restore only). `restore --at` always passes a scope.
-  scope: StreamScope = { anyStream: true },
+  scope: StreamScope,
   options: ResolveOptions = {}
 ): Promise<string> {
   if (SNAPSHOT_ID_RE.test(at)) return at;
-  const when = parseAtTime(at, scope);
+  const when = parseAtTime(at);
 
   // Resolving a time reads the hosted snapshot index, which a Free License (or no login) does not have.
   assertHostedBackupAccount();
   // The store rides every lookup below, the refusal's probe and the indexed fallback included.
   const stream = {
-    ...(scope.anyStream ? { anyStream: '1' } : { anchorSnapshotId: scope.anchorSnapshotId }),
+    anchorSnapshotId: scope.anchorSnapshotId,
     storeId: options.store,
   };
   const whenIso = when.toISOString();
   const chosen = await fetchResolved(lineage, { ...stream, at: whenIso });
-  if (!chosen) return refuseNoSnapshot(lineage, scope, stream, at);
+  if (!chosen) return refuseNoSnapshot(lineage, stream, at);
   outputService.info(
     t('commands.backup.restore.atResolved', {
       at,
@@ -139,11 +144,10 @@ export async function resolveSnapshotAt(
 /** One 404 covers two causes the operator must tell apart: no snapshot that early, or an anchor the index does not hold. */
 async function refuseNoSnapshot(
   lineage: string,
-  scope: StreamScope,
   stream: Record<string, string | undefined>,
   at: string
 ): Promise<never> {
-  if (!scope.anyStream && !(await fetchResolved(lineage, stream))) {
+  if (!(await fetchResolved(lineage, stream))) {
     throw new ValidationError(t('commands.backup.restore.streamUnknown'));
   }
   throw new ValidationError(t('commands.backup.restore.atNoSnapshot', { at }));
@@ -172,18 +176,10 @@ async function nearestIndexed(
   return indexed.snapshotId;
 }
 
-/**
- * Which snapshots `--at` may pick from. The lineage is shared by every fork and
- * every machine that backs up a repo (that is what makes them dedup), so a time
- * alone can land on a snapshot some OTHER stream wrote, and the restore then
- * succeeds with the wrong machine's bytes. A stream is one (repo GUID, machine)
- * pair, minted by the server, so the default scope names it by the one snapshot
- * the source machine itself records as its anchor: that snapshot's stream is
- * this repo's stream on that machine. `--any-stream` widens it on purpose.
- */
-export type StreamScope =
-  | { anyStream: true }
-  | { anyStream: false; anchorSnapshotId: string | undefined };
+/** The line `--at` is looked up in, named by one snapshot of it: a time alone would land on a fork's or another machine's. */
+export interface StreamScope {
+  anchorSnapshotId: string;
+}
 
 /**
  * The snapshot the SOURCE machine's journal anchors for this repo, read through
@@ -223,51 +219,50 @@ export async function readSourceAnchor(
 
 /** What a probe that printed no record has to say: its error, else its stderr. */
 function probeFailureText(result: { error?: string; stderr?: string }): string {
-  if (result.error) return result.error;
+  if (result.error) return namesAtHand(result.error);
   const stderr = result.stderr?.trim();
-  return stderr ? stderr : '-';
+  return stderr ? namesAtHand(stderr) : '-';
 }
 
-/**
- * The stream scope `--at` resolves under, shared by the whole-image restore and `--path` so
- * the two cannot pick different snapshots for one time. An explicit snapshot id is a
- * deliberate choice and needs no scope; only a TIME does.
- */
-export async function streamScopeFor(args: {
-  at: string;
-  anyStream: boolean;
-  source: { repoName: string; machine: string };
-  debug?: boolean;
-}): Promise<StreamScope> {
-  if (args.anyStream || SNAPSHOT_ID_RE.test(args.at)) return { anyStream: true };
+/** The named repository, whose machine is asked once which backups are its own where the config does not know its code. */
+export function askingItsMachine(named: NamedRepository, debug?: boolean): NamedRepository {
+  const { key: repoName, machine } = named;
+  if (!machine) return named;
+  let asked: Promise<string | undefined> | undefined;
   return {
-    anyStream: false,
-    anchorSnapshotId: await readSourceAnchor(args.source, args.debug),
+    ...named,
+    askMachine: () => (asked ??= readSourceAnchor({ repoName, machine }, debug)),
   };
 }
 
 /**
- * The resolver of the snapshot a whole-image chunk restore places, one store at a time: the stream
- * scope (the source machine's anchor, unless `--any-stream` or an explicit snapshot id) is read once,
- * here, and each store the restore tries resolves the time inside itself. Called before the target
- * is registered, so the probe's refusal leaves nothing to roll back, and the store fallback resolves
- * each store before that store's attempt registers anything.
+ * The resolver of the snapshot a restore reads, one store at a time: whose line it is, is settled once, here, before the target
+ * is registered, so a refusal leaves nothing to roll back (services/backup/backup-lines.ts).
  */
-export async function chunkSnapshotResolver(args: {
-  lineage: string;
+export function restoreResolver(args: {
+  named: NamedRepository;
   at: string;
   anyStream: boolean;
-  source: { repoName: string; machine: string };
+  store?: string;
+  /** A path is read from the snapshot's listing, so a time with no listing falls back to the nearest one that has it. */
+  indexed?: boolean;
   debug?: boolean;
-}): Promise<(store: string) => Promise<string>> {
-  const scope = await streamScopeFor(args);
-  return (store) => resolveSnapshotAt(args.lineage, args.at, scope, { store });
+}): Promise<SnapshotFinder> {
+  const { at, anyStream, store, indexed } = args;
+  const named = askingItsMachine(args.named, args.debug);
+  const instant = SNAPSHOT_ID_RE.test(at) ? at : parseAtTime(at).toISOString();
+  return snapshotsOf(
+    named,
+    instant,
+    { anyLine: anyStream, store },
+    (anchorSnapshotId, inStore, lineage) =>
+      resolveSnapshotAt(lineage, instant, { anchorSnapshotId }, { indexed, store: inStore })
+  );
 }
 
 /** A chunk restore's outcome: a failure is returned only when the caller's `deferIf` accepted it. */
 export type ChunkRestoreResult =
-  | { ok: true }
-  | { ok: false; failure: AttemptFailure; rendered: boolean };
+  { ok: true } | { ok: false; failure: AttemptFailure; rendered: boolean };
 
 /**
  * Run `backup_restore` for a point-in-time restore from the chunk store, and
@@ -276,16 +271,22 @@ export type ChunkRestoreResult =
  */
 export async function runChunkRestore(args: {
   targetName: string;
+  /** The GUID the target was registered under. */
+  registered: string;
   targetMachine: string;
   datastore: string | undefined;
   lineage: string;
-  /** Resolved inside `store` by {@link chunkSnapshotResolver} before the target was registered. */
+  /** Resolved inside `store` by {@link restoreResolver} before the target was registered. */
   snapshotId: string;
   noSeed: boolean;
   /** Place an image the repository passphrase did not open (renet keeps the staged copy otherwise). */
   allowUnopenable?: boolean;
   /** Continue past lost or corrupt chunks, leaving their cells as holes; only into a new name. */
   salvage?: boolean;
+  /** It is a copy: its mailers, schedules and workers are held back from its first start on. */
+  copy?: boolean;
+  /** The record it is restored from. */
+  source: RepoLineageRecord;
   /** The backup store to read from; absent or `home` is the home store. */
   store?: string;
   /** A failed outcome this accepts is returned instead of rendered, so the caller can try another store. */
@@ -302,43 +303,53 @@ export async function runChunkRestore(args: {
     await deployRepoKeyIfNeeded(targetName, targetMachine);
   } catch (error) {
     // The job never started, so its rollback step never runs: drop the registration here, as the pull route does.
-    await configService.removeRepository(compositeKey(targetName, 'latest')).catch(() => undefined);
+    await dropRegistrationAfterFailure(targetName, args.registered);
     throw error;
   }
-  const outcome = await runCommandJob(
-    'backup restore',
-    {
-      functionName: 'backup_restore',
-      machineName: targetMachine,
-      datastore,
-      params: {
-        repository: targetName,
-        lineage,
-        at: snapshotId,
-        dry_run: false,
-        no_seed: noSeed,
-        ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
-        ...(args.salvage ? { salvage: true } : {}),
-        ...storeParam(args.store ?? HOME_STORE),
+  const entry = { name: targetName, guid: args.registered };
+  const outcome = await startOrDrop(entry, () =>
+    runCommandJob(
+      'backup restore',
+      {
+        functionName: 'backup_restore',
+        machineName: targetMachine,
+        datastore,
+        params: {
+          repository: targetName,
+          lineage,
+          at: snapshotId,
+          dry_run: false,
+          no_seed: noSeed,
+          ...(args.allowUnopenable ? { allow_unopenable: true } : {}),
+          ...(args.salvage ? { salvage: true } : {}),
+          ...forkParam(args.source, args.copy === true),
+          ...storeParam(args.store ?? HOME_STORE),
+        },
+        debug,
+        // The record on stdout carries the restore's measurements; without capture they are dropped.
+        captureOutput: true,
       },
-      debug,
-      // The record on stdout carries the restore's measurements; without capture they are dropped.
-      captureOutput: true,
-    },
-    [
-      planStep('recordBackupRun', { repo: targetName, kind: 'restore', status: 'ok', snapshotId }),
-      planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore', snapshotId }),
-      ...args.after,
-    ]
+      [
+        planStep('recordBackupRun', {
+          repo: targetName,
+          kind: 'restore',
+          status: 'ok',
+          snapshotId,
+        }),
+        planStep('recordBackupRunFailed', { repo: targetName, kind: 'restore', snapshotId }),
+        ...args.after,
+      ],
+      { repoKey: targetName, guid: args.registered, target: { machine: targetMachine, datastore } }
+    )
   );
   if (outcome.kind === 'finished' && !outcome.result.success) {
-    const { exitCode, error, errorCode, stdout, stderr } = outcome.result;
-    const failure = { exitCode, error, errorCode, stdout, stderr };
+    const { exitCode, error, errorCode, stdout, stderr, busyWith } = outcome.result;
+    const failure = { exitCode, error, errorCode, stdout, stderr, busyWith };
     if (await args.deferIf?.(failure)) return { ok: false, failure, rendered: false };
-    settleRestore(outcome, targetName, targetMachine);
+    settleRestore(outcome, targetName, targetMachine, args.after, args.copy);
     return { ok: false, failure, rendered: true };
   }
-  settleRestore(outcome, targetName, targetMachine);
+  settleRestore(outcome, targetName, targetMachine, args.after, args.copy);
   return { ok: true };
 }
 
@@ -429,10 +440,11 @@ function reportRestoreDamage(stats: RestoreStats | undefined): void {
   }
 }
 
-bindStepHandler('reportRestoreStats', async ({ output }) => {
+bindStepHandler('reportRestoreStats', async ({ machine, output }) => {
   const stats = parseRestoreStats(output);
   await reportRestoreStats(stats);
   reportPassphraseCheck(stats);
+  sayArrived(stats, machine);
 });
 
 // A salvage that placed a damaged image fails the job on purpose; this is the one place its holes are reported.
@@ -444,6 +456,9 @@ bindStepHandler('reportRestoreDamage', ({ output }) => {
 // `--up`: the deploy runs as its own job once the restore job succeeded, from whichever observer sees it finish first.
 bindStepHandler('restoreDeploy', async ({ machine, params }) => {
   const datastore = typeof params.datastore === 'string' ? params.datastore : undefined;
+  if (typeof params.copyOf === 'string') {
+    await markRestoredCopy(String(params.repo), machine, params.copyOf, datastore);
+  }
   await restoreDeploy(String(params.repo), machine, datastore, {
     ...(typeof params.healthWindow === 'string' ? { healthWindow: params.healthWindow } : {}),
     ...(typeof params.healthTimeout === 'string' ? { healthTimeout: params.healthTimeout } : {}),
@@ -455,7 +470,11 @@ bindStepHandler('restoreDeploy', async ({ machine, params }) => {
 export function settleRestore(
   outcome: CommandJobOutcome,
   targetName: string,
-  targetMachine: string
+  targetMachine: string,
+  /** The steps after the restore; one of them starts it with `--up`. */
+  after: readonly PlannedStep[],
+  /** A copy for a look needs no autostart, and nothing is said of it. */
+  isCopy = false
 ): void {
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);
@@ -472,6 +491,14 @@ export function settleRestore(
   outputService.success(
     t('commands.backup.restore.restored', { name: targetName, machine: targetMachine })
   );
+  if (!after.some(({ name }) => name === 'restoreDeploy')) {
+    outputService.info(notRunningYet(targetName));
+  }
+  // A restored app has a new GUID, and the machine keeps autostart by the GUID, so it is never on here.
+  if (!isCopy) {
+    const about = { name: shortName(targetName), machine: targetMachine };
+    outputService.info(t('commands.backup.restore.autostartOff', about));
+  }
 }
 
 /** Deploy a restored repo (`--up`), rendering the health-gate outcome. */

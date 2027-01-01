@@ -39,7 +39,7 @@ vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn(), print: vi.fn() },
 }));
 
-const ALL = { anyStream: true } as const;
+const LINE = { anchorSnapshotId: 'an-anchor' } as const;
 const LINEAGE = 'f6545d49-c46e-4c14-8006-0ad5b37f3e08';
 
 /** One index row; only the two fields the resolver reads are meaningful. */
@@ -62,7 +62,7 @@ describe('resolveSnapshotAt', () => {
   it('passes a snapshot id through without consulting the server', async () => {
     const { resolveSnapshotAt } = await import('../backup.js');
     const id = '20260814T120000Z-0011223344556677';
-    await expect(resolveSnapshotAt(LINEAGE, id, ALL)).resolves.toBe(id);
+    await expect(resolveSnapshotAt(LINEAGE, id, LINE)).resolves.toBe(id);
     // THE DEFECT: treating a snapshot id as a time. It would parse as NaN and refuse, or worse, round-trip through Date and select something else.
     expect(mockAccountServerFetch).not.toHaveBeenCalled();
   });
@@ -71,30 +71,37 @@ describe('resolveSnapshotAt', () => {
     mockAccountServerFetch.mockResolvedValue(manifest('snap-mid', '2026-08-14T11:00:00.000Z'));
     const { resolveSnapshotAt } = await import('../backup.js');
     // The newest-at-or-before search, its equal-timestamp case and its createdAt-not-id ordering are the server's query now (resolveSnapshot in the account service); this side owns the request.
-    await expect(resolveSnapshotAt(LINEAGE, '2026-08-14T12:00:00Z', ALL)).resolves.toBe('snap-mid');
+    await expect(resolveSnapshotAt(LINEAGE, '2026-08-14T12:00:00Z', LINE)).resolves.toBe(
+      'snap-mid'
+    );
     const url = new URL(String(mockAccountServerFetch.mock.calls[0][0]), 'https://x');
     expect(url.searchParams.get('at')).toBe('2026-08-14T12:00:00.000Z');
   });
 
   it('refuses a time BEFORE every snapshot rather than restoring the oldest', async () => {
-    mockAccountServerFetch.mockRejectedValue(Object.assign(new Error('none'), { status: 404 }));
+    // The line is there; it has nothing that early.
+    mockAccountServerFetch.mockImplementation((path: string) =>
+      new URL(path, 'https://x').searchParams.has('at')
+        ? Promise.reject(Object.assign(new Error('none'), { status: 404 }))
+        : Promise.resolve(manifest('an-anchor', '2026-08-14T11:00:00.000Z'))
+    );
     const { resolveSnapshotAt } = await import('../backup.js');
     // THE DEFECT: falling back to the oldest snapshot. That restores data the operator did not ask for, successfully.
-    await expect(resolveSnapshotAt(LINEAGE, '2026-08-13T00:00:00Z', ALL)).rejects.toThrow(
+    await expect(resolveSnapshotAt(LINEAGE, '2026-08-13T00:00:00Z', LINE)).rejects.toThrow(
       /commands.backup.restore.atNoSnapshot/
     );
   });
 
   it('refuses a value that is neither a snapshot id nor a time', async () => {
     const { resolveSnapshotAt } = await import('../backup.js');
-    await expect(resolveSnapshotAt(LINEAGE, 'yesterdayish', ALL)).rejects.toThrow();
+    await expect(resolveSnapshotAt(LINEAGE, 'yesterdayish', LINE)).rejects.toThrow();
     expect(mockAccountServerFetch).not.toHaveBeenCalled();
   });
 
   it('scopes the query to the lineage', async () => {
     mockAccountServerFetch.mockResolvedValue(manifest('snap-a', '2026-08-14T09:00:00.000Z'));
     const { resolveSnapshotAt } = await import('../backup.js');
-    await resolveSnapshotAt(LINEAGE, '2026-08-14T12:00:00Z', ALL);
+    await resolveSnapshotAt(LINEAGE, '2026-08-14T12:00:00Z', LINE);
     // THE DEFECT: an unscoped query, which would let ANOTHER repository's snapshot win the "newest at or before" race and be restored over this one.
     expect(String(mockAccountServerFetch.mock.calls[0][0])).toContain(
       `lineage=${encodeURIComponent(LINEAGE)}`
@@ -108,7 +115,6 @@ describe('resolveSnapshotAt stream scope', () => {
     const { resolveSnapshotAt } = await import('../backup.js');
     await expect(
       resolveSnapshotAt(LINEAGE, '2026-08-14T12:00:00Z', {
-        anyStream: false,
         anchorSnapshotId: 'a-anchor',
       })
     ).resolves.toBe('a-anchor');
@@ -117,30 +123,11 @@ describe('resolveSnapshotAt stream scope', () => {
     expect(url.searchParams.get('anyStream')).toBeNull();
   });
 
-  it('--any-stream widens the choice to every stream of the lineage', async () => {
-    mockAccountServerFetch.mockResolvedValue(manifest('b-newer', '2026-08-14T11:00:00.000Z'));
-    const { resolveSnapshotAt } = await import('../backup.js');
-    await expect(resolveSnapshotAt(LINEAGE, '2026-08-14T12:00:00Z', ALL)).resolves.toBe('b-newer');
-    const url = new URL(String(mockAccountServerFetch.mock.calls[0][0]), 'https://x');
-    expect(url.searchParams.get('anyStream')).toBe('1');
-  });
-
-  it('refuses rather than guessing when the source machine reports no anchor', async () => {
-    const { resolveSnapshotAt } = await import('../backup.js');
-    await expect(
-      resolveSnapshotAt(LINEAGE, '2026-08-14T12:00:00Z', {
-        anyStream: false,
-        anchorSnapshotId: undefined,
-      })
-    ).rejects.toThrow(/commands.backup.restore.streamUnknown/);
-    expect(mockAccountServerFetch).not.toHaveBeenCalled();
-  });
-
-  it('the refusal text in the English catalog points the user at --any-stream', () => {
+  it('the English text of a missing line does not send anybody to --any-stream', () => {
     // The mocked t() above echoes the key, so the guidance itself is read from the real catalog.
     const cli = JSON.parse(
       readFileSync(new URL('../../i18n/locales/en/cli.json', import.meta.url), 'utf8')
     ) as { commands: { backup: { restore: { streamUnknown: string } } } };
-    expect(cli.commands.backup.restore.streamUnknown).toContain('--any-stream');
+    expect(cli.commands.backup.restore.streamUnknown).not.toContain('--any-stream');
   });
 });

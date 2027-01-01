@@ -8,20 +8,32 @@ const CONFIGURED = 'https://config.example.com';
 const mockConfiguredServer = vi.hoisted(() => vi.fn<() => string | undefined>());
 vi.mock('../account/subscription-auth.js', () => ({
   getConfiguredServerUrl: mockConfiguredServer,
+  getSubscriptionTokenState: () => ({ kind: 'missing' }),
   normalizeServerUrl: (url: string) => url.replace(/\/+$/, ''),
 }));
 
+import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { accountServerFetch } from '../account/account-client.js';
 import {
   credentialsToBasicAuthToken,
   fetchCommandOtlpCredentials,
   fetchOtlpCredentials,
+  plainTelemetryLogin,
   resetOtlpCredentialsCache,
   serverOptionOf,
 } from '../telemetry/otlp-credentials.js';
+import { writeTelemetryAnswer } from '../telemetry/telemetry-switch.js';
 
 const mockedFetch = vi.mocked(accountServerFetch);
+
+// No yes means no fetch at all (telemetry-switch.test.ts); every case here is about the fetch.
+beforeEach(() => {
+  vi.stubEnv('CI', '');
+  vi.stubEnv('REDIACC_TELEMETRY_DISABLED', '');
+  writeTelemetryAnswer('on');
+});
+afterEach(() => vi.unstubAllEnvs());
 
 describe('fetchOtlpCredentials', () => {
   beforeEach(() => {
@@ -34,7 +46,7 @@ describe('fetchOtlpCredentials', () => {
     resetOtlpCredentialsCache();
   });
 
-  it('calls GET /account/api/v1/telemetry/config with noAuth=true', async () => {
+  it('calls GET /account/api/v1/telemetry/login with noAuth=true', async () => {
     mockedFetch.mockResolvedValue({
       otlp: { endpoint: 'otlp.rediacc.io', user: 'u', pass: 'p' },
     });
@@ -42,10 +54,37 @@ describe('fetchOtlpCredentials', () => {
     await fetchOtlpCredentials();
 
     expect(mockedFetch).toHaveBeenCalledTimes(1);
-    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/config', {
+    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/login', {
       noAuth: true,
       serverUrl: CONFIGURED,
     });
+  });
+
+  it('asks with a plain GET, never the tunnel, for the container executor', async () => {
+    const otlp = { endpoint: 'otlp.rediacc.io', user: 'u', pass: 'p' };
+    const plain = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ otlp }));
+
+    expect(
+      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}/`, plainTelemetryLogin)
+    ).toEqual({ ...otlp, servers: false });
+
+    expect(plain).toHaveBeenCalledTimes(1);
+    expect(plain.mock.calls[0]?.[0]).toBe(
+      `http://${WK_ACCOUNT_EGRESS_HOST}/account/api/v1/telemetry/login`
+    );
+    expect(plain.mock.calls[0]?.[1]?.method ?? 'GET').toBe('GET');
+    expect(mockedFetch).not.toHaveBeenCalled();
+    plain.mockRestore();
+  });
+
+  it('a refused plain GET leaves telemetry off', async () => {
+    const plain = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ error: 'refused' }, { status: 403 }));
+    expect(
+      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}`, plainTelemetryLogin)
+    ).toBeNull();
+    plain.mockRestore();
   });
 
   it('fetches nothing, and never asks the production default, when no server is named and the config names none', async () => {
@@ -60,7 +99,7 @@ describe('fetchOtlpCredentials', () => {
 
     await fetchOtlpCredentials('http://192.168.111.254:4800/');
 
-    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/config', {
+    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/login', {
       noAuth: true,
       serverUrl: 'http://192.168.111.254:4800',
     });
@@ -77,6 +116,7 @@ describe('fetchOtlpCredentials', () => {
       endpoint: 'otlp.rediacc.io',
       user: 'otlp-eu-abc',
       pass: 'pass-xyz',
+      servers: false,
     });
   });
 
@@ -155,7 +195,6 @@ describe('fetchOtlpCredentials', () => {
 describe('credentialsToBasicAuthToken', () => {
   it('base64-encodes user:pass', () => {
     const encoded = credentialsToBasicAuthToken({
-      endpoint: 'otlp.rediacc.io',
       user: 'alice',
       pass: 'secret',
     });
@@ -164,7 +203,6 @@ describe('credentialsToBasicAuthToken', () => {
 
   it('handles passwords with special characters', () => {
     const encoded = credentialsToBasicAuthToken({
-      endpoint: 'otlp.rediacc.io',
       user: 'u',
       pass: 'p@ss:word!',
     });

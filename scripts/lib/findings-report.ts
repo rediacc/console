@@ -13,6 +13,8 @@
  * Its control is `.ci/rediacc_ci/tests/gates/test_gate_findings_report.py`: truncation exactly at N in both directions, the exit code of `refuseFindings`, and the refusal of a negative limit.
  */
 
+import { NC, RED } from './console.js';
+
 export interface ListOptions<T> {
   /** Print at most this many items. `Infinity` prints every one (an `--all` flag). */
   limit: number;
@@ -92,4 +94,18 @@ export function reportFindings<T>(opts: ReportOptions<T>): 1 {
 /** `reportFindings`, then exit 1. For a gate whose entry point is bare rather than `process.exit(main())`. */
 export function refuseFindings<T>(opts: ReportOptions<T>): never {
   process.exit(reportFindings(opts));
+}
+
+/** The dist gates' shape: nothing to say on an empty list, else a counted header, the list, the remedy and exit 1. */
+export function refuseAny<T>(
+  items: readonly T[],
+  opts: { what: string; limit: number; remedy: readonly string[] }
+): void {
+  if (items.length === 0) return;
+  refuseFindings({
+    header: `\n${RED}✗${NC} ${items.length} ${opts.what}:\n`,
+    items,
+    limit: opts.limit,
+    remedy: opts.remedy,
+  });
 }

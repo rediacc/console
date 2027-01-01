@@ -5,6 +5,7 @@ import {
   listStepNames,
   pendingStepNames,
   planStep,
+  resolveStepHandler,
   stepIsDue,
   toSpoolSteps,
   toTicketSteps,
@@ -20,7 +21,8 @@ describe('step registry', () => {
         'recordPushBase',
         'recordBackupRun',
         'recordBackupRunFailed',
-        'migratePlacement',
+        'moveArrived',
+        'moveComplete',
         'rollbackCreate',
         'rollbackFork',
         'rollbackRestoreRegistration',
@@ -51,14 +53,14 @@ describe('step registry', () => {
 
   it('writes the spool form renet parses, and the trigger is the registry one', () => {
     const steps = [
-      planStep('migratePlacement', { repo: 'web', machine: 'm2' }),
+      planStep('moveArrived', { repo: 'web', target: 'm2' }),
       planStep('reportPushStats', { repo: 'web', target: 'm2', format: 'json' }),
     ];
     expect(toSpoolSteps(steps)).toEqual([
       {
-        name: 'migratePlacement',
+        name: 'moveArrived',
         on: 'marker:cutover_complete',
-        params: { repo: 'web', machine: 'm2' },
+        params: { repo: 'web', target: 'm2' },
       },
       {
         name: 'reportPushStats',
@@ -121,7 +123,7 @@ describe('pending steps', () => {
   });
 
   it('dueSteps uses the markers it is given', () => {
-    const migrate = toTicketSteps([planStep('migratePlacement', { repo: 'web', machine: 'm2' })]);
+    const migrate = toTicketSteps([planStep('moveArrived', { repo: 'web', target: 'm2' })]);
     expect(
       dueSteps({ steps: migrate, stepsDone: [] }, 'running', ['cutover_complete'])
     ).toHaveLength(1);
@@ -138,4 +140,41 @@ describe('pending steps', () => {
     });
     expect(step.params).toMatchObject({ repository: 'web', size: '2G' });
   });
+});
+
+describe('the steps of a move by an older rdc', () => {
+  // Its source was deleted at the end, so nobody can say what either machine has by now.
+  it.each(['migratePlacement', 'migrateComplete'])('%s does nothing', async (name) => {
+    const handler = await resolveStepHandler(name);
+    const { params } = planStep(name, { repo: 'web', ref: 'web', source: 'm1', target: 'm2' });
+    await expect(handler({ params } as Parameters<typeof handler>[0])).rejects.toThrow('older rdc');
+  });
+});
+
+describe('migrateJobSteps', () => {
+  const member = { guid: 'g', name: 'web', from: 'm1', to: 'm2', datastore: '/data' };
+  const move = { name: 'web', from: 'm1', to: 'm2', keepSource: true, members: [member] };
+
+  it('gives every step the app by its GUID, and both machines', async () => {
+    const { migrateJobSteps } = await import('../../../commands/repo-migrate.js');
+    const steps = migrateJobSteps({ move, member, options: { to: 'm2' } }, { alone: true });
+    expect(steps.map((s) => s.name)).toEqual([
+      'moveArrived',
+      'reportMigrateResult',
+      'reportTransfer',
+      'moveComplete',
+    ]);
+    const app = { repo: 'web', ref: 'web', guid: 'g', source: 'm1', target: 'm2' };
+    expect(steps[0].params).toEqual({ ...app, datastore: '/data' });
+    expect(steps[3].params).toMatchObject({ ...app, alone: true, keepSource: true });
+  });
+});
+
+it('the target of a move is started when the job is over, not when its marker is seen', () => {
+  const names = ['moveArrived', 'moveComplete'];
+  const steps = names.map((name) => ({ name, on: 'success' as const, params: {} }));
+  const due = (state: 'running' | 'succeeded', markers: string[]) =>
+    dueSteps({ steps, stepsDone: [] }, state, markers).map((step) => step.name);
+  expect(due('running', ['cutover_complete'])).toEqual([names[0]]);
+  expect(due('succeeded', ['cutover_complete'])).toEqual(names);
 });

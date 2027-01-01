@@ -20,7 +20,8 @@ import {
   getSSHConnectionDetails,
 } from '../services/machine/ssh-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
-import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
+import { requireRepoKey } from '../services/repo/repo-key.js';
+import { openRepoKey } from '../services/repo/repo-key-deployment.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
 import {
   findFreeLocalPort,
@@ -69,6 +70,7 @@ async function prepareBrowserConnection(
 ): Promise<{ connectionDetails: ConnectionDetails; teamKey: string }> {
   // Teams are retired vocabulary (`-t` is deleted in P4); the SSH-connection
   // layer still takes the segment, so the local adapter's empty team is passed.
+  await requireRepoKey(repositoryName, machineName);
   const connectionDetails = await getSSHConnectionDetails('', machineName, repositoryName);
   await verifySSHConnectivity(connectionDetails);
 
@@ -76,7 +78,7 @@ async function prepareBrowserConnection(
   if (repoConfig) {
     await assertRepoMountedOnMachine(repositoryName, repoConfig.repositoryGuid, machineName);
   }
-  await deployRepoKeyIfNeeded(repositoryName, machineName);
+  await openRepoKey(repositoryName, machineName);
 
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
@@ -188,7 +190,7 @@ export async function connectVSCodeBrowser(
   const tunnel = await openRepoTunnel({
     connectionDetails,
     localPort,
-    remoteIP: '127.0.0.1',
+    remoteIP: launch.remoteIP,
     remotePort: launch.remotePort,
   });
 

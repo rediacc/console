@@ -25,8 +25,8 @@ import {
   jobStatusToExecuteResult,
   parseJobHandle,
   parseJobStatus,
-  resumeHint,
 } from '../executor/job-client.js';
+import { resumeHint } from '../executor/job-resume-hint.js';
 
 const JOB_ID = 'j18c1994eaa33d30d-3d9813b2';
 
@@ -145,6 +145,36 @@ describe('createEventLineReader spool-line ordinals', () => {
     cursor.consume(chunk2);
     expect(seen2).toEqual([3, 4]);
     expect(cursor.sinceLine).toBe(4);
+  });
+});
+
+describe('createEventLineReader large records', () => {
+  /**
+   * A `backup browse -o json` listing is one output event of several MiB, and SSH hands it over in many chunks. Each chunk used to be decoded on its own, so a multi-byte character split across a chunk boundary turned into U+FFFD and the listing came out corrupted; and the whole buffered partial line was re-split on every chunk, quadratic in the record size.
+   */
+  it('delivers a 3 MiB record whole when multi-byte characters straddle chunk boundaries', () => {
+    const msg = 'é'.repeat(3 * 512 * 1024); // 3 MiB of 2-byte characters
+    const line = `${JSON.stringify({ type: 'output', msg })}\n${JSON.stringify({ type: 'log', msg: 'after' })}\n`;
+    const bytes = Buffer.from(line);
+
+    const events: { type?: string; msg?: string }[] = [];
+    const seen: (number | undefined)[] = [];
+    const read = createEventLineReader((event, n) => {
+      events.push(event as { type?: string; msg?: string });
+      seen.push(n);
+    });
+
+    // An odd chunk size puts boundaries inside the 2-byte characters.
+    const chunkSize = 16 * 1024 + 1;
+    for (let off = 0; off < bytes.length; off += chunkSize) {
+      read(bytes.subarray(off, off + chunkSize));
+    }
+
+    expect(events).toHaveLength(2);
+    expect(events[0]?.msg?.length).toBe(msg.length);
+    expect(events[0]?.msg === msg).toBe(true);
+    expect(events[1]?.msg).toBe('after');
+    expect(seen).toEqual([1, 2]);
   });
 });
 
@@ -416,7 +446,7 @@ describe('backgroundStartedHint', () => {
 
 describe('resumeHint', () => {
   it('says plainly that the job survives, and how to get back to it', () => {
-    const hint = resumeHint(JOB_ID, 'prod-1');
+    const hint = resumeHint(JOB_ID, 'prod-1', 'repository_up');
 
     // The single most important thing to communicate: Ctrl-C did NOT kill it.
     expect(hint).toContain('STILL RUNNING');
@@ -428,5 +458,20 @@ describe('resumeHint', () => {
     expect(hint).toContain(`rdc job status ${JOB_ID} -m prod-1`);
     expect(hint).toContain(`rdc job cancel ${JOB_ID} -m prod-1`);
     expect(hint).not.toContain('rdc term connect');
+  });
+
+  it.each([
+    'repository_migrate',
+    'repository_resize',
+    'backup_snapshot',
+    'backup-unit',
+    'backup-cancel',
+    'machine_prune',
+    'daemons-restart',
+    'repository_promote',
+  ])('offers no end of %s, only how to see it', (work) => {
+    const hint = resumeHint(JOB_ID, 'prod-1', work);
+    expect(hint).toContain(`rdc job logs ${JOB_ID} -m prod-1 --follow`);
+    expect(hint).not.toContain('cancel ');
   });
 });

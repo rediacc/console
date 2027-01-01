@@ -1,0 +1,61 @@
+---
+title: "Modul de producție"
+description: "Rulați aplicația independent de laptop și faceți-o să revină după repornirea serverului, cu pornirea automată."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: ro
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: mod de producție](/assets/tutorials/tutorial-production-mode.cast)
+
+# Modul de producție
+
+Până acum ați rulat aplicația din interiorul depozitului cu `renet dev up`, o comandă a agentului Rediacc de pe server. Este foarte bine pentru dezvoltare. În producție, gestionați totul de pe laptop cu `rdc`. Închideți laptopul, iar aplicația continuă să ruleze.
+
+## Dezvoltare față de producție
+
+Diferența este simplă:
+
+- `renet dev up` rulează **în interiorul depozitului**. Trebuie să fiți conectat.
+- `rdc repo up` rulează **de pe laptop**. După aceea nu mai este nevoie de conexiune.
+
+Trei acțiuni vă duc de la dezvoltare la producție:
+
+![Oprire, pornire, pornire automată](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Dacă încă rulează o sesiune `renet dev up` în interiorul depozitului, opriți-o mai întâi cu `rdc vscode connect my-app` urmat de `renet dev down`. De aici încolo, totul se comandă de pe laptop.
+
+## Pasul 1: porniți în modul de producție
+
+<TutorialStep number={1} />
+
+`rdc repo up` apelează aceeași funcție `up` ca `renet dev up`. Același `Rediaccfile`, alt mod de a-l apela, doar că acum aplicația continuă să ruleze după ce vă deconectați.
+
+## Pasul 2: activați pornirea automată
+
+<TutorialStep number={2} />
+
+Dacă serverul repornește, acest depozit revine automat.
+
+## Pasul 3: listați depozitele cu pornire automată
+
+<TutorialStep number={3} />
+
+O verificare rapidă că aplicația este în lista de pornire.
+
+## Pasul 4: opriți de pe laptop
+
+<TutorialStep number={4} />
+
+O comandă pentru pornire, o comandă pentru oprire. Totul de pe laptop.
+
+---
+
+Mai departe: [Monitorizare](/ro/docs/tutorial-monitoring).

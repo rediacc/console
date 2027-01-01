@@ -5,31 +5,59 @@
  */
 
 import { DEFAULTS } from '@rediacc/shared/config';
-import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { MachineConfig } from '../../types/index.js';
-import { expectedAccountServerOrigin } from '../backup/backup-store-universe.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
+import { beginningOf } from '../redact/shortened.js';
+import { warnWithoutApps } from '../serve/apps-at-hand.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { accountServerFetch } from './account-client.js';
-import { readLocalMachineId } from './client-machine-id.js';
+import { type CpuCeilingStatus, warnCpuCeiling } from './license-cpu.js';
 import {
-  clusterIdFor,
   DEFAULT_DATASTORE,
   readRemoteMachineId,
   scanRemoteLicenseStatuses,
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
+import {
+  configAccountOrigin,
+  freeLicensesToAdopt,
+  renewalOrigin,
+  reposWithForeignLicenseOrigin,
+} from './license-origin.js';
+import { abuseRefusalHint, isMachineRefusal } from './license-refusal.js';
 import type {
   RemoteRepoLicenseScanEntry,
   RepoBatchRecoveryFailureMode,
   RepoBatchRefreshResult,
+  RepoLicenseFailure,
 } from './license-types.js';
-import { getSubscriptionServerUrl, getSubscriptionTokenState } from './subscription-auth.js';
+import { agentMark, machineRefusal, warnOverPlan } from './licensed-machines.js';
+import { rememberMachineCode } from './machine-codes.js';
+import type { MachinesOverPlan } from './machine-view.js';
+import { type ProofRepoEntry, proofPublicKeyFor } from './repo-proof-key.js';
+import { forgetOrigins, requestOf } from './restored-copy.js';
+import { getSubscriptionTokenState } from './subscription-auth.js';
+
+/** The failure text of a repo on the machine that the config does not track; the summary reports these as skipped, not failed. */
+export const UNTRACKED_REPO_ERROR =
+  'Repository exists on target machine but is not tracked in local config';
+
+/**
+ * The `proofPublicKey` field of one batch row (PLAN-free-tier-org-binding FB10): the key derived from the credential the
+ * local config holds, or no field when it holds none.
+ */
+function proofKeyField(
+  localRepos: readonly ProofRepoEntry[],
+  repositoryGuid: string
+): { proofPublicKey?: string } {
+  const proofPublicKey = proofPublicKeyFor(localRepos, repositoryGuid);
+  return proofPublicKey === undefined ? {} : { proofPublicKey };
+}
 
 function resolveKnownRemoteRepos(
   remoteRepos: RemoteRepoLicenseScanEntry[],
@@ -39,15 +67,15 @@ function resolveKnownRemoteRepos(
     grandGuid?: string;
     kind: 'grand' | 'fork';
   })[];
-  unknownRepoFailures: { repositoryGuid: string; error: string }[];
+  unknownRepoFailures: RepoLicenseFailure[];
 } {
-  const unknownRepoFailures: { repositoryGuid: string; error: string }[] = [];
+  const unknownRepoFailures: RepoLicenseFailure[] = [];
   const knownRemoteRepos = remoteRepos.flatMap((repo) => {
     const resolved = resolveRepoBatchKind(repo.repositoryGuid, repoByGuid);
     if (!resolved) {
       unknownRepoFailures.push({
         repositoryGuid: repo.repositoryGuid,
-        error: 'Repository exists on target machine but is not tracked in local config',
+        error: UNTRACKED_REPO_ERROR,
       });
       return [];
     }
@@ -63,8 +91,10 @@ async function applyBatchRefreshResults(
     status: 'issued' | 'refreshed' | 'unchanged' | 'failed';
     license?: unknown;
     error?: string;
+    code?: string;
+    details?: Record<string, unknown>;
   }[],
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   datastoreIdByGuid: Map<string, string | undefined>
 ): Promise<{
   issued: number;
@@ -100,8 +130,10 @@ async function applySingleBatchRefreshResult(
     status: 'issued' | 'refreshed' | 'unchanged' | 'failed';
     license?: unknown;
     error?: string;
+    code?: string;
+    details?: Record<string, unknown>;
   },
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   datastoreId: string | undefined
 ): Promise<{
   issued: number;
@@ -121,9 +153,14 @@ async function applySingleBatchRefreshResult(
   if (result.status === 'unchanged') {
     return { issued: 0, refreshed: 0, unchanged: 1, failed: 0 };
   }
+  // A per-repository refusal of the abuse controls carries its code when the server sends one; the hint follows it. A refusal of the machine rule is answered in the CLI's words instead.
+  const refused = machineRefusal(result.code, result.details, machineName);
+  const hint = abuseRefusalHint(result.code, result.details);
+  const error = result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR;
   failures.push({
     repositoryGuid: result.repositoryGuid,
-    error: result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR,
+    error: refused ?? (hint ? `${error} ${hint}` : error),
+    ...(result.code && { code: result.code }),
   });
   return { issued: 0, refreshed: 0, unchanged: 0, failed: 1 };
 }
@@ -143,44 +180,86 @@ function resolveRepoBatchKind(
   return { kind: 'grand', grandGuid: grandGuid ?? repositoryGuid };
 }
 
+type ServerErrorSample = Pick<RepoBatchRefreshResult, 'serverErrorSample' | 'serverErrorCode'>;
+
+/** What a batch says of one refusal. A sentence of the machine rule ends with what to do, so it is never cut. */
+const sampleOf = ({ error, code }: RepoLicenseFailure): ServerErrorSample => ({
+  serverErrorSample: isMachineRefusal(code) ? error : beginningOf(error, 200),
+  ...(code && { serverErrorCode: code }),
+});
+
 function pickServerErrorSample(
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   serverFailuresStart: number
-): string | undefined {
-  if (failures.length === 0) return undefined;
-  const idx = serverFailuresStart < failures.length ? serverFailuresStart : 0;
-  return failures[idx].error.slice(0, 200);
+): ServerErrorSample {
+  if (failures.length === 0) return {};
+  return sampleOf(failures[serverFailuresStart < failures.length ? serverFailuresStart : 0]);
 }
 
 function requiredRepoErrorSample(
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   requiredGuid: string
-): string {
+): ServerErrorSample {
   const own = failures.find((f) => f.repositoryGuid.toLowerCase() === requiredGuid.toLowerCase());
-  return (own?.error ?? `Repository ${requiredGuid} was not licensed by the account server`).slice(
-    0,
-    200
-  );
+  const error = `Repository ${requiredGuid} was not licensed by the account server`;
+  return sampleOf(own ?? { repositoryGuid: requiredGuid, error });
 }
 
 /** How a batch treats licences another account server issued. */
 export interface RepoBatchRefreshOptions {
   /**
    * Reissue licences whose `renewalUrl` names another account server from this config's server, moving them over.
-   * Only `subscription refresh --adopt-origin` sets it; every other batch leaves such a licence untouched and warns.
+   * Only `plan refresh --adopt-origin` sets it; every other batch leaves such a licence untouched and warns.
    */
   adoptOrigin?: boolean;
+  /**
+   * Ask for nothing on behalf of a repository that neither holds a licence here nor runs or is meant to run here. A copy that was
+   * pushed to this machine and never started is such a one, and its first licence would make the machine count
+   * (PLAN-license-machines B28). The background refresh sets it; what a person asks for, and the recovery of a refused
+   * command, does not.
+   */
+  inUseOnly?: boolean;
+}
+
+/** Whether a repository holds a licence on the scanned machine, in date or not, or is mounted there or set to start with it. A pushed copy has no autostart. */
+const heldOrInUse = (repo: RemoteRepoLicenseScanEntry): boolean =>
+  repo.mounted === true ||
+  repo.autostart === true ||
+  repo.currentRefreshRecommendedAt !== undefined ||
+  repo.currentHardExpiresAt !== undefined;
+
+/**
+ * The repositories the background refresh asks for. One whose use the machine could not tell is NOT asked for: a missing
+ * tool there would otherwise turn every stored copy into a counted app. It is named instead, with what to do, so a
+ * running app is never left without a licence in silence.
+ */
+function reposInUse(
+  machineName: string,
+  remoteRepos: RemoteRepoLicenseScanEntry[],
+  localRepos: { name: string; config: { repositoryGuid: string } }[]
+): RemoteRepoLicenseScanEntry[] {
+  const nameByGuid = new Map(localRepos.map((repo) => [repo.config.repositoryGuid, repo.name]));
+  return remoteRepos.filter((repo) => {
+    if (heldOrInUse(repo)) return true;
+    const name = nameByGuid.get(repo.repositoryGuid);
+    if (repo.useUnknown && name) {
+      outputService.warn(
+        `${name} has no license on ${machineName}, and the machine could not tell whether it runs there (${repo.useUnknown}). If it does, run: rdc plan refresh -m ${machineName}`
+      );
+    }
+    return false;
+  });
 }
 
 /** The refusal a batch that sent nothing reports: the foreign-origin skip, the required repo's own when it was one. */
 function foreignSkipSample(
-  failures: { repositoryGuid: string; error: string }[],
-  foreignSkips: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
+  foreignSkips: RepoLicenseFailure[],
   requiredGuid: string | undefined
-): string | undefined {
-  if (foreignSkips.length === 0) return undefined;
+): ServerErrorSample {
+  if (foreignSkips.length === 0) return {};
   if (requiredGuid) return requiredRepoErrorSample(failures, requiredGuid);
-  return foreignSkips[0].error.slice(0, 200);
+  return sampleOf(foreignSkips[0]);
 }
 
 export function refreshRepoLicensesBatch(
@@ -209,93 +288,20 @@ export function refreshRepoLicensesBatch(
     });
   }
 
-  return withSharedOrPooledSftp(sharedSftp, sftpConfigForMachine(machine, sshPrivateKey), (sftp) =>
-    runRepoLicenseBatch(
-      sftp,
-      machineName,
-      machine,
-      remoteRenetPath,
-      requiredGuid,
-      scanned,
-      options.adoptOrigin === true
-    )
+  return withSharedOrPooledSftp(
+    sharedSftp,
+    sftpConfigForMachine(machine, sshPrivateKey, machineName),
+    (sftp) =>
+      runRepoLicenseBatch(
+        sftp,
+        machineName,
+        machine,
+        remoteRenetPath,
+        requiredGuid,
+        scanned,
+        options
+      )
   );
-}
-
-/**
- * The config's account-server origin. A server URL that does not parse as a URL is refused: comparing a raw URL with
- * bare origins would count every licence as foreign and reissue all.
- */
-function configAccountOrigin(machineName: string): string {
-  const origin = expectedAccountServerOrigin();
-  if (origin) return origin;
-  throw new Error(
-    `Cannot compare the licences on ${machineName} with this config's account server: "${getSubscriptionServerUrl()}" is not a URL`
-  );
-}
-
-/** The origin of a licence's `renewalUrl`; one that does not parse stays as itself, so it is never the config's origin. */
-function renewalOrigin(renewalUrl: string): string {
-  try {
-    return new URL(renewalUrl).origin;
-  } catch {
-    return renewalUrl;
-  }
-}
-
-/**
- * The scanned repos whose installed licence names an account-server origin other than the config's, from the
- * `currentRenewalUrl` the `license-scan` entry carries. The server compares dates only, so a fresh licence from another
- * origin (the config's account server moved) is never reissued unless the request drops its current dates. A licence
- * without a `renewalUrl` names no origin and is not counted.
- */
-export function reposWithForeignLicenseOrigin(
-  remoteRepos: RemoteRepoLicenseScanEntry[],
-  machineName: string
-): Set<string> {
-  const expected = configAccountOrigin(machineName);
-  const guids = new Set<string>();
-  for (const repo of remoteRepos) {
-    if (repo.currentRenewalUrl && renewalOrigin(repo.currentRenewalUrl) !== expected) {
-      guids.add(repo.repositoryGuid);
-    }
-  }
-  return guids;
-}
-
-/** The prefix of a FREE licence's subscription id (private/account free-license.service.ts). */
-const FREE_SUBSCRIPTION_ID_PREFIX = 'free:';
-
-/** A production account server: one of the regions in regions.json. Bench and every other server are not. */
-function isProductionOrigin(origin: string): boolean {
-  return BAKED_IN_REGIONS.some((region) => `https://${region.domain}` === origin);
-}
-
-/**
- * The foreign-origin repos whose licence is a FREE one that moves without `--adopt-origin`: an unregistered machine
- * takes FREE licences from the default region, and the user who later subscribes in another region must not be left
- * with them guarded. Only production to production counts: a bench-issued FREE licence, or a config that is not a
- * production region, keeps the guard, since bench shares the production signing key. A paid licence is never in it.
- * The scan entry's `currentSubscriptionId` decides FREE; an entry without it is not FREE.
- */
-export function freeLicensesToAdopt(
-  remoteRepos: RemoteRepoLicenseScanEntry[],
-  foreignOrigin: Set<string>,
-  machineName: string
-): Set<string> {
-  const guids = new Set<string>();
-  if (!isProductionOrigin(configAccountOrigin(machineName))) return guids;
-  for (const repo of remoteRepos) {
-    if (
-      foreignOrigin.has(repo.repositoryGuid) &&
-      repo.currentSubscriptionId?.startsWith(FREE_SUBSCRIPTION_ID_PREFIX) &&
-      repo.currentRenewalUrl &&
-      isProductionOrigin(renewalOrigin(repo.currentRenewalUrl))
-    ) {
-      guids.add(repo.repositoryGuid);
-    }
-  }
-  return guids;
 }
 
 // `identity_mismatch` joins `machine_mismatch`: after `backup snapshot --accept-identity-change` the image's UUID is new, an unexpired licence answers `unchanged` to a plain refresh, and the repository stays unmountable until the refresh window opens. Only a forced GUID is reissued.
@@ -327,16 +333,16 @@ function forceReissueSet(
  * (key, subscription, repo): a bench blob written over a production one carries a lower sequence and renet then refuses
  * the repository as `sequence_regression` (2026-11-11: eleven hostinger licences, mail backups refused for two hours,
  * written by the background refresh of a health read under `--config eu-bench`). Moving licences between account
- * servers is `subscription refresh --adopt-origin`, never a side effect.
+ * servers is `plan refresh --adopt-origin`, never a side effect.
  */
 function skipForeignOrigin<T extends RemoteRepoLicenseScanEntry>(
   machineName: string,
   repos: T[],
   foreignOrigin: Set<string>,
   nameByGuid: Map<string, string>
-): { kept: T[]; skipped: { repositoryGuid: string; error: string }[] } {
+): { kept: T[]; skipped: RepoLicenseFailure[] } {
   const configOrigin = configAccountOrigin(machineName);
-  const skipped: { repositoryGuid: string; error: string }[] = [];
+  const skipped: RepoLicenseFailure[] = [];
   const warned = new Set<string>();
   const kept = repos.filter((repo) => {
     if (!foreignOrigin.has(repo.repositoryGuid)) return true;
@@ -349,7 +355,7 @@ function skipForeignOrigin<T extends RemoteRepoLicenseScanEntry>(
     const vars = {
       repo: nameByGuid.get(repo.repositoryGuid) ?? repo.repositoryGuid,
       machine: machineName,
-      licenseOrigin: renewalOrigin(repo.currentRenewalUrl ?? ''),
+      licenseOrigin: renewalOrigin(repo.currentRenewalUrl),
       configOrigin,
     };
     outputService.warn(t('warnings.licenseForeignOriginSkipped', vars));
@@ -374,8 +380,8 @@ function selectBatchRepos(
   adoptOrigin: boolean
 ): {
   knownRemoteRepos: ReturnType<typeof resolveKnownRemoteRepos>['knownRemoteRepos'];
-  unknownRepoFailures: { repositoryGuid: string; error: string }[];
-  foreignSkips: { repositoryGuid: string; error: string }[];
+  unknownRepoFailures: RepoLicenseFailure[];
+  foreignSkips: RepoLicenseFailure[];
   forceReissueGuids: Set<string>;
 } {
   const foreignOrigin = reposWithForeignLicenseOrigin(remoteRepos, machineName);
@@ -423,8 +429,8 @@ function selectBatchRepos(
 /** The answer of a batch that sends nothing: no tracked repo, or every tracked repo licensed by another server. */
 function emptyBatchResult(
   scanned: number,
-  unknownRepoFailures: { repositoryGuid: string; error: string }[],
-  foreignSkips: { repositoryGuid: string; error: string }[],
+  unknownRepoFailures: RepoLicenseFailure[],
+  foreignSkips: RepoLicenseFailure[],
   invalidSignatureDetected: number,
   requiredGuid: string | undefined
 ): RepoBatchRefreshResult {
@@ -441,7 +447,7 @@ function emptyBatchResult(
     invalidSignatureDetected,
     failures,
     recoveryFailureMode,
-    serverErrorSample: foreignSkipSample(failures, foreignSkips, requiredGuid),
+    ...foreignSkipSample(failures, foreignSkips, requiredGuid),
   };
 }
 
@@ -458,7 +464,7 @@ function remoteScan(
  * Scan, batch-refresh and install repo licenses over an established connection.
  * With `requiredGuid` (the repo renet refused) the batch only counts as a
  * recovery when THAT repo came back licensed; without it any licensed repo does.
- * `scanned` is a `license-scan` answer the caller already holds (the `subscription refresh` job's output), which
+ * `scanned` is a `license-scan` answer the caller already holds (the `plan refresh` job's output), which
  * spares a second scan job.
  */
 async function runRepoLicenseBatch(
@@ -468,12 +474,12 @@ async function runRepoLicenseBatch(
   remoteRenetPath: string | undefined,
   requiredGuid: string | undefined,
   scanned: RemoteRepoLicenseScanEntry[] | undefined,
-  adoptOrigin: boolean
+  options: RepoBatchRefreshOptions
 ): Promise<RepoBatchRefreshResult> {
+  warnWithoutApps('planRefresh', machineName);
   const datastore = machine.datastore ?? DEFAULT_DATASTORE;
-  const [machineId, clientMachineId, remoteRepos, localRepos, licenseStatuses] = await Promise.all([
+  const [machineId, allRemoteRepos, localRepos, licenseStatuses] = await Promise.all([
     readRemoteMachineId(sftp, remoteRenetPath),
-    readLocalMachineId(),
     remoteScan(machineName, datastore, scanned),
     configService.listRepositories().catch((err: unknown) => {
       telemetryService.trackError(err, {
@@ -484,8 +490,18 @@ async function runRepoLicenseBatch(
     scanRemoteLicenseStatuses(machineName, datastore).catch(() => []),
   ]);
 
+  const remoteRepos = options.inUseOnly
+    ? reposInUse(machineName, allRemoteRepos, localRepos)
+    : allRemoteRepos;
+
   const { knownRemoteRepos, unknownRepoFailures, foreignSkips, forceReissueGuids } =
-    selectBatchRepos(machineName, remoteRepos, localRepos, licenseStatuses, adoptOrigin);
+    selectBatchRepos(
+      machineName,
+      remoteRepos,
+      localRepos,
+      licenseStatuses,
+      options.adoptOrigin === true
+    );
 
   if (knownRemoteRepos.length === 0) {
     return emptyBatchResult(
@@ -497,24 +513,28 @@ async function runRepoLicenseBatch(
     );
   }
 
+  const copies = new Map(localRepos.map((entry) => [entry.config.repositoryGuid, entry]));
   const body = await accountServerFetch<{
     results: {
       repositoryGuid: string;
       status: 'issued' | 'refreshed' | 'unchanged' | 'failed';
       license?: unknown;
       error?: string;
+      code?: string;
+      details?: Record<string, unknown>;
     }[];
+    cpuCeiling?: CpuCeilingStatus;
+    overPlan?: MachinesOverPlan;
   }>('/account/api/v1/licenses/activate-repo-batch', {
     method: 'POST',
     body: {
       machineId,
-      clientMachineId,
-      clusterId: clusterIdFor(machine),
+      cpuCount: knownRemoteRepos.find((repo) => repo.cpuCount !== undefined)?.cpuCount,
+      ...agentMark(),
       repos: knownRemoteRepos.map((repo) => {
         const forceReissue = forceReissueGuids.has(repo.repositoryGuid);
         return {
           machineId,
-          clientMachineId,
           repositoryGuid: repo.repositoryGuid,
           grandGuid: repo.grandGuid,
           kind: repo.kind,
@@ -522,23 +542,25 @@ async function runRepoLicenseBatch(
           luksUuid: repo.luksUuid,
           storageFingerprint: repo.storageFingerprint,
           datastoreId: repo.datastoreId,
-          clusterId: clusterIdFor(machine),
+          ...requestOf(copies.get(repo.repositoryGuid)),
           currentRefreshRecommendedAt: forceReissue ? undefined : repo.currentRefreshRecommendedAt,
           currentHardExpiresAt: forceReissue ? undefined : repo.currentHardExpiresAt,
+          ...proofKeyField(localRepos, repo.repositoryGuid),
         };
       }),
     },
   });
+
+  warnCpuCeiling(body.cpuCeiling);
+  warnOverPlan(body.overPlan);
+  await rememberMachineCode(machineName, machineId);
 
   // Each blob goes back to the population its repo was scanned from. Two repos in a batch can legitimately carry the SAME guid on one machine (a same-node datastore fork does not remint guids), which is exactly why the store is scoped by datastore and why this map is keyed the way the server keys its results.
   const datastoreIdByGuid = new Map(
     knownRemoteRepos.map((repo) => [repo.repositoryGuid, repo.datastoreId])
   );
 
-  const failures: { repositoryGuid: string; error: string }[] = [
-    ...unknownRepoFailures,
-    ...foreignSkips,
-  ];
+  const failures: RepoLicenseFailure[] = [...unknownRepoFailures, ...foreignSkips];
   const serverFailuresBefore = failures.length;
   const { issued, refreshed, unchanged, failed } = await applyBatchRefreshResults(
     machineName,
@@ -546,6 +568,8 @@ async function runRepoLicenseBatch(
     failures,
     datastoreIdByGuid
   );
+
+  await forgetOrigins(copies, body.results);
 
   const validCount = issued + refreshed + unchanged;
   const recovered = requiredGuid
@@ -558,10 +582,9 @@ async function runRepoLicenseBatch(
   const recoveryFailureMode: RepoBatchRecoveryFailureMode = recovered
     ? null
     : 'server_rejected_all';
-  const serverErrorSample = recovered
-    ? undefined
-    : ((requiredGuid ? requiredRepoErrorSample(failures, requiredGuid) : undefined) ??
-      pickServerErrorSample(failures, serverFailuresBefore));
+  const refused = requiredGuid
+    ? requiredRepoErrorSample(failures, requiredGuid)
+    : pickServerErrorSample(failures, serverFailuresBefore);
   return {
     scanned: remoteRepos.length,
     issued,
@@ -572,6 +595,7 @@ async function runRepoLicenseBatch(
     invalidSignatureDetected: forceReissueGuids.size,
     failures,
     recoveryFailureMode,
-    serverErrorSample,
+    ...(recovered ? {} : refused),
+    ...(body.overPlan ? { overPlan: body.overPlan } : {}),
   };
 }

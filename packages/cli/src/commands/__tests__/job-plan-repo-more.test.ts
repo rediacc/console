@@ -90,7 +90,7 @@ vi.mock('../../utils/repo-target.js', () => ({
 }));
 vi.mock('../../utils/command-policy.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('../../utils/local-execution-failures.js', () => ({
@@ -291,7 +291,7 @@ describe('repo gpu grant and revoke', () => {
     await run(registerRepoGpuCommands, 'gpu', verb, 'shop', '--device', 'nvidia.com/gpu=1');
 
     expect(jobStarts().map((o) => [o.functionName, o.machineName])).toEqual([[fn, 'm1']]);
-    expect(stepNames()).toEqual([['mirrorGpuGrants', 'success']]);
+    expect(stepNames()).toEqual([['mirrorGpuGrants-guarded', 'success']]);
     expect(jobStarts()[0].jobSteps?.[0].params).toMatchObject({ repo: 'shop', verb });
     expect(mockSetGpuDevices).toHaveBeenCalledExactlyOnceWith('shop', ['nvidia.com/gpu=1']);
   });
@@ -449,6 +449,7 @@ describe('backup list', () => {
 describe('repo canary create, weight and remove', () => {
   const canary = {
     repo: 'web',
+    repoGuid: 'guid-web',
     cluster: 'c1',
     service: 'web',
     image: 'img:2',
@@ -486,7 +487,7 @@ describe('repo canary create, weight and remove', () => {
     expect(jobStarts().map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_snapshot_create', 'ctl'],
     ]);
-    expect(stepNames()).toEqual([['recordCanary', 'success']]);
+    expect(stepNames()).toEqual([['recordCanary-guarded', 'success']]);
     // The step then applies the overlay on the control machine and records the set, in that order.
     expect(executed.map((o) => o.functionName)).toEqual([
       'datastore_snapshot_create',
@@ -524,7 +525,7 @@ describe('repo canary create, weight and remove', () => {
     expect(jobStarts().map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_snapshot_create', 'ctl'],
     ]);
-    expect(stepNames()).toEqual([['recordCanary', 'success']]);
+    expect(stepNames()).toEqual([['recordCanary-guarded', 'success']]);
     expect(executed.map((o) => o.functionName)).toEqual([
       'datastore_snapshot_create',
       'kube_apply',
@@ -541,7 +542,7 @@ describe('repo canary create, weight and remove', () => {
     expect(jobStarts().map((o) => [o.functionName, o.machineName])).toEqual([
       ['kube_delete', 'ctl'],
     ]);
-    expect(stepNames()).toEqual([['forgetCanary', 'success']]);
+    expect(stepNames()).toEqual([['forgetCanary-guarded', 'success']]);
     expect(mockSetStateBucket).toHaveBeenCalledExactlyOnceWith('canaries', {});
   });
 
@@ -588,7 +589,7 @@ describe('repo log, repo merge and repo status', () => {
     expect(mockPrint).not.toHaveBeenCalled();
   });
 
-  it('merge: one repository_merge job; advancing the tip is the step, and nothing else touches the config', async () => {
+  it('merge: one repository_merge job; advancing the tip is the only step that touches the config', async () => {
     answer = finished();
     await run(registerRepoBranchingCommands, 'merge', 'shop', '--from', 'other');
 
@@ -597,7 +598,12 @@ describe('repo log, repo merge and repo status', () => {
     ]);
     expect(jobStarts()[0].params).toMatchObject({ repository: 'shop', from: 'guid-other' });
     expect(jobStarts()[0].jobSteps?.map((st) => [st.name, st.on, st.params])).toEqual([
-      ['advanceHeadCommit', 'success', { repo: 'shop', commit: 'guid-other' }],
+      [
+        'advanceHeadCommit-guarded',
+        'success',
+        { repo: 'shop', commit: 'guid-other', meant: expect.any(String) },
+      ],
+      ['renewOutdatedLicence', 'success', { guid: 'guid-shop' }],
     ]);
     expect(mockAddRepository).toHaveBeenCalledExactlyOnceWith(
       'shop',

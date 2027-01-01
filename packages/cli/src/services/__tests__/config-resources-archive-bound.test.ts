@@ -6,6 +6,17 @@ vi.mock('../../adapters/config-file-storage.js', () => ({
   configFileStorage: { update: vi.fn(), read: vi.fn(() => ({})) },
 }));
 
+const noted = vi.hoisted(() => [] as unknown[]);
+const notes = vi.hoisted(() => ({ fail: false }));
+vi.mock('../config/left-push-bases.js', async (original) => ({
+  ...(await original<object>()),
+  noteBasesOf: (_config: string, entries: [string, { pushState?: object }][]) => {
+    if (notes.fail) return Promise.reject(new Error('read only'));
+    for (const [name, { pushState }] of entries) if (pushState) noted.push([name, pushState]);
+    return Promise.resolve();
+  },
+}));
+
 let mockRepos: Record<string, Record<string, unknown>> = {};
 let mockDeleted: Record<string, unknown>[] = [];
 
@@ -30,13 +41,18 @@ vi.mock('../config/config-base.js', () => ({
           mockDeleted = next;
           return Promise.resolve();
         },
+        setRepositoriesAndArchive: (repos: typeof mockRepos, archive: typeof mockDeleted) => {
+          mockRepos = repos;
+          mockDeleted = archive;
+          return Promise.resolve();
+        },
       });
     }
   },
 }));
 
 const { configService } = await import('../config/config-resources.js');
-const { boundArchive, ARCHIVE_RETENTION_DAYS, ARCHIVED_FORKS_PER_NAME } = await import(
+const { ARCHIVE_RETENTION_DAYS, boundArchive, ARCHIVED_FORKS_PER_NAME } = await import(
   '../config/config-resources-archive.js'
 );
 
@@ -108,28 +124,47 @@ describe('archive writes keep the archive bounded', () => {
     expect(kept.every((d) => typeof d.credential === 'string')).toBe(true);
   });
 
-  it('drops records past the retention window and keeps an unparseable deletedAt', () => {
-    const now = Date.parse('2026-11-11T00:00:00.000Z');
-    const at = (days: number) => new Date(now - days * DAY).toISOString();
-    const out = boundArchive(
-      [
-        {
-          name: 'old',
-          tag: 'latest',
-          repositoryGuid: guid(),
-          deletedAt: at(ARCHIVE_RETENTION_DAYS + 1),
-        },
-        {
-          name: 'recent',
-          tag: 'latest',
-          repositoryGuid: guid(),
-          deletedAt: at(ARCHIVE_RETENTION_DAYS - 1),
-        },
-        { name: 'odd', tag: 'latest', repositoryGuid: guid(), deletedAt: 'not-a-date' },
-      ],
-      now
-    );
-    expect(out.map((r) => r.name)).toEqual(['recent', 'odd']);
+  it('an archive write keeps an old original with a key of its own, and drops one whose key is live', async () => {
+    const old = (n: string, credential: string) => ({
+      name: n,
+      tag: 'latest',
+      repositoryGuid: guid(),
+      credential,
+      deletedAt: '2020-01-01T00:00:00.000Z',
+    });
+    for (const write of [
+      () => configService.archiveRepository('b:latest'),
+      () => configService.archiveRepositories(['b:latest']),
+    ]) {
+      mockRepos = { 'a:latest': grand(), 'b:latest': grand() };
+      mockDeleted = [
+        old('only', 'key-only'),
+        old('held', mockRepos['a:latest'].credential as string),
+      ];
+      await write();
+      expect(mockDeleted.map((d) => d.name)).toEqual(['only', 'b']);
+    }
+  });
+
+  it('an archive write first notes the base copies that the push records name', async () => {
+    const pushState = { m2: { verifiedBase: 'b1', lastPushAt: 'then', method: 'delta' as const } };
+    mockRepos = { 'a:latest': { ...grand(), pushState }, 'b:latest': grand() };
+    await configService.archiveRepositories(['a:latest']);
+    expect(noted).toEqual([['a:latest', pushState]]);
+    noted.length = 0;
+    mockRepos = { 'a:latest': { ...grand(), pushState } };
+    await configService.removeRepository('a:latest');
+    expect(noted).toEqual([['a:latest', pushState]]);
+  });
+
+  it('an entry stays when the names of its base copies cannot be written down', async () => {
+    mockRepos = { 'a:latest': grand() };
+    notes.fail = true;
+    await expect(configService.archiveRepository('a:latest')).rejects.toThrow('read only');
+    await expect(configService.removeRepository('a:latest')).rejects.toThrow('read only');
+    notes.fail = false;
+    expect(Object.keys(mockRepos)).toEqual(['a:latest']);
+    expect(mockDeleted).toEqual([]);
   });
 
   it('caps forks per name independently and preserves order', () => {
@@ -141,11 +176,13 @@ describe('archive writes keep the archive bounded', () => {
       name,
       repositoryGuid: guid(),
       grandGuid: g,
+      parentGuid: g,
       tag: `f${i}`,
+      credential: 'parent',
       deletedAt: new Date(now - (100 - i) * 60_000).toISOString(),
     }));
     records.sort((x, y) => (x.repositoryGuid < y.repositoryGuid ? -1 : 1));
-    const out = boundArchive(records, now);
+    const out = boundArchive(records, [], now);
     const aNewest = records
       .filter((r) => r.name === 'a')
       .sort((x, y) => Date.parse(y.deletedAt) - Date.parse(x.deletedAt))
@@ -162,7 +199,9 @@ describe('archive writes keep the archive bounded', () => {
       name: 'a',
       repositoryGuid: guid(),
       grandGuid: g,
+      parentGuid: g,
       tag: `f${i}`,
+      credential: 'parent',
       deletedAt: new Date(now - (100 - i) * 60_000).toISOString(),
     }));
     const odd = {
@@ -170,11 +209,28 @@ describe('archive writes keep the archive bounded', () => {
       tag: 'odd',
       repositoryGuid: guid(),
       grandGuid: g,
+      parentGuid: g,
       deletedAt: 'not-a-date',
     };
-    const out = boundArchive([odd, ...dated], now);
+    const out = boundArchive([odd, ...dated], [], now);
     expect(out).toContain(odd);
     expect(out).toHaveLength(ARCHIVED_FORKS_PER_NAME + 1);
     expect(out).not.toContain(dated[0]);
+  });
+});
+
+describe('the record of a disk that a machine still keeps', () => {
+  it('is dropped by no bound, neither by its age nor by the number of forks', () => {
+    const aside = { asideUntil: '2027-01-01T20:15:00Z', asideOn: 'm1' };
+    const at = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+    const record = (tag: string, days: number, more: object = {}) =>
+      ({ ...fork('g', tag), name: 'shop', deletedAt: at(days), ...more }) as never;
+    const old = record('old', ARCHIVE_RETENTION_DAYS + 5, aside);
+    const many = Array.from({ length: ARCHIVED_FORKS_PER_NAME }, (_, i) => record(`t${i}`, 1));
+    const kept = record('kept', 2, aside);
+    expect(boundArchive([old, kept, ...many], [])).toEqual([old, kept, ...many]);
+    // Control: the same two without the fields go.
+    const plain = [record('old', ARCHIVE_RETENTION_DAYS + 5), record('kept', 2)];
+    expect(boundArchive([...plain, ...many], [])).toEqual(many);
   });
 });

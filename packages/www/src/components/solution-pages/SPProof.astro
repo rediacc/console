@@ -1,0 +1,47 @@
+---
+/**
+ * Measured numbers, each with the method behind it.
+ *
+ * A figure renders here only with a one-line "how this was measured" label and a link to the
+ * post or doc that publishes the method. There is no quote, no author, no company and no logo:
+ * the invented customer proof this replaced was deleted, and nothing attributed belongs here.
+ * `methodologyHref` is relative to the language, like the other in-site hrefs, and a test
+ * (`config/__tests__/solution-proof.test.ts`) resolves every one against the blog and docs content.
+ */
+import { keepUnits } from './units';
+
+interface ProofItem {
+  value: string;
+  label: string;
+  methodLabel: string;
+  methodologyHref: string;
+}
+
+interface Props {
+  lang: string;
+  title: string;
+  proof?: {
+    items: ProofItem[];
+  };
+}
+
+const { lang, title, proof } = Astro.props;
+const items = (proof?.items ?? []).slice(0, 3);
+---
+
+{proof && items.length > 0 && (
+  <section class="sp-proof">
+    <div class="sp-proof-inner">
+      <h2>{title}</h2>
+      <ul class="sp-proof-list">
+        {items.map((item) => (
+          <li class="sp-proof-item">
+            <span class="sp-proof-value">{keepUnits(item.value)}</span>
+            <span class="sp-proof-label">{keepUnits(item.label)}</span>
+            <a class="sp-proof-method" href={`/${lang}${item.methodologyHref}`}>{item.methodLabel}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

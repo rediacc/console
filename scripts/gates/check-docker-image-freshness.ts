@@ -70,11 +70,13 @@ import process from 'node:process';
 import { WK_IMAGE_REGISTRY } from '../../packages/shared/src/config/well-known.generated.js';
 import { emitFinding } from '../ci-runner/findings.js';
 import { errorLines, GREEN, NC, RED, YELLOW } from '../lib/console.js';
+import { controlRecorder, runControls } from '../lib/controls.js';
 import {
   HUB_DEFAULT_BASE,
   hubReader,
   hubRepo,
   hubTagUrl,
+  isUnreleasedDistroTag,
   parseTagDigest,
 } from '../lib/docker-hub.js';
 import { hubReaderCases } from '../lib/docker-hub-selftest.js';
@@ -288,9 +290,18 @@ interface TagInfo {
  *
  * Returned newest-first, so callers can take [0] as the best evidence.
  */
-export function staleEvidence(tag: string, tags: TagInfo[], now: number, win: number): TagInfo[] {
+export function staleEvidence(
+  tag: string,
+  tags: TagInfo[],
+  now: number,
+  win: number,
+  repo: string | null = null
+): TagInfo[] {
+  // A development image is not a release, whatever its push date (isUnreleasedDistroTag).
   const newer = tags
-    .filter((t) => isNewer(tag, t.name))
+    .filter(
+      (t) => isNewer(tag, t.name) && !(repo !== null && isUnreleasedDistroTag(repo, t.name, now))
+    )
     .sort((a, b) => (isNewer(a.name, b.name) ? 1 : -1));
   if (newer.length === 0) return [];
   const newest = newer[0];
@@ -395,19 +406,27 @@ export async function listHubTags(
 }
 
 /**
- * The index digest Docker Hub serves for `<image>:<tag>`, or a null digest with the cause.
+ * The raw tag answer for a tag, or null when it could not be read.
  *
  * A CACHED ANSWER MAY ONLY AGREE. The shared reader serves a tag answer up to six hours old, so a
  * re-push inside that time would read as a mismatch that no longer holds, or a bump made from a
  * live read would disagree with the cached one. So an answer that agrees with none of the digests
  * the tree pins for this tag is read again from the network before it can become a finding.
  */
+export async function readAgreeing(
+  read: (opts?: { maxAgeMs: number }) => Promise<unknown | null>,
+  pinned: Set<string>
+): Promise<unknown | null> {
+  const first = await read();
+  if (first !== null && !pinned.has(parseTagDigest(first) ?? '')) return read({ maxAgeMs: 0 });
+  return first;
+}
+
+/** The index digest Docker Hub serves for `<image>:<tag>` (with its push time), or a null digest with the cause. */
 async function hubTagDigest(repo: string, tag: string, pinned: Set<string>): Promise<TagAnswer> {
   const key = `${repo}:${tag}`;
   const url = hubTagUrl(HUB_BASE || HUB_DEFAULT_BASE, repo, tag);
-  let j = await hubGetJson(url, key);
-  if (j !== null && !pinned.has(parseTagDigest(j) ?? ''))
-    j = await hubGetJson(url, key, { maxAgeMs: 0 });
+  const j = await readAgreeing((opts) => hubGetJson(url, key, opts), pinned);
   if (j === null) return { digest: null, why: lastFailure.get(key) ?? 'the lookup failed' };
   const digest = parseTagDigest(j);
   if (digest === null)
@@ -550,13 +569,7 @@ export function unclaimedPins(pins: Pin[], entries: PinEntry[]): string[] {
 }
 
 async function selftest(): Promise<{ bad: number; total: number }> {
-  let bad = 0;
-  let total = 0;
-  const check = (label: string, ok: boolean) => {
-    console.log(`  ${ok ? `${GREEN}PASS${NC}` : `${RED}FAIL${NC}`}  ${label}`);
-    total++;
-    if (!ok) bad++;
-  };
+  const { cases, check } = controlRecorder();
   const pins = parsePins(
     `FROM node:22-slim AS build\nFROM ${WK_IMAGE_REGISTRY}/renet:latest\n`,
     'X'
@@ -647,6 +660,21 @@ async function selftest(): Promise<{ bad: number; total: number }> {
   check(
     'CONTROL: a newer tag past the soak counts, as it always did',
     staleEvidence('3.9-slim', [tag('3.10-slim', 40 * DAY)], NOW, SOAK).length > 0
+  );
+  // A development tag is never the newest: ubuntu:27.04 is "development branch" in 2026-12 and the gate demanded it. Released newer tags still count.
+  const UB_NOW = Date.UTC(2026, 11, 6);
+  const ub = (name: string): TagInfo => ({ name, pushedMs: UB_NOW - 40 * DAY });
+  check(
+    'a newer Ubuntu tag that is still a development image is not demanded',
+    staleEvidence('26.10', [ub('27.04')], UB_NOW, SOAK, 'library/ubuntu').length === 0
+  );
+  check(
+    'CONTROL: a newer Ubuntu tag past its release month is still demanded',
+    staleEvidence('26.04', [ub('26.10')], UB_NOW, SOAK, 'library/ubuntu')[0]?.name === '26.10'
+  );
+  check(
+    'CONTROL: the development rule is Ubuntu only (another repo keeps its newer tag)',
+    staleEvidence('26.10', [ub('27.04')], UB_NOW, SOAK, 'library/debian').length > 0
   );
   check(
     'CONTROL: nothing newer means nothing stale',
@@ -907,10 +935,38 @@ async function selftest(): Promise<{ bad: number; total: number }> {
       unj.unjudged.every((u) => u.includes('untagged, agreement not checkable'))
   );
 
+  // A cached tag answer that agrees with no pinned digest is read again live; one that agrees, or none, is not.
+  {
+    const d1 = `sha256:${'1'.repeat(64)}`;
+    const d2 = `sha256:${'2'.repeat(64)}`;
+    const reads: Array<number | undefined> = [];
+    const reader = (answers: unknown[]) => async (opts?: { maxAgeMs: number }) => {
+      reads.push(opts?.maxAgeMs);
+      return answers[Math.min(reads.length - 1, answers.length - 1)] ?? null;
+    };
+    const agreeing = await readAgreeing(reader([{ digest: d1 }]), new Set([d1]));
+    check(
+      'a cached answer that agrees with a pinned digest is not read again',
+      reads.length === 1 && (agreeing as { digest: string }).digest === d1
+    );
+    reads.length = 0;
+    const live = await readAgreeing(reader([{ digest: d2 }, { digest: d1 }]), new Set([d1]));
+    check(
+      'CONTROL: a cached answer that agrees with no pinned digest is read again with maxAgeMs 0',
+      reads.length === 2 && reads[1] === 0 && (live as { digest: string }).digest === d1
+    );
+    reads.length = 0;
+    const none = await readAgreeing(reader([null]), new Set([d1]));
+    check(
+      'an unreadable first answer stays unreadable, with no second read',
+      reads.length === 1 && none === null
+    );
+  }
+
   // The shared Docker Hub read path both Hub-reading gates use (scripts/lib/docker-hub-selftest.ts).
   for (const c of await hubReaderCases()) check(`read path: ${c.label}`, c.ok);
 
-  return { bad, total };
+  return { bad: runControls(cases), total: cases.length };
 }
 
 async function main(): Promise<void> {
@@ -978,7 +1034,7 @@ async function main(): Promise<void> {
       continue;
     }
     checked++;
-    const newer = staleEvidence(p.tag, tags, now, win);
+    const newer = staleEvidence(p.tag, tags, now, win, repo);
     if (newer.length > 0) {
       stale.push(`${p.file}:${p.line}  ${p.image}:${p.tag}  ->  ${newer[0].name}`);
       staleKeys.push(`${p.image}:${p.tag}`);

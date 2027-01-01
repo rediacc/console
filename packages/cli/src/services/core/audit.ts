@@ -18,11 +18,13 @@ import { randomUUID } from 'node:crypto';
 import { type AuditEvent, AuditEventSchema, functionNameToEventType } from '@rediacc/shared';
 import { VERSION } from '../../version.js';
 import { accountServerFetch } from '../account/account-client.js';
+import { inContainerDispatch } from '../account/executor-principal.js';
 import {
   getNamedTokenServerUrl,
   getSubscriptionTokenState,
   normalizeServerUrl,
 } from '../account/subscription-auth.js';
+import { cleanProcessText } from '../telemetry/command-span-inputs.js';
 import { currentRequestConfig } from './request-context.js';
 
 export { functionNameToEventType };
@@ -44,7 +46,7 @@ class AuditService {
 
   private hasToken(): boolean {
     // The container executor holds a placeholder REDIACC_TOKEN, and the proxy refuses its account tunnel. A request config scope exists only there (a daemon reads its config off disk), and services/serve/audit.ts already records each command it dispatches.
-    if (currentRequestConfig() !== undefined) return false;
+    if (currentRequestConfig() !== undefined || inContainerDispatch()) return false;
     try {
       return getSubscriptionTokenState().kind === 'ready';
     } catch {
@@ -74,6 +76,8 @@ class AuditService {
     exitCode: number;
     durationMs: number;
     error?: string;
+    /** What the operation was given; its texts are taken out of `error`. */
+    params?: Readonly<Record<string, unknown>>;
     filesTransferred?: number;
     bytesTransferred?: number;
     sessionDurationMs?: number;
@@ -89,7 +93,11 @@ class AuditService {
       exitCode: opts.exitCode,
       durationMs: opts.durationMs,
       cliVersion: VERSION,
-      error: opts.error?.slice(0, 500),
+      // Cleaned before it is cut, because a cut can split a secret so that its shape is no longer recognised.
+      error:
+        opts.error === undefined
+          ? undefined
+          : cleanProcessText(opts.error, opts.params).slice(0, 500),
     };
 
     let event: AuditEventDraft;

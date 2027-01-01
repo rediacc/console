@@ -5,7 +5,12 @@ Run 41348962671: E2E Workers called `setup-workspace` without `account: 'true'`,
 The scan reads inline `run:` text in each workflow's own jobs. A job reaching the server through a composite action or a reusable `uses:` job is outside it; the callee workflow's own jobs are scanned here.
 """
 
+import fnmatch
+import json
+import os
 import pathlib
+import subprocess
+import typing
 
 import pytest
 import yaml
@@ -74,3 +79,113 @@ def test_an_explicit_install_in_the_account_dir_counts_and_one_elsewhere_does_no
     assert _installs_account_tree({"steps": [here, start]})
     assert not _installs_account_tree({"steps": [elsewhere, start]})
     assert not _installs_account_tree({"steps": [start, here]})
+
+
+# ---- the worker addresses of the OPS Provision tutorials, and the logs of a red E2E probe leg ----
+#
+# `rdc ops status` on a fleet from `ops up --basic` lists the basic VMs alone, so worker 12 has no row until the tutorials add it. ci-ops-test.yml read both addresses before that, and all six legs of run 51546866952 that reached the tutorials stopped at an ssh to an empty host. The step's own script is driven here with a stand-in for the CLI call.
+
+OPS = WORKFLOWS / "ci-ops-test.yml"
+PROBE = WORKFLOWS / "ct-e2e-probe.yml"
+
+WORKER1 = {"id": 11, "ip": "192.168.111.11"}
+WORKER2 = {"id": 12, "ip": "192.168.111.12"}
+BRIDGE = {"id": 1, "ip": "192.168.111.1"}
+
+
+def job_with_step(name: str) -> list[dict[str, typing.Any]]:
+    jobs = yaml.safe_load(OPS.read_text(encoding="utf-8"))["jobs"]
+    found = [
+        job["steps"]
+        for job in jobs.values()
+        if any(step.get("name") == name for step in job.get("steps", []))
+    ]
+    assert len(found) == 1, name
+    return found[0]
+
+
+def names(steps: list[dict[str, typing.Any]]) -> list[str]:
+    return [step.get("name", "") for step in steps]
+
+
+def resolve(tmp_path: pathlib.Path, vms: list[dict[str, typing.Any]]):
+    steps = job_with_step("Tutorial prep: worker addresses")
+    script = steps[names(steps).index("Tutorial prep: worker addresses")]["run"]
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (tmp_path / "status.json").write_text(json.dumps({"data": {"vms": vms}}), encoding="utf-8")
+    sudo = bin_dir / "sudo"
+    sudo.write_text(f'#!/bin/bash\ncat "{tmp_path}/status.json"\n', encoding="utf-8")
+    sudo.chmod(0o755)
+    output = tmp_path / "output"
+    output.touch()
+    env = {
+        **os.environ,
+        "PATH": f"{bin_dir}:{os.environ['PATH']}",
+        "GITHUB_OUTPUT": str(output),
+        "RUNNER_TEMP": str(tmp_path),
+    }
+    # The shell GitHub starts for `shell: bash`.
+    done = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done, output.read_text(encoding="utf-8")
+
+
+def test_both_worker_addresses_are_written_when_both_vms_are_listed(tmp_path) -> None:
+    done, output = resolve(tmp_path, [BRIDGE, WORKER1, WORKER2])
+    assert done.returncode == 0, done.stderr
+    assert output.splitlines() == ["worker_ip=192.168.111.11", "worker2_ip=192.168.111.12"]
+
+
+@pytest.mark.parametrize(
+    ("vms", "missing"),
+    [
+        ([BRIDGE, WORKER1], "12"),
+        ([BRIDGE, WORKER1, {"id": 12, "ip": ""}], "12"),
+        ([BRIDGE, WORKER1, {"id": 12}], "12"),
+        ([BRIDGE, WORKER2], "11"),
+    ],
+)
+def test_a_worker_with_no_address_stops_the_step_and_is_named(tmp_path, vms, missing) -> None:
+    done, output = resolve(tmp_path, vms)
+    assert done.returncode != 0
+    assert f"::error::ops status lists no address for VM {missing}" in done.stderr
+    assert output == ""
+
+
+def test_the_addresses_are_read_after_the_second_worker_exists_and_before_their_first_use() -> None:
+    steps = job_with_step("Tutorial prep: worker addresses")
+    order = names(steps)
+    at = order.index("Tutorial prep: worker addresses")
+    assert order.index("Tutorial prep: add second worker") < at
+    users = [i for i, step in enumerate(steps) if ".outputs.worker" in json.dumps(step)]
+    assert users, "no step reads a worker address"
+    assert at < min(users)
+    for i in users:
+        text = json.dumps(steps[i])
+        assert text.count(".outputs.worker") == text.count(
+            "steps.tutorial-workers.outputs.worker"
+        ), steps[i]["name"]
+
+
+def test_a_red_probe_leg_uploads_its_per_test_logs_outside_the_aggregator_pattern() -> None:
+    jobs = yaml.safe_load(PROBE.read_text(encoding="utf-8"))["jobs"]
+    pattern = next(
+        step["with"]["pattern"]
+        for step in jobs["aggregate"]["steps"]
+        if "download-artifact" in step.get("uses", "")
+    )
+    uploads = [
+        step for step in jobs["probe-file"]["steps"] if "upload-artifact" in step.get("uses", "")
+    ]
+    logs = [s for s in uploads if s["with"]["path"] == "packages/e2e-tests/reports/bridge-logs/"]
+    assert len(logs) == 1
+    assert "failure()" in logs[0]["if"]
+    assert not fnmatch.fnmatch(logs[0]["with"]["name"], pattern)
+    results = [s for s in uploads if fnmatch.fnmatch(s["with"]["name"], pattern)]
+    assert len(results) == 1

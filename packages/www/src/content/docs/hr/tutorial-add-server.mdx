@@ -1,0 +1,57 @@
+---
+title: "Dodavanje prvog poslužitelja"
+description: "Registrirajte svoj prvi poslužitelj pomoću alata rdc, pripremite ga i saznajte kako rdc radi s Rediacc agentom na poslužitelju."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: hr
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: dodavanje prvog poslužitelja](/assets/tutorials/tutorial-add-server.cast)
+
+# Dodavanje prvog poslužitelja
+
+Dva alata: `rdc` na vašem prijenosnom računalu i Rediacc agent na poslužitelju. To je cijela arhitektura sustava Rediacc. Zato prije dodavanja poslužitelja pogledajte kako se povezuju.
+
+## Zašto dva alata?
+
+![rdc na prijenosnom računalu, Rediacc agent na poslužitelju, između njih SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** je CLI na vašem prijenosnom računalu. Ovdje upisujete naredbe.
+- **Rediacc agent** radi na poslužitelju. Brine se za šifriranje, Docker i izolaciju.
+
+Kad lokalno pokrenete naredbu, `rdc` se povezuje preko SSH-a i na poslužitelju izvodi odgovarajuću operaciju. Na poslužitelje se nikad ne prijavljujete ručno preko SSH-a. `rdc` to radi umjesto vas.
+
+## 1. korak: registrirajte poslužitelj
+
+<TutorialStep number={1} />
+
+`rdc config init` nije potreban. Konfiguracijska datoteka stvara se automatski pri prvoj upotrebi, a `rdc` koristi vaš standardni ključ `~/.ssh`. Odabir ključa namjerno je sveden na najmanju mjeru: ako vam treba prosljeđivanje agenta ili posredni host (jump host), postavite ih kao i obično u `~/.ssh/config`; `rdc` će ih koristiti.
+
+## 2. korak: pripremite ga
+
+<TutorialStep number={2} />
+
+Poslužitelj je spreman za hostiranje repozitorija.
+
+## Gdje se nalazi konfiguracija
+
+CLI sve pohranjuje u `~/.config/rediacc/rediacc.json`, jednu običnu JSON datoteku:
+
+<TutorialStep number={3} />
+
+U toj su jednoj datoteci vaši strojevi, SSH ključ i vjerodajnice za šifriranje. Kopirajte je na drugo prijenosno računalo i odande možete upravljati istim poslužiteljima.
+
+## Više konfiguracija
+
+Možete imati više konfiguracija, po jednu za svako okruženje (produkcija, staging, razvoj), i prebacivati se među njima zastavicom `--config` uz bilo koju naredbu. Pogledajte [postavljanje više konfiguracija](/hr/docs/setup#multiple-configs).
+
+---
+
+Dalje: [Stvaranje prvog repozitorija](/hr/docs/tutorial-create-repo).

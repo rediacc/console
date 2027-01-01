@@ -38,6 +38,8 @@ new is refused, which is the same shrink-only contract the CI gate runs under.
 
 WARNINGS NEVER BLOCK. Nine of the eighteen rules are advisory and several more are `severity: warning` (R7's absolutes, R11's imperatives). Those are printed and allowed. Only `severity: error` refuses.
 
+THE SCOPE IS THE GATE'S CORPUS, ASKED OF THE SAME PREDICATE. `_in_scope` calls the engine's `admitted` (`include` minus `exclude_dirs`), the answer `check_prose_style.py check <path>` gives, and the path it is asked about is the path INSIDE the tree the edit lands in: a writer's lease under `<main>/.claude/worktrees/<id>` is judged like the checkout it was cut from, not by a path that carries the lease prefix.
+
 OUT-OF-SCOPE FILES PASS SILENTLY. `.sh` is not scanned at all (this repository's shell surface is shrinking under a migration and will not outlive the effort of teaching a linter its comment syntax), `packages/www` is excluded (217 translated, hash-pinned files whose English is the source of twelve derived locales), and `private/` is excluded (four git submodules, other
 repositories).
 
@@ -45,12 +47,15 @@ IT FAILS OPEN, LOUDLY. If the engine cannot be imported -- a moved `.ci`, a brok
 because "the operator never learns what was not asked".
 """
 
-import fnmatch
 import os
 import pathlib
 import sys
+from typing import Any
 
-from rediacc_hooks import hookio
+from rediacc_hooks import commit_policy, hookio
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_prose_style_edit", "EDGE_CASES")
 
 CHAIN = "pre-edit"
 OWN_SUITE = True
@@ -93,139 +98,6 @@ takes an explicit marker on that line: <!-- style-ok --> in markdown,
 never to get past this hook.
 """
 
-EDGE_CASES = [
-    # The two shapes this guard exists for, on a file it is in scope for.
-    (
-        "a write whose prose addresses the reader",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "docs/new.md", "content": "Did you run the tests?\n"},
-        },
-    ),
-    (
-        "an edit whose new_string says I",
-        {
-            "tool_name": "Edit",
-            "tool_input": {"file_path": "docs/new.md", "new_string": "I think this is wrong.\n"},
-        },
-    ),
-    # CONTROLS: the same bytes, rewritten, must pass untouched.
-    (
-        "the rewritten sentence passes",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "docs/new.md", "content": "Have the tests been run?\n"},
-        },
-    ),
-    (
-        "the ownership exception is allowed",
-        {
-            "tool_name": "Write",
-            "tool_input": {
-                "file_path": "docs/new.md",
-                "content": "My mistake; a fix is on the way.\n",
-            },
-        },
-    ),
-    # SCOPE: a shell script is not scanned at all.
-    (
-        "a .sh file is out of scope entirely",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "scripts/x.sh", "content": "# Did you run the tests?\n"},
-        },
-    ),
-    (
-        "packages/www is linted like every other tree",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "packages/www/src/a.md", "content": "Did you run it?\n"},
-        },
-    ),
-    (
-        "a submodule path is excluded",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "private/renet/README.md", "content": "Did you run it?\n"},
-        },
-    ),
-    # EXTRACTION: the violation is inside a fence, an inline code span, a blockquote and a `bad:` exemplar. None of those is prose.
-    (
-        "a fenced block is not prose",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "docs/new.md", "content": "```\nDid you run it?\n```\n"},
-        },
-    ),
-    (
-        "an inline code span is not prose",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "docs/new.md", "content": "The flag is `you` here.\n"},
-        },
-    ),
-    (
-        "a quotation is somebody else's words",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "docs/new.md", "content": "> Did you run it?\n"},
-        },
-    ),
-    (
-        "a bad: exemplar carries its violation on purpose",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "docs/new.md", "content": "bad: Did you run it?\n"},
-        },
-    ),
-    (
-        "the explicit marker exempts the line",
-        {
-            "tool_name": "Write",
-            "tool_input": {
-                "file_path": "docs/new.md",
-                "content": "Did you run it? <!-- style-ok -->\n",
-            },
-        },
-    ),
-    # SEVERITY: a warning-only rule prints and allows.
-    (
-        "an absolute is a warning, not a block",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "docs/new.md", "content": "That will never work.\n"},
-        },
-    ),
-    # A code file contributes only its COMMENTS.
-    (
-        "a python comment is prose",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "scripts/x.py", "content": "x = 1  # Did you run it?\n"},
-        },
-    ),
-    (
-        "a python STRING is not",
-        {
-            "tool_name": "Write",
-            "tool_input": {"file_path": "scripts/x.py", "content": "x = 'did you run it'\n"},
-        },
-    ),
-    # A MultiEdit-shaped payload, and the degenerate ones.
-    (
-        "the edits[] collector is read",
-        {
-            "tool_name": "MultiEdit",
-            "tool_input": {
-                "file_path": "docs/new.md",
-                "edits": [{"new_string": "Did you run it?"}],
-            },
-        },
-    ),
-    ("no file path at all", {"tool_name": "Write", "tool_input": {"content": "Did you run it?"}}),
-    ("no content at all", {"tool_name": "Write", "tool_input": {"file_path": "docs/new.md"}}),
-]
-
 
 def _engine(root):
     """Import the prose-style engine, restoring `sys.path` on the way out.
@@ -246,8 +118,24 @@ def _engine(root):
     return prose_style
 
 
+def _owning_tree(landed, root):
+    """The tree an edit lands in: the lease it sits in (`commit_policy.lease_root`, the predicate the lease guards share), else `root`.
+
+    A LEASE IS ITS OWN TREE, AND ITS FILES ARE JUDGED BY THEIR PATH INSIDE IT. The hook runs from the main checkout while a writer edits `<main>/.claude/worktrees/<id>/private/renet/pkg/x/y.go`, and read against the main root that is `.claude/worktrees/<id>/private/renet/pkg/x/y.go`: the gate's `exclude_dirs` entry `private/renet` names a directory at the top of a tree, never matched, and a Go comment the gate never scans was refused (R19) while `check_prose_style.py check` on the same file said "outside the prose corpus". The baseline is keyed on the repo-relative path too, so the prefix also turned every baselined finding of a lease edit into a new one.
+
+    THE NEAREST EXISTING DIRECTORY ASKS, because `lease_root` runs git from the directory it is given and a Write may name a directory that does not exist yet. A path with no lease holder in it costs no subprocess.
+    """
+    directory = os.path.dirname(landed)
+    while directory and not os.path.isdir(directory):
+        parent = os.path.dirname(directory)
+        if parent == directory:
+            return os.path.realpath(str(root))
+        directory = parent
+    return (commit_policy.lease_root(directory) if directory else "") or os.path.realpath(str(root))
+
+
 def _relative(root, file_path, cwd=None):
-    """The repo-relative path, or "" when the edit is outside the tree.
+    """The path relative to the tree the edit lands in, or a `..` path when that tree is not this repository's.
 
     An edit to `/tmp/scratch.md` is not this repository's prose and is not this guard's business. Returning a `../..` path for it is deliberate too: the caller's `_in_scope` refuses anything starting with `..`, and the baseline is keyed on repo-relative paths, so an invented `../` prefix that got through would silently miss every baseline entry and turn legacy debt into a block.
 
@@ -265,34 +153,21 @@ def _relative(root, file_path, cwd=None):
     try:
         # Where the edit LANDS (`hookio.landing`, review 9c6817f3.1-.4 sweep): `normpath` removed a `..` before the link in front of it was followed, so a link into the tree followed by `..` was judged outside it and allowed.
         landed = hookio.landing(file_path, cwd or str(root), str(root))[0]
-        return os.path.relpath(landed, os.path.realpath(str(root)))
+        return os.path.relpath(landed, _owning_tree(landed, root))
     except ValueError:
         return ""
 
 
 def _in_scope(engine, globals_, rel):
-    """Whether an edited file is scanned at all.
+    """Whether an edited file is scanned at all: the gate's own corpus, `engine.admitted` (`include` minus `exclude_dirs`), the question `check_prose_style.py check <path>` answers.
 
-    SUFFIX ALONE IS NOT ENOUGH, since `.json` widened `include` to two directories (`.ci/config/*.json`, `.ci/policy/*.json`) rather than every tracked `.json` -- the 740-finding flood a whole-tree `.json` scan would produce, most of it translated CLI copy where second person is the correct register. `SCOPE_BY_SUFFIX` answers "what SCANNER", `include` answers "which FILES"; a
-    suffix present in the first without being checked against the second would scan every `.json` in the tree the moment `discover()`'s own corpus wants only two directories of it.
+    ONE PREDICATE, NOT A SECOND COPY OF ITS LISTS. This guard once carried its own `include` and `exclude_dirs` walk plus a suffix test, and a corpus change made in the engine (a bare name pruned at every depth, an empty `include` admitting nothing) would have reached the gate and not the hook. A suffix with no scanner needs no test of its own: `run` lints it under the `markdown` scope exactly as the gate does.
+
+    A `..` PATH IS NEVER IN SCOPE, since `_relative` answers it for a file outside every tree of this repository.
     """
     if not rel or rel.startswith(".."):
         return False
-    fixed = rel.replace(os.sep, "/")
-    suffix = os.path.splitext(fixed)[1]
-    if suffix not in engine.SCOPE_BY_SUFFIX:
-        return False
-    patterns = tuple(globals_.get("include") or ())
-    if patterns and not any(fnmatch.fnmatchcase(fixed, pat) for pat in patterns):
-        return False
-    parts = pathlib.PurePosixPath(fixed).parts
-    skip = set(globals_.get("exclude_dirs") or ())
-    joined = ""
-    for part in parts[:-1]:
-        joined = "%s/%s" % (joined, part) if joined else part
-        if part in skip or joined in skip:
-            return False
-    return True
+    return engine.admitted(rel, globals_)
 
 
 def run(ev):
@@ -337,8 +212,8 @@ def run(ev):
         return hookio.ALLOW
 
     baseline = engine.load_baseline(root) or {}
-    errors = []
-    warnings = []
+    errors: list[Any] = []
+    warnings: list[Any] = []
     carried = 0
     for finding in findings:
         if finding.fid in baseline:

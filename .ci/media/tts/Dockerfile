@@ -20,7 +20,7 @@
 # so a container and the host, or two containers, each take their OWN lease and both load
 # VoxCPM. Two VoxCPM jobs do not degrade, they OOM. The runner MUST bind-mount a shared
 # lock path and set MEDIA_GPU_LOCK_FILE to it. See .ci/media/tools/run-in-tts.sh.
-ARG CUDA_TAG=13.0.1-runtime-ubuntu24.04
+ARG CUDA_TAG=13.5.1-runtime-ubuntu24.04
 FROM nvidia/cuda:${CUDA_TAG}
 
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1
@@ -52,18 +52,33 @@ RUN set -eu; \
 # supplies only SOURCE. That is what makes the container the unit of portability rather
 # than a GPU-capable shell that still needs the host to be correct.
 ENV VIRTUAL_ENV=/opt/venv PATH=/opt/venv/bin:$PATH
-RUN python3 -m venv "$VIRTUAL_ENV" && pip install --no-cache-dir --upgrade pip
+RUN python3 -m venv "$VIRTUAL_ENV" && pip install --no-cache-dir "pip==26.3.1"
 
+# THE STACK IS A LOCK, INSTALLED WITHOUT RESOLVING. tts-lock.txt is the exact package set
+# of the image the English batch narrates with (its header says where every version comes
+# from and why a resolve, even a constrained one, cannot produce it). --no-deps makes the
+# install a copy of that list: no backtracking, and no version that was not in it.
+#
+# The project itself goes in last, also --no-deps, and then its OWN requirements (the
+# base list and the [tts] extra) are checked against what got installed, so a pyproject
+# pin that drifts from the lock fails the build instead of passing unnoticed. qwen-tts is
+# in the lock (0.1.1, the legacy engine); installing it in a second resolve is what used to
+# drag transformers to 4.57.3.
+COPY tts-lock.txt /tmp/tts-lock.txt
 COPY generative-pyproject.toml /tmp/gen/pyproject.toml
-# SEQUENTIALLY, not in one pip invocation. Installing the package and qwen-tts together
-# makes pip resolve them JOINTLY and it fails: "Cannot install None, qwen-tts==0.0.2,
-# rediacc-generative and rediacc-generative[tts]==0.2.0 because these package versions
-# have conflicting dependencies". Measured 2026-08-27. The host run.sh has always done
-# these as separate commands and lands qwen-tts 0.1.1; this mirrors that order.
 RUN mkdir -p /tmp/gen/src/tutorial_tts && touch /tmp/gen/src/tutorial_tts/__init__.py \
-    && pip install --no-cache-dir "/tmp/gen[tts]" \
-    && pip install --no-cache-dir qwen-tts \
-    && rm -rf /tmp/gen
+    && pip install --no-cache-dir --no-deps -r /tmp/tts-lock.txt \
+    && pip install --no-cache-dir --no-deps "/tmp/gen" \
+    && python3 -c "import importlib.metadata as m; from packaging.requirements import Requirement; reqs = [Requirement(r) for r in m.requires('rediacc-generative')]; bad = [f'{r} (installed {m.version(r.name)})' for r in reqs if (r.marker is None or r.marker.evaluate({'extra': 'tts'})) and not r.specifier.contains(m.version(r.name), prereleases=True)]; assert not bad, bad; print('pyproject [tts] agrees with tts-lock.txt')" \
+    && rm -rf /tmp/gen /tmp/tts-lock.txt \
+    && (pip check || true)
+
+# English narrates on Ming-3.0-tts (UK_Charlotte). Its runtime is a git repository, not a
+# package, so the pin is the commit; transformers stays 4.57.6 (qwen_asr needs it in the
+# same process) and the engine's patch_full_decode_mask covers the decode-mask difference.
+ARG MING_TTS_COMMIT=c88c023ea6ccc08fd1e7a1d289cb6246c21deff1
+RUN git clone https://github.com/inclusionAI/Ming-3.0-tts.git /opt/ming-tts \
+    && git -C /opt/ming-tts checkout --detach "$MING_TTS_COMMIT" && rm -rf /opt/ming-tts/.git
 
 # Fail the BUILD if the stack cannot import, rather than discovering it mid-narration.
 # The full set the bridge needs, not just torch: qwen_asr backs caption alignment,
@@ -71,17 +86,17 @@ RUN mkdir -p /tmp/gen/src/tutorial_tts && touch /tmp/gen/src/tutorial_tts/__init
 # importable in the working host venv on 2026-08-27, so a failure here is an image
 # defect, not a moving target. torch.cuda is NOT probed here: a build has no GPU. That
 # check belongs at run time.
-RUN python3 -c "import torch, voxcpm, qwen_asr, qwen_tts, soundfile; print('torch', torch.__version__, 'tts stack ok')" \
+RUN python3 -c "import torch, voxcpm, qwen_asr, qwen_tts, soundfile; from qwen_asr import Qwen3ASRModel; import importlib.metadata as m; assert int(m.version('voxcpm').split('.')[0]) == 2, m.version('voxcpm'); print('torch', torch.__version__, 'voxcpm', m.version('voxcpm'), 'transformers', m.version('transformers'), 'tts stack ok')" \
+    && python3 -c "import sys; sys.path.insert(0, '/opt/ming-tts'); import ming_tts, pynini, x_transformers, diffusers; from audio_tokenizer.istft import ISTFTHead" \
     && command -v ffmpeg && command -v ffprobe && command -v sox
 
-# Model weights are NOT baked. openbmb/VoxCPM2 plus Qwen/Qwen3-ASR-1.7B are several GB and
-# belong in a named volume (or the bind-mounted host cache) at HF_HOME, so the image stays
+# Model weights are NOT baked. openbmb/VoxCPM2, inclusionAI/Ming-3.0-tts-0.5B,
+# Qwen/Qwen3-ASR-1.7B and Qwen/Qwen3-ForcedAligner-0.6B (~13 GB) live in a host directory that the launcher
+# bind-mounts at HF_HOME (private/generative/.models by default), so the image stays
 # rebuildable and the weights survive an image bump.
 #
-# Mode 1777 is load-bearing: the runner starts the container as the CALLING uid so
-# artifacts are not root-owned, but a fresh named volume is root-owned, and HF would die
-# on the first download with EACCES. Docker's copy-up applies this directory's mode to an
-# empty volume on first mount, which is what makes the named-volume path writable.
+# Mode 1777 keeps /models writable for the CALLING uid the runner starts the container as,
+# should it ever be used without a mount.
 RUN install -d -m 1777 /models
 ENV HF_HOME=/models
 WORKDIR /work

@@ -4,9 +4,6 @@ import { assertLandlockSelected } from '../src/utils/landlock';
 import { e2eRepoGuid } from '../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 
-// renet licenses a repository by its name and the account server signs UUIDs only, so every repository this suite creates or names is a GUID (src/utils/licence.ts).
-const TEST_REPOSITORY_NAME = e2eRepoGuid();
-
 /**
  * Container Operations Tests (11 functions)
  *
@@ -35,6 +32,7 @@ const TEST_PASSWORD = 'testpassword123';
 
 test.describe('Container Operations @bridge @landlock', () => {
   let runner: RenetFunctionsTestRunner;
+  // renet licenses a repository by its name and the account server signs UUIDs only, so every repository this suite creates is a GUID (src/utils/licence.ts).
   const testRepo = e2eRepoGuid();
   const testContainer = `nginx-ops-${Date.now()}`;
   const datastorePath = DEFAULT_DATASTORE_PATH;
@@ -258,7 +256,7 @@ test.describe('Container Operations @bridge @landlock', () => {
   test('proxy_acme_fix dry run reports collisions or names the missing proxy config', async () => {
     const result = await runner.proxyAcmeFix({ dryRun: true });
     // renet proxy acme-fix --json answers with a Result carrying `collisions` (exit 0), or fails (non-zero) naming config.env on a machine whose proxy has none. Anything else (an unknown function, a bad flag, a zero exit without the Result) is a regression.
-    const out = runner.getCombinedOutput(result);
+    const out = runner.getCombinedOutput(result).replaceAll('\\"', '"');
     if (result.code === 0) {
       expect(out).toMatch(/"collisions"/);
     } else {
@@ -452,7 +450,6 @@ test.describe
 test.describe('Container Error Handling @bridge', () => {
   let runner: RenetFunctionsTestRunner;
   const networkId = DEFAULT_NETWORK_ID;
-  const datastorePath = DEFAULT_DATASTORE_PATH;
 
   test.beforeAll(async () => {
     runner = RenetFunctionsTestRunner.forWorker();
@@ -463,7 +460,7 @@ test.describe('Container Error Handling @bridge', () => {
     if (!runner.isSuccess(setupResult)) {
       throw new Error(`daemon_setup failed: ${runner.getCombinedOutput(setupResult)}`);
     }
-    const startResult = await runner.daemonStart(undefined, undefined, networkId);
+    const startResult = await runner.daemonStart(networkId);
     if (!runner.isSuccess(startResult)) {
       throw new Error(`daemon_start failed: ${runner.getCombinedOutput(startResult)}`);
     }
@@ -477,26 +474,16 @@ test.describe('Container Error Handling @bridge', () => {
     const nonexistent = 'nonexistent-container-xyz-12345';
 
     // These operations should FAIL (not succeed) because container doesn't exist
-    const stopResult = await runner.containerStop(
-      nonexistent,
-      TEST_REPOSITORY_NAME,
-      datastorePath,
-      networkId
-    );
+    const stopResult = await runner.containerStop(nonexistent, undefined, undefined, networkId);
     expect(runner.isSuccess(stopResult)).toBe(false);
 
-    const logsResult = await runner.containerLogs(
-      nonexistent,
-      TEST_REPOSITORY_NAME,
-      datastorePath,
-      networkId
-    );
+    const logsResult = await runner.containerLogs(nonexistent, undefined, undefined, networkId);
     expect(runner.isSuccess(logsResult)).toBe(false);
 
     const inspectResult = await runner.containerInspect(
       nonexistent,
-      TEST_REPOSITORY_NAME,
-      datastorePath,
+      undefined,
+      undefined,
       networkId
     );
     expect(runner.isSuccess(inspectResult)).toBe(false);
@@ -506,8 +493,8 @@ test.describe('Container Error Handling @bridge', () => {
     const result = await runner.containerExec(
       'nonexistent-stopped-container',
       'echo test',
-      TEST_REPOSITORY_NAME,
-      datastorePath,
+      undefined,
+      undefined,
       networkId
     );
     // Should fail because container doesn't exist
@@ -517,8 +504,8 @@ test.describe('Container Error Handling @bridge', () => {
   test('container_pause on nonexistent container should handle gracefully', async () => {
     const result = await runner.containerPause(
       'nonexistent-paused-container',
-      TEST_REPOSITORY_NAME,
-      datastorePath,
+      undefined,
+      undefined,
       networkId
     );
     // Should fail because container doesn't exist
@@ -527,12 +514,7 @@ test.describe('Container Error Handling @bridge', () => {
 
   test('container with special characters in name should handle correctly', async () => {
     // Valid container name with underscores and numbers - but container doesn't exist
-    const result = await runner.containerStart(
-      'special-name_123',
-      TEST_REPOSITORY_NAME,
-      datastorePath,
-      networkId
-    );
+    const result = await runner.containerStart('special-name_123', undefined, undefined, networkId);
     // Should fail because container doesn't exist
     expect(runner.isSuccess(result)).toBe(false);
   });
@@ -574,16 +556,20 @@ test.describe('Multiple Container Operations @bridge @landlock', () => {
     const rediaccfile = runner.readFixture('bridge/Rediaccfile.nginx');
     await runner.writeFileToRepository(repositoryName, 'Rediaccfile', rediaccfile, datastorePath);
 
-    // 4. Write docker-compose with TWO containers
+    // 4. Write docker-compose with TWO containers. They only have to run: two servers of one app that listen on every address would take the port from each other, and one would end.
     const dockerCompose = `services:
   nginx1:
     image: nginx:alpine
     container_name: ${container1}
     network_mode: "\${REDIACC_NETWORK_MODE:-bridge}"
+    init: true
+    command: ["sleep", "infinity"]
   nginx2:
     image: nginx:alpine
     container_name: ${container2}
     network_mode: "\${REDIACC_NETWORK_MODE:-bridge}"
+    init: true
+    command: ["sleep", "infinity"]
 `;
     await runner.writeFileToRepository(
       repositoryName,

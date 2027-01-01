@@ -1,0 +1,64 @@
+---
+title: "Overvågning"
+description: "Se dine serveres sundhed og repositoryernes status direkte fra din bærbare med rdc machine-kommandoerne."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: da
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Overvågning](/assets/tutorials/tutorial-monitoring.cast)
+
+# Overvågning
+
+Din app er udrullet og sikkerhedskopieret. Nu skal den holdes sund. Det er det, rdc gør. `rdc` giver dig det fulde billede af enhver server (sundhed, containere, repositories) fra din bærbare.
+
+## Tre ting, du kan kontrollere
+
+![Sundhed, containere, repositories](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Sundhed: oplysninger om systemet
+
+<TutorialStep number={1} />
+
+Du ser systemets oppetid, diskforbruget og lagerpladsens status. Er der noget galt, får du øje på det.
+
+## Containere
+
+<TutorialStep number={2} />
+
+Du får navn, status, sundhed, CPU og hukommelse for hver container samt det repository, den hører til.
+
+## Repositories
+
+<TutorialStep number={3} />
+
+Du ser hvert repository: dets størrelse, monteringsstatus, Docker-status og diskforbrug.
+
+## Det hele på én gang
+
+<TutorialStep number={4} />
+
+`rdc machine status` uden flag giver dig det fulde billede: oplysninger om systemet, repositories og containere. Tilføj `--system`, `--containers`, `--repositories`, `--services`, `--network` eller `--block-devices` for at indsnævre til netop det afsnit.
+
+## Lokalt tjek
+
+`rdc doctor` kontrollerer din lokale opsætning (Node, SSH-nøgle, Rediacc-agenten, Docker) uafhængigt af en bestemt server:
+
+<TutorialStep number={5} />
+
+## Det vigtigste er klaret
+
+Nu kan du installere, konfigurere, udrulle, forke, gå i drift, slå autostart til, sikkerhedskopiere og overvåge: alt sammen fra din terminal, alt sammen på dine egne servere.
+
+Det avancerede spor begynder nu: versionér dine repositories som kode.
+
+---
+
+Næste: [Branching: commit og tilbagerulning](/da/docs/tutorial-branching).

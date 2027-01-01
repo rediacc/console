@@ -34,8 +34,7 @@
  *   tsx scripts/gates/check-locale-config-divergence.ts [--root <dir>] [--selftest]
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n cross-locale
+ * step: Locale config divergence
  * needs: node, submodules
  * lane: quality-i18n
  * ---- end gate ----
@@ -46,7 +45,8 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
+import { isKnownLocale, isSiteLocale, KNOWN_LOCALES, SITE_LOCALES } from '@rediacc/locales';
+import { controlRecorder, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -56,14 +56,13 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
  * as scripts/gates/check-i18n-cross-locale.ts, and for the same reason: a root that is not in
  * the table is indistinguishable in the output from a root that is clean.
  *
- * The three non-www roots hold ZERO non-string leaves today, so they contribute no
- * comparisons. They are scanned anyway: the day someone adds a flag to the CLI catalogs is
+ * The two account roots hold ZERO non-string leaves today, so they contribute no
+ * comparisons. They are scanned anyway: the day someone adds a flag to the portal catalogs is
  * the day this gate needs to already be watching them, and a root added later is a root
  * that was unwatched in between.
  */
 const LOCALE_ROOTS: readonly { root: string; layout: 'dir' | 'flat' }[] = [
   { root: 'packages/www/src/i18n/translations', layout: 'flat' },
-  { root: 'packages/cli/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/web/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/src/i18n/locales', layout: 'dir' },
 ];
@@ -134,8 +133,13 @@ export function findConfigDivergence(
   const catalogs = localeCatalogs(root, layout);
 
   // The locale universe is @rediacc/locales, never readdirSync. A stray directory would otherwise be compared against English and reported as twelve divergences, and a missing one would be silently skipped -- the second is the dangerous half.
-  for (const locale of catalogs.keys()) {
+  for (const locale of [...catalogs.keys()]) {
     if (!isSiteLocale(locale)) {
+      // A language of the list that is still hidden may have files already; it is compared once it opens.
+      if (isKnownLocale(locale)) {
+        catalogs.delete(locale);
+        continue;
+      }
       throw new Error(
         `"${locale}" under ${root} is not a site locale.\n` +
           `Site locales come from @rediacc/locales: ${SITE_LOCALES.join(', ')}.`
@@ -191,14 +195,7 @@ export function findConfigDivergence(
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-config-'));
   const CLEAN = {
@@ -265,9 +262,16 @@ function selftest(): boolean {
       return e;
     }
   };
-  fs.writeFileSync(path.join(root, 'nl.json'), JSON.stringify(TRANSLATED));
+  fs.writeFileSync(path.join(root, 'xx.json'), JSON.stringify(TRANSLATED));
   check('a catalog that is not a site locale is a hard error', throwsWith(scan) instanceof Error);
-  fs.rmSync(path.join(root, 'nl.json'));
+  fs.rmSync(path.join(root, 'xx.json'));
+
+  const hidden = KNOWN_LOCALES.find((code) => !isSiteLocale(code));
+  if (hidden) {
+    fs.writeFileSync(path.join(root, `${hidden}.json`), '{}');
+    check('a hidden language of the list is not refused', throwsWith(scan) === null);
+    fs.rmSync(path.join(root, `${hidden}.json`));
+  }
 
   fs.rmSync(path.join(root, 'ko.json'));
   check(
@@ -276,11 +280,7 @@ function selftest(): boolean {
   );
 
   fs.rmSync(root, { recursive: true, force: true });
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return summarizeControls(cases) === 0;
 }
 
 function main(): void {

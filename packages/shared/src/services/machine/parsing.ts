@@ -347,4 +347,4 @@ export function getMachineNetworkInterfaces(machine: MachineWithVaultStatus): Ne
 }
 
 // Health check utilities are in a separate file to keep this file manageable.
-export { getMachineHealth, type MachineHealthResult } from './parsing-health.js';
+export { dockerWaitOf, getMachineHealth, type MachineHealthResult } from './parsing-health.js';

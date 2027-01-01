@@ -34,9 +34,22 @@ function parseStructuredLine(line: string): RenetLicenseFailure | null {
   return null;
 }
 
+/**
+ * The refusal as the status of a job has it: `LICENSE_REQUIRED: <reason>: <message>`. A function that renet refuses inside the
+ * process of its job, before any command of its own runs, leaves only this text.
+ */
+const IN_JOB_STATUS = new RegExp(`^${RENET_LICENSE_REQUIRED_CODE}: ([a-z_]+)(?:: (.*))?$`, 's');
+
+function parseStatusError(error: string | undefined): RenetLicenseFailure | null {
+  const [, reason, message] = IN_JOB_STATUS.exec(error?.trim() ?? '') ?? [];
+  return reason === undefined ? null : { code: RENET_LICENSE_REQUIRED_CODE, reason, message };
+}
+
+/** The license refusal of a failed run. `error`: that of the run itself, never a line of what it printed. */
 export function parseRenetLicenseFailure(
   stderr?: string,
-  stdout?: string
+  stdout?: string,
+  error?: string
 ): RenetLicenseFailure | null {
   for (const chunk of [stderr, stdout]) {
     if (!chunk) continue;
@@ -51,7 +64,7 @@ export function parseRenetLicenseFailure(
     }
   }
 
-  return null;
+  return parseStatusError(error);
 }
 
 // A Map rather than a bare index access, so "not registered" is expressible. `Record<string, T>` types every index access as always-present, which makes the undefined case unwritable without lying to the type checker, and it is exactly the case callers must distinguish from tier 'none'.
@@ -127,8 +140,8 @@ const TAG_TARGETED_PROVISIONING_FUNCTIONS: ReadonlySet<string> = new Set([
  *
  * The class is derived from renet's tier map rather than restated: `create` is
  * exactly the tier renet gives to verbs that bring a repository into existence.
- * Today that resolves to `repository_create`, `repository_fork` and
- * `repository_commit`; if renet adds another create-shaped repository verb,
+ * Today that resolves to `repository_create`, `repository_fork`,
+ * `repository_commit` and `repository_install`; if renet adds another create-shaped repository verb,
  * this follows without an edit here.
  *
  * The one subtraction is the metadata-only set above: create-tier is renet's
@@ -142,6 +155,11 @@ export function isRepoProvisioningFunction(functionName: string): boolean {
     !METADATA_ONLY_CREATE_TIER_FUNCTIONS.has(functionName)
   );
 }
+
+/** The one verb that makes an app and a copy of it in the same job, so it needs a license for each. The copy is named by `params.copy_guid`. */
+const INSTALL_FUNCTION = 'repository_install';
+
+export const makesTestCopy = (functionName: string): boolean => functionName === INSTALL_FUNCTION;
 
 /** The chunk-store read verbs: restore, restore of one path, and browse of a stored snapshot. */
 const RESTORE_LICENSE_FUNCTIONS: ReadonlySet<string> = new Set([

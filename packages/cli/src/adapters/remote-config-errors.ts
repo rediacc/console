@@ -5,7 +5,12 @@
  */
 
 import { t } from '../i18n/index.js';
-import { ConfigServerError } from '../services/config/config-server-client.js';
+import { getEffectiveConfigName, rdcCommand } from '../services/config/config-name.js';
+import {
+  type ConfigConflictHead,
+  type ConfigMovedTarget,
+  ConfigServerError,
+} from '../services/config/config-server-client.js';
 import type { RemoteConfig } from '../types/index.js';
 
 // ─── Error Classes ──────────────────────────────────────────────────────
@@ -27,8 +32,13 @@ export class RemoteAuthError extends Error {
 
 /** The token is past its lifetime, or this device holds none at all. */
 export class RemoteTokenExpiredError extends RemoteAuthError {
-  constructor() {
-    super('token_expired', t('commands.config.remote.tokenExpired'));
+  constructor(public readonly configName: string = getEffectiveConfigName()) {
+    super(
+      'token_expired',
+      t('commands.vault.tokenExpired', {
+        cmd: rdcCommand('vault enable', configName),
+      })
+    );
     this.name = 'RemoteTokenExpiredError';
   }
 }
@@ -39,8 +49,13 @@ export class RemoteTokenExpiredError extends RemoteAuthError {
  * (the enabling browser, before the device-token fix) fails here.
  */
 export class RemoteTokenIpMismatchError extends RemoteAuthError {
-  constructor() {
-    super('ip_mismatch', t('commands.config.remote.tokenIpMismatch'));
+  constructor(public readonly configName: string = getEffectiveConfigName()) {
+    super(
+      'ip_mismatch',
+      t('commands.vault.tokenIpMismatch', {
+        cmd: rdcCommand('vault enable', configName),
+      })
+    );
     this.name = 'RemoteTokenIpMismatchError';
   }
 }
@@ -51,22 +66,23 @@ const AUTH_REASON_RE = /Config auth failed: ([a-z_]+)/;
 const UNSTATED_AUTH_REASON = 'unauthorized';
 
 /** Map a 401 onto the error for the server's stated reason. */
-function remoteAuthErrorFor(serverMessage: string): RemoteAuthError {
+function remoteAuthErrorFor(serverMessage: string, configName: string): RemoteAuthError {
+  const cmd = rdcCommand('vault enable', configName);
   const reason = AUTH_REASON_RE.exec(serverMessage)?.[1];
   switch (reason) {
     case 'token_expired':
-      return new RemoteTokenExpiredError();
+      return new RemoteTokenExpiredError(configName);
     case 'ip_mismatch':
-      return new RemoteTokenIpMismatchError();
+      return new RemoteTokenIpMismatchError(configName);
     case 'token_exhausted':
-      return new RemoteAuthError(reason, t('commands.config.remote.tokenExhausted'));
+      return new RemoteAuthError(reason, t('commands.vault.tokenExhausted', { cmd }));
     case 'invalid_token':
     case 'decryption_failed':
-      return new RemoteAuthError(reason, t('commands.config.remote.tokenInvalid'));
+      return new RemoteAuthError(reason, t('commands.vault.tokenInvalid', { cmd }));
     default:
       return new RemoteAuthError(
         reason ?? UNSTATED_AUTH_REASON,
-        t('commands.config.remote.tokenRejected', { reason: serverMessage })
+        t('commands.vault.tokenRejected', { reason: serverMessage, cmd })
       );
   }
 }
@@ -77,9 +93,65 @@ function remoteAuthErrorFor(serverMessage: string): RemoteAuthError {
  * so no client-side guess is layered on top.
  */
 export class RemoteVersionConflictError extends Error {
-  constructor(serverMessage: string) {
+  constructor(
+    serverMessage: string,
+    /** The server's head the 409 reported (D2), absent when the body named none. */
+    public readonly head?: ConfigConflictHead
+  ) {
     super(serverMessage);
     this.name = 'RemoteVersionConflictError';
+  }
+}
+
+/**
+ * The server refused a create (HTTP 409 `config_exists_for_team`): the organization allows one
+ * config per team and this team already holds `existingConfigId`, which the caller can attach to.
+ */
+export class RemoteConfigExistsForTeamError extends Error {
+  constructor(
+    public readonly existingConfigId: string,
+    serverMessage: string
+  ) {
+    super(serverMessage);
+    this.name = 'RemoteConfigExistsForTeamError';
+  }
+}
+
+/**
+ * The server refused a name (HTTP 409 `config_name_taken`): another config of the team holds it,
+ * and `existingConfigId` names that config.
+ */
+export class RemoteConfigNameTakenError extends Error {
+  constructor(
+    public readonly existingConfigId: string,
+    serverMessage: string
+  ) {
+    super(serverMessage);
+    this.name = 'RemoteConfigNameTakenError';
+  }
+}
+
+/**
+ * The server answered a pull or push with 409 `config_moved` (PLAN-config-modes D6): team
+ * isolation moved the config into `moved.storeId`. `repointed` is true when this device holds a
+ * slot there and its pointer now names the new store; false when it holds none, in which case the
+ * pointer is left alone and the message carries the one `rdc vault enable` line that enrols it.
+ * Either way the request itself was not served, so the command exits non-zero.
+ */
+export class RemoteConfigMovedError extends Error {
+  constructor(
+    public readonly moved: ConfigMovedTarget,
+    public readonly repointed: boolean,
+    configName: string
+  ) {
+    super(
+      t(repointed ? 'commands.vault.configMovedRepointed' : 'commands.vault.configMovedEnrol', {
+        config: configName,
+        store: moved.storeId,
+        cmd: rdcCommand('vault enable', configName),
+      })
+    );
+    this.name = 'RemoteConfigMovedError';
   }
 }
 
@@ -95,9 +167,10 @@ export class RemotePreconditionError extends Error {
     public readonly paths: string[]
   ) {
     super(
-      t('commands.config.remote.preconditionFailed', {
+      t('commands.vault.preconditionFailed', {
         config: configName,
         paths: paths.length > 0 ? paths.join(', ') : '-',
+        cmd: rdcCommand('vault refresh', configName),
       })
     );
     this.name = 'RemotePreconditionError';
@@ -113,6 +186,23 @@ export class RemoteRollbackError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'RemoteRollbackError';
+  }
+}
+
+/**
+ * The server holds the config in an envelope older than v5, which no client opens (the clean break
+ * of PLAN-config-unlock-security Design E5). `storedVersion` is the config version the server holds;
+ * `vault enable` re-seals this device's cached copy over it when the cache is at that same version.
+ * The credentials worked (the CEK was derived), so this is never a lost enrollment.
+ */
+export class RemoteEnvelopeTooOldError extends Error {
+  constructor(
+    public readonly envelopeVersion: unknown,
+    public readonly storedVersion: number,
+    message: string
+  ) {
+    super(message);
+    this.name = 'RemoteEnvelopeTooOldError';
   }
 }
 
@@ -133,8 +223,8 @@ export class RemoteUnreachableError extends Error {
     const status = serverStatusOf(cause);
     super(
       status === undefined
-        ? t('commands.config.remote.unreachable', { server: apiUrl })
-        : t('commands.config.remote.serverFailed', { server: apiUrl, status }),
+        ? t('commands.vault.unreachable', { server: apiUrl })
+        : t('commands.vault.serverFailed', { server: apiUrl, status }),
       { cause }
     );
     this.name = 'RemoteUnreachableError';
@@ -163,7 +253,7 @@ function serverStatusOf(error: unknown): number | undefined {
  */
 export class RemoteTeamForbiddenError extends Error {
   constructor(public readonly configName: string) {
-    super(t('commands.config.remote.teamForbidden', { config: configName }));
+    super(t('commands.vault.teamForbidden', { config: configName }));
     this.name = 'RemoteTeamForbiddenError';
   }
 }
@@ -177,7 +267,13 @@ export class RemoteTeamNotFoundError extends Error {
     public readonly configName: string,
     public readonly teamId: string | undefined
   ) {
-    super(t('commands.config.remote.teamNotFound', { config: configName, team: teamId ?? '-' }));
+    super(
+      t('commands.vault.teamNotFound', {
+        config: configName,
+        team: teamId ?? '-',
+        cmd: rdcCommand('vault enable', configName),
+      })
+    );
     this.name = 'RemoteTeamNotFoundError';
   }
 }
@@ -197,8 +293,8 @@ export class RemoteWriteFailedClosedError extends Error {
     const status = findUnreachable(cause)?.status;
     super(
       status === undefined
-        ? t('commands.config.remote.writeFailedClosed', { config: configName, server: apiUrl })
-        : t('commands.config.remote.writeFailedServerError', {
+        ? t('commands.vault.writeFailedClosed', { config: configName, server: apiUrl })
+        : t('commands.vault.writeFailedServerError', {
             config: configName,
             server: apiUrl,
             status,
@@ -221,7 +317,11 @@ export function findUnreachable(error: unknown): RemoteUnreachableError | undefi
   return undefined;
 }
 
-/** Error codes (Node net/undici) that mean the server was never reached. */
+/**
+ * Error codes (Node net/undici) of a server that is not answering. ECONNRESET, EPIPE and ETIMEDOUT can
+ * also end a request the server already received, so this set only picks the offline-cache read and the
+ * fail-closed write; it never decides that a request was not applied.
+ */
 const NETWORK_ERROR_CODES = new Set([
   'ECONNREFUSED',
   'ECONNRESET',
@@ -257,9 +357,25 @@ function isNetworkErrorNode(node: object): boolean {
   return node instanceof TypeError && /fetch failed/i.test(node.message);
 }
 
+/**
+ * This device holds no slot secret for the config. `enrolledHere` says whether this device enrolled
+ * it (the marker beside the token file): then the key is gone, likely after a restart; otherwise the
+ * device never held it, as with a config copied from another machine. A caller that cannot tell
+ * keeps the first wording.
+ */
 export class RemotePasskeySecretMissingError extends Error {
-  constructor() {
-    super(t('commands.config.remote.passkeySecretMissing'));
+  constructor(
+    public readonly configName: string = getEffectiveConfigName(),
+    public readonly enrolledHere: boolean = true
+  ) {
+    super(
+      t(
+        enrolledHere
+          ? 'commands.vault.passkeySecretMissing'
+          : 'commands.vault.passkeySecretNotEnrolled',
+        { cmd: rdcCommand('vault enable', configName) }
+      )
+    );
     this.name = 'RemotePasskeySecretMissingError';
   }
 }
@@ -273,8 +389,16 @@ export class RemotePasskeySecretMissingError extends Error {
  * again. `cause` keeps the refusal or decrypt failure it was diagnosed from.
  */
 export class RemoteStaleSlotError extends Error {
-  constructor(options?: { cause?: unknown }) {
-    super(t('commands.config.remote.staleSlot'), options);
+  constructor(
+    options?: { cause?: unknown },
+    public readonly configName: string = getEffectiveConfigName()
+  ) {
+    super(
+      t('commands.vault.staleSlot', {
+        cmd: rdcCommand('vault enable', configName),
+      }),
+      options
+    );
     this.name = 'RemoteStaleSlotError';
   }
 }
@@ -327,7 +451,7 @@ function classifyServerAnswer(
   remote: RemoteConfig,
   configName: string
 ): Error | undefined {
-  if (error.status === 401) return remoteAuthErrorFor(error.message);
+  if (error.status === 401) return remoteAuthErrorFor(error.message, configName);
   if (error.status === 403 && error.code === 'team_forbidden') {
     return new RemoteTeamForbiddenError(configName);
   }
@@ -341,12 +465,24 @@ function classifyServerAnswer(
 /** A 409, by its code. */
 function classifyConflict(error: ConfigServerError, configName: string): Error {
   switch (error.code) {
+    case 'config_moved':
+      return error.moved
+        ? new RemoteConfigMovedError(error.moved, error.moved.slot, configName)
+        : new RemoteVersionConflictError(error.message);
     // The refusal names the store's generation, newer than the one this push was sealed under.
     case 'stale_cek_generation':
-      return new RemoteStaleSlotError({ cause: error });
+      return new RemoteStaleSlotError({ cause: error }, configName);
     case 'precondition_failed':
       return new RemotePreconditionError(configName, error.mismatchedPaths ?? []);
+    case 'config_exists_for_team':
+      return error.existingConfigId
+        ? new RemoteConfigExistsForTeamError(error.existingConfigId, error.message)
+        : new RemoteVersionConflictError(error.message);
+    case 'config_name_taken':
+      return error.existingConfigId
+        ? new RemoteConfigNameTakenError(error.existingConfigId, error.message)
+        : new RemoteVersionConflictError(error.message);
     default:
-      return new RemoteVersionConflictError(error.message);
+      return new RemoteVersionConflictError(error.message, error.head);
   }
 }

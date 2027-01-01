@@ -37,7 +37,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
@@ -127,7 +127,12 @@ function scanIn(root: string, pkgDir: string): Finding[] {
   const devDeps = new Set(Object.keys(pkg.devDependencies ?? {}));
 
   const out: Finding[] = [];
-  const files = globSync(`${pkgDir}/src/**/*.{ts,tsx}`, { cwd: root, absolute: false });
+  const files = trackedGlob(`${pkgDir}/src/**/*.{ts,tsx}`, {
+    root,
+    cwd: root,
+    absolute: false,
+    fixture: root !== ROOT,
+  });
   for (const file of files) {
     if (/__tests__|\.test\.|\.spec\./.test(file)) continue;
     const text = readFileSync(join(root, file), 'utf8');
@@ -220,7 +225,11 @@ function scanIn(root: string, pkgDir: string): Finding[] {
 const findings: Finding[] = [];
 let importCount = 0;
 for (const target of TARGETS) {
-  const files = globSync(`${target}/src/**/*.{ts,tsx}`, { cwd: ROOT, absolute: false });
+  const files = trackedGlob(`${target}/src/**/*.{ts,tsx}`, {
+    root: ROOT,
+    cwd: ROOT,
+    absolute: false,
+  });
   for (const f of files) {
     if (/__tests__|\.test\.|\.spec\./.test(f)) continue;
     importCount += [...readFileSync(join(ROOT, f), 'utf8').matchAll(IMPORT_RE)].length;

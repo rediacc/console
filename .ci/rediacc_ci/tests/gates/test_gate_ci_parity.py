@@ -30,7 +30,7 @@ SCRIPTS_ALPHA = '"check:ci-alpha": ".ci/scripts/quality/check-alpha.sh"'
 SCRIPTS_BETA = '"check:ci-beta": "tsx scripts/check-beta.ts"'
 SCRIPTS_ALPHA_BETA = SCRIPTS_ALPHA + ",\n    " + SCRIPTS_BETA
 SCRIPTS_AGGREGATOR = (
-    SCRIPTS_ALPHA_BETA + ',\n    "check:i18n": "npm run check:ci-nested",'
+    SCRIPTS_ALPHA_BETA + ',\n    "check:agg": "npm run check:ci-nested",'
     '\n    "check:ci-nested": "tsx scripts/check-nested.ts"'
 )
 
@@ -254,13 +254,13 @@ def test_defined_gate_absent_from_the_manifest_fails(gate):
 
 
 def test_aggregator_transitivity(gate):
-    """`check:ci-nested` is named by no workflow step directly; it is reached through `check:i18n`. A naive substring test over the aggregator reports it as dead and is simply wrong, so the resolver walks the graph."""
+    """`check:ci-nested` is named by no workflow step directly; it is reached through the `check:agg` aggregator. A naive substring test over the aggregator reports it as dead and is simply wrong, so the resolver walks the graph."""
     local_only = (
         '"ci":{"kind":"local-only","blocker":"needs release credentials no developer '
         'machine holds, so no workflow can run it"}'
     )
     with harness.temp_dir() as d:
-        scaffold(d, "      - name: i18n\n        run: npm run check:i18n", SCRIPTS_AGGREGATOR)
+        scaffold(d, "      - name: i18n\n        run: npm run check:agg", SCRIPTS_AGGREGATOR)
         manifest(
             d,
             '[{"id":"check:ci-nested","run":"npm run check:ci-nested","gate":true,\n'

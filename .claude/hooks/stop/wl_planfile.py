@@ -91,11 +91,14 @@ WHICH DIRECTION A WRONG ANSWER COSTS MORE. A false "untracked" sends a session t
 BLINDNESS IS REPORTED, NEVER PASSED. A plan holding raw `- [ ]` lines that the parser resolves to zero open tasks is named as unreadable rather than counted as clean, per the V_PR_UNREADABLE convention: a check that cannot see must say so.
 """
 
+import contextlib
+import functools
 import importlib
 import math
 import os
 import pathlib
 import re
+import sys
 from typing import Any
 
 import wl_core as C
@@ -179,6 +182,19 @@ def _drop_lines(text, rx):
 
 
 def plan_boxes(text):
+    """`_plan_boxes(text)`, parsed once per process and text: a pure function of the plan body, asked 5,171 times by one stop over 70 plans. Each caller gets its own lists."""
+    opens, dones = _plan_boxes_kept(text, P.plan_tasks)
+    return list(opens), list(dones)
+
+
+@functools.lru_cache(maxsize=512)
+def _plan_boxes_kept(text, _parser):
+    """`_plan_boxes` as tuples. The parser is part of the key, so a replaced one is never answered from the old one's parse."""
+    opens, dones = _plan_boxes(text)
+    return tuple(opens), tuple(dones)
+
+
+def _plan_boxes(text):
     """(open_tasks, done_tasks) for one plan body, via wl_planfid.plan_tasks.
 
     Three calls to the REAL parser and two set differences -- see the module docstring for why this is not a re-implementation. Order is the plan's own, which is the order a reader will find them in the file.
@@ -291,6 +307,44 @@ def _token_index(prepared):
     return index
 
 
+_PREFIX_INDEX: dict[Any, Any] = {}
+
+
+def _need(k, t):
+    """The fewest shared tokens `c` with `c / k >= t`, the exact float comparison `match_item` makes; `k + 1` when no count reaches it."""
+    c = max(0, math.ceil(t * k - 1e-9))
+    while c > 0 and (c - 1) / k >= t:
+        c -= 1
+    while c <= k and c / k < t:
+        c += 1
+    return c
+
+
+def _prefix_index(prepared, index):
+    """{token: [position, ...]} over each indexed item's PREFIX: its `k - need + 1` rarest tokens, rarity being the posting length in `index`.
+
+    THE ITEM-SIDE PRUNE (measured 2026-11-24: 844 tasks against 5,764 items cost 4.5 s of a 20 s stop). An item of k tokens matches by the item-side test only when at least `need = _need(k, TASK_MATCH)` of its tokens are in the task, so at most `k - need` are outside it, and any `k - need + 1` of its tokens include one the task has. Indexing only the rarest ones keeps `the`/`and` out of the postings, which is what made the old task-side bound degrade to a scan of the whole store for every long task. Built once per prepared list, like `_token_index`.
+    """
+    key = id(prepared)
+    params = (P.MIN_MATCH_TOKENS, P.TASK_MATCH)
+    hit = _PREFIX_INDEX.get(key)
+    if hit is not None and hit[0] is prepared and hit[2] == params:
+        return hit[1]
+    pidx: dict[str, list[int]] = {}
+    for pos, (_iid, _state, it, _ids) in enumerate(prepared):
+        k = len(it)
+        if k < P.MIN_MATCH_TOKENS:
+            continue
+        need = _need(k, P.TASK_MATCH)
+        if need > k:
+            continue
+        for tok in sorted(it, key=lambda x: (len(index.get(x, ())), x))[: k - need + 1]:
+            pidx.setdefault(tok, []).append(pos)
+    _PREFIX_INDEX.clear()
+    _PREFIX_INDEX[key] = (prepared, pidx, params)
+    return pidx
+
+
 def _prepared(rows):
     """`prepare(rows)` once per rows list: plan_rows hands the same item rows to `reconcile` for every plan (40 on 2026-11-18, 7.6 s of re-tokenising)."""
     hit = _PREPARED.get(id(rows))
@@ -322,16 +376,28 @@ def match_item(task, prepared):
     best = None
     # Only items sharing a token can overlap; the index keeps fold order, so ties break exactly as the full scan did.
     index = _token_index(prepared)
-    # Exact pruning by pigeonhole: a match needs inter >= 0.7*|tt| or inter >= 0.7*|it| >= 0.7*MIN, so it shares at least m tokens with tt and therefore contains one of tt's (|tt| - m + 1) rarest tokens. Candidates come only from those postings.
-    m = max(
-        1,
-        min(
-            math.ceil(P.TASK_MATCH * len(tt) - 1e-9),
-            math.ceil(P.TASK_MATCH * P.MIN_MATCH_TOKENS - 1e-9),
-        ),
-    )
-    rare = sorted(tt, key=lambda tok: len(index.get(tok, ())))[: len(tt) - m + 1]
-    cand = sorted({i for tok in rare for i in index.get(tok, ())})
+    if 0 < P.TASK_MATCH <= 1:
+        # Exact pruning by pigeonhole, one bound per side of the test. Task side: a match with inter >= need(|tt|) leaves at most |tt| - need task tokens outside the item, so the item holds one of tt's (|tt| - need + 1) rarest tokens. Item side: the item holds one of its own prefix tokens (`_prefix_index`). The union is every possible match; the loop below applies the full test.
+        need = _need(len(tt), P.TASK_MATCH)
+        cand_set: set[int] = set()
+        if need <= len(tt):
+            for tok in sorted(tt, key=lambda tok: len(index.get(tok, ())))[: len(tt) - need + 1]:
+                cand_set.update(index.get(tok, ()))
+        pidx = _prefix_index(prepared, index)
+        for tok in tt:
+            cand_set.update(pidx.get(tok, ()))
+        cand = sorted(cand_set)
+    else:
+        # A threshold outside (0, 1] (the env seam) keeps the one shared bound: a match shares at least m tokens with tt, so it contains one of tt's (|tt| - m + 1) rarest tokens.
+        m = max(
+            1,
+            min(
+                math.ceil(P.TASK_MATCH * len(tt) - 1e-9),
+                math.ceil(P.TASK_MATCH * P.MIN_MATCH_TOKENS - 1e-9),
+            ),
+        )
+        rare = sorted(tt, key=lambda tok: len(index.get(tok, ())))[: len(tt) - m + 1]
+        cand = sorted({i for tok in rare for i in index.get(tok, ())})
     for pos in cand:
         iid, state, it, _ids = prepared[pos]
         inter = len(tt & it)
@@ -402,7 +468,13 @@ def _owner(plan_owner, root, rel):
     """
     try:
         return plan_owner(root, rel)
-    except Exception:
+    except Exception as exc:
+        # None counts as UNOWNED, which owned_by_me treats as in scope, so the check gets noisier and never quieter (see the docstring). The reason is named on stderr, so a plan that enters every session's scope this way says why. A closed or missing stderr cannot carry the line and must not take the stop down.
+        with contextlib.suppress(OSError, ValueError, AttributeError):
+            sys.stderr.write(
+                "wl_planfile: Owner of %s unreadable, counted as unowned (%s: %s)\n"
+                % (rel, type(exc).__name__, exc)
+            )
         return None
 
 
@@ -803,4 +875,4 @@ def render_all(rows, unread=0):
     return "\n".join(out)
 
 
-# --------------------------------------------------------------------------- CONTROLS live in test-planfile.py beside this file, and are run by .claude/hooks/test-hooks.sh. Keeping them out of here keeps the import that every Stop pays for free of fixtures.
+# --------------------------------------------------------------------------- CONTROLS live in test-planfile.py beside this file, and are run by `.claude/rediacc_hooks/tests/test_hooks_delegates.py`. Keeping them out of here keeps the import that every Stop pays for free of fixtures.

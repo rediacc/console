@@ -21,12 +21,14 @@ from typing import cast
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.core import https
+from rediacc_ci.core import https, terms_notice
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.deploy import deploy_signer
 from rediacc_ci.enterprise import cli, lab, onboarding, proof, registry
 from rediacc_ci.housekeeping import cf_leftovers
 from rediacc_ci.ops import enterprise_lookup
-from rediacc_ci.well_known import BENCH_ORIGIN, GH_API_BASE, PRODUCT_DOMAIN
+from rediacc_ci.release import rings_run
+from rediacc_ci.well_known import BENCH_ORIGIN, GH_API_BASE, INFRA_DOMAIN, PRODUCT_DOMAIN
 
 REAL_URLOPEN = https.urlopen
 REAL_CREATE_CONNECTION = socket.create_connection
@@ -213,28 +215,6 @@ def test_caller_version_resolves_the_live_company_not_a_removed_row_of_the_same_
     assert built.caller_version("account-acme") == ""
 
 
-def test_a_missing_bws_project_refusal_names_the_variable_the_lab_reads(monkeypatch, capsys):
-    """Review 668a96ec.2: the lab passes `--bws-project` from ENTERPRISE_PROOF_BWS_PROJECT, so a refusal for want of it names that variable."""
-
-    class Refusing:
-        class LifecycleError(Exception):
-            pass
-
-        def export(self, _ctx, _name, **_kw):
-            raise self.LifecycleError(
-                "--bws-project names the enterprise bws project this verb reads"
-            )
-
-    built, adder = _with_lifecycle(monkeypatch, Refusing())
-    adder.companies["proof-x"] = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}  # fmt: skip
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
-    assert built.export("c00000000000000aa") == 1
-    assert lab.BWS_PROJECT_ENV in capsys.readouterr().err
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
-    assert built.export("c00000000000000aa") == 1
-    assert lab.BWS_PROJECT_ENV not in capsys.readouterr().err
-
-
 def test_add_maps_the_outcome_and_passes_kill_after():
     fake = FakeAdd()
     got = _bound(fake).add(
@@ -292,9 +272,9 @@ def test_ensure_company_recreates_a_proof_company_without_a_scope_row(monkeypatc
         adder=adder,
         finder=adder.find,
         resolver=adder.by_id,
-        lifecycle_ctx=lambda _lc, *, bench, env, bws_project="", lookup_domains=(): (
+        lifecycle_ctx=lambda _lc, *, bench, env, bao_path="", lookup_domains=(): (
             types.SimpleNamespace(
-                bench=bench, env=env, bws_project=bws_project, lookup_domains=lookup_domains
+                bench=bench, env=env, bao_path=bao_path, lookup_domains=lookup_domains
             )
         ),
         scoped=lambda row: row["id"] != stale["id"],
@@ -330,9 +310,9 @@ def _owned(monkeypatch, owner_of):
         adder=adder,
         finder=adder.find,
         resolver=adder.by_id,
-        lifecycle_ctx=lambda _lc, *, bench, env, bws_project="", lookup_domains=(): (
+        lifecycle_ctx=lambda _lc, *, bench, env, bao_path="", lookup_domains=(): (
             types.SimpleNamespace(
-                bench=bench, env=env, bws_project=bws_project, lookup_domains=lookup_domains
+                bench=bench, env=env, bao_path=bao_path, lookup_domains=lookup_domains
             )
         ),
         owner_of=owner_of,
@@ -672,9 +652,9 @@ def _with_lifecycle(monkeypatch, fake):
         adder=adder,
         finder=adder.find,
         resolver=adder.by_id,
-        lifecycle_ctx=lambda _lc, *, bench, env, bws_project="", lookup_domains=(): (
+        lifecycle_ctx=lambda _lc, *, bench, env, bao_path="", lookup_domains=(): (
             types.SimpleNamespace(
-                bench=bench, env=env, bws_project=bws_project, lookup_domains=lookup_domains
+                bench=bench, env=env, bao_path=bao_path, lookup_domains=lookup_domains
             )
         ),
     )
@@ -682,30 +662,17 @@ def _with_lifecycle(monkeypatch, fake):
 
 
 class NoProjectLifecycle(FakeLifecycle):
-    """A lifecycle whose remove and missing_buckets refuse for want of `--bws-project`."""
+    """A lifecycle whose remove and missing_buckets refuse for want of `--bao-path`."""
 
     def missing_buckets(self, _ctx, _name):
-        raise self.LifecycleError("--bws-project names the enterprise bws project this verb reads")
+        raise self.LifecycleError("--bao-path names the admin bws project this verb reads")
 
     def remove(self, ctx, name, *, delete_data, confirm=None):
         self.calls.append(("remove", ctx, name, {"delete_data": delete_data, "confirm": confirm}))
-        raise self.LifecycleError("--bws-project names the enterprise bws project this verb reads")
+        raise self.LifecycleError("--bao-path names the admin bws project this verb reads")
 
 
 _COMPANY_ROW = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}
-
-
-def test_a_missing_bws_project_refusal_of_remove_names_the_variable(monkeypatch, capsys):
-    """Review bc35c3f0.1: the hint is wired into `remove` as well as `export`."""
-    built, adder = _with_lifecycle(monkeypatch, NoProjectLifecycle())
-    adder.companies["proof-x"] = dict(_COMPANY_ROW)
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
-    assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
-    assert lab.BWS_PROJECT_ENV in capsys.readouterr().err
-    # control: with the variable set the refusal is quoted as it stands
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
-    assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
-    assert lab.BWS_PROJECT_ENV not in capsys.readouterr().err
 
 
 def test_remove_names_the_lookup_domain_every_lab_add_writes(monkeypatch):
@@ -759,7 +726,7 @@ def test_an_export_or_remove_failure_names_the_company_by_its_id(monkeypatch, ca
 
     built, adder = _with_lifecycle(monkeypatch, NamesIt())
     adder.companies["proof-x"] = dict(_COMPANY_ROW)
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
     assert built.export("c00000000000000aa") == 1
     assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
     err = capsys.readouterr().err
@@ -767,38 +734,50 @@ def test_an_export_or_remove_failure_names_the_company_by_its_id(monkeypatch, ca
     assert err.count("no company named c00000000000000aa") == 2
 
 
-def test_a_missing_bws_project_refusal_of_the_bucket_check_names_the_variable(monkeypatch):
-    """Review bc35c3f0.1: the hint is wired into `_lost_buckets`, whose LabError names the variable."""
-    built, _adder = _with_lifecycle(monkeypatch, NoProjectLifecycle())
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
-    with pytest.raises(proof.LabError, match=lab.BWS_PROJECT_ENV):
-        built._lost_buckets(dict(_COMPANY_ROW))
-    # control: with the variable set the message does not name it
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj")
-    with pytest.raises(proof.LabError) as err:
-        built._lost_buckets(dict(_COMPANY_ROW))
-    assert lab.BWS_PROJECT_ENV not in str(err.value)
+@pytest.fixture(autouse=True)
+def _named_bao_path(monkeypatch):
+    """A destructive verb needs the variable (review fb238a4d.2); tests that probe the unset case clear it themselves."""
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proof-store")
 
 
-def test_export_and_remove_open_the_store_of_the_proof_bws_project(monkeypatch):
-    """Region-loss 2026-11-14: export refused with '--bws-project names the enterprise bws project this verb reads' because the lab built its context with no project."""
-    monkeypatch.setenv(lab.BWS_PROJECT_ENV, "proj-1")
+def test_export_and_remove_open_the_store_of_the_proof_bao_path(monkeypatch):
+    """Region-loss 2026-11-14: export refused with '--bao-path names the admin bws project this verb reads' because the lab built its context with no project."""
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj-1")
     fake = FakeLifecycle()
     built, _adder = _with_lifecycle(monkeypatch, fake)
     cid = built.ensure_company("proof-remove", "eu")
     assert built.export(cid) == 0
     assert built.remove(cid, delete_data=True, github_actions=False) == 0
-    assert [ctx.bws_project for _v, ctx, _n, _kw in fake.calls] == ["proj-1", "proj-1"]
+    assert [ctx.bao_path for _v, ctx, _n, _kw in fake.calls] == ["proj-1", "proj-1"]
 
 
-def test_export_context_has_no_project_when_the_env_is_unset(monkeypatch):
-    """Control: without the variable the context carries no project, so the store stays unbound and refuses naming `--bws-project`."""
-    monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
+def test_export_and_remove_with_delete_data_refuse_when_the_bao_path_is_unset(monkeypatch, capsys):
+    """Review fb238a4d.2: a destructive verb never falls back to the shared `enterprise` store; a blank value counts as unset."""
+    for value in (None, "", "   "):
+        if value is None:
+            monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
+        else:
+            monkeypatch.setenv(lab.BAO_PATH_ENV, value)
+        fake = FakeLifecycle()
+        built, _adder = _with_lifecycle(monkeypatch, fake)
+        cid = built.ensure_company("proof-remove", "eu")
+        assert built.export(cid) == 1
+        assert built.remove(cid, delete_data=True, github_actions=False) == 1
+        assert fake.calls == []
+        err = capsys.readouterr().err
+        assert lab.BAO_PATH_ENV in err
+        assert "export" in err
+        assert "remove --delete-data" in err
+
+
+def test_remove_without_delete_data_still_defaults_to_the_enterprise_path(monkeypatch):
+    """Control: the read-only use keeps the fallback to the shared store."""
+    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     fake = FakeLifecycle()
     built, _adder = _with_lifecycle(monkeypatch, fake)
     cid = built.ensure_company("proof-remove", "eu")
-    assert built.export(cid) == 0
-    assert fake.calls[0][1].bws_project == ""
+    assert built.remove(cid, delete_data=False, github_actions=False) == 0
+    assert fake.calls[0][1].bao_path == lab.DEFAULT_BAO_PATH == "enterprise"
 
 
 def test_export_and_remove_call_lifecycle_by_name_with_confirm(monkeypatch):
@@ -1227,7 +1206,15 @@ def test_a_config_that_does_not_parse_is_a_lab_error(tmp_path):
 def test_the_tracked_tree_reads(tmp_path):
     del tmp_path
     hosts = lab.declared_hosts()
-    assert hosts["bench.%s" % D_ROUTING] == "account-bench"
+    # Each bench region's own host (regions.json `bench.host`) is declared for its account Worker; the host is read, never spelled, so a retired name (bench.<domain>, M4) cannot linger here.
+    benches = [r["bench"] for r in region_reader.rows() if r.get("bench")]
+    assert benches
+    for bench in benches:
+        assert hosts[bench["host"]] == bench["workerName"]
+    # No declared host outside the regions' own bench hosts maps to a bench region's account Worker: a retired host left in a config with a valid Worker fails here (reviews ccf696f0.1 and .2).
+    bench_hosts = {b["host"] for b in benches}
+    workers = {b["workerName"] for b in benches}
+    assert {h for h, w in hosts.items() if w in workers} == bench_hosts
     assert lab.region_hosts(bench=True) == sorted(
         h for h, w in hosts.items() if w in lab.bench_workers(deployable_only=True)
     )
@@ -1545,6 +1532,7 @@ def test_a_kind_with_no_probe_is_a_lab_error():
 HOST_A = "proof-a.%s" % PRODUCT_DOMAIN
 
 
+OWNER_A = proof.proof_owner("proof-a")
 TERMS_CURRENT = {"version": "2026-11-01", "sha256": "a" * 64}
 
 
@@ -1562,10 +1550,19 @@ class AccountV6:
         rival=False,
         early_rival=False,
         terms_accepted=False,
+        consent_variant="US",
         accept_status=201,
+        step_up="confirm",
+        step_up_status=200,
+        owner=OWNER_A,
     ):
+        self.owner = owner
+        # A server-minted owner link has no browser binding, so the verify answers a step-up (`None` is a trusted click, the control).
+        self.step_up = step_up
+        self.step_up_status = step_up_status
         # A fresh owner has never accepted the Terms, and every gated route answers 403 until it does (private/account/src/middleware/terms.ts).
         self.terms_accepted = terms_accepted
+        self.consent_variant = consent_variant
         self.accept_status = accept_status
         self.early_rival = early_rival
         self.link = link
@@ -1584,7 +1581,7 @@ class AccountV6:
     def query(self, database, sql, params):
         self.queries.append((database, sql, list(params)))
         if sql == lab.OWNER_SQL:
-            return [{"email": "owner@proof-a.example"}]
+            return [{"email": self.owner}]
         if sql == lab.LINK_SQL:
             # An older link for the same owner, from before the request, stays in the table.
             old = "Sign in: https://%s/account/magic-link/verify?token=tok-old\n" % HOST_A
@@ -1613,6 +1610,12 @@ class AccountV6:
         self.mailed = self.mail_status == 200
         return self.mail_status, {}
 
+    def session_answer(self):
+        cookies = [("Set-Cookie", "refresh_token=r-1; Path=/")]
+        if self.cookie:
+            cookies.append(("Set-Cookie", "access_token=sess-a; Path=/; HttpOnly"))
+        return lab.HttpAnswer(200, tuple(cookies), b'{"user": {}}')
+
     def call(self, method, url, headers, body):
         doc = json.loads(body or b"{}")
         self.calls.append((method, url, headers, doc))
@@ -1623,14 +1626,24 @@ class AccountV6:
             self.mailed = False  # the link is spent: a later company's baseline sees no mail
             if self.two_factor:
                 return lab.HttpAnswer(200, (), b'{"requiresTwoFactor": true}')
-            cookies = [("Set-Cookie", "refresh_token=r-1; Path=/")]
-            if self.cookie:
-                cookies.append(("Set-Cookie", "access_token=sess-a; Path=/; HttpOnly"))
-            return lab.HttpAnswer(200, tuple(cookies), b'{"user": {}}')
+            if self.step_up:
+                challenge = {"requiresStepUp": True, "method": self.step_up, "stepUpToken": "su-1"}
+                return lab.HttpAnswer(200, (), json.dumps(challenge).encode())
+            return self.session_answer()
+        if path == lab.STEP_UP_PATH:
+            if doc != {"stepUpToken": "su-1", "confirm": True}:
+                return lab.HttpAnswer(400)
+            if self.step_up_status != 200:
+                return lab.HttpAnswer(self.step_up_status)
+            return self.session_answer()
         if path == lab.TERMS_PATH:
             if headers.get("Cookie") != "access_token=sess-a":
                 return lab.HttpAnswer(401)
-            status = {"satisfied": self.terms_accepted, "current": TERMS_CURRENT}
+            status = {
+                "satisfied": self.terms_accepted,
+                "current": TERMS_CURRENT,
+                "consentVariant": self.consent_variant,
+            }
             return lab.HttpAnswer(200, (), json.dumps(status).encode())
         if path == lab.TERMS_ACCEPT_PATH:
             if headers.get("Cookie") != "access_token=sess-a":
@@ -1638,6 +1651,11 @@ class AccountV6:
             if self.accept_status != 201:
                 refusal = {"error": "no", "code": "TERMS_VERSION_MISMATCH"}
                 return lab.HttpAnswer(self.accept_status, (), json.dumps(refusal).encode())
+            # The route's rule (private/account/src/services/terms.service.ts `prepare`): the digest of the notice shown is asked for, and it is the one of the variant the server named.
+            shown = doc.pop("shownNoticeSha256", None)
+            if shown != terms_notice.shown_notice_sha256(self.consent_variant):
+                refusal = {"error": "no", "code": "TERMS_ACCEPTANCE_INVALID"}
+                return lab.HttpAnswer(400, (), json.dumps(refusal).encode())
             assert doc == {**TERMS_CURRENT, "locale": "en", "method": "web-checkbox"}, doc
             self.terms_accepted = True
             accepted = {"accepted": True, "version": TERMS_CURRENT["version"]}
@@ -1693,10 +1711,10 @@ def test_the_owner_signs_in_through_the_owner_mail_and_its_captured_link():
     ((url, key, body),) = acct.posts
     assert url == "https://%s/account/api/v1/subscriptions/enterprise/owner-mail" % HOST_A
     assert key == "key-c0000000a"
-    assert body == {"companyId": "c0000000a", "ownerEmail": "owner@proof-a.example"}
+    assert body == {"companyId": "c0000000a", "ownerEmail": OWNER_A}
     link = next(q for q in acct.queries if q[1] == lab.LINK_SQL)
     assert link[0] == "account-proof-a"
-    assert link[2] == ["owner@proof-a.example"]
+    assert link[2] == [OWNER_A]
     method, verify_url, _headers, doc = acct.calls[0]
     assert (method, verify_url, doc) == (
         "POST",
@@ -1719,7 +1737,29 @@ def test_the_owner_sign_in_accepts_the_terms_so_a_token_can_be_minted():
     )
     assert token == "rdt_proxy:exec"
     paths = [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls]
-    assert paths == [lab.VERIFY_PATH, lab.TERMS_PATH, lab.TERMS_ACCEPT_PATH, lab.TOKENS_PATH]
+    assert paths == [
+        lab.VERIFY_PATH,
+        lab.STEP_UP_PATH,
+        lab.TERMS_PATH,
+        lab.TERMS_ACCEPT_PATH,
+        lab.TOKENS_PATH,
+    ]
+
+
+@pytest.mark.parametrize("variant", ["US", "DEFAULT"])
+def test_the_acceptance_names_the_notice_of_the_variant_the_server_resolved(variant):
+    """2026-12-25 on bench: without the digest of the notice shown, `accepting the Terms answered HTTP 400 (TERMS_ACCEPTANCE_INVALID)`, and no owner of a lab company could sign in."""
+    acct = AccountV6(consent_variant=variant)
+    assert session_v6(acct) == "sess-a"
+    assert acct.terms_accepted
+
+
+@pytest.mark.parametrize("variant", ["", None])
+def test_a_status_that_names_no_notice_variant_is_a_lab_error(variant):
+    acct = AccountV6(consent_variant=variant)
+    with pytest.raises(proof.LabError, match="names no consentVariant"):
+        session_v6(acct)
+    assert not acct.terms_accepted
 
 
 def test_an_owner_who_accepted_the_terms_is_not_asked_again():
@@ -1727,7 +1767,33 @@ def test_an_owner_who_accepted_the_terms_is_not_asked_again():
     acct = AccountV6(terms_accepted=True)
     assert session_v6(acct) == "sess-a"
     paths = [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls]
-    assert paths == [lab.VERIFY_PATH, lab.TERMS_PATH]
+    assert paths == [lab.VERIFY_PATH, lab.STEP_UP_PATH, lab.TERMS_PATH]
+
+
+REAL_PEOPLE = [
+    "someone@rediacc.com",
+    "ent@%s" % INFRA_DOMAIN,
+    "ent+@%s" % INFRA_DOMAIN,
+    "agent+proof-a@%s" % INFRA_DOMAIN,
+    OWNER_A + ".example",
+    OWNER_A + "\n",
+]
+
+
+@pytest.mark.parametrize("owner", REAL_PEOPLE)
+def test_no_script_accepts_the_terms_for_a_person(owner):
+    """2026-12-25: a run on a bench company whose owner is a real person left an acceptance in their name."""
+    acct = AccountV6(owner=owner)
+    with pytest.raises(proof.LabError, match="signs in to the portal and accepts them") as err:
+        session_v6(acct)
+    assert not acct.terms_accepted
+    assert lab.TERMS_ACCEPT_PATH not in [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls]
+    assert owner.strip() not in str(err.value)
+
+
+def test_a_person_who_accepted_the_terms_themselves_is_signed_in():
+    acct = AccountV6(owner="someone@rediacc.com", terms_accepted=True)
+    assert session_v6(acct) == "sess-a"
 
 
 def test_a_refused_terms_acceptance_is_a_lab_error_naming_the_code():
@@ -1825,6 +1891,40 @@ def test_a_refused_owner_mail_signs_in_nothing():
 def test_a_verify_without_a_session_cookie_is_a_lab_error(kw, match):
     with pytest.raises(proof.LabError, match=match):
         session_v6(AccountV6(**kw))
+
+
+def test_the_owner_confirms_the_step_up_from_the_same_address():
+    acct = AccountV6()
+    assert session_v6(acct) == "sess-a"
+    method, url, _headers, doc = acct.calls[1]
+    assert (method, url, doc) == (
+        "POST",
+        "https://%s%s" % (HOST_A, lab.STEP_UP_PATH),
+        {"stepUpToken": "su-1", "confirm": True},
+    )
+
+
+def test_a_trusted_verify_needs_no_step_up():
+    """Control: a verify that answers the session directly posts no step-up."""
+    acct = AccountV6(step_up=None)
+    assert session_v6(acct) == "sess-a"
+    assert [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls][:2] == [
+        lab.VERIFY_PATH,
+        lab.TERMS_PATH,
+    ]
+
+
+@pytest.mark.parametrize("method", ["password", "totp", "passkey"])
+def test_a_step_up_the_lab_cannot_answer_is_refused_without_a_second_call(method):
+    acct = AccountV6(step_up=method)
+    with pytest.raises(proof.LabError, match="cannot answer"):
+        session_v6(acct)
+    assert [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls] == [lab.VERIFY_PATH]
+
+
+def test_a_refused_step_up_signs_in_nothing():
+    with pytest.raises(proof.LabError, match="step-up answered HTTP 400"):
+        session_v6(AccountV6(step_up_status=400))
 
 
 def minter_v6(acct: AccountV6):
@@ -1933,17 +2033,17 @@ def test_the_api_key_is_read_under_the_companys_store_name(monkeypatch):
         projects.append(project)
         return fake
 
-    monkeypatch.setattr(lab.secrets.BwsStore, "from_env", classmethod(from_env))
-    env = {lab.BWS_PROJECT_ENV: "proj-1"}
+    monkeypatch.setattr(lab.secrets.BaoStore, "from_env", classmethod(from_env))
+    env = {lab.BAO_PATH_ENV: "proj-1"}
     assert lab.store_api_key("c0123456789abcdef", env=env) == "key-1"
     assert projects == ["proj-1"]
     assert fake.asked == [["c0123456789abcdef_ACCOUNT_SERVER_API_KEY"]]
 
 
 def test_a_company_with_no_stored_api_key_is_a_lab_error(monkeypatch):
-    monkeypatch.setattr(lab.secrets.BwsStore, "from_env", classmethod(lambda _c, _p: FakeBws({})))
+    monkeypatch.setattr(lab.secrets.BaoStore, "from_env", classmethod(lambda _c, _p: FakeBws({})))
     with pytest.raises(proof.LabError, match="no ACCOUNT_SERVER_API_KEY"):
-        lab.store_api_key("c0123456789abcdef", env={lab.BWS_PROJECT_ENV: "proj-1"})
+        lab.store_api_key("c0123456789abcdef", env={lab.BAO_PATH_ENV: "proj-1"})
 
 
 STUB_SEEN: list[tuple[str, str, bytes, str]] = []
@@ -2017,15 +2117,20 @@ def test_http_call_with_no_answer_is_a_lab_error_naming_the_path_not_the_host(mo
     assert str(raised.value) == "GET /the/path: ConnectionRefusedError"
 
 
-def test_the_api_key_needs_the_enterprise_project():
-    with pytest.raises(proof.LabError, match=lab.BWS_PROJECT_ENV):
-        lab.store_api_key("c0123456789abcdef", env={})
+def test_the_proof_bao_path_defaults_to_enterprise_and_the_variable_wins():
+    assert lab.bao_path({}) == "enterprise"
+    assert lab.bao_path({lab.BAO_PATH_ENV: ""}) == "enterprise"
+    # Review fb238a4d.1: a blank value is no path, and a padded one is trimmed.
+    assert lab.bao_path({lab.BAO_PATH_ENV: " "}) == "enterprise"
+    assert lab.bao_path({lab.BAO_PATH_ENV: " enterprise/c1 "}) == "enterprise/c1"
+    assert lab.bao_path({lab.BAO_PATH_ENV: "enterprise/c1"}) == "enterprise/c1"
 
 
 # The config store, the sealed request and the console command (V6 `config-token` and `e2e-envelope`, V7 `console_command`), over a fake of both company Workers and a fake of the shared package's crypto; the real crypto helper is driven at the end of this block, with no network.
 
 HOST_B = "proof-b.%s" % PRODUCT_DOMAIN
 SEED = "JBSWY3DPEHPK3PXP"
+RECOVERY = "RC1-TESTTEST-TESTTEST-TESTTEST-TESTTEST"
 CEK = "cek-a"
 EXEC_VERSION = "1.2.3"
 
@@ -2040,13 +2145,8 @@ class FakeCrypto:
     def __call__(self, request):
         self.ops.append(request)
         op = request["op"]
-        if op == "setup":
-            return {
-                "cek": CEK,
-                "body": {"slots": [{"method": "password"}], "pw": request["password"]},
-            }
         if op == "unwrap":
-            if request["wrappedCek"] != "wrapped:%s" % request["password"]:
+            if request["wrappedCek"] != "wrapped:%s" % request["recoveryCode"]:
                 raise proof.LabError("the crypto helper (unwrap) exited 1")
             return {"cek": CEK}
         if op == "push":
@@ -2069,10 +2169,9 @@ class StoreV6(AccountV6):
     def __init__(
         self,
         *,
-        configured=False,
+        configured=True,
         configs=0,
         tfa=False,
-        setup_status=201,
         bootstrap_status=200,
         exec_lines=None,
         **kw,
@@ -2082,13 +2181,12 @@ class StoreV6(AccountV6):
         self.configured = configured
         self.configs = configs
         self.tfa = tfa
-        self.setup_status = setup_status
         self.elevated = False
         self.reauth_mailed = False
         self.enable_code = ""
         self.disabled_with = ""
         self.config_tokens = {HOST_A: {"rct-old"}, HOST_B: set()}
-        self.password = ""
+        self.recovery_code = RECOVERY
         self.pushed: list[dict] = []
         self.granted: dict | None = None
         self.execs: list[dict] = []
@@ -2142,7 +2240,6 @@ class StoreV6(AccountV6):
             lab.TFA_SETUP_PATH,
             lab.TFA_ENABLE_PATH,
             lab.TFA_DISABLE_PATH,
-            lab.SETUP_PATH,
             lab.BOOTSTRAP_PATH,
         )
         if path in own or path.startswith(lab.CONSOLE_PATH):
@@ -2182,24 +2279,16 @@ class StoreV6(AccountV6):
                 return self._json(400, {"error": "spent"})
             self.tfa, self.disabled_with = False, doc["code"]
             return self._json(200, {"disabled": True})
-        if path == lab.SETUP_PATH:
-            assert self.tfa, "setup is 2FA gated"
-            assert self.elevated, "setup is elevated gated"
-            if self.setup_status != 201:
-                return self._json(self.setup_status, {"error": "boom"})
-            self.configured, self.password = True, doc["pw"]
-            self.config_tokens[HOST_A].add("rct-init")
-            return self._json(201, {"store": {"id": "st-a"}, "initialToken": "rct-init"})
         if path == lab.BOOTSTRAP_PATH:
-            assert doc == {"storeId": "st-a", "method": "password"}
+            assert doc == {"storeId": "st-a", "method": "recovery"}
             if not self.tfa or self.bootstrap_status == 403:
                 # private/account/src/middleware/require-2fa.ts `requireTwoFactor`, on `POST /configs/bootstrap-session`; `bootstrap_status=403` is a Worker that refuses even with the factor on (V7 bench, proxy-1.log:1226).
                 return self._json(403, {"error": TFA_REQUIRED, "twoFactorRequired": True})
             if self.bootstrap_status != 200:
                 return self._json(self.bootstrap_status, {"error": "boom"})
             self.config_tokens[HOST_A].add("rct-boot")
-            slot = {"token": "rct-boot", "serverSecret": "ss", "kdfParams": {"method": "password"}}
-            return self._json(200, {**slot, "wrappedCek": "wrapped:%s" % self.password})
+            slot = {"token": "rct-boot", "serverSecret": "ss", "kdfParams": {"method": "recovery"}}
+            return self._json(200, {**slot, "wrappedCek": "wrapped:%s" % self.recovery_code})
         return self._console(path, headers, doc)
 
     def _console(self, path, headers, doc):
@@ -2227,6 +2316,11 @@ class StoreV6(AccountV6):
         raise AssertionError(path)
 
 
+@pytest.fixture(autouse=True)
+def _recovery_code_env(monkeypatch):
+    monkeypatch.setenv(lab.RECOVERY_CODE_ENV, RECOVERY)
+
+
 def store_minter(acct: StoreV6, crypto: FakeCrypto):
     def minter(company, kind):
         return lab.live_minter(
@@ -2249,35 +2343,8 @@ def store_present(acct: StoreV6):
     return functools.partial(lab.present, send=acct.send, call=acct.call, companies=companies_proxy)
 
 
-def test_a_config_token_sets_the_store_up_under_a_second_factor_that_is_dropped_again():
-    acct, crypto = StoreV6(), FakeCrypto()
-    token = lab.mint("c0000000a", "config-token", minter=store_minter(acct, crypto))
-    assert token == "rct-init"
-    order = [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls if "magic-link" not in c[1]]
-    assert order == [
-        lab.TERMS_PATH,
-        lab.TERMS_ACCEPT_PATH,
-        lab.STORE_INFO_PATH,
-        lab.REAUTH_PATH,
-        lab.REAUTH_VERIFY_PATH,
-        lab.TFA_STATUS_PATH,
-        lab.TFA_SETUP_PATH,
-        lab.TFA_ENABLE_PATH,
-        lab.SETUP_PATH,
-        lab.TFA_DISABLE_PATH,
-    ]
-    assert acct.tfa is False, (
-        "the owner's magic-link sign-in must not be left asking for a second factor"
-    )
-    assert acct.disabled_with
-    assert acct.enable_code not in ("", acct.disabled_with)
-    assert acct.password == lab.store_password("c0000000a", api_key=lambda c: "key-%s" % c)
-    assert ("account-proof-a", lab.REAUTH_SQL, ["owner@proof-a.example"]) in acct.queries
-
-
-def test_an_existing_store_is_opened_through_its_password_slot_under_a_second_factor_dropped_again():
+def test_a_config_token_opens_the_store_through_its_recovery_slot_under_a_second_factor_dropped_again():
     acct, crypto = StoreV6(configured=True), FakeCrypto()
-    acct.password = lab.store_password("c0000000a", api_key=lambda c: "key-%s" % c)
     token = lab.mint("c0000000a", "config-token", minter=store_minter(acct, crypto))
     assert token == "rct-boot"
     order = [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls if "magic-link" not in c[1]]
@@ -2298,6 +2365,10 @@ def test_an_existing_store_is_opened_through_its_password_slot_under_a_second_fa
     )
     assert lab.SETUP_PATH not in order
     assert [o["op"] for o in crypto.ops] == ["unwrap"]
+    assert crypto.ops[0]["recoveryCode"] == RECOVERY
+    assert acct.disabled_with
+    assert acct.enable_code not in ("", acct.disabled_with)
+    assert ("account-proof-a", lab.REAUTH_SQL, [OWNER_A]) in acct.queries
 
 
 def test_a_refused_bootstrap_still_drops_the_second_factor_and_names_the_refusal():
@@ -2316,21 +2387,21 @@ def test_a_failing_bootstrap_still_drops_the_second_factor_and_names_the_status(
     assert acct.tfa is False
 
 
-class InterruptedCrypto(FakeCrypto):
-    """The crypto helper interrupted mid-setup, as Ctrl-C or a SystemExit would leave it."""
+class InterruptedBootstrap(StoreV6):
+    """A Worker call interrupted mid-bootstrap, as Ctrl-C or a SystemExit would leave it: the second factor is on by then."""
 
-    def __init__(self, interrupt: type[BaseException]):
-        super().__init__()
+    def __init__(self, interrupt: type[BaseException], **kw):
+        super().__init__(**kw)
         self.interrupt = interrupt
 
-    def __call__(self, request):
-        if request["op"] == "setup":
+    def _owned(self, path, headers, doc):
+        if path == lab.BOOTSTRAP_PATH:
             raise self.interrupt
-        return super().__call__(request)
+        return super()._owned(path, headers, doc)
 
 
-class StoreV6DisableFails(StoreV6):
-    """A Worker whose `/auth/2fa/disable` answers 500, so the factor cannot be dropped."""
+class InterruptedBootstrapDisableFails(InterruptedBootstrap):
+    """The same interrupt on a Worker whose `/auth/2fa/disable` answers 500, so the factor cannot be dropped."""
 
     def _owned(self, path, headers, doc):
         if path == lab.TFA_DISABLE_PATH:
@@ -2339,26 +2410,20 @@ class StoreV6DisableFails(StoreV6):
 
 
 @pytest.mark.parametrize("interrupt", [KeyboardInterrupt, SystemExit])
-def test_an_interrupted_setup_still_drops_the_second_factor(interrupt):
+def test_an_interrupted_bootstrap_still_drops_the_second_factor(interrupt):
     """Review 4e605596.1: the factor is dropped on an interrupt or exit too, and the interrupt is what propagates."""
-    acct = StoreV6()
+    acct = InterruptedBootstrap(interrupt)
     with pytest.raises(interrupt):
-        lab.mint(
-            "c0000000a", "config-token", minter=store_minter(acct, InterruptedCrypto(interrupt))
-        )
+        lab.mint("c0000000a", "config-token", minter=store_minter(acct, FakeCrypto()))
     assert acct.tfa is False
     assert acct.disabled_with
 
 
 def test_a_failing_drop_after_an_interrupt_is_a_note_on_the_interrupt():
     """The drop's failure never replaces the action's error: the interrupt propagates and names the factor left on."""
-    acct = StoreV6DisableFails()
+    acct = InterruptedBootstrapDisableFails(KeyboardInterrupt)
     with pytest.raises(KeyboardInterrupt) as caught:
-        lab.mint(
-            "c0000000a",
-            "config-token",
-            minter=store_minter(acct, InterruptedCrypto(KeyboardInterrupt)),
-        )
+        lab.mint("c0000000a", "config-token", minter=store_minter(acct, FakeCrypto()))
     notes = getattr(caught.value, "__notes__", [])
     assert any("disabling the owner's second factor of company" in n for n in notes), notes
     assert acct.tfa is True
@@ -2373,32 +2438,37 @@ def test_an_owner_with_a_second_factor_already_is_refused_before_the_bootstrap()
 
 
 def test_a_store_whose_slot_the_proof_cannot_open_is_a_lab_error():
-    """Control: a store set up by someone else (another password) never yields a token."""
+    """Control: a store whose recovery kit is someone else's never yields a token."""
     acct, crypto = StoreV6(configured=True), FakeCrypto()
-    acct.password = "someone-elses"
+    acct.recovery_code = "someone-elses"
     with pytest.raises(proof.LabError, match="unwrap"):
         lab.mint("c0000000a", "config-token", minter=store_minter(acct, crypto))
 
 
-def test_an_owner_with_a_second_factor_already_is_refused_before_setup():
-    acct = StoreV6(tfa=True)
-    with pytest.raises(proof.LabError, match="already has a second factor"):
+def test_a_company_without_a_store_is_refused_before_any_second_factor_or_setup_call():
+    """Setup needs a passkey registration the lab cannot make, so the refusal names the portal step and touches nothing."""
+    acct = StoreV6(configured=False)
+    with pytest.raises(proof.LabError, match="has no config store: setup needs a passkey slot"):
         lab.mint("c0000000a", "config-token", minter=store_minter(acct, FakeCrypto()))
-    assert not acct.configured
+    paths_called = [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls]
+    assert lab.TFA_ENABLE_PATH not in paths_called
+    assert lab.BOOTSTRAP_PATH not in paths_called
+    assert lab.SETUP_PATH not in paths_called
 
 
-def test_a_failed_setup_still_drops_the_second_factor():
-    acct = StoreV6(setup_status=500)
-    with pytest.raises(proof.LabError, match="config store setup answered HTTP 500"):
+def test_a_missing_recovery_code_is_refused_before_the_bootstrap(monkeypatch):
+    """Control for the unset variable: the bootstrap never runs without the code that opens its answer."""
+    monkeypatch.delenv(lab.RECOVERY_CODE_ENV)
+    acct = StoreV6(configured=True)
+    with pytest.raises(proof.LabError, match=lab.RECOVERY_CODE_ENV):
         lab.mint("c0000000a", "config-token", minter=store_minter(acct, FakeCrypto()))
     assert acct.tfa is False
 
 
-def test_the_store_password_is_derived_from_the_server_key_and_differs_per_company():
-    first = lab.store_password("c0000000a", api_key=lambda _c: "key-1")
-    assert first == lab.store_password("c0000000a", api_key=lambda _c: "key-1")
-    assert first != lab.store_password("c0000000b", api_key=lambda _c: "key-2")
-    assert "key-1" not in first
+def test_the_recovery_code_is_read_from_the_environment_and_trimmed():
+    assert lab.store_recovery_code(env={lab.RECOVERY_CODE_ENV: " RC1-X \n"}) == "RC1-X"
+    with pytest.raises(proof.LabError, match=lab.RECOVERY_CODE_ENV):
+        lab.store_recovery_code(env={lab.RECOVERY_CODE_ENV: "  "})
 
 
 def test_a_config_token_is_admitted_by_its_own_company_and_refused_by_the_other():
@@ -2555,7 +2625,6 @@ def test_a_console_command_runs_through_a_granted_executor_session():
 
 def test_a_store_that_holds_a_config_is_not_pushed_to_again():
     acct, crypto = StoreV6(configured=True, configs=1), FakeCrypto()
-    acct.password = lab.store_password("c0000000a", api_key=lambda c: "key-%s" % c)
     assert console_v7(acct, crypto) == proof.Answer(True)
     assert acct.pushed == []
 
@@ -2673,19 +2742,29 @@ def tsx_only(monkeypatch):
 @pytest.mark.skipif(not TSX.exists(), reason="the repository's tsx is not installed")
 def test_the_real_crypto_helper_wraps_unwraps_seals_and_reads_the_contract():
     """The shared package's own functions, driven through `ts_crypto` with no network."""
-    made = lab.ts_crypto({"op": "setup", "password": "pw-proof-1"})
+    made = lab.ts_crypto({"op": "setup"})
     slot = made["body"]["slots"][0]
-    assert (slot["method"], made["body"]["requirePasskey"]) == ("password", False)
+    assert (slot["method"], made["body"]["requirePasskey"]) == ("recovery", False)
     opened = lab.ts_crypto(
         {
             "op": "unwrap",
-            "password": "pw-proof-1",
+            "recoveryCode": made["recoveryCode"],
             "kdfParams": slot["kdfParams"],
             "wrappedCek": slot["wrappedCek"],
             "serverSecret": made["body"]["serverSecret"],
         }
     )
     assert opened["cek"] == made["cek"]
+    by_machine_secret = lab.ts_crypto(
+        {
+            "op": "unwrap",
+            "machineSecret": made["machineSecret"],
+            "kdfParams": made["machineSecretKdfParams"],
+            "wrappedCek": made["machineSecretWrappedCek"],
+            "serverSecret": made["body"]["serverSecret"],
+        }
+    )
+    assert by_machine_secret["cek"] == made["cek"]
     key = made["body"]["x25519PublicKey"]
     sealed = lab.ts_crypto(
         {
@@ -2717,8 +2796,10 @@ def test_the_real_crypto_helper_wraps_unwraps_seals_and_reads_the_contract():
             "sdkDerived": made["body"]["serverSecret"],
             "cek": made["cek"],
             "storeId": "st-1",
+            "cekGeneration": 1,
         }
     )
+    assert pushed["envelope"]["cekGeneration"] == 1
     assert pushed["encryptedBlob"]
     assert isinstance(pushed["envelope"], dict)
 
@@ -2726,21 +2807,22 @@ def test_the_real_crypto_helper_wraps_unwraps_seals_and_reads_the_contract():
 @pytest.mark.usefixtures("tsx_only")
 @pytest.mark.skipif(not TSX.exists(), reason="the repository's tsx is not installed")
 def test_a_failing_crypto_operation_is_a_lab_error_that_quotes_no_input():
-    """Control: a wrong password fails the unwrap, and the error carries neither the password nor stderr."""
-    made = lab.ts_crypto({"op": "setup", "password": "pw-right"})
+    """Control: another store's recovery code fails the unwrap, and the error carries neither the code nor stderr."""
+    made = lab.ts_crypto({"op": "setup"})
+    other = lab.ts_crypto({"op": "setup"})
     slot = made["body"]["slots"][0]
     with pytest.raises(proof.LabError) as raised:
         lab.ts_crypto(
             {
                 "op": "unwrap",
-                "password": "pw-wrong-never-shown",
+                "recoveryCode": other["recoveryCode"],
                 "kdfParams": slot["kdfParams"],
                 "wrappedCek": slot["wrappedCek"],
                 "serverSecret": made["body"]["serverSecret"],
             }
         )
     assert str(raised.value).startswith("the crypto helper (unwrap) exited ")
-    assert "pw-wrong" not in str(raised.value)
+    assert other["recoveryCode"] not in str(raised.value)
 
 
 def test_egress_ips_read_cloudflares_view_of_each_family():
@@ -3010,6 +3092,298 @@ def test_the_body_start_is_eighty_characters_not_eighty_bytes():
     assert "x" * 81 not in str(e.value)
 
 
+# --- release reset ------------------------------------------------------
+# The rehearsal reset (box V5): a version's rollout and re-smoke rows taken out of each bench control database, proof companies only, over a recording fake.
+
+
+ROWS_RESET = [
+    {"id": "c00000001", "name": "proof-ring-canary", "state": "active"},
+    {"id": "c00000002", "name": "proof-ring-small", "state": "active"},
+    {"id": "c00000003", "name": "acme", "state": "active"},
+]
+
+# A ring-resmoke audit row names no company: `rings_run._resmoke` writes one row per control database and ring with `company_id` NULL, since the row says "ring X was re-smoked for V", not that one company was. The control database's `rollout.company_id` is NOT NULL, so only the audit row can be empty. `None` stands for that row in the fakes below.
+RING_LEVEL = None
+
+
+class ResetDb:
+    """Recording fake. `held` and `resmoke` map a database to the company ids its rollout rows and ring-resmoke audit rows name; an entry of a rollout list may be `(id, status)` (status defaults to `deployed`)."""
+
+    def __init__(
+        self,
+        held: dict[str, list[str | tuple[str, str]]],
+        resmoke: dict[str, list[str | None]] | None = None,
+    ):
+        self.held = held
+        self.resmoke = resmoke or {}
+        self.asked: list[tuple[str, str, list]] = []
+
+    def __call__(self, database, sql, params):
+        self.asked.append((database, sql, list(params)))
+        if sql == lab.RESET_ROLLOUT_SQL:
+            rows = [
+                (e, "deployed") if isinstance(e, str) else e for e in self.held.get(database, [])
+            ]
+            return [{"company_id": c, "status": s} for c, s in rows]
+        if sql == lab.RESET_RESMOKE_SQL:
+            return [{"company_id": c} for c in self.resmoke.get(database, [])]
+        return []
+
+    def deletes(self) -> list[tuple[str, str, list]]:
+        return [a for a in self.asked if a[1].startswith("DELETE")]
+
+
+def test_reset_release_takes_the_version_out_of_every_bench_control_database():
+    db = ResetDb({"control-bench-eu": ["c00000001", "c00000002"], "control-bench-us": []})
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == ["c00000001", "c00000002"]
+    mine = json.dumps(["c00000001", "c00000002"])
+    assert db.deletes() == [
+        ("control-bench-eu", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", mine]),
+        ("control-bench-eu", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", mine]),
+        # No proof company has a row here: the delete names no company, so only ring-level re-smoke rows can go.
+        ("control-bench-us", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", "[]"]),
+        ("control-bench-us", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", "[]"]),
+    ]
+    # The deploy records `proof cost` reads are never deleted.
+    assert all("deploy-record" not in sql for _db, sql, _p in db.deletes())
+
+
+def test_reset_release_treats_a_ring_resmoke_row_with_no_company_as_ring_level_not_foreign():
+    # DEFECT-6, bench 2026-12-20: the empty company id the refusal printed first is the NULL `company_id` of a ring-resmoke audit row, which `rings_run._resmoke` writes by design. It is the re-smoke marker of the version, not a company's row, so it is taken out with the rest and never named a foreign company.
+    db = ResetDb({}, resmoke={"control-bench-eu": [RING_LEVEL], "control-bench-us": [RING_LEVEL]})
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == []
+    assert db.deletes() == [
+        ("control-bench-eu", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", "[]"]),
+        ("control-bench-eu", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", "[]"]),
+        ("control-bench-us", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", "[]"]),
+        ("control-bench-us", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", "[]"]),
+    ]
+
+
+@pytest.mark.parametrize("cid", ["c00000003", "c0000000f"], ids=["not-proof", "unknown"])
+def test_reset_release_leaves_the_rows_of_a_company_the_lab_did_not_create(cid):
+    # The shape of the 2026-12-20 bench run: a ring-level re-smoke row, a proof company's rows and a foreign company's rollout row (it finished the version). The reset runs, returns the proof company only, and no delete statement names the foreign id.
+    db = ResetDb(
+        {"control-bench-eu": ["c00000001"], "control-bench-us": [cid]},
+        resmoke={"control-bench-eu": [RING_LEVEL, "c00000001"], "control-bench-us": [cid]},
+    )
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == ["c00000001"]
+    assert db.deletes()
+    assert all(cid not in " ".join(map(str, params)) for _db, _sql, params in db.deletes())
+    assert all(cid not in sql for _db, sql, _p in db.deletes())
+
+
+@pytest.mark.parametrize("cid", ["c00000003", "c0000000f"], ids=["not-proof", "unknown"])
+def test_reset_release_refuses_a_stop_a_foreign_company_latched_and_deletes_nothing(cid):
+    # A foreign company whose last rollout row of the version is `failed` latches the ring runner's stop (`rings.decide`), which the lab cannot clear without deleting that company's history; the rehearsal would stop on it before its planted failure, so the reset says so up front.
+    db = ResetDb({"control-bench-eu": ["c00000001"], "control-bench-us": [(cid, "failed")]})
+    with pytest.raises(proof.LabError, match=cid) as err:
+        lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert "--resume 4.0.1 --company %s" % cid in str(err.value)
+    assert db.deletes() == []
+
+
+def test_reset_release_does_not_refuse_a_foreign_failure_that_was_resumed():
+    # CONTROL for the refusal above: only the LAST rollout row of a company decides (rings_run._status), so a `failed` row followed by a `deployed` one latches nothing.
+    db = ResetDb({"control-bench-eu": [("c00000003", "failed"), ("c00000003", "deployed")]})
+    assert lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET) == []
+
+
+def test_reset_release_does_not_refuse_a_proof_companys_own_stop():
+    # CONTROL: a proof company's `failed` row is exactly what the reset exists to clear.
+    db = ResetDb({"control-bench-eu": [("c00000001", "failed")]})
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == ["c00000001"]
+    assert (
+        "control-bench-eu",
+        lab.RESET_DELETE_ROLLOUT_SQL,
+        ["4.0.1", '["c00000001"]'],
+    ) in db.deletes()
+
+
+def test_reset_release_takes_a_proof_companys_resmoke_audit_row_out_with_the_rest():
+    # CONTROL: a proof company's re-smoke row alone is reset, and reported.
+    db = ResetDb({}, resmoke={"control-bench-eu": ["c00000002"]})
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == ["c00000002"]
+    assert (
+        "control-bench-eu",
+        lab.RESET_DELETE_RESMOKE_SQL,
+        ["ring-resmoke", "4.0.1", '["c00000002"]'],
+    ) in db.deletes()
+
+
+MIGRATION = pathlib.Path(paths.repo_root()) / "private/account/control/migrations/0001_control.sql"
+
+
+class SqliteControlDb:
+    """A real SQLite control database built from the control migration, one per database name: the delete statements reset_release sends run as written, so a clause that reaches a foreign company's row shows up as a surviving or missing row."""
+
+    COMPANIES = (
+        ("c00000001", "proof-ring-canary"),
+        ("c00000002", "proof-ring-small"),
+        ("cd33be6e4c499a226", "acme"),
+    )
+
+    def __init__(self):
+        self.dbs: dict[str, sqlite3.Connection] = {}
+
+    def conn(self, database: str) -> sqlite3.Connection:
+        if database not in self.dbs:
+            c = sqlite3.connect(":memory:")
+            c.row_factory = sqlite3.Row
+            c.executescript(MIGRATION.read_text(encoding="utf-8"))
+            for cid, name in self.COMPANIES:
+                c.execute(
+                    "INSERT INTO companies (id, name, region, state, created_at, updated_at) VALUES (?, ?, 'eu', 'active', 't', 't')",
+                    [cid, name],
+                )
+            self.dbs[database] = c
+        return self.dbs[database]
+
+    def __call__(self, database, sql, params):
+        cur = self.conn(database).execute(sql, params)
+        return [dict(r) for r in cur.fetchall()]
+
+    def rollout(self, database: str, version: str) -> set[tuple[str, str]]:
+        c = self.conn(database)
+        rows = c.execute(
+            "SELECT company_id, status FROM rollout WHERE version = ?", [version]
+        ).fetchall()
+        return {(r["company_id"], r["status"]) for r in rows}
+
+    def resmoke(self, database: str, version: str) -> set[str | None]:
+        c = self.conn(database)
+        rows = c.execute(
+            "SELECT company_id FROM audit WHERE action = 'ring-resmoke' AND json_extract(detail, '$.version') = ?",
+            [version],
+        ).fetchall()
+        return {r["company_id"] for r in rows}
+
+
+def _seed(db: SqliteControlDb, database: str) -> None:
+    c = db.conn(database)
+    for n, (cid, version, status) in enumerate(
+        [
+            ("c00000001", "4.0.1", "failed"),
+            ("c00000002", "4.0.1", "deployed"),
+            ("c00000001", "4.0.0", "deployed"),
+            ("cd33be6e4c499a226", "4.0.1", "deployed"),
+            ("cd33be6e4c499a226", "4.0.0", "deployed"),
+        ]
+    ):
+        c.execute(
+            "INSERT INTO rollout (release_id, company_id, ring, status, version, finished_at) VALUES (?, ?, 'canary', ?, ?, ?)",
+            [f"r{n}", cid, status, version, f"2026-12-20T00:00:0{n}Z"],
+        )
+    audits: list[tuple[str | None, str, str]] = [
+        (None, "4.0.1", "ring-resmoke"),
+        ("c00000002", "4.0.1", "ring-resmoke"),
+        ("cd33be6e4c499a226", "4.0.1", "ring-resmoke"),
+        (None, "4.0.0", "ring-resmoke"),
+        ("c00000001", "4.0.1", "deploy-record"),
+    ]
+    for company, version, action in audits:
+        c.execute(
+            "INSERT INTO audit (at, company_id, actor, action, detail) VALUES ('t', ?, 'a', ?, ?)",
+            [company, action, json.dumps({"version": version})],
+        )
+
+
+def test_reset_release_on_real_control_tables_takes_proof_and_ring_level_rows_and_nothing_else():
+    db = SqliteControlDb()
+    for database in ("control-bench-eu", "control-bench-us"):
+        _seed(db, database)
+    companies = [{"id": c, "name": n, "state": "active"} for c, n in SqliteControlDb.COMPANIES]
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: companies)
+    assert got == ["c00000001", "c00000002"]
+    for database in ("control-bench-eu", "control-bench-us"):
+        # The foreign company keeps both of its rollout rows and its re-smoke row; proof rows of 4.0.1 are gone; 4.0.0 is untouched.
+        assert db.rollout(database, "4.0.1") == {("cd33be6e4c499a226", "deployed")}
+        assert db.rollout(database, "4.0.0") == {
+            ("c00000001", "deployed"),
+            ("cd33be6e4c499a226", "deployed"),
+        }
+        assert db.resmoke(database, "4.0.1") == {"cd33be6e4c499a226"}
+        assert db.resmoke(database, "4.0.0") == {None}
+        kept = (
+            db.conn(database)
+            .execute("SELECT count(*) FROM audit WHERE action = 'deploy-record'")
+            .fetchone()[0]
+        )
+        assert kept == 1
+
+
+def test_reset_release_on_real_control_tables_leaves_a_run_with_no_rows_alone():
+    db = SqliteControlDb()
+    companies = [{"id": c, "name": n, "state": "active"} for c, n in SqliteControlDb.COMPANIES]
+    assert lab.reset_release("4.0.1", query=db, companies=lambda _bench: companies) == []
+
+
+class StatefulControlDb:
+    """The control databases as rows: reset_release's deletes change what the ring runner's `versions` reads."""
+
+    def __init__(self, rollout: list[dict]):
+        self.rollout = rollout
+
+    def __call__(self, _database, sql, params):
+        if sql == lab.RESET_ROLLOUT_SQL:
+            return [
+                {"company_id": r["company_id"], "status": r["status"]}
+                for r in self.rollout
+                if r["version"] == params[0]
+            ]
+        if sql == lab.RESET_DELETE_ROLLOUT_SQL:
+            version, ids = params[0], json.loads(params[1])
+            self.rollout[:] = [
+                r for r in self.rollout if not (r["version"] == version and r["company_id"] in ids)
+            ]
+            return []
+        if sql == rings_run.ROLLOUT_SQL:
+            return list(self.rollout)
+        if sql in (lab.RESET_RESMOKE_SQL, lab.RESET_DELETE_RESMOKE_SQL):
+            return []
+        raise AssertionError(sql)
+
+
+def test_a_finished_rehearsal_is_reset_so_no_ring_company_runs_the_target_afterwards():
+    # Review c2a8357f.2: the live reset deletes rollout rows only, and the verb's "no ring company runs the target" check reads versions derived from those same rows (rings_run.versions), so a finished earlier rehearsal does not end the next one.
+    history = [("c00000001", "4.0.0"), ("c00000001", "4.0.1"), ("c00000002", "4.0.1")]
+    rows = [
+        {
+            "company_id": cid,
+            "status": "deployed",
+            "version": version,
+            "ring": "",
+            "release_id": f"r{n}",
+            "finished_at": n,
+        }
+        for n, (cid, version) in enumerate(history)
+    ]
+    db = StatefulControlDb(rows)
+    world = cast("rings_run.World", types.SimpleNamespace(query=db))
+    targets = ["c00000001", "c00000002"]
+    # CONTROL: before the reset both ring companies run the target, so the check below can fail.
+    assert rings_run.versions(targets, world=world) == {"c00000001": "4.0.1", "c00000002": "4.0.1"}
+    lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert rings_run.versions(targets, world=world) == {"c00000001": "4.0.0"}
+
+
+def test_reset_release_is_bound_on_the_live_lab(monkeypatch):
+    seen: list[str] = []
+
+    def reset(version: str) -> list[str]:
+        seen.append(version)
+        return []
+
+    monkeypatch.setattr(lab, "reset_release", reset)
+    assert _lab().reset_release("4.0.1") == []
+    assert seen == ["4.0.1"]
+
+
 # --- cost ---------------------------------------------------------------
 # The cost readers (box V8): deploy records with durations, company usage rows, the image rebuild timing and the Cloudflare limits re-read, over fakes. Nothing is queried, built or fetched.
 
@@ -3041,11 +3415,40 @@ def test_deploy_records_take_the_duration_from_the_two_stamps():
         assert params == ["deploy-record"]
         return rows[database]
 
-    got = lab.deploy_records(bench=True, query=query)
+    both = [
+        {"id": "c00000001", "name": "proof-a", "state": "active"},
+        {"id": "c00000002", "name": "proof-b", "state": "active"},
+    ]
+    got = lab.deploy_records(bench=True, query=query, companies=lambda _b: both)
     assert got == [
         {"company": "c00000001", "version": "0.9.1", "duration_s": 270.0},
         {"company": "c00000002", "version": "0.9.1", "duration_s": None},
     ]
+
+
+def test_deploy_records_of_a_removed_company_are_not_measured():
+    """Control: the record of a removed company has no Worker left to show usage, so it is dropped."""
+    row = {
+        "company_id": "c00000009",
+        "detail": record_cost("2026-11-10T10:00:00Z", "2026-11-10T10:01:00Z"),
+    }
+    got = lab.deploy_records(
+        bench=True, query=lambda _d, _s, _p: [row], companies=lambda _b: ROWS_COST
+    )
+    assert got == []
+
+
+def test_a_record_with_no_company_is_kept_so_the_proof_can_name_it():
+    """Control: only a record of a known removed company is dropped; one with no company id is surfaced, never silently lost."""
+    row = {
+        "company_id": "",
+        "detail": record_cost("2026-11-10T10:00:00Z", "2026-11-10T10:01:00Z"),
+    }
+    got = lab.deploy_records(
+        bench=True, query=lambda _d, _s, _p: [row], companies=lambda _b: ROWS_COST
+    )
+    assert got
+    assert {r["company"] for r in got} == {""}
 
 
 def test_a_record_without_a_start_breaks_the_cost_claim():
@@ -4563,9 +4966,9 @@ def test_caller_version_reads_the_rollout_version_of_the_companys_id(monkeypatch
 def _drive_live_add(monkeypatch, project: str | None) -> dict[str, object]:
     seen: dict[str, object] = {}
     if project is None:
-        monkeypatch.delenv(lab.BWS_PROJECT_ENV, raising=False)
+        monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     else:
-        monkeypatch.setenv(lab.BWS_PROJECT_ENV, project)
+        monkeypatch.setenv(lab.BAO_PATH_ENV, project)
     monkeypatch.setattr(lab.control_db, "ensure_all", lambda **_k: None)
     monkeypatch.setattr(lab.control_db, "transport", lambda: None)
 
@@ -4593,19 +4996,24 @@ def _drive_live_add(monkeypatch, project: str | None) -> dict[str, object]:
     return seen
 
 
-def test_live_add_passes_the_env_bws_project_to_onboarding(monkeypatch):
+def test_live_add_passes_the_env_bao_path_to_onboarding(monkeypatch):
     seen = _drive_live_add(monkeypatch, "proj-123")
     assert seen["project"] == "proj-123"
     assert callable(seen["provision"])
 
 
-def test_live_add_without_the_bws_project_passes_no_provisioner(monkeypatch):
-    assert _drive_live_add(monkeypatch, None)["provision"] is None
+def test_live_add_without_the_bao_path_provisions_under_enterprise(monkeypatch):
+    # The secrets step needs `--bao-path`; an unset variable gives the lab's default, never a missing provisioner.
+    seen = _drive_live_add(monkeypatch, None)
+    assert seen["project"] == "enterprise"
+    assert callable(seen["provision"])
 
 
-def test_live_add_with_an_empty_bws_project_passes_no_provisioner(monkeypatch):
+def test_live_add_with_an_empty_bao_path_provisions_under_enterprise(monkeypatch):
     # Review e8770edd.1: an empty value is unset, never a project named "".
-    assert _drive_live_add(monkeypatch, "")["provision"] is None
+    seen = _drive_live_add(monkeypatch, "")
+    assert seen["project"] == "enterprise"
+    assert callable(seen["provision"])
 
 
 def test_lookup_get_fault_after_a_listed_key_is_a_lab_error():
@@ -4756,3 +5164,93 @@ def test_cert_log_names_certspotter_failing_after_page_one_discards_the_partial_
     with pytest.raises(proof.LabError) as err:
         lab.cert_log_names(fetch_url=fetch, sleep=lambda _s: None, attempts=1, backoff_s=0.0)
     assert "certspotter answered 429" in str(err.value)
+
+
+def test_worker_uploaded_at_reads_the_newest_deployment_created_on():
+    """Review 264e9de8.3: the upload time is the created_on of the newest deployment, and empty when none exists or the run fails."""
+    rows = json.dumps(
+        [
+            {"created_on": "2026-12-01T10:00:00Z", "versions": []},
+            {"created_on": "2026-12-09T10:00:00Z", "versions": []},
+        ]
+    )
+
+    def listed(*_a):
+        return lab.Proc(0, rows, "")
+
+    def empty(*_a):
+        return lab.Proc(0, "[]", "")
+
+    def failed(*_a):
+        return lab.Proc(1, "", "boom")
+
+    assert lab.worker_uploaded_at("account-acme", run=listed) == "2026-12-09T10:00:00Z"
+    assert lab.worker_uploaded_at("account-acme", run=empty) == ""
+    with pytest.raises(proof.LabError):
+        lab.worker_uploaded_at("account-acme", run=failed)
+
+
+def test_worker_build_commit_reads_the_message_of_the_newest_deployment():
+    """A company deploy records `build:<sha>`; the newest deployment's message is read, and a deployment without one, none at all, or a short sha reads as unknown."""
+    sha = "a" * 40
+    newest = {
+        "created_on": "2026-12-09T10:00:00Z",
+        "annotations": {"workers/message": "build:" + sha},
+    }
+    older = {
+        "created_on": "2026-12-01T10:00:00Z",
+        "annotations": {"workers/message": "build:" + "b" * 40},
+    }
+
+    def rows(*items):
+        return lambda *_a: lab.Proc(0, json.dumps(list(items)), "")
+
+    assert lab.worker_build_commit("account-acme", run=rows(older, newest)) == sha
+    bare = {"created_on": "2026-12-09T10:00:00Z", "annotations": {}}
+    assert lab.worker_build_commit("account-acme", run=rows(older, bare)) == ""
+    short = {"created_on": "2026-12-09T10:00:00Z", "annotations": {"workers/message": "build:abc"}}
+    assert lab.worker_build_commit("account-acme", run=rows(short)) == ""
+    assert lab.worker_build_commit("account-acme", run=rows()) == ""
+
+
+def test_commit_is_ancestor_asks_git_in_the_named_repository(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "root", lambda: tmp_path)
+    seen = []
+
+    def run(argv, cwd, _env):
+        seen.append((list(argv), cwd))
+        return lab.Proc(0 if argv[-2] == "fix" else 1, "", "")
+
+    assert (
+        lab.commit_is_ancestor("private/account", "fix", "head", run=run) is False
+    )  # no directory
+    (tmp_path / "private" / "account").mkdir(parents=True)
+    assert lab.commit_is_ancestor("private/account", "fix", "head", run=run) is True
+    assert lab.commit_is_ancestor("private/account", "other", "head", run=run) is False
+    assert seen[0] == (
+        ["git", "merge-base", "--is-ancestor", "fix", "head"],
+        tmp_path / "private" / "account",
+    )
+
+
+def test_commit_time_is_empty_for_a_missing_repository_directory_and_a_failed_git(
+    tmp_path, monkeypatch
+):
+    """Review 0569cb7d.2 and 264e9de8.3: an absent directory and a failing git both read as no time, and the git call runs in the named repository."""
+    monkeypatch.setattr(lab, "root", lambda: tmp_path)
+    seen = []
+
+    def run(argv, cwd, _env):
+        seen.append((list(argv), cwd))
+        return lab.Proc(0, "2026-12-08T16:55:04+01:00\n", "")
+
+    def failed(*_a):
+        return lab.Proc(128, "", "x")
+
+    assert lab.commit_time("private/account", "abc", run=run) == ""  # no such directory
+    (tmp_path / "private" / "account").mkdir(parents=True)
+    assert lab.commit_time("private/account", "abc", run=run) == "2026-12-08T16:55:04+01:00"
+    assert seen == [
+        (["git", "show", "-s", "--format=%cI", "abc"], tmp_path / "private" / "account")
+    ]
+    assert lab.commit_time("private/account", "abc", run=failed) == ""

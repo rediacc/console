@@ -6,6 +6,7 @@
 import {
   type BlockDevice,
   type ContainerInfo,
+  type DockerWait,
   getBlockDevices,
   getContainers,
   getHealthSummary as getListHealthSummary,
@@ -15,10 +16,12 @@ import {
   type ServiceInfo,
   type SystemInfo,
 } from '../../renet-contract/data/list-types.generated.js';
+import { checkEndedApps, type EndedAppsOptions } from './ended-apps.js';
 import { type FindingTarget, type HealthFinding, withFix } from './findings.js';
 import { type HealthCheckContext, issue, raise } from './health-context.js';
-import { checkLicenses } from './license-health.js';
+import { checkLicenses, type LicenseHealthOptions } from './license-health.js';
 import { type MachineWithVaultStatus, parseListResult } from './parsing-types.js';
+import { checkRouterServes } from './router-serving.js';
 
 /**
  * Health check result for CI/CD pipelines.
@@ -429,6 +432,13 @@ function checkRepositories(
 const BACKUP_STALE_DAYS = 10;
 const MACHINE_SUBJECT_FALLBACK = 'machine';
 
+/** The first five and how many more. They are GUIDs here, and `machine health` puts the names in their place. */
+function firstOf(repos: { guid: string }[]): string {
+  const named = repos.slice(0, 5).map((r) => r.guid);
+  const more = repos.length - named.length;
+  return `${named.join(', ')}${more > 0 ? ` and ${more} more` : ''}`;
+}
+
 /**
  * Report repos whose backups have gone stale, or that were skipped outright.
  *
@@ -445,7 +455,7 @@ function checkBackupCoverage(listResult: ListResult, ctx: HealthCheckContext): v
     issue(
       ctx,
       1,
-      `${stale.length} repository(ies) not backed up in over ${BACKUP_STALE_DAYS} days`,
+      `${stale.length} repository(ies) not backed up in over ${BACKUP_STALE_DAYS} days: ${firstOf(stale)}`,
       {
         code: 'backup.stale',
         subject: 'backup',
@@ -456,10 +466,15 @@ function checkBackupCoverage(listResult: ListResult, ctx: HealthCheckContext): v
   // A repo with no successful backup on record AND a recorded skip is a real incident. Without the skip it is most likely newly created and simply has not had its first run yet — flagging that would fire on every new repo.
   const neverBackedUp = coverage.repos.filter((r) => r.age_days < 0 && Boolean(r.last_skipped_at));
   if (neverBackedUp.length > 0) {
-    issue(ctx, 2, `${neverBackedUp.length} repository(ies) have never been backed up`, {
-      code: 'backup.never',
-      subject: 'backup',
-    });
+    issue(
+      ctx,
+      2,
+      `${neverBackedUp.length} repository(ies) have never been backed up: ${firstOf(neverBackedUp)}`,
+      {
+        code: 'backup.never',
+        subject: 'backup',
+      }
+    );
   }
 }
 
@@ -473,6 +488,30 @@ function getHealthMessage(exitCode: number): string {
   return messages[exitCode] ?? 'System has critical issues';
 }
 
+/** Named datastores the reconcile run could not mount, or that belong to another machine by now. The text says what to do. */
+function checkDatastoreProblems(listResult: ListResult, ctx: HealthCheckContext): void {
+  for (const { datastore, problem } of listResult.datastore_problems ?? []) {
+    issue(ctx, 2, problem, { code: 'datastore.problem', subject: datastore });
+  }
+}
+
+/** The Docker of the machine that waits for its start. Absent while nothing waits, and from an older renet. */
+export const dockerWaitOf = (listResult: ListResult): DockerWait | undefined =>
+  listResult.docker_wait;
+
+/** The apps run, their addresses do not answer. It has no fix: a start by hand could come before the firewall or a disk. */
+function checkDockerWait(listResult: ListResult, ctx: HealthCheckContext): void {
+  const wait = dockerWaitOf(listResult);
+  if (wait) issue(ctx, 2, wait.text, { code: 'docker.start-waits', subject: wait.unit });
+}
+
+/** Only information, and without a fix: the new start of that Docker can stop containers, so a person decides when. */
+function noteDockerBridge(listResult: ListResult, ctx: HealthCheckContext): void {
+  const { docker_bridge: bridge } = listResult;
+  if (bridge)
+    issue(ctx, 0, bridge.text, { code: 'docker.bridge-missing', subject: bridge.interface });
+}
+
 /**
  * Perform comprehensive health check on a machine.
  * Returns structured health data with CI-friendly exit codes.
@@ -483,7 +522,10 @@ function getHealthMessage(exitCode: number): string {
  * - 2: Errors (unhealthy containers, failed services)
  * - 3: Critical (SMART failing, crash loops)
  */
-export function getMachineHealth(machine: MachineWithVaultStatus): MachineHealthResult {
+export function getMachineHealth(
+  machine: MachineWithVaultStatus,
+  options: LicenseHealthOptions & EndedAppsOptions = {}
+): MachineHealthResult {
   const listResult = parseListResult(machine.vaultStatus);
 
   if (!listResult) {
@@ -514,11 +556,16 @@ export function getMachineHealth(machine: MachineWithVaultStatus): MachineHealth
 
   const systemDetails = checkSystemUsage(systemInfo, ctx);
   const containerDetails = checkContainers(containers, healthSummary, ctx);
+  checkEndedApps(listResult, options, machine.machineName ?? MACHINE_SUBJECT_FALLBACK, ctx);
   const serviceDetails = checkServices(services, healthSummary, ctx);
   const storageDetails = checkStorage(blockDevices, ctx);
   const repositoryDetails = checkRepositories(listResult, healthSummary, ctx);
   checkBackupCoverage(listResult, ctx);
-  const licenseDetails = checkLicenses(listResult, ctx);
+  checkDatastoreProblems(listResult, ctx);
+  checkDockerWait(listResult, ctx);
+  checkRouterServes(listResult, ctx);
+  noteDockerBridge(listResult, ctx);
+  const licenseDetails = checkLicenses(listResult, ctx, options);
 
   return {
     healthy: ctx.exitCode === 0,

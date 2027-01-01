@@ -36,7 +36,7 @@
  * carries <= 1 word entry has no intra-cue timing (the pre-fix data shape)
  * and fails, in addition to the flat-spread check that applies everywhere.
  *
- * All 13 locales are in scope: ar/et/tr are natively narrated by VoxCPM2 and published.
+ * Every language with narrated videos is in scope (`media` in packages/locales): ar/et/tr are natively narrated by VoxCPM2 and published.
  *
  * ESTONIAN IS A KNOWN, UNFIXABLE CAVEAT. No forced aligner in the stack supports it, so its
  * word timings come from the estimator and ARE flat — measured across the published fleet:
@@ -46,17 +46,17 @@
  * learns to exempt Estonian, its findings for `et` are expected output, not defects.
  */
 import process from 'node:process';
+import { localesOn } from '@rediacc/locales';
 import type { SparseVideoManifest } from './lib/update-video-manifest.js';
 
-import { SITE_LOCALES } from '@rediacc/locales';
 const manifestUrl = new URL('../src/data/video-manifest.json', import.meta.url);
 
-// All 13 site locales, sourced from packages/locales rather than hand-maintained.
+// The languages whose videos are narrated, not all of the site: the others answer with the English video until their narration exists (`media` in packages/locales/site-locales.json).
 //
 // This gate fetches words.json from media.rediacc.com, so it only ever sees PUBLISHED state. That has one sharp consequence: right after a publish it will report failures
 // from the pre-publish copies Cloudflare is still serving. Run
 // `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache` and re-check BEFORE believing any en-masse finding — a stale cache has already produced one false 53-combo report here.
-const AUDIO_LANGUAGES = SITE_LOCALES;
+const AUDIO_LANGUAGES = localesOn('media');
 
 // 4, not 3: ASR timestamps sit on an 0.08s quantization grid, so a REAL 3-word cue quite often lands three identical durations (seen live in es/ru: [0.72,0.72,0.72]) -- a false positive. Estimate-fallback output
 // is uniform across every cue of the narration, so >= 4-word cues still

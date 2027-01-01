@@ -1,0 +1,55 @@
+{
+  "id": "fork-a-repo",
+  "title": "Copy orders for the upgrade test",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "Fork timings: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo)",
+  "intent": {
+    "worry": "The upgrade ships Monday. I can't try it on live orders.",
+    "result": "Upgrade tested on the copy. The orders system was not touched."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Make a copy of orders so I can test the upgrade"
+    },
+    {
+      "role": "assistant",
+      "text": "Copying orders now. orders:upgrade is ready, with an empty secrets map, and it reaches no other system.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-fork-01",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork orders@fra-1 --tag upgrade",
+          "ok": true,
+          "summary": "forked orders@fra-1 -> orders:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 20
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "orders@fra-1",
+                "tag": "upgrade"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-fork-01",
+              "output": "forked orders@fra-1 -> orders:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+            }
+          ]
+        },
+        {
+          "textChars": 83
+        }
+      ]
+    }
+  ]
+}

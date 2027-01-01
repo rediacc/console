@@ -59,6 +59,7 @@ ss: cannot open netlink
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ],
   [
@@ -223,6 +224,7 @@ ss: cannot open netlink
     "repo",
     "delete",
     "healthcheck-smoke@worker-1",
+    "--now",
     "--yes"
   ]
 ]

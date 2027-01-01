@@ -10,6 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const agentMock = vi.hoisted(() => vi.fn(() => false));
+vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isAgentEnvironment: agentMock,
+}));
+
 import { followProxyTicket } from '../../jobs/remote-deps.js';
 import { TicketStore } from '../../jobs/ticket-store.js';
 import { ProxyClient } from '../proxy-client.js';
@@ -70,12 +77,20 @@ describe('ProxyClient background', () => {
     return { client, store, bodies, urls };
   }
 
+  it.each([true, false])('says whether it runs for an AI agent (%s)', async (agent) => {
+    agentMock.mockReturnValue(agent);
+    const { client, bodies } = setup(() => ndjson(runningTicket()));
+    await client.run('repo up', {}, { ref: 'shop' }, () => {}, undefined, { background: true });
+    expect((bodies[0] as { agent?: boolean }).agent).toBe(agent ? true : undefined);
+  });
+
   it('B: sets background on the request for -b, and returns the ticket without polling', async () => {
     const { client, store, bodies, urls } = setup(() => ndjson(runningTicket()));
     const outcome = await client.run('repo up', {}, { ref: 'shop' }, () => {}, undefined, {
       background: true,
     });
     expect(bodies[0]).toMatchObject({ background: true, pathKey: 'repo up' });
+
     expect(outcome).toMatchObject({ jobId: JOB, running: true, machine: 'hostinger' });
     expect(urls.some((u) => u.includes('/jobs/'))).toBe(false);
     const [ticket] = store.tickets();

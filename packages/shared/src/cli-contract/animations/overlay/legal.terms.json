@@ -1,0 +1,58 @@
+{
+  "command": "legal terms",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "resolve-acceptance",
+      "titleKey": "console.animations.cmd.legal-terms.steps.resolve-acceptance.title",
+      "detailKey": "console.animations.cmd.legal-terms.steps.resolve-acceptance.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "documents": {
+      "from": "output",
+      "path": "documents",
+      "required": true
+    },
+    "terms": {
+      "from": "output",
+      "path": "terms",
+      "required": true
+    },
+    "accepted": {
+      "from": "output",
+      "path": "accepted"
+    },
+    "acceptedUnreachable": {
+      "from": "output",
+      "path": "acceptedUnreachable"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.legal-terms.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.legal-terms.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the acceptance lookup is GET /account/api/v1/terms/status when logged in and a local config read otherwise; the rest is bundled data.",
+    "An unreachable account server is reported as acceptedUnreachable in the output with exit 0, not as a failure."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/legal.ts:103",
+      "packages/cli/src/commands/legal.ts:221",
+      "packages/cli/src/commands/legal.ts:79"
+    ]
+  }
+}

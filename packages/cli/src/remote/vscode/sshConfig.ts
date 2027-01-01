@@ -51,6 +51,8 @@ function formatConfigEntry(entry: SSHConfigEntry): string {
   if (entry.identityFile) lines.push(`  IdentityFile ${entry.identityFile}`);
   if (entry.userKnownHostsFile) lines.push(`  UserKnownHostsFile ${entry.userKnownHostsFile}`);
   lines.push('  IdentitiesOnly yes', '  PasswordAuthentication no', '  PubkeyAuthentication yes');
+  // Neither a key of an agent nor an open connection of another key stands in for the one above.
+  lines.push('  IdentityAgent none', '  ControlPath none');
 
   // SSH keepalive settings to prevent disconnection during long sessions
   const serverAliveInterval = entry.serverAliveInterval ?? DEFAULTS.SSH.SERVER_ALIVE_INTERVAL;
@@ -66,21 +68,18 @@ function formatConfigEntry(entry: SSHConfigEntry): string {
     lines.push(`  RequestTTY ${entry.requestTTY}`);
   }
 
-  // SetEnv directives for environment variables Quote values containing spaces (matching Python CLI behavior)
-  if (entry.setEnv) {
-    for (const [key, rawValue] of Object.entries(entry.setEnv)) {
-      const value = String(rawValue);
-      // Quote the value if it contains spaces
-      const quotedValue = value.includes(' ') ? `"${value}"` : value;
-      lines.push(`  SetEnv ${key}=${quotedValue}`);
-    }
-  }
+  // One line for all of them: ssh takes the first SetEnv of a host and ignores the others. A value with a space stands in quotes.
+  const variables = Object.entries(entry.setEnv ?? {}).map(([key, value]) =>
+    String(value).includes(' ') ? `${key}="${value}"` : `${key}=${value}`
+  );
+  if (variables.length > 0) lines.push(`  SetEnv ${variables.join(' ')}`);
 
   return lines.join('\n');
 }
 
 /**
- * Parses SSH config file into host blocks
+ * Parses SSH config file into host blocks, each without the blank lines behind it: the writer puts one between two
+ * blocks, and a block that kept its own would grow with every write.
  */
 function parseSSHConfig(content: string): Map<string, string> {
   const hosts = new Map<string, string>();
@@ -96,7 +95,7 @@ function parseSSHConfig(content: string): Map<string, string> {
     ) {
       // Save previous block
       if (currentHost) {
-        hosts.set(currentHost, currentBlock.join('\n'));
+        hosts.set(currentHost, currentBlock.join('\n').trimEnd());
       }
       // Start new block
       currentHost = trimmed.substring(5).trim().split(/\s+/)[0];
@@ -108,11 +107,15 @@ function parseSSHConfig(content: string): Map<string, string> {
 
   // Save last block
   if (currentHost) {
-    hosts.set(currentHost, currentBlock.join('\n'));
+    hosts.set(currentHost, currentBlock.join('\n').trimEnd());
   }
 
   return hosts;
 }
+
+/** The whole file: the blocks with one blank line between them, and nothing for no block. */
+const fileOf = (hosts: Map<string, string>): string =>
+  hosts.size === 0 ? '' : `${[...hosts.values()].join('\n\n')}\n`;
 
 /**
  * Adds or updates an SSH config entry
@@ -140,7 +143,7 @@ export function addSSHConfigEntry(entry: SSHConfigEntry): void {
   hosts.set(entry.host, formatConfigEntry(entry));
 
   // Write back
-  const newContent = `${Array.from(hosts.values()).join('\n\n')}\n`;
+  const newContent = fileOf(hosts);
   writeFileSync(configPath, newContent, { mode: 0o600 });
 }
 
@@ -162,7 +165,7 @@ export function removeSSHConfigEntry(host: string): void {
   const removed = hosts.get(host);
   if (removed !== undefined) {
     hosts.delete(host);
-    const newContent = `${Array.from(hosts.values()).join('\n\n')}\n`;
+    const newContent = fileOf(hosts);
     writeFileSync(configPath, newContent, { mode: 0o600 });
     removeOrphanedIdentityKey(removed, Array.from(hosts.values()));
   }
@@ -353,6 +356,8 @@ export function buildVSCodeSSHConfigEntry(options: BuildSSHConfigOptions): SSHCo
       networkId,
       additionalEnv,
     });
+    // The server of VS Code makes a socket below TMPDIR, and the usual path of a session is too long for one (renet sandbox-gateway).
+    envVars.REDIACC_SHORT_TMPDIR = '1';
   } else {
     envVars = buildMachineEnvironment({
       teamName,

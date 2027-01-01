@@ -1,0 +1,58 @@
+---
+title: "Instalēšana"
+description: "Instalējiet rdc CLI savā klēpjdatorā ar vienu komandu un pārbaudiet to ar rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: lv
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Installation](/assets/tutorials/tutorial-installation.cast)
+
+# Instalēšana
+
+`rdc` instalēšana ir trīs soļi: atveriet instalēšanas lapu, izvēlieties operētājsistēmu un ielīmējiet komandu terminālī. Parasti viss aizņem minūti vai divas.
+
+## Trīs soļi
+
+![Three steps overview](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Atveriet [instalēšanas lapu](/lv/install).
+2. Izvēlieties operētājsistēmu.
+3. Nokopējiet instalēšanas komandu un ielīmējiet to terminālī.
+
+## 1. solis: instalējiet CLI
+
+<TutorialStep number={1} />
+
+Instalēšanas lapa izveido jums pareizo komandu. Sistēmā Windows (PowerShell) atbilstošā vienas rindas komanda ir šāda:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## 2. solis: pārbaudiet instalāciju
+
+<TutorialStep number={2} />
+
+Palaidiet `rdc doctor`, lai pārbaudītu Node, SSH un pārējās `rdc` atkarības un uzzinātu, kā trūkst.
+
+## Kāpēc `rdc` darbojas jūsu klēpjdatorā
+
+![rdc on your laptop, the Rediacc agent on the server](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` ir CLI jūsu klēpjdatorā. Serverī darbojas Rediacc aģents, ko `rdc` instalē un vada caur SSH. Jums nekad nav pašam jāpierakstās serverī ar SSH. To izdara `rdc`. Tāds ir modelis: viens rīks jūsu datorā un nekas nav jāpārvalda tieši serverī.
+
+Servera iestatīšanu aplūkosim nākamajās divās pamācībās. Tā ir sarežģītāka nekā CLI instalēšana, taču katrai ierīcei to veic tikai vienreiz.
+
+Katra pamācība ir patstāvīga: tā iestata ierīci, konfigurāciju un repozitorijus, ko izmanto, un nekas no vienas pamācības nepāriet uz nākamo.
+
+---
+
+Tālāk: [SSH atslēgas konfigurēšana](/lv/docs/tutorial-ssh-keys).

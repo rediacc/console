@@ -5,6 +5,7 @@ Nothing here publishes. The table tests read `STEPS` and `plan()` only. The dry-
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import hashlib
 import json
@@ -21,7 +22,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.release import local
+from rediacc_ci.release import cache_prune, local
 from rediacc_ci.security import ci_workflow_invariants as inv
 
 ROOT = paths.repo_root()
@@ -183,6 +184,33 @@ def test_provenance_signs_before_anything_is_uploaded_and_rides_the_release() ->
     assert order.index("provenance") < order.index("github-release")
 
 
+def test_the_third_party_source_mirror_follows_the_cli_upload_under_the_r2_profile() -> None:
+    """PLAN-release-credits-compliance M2: the written offer names the mirror, so it is published by the release that conveys the binaries."""
+    order = ids(EDGE)
+    step = EDGE[order.index("mirror-third-party-src")]
+    assert order.index("upload-cli-r2") < order.index("mirror-third-party-src")
+    assert order.index("mirror-third-party-src") < order.index("seal")
+    assert step.profiles == ("r2-artifacts",)
+    assert step.section == "stage"
+    assert step.argv == ("python3", "-m", "rediacc_ci.deploy.mirror_third_party_src")
+    assert "mirror-third-party-src" not in ids(WORKERS)
+
+
+def test_the_release_notes_are_uploaded_before_any_deploy_and_feed_the_release_body() -> None:
+    """PLAN-release-notes D8: one computation, uploaded to cli/v<V>/ before a Worker deploy, rendered into the Release from the same file."""
+    order = ids(EDGE)
+    notes = EDGE[order.index("release-notes")]
+    release = EDGE[order.index("github-release")]
+    first_deploy = next(i for i, s in enumerate(EDGE) if s.section == "deploy")
+    assert order.index("release-notes") < first_deploy
+    assert notes.profiles == ("r2-artifacts",)
+    assert notes.gh_env == ("GH_TOKEN",)
+    path = notes.argv[notes.argv.index("--write-notes-json") + 1]
+    assert "--upload-notes" in notes.argv
+    assert dict(release.env)["RELEASE_NOTES_JSON"] == path
+    assert dict(release.env)["GITHUB_SHA"] == "{sha}"
+
+
 @pytest.mark.parametrize("steps", [EDGE, WORKERS], ids=["edge", "workers"])
 def test_sections_run_in_the_declared_order(steps: list[local.Step]) -> None:
     ranks = [local.SECTIONS.index(s.section) for s in steps]
@@ -267,10 +295,7 @@ def test_the_www_secrets_bind_the_eu_ses_pair_under_the_unsuffixed_names() -> No
     step = next(s for s in EDGE if s.id == "www-secrets")
     assert "AWS_SES_ACCESS_KEY_ID_EU > AWS_SES_ACCESS_KEY_ID" in step.binds
     assert "AWS_SES_SECRET_ACCESS_KEY_EU > AWS_SES_SECRET_ACCESS_KEY" in step.binds
-    # The live key and its live webhook secret, from one store side: a mixed pair (live key, sandbox secret) fails open.
-    assert "STRIPE_SECRET_KEY > STRIPE_SECRET_KEY" in step.binds
-    assert "STRIPE_WEBHOOK_SECRET_EU > STRIPE_WEBHOOK_SECRET" in step.binds
-    assert not [b for b in step.binds if "SANDBOX" in b]
+    assert not [b for b in step.binds if "STRIPE" in b], "the www Worker takes no Stripe secret"
 
 
 def test_the_www_steps_deploy_and_bind_the_worker_the_wrangler_config_names() -> None:
@@ -394,10 +419,11 @@ def test_the_dry_run_prints_every_step_with_profiles_and_names_the_refusals(
             r"^  \[%s\] %s  profile=" % (step.section, re.escape(step.id)), out, re.MULTILINE
         ), step.id
     assert lines[-1] == "refused: 2 refusal(s): ci-quick, origin-main"
-    # Only the two read-only version rows ran; nothing else was started and no run directory was made.
+    # Only the two read-only version rows and the read-only legal notice check ran; nothing else was started and no run directory was made.
     assert [c[2] for c in runner.calls] == [
         "rediacc_ci.version.detect_bump_type",
         "rediacc_ci.version.resolve_version",
+        "rediacc_ci.release.legal_notice",
     ]
     after = (
         sorted((ROOT / local.CLONE_REL).glob("out-*")) if (ROOT / local.CLONE_REL).is_dir() else []
@@ -417,6 +443,32 @@ def test_a_green_dry_run_exits_zero(
     out = capsys.readouterr().out
     assert rc == 0
     assert out.splitlines()[-1].startswith("admitted: every judged gate passes (1 not judged")
+
+
+def test_an_undated_legal_change_refuses_the_release_and_only_notes_the_dry_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The dates are written on the release day, so until then only a real release may be red for them."""
+    monkeypatch.setattr(local, "prereq_refusals", no_prereqs)
+    base = FakeRunner(VERSION_ANSWERS)
+
+    def runner(
+        argv: list[str], cwd: pathlib.Path, env: dict[str, str], capture: bool
+    ) -> tuple[int, str]:
+        rc, out = base(argv, cwd, env, capture)
+        return (1, "") if "rediacc_ci.release.legal_notice" in argv else (rc, out)
+
+    rc = local.main(["--channel", "edge", "--dry-run"], runner=runner, gates=_gates([]))
+    out = capsys.readouterr().out
+    assert "rediacc_ci.release.legal_notice" in [c[2] for c in base.calls]
+    assert "  legal-notice: the real run is refused until this passes (see above)" in out
+    assert (rc, out.splitlines()[-1][:44]) == (0, "admitted: every judged gate passes (2 not ju")
+    # The real run stops at the same step.
+    step = next(s for s in EDGE if s.id == "legal-notice")
+    root = _tmp_root(tmp_path)
+    run = local.Run(root, local.base_context(root, ["eu"], False), runner=runner)
+    assert run.execute([step]) != 0
+    assert run.failed == "legal-notice"
 
 
 def test_a_dry_run_with_every_gate_judged_says_every_gate_passes(
@@ -878,23 +930,258 @@ def test_the_dry_gates_hand_branch_release_to_the_gates(
     assert seen == [False, True]
 
 
+# --------------------------------------------------------------------------- the stable promotion (PLAN-retire-nightlies-and-mentions S7)
+
+STABLE_ASKED = "ASKED:2026-11-16T09:19Z"
+
+
+@pytest.mark.parametrize("asked", [None, "", "ASKED:2026-11-16T09:19", "yes", "ASKED:now"])
+@pytest.mark.parametrize("argv", [["--channel", "stable"], ["--channel", "stable", "--dry-run"]])
+def test_stable_without_a_release_asked_is_refused_before_anything_is_read(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+    asked: str | None,
+) -> None:
+    if asked is None:
+        monkeypatch.delenv("RELEASE_ASKED", raising=False)
+    else:
+        monkeypatch.setenv("RELEASE_ASKED", asked)
+
+    def no_read(*_a, **_k):
+        raise AssertionError("an unasked stable run read the world")
+
+    monkeypatch.setattr(local, "base_context", no_read)
+    runner = FakeRunner(VERSION_ANSWERS)
+    rc = local.main(argv, runner=runner, gates=no_read, root=pathlib.Path("/nonexistent/x"))
+    err = capsys.readouterr().err
+    assert rc == 2
+    assert "RELEASE_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z" in err
+    assert runner.calls == []
+
+
 @pytest.mark.parametrize(
     "argv",
     [
-        ["--channel", "stable"],
-        ["--channel", "stable", "--dry-run"],
-        ["--channel", "stable", "--workers-only", "--regions", "eu"],
-        ["--channel", "stable", "--workers-only", "--dry-run"],
+        ["--channel", "stable", "--workers-only"],
+        ["--channel", "stable", "--workers-only", "--regions", "eu", "--dry-run"],
+        ["--channel", "stable", "--commit", "abc123"],
     ],
 )
-def test_stable_is_refused_locally(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
-    runner = FakeRunner(VERSION_ANSWERS)
-    rc = local.main(argv, runner=runner, gates=_gates([]))
-    err = capsys.readouterr().err
-    assert rc == 2
-    assert "cd-release-stable.yml" in err
-    assert "ASKED:2026-10-27T09:45Z" in err
+def test_stable_takes_no_edge_flag(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc:
+        local.parse(argv)
+    assert exc.value.code == 2
+    assert local.STABLE_USAGE in capsys.readouterr().err
+
+
+def _stable_version(step: local.Step, run: local.Run) -> int:
+    run.ctx[step.capture] = "9.9.9"
+    return 0
+
+
+def _stable_dry_run(
+    monkeypatch: pytest.MonkeyPatch, refusals: list[str], rollback: str = "0"
+) -> tuple[int, str, FakeRunner, list[str | None]]:
+    monkeypatch.setenv("RELEASE_ASKED", STABLE_ASKED)
+    monkeypatch.setattr(local, "prereq_refusals", lambda *_a: [])
+    monkeypatch.setattr(local, "internal_channel_version", _stable_version)
+    monkeypatch.setattr(local, "_tag_date", lambda _r, _v: "2026-11-01")
+    seen: list[str | None] = []
+
+    def gates(root, version, ctx):
+        del root
+        assert ctx["channel"] == "stable"
+        seen.append(version)
+        return local.GateResult(list(refusals), [])
+
+    runner = FakeRunner({"gh_retry": rollback})
+    rc = local.main(["--channel", "stable", "--dry-run"], runner=runner, gates=gates)
+    return rc, "", runner, seen
+
+
+def test_stable_with_a_release_asked_is_admitted_to_the_gates(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rc, _out, runner, seen = _stable_dry_run(monkeypatch, [])
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    # The gates judged the live edge version, the one the promotion would move.
+    assert seen == ["9.9.9"]
+    lines = out.splitlines()
+    assert lines[0].startswith("release:local --channel stable (dry run)")
+    assert "version: 9.9.9" in lines
+    assert "steps (%d):" % len(local.STABLE_STEPS) in lines
+    for step in local.STABLE_STEPS:
+        assert re.search(
+            r"^  \[%s\] %s  profile=" % (step.section, re.escape(step.id)), out, re.MULTILINE
+        ), step.id
+    assert "rediacc_ci.release.local_gates --channel stable --version 9.9.9" in out
+    assert "promote_r2_to_stable" in out
+    assert "--from 9.9.9 --to stable" in out
+    assert lines[-1].startswith(
+        "admitted: every gate passes; the run above is what "
+        "`RELEASE_ASKED=%s npm run release:local -- --channel stable` executes" % STABLE_ASKED
+    )
+    # A dry run starts only the read-only rollback-label search: nothing is promoted.
+    assert [c[2] for c in runner.calls] == ["rediacc_ci.core.gh_retry"]
+    assert "merged:>=2026-11-01 label:rollback" in runner.calls[0]
+
+
+def test_stable_dry_run_names_the_gate_refusals(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rc, _out, _runner, _seen = _stable_dry_run(
+        monkeypatch, ["local-gates: stable: v9.9.9 has not soaked: 3 of 7 days"]
+    )
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "  local-gates: stable: v9.9.9 has not soaked: 3 of 7 days" in out
+    assert out.splitlines()[-1] == "refused: 1 refusal(s): stable"
+
+
+@pytest.mark.parametrize("answer", ["2", "not json"])
+def test_stable_dry_run_refuses_on_a_rollback_label(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], answer: str
+) -> None:
+    rc, _out, _runner, _seen = _stable_dry_run(monkeypatch, [], rollback=answer)
+    captured = capsys.readouterr()
+    assert rc == 1
+    assert "rollback-labels" in captured.out.splitlines()[-1]
+    assert "the promotion stops" in captured.err
+
+
+def test_rollback_refusal_reads_only_a_zero_count_as_clear() -> None:
+    assert local.rollback_refusal("0", "2026-11-01") == ""
+    assert "2 merged PR(s) labelled rollback" in local.rollback_refusal("2\n", "2026-11-01")
+    assert "not a count" in local.rollback_refusal("", "2026-11-01")
+    assert "not a count" in local.rollback_refusal("-1", "2026-11-01")
+
+
+def test_the_stable_table_promotes_after_the_gate_and_marks_production_last() -> None:
+    order = [s.id for s in local.STABLE_STEPS]
+    assert order == [
+        "edge-version",
+        "gates",
+        "rollback-labels",
+        "promote-r2",
+        "promote-renet",
+        "promote-rdc",
+        "verify-stable",
+        "mark-production",
+    ]
+    assert {s.section for s in local.STABLE_STEPS} <= set(local.STABLE_SECTIONS)
+    gate = local.STABLE_STEPS[order.index("gates")]
+    assert gate.argv[-4:] == ("--channel", "stable", "--version", "{version}")
+    # Every promotion row runs in this checkout: a promotion builds nothing, so no release clone is read.
+    assert all(s.cwd == "root" for s in local.STABLE_STEPS)
+    promote = local.STABLE_STEPS[order.index("promote-r2")]
+    assert ("EDGE_VERSION", "{version}") in promote.env
+    assert "GH_TOKEN" in local.STABLE_STEPS[order.index("mark-production")].gh_env
+    # The edge table still carries no stable promotion.
+    assert not any("promote_r2_to_stable" in " ".join(s.argv) for s in local.STEPS)
+
+
+def test_a_real_stable_run_executes_the_table_in_order(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    monkeypatch.setenv("RELEASE_ASKED", STABLE_ASKED)
+    monkeypatch.setattr(local, "prereq_refusals", lambda *_a: [])
+    monkeypatch.setattr(local, "_tag_date", lambda _r, _v: "2026-11-01")
+
+    class Entry:
+        @staticmethod
+        def entry_refusal(_root, _pid):
+            return ""
+
+    monkeypatch.setattr(local, "_release_run_module", lambda _r: Entry)
+    monkeypatch.setattr(local.cache_prune, "run_lock", lambda _s: contextlib.nullcontext())
+    ran: list[str] = []
+
+    def gates(step: local.Step, _run: local.Run) -> int:
+        ran.append(step.id)
+        return 0
+
+    runner = FakeRunner({"gh_retry": "0"})
+    rc = local.main(
+        ["--channel", "stable"],
+        root=_tmp_root(tmp_path),
+        runner=runner,
+        internal={"channel-version": _stable_version, "gates": gates},
+    )
+    assert rc == 0
+    assert ran == ["gates"]
+    joined = [" ".join(c) for c in runner.calls]
+    assert [
+        next(
+            m
+            for m in (
+                "gh_retry",
+                "promote_r2_to_stable",
+                "renet",
+                "rdc",
+                "verify_stable_endpoints",
+                "mark_production",
+            )
+            if m in j
+        )
+        for j in joined
+    ] == [
+        "gh_retry",
+        "promote_r2_to_stable",
+        "renet",
+        "rdc",
+        "verify_stable_endpoints",
+        "mark_production",
+    ]
+    assert joined[-1].endswith("rediacc_ci.release.mark_production 9.9.9")
+
+
+def test_a_refused_stable_gate_promotes_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    monkeypatch.setenv("RELEASE_ASKED", STABLE_ASKED)
+    monkeypatch.setattr(local, "prereq_refusals", lambda *_a: [])
+
+    class Entry:
+        @staticmethod
+        def entry_refusal(_root, _pid):
+            return ""
+
+    monkeypatch.setattr(local, "_release_run_module", lambda _r: Entry)
+    monkeypatch.setattr(local.cache_prune, "run_lock", lambda _s: contextlib.nullcontext())
+    runner = FakeRunner()
+    rc = local.main(
+        ["--channel", "stable"],
+        root=_tmp_root(tmp_path),
+        runner=runner,
+        internal={"channel-version": _stable_version, "gates": lambda _s, _r: 1},
+    )
+    assert rc == 1
     assert runner.calls == []
+
+
+def test_the_dry_stable_gates_judge_the_stable_channel_read_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    seen: dict[str, typing.Any] = {}
+
+    def check(root, channel, **kw):
+        del root
+        seen["channel"] = channel
+        seen.update(kw)
+        return []
+
+    monkeypatch.setattr(local.local_gates, "check", check)
+    ctx = local.Context(clone=str(tmp_path / "c"), releases_origin="https://x.invalid")
+    result = local.dry_stable_gates(tmp_path, "9.9.9", ctx)
+    assert seen["channel"] == "stable"
+    assert seen["version"] == "9.9.9"
+    # No credentialed reader: the record and the sentinel come through the public origin, the clone is not made, origin/main is ls-remote.
+    assert seen["record"] is not local.local_gates.live_record
+    assert seen["fetch"] is local._ls_remote_main
+    assert seen["clone"](tmp_path, "t", "h") is None
+    assert result.unjudged == 1
 
 
 @pytest.mark.parametrize("taken_at", ["lock-check-stage", "lock-check-seal"])
@@ -1056,6 +1343,81 @@ def test_a_refusal_from_the_gates_stops_before_any_step(
     assert ran == ["gates", "release-record"]
 
 
+class StubRun:
+    """A Run whose execute returns a fixed rc, recording that the lock was held while it ran."""
+
+    rc = 0
+    held: typing.ClassVar[list[bool]] = []
+    store: typing.ClassVar[pathlib.Path]
+
+    def __init__(self, root, ctx, **_kw) -> None:
+        del root, ctx
+        self.failed = "gates" if self.rc else ""
+        self.ctx: dict[str, typing.Any] = {}
+
+    def execute(self, steps) -> int:
+        del steps
+        try:
+            with cache_prune.run_lock(self.store):
+                self.held.append(False)
+        except cache_prune.PruneRefusedError:
+            self.held.append(True)
+        return self.rc
+
+
+def _stubbed_main(monkeypatch, tmp_path, rc):
+    root = _tmp_root(tmp_path)
+    monkeypatch.setattr(local, "prereq_refusals", no_prereqs)
+    monkeypatch.setattr(local, "_release_run_module", stub_release_run)
+    StubRun.rc, StubRun.held = rc, []
+    StubRun.store = root / local.CLONE_REL
+    monkeypatch.setattr(local, "Run", StubRun)
+    pruned: list[pathlib.Path] = []
+    monkeypatch.setattr(local, "_prune_after", pruned.append)
+    return root, pruned
+
+
+def test_a_release_run_holds_the_cache_lock_and_prunes_only_after_a_green_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    """05003da0.1: the run executes under run_lock, and the prune follows a green run only."""
+    root, pruned = _stubbed_main(monkeypatch, tmp_path, 0)
+    assert local.main(["--channel", "edge"], root=root, runner=FakeRunner(VERSION_ANSWERS)) == 0
+    assert StubRun.held == [True], "the lock was not held while the run executed"
+    assert pruned == [root / local.CLONE_REL]
+    # Control: a failed run prunes nothing.
+    root2, pruned2 = _stubbed_main(monkeypatch, tmp_path / "red", 1)
+    assert local.main(["--channel", "edge"], root=root2, runner=FakeRunner(VERSION_ANSWERS)) == 1
+    assert pruned2 == []
+
+
+def test_a_release_run_refuses_with_rc_2_while_another_run_holds_the_cache_lock(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root, pruned = _stubbed_main(monkeypatch, tmp_path, 0)
+    with cache_prune.run_lock(root / local.CLONE_REL):
+        rc = local.main(["--channel", "edge"], root=root, runner=FakeRunner(VERSION_ANSWERS))
+    assert rc == 2
+    assert "refused" in capsys.readouterr().err
+    assert StubRun.held == []
+    assert pruned == []
+
+
+def test_the_arm64_sea_container_runs_as_the_caller_with_a_writable_home(
+    tmp_path: pathlib.Path,
+) -> None:
+    """05003da0.2: base_context carries the caller's uid and gid and the step argv substitutes them."""
+    root = _tmp_root(tmp_path)
+    ctx = local.base_context(root, ["eu"], False)
+    assert ctx["uid"] == str(os.getuid())
+    assert ctx["gid"] == str(os.getgid())
+    (step,) = [s for s in local.STEPS if s.id == "sea-linux-arm64"]
+    argv = local.child_argv(step, ctx)
+    at = argv.index("--user")
+    assert argv[at + 1] == "%s:%s" % (os.getuid(), os.getgid())
+    assert "HOME=/tmp" in argv
+
+
 def test_a_failed_deploy_rolls_back_its_armed_region_and_still_writes_the_records(
     tmp_path: pathlib.Path,
 ) -> None:
@@ -1075,7 +1437,9 @@ def test_a_failed_deploy_rolls_back_its_armed_region_and_still_writes_the_record
     assert run.execute(steps) == 1
     done = [r.id for r in run.results]
     assert run.failed == "account-deploy-us"
-    assert "proxy-deploy-eu" not in done  # the forward run stopped at the failure
+    # Region-major (PLAN-preprod-simulation D-order): eu finished before us started, and the run stopped at us.
+    assert "proxy-deploy-eu" in done
+    assert "proxy-deploy-us" not in done  # the forward run stopped at the failure
     # Both regions recorded a before, so both roll back.
     assert "rollback-eu" in done
     assert "rollback-us" in done
@@ -1145,6 +1509,8 @@ def test_a_secret_from_bws_reaches_the_child_and_never_this_modules_streams(
         FAKE_BWS_MARK=str(mark),
         FAKE_BWS_SUPPLY=str(ROOT / ".ci/config/secret-supply.json"),
         PYTHONPATH=str(ROOT / ".ci"),
+        # The fake stands for Bitwarden, whatever `.ci/config/secret-store.json` says.
+        REDIACC_PROFILE_STORE="bitwarden",
     )
     proc = subprocess.run(
         [sys.executable, "-c", CANARY_DRIVER, str(ROOT)],
@@ -1296,12 +1662,12 @@ def test_every_bind_is_declared_by_the_profiles_of_its_step() -> None:
                 step.profiles,
             )
             checked += 1
-    assert checked >= 7, "the binds this test exists for are gone; it checked %d" % checked
+    assert checked >= 6, "the binds this test exists for are gone; it checked %d" % checked
 
 
 def test_bind_refusals_names_an_undeclared_or_empty_store() -> None:
-    env = {"REDIACC_BWS_PROFILES": "release-local", "STRIPE_SECRET_KEY": "x"}
-    assert local.bind_refusals(["STRIPE_SECRET_KEY > STRIPE_SECRET_KEY"], env) == []
+    env = {"REDIACC_BWS_PROFILES": "release-local", "AWS_SES_ACCESS_KEY_ID_EU": "x"}
+    assert local.bind_refusals(["AWS_SES_ACCESS_KEY_ID_EU > AWS_SES_ACCESS_KEY_ID"], env) == []
     (empty,) = local.bind_refusals(["AWS_SES_REGION_EU > AWS_SES_REGION"], env)
     assert "AWS_SES_REGION_EU" in empty
     assert "empty" in empty
@@ -1824,6 +2190,35 @@ def test_assist_stage_in_empties_the_prefix_then_uploads_a_checked_renet_set(
     assert aws.calls == []
 
 
+def test_the_go_licence_report_is_written_before_any_cli_build_reads_it() -> None:
+    """The assist's builds have no renet source and the containers no Go, so a report written late or left out of the staging is a refused notice."""
+    order = ids(EDGE)
+    at = order.index("renet-go-licenses")
+    # The key gate takes `private/bin/renet-*`, which matches the report too.
+    assert order.index("renet-key-gate") < at < order.index("assist-stage-in")
+    seas = [i for i, step_id in enumerate(order) if step_id.startswith("sea-")]
+    assert len(seas) == 4
+    assert at < min(seas)
+    row = next(s for s in EDGE if s.id == "renet-go-licenses")
+    assert row.argv[-2:] == ("go-licenses", "./private/bin/renet-go-licenses.csv")
+
+
+def test_no_musl_build_runs_after_the_linux_build_it_would_remove() -> None:
+    """The musl build writes `dist/cli/rdc-linux-<arch>` in the shared folder and renames it, so a normal Linux binary built before it is overwritten and gone, and the Linux packages have nothing to pack."""
+    order = ids(EDGE)
+    for arch in ("x64", "arm64"):
+        assert order.index("sea-musl-" + arch) < order.index("sea-linux-" + arch)
+    assert order.index("sea-linux-x64") < order.index("cli-manifest")
+
+
+def test_the_assist_stages_every_file_of_the_ci_renet_artifact() -> None:
+    text = (ROOT / ".github" / "workflows" / "ci-build-renet.yml").read_text(encoding="utf-8")
+    build = text.split("name: renet-binaries-${{ github.sha }}", 1)[1].split("retention-days", 1)[0]
+    listed = re.findall(r"private/bin/(\S+)", build)
+    assert len(listed) > 5
+    assert set(listed) == set(local.ASSIST_BIN_GLOBS)
+
+
 def test_assist_failed_run_names_only_a_red_dispatch_of_this_sha_since_the_dispatch(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -2031,3 +2426,58 @@ def test_a_pinned_dry_run_with_head_at_the_pin_answers_the_identical_pair_with_t
     result = local.dry_gates(tmp_path, "9.9.9", ctx)
     assert seen == {"same_none": True, "same_true": True}
     assert result.unjudged == 2
+
+
+# --------------------------------------------------------------------------- public_record's refusal branches (review finding 2b1ab46e.1) ---------------------------------------------------------------------------
+
+
+def _curl_says(monkeypatch: pytest.MonkeyPatch, stdout: str = "", returncode: int = 0, raises=None):
+    """`local.subprocess.run` as a curl that printed `stdout` and exited `returncode`, or raised. Nothing reaches the network."""
+    calls: list[list[str]] = []
+
+    def run(argv, **_kw):
+        calls.append(argv)
+        if raises is not None:
+            raise raises
+        return subprocess.CompletedProcess(argv, returncode, stdout, "")
+
+    monkeypatch.setattr(local.subprocess, "run", run)
+    return calls
+
+
+def test_public_record_reads_a_json_object_body(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _curl_says(monkeypatch, '{"version": "1.2.3"}\n200')
+    assert local.public_record("https://r.example.invalid/")("cli/edge/manifest.json") == (
+        {"version": "1.2.3"},
+        "",
+    )
+    assert calls[0][-1] == "https://r.example.invalid/cli/edge/manifest.json"
+
+
+def test_public_record_reads_a_404_as_absent(monkeypatch: pytest.MonkeyPatch) -> None:
+    _curl_says(monkeypatch, "not found\n404")
+    assert local.public_record("https://r.example.invalid")("k") == (None, "absent")
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "why"),
+    [
+        ({"raises": OSError("curl missing")}, "could not be read: curl missing"),
+        (
+            {"raises": subprocess.TimeoutExpired(["curl"], 60)},
+            "could not be read: Command '['curl']' timed out after 60 seconds",
+        ),
+        ({"stdout": "\n000", "returncode": 7}, "could not be read: curl exited 7"),
+        ({"stdout": "oops\n503"}, "could not be read: HTTP 503 from https://r.example.invalid/k"),
+        ({"stdout": "{not json\n200"}, "could not be read: not JSON"),
+        ({"stdout": "[1, 2]\n200"}, "could not be read: not an object"),
+    ],
+)
+def test_public_record_never_reads_a_failure_as_a_record_or_as_absent(
+    monkeypatch: pytest.MonkeyPatch, kwargs: dict, why: str
+) -> None:
+    _curl_says(monkeypatch, **kwargs)
+    record, reason = local.public_record("https://r.example.invalid")("k")
+    assert record is None
+    assert reason.startswith(why), reason
+    assert reason != "absent"

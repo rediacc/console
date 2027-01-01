@@ -1,140 +1,76 @@
 ---
 title: Kontoverwaltung
-description: >-
-  Organisationen, Teams, Mitglieder und Abonnements für Ihr Rediacc-Konto
-  verwalten.
+description: Organisationen, Mitglieder, Rollen und Teams in Rediacc.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 12
 language: de
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "150de50f3b9d6cab"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
-### Organisationen
+# Kontoverwaltung
 
-Registrieren Sie ein Konto und Rediacc erstellt automatisch eine Organisation für Sie. Diese Organisation ist der übergeordnete Container für alles, was Sie hier besitzen: Maschinen, Repositories, Abonnements und die Personen, die Sie einladen. Sie werden nicht versehentlich eine zweite erstellen. Es gibt genau eine Organisation pro Konto, und jedes Team und jede Ressource hängt daran.
+Mit der Registrierung entsteht automatisch eine Organisation. Sie ist der oberste Container für Maschinen, Repositories, Abonnements und die Personen, die zur Mitarbeit eingeladen wurden. Pro Konto gibt es genau eine Organisation, und jedes Team und jede Ressource gehört zu ihr. Tarife, Abrechnung und Lizenzierung behandelt [Abonnement & Lizenzierung](/de/docs/subscription-licensing).
 
 ![Registration Flow](/img/account-registration-flow.svg)
 
-Jede Organisation hat:
-- Einen eindeutigen Namen (standardmäßig Ihre E-Mail-Adresse)
-- Einen Abonnementplan (neue Konten starten mit einer 14-tägigen kostenlosen Testphase im Plan Professional oder Business; siehe Abonnements & Pläne unten)
-- Ein Standardteam (alle Mitglieder treten automatisch bei)
+## Organisationen
 
-### Mitglieder & Rollen
+Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Adresse des Inhabers entspricht, ein Abonnement und ein Standardteam, dem jedes Mitglied automatisch beitritt. Neue Konten starten mit dem kostenlosen Tarif. Die bei der Registrierung gewählte Datenregion ist dauerhaft, das Regions-Badge im Portal zeigt sie an. Siehe [Datenregionen](/de/docs/data-regions).
 
-Organisationen unterstützen drei Rollen:
+## Plangrenzen
+
+Jeder Tarif legt fest, wie viele Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Lizenz deckt bis zu 5 Maschinen ab. Wie eine Maschine gezählt wird, steht unter [Maschinen und Cluster](/de/docs/subscription-licensing-slots).
+
+| Tarif | Lizenzen | Maschinen | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine |
+|---|---|---|---|---|---|---|---|
+| Kostenlose Lizenz | 1 | Beliebig viele | 3 | 0 | 1 | 1 | 16 |
+| Kostenlos | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 bis {{limit:PROFESSIONAL.floatingMax}} | 5 pro Lizenz | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} pro Lizenz | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 bis {{limit:BUSINESS.floatingMax}} | 5 pro Lizenz | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} pro Lizenz | Ohne Limit | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | ab {{limit:ENTERPRISE.floatingMin}} | 5 pro Lizenz | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} pro Lizenz | Ohne Limit | Ohne Limit | Ohne Limit |
+
+Repository-Größe und Setups pro Monat sind bei Enterprise Standardwerte, die ein Enterprise-Angebot erhöhen kann.
+
+## Mitglieder und Rollen
 
 ![Role Hierarchy](/img/account-role-hierarchy.svg)
 
-| Rolle | Fähigkeiten |
-|-------|-------------|
-| **Owner** | Volle Kontrolle: Abrechnung, Eigentumsübertragung, Verwaltung aller Mitglieder und Teams |
-| **Admin** | Mitglieder einladen und entfernen, Teams erstellen und verwalten, API-Token widerrufen |
-| **Member** | Organisationsdaten einsehen, API-Token erstellen, zugewiesene Teams nutzen |
+| Rolle | Berechtigungen |
+|---|---|
+| Owner | Volle Kontrolle: Abrechnung, Eigentumsübertragung, alle Mitglieder und Teams |
+| Admin | Mitglieder einladen und entfernen, Teams verwalten, API-Token widerrufen |
+| Member | Organisationsdaten einsehen, API-Token erstellen, zugewiesene Teams nutzen |
 
-Mitglieder einladen:
-```bash
-# Über das Portal: Organisation > Mitglieder > Einladen
-# Oder über die API
-```
+Nur der Owner verwaltet die Abrechnung: einen Tarif starten, das Rechnungsprofil ändern, upgraden oder kündigen. Ein gekündigter Tarif läuft bis zum Ende des bereits bezahlten Zeitraums, danach wechselt das Konto in den kostenlosen Tarif. Siehe [Kündigen und widerrufen](/de/docs/subscription-licensing#cancelling-and-withdrawing).
 
-Wenn ein Mitglied entfernt wird, werden seine API-Token und Config-Storage-Token automatisch widerrufen.
+### Mitglied einladen
 
-### Teams
+1. Öffnen Sie im Portal **Organization > Members**.
+2. Geben Sie unter **Mitglied einladen** die geschäftliche E-Mail-Adresse ein.
+3. Wählen Sie **Einladung senden**. Die Einladung bleibt ausstehend, bis sie angenommen wird.
 
-Mit Teams können Sie Ressourcen innerhalb einer Organisation eingrenzen. Jede Organisation beginnt mit einem Standardteam.
+Ausstehende Einladungen zählen auf das Benutzerlimit des Tarifs. Wird ein Mitglied entfernt, werden seine API-Token und Config-Storage-Token sofort widerrufen.
+
+## Teams
+
+Teams grenzen Ressourcen innerhalb einer Organisation ab. Jede Organisation startet mit einem Standardteam.
 
 ![Team Structure](/img/account-team-structure.svg)
 
-Team-Rollen:
-- **Team Admin**: Kann Teammitglieder innerhalb des Teams hinzufügen/entfernen
-- **Member**: Kann auf teamspezifische Ressourcen zugreifen
+| Teamrolle | Berechtigungen |
+|---|---|
+| Team Admin | Mitglieder des Teams hinzufügen und entfernen |
+| Member | Die Ressourcen des Teams nutzen |
 
-Organisationseigentümer und Admins haben automatisch Zugriff auf alle Teams ohne explizite Mitgliedschaft.
+Owner und Admins der Organisation erreichen jedes Team, ohne Mitglied zu sein.
 
-### Abonnements & Pläne
+## Verwandte Themen
 
-Rediacc bietet vier Pläne:
-
-| Plan | Maschinen | Repo-Lizenzen/Monat | Delegierungszert. Standard / Max | Funktionen |
-|------|-----------|----------------------|----------------------------------|------------|
-| COMMUNITY | 1 | 100 | 15d / 30d | Basis |
-| PROFESSIONAL | 1 | 2.000+ | 60d / 120d | Berechtigungsgruppen, Audit-Log, individuelles Branding, vorrangiger Support |
-| BUSINESS | 1 | 5.000+ | 90d / 180d | Ceph, erweiterte Analysen, Warteschlangen-Priorität, erweiterte Warteschlange |
-| ENTERPRISE | Individuell | 15.000+ | 120d / 365d | Dedizierter Account Manager |
-
-![Subscription Flow](/img/account-subscription-flow.svg)
-
-Professional und Business sind Self-Service-Pläne und beinhalten jeweils eine Maschine; Multi-Maschinen-Enterprise wird über unsere Partner vertrieben. Neuanmeldungen starten eine 14-tägige kostenlose Testphase im Plan Professional oder Business, wobei bei der Anmeldung eine Kreditkarte hinterlegt wird und die erste Abbuchung erst am Ende der Testphase erfolgt. Wird die Testphase gekündigt, ein kostenpflichtiger Plan später gekündigt oder eine Zahlung verpasst, fällt das Konto auf den kostenlosen Community-Plan zurück (eine Maschine, 10 GB pro Repository, 100 Setups pro Monat). Alle Pläne beginnen mit einer 3-tägigen Übergangszeit. Maschinenaktivierungen werden pro Team verfolgt und nach Inaktivität automatisch freigegeben. Siehe [Abonnement & Lizenzierung](/de/docs/subscription-licensing) für das vollständige Maschinen- vs. Repo-Lizenz-Modell.
-
-### Abrechnung
-
-Nur der **Owner** der Organisation kann die Abrechnung verwalten:
-- Eine Stripe-Checkout-Sitzung erstellen, um einen Plan zu starten oder ein Upgrade durchzuführen
-- Auf das Stripe-Abrechnungsportal für Änderungen der Zahlungsmethode zugreifen
-- Den Plan über das Abrechnungsportal kündigen oder ändern; eine Kündigung setzt das Konto auf den kostenlosen Community-Plan zurück
-
-### Datenregion
-
-Ihr Konto wird in der Datenregion gespeichert, die Sie bei der Registrierung ausgewählt haben (EU, USA oder Asien-Pazifik). Diese Wahl ist dauerhaft. Das Regions-Badge im Portal zeigt an, in welcher Region Ihre Daten gespeichert sind. Siehe [Datenregionen](/en/docs/data-regions) für Details.
-
-### Edge-Kanal
-
-Wenn Ihr Konto sich im Edge-Kanal befindet, wird im Portal-Seitenmenü ein "Edge"-Badge angezeigt. Edge-Konten haben 2-fache Community-Limits, aber keinen Zugang zu kostenpflichtigen Plänen. Siehe [Release-Kanäle](/en/docs/release-channels) für die Unterschiede zwischen Edge und Stable.
-
-### Delegierungszertifikate
-
-Für On-Premise- und Air-Gapped-Deployments können Sie Ihre Delegierungszertifikate im Kundenportal unter **/account/delegation-certs** verwalten. Die Seite ist für alle Kunden unabhängig vom Plan sichtbar; nur die Standard-Gültigkeitsdauern unterscheiden sich je nach Plan.
-
-#### Rollenzugriff
-
-| Aktion | Org Owner | Org Admin | Member |
-|--------|-----------|-----------|--------|
-| Zertifikate auflisten / anzeigen / herunterladen | ✓ | ✓ | ✓ |
-| Neues Zertifikat erstellen | ✓ | ✓ | ✗ |
-| Zertifikat widerrufen | ✓ | ✓ | ✗ |
-| Auto-Erneuerungs-Token ausstellen | ✓ | ✓ | ✗ |
-| Air-Gapped-Erneuerungsanfrage verarbeiten | ✓ | ✓ | ✗ |
-
-Members können die Liste einsehen und vorhandene Zertifikate herunterladen (nützlich für die Verteilung des Zertifikats auf eine Gruppe von Maschinen), aber nur Owner und Admins können Zertifikate ausstellen oder widerrufen.
-
-#### Einzelaktiv-Durchsetzung
-
-Ein Abonnement darf nur **ein aktives Delegierungszertifikat gleichzeitig** haben. Jede On-Premise-Installation setzt pro Monat und pro Maschine Quoten gegen ihr eigenes lokales Ledger durch; mehrere aktive Zertifikate würden das effektive Kontingent vervielfachen, ohne dass eine Abstimmung möglich wäre.
-
-Wenn Sie versuchen, ein zweites Zertifikat zu erstellen, während bereits eines aktiv ist, zeigt das Portal einen Dialog mit zwei Optionen:
-
-- **Erneuern (empfohlen)** - verlängert die bestehende Kette. Alle zuvor ausgestellten Repo-Lizenzen funktionieren weiterhin unter dem erneuerten Zertifikat. Verwenden Sie diese Option, wenn Sie ein ablaufendes Zertifikat auf derselben On-Premise-Installation rotieren.
-- **Widerrufen und neu erstellen** - verwirft die bestehende Kette und beginnt neu ab Genesis. Zuvor ausgestellte Repo-Lizenzen werden nicht mehr verifizierbar, sobald die `validUntil`-Frist des alten Zertifikats verstrichen ist. Verwenden Sie diese Option nur, wenn Sie zu einer neuen On-Premise-Installation mit einem anderen Signing-Key migriert sind oder sich von einem kompromittierten Key erholen.
-
-Wenn Sie separate Umgebungen benötigen (Produktion + Staging + DR + Multi-Region), erwerben Sie ein Abonnement pro Installation.
-
-#### Auto-Erneuerungs-Bootstrap
-
-Um die automatische On-Premise-Erneuerung zu aktivieren, klicken Sie auf der Seite "Delegation Certs" auf **Auto-Erneuerungs-Token abrufen**. Dadurch wird ein `delegation:renew`-bereichsspezifisches API-Token (permanent, kein Ablauf) ausgestellt und die Werte angezeigt, die Sie in Ihre On-Premise-`.env` einfügen müssen:
-
-```
-UPSTREAM_URL=https://www.rediacc.com
-UPSTREAM_API_KEY=rdt_<token>
-```
-
-Das Token gewährt **ausschließlich** die Erneuerung von Delegierungszertifikaten. Es kann keine anderen Ressourcen lesen oder ändern. Dies ist der einzige Weg, ein `delegation:renew`-Token auszustellen; der reguläre `/portal/api-tokens`-Ablauf schließt diesen Geltungsbereich nicht ein.
-
-#### Air-Gapped-Erneuerung
-
-Wenn Ihre On-Premise-Installation keinen ausgehenden HTTPS-Zugang hat, verwenden Sie den Offline-Manifest-Ablauf:
-
-1. Klicken Sie auf der On-Premise-Adminseite auf **Erneuerungsanfrage herunterladen**. Die On-Premise-Installation erzeugt ein signiertes Manifest mit dem lokalen Chain-Head.
-2. Übertragen Sie das Manifest zum Upstream (USB, verschlüsselte E-Mail oder ein beliebiger Kanal).
-3. Klicken Sie im Upstream-Portal auf **Erneuerungsanfrage hochladen** und wählen Sie das Manifest aus. Der Upstream verifiziert die Manifest-Signatur, stellt ein neues Zertifikat aus und gibt es als herunterladbare `.json`-Datei zurück.
-4. Übertragen Sie das neue Zertifikat zurück zur On-Premise-Installation und laden Sie es über die On-Premise-Adminseite hoch.
-
-Der Upstream lehnt Manifeste ab, die älter als 7 Tage sind. Siehe [On-Premise-Installation](/en/docs/on-premise) für die vollständige Schritt-für-Schritt-Einrichtung und [Lizenzkette & Delegierung](/en/docs/license-chain) für das kryptografische Design.
-
-#### Rate-Limit
-
-Die Zertifikatserstellung ist auf **10 Versuche pro 24-Stunden-Fenster** pro Abonnement begrenzt, einschließlich fehlgeschlagener Versuche (Kollisionsspam, ungültige Eingaben). Wenn Sie das Limit erreichen, zeigt das Portal einen `Retry-After`-Wert an, der angibt, wann Sie es erneut versuchen können.
+- [Kontosicherheit & API](/de/docs/account-security)
+- [Abonnement & Lizenzierung](/de/docs/subscription-licensing)
+- [Delegierungszertifikate](/de/docs/license-chain-delegation)
+- [Portal-Hinweise und E-Mail-Benachrichtigungen](/de/docs/portal-notifications)

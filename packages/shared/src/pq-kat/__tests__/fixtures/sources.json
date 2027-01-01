@@ -1,0 +1,70 @@
+{
+  "sources": [
+    {
+      "id": "xwing-draft-11",
+      "file": "xwing-draft-connolly-cfrg-xwing-kem-11.json",
+      "url": "https://raw.githubusercontent.com/dconnolly/draft-connolly-cfrg-xwing-kem/draft-connolly-cfrg-xwing-kem-11/spec/test-vectors.json",
+      "upstreamSha256": "409efe197550b22985b4a0419418a0c5f2c2b193426c55bd998399ec8d3e614d",
+      "extract": "verbatim content laid out by biome (upstream bytes identical in the -05 through -11 tags)",
+      "sha256": "e83b1392a54e376711f3b199b00d977a79fa124459a032d9bcd5687d056f97e8"
+    },
+    {
+      "id": "xwing-draft-04",
+      "file": "xwing-draft-connolly-cfrg-xwing-kem-04.json",
+      "url": "https://raw.githubusercontent.com/dconnolly/draft-connolly-cfrg-xwing-kem/draft-connolly-cfrg-xwing-kem-04/spec/test-vectors.json",
+      "upstreamSha256": "480c16a9ca55c9112ef471c209554b3ddc1cc2c4ad05caecd4bc651223f8c2fe",
+      "extract": "verbatim content laid out by biome; a revision probe a -05+ implementation must not reproduce",
+      "sha256": "faaf06a90aa8337c9170c494b58ae249aab19880642f1fbd4fc53cd8ac40f565"
+    },
+    {
+      "id": "hpke-pq-draft-05",
+      "file": "hpke-pq-draft-ietf-hpke-pq-05-mlkem768x25519.json",
+      "url": "https://raw.githubusercontent.com/hpkewg/hpke-pq/draft-ietf-hpke-pq-05/test-vectors.json",
+      "upstreamSha256": "35c59f4a0132e5631e50ac039d8ca3a72e99f5e92dfd94d45338d6ae243f613c",
+      "extract": "entries with kem_id 25722 (0x647a, MLKEM768-X25519), fields unchanged",
+      "sha256": "938e0fb9980524bbac0841015b109442d238e4ca71d1c54b34d9a781d3347f9e"
+    },
+    {
+      "id": "acvp-mldsa65-sigver",
+      "file": "acvp-ml-dsa-65-sigver-fips204-external-pure.json",
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
+      "upstreamSha256": "4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a",
+      "extract": "testGroups where parameterSet=ML-DSA-65, signatureInterface=external, preHash=pure, externalMu=false; per test: tcId testPassed reason pk message context signature (sk dropped)",
+      "sha256": "04e7dc996554795267147871cc57b079769c222ad7d54a0338c1da4d70b57bcf"
+    },
+    {
+      "id": "rediacc-suite",
+      "file": "rediacc-suite.json",
+      "url": null,
+      "upstreamSha256": null,
+      "extract": "minted by tools/build-fixtures.ts --suite on Node 26.15.0 (native WebCrypto); S1 seals and S6 signatures with committed negatives",
+      "sha256": "0d68f69ecf1d7f7bfe2a4fc2c9b246ecef563dc6d67385c107d1dcf41debc17e"
+    }
+  ],
+  "platforms": {
+    "go": {
+      "runtime": "go1.27.5 crypto/hpke, crypto/mldsa",
+      "xwing": "draft-connolly-cfrg-xwing-kem-05..-11",
+      "hpke": "draft-ietf-hpke-pq-05 MLKEM768-X25519 (0x647a): HKDF-SHA256 and SHAKE256 rows, ChaCha20-Poly1305",
+      "mldsa": "FIPS 204 pure ML-DSA-65 with context (ACVP sigVer, external/pure)"
+    },
+    "node": {
+      "runtime": "Node 26.15.0 (OpenSSL 3.5.10) native WebCrypto",
+      "xwing": "draft-connolly-cfrg-xwing-kem-05..-11",
+      "hpke": "draft-ietf-hpke-pq-05 MLKEM768-X25519 (0x647a): HKDF-SHA256 row (key schedule in kat-core.ts); the SHAKE256 row has no WebCrypto KDF",
+      "mldsa": "FIPS 204 pure ML-DSA-65 with context (ACVP sigVer, external/pure)"
+    },
+    "workerd": {
+      "runtime": "workerd 1.20261208.1 via miniflare 5.20261208.1, flags nodejs_compat + webcrypto_modern_algorithms",
+      "xwing": "draft-connolly-cfrg-xwing-kem-05..-11",
+      "hpke": "draft-ietf-hpke-pq-05 MLKEM768-X25519 (0x647a): HKDF-SHA256 row (key schedule in kat-core.ts); the SHAKE256 row has no WebCrypto KDF",
+      "mldsa": "FIPS 204 pure ML-DSA-65 with context (ACVP sigVer, external/pure)"
+    },
+    "chromium": {
+      "runtime": "HeadlessChrome 160.0.8195.19 via Playwright 1.66.0",
+      "xwing": "draft-connolly-cfrg-xwing-kem-05..-11",
+      "hpke": "draft-ietf-hpke-pq-05 MLKEM768-X25519 (0x647a): HKDF-SHA256 row (key schedule in kat-core.ts); the SHAKE256 row has no WebCrypto KDF",
+      "mldsa": "FIPS 204 pure ML-DSA-65 with context (ACVP sigVer, external/pure)"
+    }
+  }
+}

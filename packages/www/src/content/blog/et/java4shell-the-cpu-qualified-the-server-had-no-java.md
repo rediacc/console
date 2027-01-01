@@ -1,8 +1,9 @@
 ---
-title: "Java4Shell: meie protsessor sobis, serveris polnud Javat ja mallid õpetasid kinnitamisest"
-description: "CVE-2026-114938 vajab AVX-512 VBMI protsessorit ja haavatavat JDK-d. Meie serveri protsessor sobis, aga JVM-e polnud ühtegi. Päris töö oli rakendusmallides, mida me tarnime: üks kinnitatud silt oli külmutanud 2023. aasta JDK."
+title: "Java4Shell: protsessor sobis, serveris polnud Javat. Kontrolli avatust enne paikamist."
+description: "CVE-2026-114938 vajab AVX-512 VBMI protsessorit ja mõjutatud JDK-d. Iga eeltingimuse kontrollimine muutis südaöise hädaolukorra ainult lugemist nõudvaks kontrolliks, kus polnud midagi paigata ega forkida."
 author: Rediacc
 publishedDate: 2026-11-20
+updatedDate: 2026-12-17
 category: case-study
 tags:
   - security
@@ -12,47 +13,59 @@ tags:
   - case-study
 featured: true
 language: et
-sourceHash: "df1e880f9d6ac549"
-sourceCommit: "fca7bdc04b65c873118e8b35ce56fdd0c7c46e1b"
+audience: "Meeskonnad, kes käitavad konteinereid oma serverites ja sorteerivad kriitilisi CVE-sid ajasurve all"
+readerProblem: "Kriitiline turvateade, mille esimene eeltingimus klapib, näeb välja nagu hädaolukord, ja kõige öösel paikamine kannab omaette riski."
+benefit: "Kontrolli enne millegi muutmist iga eeltingimust, nii et meeskond paikab seda, mis on avatud, ja jätab ülejäänu rahule."
+proofSource:
+  - packages/www/src/content/blog/en/java4shell-the-cpu-qualified-the-server-had-no-java.md
+  - packages/www/src/content/docs/en/security-advisories.md
+sourceHash: "8669c8d4cf9a06e1"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
-> **TL;DR.** Java4Shell (CVE-2026-114938) on OpenJDK JIT-kompileeritud Base64 dekooderi viga, mis kirjutab hunnikumälus (heap) üle piiri. See käivitub ainult x86-64 protsessoritel, millel on AVX-512 VBMI.
+> **Lühidalt.** Kui saabub kriitiline CVE, kipub vastuse otsustama esimene eeltingimus, mis klapib, ja meeskond leiab end keset ööd paikamast. Java4Shelli puhul sobis meie serveri protsessor, aga kõigi 43 töötava konteineri kontroll ei leidnud ühtegi Javat, seega oli õige vastus jätta tootmine muutmata.
 >
-> - Meie tootmisserveri protsessoril **on kõik neli nõutud lippu** (flag). Ainult protsessori põhjal nägi server avatud välja.
-> - **43 konteineri**, hosti ja peatatud repositooriumide kontroll ei leidnud **ühtegi Java runtime'i**. Sama kontrolli kontrollkäik, mis otsis `python3`-e, leidis selle kõikjalt, kus see olema pidi. Serveris polnud midagi parandada.
-> - Rakendusmallidega, mida me tarnime, oli lugu teine. **Neli** neist käivitavad JVM-i. **Kolm** kasutavad ujuvaid silte (tag) ja need ehitati 20. novembril upstreamis juba parandatud JDK-dega uuesti.
-> - **Üks**, Elasticsearch, oli kinnitatud versioonile `8.11.0`: 2023. aasta novembri kujutis (image) koos komplekteeritud JDK-ga `21.0.1`. Elasticul pole parandatud väljalaset veel, seega käivitab mall Elasticsearchi nüüd Elastici enda leevenduslipuga, mida kontrollisime töötaval sõlmel.
+> - Protsessori kontroll ütles **avatud**.
+> - Käituskeskkonna kontroll leidis **43 konteinerist 0 Java käituskeskkonda**, mida kinnitas kontrollkatse, mis leidis just selle, mida pidi.
+> - Kuna serveris polnud midagi haavatavat, polnud **midagi paigata ega midagi forkida**.
 
-## Mis avalikustati
+## Probleem
 
-17. novembril avaldasid Calif'i uurijad **Java4Shelli**, ja Oracle ning OpenJDK andsid samal päeval välja parandused. Viga asub HotSpoti riistvaraliselt kiirendatud Base64 dekooderis: AVX-512 VBMI tee käsitleb viimaseid märke valesti ja võib kirjutada üle hunnikupuhvri lõpu. Kaugründaja, kellel pole kontot, saab sellest mälukahjustuse ja sobivas rakenduses ka koodi käivitamise. Ülevaates on autentimiseta ahelad mitme tuntud Java serveritoote vastu.
+17. novembril avaldasid teadlased **Java4Shelli** (CVE-2026-114938) ning Oracle ja OpenJDK väljastasid parandused samal päeval. Viga on kuhjamälu piiridest väljas kirjutamine OpenJDK JIT-kompileeritud Base64 dekooderis. Kontota kaugründaja saab selle muuta mälurikkumiseks ja sobivas rakenduses koodi käivitamiseks.
 
-Triaaži jaoks olulised üksikasjad:
+Sorteerimiseks olulised üksikasjad:
 
-- **Mõjutatud:** OpenJDK 17.0.6 ja uuemad, 21, 25 ja 27, enne parandusega ehitusi. Tavaline Java 8 ja Java 11 ei ole mõjutatud.
-- **Parandatud:** 17.0.21.1, 21.0.13.1, 25.0.5.1 ja 27.0.1.1 (Temurini ehitustel on `+2`, versioonil 27 `+4`). Runtime, mis teatab `17.0.21` ilma `.1`-ta, on endiselt haavatav.
-- **Eeltingimused:** x86-64 protsessor AVX-512 VBMI-ga, JIT, mis on dekooderi juba kompileerinud, ja rakenduse tee, mis dekodeerib Base64 usaldamatut sisendit. ARM ei ole mõjutatud.
-- **Hinnang:** 9,2 CVSS 4.0 järgi, 8,1 CVSS 3.1 järgi. Iseseisev kontseptsioonitõend (proof of concept) on avalik. Kirjutamise ajal polnud ründamisest looduses teatatud.
-- **Leevendus:** käivita JVM lipuga `-XX:-UseBASE64Intrinsics`. Teine avaldatud võimalus, `-XX:UseAVX=2`, töötab samuti x86-64 peal, aga ARM-i JVM keeldub selle korral käivitumast.
+- **Mõjutatud:** OpenJDK 17.0.6 ja uuemad, 21, 25 ja 27, enne parandusega järke. Standardne Java 8 ja Java 11 ei ole mõjutatud.
+- **Parandatud:** 17.0.21.1, 21.0.13.1, 25.0.5.1 ja 27.0.1.1. Käituskeskkond, mis teatab `17.0.21` ilma `.1`-ta, on endiselt haavatav.
+- **Eeltingimused:** x86-64 protsessor AVX-512 VBMI-ga, JIT, mis on dekoodri juba kompileerinud, ja rakenduse tee, mis dekodeerib Base64 usaldamatust sisendist. ARM ei ole mõjutatud.
+- **Skoor:** 9,2 CVSS 4.0 järgi. Kontseptsioonitõend on avalik.
+- **Leevendus:** käivita JVM võtmega `-XX:-UseBASE64Intrinsics`.
 
-Meie [eelmine paigaldusring](/et/blog/patching-nginx2root-and-php-fork-first) lõppes nelja rakenduse fork-enne väljalaskega. See ring lõppes palju varem ja huvitav on just see, miks.
+Riistvaraline eeltingimus on kõige lihtsam kontrollida ja kõige ahvatlevam sinna pidama jääda. Kui protsessor sobib, on esimene tung „paigata täna öösel kogu Java", ja kiirustades tehtud öine uuendus on omaette risk.
 
-## Samm 1: kas protsessor sobib?
+## Mis muutub
 
-Enamikul CVE-dest on tarkvaraline eeltingimus. Sellel on ka riistvaraline ja seda on odav kontrollida:
+- **Iga eeltingimus kontrollitakse.** Ahel katkeb esimese lüli juures, mis ei klapi, mitte esimese juures, mis klapib.
+- **Tühi tulemus saab kontrolli.** Kontrolli, mis ei leia midagi, usaldatakse alles siis, kui sama kontroll leiab midagi, mida ta peab leidma.
+- **Tootmine muutub ainult siis, kui midagi on avatud.** Kui haavatav komponent puudub, jääb töö ainult lugemiseks. Fork on turvasamm enne muudatust; kui muudatust pole, pole ka midagi forkida.
+
+## Kuidas see välja näeb
+
+![The three preconditions: the CPU qualifies, the JDK check fails, so the input path is never reached](/img/blog-java4shell-preconditions.svg)
+
+### 1. Kas protsessor sobib?
 
 ```bash
-rdc term connect hostinger -c "grep -m1 '^flags' /proc/cpuinfo | tr ' ' '\n' | grep -E '^(avx512f|avx512bw|avx512vbmi|bmi2)$'"
+rdc term connect my-server -c "lscpu | grep -o -w -E 'avx512f|avx512bw|avx512vbmi|bmi2' | sort -u"
 # avx512bw avx512f avx512vbmi bmi2
 ```
 
-Kõik neli. Masinas töötab AMD EPYC 9354P, uus serveriprotsessor täieliku AVX-512 toega. Kui triaaž oleks siin lõppenud, oleks vastus olnud "avatud, paigalda täna õhtul kogu Java".
+Kõik neli lippu. Ainult selle kontrolli põhjal näis server avatud.
 
-![Kolm eeltingimust: protsessor sobib, JDK kontroll ebaõnnestub, seega sisendi teeni ei jõuta kunagi](/img/blog-java4shell-preconditions.svg)
+### 2. Kas on üldse Javat, mida paigata?
 
-## Samm 2: kas on üldse Javat, mida parandada?
-
-Protsessor on ahelas vaid üks lüli. Teine lüli on haavatav JDK, nii et järgmine küsimus oli lihtne: millised konteinerid üldse Javat jooksutavad?
+Teine lüli on mõjutatud JDK. Iga hoidla konteineritelt küsiti, üks hoidla korraga, käsuga `rdc term connect <repo>`:
 
 ```bash
 for c in $(docker ps --format '{{.Names}}'); do
@@ -61,103 +74,57 @@ for c in $(docker ps --format '{{.Names}}'); do
 done
 ```
 
-Jooksutasime seda käsuga `rdc term connect <repo>@hostinger` iga masinas oleva repositooriumi jaoks. `find` faili `libjvm.so` leidmiseks tabab JVM-id, mis on rakenduse kausta sisse komplekteeritud ja pole `PATH`-is, nii tarnib oma JDK-d näiteks Elasticsearch.
+`libjvm.so` otsing tabab JVM-id, mis on pakitud rakenduse kausta ja ei ole `PATH`-is, sest nii tarnivad mõned tooted oma JDK-d. Tulemus oli kõigis 43 töötavas konteineris tühi. Ka hostis polnud Javat ja peatatud hoidlates polnud Java tõmmiseid.
 
-Tulemus oli tühi. Ei `java`-t ega `libjvm.so`-d ühegi 43 töötava konteineri sees.
+### 3. Tõesta tühi tulemus
 
-Tühi tulemus ei tõesta midagi enne, kui kontroll on näidanud, et oskab midagi leida. Seega jooksis sama tsükkel uuesti, seekord otsides `python3`-e, mis on teadaolevalt ERPNexti konteinerites. See leidis Python 3.14 igaühest. Kontroll töötab, lihtsalt serveris pole Javat.
+Sama tsükkel käivitati uuesti, otsides `python3`, mis teadaolevalt mõnes konteineris oli. See leidis Pythoni kõikjal, kus pidi. Kontroll töötab; serveris lihtsalt polnud Javat.
 
-Enne küsimuse sulgemist kontrollisime veel kahte kohta. Hostil endal polnud Javat ega kausta `/usr/lib/jvm`. Repositooriumidel, kus midagi ei töötanud, polnud nende Dockeri deemonites ühtegi Java kujutist. Ühes neist oli meie enda monorepo checkout ja selle compose-failides mainiti `cassandra:5.0` ja `elasticsearch:8.11.0`. See viis järgmise sammuni.
+### 4. Meeskondadele, kes Javat käitavad: kinnitatud ja ujuvad sildid
 
-## Samm 3: mallid, mida me tarnime
+![Pinned versus floating: the pinned Elasticsearch image kept a 2023 JDK, the floating tags were rebuilt with the fix](/img/blog-java4shell-pinned-vs-floating.svg)
 
-Rediacc tarnib valmis rakendusmalle: iga rakenduse kohta `docker-compose.yaml` ja Rediaccfile. Neid saab paigaldada server, mida meie ei jooksuta. Seega on Java kujutis mallis ohuks igale kliendile, kellel on sobiv protsessor, isegi kui meie enda server on puhas.
+Avalikud tõmmised näitavad, miks silt on oluline. Kolm päeva pärast parandust olid ujuvate põhiversioonisiltidega tõmmised (`cassandra:5.0`, `neo4j:5-community`, `solr:9-slim`) parandatud JDK-dega uuesti ehitatud. Täpselt kinnitatud silt nagu `elasticsearch:8.11.0` kannab endiselt JDK 21.0.1, millega see 2023. aasta novembris ehitati, ja ükski selle sildi uuesti ehitamine seda ei muuda.
 
-```bash
-git grep -nE "image:\s*(cassandra|neo4j|solr|elasticsearch|keycloak|kafka|jenkins|tomcat|openjdk|eclipse-temurin)"
-```
+Täpsed kinnitused jäävad õigeks rakenduste puhul, mida meeskond teadlikult uuendab, sest need teevad töötava versiooni nähtavaks. Reegel vajab aga teist poolt: iga kinnitus vajab häiret, mis annab märku, kui see maha jääb.
 
-Neli malli käivitavad JVM-i. Kahe puhul nimetab kujutise konfiguratsioon registris JDK juba ära. Ülejäänud kahe puhul mitte, seega käivitasime iga kujutise korra ja küsisime:
-
-```bash
-docker run --rm --entrypoint sh cassandra:5.0 -c 'java -version 2>&1 | head -1'
-# openjdk version "17.0.21.1" 2026-11-17
-```
-
-| Mall | Silt mallis | JDK sees täna | Olek |
-|---|---|---|---|
-| Cassandra | `cassandra:5.0` | 17.0.21.1+2 | parandatud upstreamis, uuesti ehitatud 20. nov |
-| Neo4j | `neo4j:5-community` | 21.0.13.1+2 | parandatud upstreamis, uuesti ehitatud 20. nov |
-| Solr | `solr:9-slim` | 17.0.21.1+2 | parandatud upstreamis, uuesti ehitatud 20. nov |
-| Elasticsearch | `elasticsearch:8.11.0` | 21.0.1 (komplekteeritud) | **haavatav**, Elasticul pole parandatud väljalaset veel |
-
-![Kinnitatud versus ujuv: kinnitatud Elasticsearchi kujutis jättis alles 2023. aasta JDK, ujuvad sildid ehitati parandusega uuesti](/img/blog-java4shell-pinned-vs-floating.svg)
-
-## Kinnitamise õppetund, üle vaadatud
-
-Eelmine postitus lõppes sõnadega "kinnita täpsed sildid". See ring lisab sellele reeglile joonealuse märkuse.
-
-Kinnitamine on õige rakenduste puhul, mida me jooksutame ja uuendame teadlikult. Kinnitus teeb töötava versiooni nähtavaks ja ujuv silt võib osutada parandusele, samal ajal kui server jooksutab endiselt vana kujutist, sest `docker compose up -d` ei tõmba kujutist, mis tal juba olemas on.
-
-Mallide puhul, mida inimesed paigaldavad nullist, pöördub pilt ümber. Kolm ujuvat suurversioonisilti (`5.0`, `5-community`, `9-slim`) said parandatud JDK kätte kolm päeva pärast parandust, ilma et meie poolel midagi muutunuks. Ainus täpne kinnitus, `8.11.0`, külmutas Elasticsearchi 2023. aasta novembris ehitatud kujutisele, mille JDK-d ei paranda ükski selle sildi uuesti ehitus.
-
-Seega on reegel, mida me hoiame, kahe poolega. Tootmisrakendused saavad täpsed sildid ja teadliku uuenduse. Mallid saavad samuti kinnitused, sest Elasticsearch ja Kibana peavad jooksma sama versiooniga, aga iga malli kinnitus on nüüd kirjas meie kinnituste registris, kus värskusekontrollid (freshness gate) märgivad maha jäänud kinnituse, selle asemel et lasta sel kolm aastat seista.
-
-## Samm 4: leevendus, tõestatud päris sõlmel
-
-Elastic on teatanud, et parandus tuleb komplekteeritud JDK uuendusena eelseisvates väljalasetes 8.19.26, 9.4.10, 9.5.7 ja 9.6.0. Kuni ühtegi neist pole, on ametlik juhis JVM-i lipp. Mallis on see üks sõna juurde muutujas `ES_JAVA_OPTS`:
+Kuni kinnitatud toote jaoks parandatud väljalase puudub, on JVM-lipp ametlik leevendus. Elasticsearchi puhul on see üks sõna rohkem `ES_JAVA_OPTS`-is:
 
 ```yaml
 environment:
   - "ES_JAVA_OPTS=-Xms${ES_HEAP_SIZE} -Xmx${ES_HEAP_SIZE} -XX:-UseBASE64Intrinsics"
 ```
 
-![Mida lipp muudab: JIT jätab alles lihtsa Java dekooderi AVX-512 intrinsiku asemel](/img/blog-java4shell-intrinsic-flag.svg)
+![What the flag changes: the JIT keeps the plain Java decoder instead of the AVX-512 intrinsic](/img/blog-java4shell-intrinsic-flag.svg)
 
-Lipp compose-failis on vaid väide, kuni JVM seda kinnitab. Kontrollisime kaks korda. Esiteks komplekteeritud JDK ennast, lipuga ja ilma:
-
-```bash
-J=/usr/share/elasticsearch/jdk/bin/java
-docker run --rm --entrypoint $J elasticsearch:8.11.0 -XX:+PrintFlagsFinal -version | grep ' UseBASE64Intrinsics '
-#  bool UseBASE64Intrinsics = true   {product} {default}
-docker run --rm --entrypoint $J elasticsearch:8.11.0 -XX:-UseBASE64Intrinsics -XX:+PrintFlagsFinal -version | grep ' UseBASE64Intrinsics '
-#  bool UseBASE64Intrinsics = false  {product} {command line}
-```
-
-Seejärel käivitasime päris ühesõlmelise klastri malli valikutega. See tuli üles rohelisena ja selle enda API loetles lipu JVM-i argumentide hulgas:
+Lipp compose-failis on väide, kuni töötav JVM seda kinnitab. Nende valikutega käivitatud sõlm loetles lipu oma JVM-argumentide seas:
 
 ```bash
-curl -s localhost:19200/_nodes/jvm | jq '.nodes[].jvm.input_arguments | map(select(test("BASE64")))'
+curl -s localhost:9200/_nodes/jvm | jq '.nodes[].jvm.input_arguments | map(select(test("BASE64")))'
 # ["-XX:-UseBASE64Intrinsics"]
 ```
 
-## Mis läks valesti
+## Tõendid
 
-**Protsessori kontroll otsustas peaaegu vastuse ära.** See on kõige nähtavam eeltingimus, võtab ühe käsu ja ütles "avatud". Alles teine kontroll, päris JVM-i otsimine, muutis südaööhädaolukorra malli muudatuseks.
+Mõõdetud meie enda tootmisserveris 20. novembril:
 
-**Testikomplekt jooksis seal, kus ei oleks pidanud.** Malli muudatuse kontrollimiseks jooksutasime tööjaamas mallipaketi elutsükli testikomplekti. See komplekt on mõeldud litsentsitud Rediacc repositooriumile, mitte paljale Dockeri hostile, ja see kulutas üle kümne minuti teiste mallide käivitamisele. Samuti selgus, et üks mitteseotud mall kirjutas oma genereeritud saladuse oma lähtekausta, faili, mida keegi commiti ei tahaks. See mall kirjutab nüüd saladuse väljapoole lähtepuud ja komplekt keeldub käivitumast ilma repositooriumita, mida ta vajab.
+| Kontroll | Tulemus |
+|---|---|
+| Vea jaoks vajalikud protsessori lipud | 4 / 4 olemas |
+| Kontrollitud töötavad konteinerid | 43 |
+| Leitud Java käituskeskkonnad | 0 |
+| Kontrollkatse `python3` jaoks | Leiti, kus oodatud |
+| Tootmises tehtud muudatused | Puuduvad |
 
-**Forkida polnud midagi.** Meie tavaline turvasamm, tootmisrepositooriumi fork enne igat muudatust, jäi seekord sihtmärgita. Muudatus oli malli failis gitis, seega oli turvavõrguks üle vaadatav commit ja päris käivitustest, mitte hetktõmmis (snapshot).
+Tööd juhtis AI agent (Claude Code) `rdc` kaudu, ligipääsuga, mille operaator andis enne seansi algust. Iga samm serveris oli lugemine.
 
-## Valikud ja miks
+## Piirid
 
-| Valikuvariant | Mida valisime | Miks |
-|---|---|---|
-| Võtta protsessori kontrolli vastuseks | Otsida päris JVM-i | Protsessor ütles avatud, aga ilma JVM-ita polnud midagi ära kasutada. |
-| Usaldada tühja kontrolli | Käivitada kontrollkäik, mis peab midagi leidma | Katkise kontrolli tühi tulemus näeb välja sama mis puhas server. |
-| Lugeda JDK versioon registrist | Käivitada iga kujutis korra | Kahe neljast kujutisest konfiguratsioon JDK versiooni ei salvesta. |
-| `-XX:UseAVX=2` | `-XX:-UseBASE64Intrinsics` | Kitsam: lülitab välja ühe rutiini, mitte iga AVX-512 kiirenduse, ja ARM-i JVM käivitub endiselt. |
-| Tõsta Elasticsearch kohe uusimale 8.19-le | Hoida 8.11.0, lisada lipp, tõsta, kui parandatud väljalase ilmub | Täna väljas olevad uusimad väljalasked komplekteerivad endiselt haavatava JDK ja Kibana peab liikuma samas sammus. |
-| Täpsed kinnitused kõikjal | Täpsed kinnitused pluss värskusekontroll igale malli kinnitusele | Häireta kinnitus külmutas 2023. aasta JDK, kontroll hoiab kinnituse ja lisab häire. |
+- **Selles serveris polnud Javat; teistes on.** Tulemus kehtib kontrollitud serveri kohta. Java töökoormustega meeskond vajab paika või leevenduslippu.
+- **Kontroll näeb ainult seda, mida otsib.** Ülaltoodud kontrollid katavad `java` `PATH`-is ja kaasapakitud `libjvm.so` failid. Teise nimega käituskeskkond vajab oma otsingut.
+- **Leevendus on ajutine.** Eemalda lipp, kui tarnija parandatud väljalase on juurutatud.
+- **Alternatiiv `-XX:UseAVX=2` on laiem.** See lülitab välja kõik AVX-512 kiirendused ja ARM-i JVM keeldub sellega käivitumast, mistõttu kitsam lipp on parem vaikevalik.
 
-## Kontrollnimekiri, mida hoiame
+## Järgmine samm
 
-1. Kontrolli kõiki eeltingimusi, mitte ainult esimest, mis sobib.
-2. Otsi runtime'i ennast (`java`, `libjvm.so`), mitte ainult toote nime.
-3. Tõesta iga tühi kontroll kontrollkäiguga.
-4. Käi läbi see, mida tarnime, mitte ainult see, mida jooksutame.
-5. Loe versioon kujutise seest, käivita kujutis, kui konfiguratsioon vaikib.
-6. Eelista kitsaimat leevendust ja kinnita seda töötavas protsessis.
-7. Jälgi tarnija parandatud väljalaset ja eemalda leevendus, kui see ilmub.
-
-Nagu eelmisel ringil, tegi töö AI-agent (Claude Code) `rdc` kaudu, tootmisjuurdepääsuga, mille operaator andis enne seanssi. Seekord ei muutunud tootmine üldse: iga samm serveris oli lugemine ja ainus parandus läks malli, gitis, päris testiga selja taga.
+Rediacc teeb sellist avatuse kontrolli meeskonna ja hoidla kaupa; [turvateadete juhend](/et/docs/security-advisories) näitab, kuidas juhtum liigub turvateatest otsuseni.

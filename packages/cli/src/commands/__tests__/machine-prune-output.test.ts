@@ -20,23 +20,43 @@ const mocks = vi.hoisted(() => ({
   sshEntries: [] as string[],
 }));
 
-vi.mock('../../utils/errors.js', () => ({
+vi.mock('../../utils/errors.js', async (original) => ({
+  ...(await original<typeof import('../../utils/errors.js')>()),
   getOutputFormat: () => mocks.format,
   handleError: (error: unknown) => {
     throw error;
   },
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: async () => undefined }));
+// A successful delete retires the image's licence; the account side is faked so no test reaches a real server.
+const retired = vi.hoisted(() => [] as string[]);
+vi.mock('../../services/account/subscription-auth.js', () => ({
+  getSubscriptionTokenState: () => ({ kind: 'ready', token: {} }),
+}));
+vi.mock('../../services/account/account-client.js', () => ({
+  accountServerFetch: (path: string) => {
+    retired.push(path);
+    return Promise.resolve({ retired: true });
+  },
+}));
+/** To this renet they are copies, which get no week. */
+const A_COPY = vi.hoisted(() => ({
+  success: false,
+  exitCode: 1,
+  stderr: JSON.stringify({ code: 'is_a_copy', message: 'a copy', guid: 'g', appStopped: false }),
+}));
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (req: { functionName: string; params?: { repository?: string } }) => {
-      if (req.functionName === 'repository_delete') {
-        mocks.deletes.push(String(req.params?.repository));
-        mocks.events.push(`delete:${String(req.params?.repository)}`);
-        if (mocks.deleteFails || mocks.failGuids.includes(String(req.params?.repository)))
-          return Promise.resolve({ success: false, error: 'renet refused' });
-      }
-      return Promise.resolve({ success: true });
+      if (req.functionName === 'repository_delete_keep') return Promise.resolve(A_COPY);
+      if (req.functionName !== 'repository_delete') return Promise.resolve({ success: true });
+      const repository = String(req.params?.repository);
+      mocks.deletes.push(repository);
+      mocks.events.push(`delete:${repository}`);
+      const refused = mocks.deleteFails || mocks.failGuids.includes(repository);
+      return Promise.resolve(
+        refused ? { success: false, error: 'renet refused' } : { success: true }
+      );
     },
   }),
 }));
@@ -57,7 +77,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     applyDefaults: async () => ({}),
     listRepositories: async () => [{ name: 'base', config: { repositoryGuid: KNOWN } }],
     listArchivedRepositories: async () => [],
-    purgeExpiredArchives: async () => [],
+    expiredArchives: async () => ({ expired: [], lastKeys: [] }),
   },
 }));
 vi.mock('../../adapters/config-file-storage.js', () => ({
@@ -74,7 +94,8 @@ vi.mock('../../remote/vscode/index.js', () => ({
 }));
 
 import { outputService } from '../../services/core/output.js';
-import { registerPruneCommand, splitPrunePhases } from '../machine/prune.js';
+import { registerPruneCommand } from '../machine/prune.js';
+import { splitPrunePhases } from '../machine/prune-question.js';
 import { installJobDeps } from './job-deps.js';
 
 /** The one machine_prune job's stdout: each phase behind its marker line. */
@@ -129,7 +150,7 @@ afterEach(() => {
 async function run(...args: string[]): Promise<void> {
   const machine = new Command();
   registerPruneCommand(machine);
-  await machine.parseAsync(['prune', 'ops-worker', ...args], { from: 'user' });
+  await machine.parseAsync(['prune', 'ops-worker', '--yes', ...args], { from: 'user' });
 }
 
 describe('machine prune output', () => {

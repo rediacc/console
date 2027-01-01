@@ -250,11 +250,7 @@ test.describe('Rediaccfile with Daemons @bridge', () => {
   });
 
   test('daemon_status after up should work', async () => {
-    const result = await runner.daemonStatus(
-      DAEMON_TEST_REPO,
-      DEFAULT_DATASTORE_PATH,
-      DEFAULT_NETWORK_ID
-    );
+    const result = await runner.daemonStatus(DEFAULT_NETWORK_ID);
     expect(runner.isSuccess(result)).toBe(true);
   });
 

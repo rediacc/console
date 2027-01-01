@@ -1,6 +1,6 @@
 ---
-title: "发布通道"
-description: "Edge 与 Stable 的区别，以及该运行哪个通道。"
+title: "发布渠道"
+description: "Edge 和 Stable 有何不同，以及应该运行哪个渠道。"
 category: "Concepts"
 tags:
   - cli
@@ -8,70 +8,53 @@ tags:
 subcategory: platform
 order: 2
 language: zh
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "ae269d80d87b7991"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc 通过两个通道发布 CLI 更新：**Stable** 和 **Edge**。两个通道连接的是同一个产品，因此账户、计划和限制在两者上完全一致。区别只在于新版本多快到达您手上。
+Rediacc 通过两个渠道发布 CLI 更新：**Stable** 和 **Edge**。两者连接的是同一个产品，所以无论使用哪个渠道，账户、方案及其限制都完全相同。渠道的区别只在于某个版本多快到达安装。
 
-## Stable 通道
-
-Stable 是默认通道。版本只有在 Edge 上经过 7 天无报告问题的浸泡期后，才会到达 Stable。
-
-- 当您偏好保守的升级节奏时推荐
-- 在 Edge 上测试 7 天后部署
-- 紧急热修复可直接推送
-
-## Edge 通道
-
-Edge 在每次变更合并到主分支的瞬间就会接收到，是软件的实时版本，持续部署。
-
-- 每次合并到主分支即发布
-- 账户、计划和限制与 Stable 相同
-- 适合尽早体验新功能
-
-## 一个产品，两个通道
-
-无论使用哪个通道，您的账户都位于所选数据区域的 `eu.rediacc.cloud`、`us.rediacc.cloud` 或 `asia.rediacc.cloud` 上。切换通道不会影响账户、数据或订阅。区域详情请参阅[数据区域](/zh/docs/data-regions)。
-
-## 对比
+## 比较渠道
 
 | | Stable | Edge |
 |---|---|---|
-| **部署节奏** | 经过 7 天浸泡期后部署 | 每次合并到主分支即部署 |
-| **稳定性** | 经过 7 天测试 | 最新代码，浸泡时间较短 |
-| **计划与限制** | 相同 | 相同 |
-| **账户与数据** | 共用 | 共用 |
-| **适合** | 生产环境、付费工作负载 | 抢先体验、评估 |
+| **部署节奏** | 在 Edge 上经过 7 天考察之后 | 每次合并到 main |
+| **适合** | 生产和付费工作负载 | 抢先体验和评估 |
+| **取舍** | 最新功能最多晚 7 天到达 | 代码更新，但经过的测试更少 |
+| **方案、限制、账户和数据** | 相同 | 相同 |
 
-## 推广流程
+Edge 是默认渠道：除非选择了渠道，或配置中已保存了渠道，否则安装脚本和 `rdc update` 都使用它。生产和付费工作负载应选择 Stable。关键的热修复可以不经考察期直接发布到 Stable。
 
-1. 每次合并到主分支后，立即部署到 Edge。
-2. 经过 7 天无问题后，Edge 自动推广到 Stable。
-3. 紧急热修复可同时推送到两个通道。
+## 提升如何进行
 
-因此 Stable 最多落后 Edge 7 天。浸泡窗口会在回归到达 Stable 之前就在 Edge 上捕获它。
+1. 每次合并到 main 都会立即发布到 Edge。
+2. 在 Edge 上运行 7 天之后，该版本会被提升到 Stable。
+3. 关键的热修复可以同时发布到两个渠道。
 
-## 如何选择通道？
+因此 Stable 最多落后 Edge 7 天，考察期会在回归问题到达 Stable 之前将其发现。
 
-**选择 Stable，如果：**
-- 您偏好具有 7 天浸泡窗口的保守升级节奏
-- 您更注重最高稳定性而非最新功能
+## 一个产品，两个渠道
 
-**选择 Edge，如果：**
-- 您希望提前试用新功能
-- 您正在评估该平台
-- 您能接受更新的、测试时间较短的代码
+无论运行哪个渠道，账户都位于其数据区域（`eu.rediacc.cloud`、`us.rediacc.cloud` 或 `asia.rediacc.cloud`）。切换渠道从不会触及账户、其数据或其订阅。参见[数据区域](/zh/docs/data-regions)。
 
-## 安装
+## 切换渠道
 
-有关各通道的安装命令、包管理器配置和 Docker 标签，请参阅 [安装](/zh/docs/installation)。
-
-## CLI 通道管理
-
-CLI 使用安装时配置的通道。切换方法：
+CLI 使用安装时选择的渠道。各渠道的安装命令、包管理器设置和 Docker 标签见[安装](/zh/docs/installation)。若要切换已安装的 CLI：
 
 ```bash
-rdc update --channel edge      # 切换到 Edge
-rdc update --channel stable    # 切换到 Stable
+rdc update --channel edge
+rdc update --channel stable
 ```
+
+## 版本策略
+
+部署的 root 管理员在 **/account/admin/version-policy** 设置服务接受的最旧客户端版本，这样无需等待每个安装都更新，就可以淘汰某个版本。每种客户端类型（CLI、桌面和 Web）各有一行。
+
+1. **为以下类型添加策略：**旁带有客户端类型名称的**添加**按钮，会为尚无行的类型打开一个新行。
+2. **Edit** 设置 **Min Version**（低于它时服务会拒绝该客户端）和 **Warn Version**（低于它时会提示客户端更新）。
+3. **保存**（新行中为**添加**）会连同时间和做出更改的管理员一起记录这次更改。
+
+## 相关内容
+
+- [安装](/zh/docs/installation)
+- [数据区域](/zh/docs/data-regions)

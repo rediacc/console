@@ -1,0 +1,150 @@
+---
+/**
+ * A sector landing page (/<lang>/industries/<slug>, operator decision N2). A thin wrapper like PersonaPage.astro:
+ * the sector's subtree of the catalog (pages.sectorPages.<key>) goes to SolutionTemplate.astro as `content`, the
+ * same template and the same object set as the persona pages (the hero stage with the sector's sample chat, the
+ * steps with "What you need", the disclosures with their sources, the showcase rows, the map, the closing band).
+ * The sector's mechanism and row pictures come from its own files (config/sector-pages/<slug>.ts,
+ * rows-sectors/<slug>.ts), so the template gets them resolved.
+ *
+ * Three parts only a sector page has (round 1 review fixes 5, 6 and 8; operator decision 2026-12-14):
+ * - `whatItIs`: one plain sentence under the hero line, what Rediacc is and is not.
+ * - `proof`: what a regulated buyer can check today (SPSectorProof.astro), after the rows and before the map: one
+ *   text per fixed field (sector-proof.ts), under the shared heading and labels (pages.industries.proof).
+ * - A contact-first closing band: the sector's own contact action (`bottomCta.contact.label`) is the button, the
+ *   free account follows as the outline button, then pricing and Find a partner as small links
+ *   (sectorBandLinks, shared with the overview). The hero's one button is the template's free account
+ *   (SolutionTemplate.astro), the same on every page that uses it.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StructuredData from '../StructuredData.astro';
+import SolutionTemplate from './SolutionTemplate.astro';
+import Breadcrumb from '../Breadcrumb.astro';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { pageContentFor } from '../../data/market/page-content';
+import { SECTOR_PAGES, sectorContentPath } from '../../config/sector-pages';
+import { INDUSTRIES_SEGMENT } from '../../config/sectors';
+import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
+import { SITE_URL } from '../../config/constants';
+import { sectorMechanismOf, sectorRowsOf } from './rows-sectors';
+import SPSectorProof from './SPSectorProof.astro';
+import {
+  sectorBandLinks,
+  sectorContactHref,
+  sectorProofItems,
+} from './sector-proof';
+import { interpolateTree, legalTokens } from '../../utils/legal-tokens';
+import { resolveShareVideo, withPublishedVideo } from '../../utils/solution-video';
+import '../../styles/solution-pages.css';
+
+interface Props {
+  lang: Language;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const config = SECTOR_PAGES[slug];
+if (!config) throw new Error(`No sector page ${slug}`);
+
+const { t, to } = createTranslator(lang);
+const contentPath = sectorContentPath(config);
+const content = pageContentFor(
+  lang,
+  config.contentKey,
+  to(`pages.sectorPages.${config.contentKey}` as any) as Record<string, any>
+);
+const metaTitle = t(`pages.sectorPages.${config.contentKey}.meta.title` as any);
+const metaDescription = t(`pages.sectorPages.${config.contentKey}.meta.description` as any);
+
+// The film, like a solution page's, from the same manifest by the sector's slug: published, the template shows it
+// right after the hero stage and the share tags carry its poster and mp4; not published, there is no slot at all.
+const sections = withPublishedVideo(config.sections, slug);
+const shareVideo = sections.includes('video') ? resolveShareVideo(slug, lang) : undefined;
+
+// The closing band, contact first, the same on every sector page and the overview (round 2 review fixes 8 and
+// 10): the sector's own named contact action (the sector tests require it), the free account, then the
+// shared small links (on-premises pricing, Find a partner) and no command line. The sector config's `secondary`
+// link no longer shows in the band.
+const bottomCta = (content.bottomCta ?? {}) as { contact?: { label?: string } };
+const contact = {
+  href: sectorContactHref(lang, slug),
+  label: bottomCta.contact?.label ?? t('pages.industries.bottomCta.contact.label'),
+  trackLabel: `sector-contact-${slug}`,
+};
+const links = sectorBandLinks(lang, t);
+const [, partner] = links;
+
+// The proof block, one shape on every sector page (the sector writes the texts; heading, labels, order and links
+// are shared), and the "what it is" line, when the sector's copy has them.
+const proofItems = sectorProofItems(lang, interpolateTree(content.proof, legalTokens(lang)), (field) =>
+  t(`pages.industries.proof.labels.${field}`)
+);
+const proofTitle = t('pages.industries.proof.title');
+const whatItIs = typeof content.whatItIs === 'string' ? content.whatItIs : undefined;
+
+const pagePath = `/${lang}/${INDUSTRIES_SEGMENT}/${slug}`;
+const pageTitle = content.hero?.title ?? slug;
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('navigation.industries.label'), url: `/${lang}/${INDUSTRIES_SEGMENT}` },
+  { name: pageTitle, url: pagePath },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={metaTitle}
+  description={metaDescription}
+  keywords={t(`pages.sectorPages.${config.contentKey}.meta.keywords` as any)}
+  ogType="website"
+  shareVideo={shareVideo}
+>
+  <div class="sp-page" data-sector={slug}>
+    <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
+    <SolutionTemplate
+      lang={lang}
+      slug={slug}
+      role={config.role}
+      template={config.template}
+      sections={sections}
+      content={content}
+      contentPath={contentPath}
+      competitors={content.comparison?.tools}
+      worry={t(config.worry.key as any, config.worry.en)}
+      bottom={{
+        primary: PERSONA_PRIMARY_HREF,
+        secondaryHref: partner.href,
+        secondaryLabel: partner.label,
+        contact,
+        links,
+      }}
+      pageMechanism={sectorMechanismOf(lang, contentPath, config.mechanism)}
+      pageRows={sectorRowsOf(lang, contentPath, config.mechanism)}
+      comparisonLayout="stack"
+    >
+      {whatItIs && <p slot="after-hero-line" class="sector-what">{whatItIs}</p>}
+      <SPSectorProof slot="after-rows" title={proofTitle} items={proofItems} />
+    </SolutionTemplate>
+  </div>
+
+  <StructuredData
+    type="service"
+    data={{ name: pageTitle, description: metaDescription, url: `${SITE_URL}${pagePath}` }}
+  />
+
+  {/* The film mounts through the shared hydrator, as SolutionPage.astro and PersonaPage.astro do. Loaded on every
+      sector page so a published film works without a code change; with no film it finds no mount. */}
+  <script src="../../scripts/tutorial-video-hydrate.ts"></script>
+</BaseLayout>
+
+<style>
+  /* The plain "what it is" line under the hero line: quieter and smaller than the line, one short paragraph. */
+  .sector-what {
+    margin: 0;
+    max-width: 640px;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+</style>

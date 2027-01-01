@@ -1,5 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { toAnchorId } from '../../scripts/lib/cli-reference-catalog.js';
+import { buildCommandLinkList, loadCards, loadContract } from '../../scripts/lib/llms-commands.js';
 import {
   AUTO_JSON_NOTE,
   CLI_COMMANDS,
@@ -10,9 +12,6 @@ import {
 } from '../config/cli-reference';
 import { SITE_URL } from '../config/constants';
 import { getBaseSlug } from '../utils/slug';
-
-// Docs excluded from the LLM index (auto-generated references)
-const EXCLUDED_SLUGS = ['en/cli-application'] as const;
 
 // Category display order (matches DocsTopTabs / DocsSidebar)
 const CATEGORY_ORDER: Record<string, number> = {
@@ -25,10 +24,7 @@ const CATEGORY_ORDER: Record<string, number> = {
 const ORDER_FALLBACK = 99;
 
 export const GET: APIRoute = async () => {
-  const docs = await getCollection(
-    'docs',
-    (d) => d.data.language === 'en' && !(EXCLUDED_SLUGS as readonly string[]).includes(d.id)
-  );
+  const docs = await getCollection('docs', (d) => d.data.language === 'en');
 
   // Group by category
   const byCategory = new Map<string, typeof docs>();
@@ -111,6 +107,13 @@ ${commandLines}
     }
     content += '\n';
   }
+
+  // One page, one anchor per command (ruling R60): the single reference page, not a page per command.
+  content += `${buildCommandLinkList({
+    contract: loadContract(),
+    cards: loadCards(),
+    urlFor: (key: string) => `${SITE_URL}/en/docs/cli-application.md#${toAnchorId('local', key)}`,
+  })}\n`;
 
   content += `## Optional\n\n- [Full Documentation](${SITE_URL}/llms-full.txt): Complete documentation in a single file\n`;
 

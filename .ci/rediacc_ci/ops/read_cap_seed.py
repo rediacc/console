@@ -32,7 +32,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol, TextIO
 
-from rediacc_ci.drills import backup_window
+from rediacc_ci.drills import backup_window, lib
 
 BWLIMIT = "100Mbps"
 PARALLELISM = "2"
@@ -407,7 +407,18 @@ def window_clear(deps: Deps, args: argparse.Namespace, out: TextIO) -> bool:
     """The backup-window guard before the snapshot starts (finding #5ec68285): no timer trigger inside the run budget and no backup running. The stop rule's cancel of this run's own job is never refused by it."""
 
     def on_machine(command: str) -> tuple[int, str]:
-        argv = [args.rdc, "--config", args.config, "term", "connect", args.machine, "-c", command]
+        # The timer schedule is the point of the read and no rdc command reports it, so it names itself to the CLI's dedicated-wrapper guard.
+        argv = [
+            *lib.raw_read_argv(command),
+            args.rdc,
+            "--config",
+            args.config,
+            "term",
+            "connect",
+            args.machine,
+            "-c",
+            command,
+        ]
         rc, stdout, _ = deps.runner(argv, SAMPLE_TIMEOUT_S)
         return rc, stdout
 

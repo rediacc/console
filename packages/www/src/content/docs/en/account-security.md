@@ -1,6 +1,6 @@
 ---
 title: Account Security & API
-description: Authentication, API tokens, session management, and the permission model.
+description: Sign-in methods, API tokens, sessions, the permission model and CLI authentication.
 category: Guides
 tags:
   - account
@@ -10,111 +10,84 @@ order: 13
 language: en
 ---
 
-### Authentication
+# Account Security & API
 
-Rediacc supports multiple authentication methods:
+Rediacc authenticates people in the portal, scripts and agents through API tokens, and the CLI through a device code flow. Three permission layers decide what each of them can do.
+
+## Sign-in methods
 
 ![Auth Flow](/img/account-auth-flow.svg)
 
-- **Password**: Traditional email + password login
-- **Magic Link**: Passwordless login via email link (15-minute expiry)
-- **Two-Factor Authentication (2FA)**: TOTP-based with backup codes
+- **Password.** Email and password.
+- **Magic link.** A passwordless link by email, valid for 15 minutes.
+- **Two-factor authentication.** An authenticator app (TOTP) with backup codes. With 2FA on, sign-in needs the password or magic link and a 6-digit code.
+- **Linked accounts.** A Google, GitHub, Microsoft or GitLab account linked in **Settings** signs in without a password. A session that started this way must prove a local factor, such as an authenticator code, before it changes credentials. See [Single Sign-On and Linked Accounts](/en/docs/single-sign-on).
 
-When 2FA is enabled, login requires both your password (or magic link) and a 6-digit TOTP code.
+Manage the profile, password and 2FA in [Activity, sessions and settings](/en/docs/account-security-activity).
 
-### API Tokens
+After two-factor setup shows the backup codes, the `I've saved my codes` button records that they are stored. The **Confirm backup codes** button in the account settings does the same later. Regenerating the codes clears the confirmation, and the security checklist row Backup codes are saved follows it. Organization owners and admins see the two-factor status of members in [Organization Security](/en/docs/organization-security).
 
-API tokens authenticate machine-to-machine operations (CLI license activation, status checks).
+## API tokens
+
+API tokens authenticate machine-to-machine operations such as license activation and status checks.
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-**Scopes:**
-- `license:read` -- Query subscription and license status
-- `license:activate` -- Activate machines and issue repository licenses
-- `subscription:read` -- Read subscription details
+1. Open **Tokens** in the portal and select **+ Create Token**.
+2. Choose the scopes and, optionally, a team.
+3. Copy the token. The value is shown once.
 
-**Security features:**
-- IP binding: a token is tied to the IP address of its first request; a new address needs a TOTP check or a new login (see below)
-- Team scoping: tokens can be restricted to a specific team
-- Auto-revocation: tokens are revoked when the creator is removed from the organization
+A token is bound to the IP address of its first request, can be restricted to one team and is revoked when its creator leaves the organization.
 
-Creating a token:
-```bash
-# Via the portal: API Tokens > Create
-# Token value is shown once -- save it securely
-```
+### When the IP address changes
 
-#### When the IP address changes
+A token is refused from any address other than its own, for example after an ISP assigns a new one.
 
-A token bound to one IP address is refused from any other, for example after an ISP assigns a new address. The CLI handles the move:
+- **Interactive terminal with 2FA on.** The CLI asks for the 6-digit code, moves the token to the new address and repeats the command. Backup codes are not accepted for a move.
+- **Scripts and CI.** The command fails and names two fixes: run any `rdc` command once in an interactive terminal, such as `rdc auth status`, and enter the code, or run `rdc auth login`.
+- **2FA off.** The token cannot move. `rdc auth login` issues a new one.
+- **Wrong codes.** 5 wrong codes within 15 minutes lock the move, first for 5 minutes and then twice as long each time, up to 1 hour. After 4 locks the token cannot move until the next `rdc auth login`.
 
-- **Interactive terminal, 2FA on**: the CLI asks for the 6-digit code from the authenticator app, moves the token to the new address, and runs the command again. Backup codes are not accepted for a move.
-- **Scripts and CI (no terminal)**: the command fails and names both fixes: run any `rdc` command once in an interactive terminal (for example `rdc subscription status`) and enter the code, or run `rdc subscription login`.
-- **2FA off**: the token cannot be moved. `rdc subscription login` issues a new one, and with 2FA on, the next move needs only a code.
-- **Wrong codes**: 5 wrong codes within 15 minutes lock the move, first for 5 minutes and then twice as long each time, up to 1 hour. After 4 locks, moving is disabled for that token until the next `rdc subscription login`.
-- **Executor tokens** with `unbound` or `cloudflare` IP binding are not affected.
+Each move appears in the portal activity log with the old and new address.
 
-Each move appears in the portal activity log with the old and the new address.
-
-### Device Code Flow
-
-The CLI can authenticate on headless machines using the device code flow:
-
-![Device Code Flow](/img/account-device-code-flow.svg)
+## Sign in the CLI
 
 ```bash
-rdc subscription login
-# Displays: Enter code XXXX-XXXX-XX at https://www.rediacc.com/account/authorize
-# After approval, CLI receives credentials automatically
+rdc auth login
 ```
 
-Linking a config to [Config Storage](/en/docs/config-storage) uses a separate request that goes through the account server as well. It is bound to the account the CLI is signed in as, the link keeps its secrets after the `#` so they stay out of server logs, and the user types a pairing code from the terminal on the approval page. The request expires after 10 minutes.
+The command prints a code and an address such as `/account/authorize`. Approving the code in a browser completes the login, which also works on headless machines. For automation, pass a token with `rdc auth login --token -` or set `REDIACC_TOKEN`.
 
-### Config Storage
+[Config Storage](/en/docs/config-storage) uses a separate approval that is bound to the signed-in account and expires after 10 minutes. The [Security Model](/en/docs/security-model) explains who can see what.
 
-For encrypted, server-synced configuration, see [Config Storage](/en/docs/config-storage) for the full guide. Config storage uses:
-- Zero-knowledge encryption (server never sees plaintext)
-- Passkey-based key derivation (WebAuthn + PRF)
-- Rotating tokens with per-request rotation
+## Sessions
 
-### Session Security
+| Session | Lifetime | Renewal |
+|---|---|---|
+| Access | 15 minutes | Automatic through the refresh session |
+| Refresh | 7 days | Rotated on each use |
+| Elevated | 10 minutes | Requires re-authentication |
 
-| Token Type | Lifetime | Storage | Refresh |
-|-----------|----------|---------|---------|
-| Access Token (JWT) | 15 minutes | HttpOnly cookie | Auto via refresh token |
-| Refresh Token | 7 days | HttpOnly cookie | Rotated on each use |
-| Elevated Session | 10 minutes | Server-side | Triggered by re-authentication |
+Elevated sessions guard sensitive actions: password and email changes, 2FA setup, ownership transfers and destructive admin actions.
 
-Elevated sessions are required for sensitive operations: password changes, email changes, 2FA setup, ownership transfers, and destructive admin actions.
-
-### Permission Model
-
-Rediacc uses three independent permission layers:
+## Permission layers
 
 ![Permission Flow](/img/account-permission-flow.svg)
 
-**Layer 1: System Role** -- Determines access to system administration endpoints.
+1. **System role.** Access to system administration.
+2. **Organization role.** Owner, admin or member.
+3. **Team role.** Team admin or member. Organization owners and admins skip team checks.
 
-**Layer 2: Organization Role** -- Controls what a user can do within their organization (owner, admin, member).
+A request to a team resource must pass every layer that applies.
 
-**Layer 3: Team Role** -- Scopes access to specific team resources (team_admin, member). Organization owners and admins bypass team role checks.
+## AI agents
 
-Every API request passes through all applicable layers in sequence. A request to a team-scoped endpoint must satisfy session auth, org membership, and team access.
+`rdc` classifies each invocation as human or agent from environment signals and process ancestry. Agents get a reduced permission set, and every decision is written to the CLI's local audit log, a file on the machine where `rdc` runs. Check the log with `rdc config audit verify`. The full matrix is in [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety).
 
-### Update Channels
+## Related
 
-The CLI supports two release channels:
-- **edge** (default): Continuously deployed production, updated on every merge to main
-- **stable**: Promoted from edge after a 7-day soak; choose this for a conservative upgrade cadence
-
-```bash
-rdc update --channel stable    # Switch to stable
-rdc update --channel edge      # Switch back to edge
-rdc update --status            # Show current channel
-```
-
-### CLI Security Posture for AI Agents
-
-Coding agents invoking `rdc` are a real threat surface, so we treat them as a separate principal. Every `rdc` invocation is classified at startup as **human** or **agent** based on environment signals (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) plus a Linux `/proc` ancestry walk. Detection is best-effort. A determined wrapper can spoof env vars, which is why ancestry matters. Agents get a reduced permission set: sensitive config mutations require the knowledge-gate (`--current <old>`), the interactive editor is refused without an ancestry-verified `REDIACC_ALLOW_CONFIG_EDIT` override, and `--reveal` on any display command is blocked. Every decision (allow, refuse, or grant `--reveal`) writes one hash-chained JSONL line to `~/.config/rediacc/audit.log.jsonl`. Run `rdc config audit verify` to check chain integrity.
-
-See [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety) for the full matrix of what agents can and cannot do, worked examples of the knowledge-gate, and scope-override mechanics.
+- [Account Management](/en/docs/account-management)
+- [Activity, sessions and settings](/en/docs/account-security-activity)
+- [Single Sign-On and Linked Accounts](/en/docs/single-sign-on)
+- [Security Model](/en/docs/security-model)
+- [Release Channels](/en/docs/release-channels)

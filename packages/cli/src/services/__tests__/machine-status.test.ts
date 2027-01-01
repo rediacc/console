@@ -99,7 +99,9 @@ describe('fetchMachineStatus', () => {
   it('names the parse failure when the job succeeds with no stdout', async () => {
     mockExecute.mockResolvedValue({ success: true, exitCode: 0 });
 
-    await expect(fetchMachineStatus('m1')).rejects.toThrow('Failed to parse renet output');
+    await expect(fetchMachineStatus('m1')).rejects.toThrow(
+      'The answer of the machine could not be read: it is empty.'
+    );
   });
 
   it('throws with the job stderr when the job fails', async () => {

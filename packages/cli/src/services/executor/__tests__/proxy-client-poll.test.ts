@@ -136,6 +136,8 @@ describe('ProxyClient follows by polls', () => {
       state: 'failed',
       exitCode: 3,
     });
+    // This run showed the end, so the finished notice of a later command has nothing to announce.
+    expect(store.pending()).toEqual([]);
   });
 
   it('keeps retrying failed polls for the 10 minute default, past the old 2 minute budget', async () => {

@@ -1,0 +1,650 @@
+{
+  "austria": {
+    "register": [
+      "Bağımsız, düzenli ve kazanç amacıyla çalışıyorsanız bir işletme ruhsatına (Gewerbeberechtigung) ihtiyacınız vardır.",
+      "Tekrarlamayı planlıyorsanız tek bir işlem bile düzenli sayılır."
+    ],
+    "where": [
+      "İşletme adresinizin bağlı olduğu ilçe idaresine şahsen ya da GISA üzerinden internetten kaydolursunuz.",
+      "Belgeleriniz eksiksizse normalde aynı gün başlayabilirsiniz.",
+      "Bir ay içinde vergi dairesine (Finanzamt) de bildirimde bulunursunuz."
+    ],
+    "cost": [
+      "Kaydın kendisi ücretsizdir (Aralık 2026).",
+      "Ekonomi Odası (WKO) üyesi olur ve tutarı değişen yıllık bir aidat ödersiniz."
+    ],
+    "tax": [
+      "Çalışanlar, yılda 730 euronun üzerindeki ek gelirleri için gelir vergisi öder.",
+      "Cironuz geçen yıl da bu yıl da 55.000 euroyu aşmadıysa KDV uygulamazsınız.",
+      "Küçük işletmeler, diğer AB ülkelerindeki şirketlerle iş yapmak için ihtiyaç duyarlarsa KDV numarası (UID) isteyebilir."
+    ],
+    "think": [
+      "18 yaşında olmanız gerekir. AB dışındaki ülkelerin vatandaşlarının çoğunun da işletme açmaya izin veren bir oturma iznine ihtiyacı vardır.",
+      "Sosyal sigorta kurumu (SVS), 2026'da kârı 6.613,20 euroya kadar olan pek çok kişiyi muaf tutabilir, ancak kaza sigortası bunun dışındadır.",
+      "1 Ocak 2026'dan beri işsizlik parasının yanında küçük çaplı bağımsız çalışmaya yalnızca beş istisnai durumda izin verilir."
+    ]
+  },
+  "belgium": {
+    "register": [
+      "İşletmenizi başlamadan önce kaydettirirsiniz.",
+      "Bir işiniz olsa bile, başlamadan önce bir sosyal sigorta fonuna da katılırsınız."
+    ],
+    "where": [
+      "Kayıt her zaman bir işletme gişesi (guichet d'entreprises, ondernemingsloket) aracılığıyla yapılır, internetten de olabilir."
+    ],
+    "cost": [
+      "Kayıt ücreti 111,50 eurodur (Aralık 2026).",
+      "KDV numaranızı internetten ücretsiz etkinleştirebilirsiniz ya da bir işletme gişesi bunu 60 ile 80 euro arasında bir ücretle yapar."
+    ],
+    "tax": [
+      "Vergi dairesi bağımsız çalışma gelirinizi maaşınıza ekler, toplam arttıkça vergi oranı da yükselir.",
+      "Yıllık cironuz 25.000 euronun altındaysa KDV muafiyeti isteyebilirsiniz (Aralık 2026).",
+      "Başka bir AB ülkesindeki kurumsal müşteriniz hizmetinizin KDV'sini ödemekle yükümlüyse, AB kuralları da bir KDV numarası ister."
+    ],
+    "think": [
+      "18 yaşında olmanız ya da yasal olarak reşit sayılmanız gerekir.",
+      "Avrupa Ekonomik Alanı ve İsviçre dışındaki ülkelerin vatandaşlarının bir meslek kartına ihtiyacı vardır.",
+      "Asıl işinizin yanında, yıllık geliriniz 1.922,16 euronun altındaysa sosyal sigorta primi ödemezsiniz (Aralık 2026).",
+      "İşsizlik parası alıyorsanız, faaliyeti başlamadan önce size ödeme yapan kuruma bildirirsiniz."
+    ]
+  },
+  "bulgaria": {
+    "register": [
+      "Kendi hesabınıza serbest meslek sahibi olarak (свободна професия) çalışıyorsanız kaydolmanız zorunludur.",
+      "Bunu, başladıktan sonraki 7 gün içinde yaparsınız."
+    ],
+    "where": [
+      "Önce Sicil Kurumu'nun (Агенция по вписванията) BULSTAT siciline kâğıt üzerinde ya da internetten kaydolursunuz.",
+      "İnternetten kayıt için nitelikli bir elektronik imza gerekir.",
+      "Ardından, yine başladıktan sonraki 7 gün içinde, vergi dairesine (НАП) bir beyan gönderirsiniz.",
+      "Sicil Kurumu en geç bir sonraki iş gününün sonunda karar verir."
+    ],
+    "cost": ["Aralık 2026'da BULSTAT kaydı 5,11 euro tutar."],
+    "tax": [
+      "Serbest meslek sahipleri genellikle gelirlerinin %25'ini gider olarak düşer ve sigorta primlerinden sonra kalan tutar üzerinden %10 gelir vergisi öder.",
+      "KDV sınırı 2026'da yılda 51.130 euro, 1 Ocak 2027'den itibaren 60.000 eurodur.",
+      "Bu sınırın altında bile, başka bir AB ülkesindeki bir işletmeye hizmet satarsanız genellikle KDV kaydı yaptırırsınız."
+    ],
+    "think": [
+      "Bağımsız çalışanlar sosyal sigorta primlerini her ay kendileri öder.",
+      "1 Ağustos 2026'dan beri onlar için en düşük prim matrahı ayda 620,20 eurodur.",
+      "Bir işiniz de varsa, primler iki gelirin toplamı üzerinden, bir üst sınıra kadar ödenir.",
+      "Sosyal sigorta gerektiren bir işe başladığınızda işsizlik parası kesilir."
+    ]
+  },
+  "croatia": {
+    "register": [
+      "Gelir için yapılan bağımsız ve sürekli çalışma bir esnaf işletmesidir (obrt) ve bunu esnaf siciline (Obrtni registar) kaydettirirsiniz.",
+      "Yalnızca kendi emeğinizle verdiğiniz hizmetler bunun yerine ek uğraş (sporedno zanimanje) olabilir. Bunun için onay gerekir."
+    ],
+    "where": [
+      "İşletmeyi e-Obrt ya da START ile internetten veya il ya da Zagreb Şehri idaresinde şahsen kaydettirirsiniz.",
+      "Kaydınızdan sonraki 8 gün içinde vergi dairesine (Porezna uprava) bildirimde bulunursunuz."
+    ],
+    "cost": [
+      "Esnaf işletmesi açmak ücretsizdir.",
+      "Oda aidatı (komorski doprinos) ayda 11,40 eurodur, ancak ilk işletme iki yıl boyunca bundan muaftır."
+    ],
+    "tax": [
+      "Yıllık tahsilatı 60.000 euroya kadar olan bir işletme götürü gelir vergisi ödeyebilir (2026'da 203,40 ile 1.080 euro arası).",
+      "Küçük işletmeler için KDV sınırı da yılda 60.000 eurodur.",
+      "Bu sınırın altında bile, diğer AB ülkelerindeki işletmelere hizmet satarsanız KDV numarası istemeniz zorunludur."
+    ],
+    "think": [
+      "Bir işin yanında esnaf işletmesi yürütebilirsiniz, ancak ikisi için de emeklilik ve sağlık primi ödersiniz.",
+      "AB ve Avrupa Ekonomik Alanı dışındaki ülkelerin vatandaşlarının çalışma iznine ve geçerli bir oturma belgesine ihtiyacı vardır."
+    ]
+  },
+  "cyprus": {
+    "register": [
+      "2026 vergi yılından itibaren, bir işletmeden brüt geliriniz varsa gelir vergisi için kaydolmanız zorunludur.",
+      "Resmi sayfa bunun için en düşük bir tutar belirtmiyor.",
+      "Ayrıca Social Insurance Services kurumuna bağımsız çalışan olarak kaydolursunuz."
+    ],
+    "where": [
+      "Gelir vergisi için yalnızca internetten, Tax For All portalında kaydolursunuz.",
+      "Sosyal sigorta için, bağlı olduğunuz District Social Insurance Office'e bir form verir ya da postayla gönderirsiniz.",
+      "Kimlik kartınızın ya da pasaportunuzun bir kopyasını eklersiniz.",
+      "Sosyal sigorta numaranızı genellikle 1 ile 2 hafta içinde alırsınız."
+    ],
+    "cost": [],
+    "tax": [
+      "2026'dan itibaren, vergiye tabi gelirin ilk 22.000 eurosu için gelir vergisi %0'dır.",
+      "12 ay içindeki satışlarınız 15.600 euroyu aştığında KDV kaydı yaptırmanız zorunludur.",
+      "AB kurallarına göre, KDV'sini yurt dışındaki müşterinizin ödemekle yükümlü olduğu hizmetler satarsanız da KDV numarasına ihtiyacınız vardır."
+    ],
+    "think": [
+      "Bağımsız çalışan olarak, üç ayda bir tahmini kazancınızın %16,6'sını sosyal sigorta için ödersiniz.",
+      "Bunun yerine gerçek kazancınız üzerinden ödemeyi isteyebilirsiniz.",
+      "Kıbrıs vatandaşı olmayan bağımsız çalışanlar oturma iznini Migration Department'tan alır."
+    ]
+  },
+  "czechia": {
+    "register": [
+      "Kendi hesabınıza, kazanç amacıyla yapılan sürekli çalışma bir ticari faaliyettir (živnost).",
+      "Bunun için bir faaliyet ruhsatına (živnostenské oprávnění) ihtiyacınız vardır.",
+      "Serbest faaliyet (živnost volná) için yeterlilik belgesi gerekmez."
+    ],
+    "where": [
+      "Ruhsat dairesine (živnostenský úřad) şahsen, postayla ya da JRF formuyla internetten bildirimde bulunursunuz.",
+      "Aynı formla sosyal güvenlik kurumu da bilgilendirilebilir.",
+      "Daire kaydı 5 iş günü içinde yapar."
+    ],
+    "cost": [
+      "Aralık 2026'da ilk bildirim kâğıt üzerinde 1.000 koruna, internetten 800 koruna tutar."
+    ],
+    "tax": [
+      "Gerçek giderleriniz yerine, faaliyet gelirinizin %60'ını, en çok 1.200.000 koruna olmak üzere düşebilirsiniz.",
+      "KDV sınırı bir takvim yılında 2.000.000 koruna cirodur.",
+      "Bu sınırın altında bile, başka bir AB ülkesindeki bir işletmeye verilen hizmet sizi genellikle tanımlı kişi (identifikovaná osoba) yapar.",
+      "O zaman 15 gün içinde KDV kaydı yaptırmanız zorunludur."
+    ],
+    "think": [
+      "Bir işin yanında, işletmeniz sosyal sigortada ikincil faaliyet (vedlejší činnost) sayılabilir.",
+      "Başladığınızı 8 gün içinde sağlık sigortanıza bildirirsiniz.",
+      "Bağımsız çalıştığınız sürece iş arayan olarak kayıtlı olamazsınız."
+    ]
+  },
+  "denmark": {
+    "register": [
+      "Para kazanmak için bir faaliyet yürütüyorsanız, bunu şahıs işletmesi (enkeltmandsvirksomhed) olarak kaydettirirsiniz.",
+      "Yalnızca hobi olan bir faaliyetin kaydı gerekmez.",
+      "Hangisi olduğuna vergi idaresi (Skattestyrelsen) karar verir."
+    ],
+    "where": [
+      "virk.dk adresinde kişisel MitID'nizle internetten kaydolursunuz.",
+      "Ardından, çoğu zaman birkaç saat içinde, bir işletme numarası (CVR-nummer) alırsınız."
+    ],
+    "cost": ["2026'da şahıs işletmesi kayıt ücreti ödemez."],
+    "tax": [
+      "Beklediğiniz kârı ön vergi hesabınıza (forskudsopgørelse) girer ve vergiyi yıl içinde ödersiniz.",
+      "Vergiye tabi satışlarınız bir takvim yılında 50.000 kronu aştığında KDV kaydı yaptırmanız zorunludur.",
+      "Bu sınırın altında da, KDV'yi kendisi ödemekle yükümlü olan diğer AB ülkelerindeki işletmelere hizmet satarsanız kaydolmanız zorunludur."
+    ],
+    "think": [
+      "İşsizlik parası (dagpenge) alıyorsanız, ek işletme için işsizlik fonunuzdan (a-kasse) izin almanız gerekir.",
+      "Öğrenim desteği (SU) alıyorsanız, işletme kârı genellikle kendi geliriniz sayılır.",
+      "Oturma izniniz tek bir işveren için verilmişse, ek işletme için izin başvurusu yapabilirsiniz."
+    ]
+  },
+  "estonia": {
+    "register": [
+      "Şahıs işletmesi sahibi (FIE), faaliyet başlamadan önce ticaret siciline kayıt için başvurmak zorundadır.",
+      "Bir bankadaki girişimci hesabıyla (ettevõtluskonto) da çalışabilirsiniz.",
+      "Bu hesaba bir takvim yılında 40.000 eurodan fazla para gelirse kaydolmanız zorunludur."
+    ],
+    "where": [
+      "Ticaret siciline internetten başvurur ve dijital imzayla imzalarsınız.",
+      "Hızlı işlemde kayıt bir iş günü içinde yapılır."
+    ],
+    "cost": [
+      "2026'da şahıs işletmesi için devlet harcı 20 eurodur.",
+      "Girişimci hesabı açmak ücretsizdir."
+    ],
+    "tax": [
+      "Girişimci hesabından banka en az %20 vergi keser ve gider düşemezsiniz.",
+      "Şahıs işletmesi sahibi 2026'da %22 gelir vergisi öder.",
+      "Estonya'daki satışlarınız bir yılda 40.000 euroyu aştığında KDV kaydı yaptırmanız zorunludur.",
+      "AB kurallarına göre, KDV'sini müşterinin ödemekle yükümlü olduğu hizmetleri satmak için de KDV numarasına ihtiyacınız vardır."
+    ],
+    "think": [
+      "Şahıs işletmesi sahibi genellikle sosyal vergiyi önceden öder: 2026'da üç ayda bir 877,14 euro, 2027'de 936,54 euro.",
+      "İşvereniniz sizin için zaten en az bu kadar sosyal vergi ödüyorsa bunu ödemezsiniz.",
+      "Girişimci hesabınız ya da faal bir şahıs işletmeniz varken işsiz olarak kaydolamazsınız."
+    ]
+  },
+  "finland": {
+    "register": [
+      "Başlangıç bildirimiyle şahıs işletmesi sahibi (toiminimi) olur ve bir işletme numarası (Business ID) alırsınız.",
+      "Avrupa Ekonomik Alanı'nda yaşayan şahıs işletmesi sahiplerinin çoğu ticaret siciline girmek zorunda değildir.",
+      "Bir faturalama hizmetiyle (kevytyrittäjä) kendi işletme numaranız olmadan çalışabilirsiniz."
+    ],
+    "where": [
+      "Bildirimi vergi dairesinin hizmeti olan MyTax'te internetten ya da kâğıt üzerinde gönderirsiniz.",
+      "İnternetten başvurursanız işletme numarasını hemen alırsınız.",
+      "Ticaret sicili için ytj.fi adresindeki hizmeti kullanırsınız."
+    ],
+    "cost": ["2026'da ticaret siciline yapılan başlangıç bildirimi 75 euro tutar."],
+    "tax": [
+      "Vergiyi önceden öder ya da kişisel vergi kartınızda daha yüksek bir vergi oranı istersiniz.",
+      "Cironuz bir takvim yılında 20.000 euroyu aştığında KDV kaydı yaptırmanız zorunludur.",
+      "Bu sınırın altında da, KDV'yi kendisi ödemekle yükümlü olan diğer AB ülkelerindeki işletmelere hizmet satarsanız kaydolmanız zorunludur."
+    ],
+    "think": [
+      "18 yaşından itibaren, iki koşul sağlanıyorsa, bir işin yanında da emeklilik sigortası (YEL) yaptırmanız gerekir.",
+      "Çalışma dört ay sürer ve çalışma geliriniz yılda en az 9.423,09 eurodur (2026).",
+      "Devlet ya da belediye için tam zamanlı çalışıyorsanız, bunu işvereninize her zaman bildirmeniz zorunludur.",
+      "İşsizseniz, bir görevli dört ay sonra işletmenizin yalnızca yarı zamanlı olup olmadığını inceler."
+    ]
+  },
+  "france": {
+    "register": [
+      "Bir işin yanında yürütseniz bile işletmenizi kaydettirmeniz (immatriculation) zorunludur.",
+      "Tek kişi için basitleştirilmiş biçim mikro işletmedir (micro-entreprise)."
+    ],
+    "where": [
+      "İşletme işlemleri için tek başvuru noktası olan portalda (Guichet unique) internetten kaydolursunuz.",
+      "Bir kimlik belgesi, adres belgesi ve ceza mahkûmiyetleri hakkında imzalı bir beyan gerekir."
+    ],
+    "cost": [
+      "Mikro işletmenin kaydı ücretsizdir (Aralık 2026).",
+      "Yalnızca ticari temsilciler (agents commerciaux) ücret öder, bu da 23,21 eurodur."
+    ],
+    "tax": [
+      "Mikro işletme vergi kuralları, hizmetlerde yıllık 83.600 euroya kadar ciro için geçerlidir (2026).",
+      "Vergi dairesi giderler için sabit bir pay düşer, siz kalan tutar üzerinden gelir vergisi ödersiniz.",
+      "Geçen yılki cironuz 37.500 euroyu aşmadıysa hizmetlere KDV uygulamazsınız.",
+      "Bu durumda bile, diğer AB ülkelerindeki şirketlerle iş yapmak için KDV numarasına ihtiyacınız vardır."
+    ],
+    "think": [
+      "Reşit olmanız gerekir. AB dışındaki ülkelerin vatandaşları için özel koşullar geçerlidir.",
+      "Tam zamanlı bir iş sözleşmesi ikinci bir faaliyeti yasaklayabilir.",
+      "Kamu görevlilerinin başlamadan önce amirlerinden izin alması gerekir.",
+      "İşsizlik parası belirli koşullarda kısmen devam edebilir."
+    ]
+  },
+  "germany": {
+    "register": [
+      "Bir ticari faaliyeti (Gewerbe) başladığınızda kaydettirirsiniz, bir işin yanında yürütüyor olsanız da."
+    ],
+    "where": [
+      "Bulunduğunuz yerin ticaret dairesine (Gewerbeamt) kaydolursunuz, birçok belediye bunu internetten de sunar.",
+      "Bir ay içinde vergi dairesine (Finanzamt) internetten bir vergi anketi de gönderirsiniz."
+    ],
+    "cost": [
+      "Kayıt 20 ile 60 euro arasında tutar (Aralık 2026).",
+      "Ticaret ve sanayi odası (IHK), yıllık kârı 5.200 euroya kadar olan tek kişilik işletmelerden normalde aidat istemez."
+    ],
+    "tax": [
+      "2026'da gelir vergisi, tüm kaynaklardan gelen vergiye tabi geliriniz 12.348 euroyu aştığında başlar.",
+      "Cironuz geçen yıl en çok 25.000 euro olduysa ve bu yıl en çok 100.000 euroysa KDV uygulamazsınız.",
+      "Diğer AB ülkelerindeki işletmeler için çalışıyorsanız KDV numarasına (USt-IdNr.) ihtiyacınız vardır."
+    ],
+    "think": [
+      "Federal memurların, ücretli ek faaliyetlerin neredeyse tümüne başlamadan önce izin alması gerekir.",
+      "İşsizlik parası alıyorsanız, faaliyeti en geç ilk günü bildirmeniz ve haftada 15 saatin altında kalmanız zorunludur.",
+      "Öğrenim için verilen oturma izni yalnızca bir işverene bağlı çalışmayı kapsar. Bu yüzden bağımsız çalışmak için ek izin gerekir."
+    ]
+  },
+  "greece": {
+    "register": [
+      "İşletmenizin başlangıcını, ilk ticari işleminizden önce vergi idaresine (ΑΑΔΕ) bildirirsiniz.",
+      "Faaliyet kodlarınızdan en az biri ticariyse ticaret siciline (Γ.Ε.ΜΗ.) de kaydolursunuz."
+    ],
+    "where": [
+      "Yunanistan'da yaşayan yetişkin AB vatandaşları iki adımı da gov.gr üzerinden internette yapabilir.",
+      "Taxisnet kodlarınız gerekir, belge gerekmez.",
+      "Diğer herkes vergi dairesine ve ticaret siciline başvurur."
+    ],
+    "cost": [
+      "gov.gr üzerinden şahıs işletmesi açmak ücretsizdir.",
+      "Ticaret sicili daha sonra şahıs işletmesinden yılda 30 euro ücret alır."
+    ],
+    "tax": [
+      "İşletme kârı maaşınıza eklenir ve aynı tarifeyle vergilendirilir.",
+      "Gerçek kârınız daha düşük olsa bile yasa yıllık en düşük bir kâr varsayar.",
+      "Yeni başlıyorsanız ya da geçen yılki satışlarınız en çok 10.000 euroysa, küçük işletmeler için KDV muafiyetini seçebilirsiniz.",
+      "AB kurallarına göre, KDV'sini yurt dışındaki müşterinizin ödemekle yükümlü olduğu hizmetleri satmak için yine de KDV numarasına ihtiyacınız vardır."
+    ],
+    "think": [
+      "Bir işten ödenen primler, yeni bağımsız çalışan olarak borçlu olduğunuz primlerden düşülebilir.",
+      "Bağımsız çalıştığınız sürece çalışanlara verilen işsizlik parası için başvuramazsınız.",
+      "AB dışından geliyorsanız, oturma izninizin ticari faaliyete izin vermesi gerekir."
+    ]
+  },
+  "hungary": {
+    "register": [
+      "Kazanç amacıyla ve kendi riskinizle düzenli çalışmak için şahıs işletmesi sahibi (egyéni vállalkozó) olarak kaydolursunuz.",
+      "Sicile kaydedildiğiniz gün başlayabilirsiniz.",
+      "Reşit olmanız gerekir."
+    ],
+    "where": [
+      "Vergi dairesine (NAV) devlet girişinizle (ügyfélkapu) internetten ya da müşteri bürosunda şahsen kaydolursunuz.",
+      "5 iş günü içinde bölgenizdeki ticaret odasına da kaydolursunuz."
+    ],
+    "cost": [
+      "Şahıs işletmesi sahibi olarak kaydolmak ücretsizdir.",
+      "Yıllık oda katkısı (kamarai hozzájárulás) 5.000 forinttir."
+    ],
+    "tax": [
+      "Götürü vergiyle (átalányadózás) genellikle gelirinizin %45'ini gider olarak düşebilirsiniz. Bu, 2026'da 38.736.000 forinte kadar gelir için geçerlidir.",
+      "KDV sınırı 2026'da yılda 20 milyon forint, 2027'de 22 milyon forinttir.",
+      "Bu sınırın altında bile, başka bir AB ülkesindeki bir işletmeye hizmet satmak için AB KDV numarasına (közösségi adószám) ihtiyacınız vardır."
+    ],
+    "think": [
+      "Haftada en az 36 saatlik bir işin yanında, yalnızca gerçekten elde ettiğiniz gelir üzerinden sosyal sigorta ödersiniz.",
+      "2026'da küçük götürü vergi (kata), size bir işletme ödeme yaptığında sona erer. Yurt dışındaki bir işletme için de böyledir.",
+      "Şahıs işletmesi sahibi olduğunuzda işsizlik parası normalde kesilir."
+    ]
+  },
+  "ireland": {
+    "register": [
+      "İşletmenizden elde ettiğiniz net gelir 5.000 euroyu aşarsa, vergi idaresi Revenue'ya bağımsız çalışan olarak kaydolmanız zorunludur.",
+      "Ek geliri daha az olan çalışanlar bunu Form 12 ile beyan eder."
+    ],
+    "where": [
+      "Revenue Online Service (ROS) ile internetten kaydolursunuz ve bir Personal Public Service (PPS) numaranız olması gerekir.",
+      "Bir işletme adı kullanıyorsanız, bunu bir ay içinde Companies Registration Office'e kaydettirirsiniz."
+    ],
+    "cost": ["İşletme adı kaydı internetten 20 euro, kâğıt üzerinde 40 euro tutar (Aralık 2026)."],
+    "tax": [
+      "Kârınız üzerinden gelir vergisi, sosyal sigorta (PRSI) ve Universal Social Charge ödersiniz.",
+      "Hizmetlerden elde ettiğiniz ciro yılda 42.500 euroyu aştığında KDV kaydı yaptırmanız zorunludur.",
+      "Diğer AB ülkelerindeki işletmelerle ticaret yapmak için “Intra-EU” KDV statüsüne başvurursunuz.",
+      "Hizmetinizin KDV'sini ödemekle müşteri yükümlüyse AB kuralları bunu ister."
+    ],
+    "think": [
+      "2026'da bağımsız çalışma geliriniz 5.000 euroya ulaştığında en az 650 euro sosyal sigorta (PRSI) ödersiniz.",
+      "Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık vatandaşlarının işletme kurmak için izne ihtiyacı yoktur.",
+      "Diğer ülkelerden gelen ve “Stamp 2” izni olan öğrenciler, sınırlı saatlerle, yalnızca bir işverenin yanında geçici işlerde çalışabilir."
+    ]
+  },
+  "italy": {
+    "register": [
+      "Düzenli olarak müşteri tanıştırıyorsanız (procacciatore d'affari) işletme siciline (Registro delle Imprese) kaydolursunuz.",
+      "Bunu yalnızca arada bir yapıyorsanız sicile kaydolamazsınız.",
+      "Sürekli satış teşviki, ticari temsilcilere ilişkin özel kurallara tabidir."
+    ],
+    "where": [
+      "İşletme siciline verilen tek bir internet formu (Comunicazione Unica), KDV numaranızı (partita IVA) ve sosyal sigortayı (INPS) da kapsar.",
+      "Başlangıcı 30 gün içinde bildirmeniz zorunludur."
+    ],
+    "cost": [
+      "Roma'da kayıt 18 euro harç ve 17,50 euro damga vergisi tutar.",
+      "Küçük bir şahıs işletmesi için yıllık oda aidatı 2026'da 53 eurodur."
+    ],
+    "tax": [
+      "Yıllık geliriniz 85.000 euroya kadarsa götürü vergi rejimini (regime forfetario) kullanabilirsiniz.",
+      "Vergi, gelirinizin bir bölümünün %15'idir, bazı yeni işletmeler için beş yıl boyunca %5'tir.",
+      "2025'teki maaşınız 35.000 euroyu aştıysa ve o iş sona ermediyse bunu 2026'da kullanamazsınız.",
+      "KDV sınırı da aynıdır, ancak diğer AB ülkelerindeki işletmelere hizmet vermek için VIES listesine kayıt gerekir."
+    ],
+    "think": [
+      "Kural olarak kamu çalışanları ticari işletme yürütemez.",
+      "İşletme düzenli ve asıl işinizse INPS'in esnaf fonuna katılmanız zorunludur.",
+      "İşsizlik parası (NASpI) alıyorsanız, beklediğiniz geliri bir ay içinde INPS'e bildirirsiniz.",
+      "AB dışındaki ülkelerin vatandaşlarının bağımsız çalışmaya izin veren bir oturma iznine ihtiyacı vardır."
+    ]
+  },
+  "latvia": {
+    "register": [
+      "Ekonomik faaliyetinizi (saimnieciskā darbība) başlamadan önce vergi dairesine kaydettirmeniz zorunludur.",
+      "Bazı işler, yalnızca orada kayıtlı olan kişilere açık değildir.",
+      "Örneğin ticari temsilcilerin işletme sicilinde (Uzņēmumu reģistrs) kayıtlı olması zorunludur."
+    ],
+    "where": [
+      "Vergi dairesinin EDS sisteminde internetten ya da bir müşteri hizmet merkezinde şahsen kaydolursunuz.",
+      "Vergi dairesi sizi üç iş günü içinde kaydeder."
+    ],
+    "cost": ["2026'da vergi dairesine kayıt ücretsizdir."],
+    "tax": [
+      "2026'da 105.300 euroya kadar olan kâr üzerinden %25,5 gelir vergisi ödersiniz.",
+      "Diğer yol, cironun %25'i olan mikro işletme vergisidir, ancak normal KDV kaydıyla birlikte kullanılamaz.",
+      "12 ay içindeki satışlarınız 50.000 euroyu aştığında KDV kaydı yaptırmanız zorunludur.",
+      "Başka bir AB ülkesindeki bir işletmeye hizmet satmadan önce, satışlarınız ne kadar olursa olsun KDV kaydı yaptırmanız zorunludur."
+    ],
+    "think": [
+      "Genel gelir vergisinde sosyal sigortayı da kendiniz ödersiniz.",
+      "2026'da bu, ayda 780 euronun altında gelirinizin %10'udur, 780 eurodan itibaren ise çok daha fazladır.",
+      "İşletme geliriniz olan bir ayda işsiz statüsü alamazsınız."
+    ]
+  },
+  "lithuania": {
+    "register": [
+      "Bireysel faaliyete (individuali veikla) başlamadan en az bir iş günü önce vergi dairesine (VMI) bildirmeniz zorunludur.",
+      "Bu, bağımsız ve tekrar tekrar çalıştığınız ve para kazanmak istediğiniz anlamına gelir.",
+      "Ticari niteliği olmayan rastlantısal bir iş sayılmaz."
+    ],
+    "where": [
+      "Başvuruyu VMI'nin internet hizmetinden (VMI Savitarna), telefonla ya da randevu alarak bir ofiste yaparsınız.",
+      "Belge (pažyma) beş iş günü içinde hazır olur."
+    ],
+    "cost": [],
+    "tax": [
+      "2026'da gelir vergisi, 20.000 euroya kadar yıllık kârda fiilen %5'tir, sonra %20'ye kadar yükselir.",
+      "Gerçek giderlerinizi ya da kısaca gelirinizin %30'unu düşebilirsiniz.",
+      "Litvanya'daki satışlarınız bu ya da geçen takvim yılında 45.000 euroyu aştığında KDV kaydı yaptırmanız zorunludur.",
+      "Başka bir AB ülkesinde verilen hizmetler de, satışlarınız ne kadar olursa olsun bu zorunluluğu doğurabilir."
+    ],
+    "think": [
+      "Bu gelir üzerinden sosyal sigorta ve sağlık sigortası da ödersiniz.",
+      "İşiniz ya da devlet sigortanız yoksa her ay sağlık sigortası ödersiniz, bu 2026'da 80,48 eurodur.",
+      "Bir AB ya da EFTA ülkesinden değilseniz, kaydolmak için geçerli bir Litvanya oturma iznine ihtiyacınız vardır."
+    ]
+  },
+  "luxembourg": {
+    "register": [
+      "Düzenli ekonomik faaliyetlerin neredeyse tümünde, başlamadan önce bir işletme iznine (autorisation d'établissement) ihtiyacınız vardır."
+    ],
+    "where": [
+      "MyGuichet.lu adresinde LuxTrust sertifikasıyla internetten ya da House of Entrepreneurship'te randevuyla başvurursunuz.",
+      "Kurum, tüm belgelerinizi aldıktan sonra genellikle üç ay içinde karar verir.",
+      "Bundan sonra sosyal güvenlik merkezine (CCSS) ve gerekiyorsa KDV için kaydolursunuz."
+    ],
+    "cost": ["İzin için damga harcı 50 eurodur (Aralık 2026)."],
+    "tax": [
+      "Ek geliri yılda net 600 euroyu aşan çalışanların gelir vergisi beyannamesi vermesi zorunludur.",
+      "Yıllık cironuz 50.000 euroyu aşmadıkça KDV uygulamazsınız.",
+      "Başka bir AB ülkesindeki bir işletmeye hizmet satmadan önce yine de KDV kaydı yaptırmanız zorunludur."
+    ],
+    "think": [
+      "Kazancınız yıllık asgari ücretin en çok üçte biriyse, sosyal sigorta primlerinden muafiyet isteyebilirsiniz.",
+      "O zaman muaf tutulan faaliyet size sağlık, kaza ya da emeklilik güvencesi sağlamaz.",
+      "İşsizlik parası alıyorsanız, ara sıra yapılan işler dahil, ücretli işlerden gelen tüm gelirinizi beyan etmeniz zorunludur.",
+      "AB dışındaki ülkelerin vatandaşlarının önce bağımsız çalışanlara yönelik bir oturma iznine ihtiyacı vardır."
+    ]
+  },
+  "malta": {
+    "register": [
+      "Jobsplus'a bağımsız çalışan olarak kaydolur ve KDV kaydı yaptırırsınız.",
+      "Resmi sayfa bunun için en düşük bir tutar belirtmiyor."
+    ],
+    "where": [
+      "Business 1st'ün internet formuyla kaydolur ya da ofisine gidersiniz.",
+      "Geçerli bir kimlik kartı ya da pasaport ile, biliyorsanız sosyal güvenlik ve gelir vergisi numaralarınızı getirirsiniz.",
+      "Malta vatandaşları vergi numarası olarak kimlik kartı numaralarını kullanır."
+    ],
+    "cost": [],
+    "tax": [
+      "Küçük işletmeler için KDV sınırı yılda 35.000 eurodur (11. maddeye göre kayıt).",
+      "Bu sınırın altında, diğer AB ülkelerindeki işletmelere hizmet satmadan önce 12. maddeye göre de kaydolmanız zorunludur.",
+      "Tam zamanlı işin yanında yapılan yarı zamanlı çalışma için, yılda 12.000 euroya kadar özel gelir vergisi kuralları vardır."
+    ],
+    "think": [
+      "Özel vergi kuralları emeklileri ve tam zamanlı öğrencileri de kapsar ve Jobsplus'a kayıt gerektirir.",
+      "Kendi faaliyetiniz yılda 910 eurodan fazla kazandırıyorsa, sosyal güvenlik yasası sizi “self-occupied” olarak adlandırır.",
+      "“Self-occupied” kişiler, bir muafiyet geçerli değilse “Class Two” primi öder.",
+      "AB dışındaki ülkelerin vatandaşlarının bir çalışma iznine (employment licence) ihtiyacı vardır, bu da yalnızca istisnai durumlarda verilir."
+    ]
+  },
+  "netherlands": {
+    "register": [
+      "Bağımsız çalışıyor, bundan gelir elde ediyor ve ailenizle arkadaşlarınızın dışındaki kişilere düzenli olarak hizmet veriyorsanız kaydolmanız zorunludur.",
+      "Başladıktan sonra en geç bir hafta içinde kaydolursunuz."
+    ],
+    "where": [
+      "Ticaret Odası'nın (KVK) internet formunu doldurur, ardından kimlik belgenizle bir ofisine gidersiniz.",
+      "KVK bilgilerinizi vergi dairesine (Belastingdienst) iletir, vergi dairesi de size yaklaşık iki hafta içinde yazar."
+    ],
+    "cost": ["Bir kez 85,15 euro ödersiniz (2026)."],
+    "tax": [
+      "Vergi dairesi sizi girişimci sayarsa, kârınızı gelir vergisi için 1 Mayıs'tan önce beyan edersiniz.",
+      "Küçük işletme düzenlemesiyle (KOR) yılda 20.000 euroya kadar ciroda KDV uygulamazsınız.",
+      "Yabancı müşterilerle çalışıyorsanız yine de tek seferlik bir KDV beyannamesi vermeniz gerekebilir.",
+      "Başka bir AB ülkesindeki kurumsal müşteriniz hizmetinizin KDV'sini ödemekle yükümlüyse, AB kuralları da bir KDV numarası ister."
+    ],
+    "think": [
+      "Kârınız üzerinden gelire bağlı bir sağlık sigortası katkısı (Zvw) da ödersiniz.",
+      "İşsizlik parası (WW) alırken, işletmeniz için harcadığınız tüm saatleri her ay bildirirsiniz ve bunlar aldığınız parayı düşürebilir."
+    ]
+  },
+  "poland": {
+    "register": [
+      "Küçük faaliyet, 2026'da üç aylık 10.813,50 zloti gelire kadar kayıtsız kalabilir (działalność nierejestrowana).",
+      "Bu sınırı aşarsanız 7 gün içinde bir işletme kaydettirirsiniz.",
+      "Ayrıca son 60 ay içinde işletme yürütmemiş olmanız gerekir."
+    ],
+    "where": [
+      "CEIDG işletme siciline yalnızca internetten, Biznes.gov.pl adresinde kaydolursunuz.",
+      "Elektronik imzayla, örneğin güvenilir profille (profil zaufany) imzalarsınız.",
+      "Kaydınız en geç bir sonraki iş günü görünür."
+    ],
+    "cost": ["CEIDG kaydı ücretsizdir."],
+    "tax": [
+      "Kayıtlı bir işletme, yılda 2 milyon euroya kadar, gider düşmeden gelir üzerinden götürü vergiyi (ryczałt) seçebilir.",
+      "Küçük işletmeler için KDV sınırı 2026'da yılda 240.000 zlotidir.",
+      "Başka bir AB ülkesindeki bir işletmeye hizmet satmadan önce AB KDV numarasına (VAT UE) ihtiyacınız vardır.",
+      "Bu, KDV muafiyetinizi sona erdirmez."
+    ],
+    "think": [
+      "İşiniz size en az asgari ücret kazandırıyorsa, kayıtlı işletme için sosyal sigorta (ZUS) ödemeniz gerekmez.",
+      "Sağlık sigortasını normalde ikisi için de ödersiniz.",
+      "Faaliyetiniz kayıtsız olsa bile, hizmet sözleşmesiyle çalışmak işsiz statüsünü sona erdirir.",
+      "Yabancılar için kayıtsız faaliyet hakkı sınırlıdır."
+    ]
+  },
+  "portugal": {
+    "register": [
+      "Bir işin yanında bile olsa, faaliyeti başlamadan önce vergi dairesine kaydettirirsiniz (abrir atividade nas Finanças).",
+      "Yalnızca tek seferlik bir iş (ato isolado) bunun dışındadır."
+    ],
+    "where": [
+      "Portal das Finanças'ta internetten ya da bir vergi dairesinde şahsen kaydolursunuz.",
+      "Faaliyet kodunuzu, beklenen satışlarınızı ve banka hesabınızı bildirirsiniz.",
+      "Vergi dairesi sosyal sigortayı (Segurança Social) sizin yerinize bilgilendirir."
+    ],
+    "cost": ["Bağımsız çalışanların iş kazalarına karşı sigortası olması zorunludur."],
+    "tax": [
+      "Yılda 200.000 euroya kadar, basitleştirilmiş rejim (regime simplificado) gelirinizin yalnızca belirli bir yüzdesini vergilendirir.",
+      "Küçük işletmeler için KDV sınırı 2026'da yılda 15.000 eurodur.",
+      "Bu sınırın altında bile, diğer AB ülkelerindeki işletmelere verilen hizmetler için KDV numarası ve özel bir liste (declaração recapitulativa) gerekir."
+    ],
+    "think": [
+      "İlk 12 ayda sosyal sigorta primi ödemeniz gerekmez.",
+      "2026'da başka bir şirkette ayda en az 537,13 euro kazandıran bir işiniz varsa muaf kalabilirsiniz.",
+      "Bunun için, dikkate alınan bağımsız çalışma gelirinizin ortalamada ayda 2.148,52 euronun altında olması gerekir.",
+      "AB dışındaki ülkelerin vatandaşlarının bağımsız çalışma için vizeye ya da oturma iznine ihtiyacı vardır."
+    ]
+  },
+  "romania": {
+    "register": [
+      "Başlamadan önce, örneğin yetkili gerçek kişi (persoană fizică autorizată, PFA) olarak kaydolmanız zorunludur.",
+      "Bu, sürekli, ara sıra ve geçici ticari faaliyetler için geçerlidir."
+    ],
+    "where": [
+      "Ticaret sicil dairesine (oficiul registrului comerțului) gişeden, postayla ya da internetten başvurursunuz.",
+      "İnternetten başvuru için nitelikli bir elektronik imza gerekir.",
+      "Belge 3 iş günü içinde gelir."
+    ],
+    "cost": ["Yasaya göre ticaret sicili bu kayıt için ücret almaz."],
+    "tax": [
+      "Yıllık net geliriniz üzerinden %10 gelir vergisi ödersiniz.",
+      "Bazı faaliyetlerde, geçen yılki gelir 25.000 euroyu aşmadıysa sabit bir gelir (normă de venit) esas alınabilir.",
+      "KDV sınırı yılda 395.000 leydir.",
+      "Bu sınırın altında bile, başka bir AB ülkesindeki bir işletmeye hizmet vermeden önce genellikle KDV kaydı yaptırırsınız."
+    ],
+    "think": [
+      "Aynı anda hem PFA sahibi hem de çalışan olabilirsiniz.",
+      "2026'da net gelir üzerinden en az 2.430 ley sağlık primi ödersiniz, maaşınız yeterince yüksekse bu geçerli değildir.",
+      "Aylık işletme geliriniz referans değerin (indicator social de referință) üzerindeyse işsizlik parası kesilir."
+    ]
+  },
+  "slovakia": {
+    "register": [
+      "Kendi hesabınıza, kendi adınızla ve kazanç amacıyla yapılan sürekli çalışma bir ticari faaliyettir (živnosť).",
+      "Böyle bir faaliyet kurmak için 18 yaşında olmanız gerekir."
+    ],
+    "where": [
+      "Ruhsat dairesine (živnostenský úrad) kâğıt üzerinde ya da slovensko.sk adresinde internetten bildirimde bulunursunuz.",
+      "İnternetten bildirim için nitelikli bir elektronik imza gerekir.",
+      "Daire belgeyi size 3 iş günü içinde verir."
+    ],
+    "cost": [
+      "Aralık 2026'da serbest faaliyet (voľná živnosť) kaydı internetten ücretsizdir, kâğıt üzerinde 7 euro tutar."
+    ],
+    "tax": [
+      "KDV kaydınız yoksa gelirinizin %60'ını, yılda en çok 20.000 euro olmak üzere gider olarak düşebilirsiniz.",
+      "2026'da, 100.000 euroya kadar işletme gelirinde gelir vergisi oranı %15'tir.",
+      "KDV sınırı bir takvim yılında 50.000 euro cirodur.",
+      "Bu sınırın altında bile, başka bir AB ülkesindeki bir işletmeye hizmet satmadan önce genellikle KDV kaydı yaptırırsınız."
+    ],
+    "think": [
+      "Yeni bağımsız çalışanlar için sosyal sigorta, başladıktan yaklaşık altı ay sonra başlar.",
+      "O zaman başlangıçta ayda 131,34 euro ödersiniz (2027'de 139,61 euro).",
+      "Bir işin yanında da böyledir.",
+      "Bağımsız çalışma, iş arayan kaydınızı sona erdirir."
+    ]
+  },
+  "slovenia": {
+    "register": [
+      "Bağımsız olarak ticaret yapan kişi şahıs işletmesi sahibidir (samostojni podjetnik, s.p.).",
+      "Ancak işletme siciline (Poslovni register Slovenije) kaydolduktan sonra başlayabilirsiniz."
+    ],
+    "where": [
+      "SPOT portalında dijital sertifikayla internetten ya da bir SPOT ofisinde kaydolursunuz.",
+      "Kayıttan sonraki 8 gün içinde bilgilerinizi vergi dairesine (FURS) gönderir ve sosyal sigortaya kaydolursunuz."
+    ],
+    "cost": [
+      "Kayıt ücretsizdir.",
+      "Tam zamanlı bir işin yanında ayda yaklaşık 113 euro sabit prim ödersiniz (Nisan 2026'dan itibaren)."
+    ],
+    "tax": [
+      "İşletme geliriniz son iki yılda ortalama en çok 50.000 euro olduysa götürü gider (normirani odhodki) kullanabilirsiniz.",
+      "Bir işin yanında bu, 12.500 euroya kadar gelirin %80'i, sonra 30.000 euroya kadar %40'ıdır.",
+      "KDV sınırı yılda 60.000 euro cirodur.",
+      "Bu sınırın altında bile, başka bir AB ülkesindeki bir işletmeye hizmet satmadan önce genellikle KDV numarasına ihtiyacınız vardır."
+    ],
+    "think": [
+      "Tam zamanlı bir işin yanında ana sosyal sigortanız işinize bağlı kalır (popoldanski s.p.).",
+      "Bağımsız çalışmaya başlarsanız işsizler sicilinden çıkarsınız.",
+      "AB, Avrupa Ekonomik Alanı ve İsviçre dışındaki ülkelerin vatandaşlarının izne ihtiyacı vardır."
+    ]
+  },
+  "spain": {
+    "register": [
+      "Ticari faaliyete başlamadan önce vergi dairesine (Agencia Tributaria) kaydolursunuz.",
+      "Kendi hesabınıza düzenli çalışıyorsanız, bir işiniz olsa bile sosyal sigortaya da bağımsız çalışan (autónomo) olarak kaydolursunuz."
+    ],
+    "where": [
+      "Vergi dairesi için 036 numaralı formu internetten gönderir ya da elden teslim edersiniz.",
+      "Sosyal sigorta için Importass portalını kullanırsınız.",
+      "Oraya başladığınız gün ya da en çok 60 gün önceden kaydolursunuz."
+    ],
+    "cost": [
+      "İlk kez bağımsız çalışan olarak kaydoluyorsanız, primler 12 ay boyunca ayda 80 euro olabilir."
+    ],
+    "tax": [
+      "Yılda 600.000 euroya kadar satışta kârınızı basitleştirilmiş yöntemle (estimación directa simplificada) hesaplayabilirsiniz.",
+      "İspanya'da küçük işletmeler için KDV muafiyeti yoktur.",
+      "Diğer AB ülkelerindeki işletmelere hizmet satmak için ROI sicilinden bir KDV numarasına (NIF-IVA) ihtiyacınız vardır."
+    ],
+    "think": [
+      "Hem bir işiniz varsa hem de bağımsız çalışıyorsanız, genel riskler için fazla ödenen primlerin %50'sini geri alabilirsiniz.",
+      "Kamu çalışanlarının özel bir faaliyete başlamadan önce resmi onay (compatibilidad) alması gerekir.",
+      "İşsizlik parası alıyorsanız, bunu almaya devam edip edemeyeceğinizi başladıktan sonraki 15 gün içinde sorun.",
+      "AB dışındaki ülkelerin vatandaşlarının çalışma ve oturma iznine ihtiyacı vardır."
+    ]
+  },
+  "sweden": {
+    "register": [
+      "Bağımsız, düzenli ve kâr amacıyla çalışıyorsanız bir işletme (näringsverksamhet) yürütüyorsunuz demektir.",
+      "Birkaç tekil iş, işletme sayılmaz.",
+      "Şahıs işletmesi sahibinin normalde F vergisi (F-skatt) için onaylanmış olması beklenir."
+    ],
+    "where": [
+      "verksamt.se adresinde vergi idaresine (Skatteverket) kaydolursunuz. Elektronik bir kimliğe ihtiyacınız vardır.",
+      "Bir işiniz de varsa, ikisini de kapsayan FA vergisi (FA-skatt) için başvurabilirsiniz."
+    ],
+    "cost": ["2026'da F vergisi başvurusu ve KDV kaydı ücretsizdir."],
+    "tax": [
+      "Kâr üzerinden gelir vergisi ve kendi sosyal katkılarınızı (egenavgifter) ödersiniz. Katkıların tamamı 2026'da %28,97'dir.",
+      "Bir takvim yılında 120.000 krona kadar satışta genellikle KDV kaydı yaptırmanız gerekmez.",
+      "Diğer AB ülkelerine hizmet satıyor ve bunları bildirmekle yükümlüyseniz (periodisk sammanställning) kaydolmanız zorunludur."
+    ],
+    "think": [
+      "İşletme sahipleri normalde işsizlik parası almaz. Bir istisna, bir işin yanında en az altı ay yürüttüğünüz küçük bir işletmedir.",
+      "İşletme kârı, öğrenim desteğinde (CSN) gelir sayılır.",
+      "Çalışma izniyle, işinizin yanında bir işletme yürütebilirsiniz, ancak ülkede kalmanızın asıl nedeni işiniz olmaya devam etmelidir."
+    ]
+  }
+}

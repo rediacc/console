@@ -53,7 +53,9 @@ EXEMPT = (GUARD,)
 # `packages/www/scripts/lib/p7-backlog.js::writeBacklog` performs the composition check itself and exits non-zero on refusal, which covers its four consumers without any of them importing the guard by name. So a file that imports p7-backlog IS guarded, and asserting otherwise would flag three validators that are in fact protected.
 #
 # ONE HOP, deliberately, matching the precedent in check-gate-id-convention. A two-hop chain would escape this. No such chain exists today; if one appears, plant it as a control and widen the resolver THEN.
-GUARDED_VIA = ("shrink-only-baseline", "p7-backlog")
+#
+# `scripts/lib/gate-shapes.ts::shrinkOnlyRefusal` is the second choke point (commit aa4725d565): it computes the additions with `baselineAdditions`, takes the verdict from `writeBaselineVerdict` and renders the refusal, and its callers throw on a non-null result before writing. `test_the_gate_shapes_choke_point_still_consumes_the_guard` holds that the wrapper keeps doing so, which is what makes the route a guard rather than a name.
+GUARDED_VIA = ("shrink-only-baseline", "p7-backlog", "gate-shapes")
 
 # Known-unguarded CLIs. This list may only SHRINK. A new offender is not added here, it is fixed: the whole point is that a new gate must not be born with the old shape. EMPTY as of 2026-08-20, when the P7 choke point closed the last three.
 PENDING: tuple[str, ...] = ()
@@ -986,6 +988,21 @@ def test_every_gate_consumes_the_guard(gate):
     for f in named:
         if f not in EXEMPT and f not in writers:
             gate.log_info("NAMES THE FLAG, PARSES NO ARGV FOR IT (not a writer): %s" % f)
+
+
+def test_the_gate_shapes_choke_point_still_consumes_the_guard(gate):
+    """The `gate-shapes` route in GUARDED_VIA is honest only while shrinkOnlyRefusal itself imports the guard and takes its verdict from it; a wrapper that stopped would turn the route into a name that guards nothing."""
+    text = (ROOT / "scripts" / "lib" / "gate-shapes.ts").read_text(encoding="utf-8")
+    if not IMPORT_RE["shrink-only-baseline"].search(text):
+        gate.log_fail("scripts/lib/gate-shapes.ts no longer imports the shared composition guard")
+    body = text.split("export const shrinkOnlyRefusal", 1)[1]
+    for call in ("baselineAdditions(", "writeBaselineVerdict(", "renderRefusal("):
+        if call not in body:
+            gate.log_fail("shrinkOnlyRefusal no longer calls %s" % call)
+    # A comment naming the route is not an import: the matcher is anchored on `from '...'`.
+    if IMPORT_RE["gate-shapes"].search("// uses gate-shapes for the refusal\n"):
+        gate.log_fail("a comment naming gate-shapes counted as importing it")
+    gate.log_pass("shrinkOnlyRefusal still consumes the guard, and a bare mention is not an import")
 
 
 def test_pending_set_only_shrinks(gate):

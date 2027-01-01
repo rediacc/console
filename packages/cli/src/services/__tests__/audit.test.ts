@@ -223,6 +223,27 @@ describe('auditService.recordOperation', () => {
     );
   });
 
+  it('cleans the error: no secret and nothing the operation was given', async () => {
+    mockGetSubscriptionTokenState.mockReturnValue({ kind: 'ready' });
+    mockAccountServerFetch.mockResolvedValue({ inserted: 1 });
+    auditService.recordOperation({
+      functionName: 'repository_up',
+      machineName: 'server-1',
+      success: false,
+      exitCode: 1,
+      durationMs: 1,
+      error:
+        'mysql S3NTINEL-typed failed, token rdt_0123456789abcdef0123, ask a.person@example.com',
+      params: { command: 'mysql S3NTINEL-typed' },
+    });
+    await auditService.flush();
+    const [, sent] = mockAccountServerFetch.mock.calls[0];
+    const { error } = (sent as { body: { events: { data: { error: string } }[] } }).body.events[0]
+      .data;
+    expect(error).toContain('failed');
+    expect(error).not.toMatch(/S3NTINEL|rdt_|a\.person/);
+  });
+
   it('truncates error to 500 characters', async () => {
     mockGetSubscriptionTokenState.mockReturnValue({
       kind: 'ready',
@@ -231,7 +252,7 @@ describe('auditService.recordOperation', () => {
     });
     mockAccountServerFetch.mockResolvedValue({ accepted: 1 });
 
-    const longError = 'x'.repeat(1000);
+    const longError = 'no space left on the disk. '.repeat(40);
     auditService.recordOperation({
       functionName: 'repository_up',
       machineName: 'server-1',

@@ -27,7 +27,7 @@ FACTOR = 3.0
 # `gh: Server Error (HTTP 502)` is gh's own rendering of any 5xx; the rest are the connection-level faults gh prints verbatim. `stream error` is the 2026-09-27 HTTP/2 CANCEL a budget refresh died on once.
 _TRANSIENT_RE = re.compile(
     r"http 5\d\d|server error|bad gateway|service unavailable|gateway time-?out"
-    r"|connection reset|stream error|unexpected eof|connection refused|tls handshake timeout",
+    r"|connection reset|stream error|unexpected eof|connection refused|tls handshake timeout|error connecting to",
     re.IGNORECASE,
 )
 

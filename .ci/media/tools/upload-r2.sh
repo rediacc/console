@@ -38,10 +38,18 @@
 #   upload-r2.sh --kind tutorials --key <castKey> --lang <lang> \
 #     --field mp4 --file <local-path>
 #   upload-r2.sh --kind solutions --key <slug> --lang <lang> \
-#     --field vertical --file <local-path>
+#     --field vertical --file <local-path> [--remote-name <slug>.vertical.mp4]
+#   upload-r2.sh --kind films --key <film> --lang <lang> \
+#     --field vtt --file <local-path> --remote-name <film>.vtt
 #
-# --field is one of: mp4, poster, vtt, chaptersVtt, wordsJson (tutorials) or
-# mp4, vertical, poster (solutions) -- must match a field name the manifest
+# --remote-name (optional) is the object's file name in the bucket, when the local file
+# is named differently. The solution publisher uploads straight from the pipeline's
+# originals (<slug>.vertical.<lang>.mp4, <slug>.poster.<lang>.jpg), whose names carry the
+# language, while the bucket key keeps the site's layout (videos/solutions/<lang>/<slug>.vertical.mp4).
+# Omitted, the key uses the local file's basename, as before.
+#
+# --field is one of: mp4, poster, vtt, chaptersVtt, wordsJson (tutorials),
+# mp4, vertical, poster (solutions) or mp4, vertical, poster, vtt (films) -- must match a field name the manifest
 # schema / URL builders expect (see update-video-manifest.ts's header comment).
 #
 # Environment:
@@ -109,6 +117,7 @@ FIELD=""
 FILE=""
 ENGINE=""
 DEFER_MANIFEST=""
+REMOTE_NAME=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -148,6 +157,12 @@ while [[ $# -gt 0 ]]; do
             DEFER_MANIFEST="$2"
             shift 2
             ;;
+        # OPTIONAL. The object's file name in the bucket (no slashes); defaults to the
+        # basename of --file. See the usage note above.
+        --remote-name)
+            REMOTE_NAME="$2"
+            shift 2
+            ;;
         *)
             log_error "Unknown argument: $1"
             exit 1
@@ -155,11 +170,22 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ "$KIND" != "tutorials" && "$KIND" != "solutions" ]]; then
-    log_error "--kind must be 'tutorials' or 'solutions', got '$KIND'"
+# Bucket key layout mirrors the local public/assets/{tutorials/video,videos}
+# tree minus BOTH the "public/" and "assets/" prefixes (see
+# .ci/docs/r2-media-setup.md #1): <folder of the kind>/<lang>/<file>.
+case "$KIND" in
+    tutorials) FOLDER="tutorials/video" ;;
+    solutions | films) FOLDER="videos/$KIND" ;;
+    *)
+        log_error "--kind must be 'tutorials', 'solutions' or 'films', got '$KIND'"
+        exit 1
+        ;;
+esac
+require_var KEY LANG FIELD FILE
+if [[ -n "$REMOTE_NAME" && ! "$REMOTE_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
+    log_error "--remote-name must be a plain file name (letters, digits, '.', '_', '-'), got '$REMOTE_NAME'"
     exit 1
 fi
-require_var KEY LANG FIELD FILE
 require_file "$FILE"
 require_var CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY CLOUDFLARE_R2_MEDIA_ENDPOINT
 # The aws CLI: AWS_BIN when set (CI exports the pinned install, .ci/bootstrap.sh
@@ -177,16 +203,8 @@ export AWS_ACCESS_KEY_ID="$CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID"
 export AWS_SECRET_ACCESS_KEY="$CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY"
 export AWS_DEFAULT_REGION="auto"
 
-# Bucket key layout mirrors the local public/assets/{tutorials/video,videos}
-# tree minus BOTH the "public/" and "assets/" prefixes (see
-# .ci/docs/r2-media-setup.md #1). tutorials -> tutorials/video/<lang>/<file>,
-# solutions -> videos/solutions/<lang>/<file>.
-FILENAME="$(basename "$FILE")"
-if [[ "$KIND" == "tutorials" ]]; then
-    REMOTE_KEY="tutorials/video/${LANG}/${FILENAME}"
-else
-    REMOTE_KEY="videos/solutions/${LANG}/${FILENAME}"
-fi
+FILENAME="${REMOTE_NAME:-$(basename "$FILE")}"
+REMOTE_KEY="${FOLDER}/${LANG}/${FILENAME}"
 
 log_step "Uploading $FILE -> s3://$BUCKET/$REMOTE_KEY"
 "$AWS" s3 cp "$FILE" "s3://${BUCKET}/${REMOTE_KEY}" \

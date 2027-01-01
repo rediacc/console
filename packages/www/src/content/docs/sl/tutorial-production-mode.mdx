@@ -1,0 +1,61 @@
+---
+title: "Produkcijski način"
+description: "Zaženite aplikacijo neodvisno od prenosnika in s samodejnim zagonom poskrbite, da preživi ponovne zagone strežnika."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: sl
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: produkcijski način](/assets/tutorials/tutorial-production-mode.cast)
+
+# Produkcijski način
+
+Doslej ste aplikacijo poganjali znotraj repozitorija z `renet dev up`, ukazom agenta Rediacc na strežniku. To je odlično za razvoj. V produkciji vse upravljate s prenosnika z `rdc`. Zaprite prenosnik in aplikacija teče naprej.
+
+## Razvoj in produkcija
+
+Razlika je preprosta:
+
+- `renet dev up` teče **znotraj repozitorija**. Morate biti povezani.
+- `rdc repo up` teče **z vašega prenosnika**. Po tem povezava ni več potrebna.
+
+Od razvoja do produkcije vodijo tri dejanja:
+
+![Ustavitev, zagon, samodejni zagon](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Če znotraj repozitorija še teče seja `renet dev up`, jo najprej ustavite z `rdc vscode connect my-app` in nato `renet dev down`. Od tu naprej vse upravljate s prenosnika.
+
+## 1. korak: zagon v produkcijskem načinu
+
+<TutorialStep number={1} />
+
+`rdc repo up` kliče isto funkcijo `up` kot `renet dev up`. Isti `Rediaccfile`, le drugačen način klica, s to razliko, da aplikacija zdaj teče naprej tudi po prekinitvi povezave.
+
+## 2. korak: vklop samodejnega zagona
+
+<TutorialStep number={2} />
+
+Če se strežnik znova zažene, se ta repozitorij samodejno vrne.
+
+## 3. korak: izpis repozitorijev s samodejnim zagonom
+
+<TutorialStep number={3} />
+
+Hitro preverjanje, da je vaša aplikacija na zagonskem seznamu.
+
+## 4. korak: ustavitev s prenosnika
+
+<TutorialStep number={4} />
+
+En ukaz za zagon, en ukaz za ustavitev. Vse s prenosnika.
+
+---
+
+Naprej: [Spremljanje](/sl/docs/tutorial-monitoring).

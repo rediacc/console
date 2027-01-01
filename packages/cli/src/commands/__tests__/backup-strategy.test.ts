@@ -125,7 +125,7 @@ describe('creating a destination an operator can actually schedule', () => {
       '/usr/bin/renet'
     );
     expect(serviceContent).toContain(
-      `ExecStart=/usr/bin/renet backup snapshot --datastore ${WK_DATASTORE_PATH}`
+      ` run /usr/bin/renet backup snapshot --datastore ${WK_DATASTORE_PATH}`
     );
     expect(serviceContent).not.toContain('EnvironmentFile=');
   });

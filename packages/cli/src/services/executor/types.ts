@@ -25,7 +25,8 @@
  * event stream, so the client's render path is identical in both modes.
  */
 
-import type { JobOverlap, JobState } from '@rediacc/shared/cli-contract/wire';
+import type { JobOverlap, JobState, WireEventType } from '@rediacc/shared/cli-contract/wire';
+import type { BusyWith } from './busy.js';
 
 /**
  * One step of a `job start --steps` plan, as renet keeps it in the spool. The
@@ -43,7 +44,8 @@ interface JobStepPlan {
 
 /** Structured event from renet's NDJSON events protocol. */
 export interface RenetEvent {
-  type: 'log' | 'step_start' | 'step_done' | 'output' | 'result';
+  /** Every wire event type, the run event contract's (PLAN-run-animations D3) included. */
+  type: WireEventType;
   ts?: string;
   name?: string;
   msg?: string;
@@ -51,6 +53,17 @@ export interface RenetEvent {
   duration_ms?: number;
   detail?: string;
   data?: unknown;
+  /** The step's start in epoch milliseconds on the executor's clock (serve/request-timing.ts). */
+  started_at_ms?: number;
+  /** Where the step spends its time; a renet step without one is the machine's. */
+  place?: 'account' | 'routing' | 'executor' | 'network' | 'machine';
+  /** `step_retry`: the attempt now starting (1-based), of how many, and why the last one failed (wire.ts). */
+  attempt?: number;
+  max_attempts?: number;
+  reason?: string;
+  /** `run_data`: one real value of the run, under its name. */
+  key?: string;
+  value?: string | number | boolean;
 }
 
 /**
@@ -60,10 +73,7 @@ export interface RenetEvent {
  * mutating verb used to run first.
  */
 export type RepoExpectation =
-  | 'repo_present'
-  | 'repo_absent'
-  | 'repo_unmounted'
-  | 'ceph_datastores_exist';
+  'repo_present' | 'repo_absent' | 'repo_unmounted' | 'ceph_datastores_exist';
 
 /** A machine referenced by an operation besides the primary target (backup peers). */
 export interface ExtraMachine {
@@ -77,6 +87,8 @@ export interface ExtraMachine {
 
 /** Options for executing a renet function against a machine or cluster. */
 export interface ExecuteOptions {
+  /** The name for messages, where `params.repository` is a GUID. */
+  label?: string;
   /** Function name to execute */
   functionName: string;
   /** Target machine name (must exist in the executor's config) */
@@ -107,6 +119,11 @@ export interface ExecuteOptions {
    * placement stop staying silent about it.
    */
   datastore?: string;
+  /**
+   * The machine is not the place that the config has for the repository. The network ID in its record is left out then, and the one in
+   * `params` goes along when the caller states it.
+   */
+  elsewhere?: boolean;
   /** Parameters to pass to the function */
   params?: Record<string, unknown>;
   /**
@@ -133,7 +150,7 @@ export interface ExecuteOptions {
    * this, because it holds no config.
    */
   extraMachines?: Record<string, ExtraMachine>;
-  /** Timeout in milliseconds; unset, renet cancels at 10 minutes except for the data-moving verbs resolveRenetTimeoutMs names */
+  /** Timeout in milliseconds; unset, renet cancels at 10 minutes except for the functions that resolveRenetTimeoutMs names */
   timeout?: number;
   /** Enable debug output */
   debug?: boolean;
@@ -141,8 +158,18 @@ export interface ExecuteOptions {
   json?: boolean;
   /** Skip restarting the rediacc-router service after binary update */
   skipRouterRestart?: boolean;
+  /**
+   * Run the renet that the machine has, whatever the function, and never bring another one: for a question that must change
+   * nothing. An older renet then answers that it does not know the function.
+   */
+  asIs?: boolean;
   /** Capture stdout/stderr instead of streaming them directly */
   captureOutput?: boolean;
+  /**
+   * A regular expression for the lines of stdout that are the answer, for a call that also prints others
+   * (`backup cancel`). A request gets only those lines, in its result and in its events, `debug` included.
+   */
+  answerLines?: string;
   /**
    * Stream the REMOTE process's own stdout to the caller, live.
    *
@@ -242,6 +269,12 @@ export interface ExecuteOptions {
 
 /** Result of an execution. Serializable: this is the proxy's response envelope. */
 export interface ExecuteResult {
+  /** What had the app, when the call failed on that. */
+  busyWith?: BusyWith;
+  /** The call ended in rdc before it went to the machine, so nothing was done there and the machine said nothing. */
+  neverSent?: true;
+  /** The words of the machine are not for whoever asks, and stand in no field that is shown. `stdout` is there for the command alone. */
+  withheld?: true;
   /** Whether execution succeeded */
   success: boolean;
   /** Exit code from renet */
@@ -252,6 +285,8 @@ export interface ExecuteResult {
   errorCode?: string;
   /** Actionable guidance for operators or automation */
   errorGuidance?: string;
+  /** The question a served command was refused at, because its caller had not confirmed it. */
+  confirmQuestion?: string;
   /**
    * The machine address an `EGRESS_UNREACHABLE` connect never got an answer from. Set only for that code; `rdc serve` sends it in the egress-unreachable report and removes it before the result line is written.
    */
@@ -281,6 +316,8 @@ export interface ExecuteResult {
    * goes on, and `rdc job wait <id>` follows it.
    */
   state?: JobState;
+  /** When the job ended, by the machine's own clock. */
+  finishedAt?: string;
   /** True when the job finished inside the attach window. */
   attached?: boolean;
   /** The network ID `job start` allocated for a `network_id: "auto"` vault (section 14). */
@@ -290,7 +327,7 @@ export interface ExecuteResult {
   /** Step timing from renet (parsed from JSON output) */
   steps?: { name: string; duration_ms: number; detail?: string }[];
   /** CLI-side step timing (config, SSH connect, provision, verify, license) */
-  cliSteps?: { name: string; duration_ms: number; startedAtMs?: number }[];
+  cliSteps?: { name: string; duration_ms: number; detail?: string; startedAtMs?: number }[];
   /** All steps combined (CLI overhead + renet execution) */
   allSteps?: { name: string; duration_ms: number; detail?: string }[];
 }

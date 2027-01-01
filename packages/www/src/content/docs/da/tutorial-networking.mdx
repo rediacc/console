@@ -1,0 +1,69 @@
+---
+title: "Netværk og domæner"
+description: "Gør din app tilgængelig på internettet med et domæne, automatisk TLS og en Traefik-reverseproxy."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: da
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Netværk og domæner](/assets/tutorials/tutorial-networking.cast)
+
+# Netværk og domæner
+
+Din app kører, men ingen kan nå den endnu. Denne tutorial giver dig et rigtigt domæne, automatisk TLS via Let's Encrypt og en Traefik-proxy, der selv finder dine containere. Du skal have et domæne hos Cloudflare og et API-token.
+
+## Fire trin
+
+![Token, konfigurer, push, udrul](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Hent** dit Cloudflare-API-token.
+2. **Konfigurer** infrastrukturen i `rdc`.
+3. **Push** den til din server.
+4. **Udrul** proxyen.
+
+## Trin 1: Cloudflare-API-token
+
+Gå til **My Profile → API Tokens** i dit Cloudflare-dashboard, og opret et token med tilladelsen **Zone DNS Edit**. Kopiér tokenets værdi. Du får den kun at se én gang.
+
+## Trin 2: Konfigurer infrastrukturen
+
+Fortæl `rdc` din offentlige IP, dit basisdomæne, din certifikat-e-mail og tokenet. `--cert-email` og `--cf-dns-token` deles mellem alle dine maskiner, så du angiver dem kun én gang.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Trin 3: Push til serveren
+
+<TutorialStep number={3} />
+
+Det opretter automatisk DNS-posterne hos Cloudflare og forbereder proxyens konfiguration på din server.
+
+## Trin 4: Udrul proxyen
+
+Selve proxyen kører ikke endnu. Udrul den fra den indbyggede skabelon `proxy` i et lille repo med navnet `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Det var det. Traefik kører nu. Din app er tilgængelig på:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik finder dine containere hvert 5. sekund. TLS-certifikater kommer automatisk fra Let's Encrypt. Du behøver ikke konfigurere proxyen manuelt.
+
+---
+
+Næste: [Produktionstilstand](/da/docs/tutorial-production-mode).

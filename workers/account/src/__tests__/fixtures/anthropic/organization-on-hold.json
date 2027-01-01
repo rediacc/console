@@ -1,0 +1,10 @@
+{
+  "source": "documented",
+  "from": "platform.claude.com/docs/en/api/$shared#error_details, read 2026-12-24",
+  "status": 400,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_documented"
+  },
+  "body": "{\"type\": \"error\", \"error\": {\"type\": \"invalid_request_error\", \"message\": \"This organization has been disabled.\", \"details\": {\"error_code\": \"organization_on_hold\"}}, \"request_id\": \"req_documented\"}"
+}

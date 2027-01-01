@@ -13,6 +13,7 @@ export type {
   ArchivedRepository,
   BackupDestination,
   BackupDestination as BackupStrategyDestination,
+  BackupStoreDeleteKey,
   BackupStrategyConfig,
   CloudProviderConfig,
   ClusterConfig,
@@ -92,6 +93,8 @@ export const EXIT_CODES = {
   BUSY: 15,
   /** A follow was lost (transport gone, or `job wait --timeout` expired) while the job keeps running and its ticket is kept. 16 is the first number past the refusal classes. */
   FOLLOW_LOST: 16,
+  /** The command did what it was asked for, and something that belongs to it is left for a person (`repo undelete` of an app whose forks stay elsewhere). */
+  PART_LEFT: 17,
   DETACHED: 130,
 } as const;
 

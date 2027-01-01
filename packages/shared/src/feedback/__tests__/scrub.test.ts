@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scrubText } from '../scrub.js';
+import { scrubSecrets, scrubText } from '../scrub.js';
 
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcDEF123_-xyz';
 
@@ -57,5 +57,49 @@ describe('scrubText', () => {
 
   it('keeps non-sensitive key pairs while redacting sensitive ones', () => {
     expect(scrubText('mode=fast password=x1')).toBe('mode=fast password=<redacted>');
+  });
+
+  it('redacts a sensitive pair that sits in the value of a plain pair', () => {
+    // "Got:" is a plain key whose value would swallow the password pair whole.
+    expect(scrubText('Got: password=hunter2hunter2')).toBe('Got: password=<redacted>');
+    expect(scrubText('note=token:abc12345')).toBe('note=token:<redacted>');
+  });
+
+  it('redacts quoted JSON and dict keys with the whole quoted value', () => {
+    expect(scrubText('{"password": "hunter2"}')).toBe('{"password": <redacted>}');
+    expect(scrubText("'api_key': 'sk_live_abc'")).toBe("'api_key': <redacted>");
+    expect(scrubText('{"user": "bob", "password": "a b c"}')).toBe(
+      '{"user": "bob", "password": <redacted>}'
+    );
+  });
+
+  it('redacts a short credential after an auth scheme', () => {
+    expect(scrubText('Authorization: Bearer abc')).not.toContain('abc');
+    expect(scrubText('Authorization: Basic dXNl')).not.toContain('dXNl');
+  });
+
+  it('redacts a secret stored under a metric-looking key name', () => {
+    expect(scrubText('api_key_size: sk_live_abcdef123')).not.toContain('sk_live_abcdef123');
+    expect(scrubText('{"token_total": "hunter2xyz"}')).not.toContain('hunter2xyz');
+    // control: a numeric value under the same names stays
+    expect(scrubText('api_key_size: 32')).toBe('api_key_size: 32');
+    expect(scrubText('{"token_total": 12}')).toBe('{"token_total": 12}');
+  });
+
+  it('keeps non-secret keys unchanged', () => {
+    expect(scrubText('token_count: 5')).toBe('token_count: 5');
+    expect(scrubText('{"user": "bob"}')).toBe('{"user": "bob"}');
+  });
+});
+
+describe('scrubSecrets', () => {
+  it('masks secrets and emails only', () => {
+    const out = scrubSecrets(`api_token: s3cr3tvalue Bearer abc.def-123456 ${JWT} jo@example.com`);
+    expect(out).toBe('api_token: <redacted> Bearer <token> <token> <email>');
+  });
+
+  it('keeps hosts, addresses, ids and hashes', () => {
+    const line = `GET https://eu.example.com/a from 10.0.0.7 as ${'0a1b'.repeat(16)}`;
+    expect(scrubSecrets(line)).toBe(line);
   });
 });

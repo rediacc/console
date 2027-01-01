@@ -142,6 +142,11 @@ def test_25_arm_b_five_non_edit_tool_calls_with_nothing_owned_emit_nothing(wl, f
     ftrun(wl, ft, EV_BASH, "--arm")
     for call in range(1, 6):
         out = combined(ftrun(wl, ft, EV_BASH))
+        if call == 1:
+            # The tree map is the one thing said at the first tool call of an epoch (operator ruling #c5ade565 (c)); it carries no worklist notice.
+            assert out.count("TREE MAP") == 1, out[:200]
+            assert "worklist" not in out.lower(), out[:200]
+            continue
         assert out == "", "nagged on non-edit tool call #%d: %s" % (call, out[:120])
     # And the state machine actually moved, rather than the hook being inert.
     marker = ft / "ffffeeee-onboard.json"

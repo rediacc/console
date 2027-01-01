@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "İki copy-on-write forked depo arasında git benzeri, dosya düzeyinde fark göster - şifrelenmiş görüntülerini blok düzeyinde karşılaştırarak, şifre çözmeksizin."
+description: "İki ağacı elle gezmeden veya bağlamadan, fork'lanmış iki depo arasında git tarzı, dosya düzeyinde bir fark gösterin."
 category: Reference
 tags:
   - forking
@@ -8,220 +8,80 @@ tags:
 subcategory: commands
 order: 40
 language: tr
-sourceHash: "6f5ccba93044665a"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "32fe1604fed68367"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # rdc repo diff
 
-`rdc repo diff`, iki ilgili depo arasında hangi dosyaların değiştiğini rapor eder: bir fork ve onun ana deposu, ya da copy-on-write atasını paylaşan herhangi iki depo. `--name <fork>` ile fork'u yerel konfigürasyonun kaydettiği ana depoya karşı karşılaştır, veya `--base <repo>` ekleyerek herhangi bir ilgili depoya karşı karşılaştır; burada `--base` temel (eski) taraf ve `--name` hedef (yeni) taraftır. Bu komut salt okunurdur ve görüntüleri hiçbir zaman şifre çözmez. Bunları uzak makinede blok düzeyinde karşılaştırır, bu nedenle maliyet depo boyutunun değil, değişen blok sayısının takip edilir: aynı düzenlemeleri yapan 1 GB depo ve 100 GB depo aynı sürede işlenir. Deponun tamamı değişmişse, blok sayısı boyutla ölçeklendirilir ve maliyet de öyledir.
+`rdc repo diff`, ilişkili iki depo arasında değişen dosyaları listeler: bir fork ile üst deposu ya da ortak bir atadan fork'lanmış herhangi iki depo. Komut salt okunurdur. Makinede çalışır ve maliyeti depo boyutuna değil, değişen veri miktarına bağlıdır; bu yüzden aynı düzenlemelere sahip 1 GB'lık ve 100 GB'lık bir depo aynı sürede biter.
 
 ## Ne zaman kullanılır
 
-Yani: bir fork'u yükseltmeden önce `repo diff` kullanın. Bir AI ajanı prodüksiyonun fork'lanmış bir kopyasında dolaşıyordu ve değişikliği geri birleştirmeden önce tam olarak hangi dosyalara dokunduğunu görmek istiyorsunuz: `repo diff --name <fork> -m <machine>` size bu dosya listesini saniyeler içinde verir. Saniyeler. Olağanüstü durumda kurtarma geri yüklemesinden sonra, geri yüklenen fork'u, onu yeniden üretmesi gereken anlık görüntüye karşı karşılaştırın; beklenen dosya setinin geri geldiğini ve başka bir şeyin sürüklenmediğini doğrulayın. Haftalarca ana depo ile yan yana çalışan uzun ömürlü bir fork için, diff birikmiş uyumsuzluğu (konfigürasyon düzenlemeleri, log artışı, şema göçleri) gösterir; her iki ağacı da elle bağlamaya ve yürümeye gerek olmadan.
+- Değişikliği geri birleştirmeden önce, üretimin bir fork'unda bir yapay zekâ ajanının hangi dosyalara dokunduğunu görün.
+- Bir geri yüklemeden sonra beklenen dosya kümesinin geldiğini ve başka hiçbir şeyin kaymadığını doğrulayın.
+- Uzun ömürlü bir fork'un biriken sapmasını inceleyin.
 
-İlişkisiz depolar arasında kullanmayın. Her iki taraf da copy-on-write atası paylaşmalıdır, çünkü karşılaştırma paylaşılan blok tarihinde çalışır. Ayrıca bir ikili diff aracı değildir: `--content` yalnızca metin dosyaları için satır düzeyinde çıktı üretir ve ikili dosyalar `Binary files differ` bildirirler.
+Her iki tarafın da ortak bir fork atası olmalıdır; bu yüzden ilgisiz depolar karşılaştırılamaz.
 
-## Komut referansı
-
-### Özet
+## Fark çalıştırma
 
 ```bash
-rdc repo diff <fork>            # fork'u ana deposuna karşı karşılaştır
-rdc repo diff <fork> --base <repo>   # herhangi bir ilgili depoya karşı karşılaştır
+rdc repo diff my-app:fork1                      # against the recorded parent
+rdc repo diff my-app:fork1 --base my-app:latest # against any related repository
 ```
 
-### Seçenekler
+Konumsal referans hedeftir (yeni taraf). `--base` eski taraftır ve varsayılan olarak yerel yapılandırmada kayıtlı üst depodur.
 
-| Seçenek | Açıklama | Varsayılan |
-|--------|----------|-----------|
-| `<ref>` (konumsal) | İncelenecek depo referansı (hedef, yeni taraf). Zorunlu. | zorunlu |
-| `--base <ref>` | Karşılaştırılacak depo (temel, eski taraf). Varsayılan olarak yerel konfigürasyondan çözümlenen konumsal referansın ana deposu. | referansın ana deposu |
-| (format bayrağı yok) | Ad-durum çıktısı: değişen her dosya için renkli `A`/`M`/`D`/`R` harfi ve bir satırlık özet. | açık |
-| `--name-only` | Satır başına bir değişen yol, durum harfi yok. Pipe dostu. | kapalı |
-| `--stat` | Dosya başına değişiklik büyüklüğü (bayt ve blok deltaları) ve toplamlar alt bilgisi. | kapalı |
-| `--content <path>` | Tek bir dosyanın birleştirilmiş metin farkı. Yalnızca metin; ikili dosyalar `Binary files differ` bildirirler. | kapalı |
-| `-o json` | Ajanlar ve betikler için yapılandırılmış çıktı. | `table` |
-| `--fast` | İçerik-hash doğrulaması adımını atlayın ve blok filtresine güvenin. Daha hızlı, ancak Değiştirilmiş dosyaları aşırı rapor edebilir. | kapalı |
-| `--debug` | stderr'de ayrıntılı tanılama. | kapalı |
-| `--skip-router-restart` | Yönlendirici yeniden başlatma adımını atlayın. | kapalı |
-
-## Örnekler
-
-### Ana depoya karşı varsayılan ad-durum
-
-Yalnızca `--name` ile, fork yerel konfigürasyonda kaydedilen ana deposuna karşı karşılaştırılır. Burada `test-1gb:fork1` fork'u bir değiştirilmiş dosyaya sahiptir:
-
-```bash
-$ rdc repo diff test-1gb:fork1
+```
 M  hello.txt
 
 1 file changed: 0 added, 1 modified, 0 deleted, 0 renamed
 ```
 
-### Açık bir tabana karşı karşılaştırma
+`A` eklenmiş, `M` değiştirilmiş, `D` silinmiş ve `R` yeniden adlandırılmış anlamına gelir.
 
-`--base` ile herhangi bir ilgili depoya karşı karşılaştırın. `--base` temel (eski) taraf, `--name` hedef (yeni) taraftır:
+## Seçenekler
 
-```bash
-$ rdc repo diff test-1gb:fork1 --base test-1gb:latest
-M  hello.txt
-
-1 file changed: 0 added, 1 modified, 0 deleted, 0 renamed
-```
-
-### `--stat` ile değişiklik büyüklüğü
-
-`--stat` dosya başına bayt ve blok deltası ile toplamlar alt bilgisini ekler:
+| Seçenek | Açıklama |
+|---|---|
+| `--base <ref>` | Karşılaştırılacak depo |
+| `--name-only` | Satır başına bir yol, durum harfi yok |
+| `--stat` | Dosya başına bayt ve blok değişimi, bir toplamla |
+| `--content [path]` | Tek bir metin dosyasının birleşik farkı. İkili dosyalar `Binary files differ` bildirir |
+| `--fast` | İçerik doğrulamasını atlar. Daha hızlıdır, ancak bir dosya fazladan değiştirilmiş olarak bildirilebilir |
+| `-o json` | Betikler ve ajanlar için yapılandırılmış çıktı |
 
 ```bash
-$ rdc repo diff test-1gb:fork1 --stat
- hello.txt | +8 bytes, 1 block
-
-1 file changed, 4096 bytes touched
+rdc repo diff my-app:fork1 --stat
+rdc repo diff my-app:fork1 --name-only | xargs -I{} echo "review: {}"
+rdc repo diff my-app:fork1 --content hello.txt
+rdc repo diff my-app:fork1 -o json | jq '.data.entries[] | select(.status=="M")'
 ```
 
-### Yalnızca yollar, bir araca pipe edilmiş
+## JSON çıktısı
 
-`--name-only` durum harfi olmadan satır başına bir yol yazdırır, başka bir komuta beslemek için hazır:
+Sonuç, standart zarfın `data` alanındadır ([JSON çıktı başvurusu](/tr/docs/ai-agents-json-output)): `added`, `modified`, `deleted` ve `renamed` sayıları, `total_bytes_changed` ve bir `entries` dizisi. İlerleme stderr'e gider; böylece stdout `jq` için temiz kalır.
 
-```bash
-$ rdc repo diff test-1gb:fork1 --name-only | xargs -I{} echo "review: {}"
-review: hello.txt
-```
-
-### Bir dosyanın satır düzeyinde farkı
-
-`--content` tek bir metin dosyasının birleştirilmiş farkını üretir:
-
-```bash
-$ rdc repo diff test-1gb:fork1 --content hello.txt
---- a/hello.txt
-+++ b/hello.txt
-@@ -1 +1 @@
--the original line of text in the parent
-+the original line of text in the parent, now edited
-```
-
-### jq ile JSON filtreleme
-
-`-o json` yapılandırılmış zarf çıktısını stdout'a gönderir, bu nedenle `jq` içine temiz bir şekilde pipe edilir:
-
-```bash
-$ rdc repo diff test-1gb:fork1 -o json | jq '.data.entries[] | select(.status=="M")'
-{
-  "status": "M",
-  "path": "/hello.txt",
-  "type": "file",
-  "old_size": 53,
-  "size": 61,
-  "bytes_changed": 4096,
-  "blocks_changed": 1,
-  "inode": 13,
-  "content_changed": true,
-  "mode_changed": false,
-  "uid_changed": false,
-  "gid_changed": false
-}
-```
-
-## Çıktı biçimleri
-
-### Ad-durum (varsayılan)
-
-Her değiştirilmiş dosya bir durum harfi ve yolunu alır. `A` eklenen, `M` değiştirilmiş, `D` silinmiş, `R` yeniden adlandırılmış (eski yol gösterilir). Kategori başına sayı ile bir özet satırı takip eder.
-
-### `--name-only`
-
-Satır başına bir yol, durum harfi yok, özet yok. Aşağı akış komutu temiz bir dosya listesi istediğinde kullanın.
-
-### `--stat`
-
-Her satır dosyanın bayt deltası ve blok deltasını taşır. Bir alt bilgi toplam dosya sayısını ve toplam dokunulan baytları rapor eder. Bu, değişikliğin ağırlığının hangi yerlerde oturduğunu gösterir, yalnızca hangi dosyaların hareket ettiğini değil.
-
-### `--content <path>`
-
-Tek bir metin dosyası için standart birleştirilmiş diff (`---`/`+++` başlıkları, `@@` parçaları). İkili dosyalar `Binary files differ` bildirirler ve hiçbir parça üretmezler.
-
-### `-o json`
-
-Tam yapılandırılmış sonuç. Veri stdout'a gider; ilerleme ve tanılama stderr'e gider, bu nedenle JSON, ilerleme yazdırılırken bile `jq` veya başka bir ayrıştırıcıya temiz bir şekilde pipe edilir.
-
-## JSON şeması
-
-CLI, renet sonucunu standart zarfa sarar (`success`, `command`, `data`, `errors`, `warnings`, `metrics`). Diff sonucu `data` içinde snake_case alanları ile bulunur:
-
-```json
-{
-  "success": true,
-  "command": "repo diff",
-  "data": {
-    "base": "<base-guid>",
-    "target": "<target-guid>",
-    "added": 0,
-    "modified": 1,
-    "deleted": 0,
-    "renamed": 0,
-    "strategy": "shared",
-    "fast": false,
-    "degraded": false,
-    "block_size": 4096,
-    "total_bytes_changed": 4096,
-    "entries": [
-      {
-        "status": "M",
-        "path": "/hello.txt",
-        "type": "file",
-        "old_size": 53,
-        "size": 61,
-        "bytes_changed": 4096,
-        "blocks_changed": 1,
-        "inode": 13,
-        "content_changed": true,
-        "mode_changed": false,
-        "uid_changed": false,
-        "gid_changed": false
-      }
-    ]
-  }
-}
-```
-
-`entries[]` içindeki her nesne bir değiştirilmiş yolu açıklar:
-
-| Alan | Tür | Açıklama |
-|------|-----|----------|
-| `status` | `A` \| `M` \| `D` \| `R` | Eklenen, Değiştirilmiş, Silinmiş veya Yeniden Adlandırılmış. |
-| `path` | string | Hedef taraftaki yol (veya silme için temel taraftaki yol). |
-| `old_path` | string | Önceki yol. Yalnızca yeniden adlandırmalarda mevcut. |
-| `type` | `file` \| `dir` \| `symlink` \| `other` | Giriş türü. |
-| `old_size` | number | Temel taraftaki bayt cinsinden boyut. |
-| `size` | number | Hedef taraftaki bayt cinsinden boyut. |
-| `bytes_changed` | number | Farklı baytlar, tam blok olarak yuvarlanmış. |
-| `blocks_changed` | number | Değiştirilmiş blok sayısı. |
-| `inode` | number | İnode numarası, yeniden adlandırma algılaması için kullanılır. |
-| `content_changed` | boolean | Dosya içeriğinin (sadece meta veriler değil) değişip değişmediği. |
-| `mode_changed` | boolean | Dosya modunun değişip değişmediği. Doğru olduğunda `old_mode`/`new_mode` mevcuttur. |
-| `uid_changed` | boolean | Sahibinin değişip değişmediği. Doğru olduğunda `old_uid`/`new_uid` mevcuttur. |
-| `gid_changed` | boolean | Grubun değişip değişmediği. Doğru olduğunda `old_gid`/`new_gid` mevcuttur. |
-| `old_target` / `new_target` | string | Sembolik bağlantı hedefleri. Değiştirilmiş sembolik bağlantılar için mevcut. |
-
-Zarfa alanları ve TTY olmayan ortamlarda JSON yayan otomatik algılama kuralları için [JSON Çıktı Referansı](/tr/docs/ai-agents-json-output) bölümüne bakın.
-
-## Nasıl çalışır
-
-Bir depo, btrfs havuzunda bir LUKS2 görüntü dosyasıdır ve bir fork, o görüntünün sabit zamanlı reflink'idir. `repo diff` iki şifrelenmiş görüntüyü FIEMAP aracılığıyla blok düzeyinde karşılaştırır, yalnızca dosya sistemi meta verilerini okur ve hiçbir zaman şifre çözmez. Değişen şifrelenmiş metin uzaklıklarını LUKS veri uzaklığı ile kaydırarak ext4 cihaz uzaklıklarını alır, ardından bu uzaklıkları her dosyanın ext4 extent haritası aracılığıyla dosya adlarıyla geri eşler. Her iki bağlantının inode-kimlik yürüyüşü, sonucu Eklenen, Değiştirilmiş, Silinmiş ve Yeniden Adlandırılmış girdilere uzlaştırır. İş değişen blok sayısı ile sınırlandırıldığından, diff depo boyutundan bağımsızdır ve canlı bir bağlantıyı yerinde yeniden kullandığından, çalışan bir depoyu asla rahatsız etmez. Tam mekanizm [Git diff for encrypted disk images](/tr/blog/git-diff-for-encrypted-disk-images) bölümünde açıklanmıştır.
+| Girdi alanı | Açıklama |
+|---|---|
+| `status` | `A`, `M`, `D` veya `R` |
+| `path`, `old_path` | Hedef taraftaki yol. `old_path` yeniden adlandırmalarda görünür |
+| `type` | `file`, `dir`, `symlink` veya `other` |
+| `old_size`, `size` | Her taraftaki bayt cinsinden boyut |
+| `bytes_changed`, `blocks_changed` | Tam bloklara yukarı yuvarlanmış değişen veri miktarı |
+| `content_changed` | Yalnızca üst veri değil, içeriğin değişip değişmediği |
+| `mode_changed`, `uid_changed`, `gid_changed` | Doğru olduğunda eski ve yeni değerin yanında verilen üst veri değişiklikleri |
+| `old_target`, `new_target` | Değişen sembolik bağlantılar için hedefler |
 
 ## Sınırlamalar
 
-- **Yalnızca ilgili fork'lar.** Her iki taraf da copy-on-write atası paylaşmalıdır. İlişkisiz depolar arasında anlamlı bir blok düzeyinde karşılaştırma yoktur.
-- **Yeniden adlandırma algılaması inode tabanlıdır.** Bir dosya aynı inode yeni bir yolda görüntülendiğinde yeniden adlandırılmış olarak rapor edilir. Sil-sonra-yeniden oluştur (yeni bir inode) yeniden adlandırma değil, Silinmiş artı Eklenen giriş olarak gösterilir.
-- **`--content` yalnızca metindir.** Metin dosyaları için satır düzeyinde parçalar üretir. İkili dosyalar `Binary files differ` bildirirler.
-- **`--fast` Değiştirilmiş aşırı raporlayabilir.** Blok filtresine güvenip içerik-hash doğrulamasını atlar, bu nedenle blokları içerik değiştirilmeksizin hareket eden bir dosya Değiştirilmiş olarak görünebilir.
-- **Extent-yürüyüş süresi boyutla değil, parçalanma ile ölçeklendirilir.** Yoğun şekilde parçalanmış bir dosya sistemi eşlenecek daha fazla extent'e sahiptir, bu da değişikliklerin bayt hacmi küçük olsa bile yürüyüşü uzatır.
+- Yeniden adlandırma yalnızca aynı dosya kimliğini koruduğunda algılanır. Sil ve yeniden oluştur, bir silme artı bir ekleme olarak görünür.
+- `--content` yalnızca metin dosyalarını işler.
+- Aşırı parçalanmış bir dosya sistemi, az bayt değişse bile çalıştırmayı uzatır.
 
-## Ayrıca bakın
+## İlgili sayfalar
 
-- [rdc repo fork](/tr/docs/repositories). Bu komutun karşılaştırdığı copy-on-write fork'u oluştur.
-- [rdc repo status](/tr/docs/repositories). Tek bir deponun geçerli durumu.
-- [rdc repo cat](/tr/docs/repositories). Bir depodan tek bir dosya oku.
+- [Git benzeri dallanma](/tr/docs/repo-branching)
+- [Depolar](/tr/docs/repositories)
+- [Şifreli disk imajları için Git diff](/tr/blog/git-diff-for-encrypted-disk-images)

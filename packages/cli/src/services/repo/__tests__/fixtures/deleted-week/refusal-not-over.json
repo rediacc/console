@@ -1,0 +1,14 @@
+{
+  "code": "not_over",
+  "message": "The week of shop is not over: it ends on 2027-01-01 at the earliest, and 12 of 168 hourly runs are counted.",
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "appStopped": false,
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "earliestEnd": "2027-01-01T20:15:00Z",
+  "movedTo": null,
+  "unknown": [],
+  "lastWriteHere": null,
+  "lastWriteAside": null,
+  "unfinished": null
+}

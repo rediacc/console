@@ -37,11 +37,6 @@ vi.mock('../../account/license.js', () => ({
   refreshRepoLicensesBatch: m.refreshBatch,
   refreshRepoLicenseIdentity: m.refreshIdentity,
 }));
-vi.mock('../../account/license-preflight.js', () => ({
-  isMachineSlotLimitError: () => false,
-  machineSlotLimitMessage: vi.fn(),
-  readMachineSlotStatus: vi.fn(),
-}));
 vi.mock('../../account/license-refresh-state.js', () => ({
   isRefreshDue: m.isRefreshDue,
   markRefreshAttempted: m.markRefreshAttempted,
@@ -133,6 +128,42 @@ describe('ensureRepoLicenseForProvisioning with no login', () => {
   });
 });
 
+describe('an install, which makes an app and a copy of it', () => {
+  const COPY = '22222222-2222-4333-8444-555555555555';
+  const issue = (params: object) =>
+    ensureRepoLicenseForProvisioning(
+      { functionName: 'repository_install', machineName: 'm1', params } as never,
+      MACHINE,
+      'key',
+      '/usr/bin/renet',
+      SFTP
+    );
+
+  it.each([
+    ['token', m.issueRepoLicense],
+    ['free', m.issueFree],
+  ])('licenses the app first and then the copy as its fork, through %s', async (authority, by) => {
+    m.resolveAuthority.mockResolvedValue(authority);
+    await issue({ copy_guid: COPY });
+    const same = { requestedSizeGb: 2, datastoreId: 'ds-1' };
+    expect(by.mock.calls.map((call) => call[3])).toMatchObject([
+      { ...same, repositoryGuid: GUID, grandGuid: GUID, kind: 'grand' },
+      { ...same, repositoryGuid: COPY, grandGuid: GUID, kind: 'fork' },
+    ]);
+    expect(m.resolveAuthority).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes no license for the copy when the app gets none, and none at all without a copy', async () => {
+    m.resolveAuthority.mockResolvedValue('token');
+    m.issueRepoLicense.mockResolvedValue(false);
+    await expect(issue({ copy_guid: COPY })).rejects.toThrow();
+    expect(m.issueRepoLicense).toHaveBeenCalledTimes(1);
+    m.issueRepoLicense.mockClear();
+    await expect(issue({ copy_guid: 'no guid' })).rejects.toThrow();
+    expect(m.issueRepoLicense).not.toHaveBeenCalled();
+  });
+});
+
 describe('FREE renewal with no login', () => {
   it('the opportunistic refresh renews due blobs through renet, not the token batch', async () => {
     m.renew.mockResolvedValue({ renewed: 1, results: [] });
@@ -185,6 +216,39 @@ describe('FREE renewal with no login', () => {
       Date.now()
     );
     expect(out).toMatchObject({ errorCode: 'REPO_LICENSE_REFRESH_REQUIRED' });
+  });
+});
+
+describe('a new app that the account server refuses', () => {
+  const refused = (code: string) => {
+    m.tokenState.mockReturnValue({ kind: 'ready' });
+    m.resolveAuthority.mockResolvedValue('token');
+    m.issueRepoLicense.mockRejectedValue(
+      Object.assign(new Error('New work waits.'), { status: 403, code })
+    );
+    return resolveLicenseFailure(
+      { success: false, exitCode: 10 } as never,
+      { reason: 'missing' } as never,
+      CREATE,
+      MACHINE,
+      'key',
+      '/usr/bin/renet',
+      SFTP,
+      Date.now()
+    );
+  };
+
+  it('ends with the sentence and the code of the machine rule', async () => {
+    expect(await refused('MACHINE_OVER_PLAN')).toMatchObject({
+      errorCode: 'MACHINE_OVER_PLAN',
+      error: 'New work waits.',
+    });
+  });
+
+  it('control: any other refusal is that a license is missing', async () => {
+    expect(await refused('SOMETHING_ELSE')).toMatchObject({
+      errorCode: 'REPO_LICENSE_ISSUANCE_REQUIRED',
+    });
   });
 });
 

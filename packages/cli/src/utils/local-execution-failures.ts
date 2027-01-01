@@ -1,14 +1,22 @@
 import { DEFAULTS } from '@rediacc/shared/config';
+import { programLines } from '../services/core/foreign-text.js';
 import { outputService } from '../services/core/output.js';
+import { answerWithinLimits, lineWithinLimits } from '../services/core/outside-names.js';
 import {
+  areNamesHidden,
   exitProcess,
   setExitCode,
   writeStderr,
   writeStdout,
 } from '../services/core/request-context.js';
-import type { ExecuteResult } from '../services/executor/local-executor.js';
+import { busyError } from '../services/executor/busy.js';
+import type { ExecuteResult } from '../services/executor/types.js';
+import { endOf, masked } from '../services/redact/shortened.js';
 import { isAgentEnvironment } from './agent-guard.js';
-import { getOutputFormat } from './errors.js';
+import type { CliExitError } from './cli-exit-error.js';
+import { getOutputFormat, showError } from './errors.js';
+import { namesAtHand } from './names-at-hand.js';
+import { errorTextForReader, machineTextForReader } from './text-for-ai.js';
 
 const LOCAL_EXECUTION_FAILED_CODE = 'LOCAL_EXECUTION_FAILED';
 
@@ -31,11 +39,14 @@ function pickFailureStream(stderr?: string, stdout?: string): string | undefined
 }
 
 function failureOutputTail(message: string, stderr?: string, stdout?: string): string | undefined {
-  const output = pickFailureStream(stderr, stdout)?.trim();
-  if (!output) return undefined;
-
-  const tail =
-    output.length > MAX_OUTPUT_TAIL_CHARS ? `…${output.slice(-MAX_OUTPUT_TAIL_CHARS)}` : output;
+  const said = pickFailureStream(stderr, stdout)?.trim();
+  if (!said) return undefined;
+  // A value can hold an id, so the names come after the masks. They come before the cut, which would break an id.
+  const isLong = said.length > MAX_OUTPUT_TAIL_CHARS;
+  const tail = endOf(
+    namesAtHand(isLong ? masked(said) : machineTextForReader(said)),
+    MAX_OUTPUT_TAIL_CHARS
+  );
   // Single-line tails that the enriched error already carries add nothing.
   if (!tail.includes('\n') && message.includes(tail.replace(/^Error:\s*/, ''))) {
     return undefined;
@@ -51,33 +62,61 @@ function failureExitCode(exitCode: number | undefined): number {
     : 1;
 }
 
+type Failed = Pick<ExecuteResult, 'outputEchoed' | 'withheld' | 'stderr' | 'stdout'>;
+
+/** Undefined when the executor already echoed the full output (non-capture failure path), or when the words are not for whoever asks. */
+const tailOf = (
+  { outputEchoed, withheld, stderr, stdout }: Failed,
+  message: string
+): string | undefined => {
+  const tail = outputEchoed || withheld ? undefined : failureOutputTail(message, stderr, stdout);
+  return tail && areNamesHidden() ? lineWithinLimits(masked(tail)) : tail;
+};
+
+/** Something else has the app: said with its code and its next step. Like every rendered failure it does not end a batch. */
+function renderBusy(error: CliExitError): void {
+  showError(error);
+  if (isAgentEnvironment()) exitProcess(error.exitCode);
+  setExitCode(error.exitCode);
+}
+
+const guidanceOf = ({ errorGuidance }: Pick<ExecuteResult, 'errorGuidance'>): string | undefined =>
+  errorGuidance === undefined ? undefined : namesAtHand(errorTextForReader(errorGuidance));
+
 export function renderLocalExecutionFailure(
   result: Pick<
     ExecuteResult,
-    'error' | 'errorCode' | 'errorGuidance' | 'stderr' | 'stdout' | 'outputEchoed'
+    | 'error'
+    | 'errorCode'
+    | 'errorGuidance'
+    | 'stderr'
+    | 'stdout'
+    | 'outputEchoed'
+    | 'withheld'
+    | 'busyWith'
   > & {
     exitCode?: number;
+    /** The machine's own answer to a refused call, for `data` of the JSON envelope. */
+    data?: object;
   },
   fallbackMessage: string
 ): void {
-  const message = result.error ?? fallbackMessage;
+  if (result.busyWith) return renderBusy(busyError(result.busyWith));
+  const message = namesAtHand(errorTextForReader(result.error ?? fallbackMessage));
   const code = result.errorCode ?? LOCAL_EXECUTION_FAILED_CODE;
   const exitCode = failureExitCode(result.exitCode);
-  // Skip the tail when the executor already echoed the full output (non-capture failure path).
-  const outputTail = result.outputEchoed
-    ? undefined
-    : failureOutputTail(message, result.stderr, result.stdout);
+  const outputTail = tailOf(result, message);
 
   if (getOutputFormat() === 'json') {
     const envelope = {
       success: false,
       command: outputService.getCommandName() ?? DEFAULTS.TELEMETRY.UNKNOWN,
-      data: null,
+      data: result.data ?? null,
       errors: [
         {
           code,
           message,
-          guidance: result.errorGuidance,
+          guidance: guidanceOf(result),
           details: outputTail,
           retryable: false,
         },
@@ -85,7 +124,7 @@ export function renderLocalExecutionFailure(
       warnings: outputService.getWarnings(),
       metrics: { duration_ms: outputService.getDurationMs() },
     };
-    writeStdout(`${JSON.stringify(envelope, null, 2)}\n`);
+    writeStdout(`${JSON.stringify(answerWithinLimits(envelope), null, 2)}\n`);
 
     // In agent mode, exit immediately so truncated output can't hide the error
     if (isAgentEnvironment()) {
@@ -97,7 +136,7 @@ export function renderLocalExecutionFailure(
 
   outputService.error(message);
   if (outputTail) {
-    writeStderr(`--- renet output ---\n${outputTail}\n---\n`);
+    writeStderr(`--- renet output ---\n${programLines(outputTail)}\n---\n`);
   }
   if (isAgentEnvironment()) {
     exitProcess(exitCode);

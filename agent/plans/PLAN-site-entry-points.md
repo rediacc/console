@@ -148,12 +148,19 @@ Portal strings in `onboarding.json` for all 13 locales: tab labels (`installTabU
 
 ### Live queue: bench first (Ruling 4), then production after the PR merges
 
-- [ ] LP-bench [live] The home page on the bench www links to /downloads, and that page answers.
+- [x] LP-bench [live] The home page on the bench www links to /downloads, and that page answers.
   - Accept: live-proof bench www-smoke
   - Also: `curl -s https://<bench www host>/en/ | grep -c 'href="/en/downloads"'` prints at least 1.
-- [ ] BP-portal [live] On the bench portal, the Getting started page shows the install tabs, and every "Read tutorial" link points at the www origin.
+    (ticked) 2026-12-13T07:47:12Z by d778be9d: tick-proven: live-proof lp-5437c5cbecbd bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
+- [x] BP-portal [live] On the bench portal, the Getting started page shows the install tabs, and every "Read tutorial" link points at the www origin.
   - Accept: the portal smoke against the bench passes (exact invocation recorded by the writer), with a recorded check that each docs anchor on the Getting started page has an `href` starting `https://www.rediacc.com/`, and a `curl -s -o /dev/null -w '%{http_code}' https://www.rediacc.com/en/docs/tutorial-installation` that prints 200.
-- [ ] PROD-edge [live] After the release flow's edge deploy of eu is green: repeat both bench checks against production edge eu.
+    (ticked) 2026-12-17T14:23:17Z by d778be9d: hand-drill run 2026-12-17 rc=0: portal_health --target bench; curl -s -o /dev/null -w %{http_code} https://www.rediacc.com/en/docs/tutorial-installation; curl bench-eu /account/assets/index-BGCzrQiF.js | grep -o https://www.rediacc.com... | 0; 0 | portal health: GREEN, 1 host(s), 4 URL(s), 0 red
+- [x] PROD-edge [live] After the release flow's edge deploy of eu is green: repeat both bench checks against production edge eu.
   - Accept: `curl -s https://www.rediacc.com/en/ | grep -c 'href="/en/downloads"'` prints at least 1, and the portal smoke against edge eu passes.
-- [ ] PROD-stable [live] After the stable promotion per the release flow: repeat on stable eu, and confirm the originally reported link no longer 404s from the portal page.
+    (ticked) 2026-11-23T11:09:31Z by ace763dd: portal_health --target stable --region eu rc 0 GREEN 7 URLs 0 red; curl -s https://www.rediacc.com/en | grep -c href="/en/downloads" prints 1, /en/downloads 200
+    (corrected 2026-11-27T04:11Z, 2aac84b3.3) `portal_health --target stable` probes the regions.json `domain` of each region (eu.rediacc.cloud), the shared host the edge deploy of eu serves (.ci/rediacc_ci/ops/portal_health.py hosts()); it has no `edge` target, so this is the portal smoke against edge eu. Re-run 2026-11-27: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.portal_health --target stable --region eu` rc 0, GREEN, 1 host, 7 URLs, 0 red.
+- [x] PROD-stable [live] After the stable promotion per the release flow: repeat on stable eu, and confirm the originally reported link no longer 404s from the portal page.
   - Accept: the portal smoke against stable eu passes, and the Getting started "Read tutorial" anchors on https://eu.rediacc.cloud/account/ all resolve to a 200 on www.rediacc.com.
+  (corrected ASKED:2026-11-27T19:35Z) needs main, stays open: Needs a stable promotion (stable 3.0.1 today), so it waits for main.
+    (ticked) 2026-12-20T10:22:51Z by d778be9d: run 2026-12-20T09:35Z: stable eu serves v4.0.1 (releases.rediacc.com/cli/stable/latest.json, marked Latest); PYTHONPATH=.ci python3 -m rediacc_ci.ops.portal_health --target stable --region eu rc=0 GREEN 1 host 4 URLs 0 red; the Read tutorial anchors in https://eu.rediacc.cloud/account/assets/index-BtXC003Y.js (/en/docs/tutorial-add-server, -create-repo, -installation, -ssh-keys, -vscode-browser, prefixed by WK_SITE_ORIGIN https://www.rediacc.com, private/account/web/src/utils/siteUrl.ts:8) each answer 200 on www.rediacc.com
+    (evidence 2026-12-20T11:29Z, review f273749c.1) `curl -s -o /dev/null -w '%{http_code}' https://www.rediacc.com/en/docs/<slug>` answered 200 for each of tutorial-add-server, tutorial-create-repo, tutorial-installation, tutorial-ssh-keys and tutorial-vscode-browser.

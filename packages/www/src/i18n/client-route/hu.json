@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Szerződés felmondása itt",
+        "intro": "Itt bejelentkezés nélkül felmondhat egy fizetős csomagot. A csomag ezután a már kifizetett időszak végéig fut. Azonnal e-mailt kap a dátummal és az időponttal.",
+        "button": "Felmondás most",
+        "declaration": "Felmondom az alább megnevezett szerződést.",
+        "doneTitle": "Felmondása megérkezett",
+        "otherAsk": "Magánszemélyként rendelt az elmúlt 14 napban?"
+      },
+      "withdraw": {
+        "title": "Elállás a szerződéstől",
+        "intro": "Ha magánszemélyként rendelt, 14 napon belül indokolás nélkül elállhat. Ha az utolsó nap hétvégére vagy munkaszüneti napra esik, a következő munkanap számít. Azonnal e-mailt kap a dátummal és az időponttal.",
+        "button": "Elállás megerősítése",
+        "declaration": "Elállok az alább megnevezett szerződéstől.",
+        "doneTitle": "Elállási nyilatkozata megérkezett",
+        "otherAsk": "Egy régebb óta futó csomagot szeretne megszüntetni?"
+      },
+      "fields": {
+        "name": "Név",
+        "accountEmail": "A fiókja e-mail-címe",
+        "contractRef": "Számla- vagy szerződésszám (nem kötelező)",
+        "cause": "A felmondás fajtája",
+        "reason": "Indok",
+        "when": "A szerződés vége",
+        "day": "Nap",
+        "receiptEmail": "Másik e-mail-cím a visszaigazoláshoz (nem kötelező)"
+      },
+      "hints": {
+        "accountEmail": "Ez alapján találjuk meg a szerződését.",
+        "contractRef": "A számláján találja. A szerződést enélkül is megtaláljuk.",
+        "receiptEmail": "Ellenkező esetben a visszaigazolás a fiókja címére megy."
+      },
+      "cause": {
+        "ordinary": "Rendes felmondás",
+        "forCause": "Rendkívüli felmondás súlyos okból"
+      },
+      "when": {
+        "earliest": "A lehető leghamarabb",
+        "day": "Egy adott napon"
+      },
+      "sending": "Küldés...",
+      "errors": {
+        "required": "Kérjük, adja meg a nevét és a fiókja e-mail-címét.",
+        "day": "Kérjük, válassza ki a napot.",
+        "failed": "Ez nem érkezett meg. Kérjük, próbálja újra, vagy írjon nekünk e-mailt."
+      },
+      "done": {
+        "mail": "Visszaigazolást küldtünk Önnek e-mailben. Itt el is mentheti.",
+        "noMail": "Megkaptuk, de az e-mail még nem ment el. Kérjük, itt mentse el a visszaigazolást.",
+        "save": "Visszaigazolás mentése",
+        "received": "Beérkezett",
+        "reference": "Hivatkozási szám",
+        "next": "A fiók tulajdonosa is kap egy e-mailt egy gombbal, amely a nyilatkozatot azonnal végrehajtja. Ha a gombot nem használják, közülünk hajtja végre valaki. Mindkét esetben a nyilatkozata a fent látható időponttól számít."
+      },
+      "byMail": "Írhat is nekünk:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Rediacc CLI letöltése minden platformra | Rediacc",
+        "description": "Töltse le a Rediacc CLI eszközt Windows, macOS és Linux rendszerre.",
+        "keywords": "Rediacc letöltés, CLI, parancssor, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Rediacc CLI letöltése",
+        "subtitle": "Rediacc CLI",
+        "released": "Kiadva"
+      },
+      "sections": {
+        "cli": "Parancssori felület (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64 bites)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Letöltés"
+      },
+      "cli": {
+        "description": "Kicsi, gyors eszköz, amelyet terminálablakban futtat. Jó képernyő nélkül kezelt kiszolgálókhoz, vagy ha ugyanazt a parancsot egyszerre sok gépen szeretné futtatni. Kapcsolódjon kiszolgálókhoz, futtasson parancsokat, küldjön ki frissítéseket. Böngésző nem kell."
+      },
+      "noReleases": "Jelenleg nincs elérhető kiadás. Nézzen vissza később.",
+      "autoUpdate": {
+        "title": "Tudnivalók az automatikus frissítésről",
+        "description": "A Rediacc CLI önmagát frissíti. Ellenőrzi az új verziókat, és telepíti őket, így mindig a legújabb kiadást futtatja."
+      },
+      "installation": {
+        "title": "Telepítési útmutató",
+        "cli": "CLI: Töltse le a rendszeréhez való fájlt. Linux és macOS rendszeren nyisson terminált, és futtassa a 'chmod +x filename' parancsot, hogy futtatható legyen. Ezután helyezze át a /usr/local/bin könyvtárba."
+      },
+      "closedPlaces": "Ez a szoftver titkosítást tartalmaz. Az Európai Unió joga tiltja Oroszországba, Belaruszba és Észak-Koreába történő szállítását és ottani használatát. Ezekben az országokban nem adunk ki licencet.",
+      "requirements": {
+        "title": "Rendszerkövetelmények",
+        "windows": "Windows 10 vagy újabb (64 bites)",
+        "macos": "macOS 11 (Big Sur) vagy újabb",
+        "linux": "Modern Linux-disztribúció glibc 2.28+ verzióval"
+      },
+      "mobile": {
+        "title": "Aláíratlan tesztverziók",
+        "description": "A Rediacc mobilalkalmazás tesztverziói a legfrissebb main ágból. Nincsenek aláírva, és még nem érhetők el sem az App Store, sem a Google Play kínálatában, ezért telepítés előtt vesse össze az SHA-256 ellenőrzőösszeget.",
+        "checksum": "SHA-256 ellenőrzőösszeg",
+        "pending": "Még nem jelent meg",
+        "androidApk": {
+          "name": "Android debug APK",
+          "note": "Közvetlenül telepíthető Android-telefonra vagy emulátorra."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (aláíratlan)",
+          "note": "A Google Play által elfogadott formátum. Teszteléshez használja a bundletool eszközzel."
+        },
+        "iosSimulator": {
+          "name": "iOS Simulator verzió",
+          "note": "Tömörített .app az Xcode Simulator számára. iPhone-on nem fut."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Rediacc CLI telepítése: gyors beállítási útmutató",
+        "description": "Telepítse a Rediacc CLI eszközt Linux, macOS vagy Windows rendszerre APT, DNF, npm segítségével vagy közvetlen letöltéssel.",
+        "keywords": "rediacc telepítése, apt install, dnf install, npm install, CLI telepítés"
+      },
+      "hero": {
+        "title": "A Rediacc CLI telepítése",
+        "subtitle": "Válassza ki a kívánt telepítési módot",
+        "downloadsNote": "Közvetlenül a CLI bináris fájljait keresi?",
+        "downloadsLink": "Ugrás a Letöltések oldalra"
+      },
+      "methods": {
+        "quick": {
+          "title": "Gyors telepítés",
+          "description": "Ajánlott. Telepíti és frissíti Önnek a CLI eszközt."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Debian, Ubuntu és származékaik számára"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Fedora, RHEL, CentOS, Rocky Linux számára"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Alpine Linux és származékai számára"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Arch Linux és származékai számára"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "macOS- és Linux-felhasználóknak Homebrew csomagkezelővel"
+        },
+        "binary": {
+          "title": "Közvetlen letöltés",
+          "description": "Önálló bináris fájl, csomagkezelő nem szükséges"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Docker-felhasználóknak"
+        }
+      },
+      "verify": {
+        "title": "A telepítés ellenőrzése"
+      },
+      "architectures": {
+        "title": "Támogatott architektúrák",
+        "method": "Módszer",
+        "platform": "Platform"
+      },
+      "copy": "Másolás",
+      "copied": "Másolva!",
+      "platformFilter": {
+        "all": "Minden módszer",
+        "label": "Szűrés platform szerint"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Név",
+          "contactNamePlaceholder": "Vezeték- és utónév",
+          "jobTitle": "Beosztás",
+          "jobTitlePlaceholder": "Pozíció",
+          "email": "Munkahelyi e-mail",
+          "emailPlaceholder": "nev@ceg.hu",
+          "phone": "Telefon",
+          "phonePlaceholder": "Nem kötelező",
+          "company": "Cégnév",
+          "companyPlaceholder": "Cég",
+          "website": "Weboldal",
+          "websitePlaceholder": "https://example.com",
+          "country": "Ország",
+          "countryPlaceholder": "Válasszon országot",
+          "partnerTypes": "Hogyan értékesít? Jelölje meg mindet, ami igaz.",
+          "isDistributor": "Disztribútorként dolgozunk, és más partnereken keresztül értékesítünk.",
+          "howHeard": "Honnan hallott rólunk?",
+          "howHeardPlaceholder": "Válasszon",
+          "message": "Van még valami?",
+          "messagePlaceholder": "Meséljen a vállalkozásáról és az ügyfeleiről.",
+          "consent": "Hozzájárulok, hogy a Rediacc-partnerprogrammal kapcsolatban megkeressenek."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Viszonteladó",
+          "msp": "Menedzselt szolgáltató",
+          "consultant": "Tanácsadó",
+          "distributor": "Disztribútor",
+          "referral": "Ajánlópartner"
+        },
+        "howHeardOptions": {
+          "search": "Keresőprogram",
+          "referral": "Kolléga vagy ismerős",
+          "event": "Rendezvény vagy webinárium",
+          "socialMedia": "Közösségi média",
+          "blog": "Blog vagy cikk",
+          "other": "Egyéb"
+        },
+        "submit": "Jelentkezés elküldése",
+        "sending": "Küldés...",
+        "success": {
+          "title": "Megkaptuk a jelentkezését",
+          "body": "Köszönjük a jelentkezést. Minden jelentkezést elolvasunk, és hamarosan e-mailben válaszolunk."
+        },
+        "errors": {
+          "requiredFields": "Adja meg nevét, munkahelyi e-mail-címét, cégét, országát és legalább egy értékesítési módot.",
+          "consent": "Járuljon hozzá a megkereséshez, hogy válaszolhassunk a jelentkezésére.",
+          "captcha": "A folytatáshoz végezze el a captcha-ellenőrzést.",
+          "captchaUnavailable": "Az ellenőrzés nem töltődött be: ellenőrizze az internetkapcsolatot vagy a hirdetésblokkolót.",
+          "captchaRetry": "Ellenőrzés újratöltése",
+          "generic": "Hiba történt. Próbálja újra."
+        }
+      }
+    }
+  }
+}

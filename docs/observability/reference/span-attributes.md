@@ -6,18 +6,11 @@ Defined in `packages/shared/src/telemetry/attributes.ts`.
 
 | Attribute | Key | Used By | Example |
 |-----------|-----|---------|---------|
-| Subscription ID | `subscription.id` | CLI, Renet | `sub_abc123` |
-| Plan Code | `subscription.plan_code` | CLI, Renet | `ENTERPRISE` |
-| Subscription Status | `subscription.status` | CLI, Renet | `active` |
-| Subscription Source | `subscription.source` | CLI | `stored_token` |
-| Machine ID | `machine.id` | CLI, Renet | `3a62c0cf...` |
-| Machine Name | `machine.name` | CLI, Renet | `hostinger` |
-| Repository GUID | `repository.guid` | Renet | `550e8400-...` |
-| Repository Kind | `repository.kind` | Renet | `grand` |
-| Team Name | `team.name` | CLI | `Default` |
+| Organization ID | `user.organization` | CLI, Renet | `org_abc123` |
 | Function Name | `function.name` | Renet | `repository_up` |
 | Executor Type | `executor.type` | Renet | `local` |
-| Task ID | `task.id` | Renet | `local-177...` |
+
+Names and IDs of people, teams, machines, repositories, tasks and subscriptions are not sent by the CLI and renet (operator's ruling, 2026-12-23). `attributes.ts` still lists their keys for old data.
 
 ## HTTP Attributes (Account Server)
 

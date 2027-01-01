@@ -7,6 +7,7 @@ import type { Command } from 'commander';
 import { COMMAND_DOMAINS, getCommandDef } from '../config/command-registry.js';
 import { t } from '../i18n/index.js';
 import { isAgentEnvironment } from './agent-guard.js';
+import { ownArgs } from './own-args.js';
 
 /** Whether to show extended (full) help descriptions instead of summaries. */
 let _extendedHelp = false;
@@ -157,7 +158,7 @@ function applyCommandDef(cmd: Command, def: ReturnType<typeof getCommandDef> & o
  */
 export function applyRegistry(cli: Command): void {
   // Detect --help-all: replace with --help so Commander's built-in help machinery fires
-  const helpAllIdx = process.argv.indexOf('--help-all');
+  const helpAllIdx = ownArgs().indexOf('--help-all');
   if (helpAllIdx !== -1) {
     _extendedHelp = true;
     process.argv[helpAllIdx] = '--help';

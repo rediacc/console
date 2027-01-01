@@ -37,11 +37,11 @@ OTLP endpoints use per-region Basic auth. Traefik's basicauth middleware on Allo
 
 | Component      | Credential Source |
 |----------------|-------------------|
-| CLI            | Runtime fetch from the unauthenticated `GET /account/api/v1/telemetry/config` endpoint. Each regional account Worker serves its own `OTLP_CLIENT_CREDENTIALS` secret, so clients automatically get region-appropriate credentials based on which regional URL their account-server config points to. Cached in memory for the CLI process lifetime; never persisted to disk. |
-| Renet          | Received as `REDIACC_OTLP_USER` / `REDIACC_OTLP_PASS` env vars, injected by the CLI when spawning `renet execute` via SSH. Renet never contacts the account server itself — it's the CLI's job to fetch and pass through. |
+| CLI            | Asked only while usage data is on ([signals/cli.md](signals/cli.md)): `GET /account/api/v1/telemetry/device` with the login of a signed-in device, which also says whether the owner allows the servers, else the open `GET /account/api/v1/telemetry/login`. `GET /account/api/v1/telemetry/config`, which versions before the question ask, always answers `{otlp: null}`. Each regional account Worker serves its own `OTLP_CLIENT_CREDENTIALS` secret, so clients automatically get region-appropriate credentials based on which regional URL their account-server config points to. Cached in memory for the CLI process lifetime; never persisted to disk. |
+| Renet          | Received as `REDIACC_OTLP_CONSENT_USER` / `_PASS` / `_ORG` env vars, passed by the CLI or the hosted console only after the yes of the organization's owner ([signals/renet.md](signals/renet.md)). Renet never contacts the account server itself. |
 | Account Server | Read from the `OTLP_CLIENT_CREDENTIALS` Worker secret on each regional deployment. |
 
-**Default-deny**: if the regional worker has no `OTLP_CLIENT_CREDENTIALS` secret, the fetch fails, or the CLI is running with `REDIACC_TELEMETRY_DISABLED=1` / `CI=...`, telemetry is completely disabled — no unauthenticated requests, no metadata leakage. When the user opts out via env var, the CLI skips the credential fetch AND injects `REDIACC_TELEMETRY_DISABLED=1` into the remote renet environment via SSH, so the remote renet process also takes its default-deny branch.
+**Default-deny**: nothing is sent when the regional worker has no `OTLP_CLIENT_CREDENTIALS` secret, when the fetch fails, or when nobody said yes. On a device the answer of its user decides, on a server the owner of the organization (`packages/cli/src/services/telemetry/telemetry-switch.ts`, `otlp-credentials.ts`). `REDIACC_TELEMETRY_DISABLED=1` and `CI=...` switch off even after a yes. Without a yes the CLI makes no request for the login and passes `REDIACC_TELEMETRY_DISABLED=1` to renet.
 
 **Edge limits** (Traefik on `otlp.rediacc.io` and `profiles.rediacc.io`, since 2026-11-06): basic auth runs first (a request that fails it is rejected before any limit counts it, so failed logins are not throttled here), then each credential gets 5 requests/s (burst 30), at most 8 concurrent requests, and a 2 MB body cap (8 MB for profiles). Excess requests get HTTP 429. Real traffic averages 0.08 requests/s across all credentials, so legitimate senders are far below the limits.
 
@@ -85,17 +85,19 @@ A silent sender is caught by the delivery check and a Grafana alert; see [runboo
 | Signal   | Backend    | Retention |
 |----------|------------|-----------|
 | Traces   | Tempo      | 7 days (tenant `default`); traces with an error are also kept 40 days (tenant `errors`) |
-| Metrics  | Prometheus | 2500 MB size cap (about 3 to 4 weeks at today's series count) |
+| Metrics  | Prometheus | at most 90 days, and a 2500 MB size cap (about 3 to 4 weeks at today's series count) |
 | Logs     | Loki       | info 14 days (tenant `fake`); warn, error and critical 40 days (tenant `errors`, its own ingest limit, so an info flood cannot crowd out errors) |
 | Profiles | Pyroscope  | 14 days |
 
+**The time limit of the metrics must still be set on the running system** (written 2026-12-23): `--storage.tsdb.retention.time=90d` beside `--storage.tsdb.retention.size` in the Prometheus command of the observability repository. Prometheus deletes at whichever limit comes first. The Telemetry Policy promises "up to 3 months", and the size cap alone keeps no promise about time when little data comes.
+
 These are maxima. When the RAM volume fills, `observability-ramctl` shortens Loki, Tempo and Pyroscope retention and deletes the oldest info logs first; error logs and error traces go last. Prometheus keeps its 2500 MB size cap; under pressure ramctl drops OTLP metric ingest instead, and past 95% of the volume all external ingest, to protect the Prometheus WAL.
 
-## Opt-Out
+## Switching Off
 
-All telemetry can be disabled:
+On a device nothing is sent before a yes; `rdc telemetry off` takes it back. The owner of an organization decides about its servers, the statistics of the hosted console and all its computers in the organization settings. These switch off in any case:
 
 ```bash
-REDIACC_TELEMETRY_DISABLED=1  # explicit opt-out
+REDIACC_TELEMETRY_DISABLED=1  # off for this shell, even after a yes
 CI=true                        # auto-disabled in CI environments
 ```

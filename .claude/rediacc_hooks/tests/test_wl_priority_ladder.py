@@ -204,7 +204,7 @@ def test_232b_control_two_invariants_are_both_quoted_with_no_collapse_line(wl):
 
 
 def test_233_the_pr_babysit_finish_line_blocks_a_green_but_unfinished_wave(wl):
-    """The operator's example, generalised: reaching green is not reaching the finish line. `.claude/commands/pr-babysit.md` states it (green, ready, per-commit reviews clean, human threads resolved), and before this change nothing held the wave open once ci-red went quiet.
+    """The operator's example, generalised: reaching green is not reaching the finish line. `.claude/agents/pr-babysitter.md` loop step 8 states it (green, ready, per-commit reviews clean, human threads resolved), and before this change nothing held the wave open once ci-red went quiet.
 
     233b is the CONTROL and 233c the evidence ladder; both continue on this world with no fresh setup, so they stay here. 233b is the gate that stops this becoming a tax on every session that happens to have a PR open: same PR, same green, no pr-babysit wave, not one word. 233c pins that the hook cannot see a resolved thread and refuses to pretend it can: the
     threads box is closed by ticking a worklist item carrying the token, while the per-commit review box is read live off agent/reviews/<branch>/ (this fixture has no branch commits past a base, so it reads clean), which is the same linkage agent/programs/<slug>/CHECKLIST.md uses.
@@ -238,12 +238,14 @@ def test_233_the_pr_babysit_finish_line_blocks_a_green_but_unfinished_wave(wl):
     # 233c: the threads box is TICKED BY EVIDENCE, and then it stops.
     prf_log(wl, 4)
     threads = wl.cli("--add", "deadbeef", "pr:543/threads resolve the review threads")
-    tid = re.search(r"#([0-9a-f]+)", threads.out).group(1)
+    tid_found = re.search(r"#([0-9a-f]+)", threads.out)
+    assert tid_found is not None
+    tid = tid_found.group(1)
     # ROTATION, and the reason is worth stating: adding the claim item makes `open-items` outstanding too, and the focused block quotes ONE rotating check per stop (the WORKLIST_FOCUS=off dump that quoted every check was removed by agent/plans/PLAN-stop-hook-effort.md). The rotation is LRU over the outstanding keys, so the finish line is quoted within as many stops as rotating checks are
-    # outstanding; this case is about what the finish line SAYS about an open claim, so it reads the stop that quotes it. Effort low keeps the mission checks only, so the two rotating keys are the finish line and the open item.
+    # outstanding; this case is about what the finish line SAYS about an open claim, so it reads the stop that quotes it. Effort smart is the lowest level that carries the mission checks, so the finish line rotates with the other outstanding keys and the loop below reads enough stops to reach it.
     focus_off: dict[str, str] = {}
-    wl.settings(effort="low")
-    outs = [prf_run(wl, extra_env=focus_off).out for _ in range(2)]
+    wl.settings(effort="on")
+    outs = [prf_run(wl, extra_env=focus_off).out for _ in range(4)]
     quoting = [o for o in outs if "THE WAVE IS NOT FINISHED" in wlfix.quoted(o)]
     assert quoting, "233c: no stop quoted the finish line: %s" % outs[-1][:400]
     assert "- [ ] threads resolved" in quoting[0], (
@@ -373,10 +375,6 @@ def test_234_the_pr_review_nudge_names_draft_and_answer_on_an_unanswered_summary
     assert block == "", block
     assert "wl_prreview.py --draft" in note, note
     assert calls == [543], "the memo did not hold inside the TTL: %s" % calls
-    # Focus mode blocks too: `pr-review` is on wl_standdown._FOCUS_ONLY (Review Complete is required, operator ruling 2026-10-03).
-    block, note, _ = checks.prreview_nudge({}, PRR_INFO, check, focus=True, now=1000.0)
-    assert "wl_prreview.py --answer" in block, block
-    assert "pr-review" in wlfix.import_wl("wl_standdown")._FOCUS_ONLY
 
 
 def test_234b_a_failed_review_run_yields_the_investigate_line():

@@ -17,6 +17,7 @@ export function observedJob(result: ExecuteResult): ObservedJob {
   return {
     state,
     exitCode: result.exitCode,
+    ...(result.finishedAt === undefined ? {} : { finishedAt: result.finishedAt }),
     ...(result.stdout === undefined ? {} : { output: result.stdout }),
     ...(result.steps ? { markers: result.steps.map((s) => s.name) } : {}),
   };

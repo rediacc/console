@@ -1,9 +1,9 @@
-import { Turnstile } from '@marsidev/react-turnstile';
-import React, { useRef, useState } from 'react';
-import { useLanguage } from '../hooks/useLanguage';
+import React, { useEffect, useRef, useState } from 'react';
 import { captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
 import { useTranslation } from '../i18n/react';
+import type { Language } from '../i18n/types';
 import { sendContact } from '../utils/contact-submit';
+import RobotWidget from './RobotWidget';
 
 const INTEREST_TO_SUBJECT: Record<string, string> = {
   'disaster-recovery': 'disasterRecovery',
@@ -25,16 +25,21 @@ const captchaEnabled = !!turnstileSiteKey && !ciMode;
 type FormState = 'idle' | 'loading' | 'success' | 'error';
 
 interface Props {
-  interest?: string;
+  lang: Language;
 }
 
-const ContactForm: React.FC<Props> = ({ interest }) => {
-  const initialSubject = INTEREST_TO_SUBJECT[interest ?? ''] ?? DEFAULT_SUBJECT;
+const ContactForm: React.FC<Props> = ({ lang }) => {
   const [state, setState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState(initialSubject);
-  const currentLang = useLanguage();
-  const { t } = useTranslation(currentLang);
+  const [selectedSubject, setSelectedSubject] = useState<string>(DEFAULT_SUBJECT);
+  const { t } = useTranslation(lang);
+
+  // The page is built once for everybody, so only the browser knows the address with `?interest=`.
+  useEffect(() => {
+    const interest = new URLSearchParams(window.location.search).get('interest');
+    const subject = INTEREST_TO_SUBJECT[interest ?? ''];
+    if (subject) setSelectedSubject(subject);
+  }, []);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -71,7 +76,7 @@ const ContactForm: React.FC<Props> = ({ interest }) => {
         email,
         subject: selectedSubject,
         message,
-        lang: currentLang,
+        lang,
         honeypot: honeypotRef.current?.value,
         turnstileToken: captcha.token,
       },
@@ -201,7 +206,7 @@ const ContactForm: React.FC<Props> = ({ interest }) => {
       )}
 
       {captchaEnabled && (
-        <Turnstile
+        <RobotWidget
           key={captcha.nonce}
           siteKey={turnstileSiteKey}
           options={{ action: 'contact_submit' }}

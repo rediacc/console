@@ -1,0 +1,74 @@
+{
+  "command": "job wait",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "adopt-ticket",
+      "titleKey": "console.animations.cmd.job-wait.steps.adopt-ticket.title",
+      "detailKey": "console.animations.cmd.job-wait.steps.adopt-ticket.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "follow-job",
+      "titleKey": "console.animations.cmd.job-wait.steps.follow-job.title",
+      "detailKey": "console.animations.cmd.job-wait.steps.follow-job.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "settle-steps",
+      "titleKey": "console.animations.cmd.job-wait.steps.settle-steps.title",
+      "detailKey": "console.animations.cmd.job-wait.steps.settle-steps.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "jobId": {
+      "from": "args",
+      "path": "job-id",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "machine"
+    },
+    "timeout": {
+      "from": "args",
+      "path": "timeout"
+    },
+    "events": {
+      "from": "event",
+      "path": "job-spool",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.job-wait.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.job-wait.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events of its own: it follows another job; settle-steps runs the steps the ticket owes (job-wait.ts), which are not emitted as step events.",
+    "Timeout and detach exit with FOLLOW_LOST or DETACHED, which the schema has no end state for.",
+    "A job on a proxy path is refused as proxy-unsupported unless followProxy is wired."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/job.ts:407",
+      "packages/cli/src/commands/job.ts:417",
+      "packages/cli/src/commands/job.ts:425",
+      "packages/cli/src/services/jobs/job-wait.ts:128"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import {
   DS,
   engineVerbPresent,
   ensureDatastore,
+  failureText,
   guidsBesides,
   localHelp,
   loginCli,
@@ -56,6 +57,7 @@ import {
   resolvePrerequisites,
 } from '../src/utils/declaredSkip';
 import { assertLandlockSelected } from '../src/utils/landlock';
+import { installRepoLicence } from '../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 
 /** `rdc backup verify --store -o json`: the server re-hashed every chunk the lineage references. */
@@ -169,7 +171,7 @@ const engineVerdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (two worker VMs)',
       satisfied: workers.length >= 2,
-      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh ops up`',
+      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh --config dev ops up`',
     },
     {
       name: `the local renet registers \`${chunkVerbs().run}\``,
@@ -205,7 +207,7 @@ const restoreVerdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (two worker VMs)',
       satisfied: workers.length >= 2,
-      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh ops up`',
+      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh --config dev ops up`',
     },
     {
       name: 'E2E_CHUNK_RESTORE_VERB (the download path, which renet now has)',
@@ -248,7 +250,7 @@ test.describe
        */
       const readUsage = async (): Promise<BackupUsage> => {
         const { result, json } = await cli.runJson<CliEnvelope<BackupUsage>>(['backup', 'usage']);
-        expect(result.code, `backup usage: ${result.stderr.slice(-600)}`).toBe(0);
+        expect(result.code, `backup usage: ${failureText(result, 600)}`).toBe(0);
         expect(
           json?.data,
           `backup usage printed no JSON payload:\n${result.stdout.slice(0, 400)}`
@@ -368,7 +370,7 @@ test.describe
           'backup',
           'manifests',
         ]);
-        expect(result.code, `backup manifests: ${result.stderr.slice(-600)}`).toBe(0);
+        expect(result.code, `backup manifests: ${failureText(result, 600)}`).toBe(0);
         expect(json?.data?.manifests, 'no manifests array in the response').toBeDefined();
         // The index is ACCOUNT-wide, so it interleaves lineages and only the per-lineage slices are chains. Checking the mixed list would fail on any account holding two repos — which is every real one.
         const byLineage = new Map<string, BackupManifest[]>();
@@ -446,7 +448,7 @@ test.describe
           'backup',
           'manifests',
         ]);
-        expect(result.code, `backup manifests: ${result.stderr.slice(-600)}`).toBe(0);
+        expect(result.code, `backup manifests: ${failureText(result, 600)}`).toBe(0);
         return (json?.data?.manifests ?? []).filter((m) => !lineage || m.lineageGuid === lineage);
       };
 
@@ -587,7 +589,7 @@ test.describe
       test('3. `rdc backup verify --deep` re-hashes every cell and finds no drift', async () => {
         // A repo REF, not a guid: `backup verify <repo-ref>` takes name[:tag] [@machine] and resolves the guid itself.
         const result = await cli.run(['backup', 'verify', REPO_NAME, '--deep']);
-        expect(result.code, `backup verify --deep: ${bothChannels(result).slice(-800)}`).toBe(0);
+        expect(result.code, `backup verify --deep: ${failureText(result, 800)}`).toBe(0);
         expect(bothChannels(result)).toContain('verified');
       });
 
@@ -783,7 +785,7 @@ test.describe
           '--at',
           latest.snapshotId,
         ]);
-        expect(restore.code, `backup restore: ${bothChannels(restore).slice(-1200)}`).toBe(0);
+        expect(restore.code, `backup restore: ${failureText(restore, 1200)}`).toBe(0);
 
         const restored = repoIdentity(cli, RESTORED_NAME);
         expect(
@@ -828,7 +830,6 @@ test.describe
       const tag = String(stamp).slice(-8);
       const REPO_NAME = `e2ebk-scn-${tag}`;
       const SAME_NAME = `${REPO_NAME}-same`;
-      const PRIME_BACK = `${REPO_NAME}-prime`;
       const FORK_TAG = 'fk';
       const FORK_BACK = `${REPO_NAME}-forkback`;
       const COLD_NAME = `e2ebk-cold-${tag}`;
@@ -918,8 +919,26 @@ test.describe
           'backup',
           'manifests',
         ]);
-        expect(result.code, `backup manifests: ${result.stderr.slice(-600)}`).toBe(0);
+        expect(result.code, `backup manifests: ${failureText(result, 600)}`).toBe(0);
         return (json?.data?.manifests ?? []).filter((m) => m.lineageGuid === lineage);
+      };
+
+      /**
+       * File a licence for `guid` on `runner` that names the lineage of the suite's repository.
+       * A raw verb takes the lineage from the licence it finds on the machine. `rdc backup restore` leaves none of the
+       * source's there: the restored app has a licence, and so a lineage, of its own.
+       */
+      const licenseInLineage = async (
+        runner: RenetFunctionsTestRunner,
+        guid: string
+      ): Promise<void> => {
+        const licence = await installRepoLicence(runner.executeViaBridge.bind(runner), {
+          repositoryGuid: guid,
+          kind: 'fork',
+          grandGuid: repo.guid,
+          datastorePath: DS,
+        });
+        expect(licence.code, `licence of ${guid}: ${failureText(licence, 600)}`).toBe(0);
       };
 
       const cliRestore = (source: string, as: string, machine: string, at: string) =>
@@ -968,7 +987,7 @@ test.describe
 
       test('K5. a same-machine restore leaves the source byte-identical', async () => {
         const restore = await cliRestore(`${REPO_NAME}@${M1}`, SAME_NAME, M1, seedSnapshotId);
-        expect(restore.code, `same-machine restore: ${bothChannels(restore).slice(-1200)}`).toBe(0);
+        expect(restore.code, `same-machine restore: ${failureText(restore, 1200)}`).toBe(0);
         const restored = repoIdentity(cli, SAME_NAME);
         expect(
           newGuidViolations(repo.guid, restored.guid, guidsBesides(cli, restored.guid))
@@ -985,12 +1004,6 @@ test.describe
 
       test('K2. a restore killed mid-flight resumes and still lands byte-identical', async () => {
         // Raw verb on the machine: a CLI restore mints a fresh GUID per call and the staging file is keyed by the target GUID, so only a fixed target can resume.
-        // The raw verb runs on a licence of the REQUESTED lineage only (resolveRestoreLicense, since 43aba35), and a licence of another lineage is never borrowed. A raw call cannot mint one for a target whose image does not exist yet, so a CLI restore onto this machine goes first: it issues this lineage's licence here, the way a user's restore does. Its copy is then removed with the other names.
-        const prime = await cliRestore(`${REPO_NAME}@${M1}`, PRIME_BACK, M2, seedSnapshotId);
-        expect(
-          prime.code,
-          `the CLI restore that licenses the lineage on the second machine: ${bothChannels(prime).slice(-1000)}`
-        ).toBe(0);
         const target = randomUUID();
         rawGuids.push(target);
         cleanup.push(async () => {
@@ -998,23 +1011,26 @@ test.describe
             `sudo rm -f "${DS}/repositories/${target}" "${DS}/repositories/.restore-${target}"`
           );
         });
-        // --no-seed: the prime copy above is a same-lineage copy on this machine, and seeding from it would finish the restore inside the kill window.
+        await licenseInLineage(w2, target);
+        // --no-seed: a copy of the lineage on this machine would finish the restore inside the kill window.
         const args = `--repo "${target}" --lineage "${repo.guid}" --at "${seedSnapshotId}" --datastore "${DS}" --no-seed`;
         // A 1 MiB/s cap on a single worker stretches a seed of tens of MiB well past the 8 s kill.
         const killed = await w2.executeViaBridge(
           `sudo timeout -s KILL 8 renet backup restore ${args} --parallelism 1 --bwlimit 1048576`
         );
+        // No record: it did not finish, and renet's own checks did not refuse it. The staging file below says that it had begun.
         expect(
-          killed.code,
-          'the restore finished before it was killed; nothing to resume'
-        ).not.toBe(0);
+          restoreRecordsOf(killed.stdout),
+          `the restore ended before it was killed (exit ${killed.code}); nothing to resume`
+        ).toEqual([]);
         expect(await imageSha(w2, target), 'the killed restore already placed an image').toBe('');
+        // renet makes this file after every check of the call, so a call that was refused leaves none.
         const staging = await w2.executeViaBridge(
           `sudo test -e "${DS}/repositories/.restore-${target}" && echo present || echo missing`
         );
         expect(
           staging.stdout.trim(),
-          'the killed restore left no staging file to resume from'
+          `the restore had not begun, so there was nothing to kill: ${failureText(killed, 600)}`
         ).toBe('present');
 
         const resumed = await w2.executeViaBridge(`sudo renet backup restore ${args}`);
@@ -1032,7 +1048,7 @@ test.describe
 
       test('K4. a fork restores on a second machine byte-identical to the fork', async () => {
         const fork = await cli.run(['repo', 'fork', `${REPO_NAME}@${M1}`, '--tag', FORK_TAG]);
-        expect(fork.code, `repo fork: ${bothChannels(fork).slice(-1000)}`).toBe(0);
+        expect(fork.code, `repo fork: ${failureText(fork, 1000)}`).toBe(0);
         forkIdentity = repoIdentity(cli, REPO_NAME, FORK_TAG);
         expect(forkIdentity.guid, 'the fork reused the parent guid').not.toBe(repo.guid);
         await unmountRepo(w1, forkIdentity);
@@ -1052,7 +1068,7 @@ test.describe
           M2,
           forkSnapshotId
         );
-        expect(restore.code, `fork restore: ${bothChannels(restore).slice(-4000)}`).toBe(0);
+        expect(restore.code, `fork restore: ${failureText(restore, 4000)}`).toBe(0);
         forkBack = repoIdentity(cli, FORK_BACK);
         expect(await imageSha(w2, forkBack.guid), 'the restored fork is not byte-identical').toBe(
           forkSha
@@ -1064,6 +1080,7 @@ test.describe
           forkIdentity && forkBack,
           'K4 produced no fork and no second-machine copy'
         ).toBeTruthy();
+        await licenseInLineage(w2, forkBack!.guid);
         const streams: { runner: RenetFunctionsTestRunner; target: ProvisionedRepo }[] = [
           { runner: w1, target: repo },
           { runner: w1, target: forkIdentity! },
@@ -1082,9 +1099,16 @@ test.describe
           'machines and the fork did not produce separate streams in one lineage'
         ).toBeGreaterThanOrEqual(3);
 
-        cleanup.push(async () => cli.run(['backup', 'retention', 'clear', REPO_NAME]));
-        const set = await cli.run(['backup', 'retention', 'set', REPO_NAME, '--keep-last', '1']);
-        expect(set.code, `retention set: ${bothChannels(set).slice(-600)}`).toBe(0);
+        // `backup retention set` deletes backups, so it waits for a person's passkey. This step is about what the sweep keeps.
+        const usage = await cli.runJson<CliEnvelope<BackupUsage>>(['backup', 'usage']);
+        expect(usage.result.code, `backup usage: ${usage.result.stderr}`).toBe(0);
+        const lineage = {
+          subscriptionId: usage.json?.data?.subscriptionId,
+          lineageGuid: repo.guid,
+        };
+        cleanup.push(async () => seam('backup/retention-policy', lineage));
+        const set = await seam('backup/retention-policy', { ...lineage, policy: { keepLast: 1 } });
+        expect(set.status, `retention policy: ${await set.clone().text()}`).toBe(200);
         // A clock past the 7-day chunk grace, so the sweep is allowed to delete.
         const later = new Date(Date.now() + 8 * 24 * 3600 * 1000).toISOString();
         const swept = await seam('backup/maintenance', { now: later });
@@ -1117,11 +1141,11 @@ test.describe
           '--include',
           REPO_NAME,
         ]);
-        expect(set.code, `strategy set: ${bothChannels(set).slice(-600)}`).toBe(0);
+        expect(set.code, `strategy set: ${failureText(set, 600)}`).toBe(0);
         const bind = await cli.run(['backup', 'strategy', 'bind', STRATEGY, '-m', M1]);
-        expect(bind.code, `strategy bind: ${bothChannels(bind).slice(-600)}`).toBe(0);
+        expect(bind.code, `strategy bind: ${failureText(bind, 600)}`).toBe(0);
         const schedule = await cli.run(['backup', 'schedule', '-m', M1]);
-        expect(schedule.code, `backup schedule: ${bothChannels(schedule).slice(-800)}`).toBe(0);
+        expect(schedule.code, `backup schedule: ${failureText(schedule, 800)}`).toBe(0);
 
         // Give the run work to commit: an unchanged repo still stores a snapshot, but a write makes the new manifest unambiguous.
         await churnOn(w1, repo, 'k7.bin');
@@ -1161,7 +1185,6 @@ test.describe
           await w1.repositoryUnmount(cold.guid, DS, cold.networkId);
         });
 
-        await w1.daemonSetup(cold.networkId).catch(() => undefined);
         const mounted = await w1.repositoryMount(cold.guid, cold.credential, DS, cold.networkId);
         expect(
           mounted.code,
@@ -1192,7 +1215,7 @@ test.describe
         ).toBeGreaterThanOrEqual(20);
 
         const backup = await cli.run(['backup', 'snapshot', `${COLD_NAME}@${M1}`, '--cold']);
-        expect(backup.code, `cold backup: ${bothChannels(backup).slice(-1200)}`).toBe(0);
+        expect(backup.code, `cold backup: ${failureText(backup, 1200)}`).toBe(0);
         expect(
           await w1.isContainerRunning(container, cold.networkId),
           'the cold backup did not restart the writer'
@@ -1201,7 +1224,7 @@ test.describe
         const committed = (await manifestsOf(cold.guid))[0];
         expect(committed, 'the cold backup committed no manifest').toBeDefined();
         const restore = await cliRestore(`${COLD_NAME}@${M1}`, COLD_BACK, M2, committed.snapshotId);
-        expect(restore.code, `cold restore: ${bothChannels(restore).slice(-1200)}`).toBe(0);
+        expect(restore.code, `cold restore: ${failureText(restore, 1200)}`).toBe(0);
         const back = repoIdentity(cli, COLD_BACK);
         cleanup.push(async () => w2.repositoryUnmount(back.guid, DS, back.networkId));
         const remount = await w2.repositoryMount(back.guid, back.credential, DS, back.networkId);
@@ -1218,7 +1241,7 @@ test.describe
 
       test('L5. a machine holding a copy of the lineage seeds its restore from it', async () => {
         expect(forkBack, 'K4 left no copy of the lineage on the second machine').toBeDefined();
-        // w2 holds the restored fork (same lineage). One more change on the source, then a restore on w2 should reuse the copy's cells rather than download everything.
+        // w2 holds the restored fork (same lineage, by the licence of K3). One more change on the source, then a restore on w2 should reuse the copy's cells rather than download everything.
         await churnOn(w1, repo, 'l5.bin');
         const latest = await snapshotOf(w1, repo.guid);
         const target = randomUUID();
@@ -1228,6 +1251,7 @@ test.describe
             `sudo rm -f "${DS}/repositories/${target}" "${DS}/repositories/.restore-${target}"`
           );
         });
+        await licenseInLineage(w2, target);
         const run = await w2.executeViaBridge(
           `sudo renet backup restore --repo "${target}" --lineage "${repo.guid}" --at "${latest.snapshotId}" --datastore "${DS}"`
         );
@@ -1291,7 +1315,7 @@ test.describe
           const flipped = await storeVerify();
           expect(
             flipped.result.code,
-            `backup verify --store exited 0 over a flipped chunk: ${bothChannels(flipped.result).slice(-600)}`
+            `backup verify --store exited 0 over a flipped chunk: ${failureText(flipped.result, 600)}`
           ).not.toBe(0);
           expect(flipped.verdict.corrupt).toContain(corruptedHash);
           expect(flipped.verdict.missing).toEqual([]);
@@ -1302,13 +1326,13 @@ test.describe
         const repaired = await storeVerify();
         expect(
           repaired.result.code,
-          `backup verify --store after repair: ${bothChannels(repaired.result).slice(-600)}`
+          `backup verify --store after repair: ${failureText(repaired.result, 600)}`
         ).toBe(0);
         expect(repaired.verdict.corrupt).toEqual([]);
         expect(repaired.verdict.missing).toEqual([]);
         // Local verify checks the machine's anchor against the journal, not the bucket (backup_verify.go: store-side verification is the server's scrub), so it stays green. This pins that scope rather than leaving it a surprise.
         const verify = await cli.run(['backup', 'verify', CORRUPT_NAME, '--deep']);
-        expect(verify.code, `verify after repair: ${bothChannels(verify).slice(-600)}`).toBe(0);
+        expect(verify.code, `verify after repair: ${failureText(verify, 600)}`).toBe(0);
       });
 
       // ---- E2: CPU ceiling and read cap, on a real systemd scope ----
@@ -1364,7 +1388,7 @@ test.describe
       test('E2a. backup snapshot --cpu-limit 25 holds the scope at 0.25 x nproc seconds and records it', async () => {
         const nproc = await workerCpus();
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', CAP_NAME, '-y']);
+          await cli.run(['repo', 'delete', CAP_NAME, '--now', '-y']);
         });
         await provisionRepo(cli, w1, CAP_NAME, M1, `${CAP_IMAGE_MIB}M`);
         // A read cap keeps the run alive long enough for the poller to see the scope.
@@ -1379,9 +1403,7 @@ test.describe
           '8M',
         ]);
         const seen = await poll;
-        expect(run.code, `backup snapshot --cpu-limit 25: ${bothChannels(run).slice(-800)}`).toBe(
-          0
-        );
+        expect(run.code, `backup snapshot --cpu-limit 25: ${failureText(run, 800)}`).toBe(0);
         const expected = 0.25 * nproc;
         expect(
           seen.map(quotaSeconds).some((q) => Math.abs(q - expected) < 0.01),
@@ -1402,15 +1424,9 @@ test.describe
         // K7's strategy still holds the destination name `hosted` until the describe's teardown, and a destination name is unique across strategies, so it is released first.
         // Nothing after E2b reads K7's strategy (its own cleanup runs at the describe's teardown and tolerates it gone), so it needs no restore; a failed release is named here instead of surfacing as a misleading `strategy set` error.
         const unbound = await cli.run(['backup', 'strategy', 'unbind', STRATEGY, '-m', M1]);
-        expect(
-          unbound.code,
-          `releasing ${STRATEGY}, unbind: ${bothChannels(unbound).slice(-600)}`
-        ).toBe(0);
+        expect(unbound.code, `releasing ${STRATEGY}, unbind: ${failureText(unbound, 600)}`).toBe(0);
         const removed = await cli.run(['backup', 'strategy', 'remove', STRATEGY]);
-        expect(
-          removed.code,
-          `releasing ${STRATEGY}, remove: ${bothChannels(removed).slice(-600)}`
-        ).toBe(0);
+        expect(removed.code, `releasing ${STRATEGY}, remove: ${failureText(removed, 600)}`).toBe(0);
         const set = await cli.run([
           'backup',
           'strategy',
@@ -1423,14 +1439,14 @@ test.describe
           '--include',
           REPO_NAME,
         ]);
-        expect(set.code, `strategy set: ${bothChannels(set).slice(-600)}`).toBe(0);
+        expect(set.code, `strategy set: ${failureText(set, 600)}`).toBe(0);
         // --cpu-limit applies to the whole strategy, so the CLI refuses it beside --destination: a second set carries it.
         const limit = await cli.run(['backup', 'strategy', 'set', name, '--cpu-limit', '25']);
-        expect(limit.code, `strategy set --cpu-limit: ${bothChannels(limit).slice(-600)}`).toBe(0);
+        expect(limit.code, `strategy set --cpu-limit: ${failureText(limit, 600)}`).toBe(0);
         const bind = await cli.run(['backup', 'strategy', 'bind', name, '-m', M1]);
-        expect(bind.code, `strategy bind: ${bothChannels(bind).slice(-600)}`).toBe(0);
+        expect(bind.code, `strategy bind: ${failureText(bind, 600)}`).toBe(0);
         const schedule = await cli.run(['backup', 'schedule', '-m', M1]);
-        expect(schedule.code, `backup schedule: ${bothChannels(schedule).slice(-600)}`).toBe(0);
+        expect(schedule.code, `backup schedule: ${failureText(schedule, 600)}`).toBe(0);
         const nproc = await workerCpus();
         const unit = await w1.executeViaBridge(
           `sudo cat /etc/systemd/system/${scheduleServiceUnit(name)}`
@@ -1444,7 +1460,7 @@ test.describe
         // E2a ran its snapshot under the cap on a 256 MiB image; a fresh repo holding real data (CAP_FILL_IMAGE_MIB) is the clean measurement.
         const name = `${CAP_NAME}-b`;
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', name, '-y']);
+          await cli.run(['repo', 'delete', name, '--now', '-y']);
         });
         // The uploader reads only the cells that hold data (a fresh image is mostly zero: 15 of 64 cells were read, which is 62.9 MB and 8 s at 8 MB/s), so the floor needs the image to HOLD more than 30 s x 8 MB/s of data.
         const repo = await provisionRepo(cli, w1, name, M1, `${CAP_FILL_IMAGE_MIB}M`);
@@ -1468,7 +1484,7 @@ test.describe
         const started = Date.now();
         const run = await cli.run(['backup', 'snapshot', `${name}@${M1}`, '--read-bwlimit', '8M']);
         const seconds = (Date.now() - started) / 1000;
-        expect(run.code, `capped snapshot: ${bothChannels(run).slice(-800)}`).toBe(0);
+        expect(run.code, `capped snapshot: ${failureText(run, 800)}`).toBe(0);
         expect(
           seconds,
           `${CAP_FILL_MIB} MiB of data at ${CAP_BYTES_PER_S} B/s took ${seconds}s; record: ${run.stdout.slice(-2500)}`
@@ -1499,7 +1515,7 @@ test.describe
       test('E3a/b. an INT-interrupted download leaves no .snapshot-*; the rerun and an upload --as are byte-identical', async () => {
         const dir = mkdtempSync(path.join(os.tmpdir(), 'e2e-bdl-'));
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', IMG_NAME, '-y']);
+          await cli.run(['repo', 'delete', IMG_NAME, '--now', '-y']);
         });
         await provisionRepo(cli, w1, IMG_NAME, M1, '256M');
 
@@ -1527,9 +1543,9 @@ test.describe
         expect(left, 'an interrupted download left a .snapshot-* on the machine').toEqual([]);
 
         const rerun = await cli.run(['backup', 'download', `${IMG_NAME}@${M1}`, '--to', dir]);
-        expect(rerun.code, `rerun: ${bothChannels(rerun).slice(-800)}`).toBe(0);
+        expect(rerun.code, `rerun: ${failureText(rerun, 800)}`).toBe(0);
         const down = await cli.run(['repo', 'down', `${IMG_NAME}@${M1}`]);
-        expect(down.code, `repo down: ${bothChannels(down).slice(-400)}`).toBe(0);
+        expect(down.code, `repo down: ${failureText(down, 400)}`).toBe(0);
         const guid = repoIdentity(cli, IMG_NAME).guid;
         const machineSha = await imageSha(w1, guid);
         const found = execFileSync('find', [dir, '-name', `${IMG_NAME}.*.img`, '-type', 'f'], {
@@ -1547,11 +1563,11 @@ test.describe
         );
 
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', IMG_COPY, '-y']);
+          await cli.run(['repo', 'delete', IMG_COPY, '--now', '-y']);
         });
         // No --up here: mounting rewrites the btrfs superblock inside the LUKS image, so a hash taken after the repo came up differs from the source whatever the upload did (measured: the sha after `--up` differed). The copy is hashed as uploaded, then brought up.
         const up = await cli.run(['backup', 'upload', file, '--to', M1, '--as', IMG_COPY]);
-        expect(up.code, `upload --as: ${bothChannels(up).slice(-800)}`).toBe(0);
+        expect(up.code, `upload --as: ${failureText(up, 800)}`).toBe(0);
         const copy = repoIdentity(cli, IMG_COPY);
         expect(copy.guid, 'upload --as kept the source GUID').not.toBe(guid);
         expect(await imageSha(w1, copy.guid), 'the uploaded copy differs from the source').toBe(
@@ -1560,10 +1576,10 @@ test.describe
         // `repo up` cannot stand in for `--up`: the copy has no licence until the upload's own deploy step files one, so a second upload carries the "comes up" half.
         const IMG_UP = `${IMG_COPY}-up`;
         cleanup.push(async () => {
-          await cli.run(['repo', 'delete', IMG_UP, '-y']);
+          await cli.run(['repo', 'delete', IMG_UP, '--now', '-y']);
         });
         const upped = await cli.run(['backup', 'upload', file, '--to', M1, '--as', IMG_UP, '--up']);
-        expect(upped.code, `upload --as --up: ${bothChannels(upped).slice(-3000)}`).toBe(0);
+        expect(upped.code, `upload --as --up: ${failureText(upped, 3000)}`).toBe(0);
       });
 
       test('E3c. a kill -9 of export leaves a stale transfer that prune removes, and prune spares a held .lock', async () => {
@@ -1606,7 +1622,7 @@ test.describe
             '.snapshot-'
           );
           const pruned = await cli.run(['machine', 'prune', M1]);
-          expect(pruned.code, `machine prune: ${bothChannels(pruned).slice(-600)}`).toBe(0);
+          expect(pruned.code, `machine prune: ${failureText(pruned, 600)}`).toBe(0);
           expect(await snapshotDirs(), 'prune left the stale snapshot').toEqual([]);
           const lock = await w1.executeViaBridge(
             `sudo test -e "${lockPath}" && echo kept || echo gone`

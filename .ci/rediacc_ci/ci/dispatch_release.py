@@ -7,7 +7,7 @@ none of it is restated here.
 
 LIVE CALLERS. This module IS the release decider CI runs; the bash twin is deleted. `--decide-only` runs once, as the child `rediacc_ci.ci.initialize.release_decision` starts in initialize step 6b (056fe87b6), and `.github/workflows/ci.yml`'s `finalize-release-sentinel` runs `python3 -m rediacc_ci.ci.dispatch_release --dispatch-only` after the seal, reading initialize's decision rather than deciding again. `check:ci-release-bump-skip`, `test_gate_dispatch_release.py` and `test_ci_initialize.py` drive this module; `test_ci_dispatch_release.py` holds it to the twin's frozen golden.
 
-Ledger: `.ci/shadow/w7p6-dispatch-release.observations.jsonl` (`npx tsx scripts/lib/shadow-gate.ts --pair w7p6-dispatch-release --assert --k 5`).
+Ledger: the ledger (deleted in commit:936280cd35).
 
 -----------------------------------------------------------------------------
 DEFECT A, FIXED (2026-10-07): THE TWIN'S `2>&1` MADE gh's STDERR INTO DATA
@@ -63,6 +63,7 @@ Exit: 0 whether it dispatched or skipped, 1 on a missing required variable or an
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -73,6 +74,10 @@ from rediacc_ci.core import gh_retry
 # `SKIP_LABEL='bump-none'` (twin :86). The label's meaning lives in
 # `.github/labels.yml` and the reviewer's pr-labels vocabulary.
 SKIP_LABEL = "bump-none"
+# The word in the subject of a commit that goes to `main` directly, with no pull request to carry the label: its checks run and it earns no release (operator ruling ASKED:2026-12-30T08:35Z). `[skip ci]` is no substitute, since it skips the checks too.
+NO_RELEASE_TAG = "[no release]"
+# GitHub cuts the list of commits in the event of a long push. A list this long may be cut, so it withholds no release.
+CUT_COMMITS = 20
 
 # `STABLE_LABEL='release'` (twin :87). Operator ruling 2026-09-30: a merged PR carrying it (and not bump-none) publishes to edge AND stable, skipping the 7-day soak -- the same cd-release-edge run a manual dispatch with `publish_stable: true` starts. Matched exactly like SKIP_LABEL, so `release-notes` and `prerelease` do not count.
 STABLE_LABEL = "release"
@@ -168,6 +173,25 @@ def run_gh_pulls(repository: str, sha: str) -> tuple[int, str, str]:
     return 0, result.stdout_raw.rstrip("\n"), result.stderr.strip(POSIX_SPACE)
 
 
+def pushed_subjects() -> list[str]:
+    """The subject of every commit of the push that started this run, from the event GitHub hands over; empty when it cannot be read or names none."""
+    path = os.environ.get("GITHUB_EVENT_PATH", "")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            commits = json.load(fh)["commits"]
+        return [str(commit["message"]).split("\n", 1)[0] for commit in commits]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def is_push_without_release() -> bool:
+    """Whether every commit of this push says NO_RELEASE_TAG in its subject. One commit without it, or an event that cannot be read, releases as before."""
+    subjects = pushed_subjects()
+    return 0 < len(subjects) < CUT_COMMITS and all(
+        NO_RELEASE_TAG in subject.lower() for subject in subjects
+    )
+
+
 def decide(repository: str, sha: str) -> tuple[bool, str]:
     """Does this commit earn a release, and does it go to stable too?
 
@@ -198,6 +222,15 @@ def decide(repository: str, sha: str) -> tuple[bool, str]:
         return True, ""
 
     if not rows.strip(POSIX_SPACE):
+        if is_push_without_release():
+            log.info(
+                "release SKIPPED: every commit of this push to main says '%s'" % NO_RELEASE_TAG
+            )
+            print(
+                "::notice title=Release skipped::%s went to main directly with %s, so it earns no "
+                "release. It ships with the next release." % (short_sha(sha), NO_RELEASE_TAG)
+            )
+            return False, ""
         log.info(
             "no merged PR contains %s (direct push, or the API knows of none); dispatching"
             % short_sha(sha)

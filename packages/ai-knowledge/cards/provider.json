@@ -1,0 +1,80 @@
+{
+  "provider add": {
+    "purpose": "Adds a cloud provider; the API token is read from the environment variable named by --token-env or a hidden terminal prompt, never put on the command line. An AI agent and a served request may not set --source.",
+    "for": ["add a cloud provider", "connect a provider"],
+    "notFor": [],
+    "questions": [
+      "add a cloud provider",
+      "connect a provider",
+      "register a cloud account",
+      "configure a provider",
+      "set up a provider for provisioning"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Adds a cloud provider. Give the API token through --token-env or the hidden prompt, never as an argument. An AI agent may not set source; it names a known one with provider.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provider.ts",
+        "symbol": "commands.provider.add.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-recheck",
+      "at": "2026-12-25",
+      "sourceHash": "28d004df9a343907d1439f34cfdf34b2106d7936c6b89b77457888364ea7f717"
+    }
+  },
+  "provider list": {
+    "purpose": "Lists the configured cloud providers.",
+    "for": ["list providers", "which cloud providers are configured"],
+    "notFor": [],
+    "questions": [
+      "list providers",
+      "which cloud providers are configured",
+      "show the providers",
+      "what providers exist",
+      "configured cloud accounts"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the configured cloud providers.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provider.ts",
+        "symbol": "commands.provider.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-recheck",
+      "at": "2026-12-25",
+      "sourceHash": "28d004df9a343907d1439f34cfdf34b2106d7936c6b89b77457888364ea7f717"
+    }
+  },
+  "provider remove": {
+    "purpose": "Removes a cloud provider configuration.",
+    "for": ["remove a cloud provider", "delete a provider"],
+    "notFor": [],
+    "questions": [
+      "remove a cloud provider",
+      "delete a provider",
+      "forget a provider",
+      "disconnect a cloud account",
+      "drop a provider config"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes a cloud provider configuration.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provider.ts",
+        "symbol": "commands.provider.remove.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-recheck",
+      "at": "2026-12-25",
+      "sourceHash": "28d004df9a343907d1439f34cfdf34b2106d7936c6b89b77457888364ea7f717"
+    }
+  }
+}

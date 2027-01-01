@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 30
 language: pt
-sourceHash: "c544cf8514d36558"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "4c3c7484defc7ea3"
+sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
 ---
 
 Francamente, o `rdc` foi desenhado a pensar em agentes. Claude Code, Cursor, Cline: qualquer assistente de IA que chame `rdc` num subshell recebe saída JSON estruturada, erros legíveis por máquina e os controlos que se esperam para a gestão autónoma de infraestrutura Rediacc. Eis como funciona a integração.
@@ -28,7 +28,7 @@ A arquitetura da Rediacc é naturalmente compatível com agentes:
 
 ### 1. Template AGENTS.md / CLAUDE.md
 
-A forma mais rápida de começar. Copie o nosso [template AGENTS.md](/en/docs/agents-md-template) para a raiz do seu projeto:
+A forma mais rápida de começar. Copie o nosso [template AGENTS.md](/pt/docs/agents-md-template) para a raiz do seu projeto:
 
 - `CLAUDE.md` para o Claude Code
 - `.cursorrules` para o Cursor
@@ -77,12 +77,12 @@ As respostas de erro incluem os campos `retryable` e `guidance`:
 
 ## Segurança e Controlos
 
-O CLI não trata os agentes da mesma forma que um humano no terminal. As operações sensíveis requerem prova de que já conhece o estado atual (a flag `--current`), os fluxos de editor interativo são recusados por omissão, e cada recusa é registada em auditoria. A referência [Segurança e Controlos para Agentes de IA](/en/docs/ai-agents-safety) cobre a tabela completa de firewall, o modelo de knowledge-gate, o scope-override `REDIACC_ALLOW_CONFIG_EDIT`, e o registo de auditoria com cadeia de hashes.
+O CLI não trata os agentes da mesma forma que um humano no terminal. As operações sensíveis requerem prova do estado atual (a flag `--current`), as edições da configuração inteira são recusadas sem substituição, e cada recusa é registada em auditoria. A referência [Segurança e Controlos para Agentes de IA](/pt/docs/ai-agents-safety) cobre a tabela completa de firewall, o modelo de knowledge-gate, a regra de adesão explícita E teto de política, e o registo de auditoria com cadeia de hashes.
 
 ## Próximos Passos
 
-- [Segurança e Controlos para Agentes de IA](/en/docs/ai-agents-safety), O que os agentes podem e não podem fazer, knowledge-gate, registo de auditoria
-- [Guia de Configuração do Claude Code](/en/docs/ai-agents-claude-code), Configuração passo a passo do Claude Code
-- [Guia de Configuração do Cursor](/en/docs/ai-agents-cursor), Integração com o Cursor IDE
-- [Referência de Saída JSON](/en/docs/ai-agents-json-output), Documentação completa da saída JSON
-- [Template AGENTS.md](/en/docs/agents-md-template), Template de configuração de agente pronto a copiar
+- [Segurança e Controlos para Agentes de IA](/pt/docs/ai-agents-safety), O que os agentes podem e não podem fazer, knowledge-gate, registo de auditoria
+- [Guia de Configuração do Claude Code](/pt/docs/ai-agents-claude-code), Configuração passo a passo do Claude Code
+- [Guia de Configuração do Cursor](/pt/docs/ai-agents-cursor), Integração com o Cursor IDE
+- [Referência de Saída JSON](/pt/docs/ai-agents-json-output), Documentação completa da saída JSON
+- [Template AGENTS.md](/pt/docs/agents-md-template), Template de configuração de agente pronto a copiar

@@ -125,7 +125,7 @@
 
   <!-- ===================== RESULT BADGE ===================== -->
   <rect x="225" y="480" width="350" height="18" rx="9" fill="#556b2f" opacity="0.12"/>
-  <text x="400" y="493" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#556b2f">Query Time: 55s → 7s  |  8x Capacity</text>
+  <text x="400" y="493" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#556b2f">Read Queries Spread Over Three Copies</text>
 
   <!-- ===================== DECORATIVE CIRCLES ===================== -->
   <circle cx="50" cy="480" r="18" fill="#e0e0e0" opacity="0.35"/>

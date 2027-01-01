@@ -81,6 +81,21 @@ describe('backup strategy list', () => {
     }
   );
 
+  it.each([['list'], ['show', 'nightly'], ['show']])(
+    'backup strategy %s %s says in words that no machine runs a strategy',
+    async (...args) => {
+      mocks.machines = [{ name: 'm1', config: {} }];
+      await run(args.filter(Boolean));
+      expect(printedRows()[0]).toMatchObject({ enabled: true, machines: 'none (does not run)' });
+      mocks.machines = ['m1', 'm2'].map((name) => ({
+        name,
+        config: { backupStrategies: ['nightly'] },
+      }));
+      await run(args.filter(Boolean));
+      expect(printedRows()[0]).toMatchObject({ machines: 'm1,m2' });
+    }
+  );
+
   it('an empty list is [] under json, not prose on stderr alone', async () => {
     mocks.strategies = {};
     await run(['list']);

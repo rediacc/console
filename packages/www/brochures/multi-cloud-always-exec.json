@@ -1,0 +1,260 @@
+{
+  "title": "What if your cloud provider is down?",
+  "subtitle": "A second place for your applications, in plain words: what it takes, how to test it, and what to ask before you buy.",
+  "audience": "For owners and managers",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "two-providers.svg",
+      "alt": "Two providers side by side. At the first provider, your application runs. At the second provider, an encrypted copy waits. An arrow with the word copy goes from the first to the second. Below both is your side: the config with the keys, kept outside both providers. An arrow with a key goes from the config to each provider."
+    },
+    "heading": "In short",
+    "points": [
+      "If everything runs at one provider and this provider has a problem, your applications and your backups can stop together.",
+      "With Rediacc, your team can keep an encrypted copy of an application at a second provider, and start it there.",
+      "The switch is not automatic. A person decides and starts it. The newest changes can be lost.",
+      "A copy that nobody has tested is only a hope. Ask your team for one test and its result.",
+      "A second place costs money and work. Begin with the application that your company needs most."
+    ]
+  },
+  "pages": [
+    {
+      "title": "One provider, one point of failure",
+      "lead": "The question is what your company does on the day when the provider does not work.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "Two incidents and one gap",
+          "items": [
+            {
+              "value": "14½ hours",
+              "text": "passed between the start and the end of a disruption in one US region of Amazon Web Services (AWS), on 19 and 20 October 2025. [^aws]"
+            },
+            {
+              "value": "7½ hours",
+              "text": "passed between the start and the end of an incident at Google Cloud on 12 June 2025. Most products worked again after about 3 hours. [^google]"
+            },
+            {
+              "value": "39%",
+              "text": "of data center operators check the systemic risk that comes from other companies. [^uptime]"
+            }
+          ],
+          "after": "These are the times of the providers. Not every service failed all the time. The survey had 310 answers on this question. [^uptime] The report also says that outages at cloud and internet providers were below their average in 2025. [^uptime]"
+        },
+        {
+          "type": "text",
+          "title": "Think of a spare key",
+          "text": [
+            "A spare key for your office helps only if it is not inside the office. It is the same with a copy of your data. A copy at the same provider does not help when the provider itself is the problem. A spare key also has to fit, so somebody has to try it once."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "Where the copy is",
+              "text": "It should be at another company, with another login."
+            },
+            {
+              "title": "How old the copy is",
+              "text": "If a copy is made each night, the work of a day can be lost."
+            },
+            {
+              "title": "How long the switch takes",
+              "text": "Only a test gives you this number. Ask for it in hours, not in words."
+            },
+            {
+              "title": "Who does it",
+              "text": "At least two people should know the steps and have access."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says in the EU",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "Data Act, Article 25(2)",
+              "A contract for a cloud service must let you change to another provider or to your own hardware. The notice is two months at most. The change then takes 30 days at most, with exceptions. [^dataact]"
+            ],
+            [
+              "Data Act, Article 29(1)",
+              "From 12 January 2027, the provider may not charge for this change. Fees for moving the data out are included. [^dataact]"
+            ],
+            [
+              "NIS2, Article 21(2)(c)",
+              "Essential and important companies need measures for business continuity, such as backups and disaster recovery. [^nis2]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How it works with Rediacc",
+      "lead": "Rediacc runs your applications on servers that you choose. The servers can be at different providers.",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "From one place to two",
+          "items": [
+            "**Your team adds a second server.** You choose the provider and the country.",
+            "**The application is copied.** The application and its data are one encrypted package. It can go straight to the second server, or by a daily plan to a backup store.",
+            "**Your team tests the copy.** It starts the copy on the second server under another name. The real application goes on.",
+            "**On a bad day, a person switches.** Your team starts the newest copy and points your web address to the new server."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What it is good for",
+          "caption": "Three situations",
+          "head": ["Situation", "What your team can do", "What to know"],
+          "rows": [
+            [
+              "The provider has an outage for some hours",
+              "Wait, or start the copy at the second provider",
+              "The newest changes may be missing in the copy. Decide in advance after how many hours you switch"
+            ],
+            [
+              "You want to leave the provider",
+              "Move the application while it runs",
+              "It stops for a short time at the end. Both servers must work"
+            ],
+            [
+              "A server is lost",
+              "Restore the last copy on another server",
+              "Your team needs the keys. Keep them outside the first provider"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Decide these things before the outage",
+          "text": "Who may decide on the switch? After how many hours? What do customers and staff hear in this time? How do you go back when the first provider works again? These are questions for the management, not for the software."
+        },
+        {
+          "type": "list",
+          "title": "Four tasks for your company",
+          "items": [
+            "Write a list of your applications. Mark the one that must come back first.",
+            "Ask for each one: where does it run, and where is its copy?",
+            "Let your team do one test at a second provider. Ask for the date, the time it took and what was missing.",
+            "Repeat the test on a fixed day, and after each large change."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What this does not do",
+          "items": [
+            "**It does not switch by itself.** Rediacc does not watch your provider and does not start the copy for you.",
+            "**It does not save the last minutes.** Changes after the last copy can be lost.",
+            "**It does not copy everything that you rent.** A database or mail service that the provider runs for you needs another plan.",
+            "**It also depends on us.** To start a copy at a new place, your team needs our account service. It runs at Cloudflare, a US company. You can also run it on your own server.",
+            "**It costs extra.** You pay for a second server and storage. The Free plan does not include our store. Outgoing data may cost extra too.",
+            "**It does not bring back a lost key.** The copy is encrypted. Without the key, nobody can open it.",
+            "**It does not fulfil a law for you.** Ask your adviser in which countries your data may be."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "intro": "Ask for the answers in writing.",
+          "items": [
+            {
+              "question": "If our provider is down today, what works tomorrow?",
+              "why": "Ask for a list, application by application."
+            },
+            {
+              "question": "To which other providers can we restore?",
+              "why": "Backing up from a place is not restoring to it."
+            },
+            {
+              "question": "When was the last test with our data?",
+              "why": "Ask for the date and the result on paper."
+            },
+            {
+              "question": "How much work can we lose?",
+              "why": "The answer is a time, for example one day."
+            },
+            {
+              "question": "Which of your own services must work for this?",
+              "why": "A vendor can have an outage too."
+            },
+            {
+              "question": "What does it cost to leave you?",
+              "why": "Ask about fees, formats and time."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Where to read more",
+          "items": [
+            "[How backups go to more than one place](${WK_SITE_ORIGIN}/en/docs/backup-destinations)",
+            "[How to move an application to another server](${WK_SITE_ORIGIN}/en/docs/repositories-migrate)",
+            "[What our hosted web console opens while it works](${WK_SITE_ORIGIN}/en/docs/security-model-console)",
+            "[How to leave Rediacc with your data and keys](${WK_SITE_ORIGIN}/en/docs/leaving-rediacc)"
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "aws",
+      "title": "Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region",
+      "publisher": "Amazon Web Services",
+      "year": "2025",
+      "url": "https://aws.amazon.com/message/101925/",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "google",
+      "title": "Google Cloud Service Health, incident of 12 June 2025: Multiple GCP products are experiencing Service issues",
+      "publisher": "Google Cloud",
+      "year": "2025",
+      "url": "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "uptime",
+      "title": "Annual outage analysis 2026",
+      "publisher": "Uptime Institute",
+      "year": "2026",
+      "place": "pages 14 and 25",
+      "url": "https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2026.AnnualOutageAnalysis.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dataact",
+      "title": "Regulation (EU) 2023/2854, Data Act",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2023",
+      "place": "Articles 2, 25 and 29",
+      "url": "https://eur-lex.europa.eu/eli/reg/2023/2854/oj/eng",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

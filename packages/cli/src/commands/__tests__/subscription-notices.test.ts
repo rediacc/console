@@ -1,5 +1,5 @@
 /**
- * `subscription notices`: the listing window, paging, the names joined from the local config, the
+ * `notices`: the listing window, paging, the names joined from the local config, the
  * read marks, and the no-token refusal.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,11 +22,20 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 
 const tokenKind = vi.hoisted(() => ({ value: 'ready' }));
-vi.mock('../../services/account/subscription-auth.js', () => ({
-  getSubscriptionTokenState: () => ({ kind: tokenKind.value, token: {} }),
-  getSubscriptionScopeMismatch: () => null,
-  getSubscriptionServerUrl: () => 'http://localhost',
-}));
+// The real normalizeServerUrl stays (review f59196fc.2): the portal URL under test is built by it, so a change to it fails here.
+vi.mock('../../services/account/subscription-auth.js', async (importActual) => {
+  const actual = await importActual<typeof import('../../services/account/subscription-auth.js')>();
+  return {
+    normalizeServerUrl: actual.normalizeServerUrl,
+    getSubscriptionTokenState: () => ({
+      kind: tokenKind.value,
+      token: {},
+      serverUrl: 'https://portal.example/',
+    }),
+    getSubscriptionScopeMismatch: () => null,
+    getSubscriptionServerUrl: () => 'http://localhost',
+  };
+});
 const mockConfig = vi.hoisted(() => ({ value: null as unknown }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
@@ -98,7 +107,7 @@ function printedRows(): Record<string, unknown>[] {
   return mockPrint.mock.calls[0][0] as Record<string, unknown>[];
 }
 
-describe('subscription notices', () => {
+describe('notices', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
@@ -235,6 +244,198 @@ describe('subscription notices', () => {
       'commands.subscription.notices.summary.termsNotice:{"version":"2026-11","date":"2026-12-01"}'
     );
     expect(summaries[1]).toBe('brand_new_kind');
+  });
+
+  it.each([
+    ['warning', 'warning'],
+    ['level_capped', 'levelCapped'],
+    ['refused', 'refused'],
+  ])('summarizes a forensics_quota notice in the %s state', async (state, key) => {
+    respondWith([
+      {
+        notices: [
+          notice('f1', 1, {
+            kind: 'forensics_quota',
+            payload: { state, usedBytes: 8.5e9, quotaBytes: 10e9, lockedBytes: 6e9 },
+          }),
+        ],
+        nextCursor: null,
+      },
+    ]);
+    await executeSubscriptionNotices();
+    expect(printedRows()[0].summary).toBe(
+      `commands.subscription.notices.summary.forensicsQuota.${key}:{"used":"8.5","quota":"10.0","locked":"6.0"}`
+    );
+  });
+
+  it('prints the bare kind for a forensics_quota notice with a state it does not know (control)', async () => {
+    respondWith([
+      {
+        notices: [notice('f2', 1, { kind: 'forensics_quota', payload: { state: 'novel' } })],
+        nextCursor: null,
+      },
+    ]);
+    await executeSubscriptionNotices();
+    expect(printedRows()[0].summary).toBe('forensics_quota');
+  });
+
+  it.each([
+    ['service', 'serviceIncident.notification'],
+    ['maintenance', 'providerNotice.maintenance'],
+    ['location_change', 'providerNotice.locationChange'],
+    ['material_development', 'providerNotice.materialDevelopment'],
+    ['security', 'securityIncident.notification'],
+  ])('names a %s message of the provider as what it is', async (incidentKind, key) => {
+    const payload = {
+      incidentId: 'inc-1',
+      incidentKind,
+      stage: 'notification',
+      publishedAt: '2026-11-25T10:00:00.000Z',
+    };
+    respondWith([
+      {
+        notices: [notice('s1', 1, { kind: 'security_incident', severity: 'info', payload })],
+        nextCursor: null,
+      },
+    ]);
+    await executeSubscriptionNotices();
+    expect(printedRows()[0].summary).toBe(
+      `commands.subscription.notices.summary.${key}:{"date":"2026-11-25"}`
+    );
+  });
+
+  it.each([
+    ['early_warning', 'earlyWarning'],
+    ['notification', 'notification'],
+    ['final', 'final'],
+  ])('summarizes a security_incident notice in the %s stage', async (stage, key) => {
+    respondWith([
+      {
+        notices: [
+          notice('s1', 1, {
+            kind: 'security_incident',
+            severity: 'critical',
+            payload: { incidentId: 'inc-1', stage, publishedAt: '2026-11-25T10:00:00.000Z' },
+          }),
+        ],
+        nextCursor: null,
+      },
+    ]);
+    await executeSubscriptionNotices();
+    expect(printedRows()[0].summary).toBe(
+      `commands.subscription.notices.summary.securityIncident.${key}:{"date":"2026-11-25"}`
+    );
+  });
+
+  it.each([
+    [false, 'live'],
+    [true, 'delayed'],
+  ])(
+    'summarizes a forensics_anomaly notice (delayed=%s) with the timeline path',
+    async (delayed, key) => {
+      respondWith([
+        {
+          notices: [
+            notice('a1', 1, {
+              kind: 'forensics_anomaly',
+              severity: 'warning',
+              payload: {
+                repoGuid: 'aaaaaaaa-1111-4111-8111-111111111111',
+                detector: 'spike',
+                findingId: 'f-1',
+                detectedAt: '2026-11-25T10:00:00.000Z',
+                delayed,
+                source: 'machine',
+                reasonFeatures: ['file_writes'],
+              },
+            }),
+          ],
+          nextCursor: null,
+        },
+      ]);
+      await executeSubscriptionNotices();
+      const path =
+        '/account/console/forensics?repo=aaaaaaaa-1111-4111-8111-111111111111&from=2026-11-25T09%3A00%3A00.000Z&to=2026-11-25T11%3A00%3A00.000Z';
+      expect(printedRows()[0].summary).toBe(
+        `commands.subscription.notices.summary.forensicsAnomaly.${key}:${JSON.stringify({ detector: 'spike', repo: 'aaaaaaaa', date: '2026-11-25', path })}`
+      );
+    }
+  );
+
+  it.each([
+    [
+      true,
+      'self',
+      { date: '2026-11-29', url: 'https://portal.example/account/config-storage/keys' },
+    ],
+    [false, 'other', { who: 'owner@example.com', date: '2026-11-29' }],
+  ] as const)(
+    'summarizes a config_recovery_unlock notice (self=%s): the actor gets the page that replaces the code',
+    async (self, key, shown) => {
+      respondWith([
+        {
+          notices: [
+            notice('r1', 1, {
+              kind: 'config_recovery_unlock',
+              severity: 'warning',
+              payload: {
+                storeId: 's1',
+                actorUserId: 'u1',
+                actorEmail: 'owner@example.com',
+                startedAt: '2026-11-29T17:30:00.000Z',
+                confirmedAt: null,
+                self,
+              },
+            }),
+          ],
+          nextCursor: null,
+        },
+      ]);
+      await executeSubscriptionNotices();
+      expect(printedRows()[0].summary).toBe(
+        `commands.subscription.notices.summary.configRecoveryUnlock.${key}:${JSON.stringify(shown)}`
+      );
+    }
+  );
+
+  it.each([
+    ['repoGuid', { detectedAt: '2026-11-25T10:00:00.000Z' }, { repo: '-', date: '2026-11-25' }],
+    [
+      'detectedAt',
+      { repoGuid: 'aaaaaaaa-1111-4111-8111-111111111111' },
+      { repo: 'aaaaaaaa', date: '-' },
+    ],
+  ])(
+    'prints a "-" timeline path when a forensics_anomaly notice lacks its %s',
+    async (_missing, payload, shown) => {
+      respondWith([
+        {
+          notices: [
+            notice('a2', 1, {
+              kind: 'forensics_anomaly',
+              severity: 'warning',
+              payload: { detector: 'spike', delayed: false, ...payload },
+            }),
+          ],
+          nextCursor: null,
+        },
+      ]);
+      await executeSubscriptionNotices();
+      expect(printedRows()[0].summary).toBe(
+        `commands.subscription.notices.summary.forensicsAnomaly.live:${JSON.stringify({ detector: 'spike', ...shown, path: '-' })}`
+      );
+    }
+  );
+
+  it('prints the bare kind for a security_incident notice with a stage it does not know (control)', async () => {
+    respondWith([
+      {
+        notices: [notice('s2', 1, { kind: 'security_incident', payload: { stage: 'novel' } })],
+        nextCursor: null,
+      },
+    ]);
+    await executeSubscriptionNotices();
+    expect(printedRows()[0].summary).toBe('security_incident');
   });
 
   it('prints a line, not an empty table, when there are no notices', async () => {

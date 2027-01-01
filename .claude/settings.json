@@ -33,11 +33,21 @@
         ]
       },
       {
-        "matcher": "^(Agent|Task)$",
+        "matcher": "^(Agent|Task|SendMessage)$",
         "hooks": [
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/chain-head.sh\" pre-agent",
+            "timeout": 180
+          }
+        ]
+      },
+      {
+        "matcher": "^Yield$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/chain-head.sh\" pre-yield",
             "timeout": 180
           }
         ]
@@ -50,7 +60,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/chain-head.sh\" post-bash",
-            "timeout": 390
+            "timeout": 840
           }
         ]
       },
@@ -59,7 +69,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/rediacc_hooks/lifecycle.py\" post-tool",
-            "timeout": 105
+            "timeout": 420
           }
         ]
       }
@@ -70,7 +80,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/context/precompact-floor.py\"",
-            "timeout": 45
+            "timeout": 120
           }
         ]
       }
@@ -134,7 +144,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/rediacc_hooks/lifecycle.py\" post-compact",
-            "timeout": 195
+            "timeout": 510
           }
         ]
       }
@@ -145,7 +155,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/rediacc_hooks/lifecycle.py\" session-start",
-            "timeout": 190
+            "timeout": 510
           }
         ]
       }

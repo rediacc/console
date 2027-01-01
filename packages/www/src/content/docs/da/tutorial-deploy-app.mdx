@@ -1,0 +1,58 @@
+---
+title: "Udrul din første app"
+description: "Få en containeriseret app op at køre fra en indbygget skabelon med `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: da
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Udrul din første app](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Udrul din første app
+
+Du har et tomt repository. `rdc` leveres med indbyggede skabeloner, så du kan starte rigtige apps uden at skrive en `docker-compose` fra bunden. Vælg en skabelon, anvend den, og kør den.
+
+## Vælg, anvend, kør
+
+![Vælg en skabelon, anvend den, kør den](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Trin 1: Vælg
+
+<TutorialStep number={1} />
+
+Du finder færdige opsætninger til almindelige apps: Postgres, Redis, webservere og flere.
+
+## Trin 2: Anvend
+
+<TutorialStep number={2} />
+
+Færdig. Det kopierer skabelonens filer ind i repoet.
+
+## Trin 3: Se, hvad der kom
+
+<TutorialStep number={3} />
+
+To filer: `docker-compose.yml`, der beskriver containerne, og `Rediaccfile`, der definerer, hvad der sker, når appen starter og stopper (dens livscyklus-hooks `up` og `down`). `2>/dev/null` skjuler forbindelsesloggene, så kun fillisten vises.
+
+## Trin 4: Kør
+
+<TutorialStep number={4} />
+
+CLI'en starter containerne, monterer det krypterede volumen og sætter en isoleret Docker-daemon op til dette repo. (Er du allerede inde i repoets sandbox via VS Code? `renet dev up` er et tilsvarende alternativ inde i sandboxen.)
+
+## Trin 5: Kontrollér
+
+<TutorialStep number={5} />
+
+`docker ps` viser her kun containerne i dette repo. Andre repos på samme server kører separate Docker-daemoner: deres containere er helt usynlige herfra. Den isolation er hele pointen: test frit uden at røre nabotjenester.
+
+---
+
+Næste: [Arbejd med dit repository](/da/docs/tutorial-work-with-repo).

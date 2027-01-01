@@ -1,6 +1,6 @@
 ---
 title: "Eksperimentaalsed VM-id ülevaade"
-description: "Valmistage ette kohalikud VM-klastrid arenduseks ja testimiseks rdc ops abil ühe käsuga."
+description: "Loo kohalik VM-klaster arenduseks ja testimiseks käsuga rdc ops."
 category: "Concepts"
 tags:
   - operations
@@ -8,200 +8,90 @@ tags:
 subcategory: platform
 order: 2
 language: et
-sourceHash: 09ece14d321dbf61
-sourceCommit: c23b70c95203ed4efb97bc26bf4fe289df0d54fb
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Eksperimentaalsed VM-id
 
-Valmistage ette kohalikud VM-klastrid oma tööjaamas arenduseks ja testimiseks, ilma väliste pilveteenuse pakkujateta.
+`rdc ops` loob töökohas väikese virtuaalmasinate klastri. See ei vaja pilveteenuse pakkujat ja kasutab sama infrastruktuuri nagu CI integratsioonitestid. Tüüpilised kasutused on platvormi proovimine eraldatuna, hoidla seadistuse silumine ja testide kohalik käivitamine.
 
-## Nõuded
+## Platvormi tugi
 
-`rdc ops` töötab **kohaliku adapteri** kaudu.
+| Platvorm | Taustaprogramm | Olek |
+|---|---|---|
+| Linux x86_64 | KVM (libvirt) | Testitud CI-s |
+| macOS Intel | QEMU koos HVF-iga | Testitud CI-s |
+| Linux ARM64 | KVM (libvirt) | Toetatud, CI-s testimata |
+| macOS Apple Silicon | QEMU koos HVF-iga | Toetatud, CI-s testimata |
+| Windows | Hyper-V | Planeeritud |
 
-```bash
-rdc ops check
-```
+KVM VM-id kasutavad sillatud võrgundust ja saavad otse IP-d aadressidel `192.168.111.x`. macOS-is kasutab QEMU kasutajarežiimi võrgundust ja SSH käib edastatud localhosti portide kaudu.
 
-## Ülevaade
+## Seadistamine
 
-`rdc ops` käsud võimaldavad teil luua ja hallata eksperimentaalseid VM-klastreid kohapeal. See on sama infrastruktuur, mida CI konveier kasutab integratsioonitestide jaoks, nüüd saadaval praktiliseks katsetamiseks.
+1. Paigalda eeltingimused või järgi allolevaid käsitsi samme:
 
-Kasutusjuhtumid:
-- Rediacci juurutuste testimine ilma väliste VM-teenuse pakkujateta (Linode, Vultr jne)
-- Hoidlakonfiguratsioonide arendamine ja silumine kohapeal
-- Platvormi õppimine täielikult isoleeritud keskkonnas
-- Integratsioonitestide käitamine oma tööjaamas
+   ```bash
+   rdc ops setup
+   ```
 
-## Platvormide tugi
+   Käsitsi Linuxis: `sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io`, seejärel `sudo systemctl enable --now libvirtd`. macOS-is: `brew install qemu cdrtools`.
 
-| Platvorm | Arhitektuur | Taustarakendus | Olek |
-|----------|-------------|---------|--------|
-| Linux | x86_64 | KVM (libvirt) | Testitud CI-s |
-| macOS | Intel | QEMU + HVF | Testitud CI-s |
-| Linux | ARM64 | KVM (libvirt) | Toetatud (CI-s testimata) |
-| macOS | ARM (Apple Silicon) | QEMU + HVF | Toetatud (CI-s testimata) |
-| Windows | x86_64 / ARM64 | Hyper-V | Kavandatud |
+2. Kontrolli neid. Käsk teatab iga eeltingimuse läbimisest või ebaõnnestumisest:
 
-**Linux (KVM)** kasutab libvirti natiivseks riistvara virtualiseerimiseks sillatud võrgustikuga.
+   ```bash
+   rdc ops check
+   ```
 
-**macOS (QEMU)** kasutab QEMU-t koos Apple'i hüpervisori raamistikuga (HVF) natiivse jõudlusele lähedase töö jaoks, kasutajarežiimi võrgustiku ja SSH-pordi suunamisega.
-
-**Windowsi (Hyper-V)** tugi on kavandatud. Vaadake üksikasju [probleem #380](https://github.com/rediacc/console/issues/380). Nõuab Windows Pro/Enterprise.
-
-## Eeltingimused ja seadistamine
-
-### Linux
+## Klastri loomine ja kasutamine
 
 ```bash
-# Installi eeltingimused automaatselt
-rdc ops setup
-
-# Või käsitsi:
-sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io
-sudo systemctl enable --now libvirtd
+rdc ops up --basic                 # minimal cluster: bridge + 1 worker
+rdc ops status                     # VM status
+rdc ops ssh --vm-id 1              # shell on the bridge
+rdc ops ssh --vm-id 1 -c hostname  # run one command
+rdc ops down                       # destroy all VMs
 ```
 
-### macOS
+Täielik `rdc ops up` loob silla (ID 1) ja kaks töölist (ID-d 11 ja 12). `--basic` loob ainult silla ja esimese töölise.
 
-```bash
-# Installi eeltingimused automaatselt
-rdc ops setup
+## Käsu `rdc ops up` valikud
 
-# Või käsitsi:
-brew install qemu cdrtools
-```
+| Valik | Mõju |
+|---|---|
+| `--basic` | Sild ja üks töölane |
+| `--lite` | Jäta VM-ide loomine vahele, seadista ainult SSH-võtmed |
+| `--force` | Loo olemasolevad VM-id uuesti |
+| `--parallel` | Loo VM-id paralleelselt |
+| `--skip-orchestration` | Ainult VM-id, ilma Rediacci teenusteta |
+| `--backend <kvm\|qemu>` | Kirjuta tuvastatud taustaprogramm üle |
+| `--os <name>` | OS-i tõmmis, vaikimisi `ubuntu-24.04` |
+| `--debug` | Sõnaohtlik väljund |
 
-### Kontrolli seadistust
+## VM-i suurus
 
-```bash
-rdc ops check
-```
+Sillal on 1 CPU, 1024 MB RAM ja 8 GB ketas. Töölistel on vaikimisi 2 CPU-d, 4096 MB ja 16 GB. Need muutujad kirjutavad töölise suuruse üle:
 
-See käivitab platvormispetsiifilised kontrollid ja teatab iga eeltingimuse läbimisest/ebaõnnestumisest.
+| Muutuja | Vaikimisi | Tähendus |
+|---|---|---|
+| `VM_CPU` | 2 | Protsessori tuumi töölise kohta |
+| `VM_RAM` | 4096 | RAM MB-des töölise kohta |
+| `VM_DSK` | 16 | Ketas GB-des töölise kohta |
+| `VM_NET_BASE` | `192.168.111` | Võrgu eesliide (ainult KVM) |
+| `RENET_DATA_DIR` | Peidetud kaust kodukataloogis | VM-ketaste ja seadistuse asukoht |
 
-## Kiirstart
+## Probleemide lahendamine
 
-```bash
-# 1. Kontrolli eeltingimusi
-rdc ops check
+Lisa mis tahes käsule `--debug` sõnaohtliku väljundi jaoks.
 
-# 2. Valmista ette minimaalne klaster (sild + 1 töötaja)
-rdc ops up --basic
+- **KVM pole saadaval:** kontrolli, et `/dev/kvm` on olemas, luba püsivaras virtualiseerimine ja laadi `kvm_intel` või `kvm_amd` käsuga `modprobe`.
+- **libvirtd ei tööta:** `sudo systemctl enable --now libvirtd`.
+- **QEMU puudub macOS-is:** `brew install qemu cdrtools`.
+- **VM-id ei käivitu:** kontrolli vaba ruumi kettal, millel asuvad VM-kettad (vaikimisi kodukataloogi ketas), käivita `rdc ops check`, seejärel `rdc ops down` ja `rdc ops up --force`.
 
-# 3. Kontrolli VM-i olekut
-rdc ops status
+## Seotud
 
-# 4. SSH silla VM-i
-rdc ops ssh --vm-id 1
-
-# 4b. Või käivita käsk otse
-rdc ops ssh --vm-id 1 -c hostname
-
-# 5. Lammuta
-rdc ops down
-```
-
-## Klastri koosseis
-
-Vaikimisi valmistab `rdc ops up` ette:
-
-| VM | ID | Roll |
-|----|-----|------|
-| Sild | 1 | Peamine sõlm, käitab Rediacci sillateenus |
-| Töötaja 1 | 11 | Töötajasõlm hoidlate juurutuste jaoks |
-| Töötaja 2 | 12 | Töötajasõlm hoidlate juurutuste jaoks |
-
-Kasutage `--basic` lippu, et valmistada ette ainult sild ja esimene töötaja (ID-d 1 ja 11).
-
-Kasutage `--skip-orchestration`, et valmistada ette VM-id ilma Rediacci teenuseid käivitamata, mis on kasulik VM-kihi isoleeritud testimiseks.
-
-## Konfiguratsioon
-
-Silla VM kasutab väiksemaid vaikeväärtusi kui töötaja VM-id:
-
-| VM roll | CPU-d | RAM | Ketas |
-|---------|------|-----|------|
-| Sild | 1 | 1024 MB | 8 GB |
-| Töötaja | 2 | 4096 MB | 16 GB |
-
-Keskkonna muutujad kirjutavad töötaja VM-i ressursid üle:
-
-| Muutuja | Vaikeväärtus | Kirjeldus |
-|----------|---------|-------------|
-| `VM_CPU` | 2 | CPU tuumad töötaja VM kohta |
-| `VM_RAM` | 4096 | RAM MB-des töötaja VM kohta |
-| `VM_DSK` | 16 | Ketta suurus GB-des töötaja VM kohta |
-| `VM_NET_BASE` | 192.168.111 | Võrgu alus (ainult KVM) |
-| `RENET_DATA_DIR` | ~/.renet | VM-ketaste ja konfiguratsiooni andmekataloog |
-
-## Käsuviide
-
-| Käsk | Kirjeldus |
-|---------|-------------|
-| `rdc ops setup` | Installi platvormieeltingimused (KVM või QEMU) |
-| `rdc ops check` | Kontrolli, kas eeltingimused on installitud ja töötavad |
-| `rdc ops up [options]` | Valmista ette VM-klaster |
-| `rdc ops down` | Hävita kõik VM-id ja puhasta |
-| `rdc ops status` | Näita kõigi VM-ide olekut |
-| `rdc ops ssh --vm-id <id> [command...]` | SSH VM-i või käivita sellel käsk |
-
-### `rdc ops up` valikud
-
-| Valik | Kirjeldus |
-|--------|-------------|
-| `--basic` | Minimaalne klaster (sild + 1 töötaja) |
-| `--lite` | Jäta VM-i ettevalmistamine vahele (ainult SSH-võtmed) |
-| `--force` | Sundige olemasolevate VM-ide taasloomisel |
-| `--parallel` | Valmistage VM-id ette paralleelselt |
-| `--skip-orchestration` | Ainult VM-id, Rediacci teenuseid ei käivitata |
-| `--backend <kvm\|qemu>` | Kirjutage automaatselt tuvastatud taustarakendus üle |
-| `--os <name>` | OS-i kujutis (vaikimisi: ubuntu-24.04) |
-| `--debug` | Detailne väljund |
-
-## Platvormide erinevused
-
-### Linux (KVM)
-- Kasutab libvirti VM-i elutsükli haldamiseks
-- Sillatud võrgustik, VM-id saavad IP-aadresse virtuaalvõrgus (192.168.111.x)
-- Otsene SSH VM-i IP-aadressidele
-- Nõuab `/dev/kvm` ja libvirtd teenust
-
-### macOS (QEMU + HVF)
-- Kasutab PID-failide kaudu hallatud QEMU protsesse
-- Kasutajarežiimi võrgustik SSH-pordi suunamisega (localhost:222XX)
-- SSH suunatud portide kaudu, mitte otseste IP-aadresside kaudu
-- Cloud-init ISO-d loodud `mkisofs` abil
-
-## Tõrkeotsing
-
-### Silumisrežiim
-
-Lisage `--debug` mis tahes käsule detailse väljundi saamiseks:
-
-```bash
-rdc ops up --basic --debug
-```
-
-### Levinud probleemid
-
-**KVM pole saadaval (Linux)**
-- Kontrollige, kas `/dev/kvm` eksisteerib: `ls -la /dev/kvm`
-- Lubage virtualiseerimise BIOS/UEFI-s
-- Laadige tuuma moodul: `sudo modprobe kvm_intel` või `sudo modprobe kvm_amd`
-
-**libvirtd ei tööta (Linux)**
-```bash
-sudo systemctl enable --now libvirtd
-```
-
-**QEMU ei leita (macOS)**
-```bash
-brew install qemu cdrtools
-```
-
-**VM-id ei käivitu**
-- Kontrollige kettaruumi `~/.renet/disks/` kaustas
-- Käitage `rdc ops check`, et kontrollida kõiki eeltingimusi
-- Proovige `rdc ops down` seejärel `rdc ops up --force`
+- [Nõuded](/et/docs/requirements)
+- [CLI ja serveriagent](/et/docs/cli-and-server-agent)
+- [Kubernetese klastrid](/et/docs/kubernetes-clusters)

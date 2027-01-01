@@ -5,6 +5,28 @@
  */
 import { CLI_TOOL, CLI_INSTALL, CLI_COMMANDS } from '../config/cli-reference';
 import { SITE_URL } from '../config/constants';
+import {
+  MACHINES_PER_LICENSE,
+  NEW_MACHINE_FREE_DAYS,
+  NEW_MACHINES_AT_ONCE_MAX,
+  PLAN_FLOATING_LICENCES,
+} from '@rediacc/shared/subscription/constants';
+import type { ListCurrency } from '@rediacc/shared/subscription/price-lists';
+import { moneyFormatter } from '../utils/money';
+import { planPriceCents } from './pricing-plans';
+import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
+
+// Every number below comes from the shared plan constants, never typed here.
+const price = (
+  code: 'PROFESSIONAL' | 'BUSINESS' | 'ENTERPRISE',
+  term: 'annual' | 'monthly',
+  currency: ListCurrency = 'usd'
+) =>
+  moneyFormatter('en', { currency: currency.toUpperCase() })(planPriceCents(code, term, currency) / 100);
+const perLicense = (code: 'PROFESSIONAL' | 'BUSINESS') =>
+  `${price(code, 'annual')}/year or ${price(code, 'monthly')}/month per license (${price(code, 'annual', 'eur')}/year or ${price(code, 'monthly', 'eur')}/month in Europe), each for ${MACHINES_PER_LICENSE} machines at the same time, ${PLAN_FLOATING_LICENCES[code].min} to ${PLAN_FLOATING_LICENCES[code].max} licenses`;
+const enterpriseFrom = PLAN_FLOATING_LICENCES.ENTERPRISE.min;
+const freeLicense = `Free license (no account): one repository of up to ${ONPREM_FREE_TIER_LIMITS.maxRepositorySizeGb} GB per free license, valid ${ONPREM_FREE_TIER_LIMITS.licenceValidityHours} hours and renewed automatically, up to ${ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine} per machine; fair use ${ONPREM_FREE_TIER_LIMITS.maxNewLicensesPerWindow} new free licenses per network every ${ONPREM_FREE_TIER_LIMITS.windowHours} hours`;
 
 interface Props {
   page: 'install' | 'pricing' | 'docs';
@@ -23,10 +45,15 @@ const content: Record<string, string> = {
   ].join('\n'),
   pricing: [
     'Rediacc: self-hosted infrastructure platform',
-    'Professional and Business plans include a 14-day free trial (credit card required at signup)',
-    'Professional: $49/month or $499/year. Business: $59/month or $599/year',
-    'Every self-serve plan includes one machine. Multi-machine Enterprise is sold through partners: contact us',
-    'Cancel during the trial (or later) to fall back to the free Community plan',
+    freeLicense,
+    'Free plan (free account): no payment details; backups go to your own storage',
+    `Professional: ${perLicense('PROFESSIONAL')}. Business: ${perLicense('BUSINESS')}`,
+    `A new machine is free for its first ${NEW_MACHINE_FREE_DAYS} days, as many at once as the plan covers, at most ${NEW_MACHINES_AT_ONCE_MAX}`,
+    'Professional is free for individuals, non-commercial use, education, open-source projects and organizations under 50 staff and under USD 500K revenue plus funding in the last 12 months (not government), for 12 months at a time',
+    'Startup programme: companies under 5 years old with up to USD 5M raised get 50% off Professional or Business for 24 months, then list price',
+    `Enterprise: list price ${price('ENTERPRISE', 'annual')}/year per license (${price('ENTERPRISE', 'annual', 'eur')} in Europe) before volume discount, ${enterpriseFrom} or more licenses. It comes from a certified partner in the customer's country, who sets their own prices, or directly from Rediacc: get an offer at ${SITE_URL}/en/pricing#quote`,
+    'List prices are for businesses, without VAT: in euros for the EU and some other European countries, in USD for everybody else. Private people can order Professional and Business in the countries that /en/availability shows; the total price, with tax where one is due, stands on the order page, and for EU countries also on the pricing page under "Private"',
+    'A cancelled paid plan falls back to the Free plan at the end of its billing period',
     `CLI tool: ${CLI_TOOL} (${CLI_INSTALL})`,
     `Full docs: ${SITE_URL}/llms-full.txt`,
   ].join('\n'),

@@ -38,7 +38,7 @@ Every command also supports `--help`:
 | `datastore` | Named, movable storage pools; instant fork | [datastore.md](datastore.md) |
 | `term` | SSH terminal access | [terminal.md](terminal.md) |
 | containers | High-level container commands | [execution.md](execution.md) |
-| `config remote` | Config sync to the account server | [config-storage.md](config-storage.md) |
+| `vault` | Config sync to the account server | [config-storage.md](config-storage.md) |
 
 ## Key patterns
 
@@ -80,49 +80,57 @@ rdc repo logs <app-name> -c <container-name> --lines 20
 
 For first-time setup (new VMs), see prerequisites in [ops.md](ops.md) and [config.md](config.md).
 
+## Quick-start: Bring an existing app into a repo
+
+`repo import-check` is the first step for an app that runs outside Rediacc. It only reads the source and runs none of the steps it prints.
+
+```bash
+rdc machine add <source> --ip <ip> --user <user>        # no `machine setup`: nothing is installed on a source
+rdc repo import-check -m <source> --to <machine> -o json      # or --path <dir> for a source tree, or neither for this computer
+```
+
+1. Read `data.apps[]`. `verdict` is `ready`, `needs-changes`, `needs-container`, `cannot-move` or `unknown`; `reasons[].code` and `changes[].code` are stable, the messages are English.
+2. Tell the user the verdicts and everything in `notSeen`. Never turn `unknown` into a guess: name what was missing.
+3. For `ready` and `needs-changes`, follow `plan.steps` in order. Write `plan.rediaccfile` as the Rediaccfile, make the `changes` in a copy of the compose file, and use `plan.compose` when the app has none.
+4. A step with `changesSource: true` stops or starts the app on the source. Ask the user before each one, and never copy a running database's files.
+5. A step with `agentOptIn: true` needs the human opt-in described under "Security". Ask for it, do not work around it.
+6. Secrets are reported by name only. Ask the user to put the values in place, and do not read them from the source.
+7. `needs-container` means an image and a compose file have to be made first. Then check the result with `--path`.
+8. A Windows machine is not inspected. Work through `checklist` with the user, and check each source tree with `--path`.
+
 ## Quick-start: Push a repo to another machine
 
 ```bash
 # Migration (same identity). A pushed copy lands on the target as a backup ARTIFACT,
 # so it is booted with `backup restore` — that is where --up lives; `repo push` has no --up.
 rdc repo push <repo> --to <target>
-rdc backup restore <repo> --as <repo> -m <target> --up
+rdc backup restore <repo>@<target> --as <repo> -m <target> --up
 
 # Independent fork to another machine (the fork inherits the parent's encryption key)
 rdc repo fork <repo> --tag <tag>
 rdc repo push <repo>:<tag> --to <target>
-rdc backup restore <repo>:<tag> --as <repo> -m <target> --up
+rdc backup restore <repo>:<tag>@<target> --as <repo> -m <target> --up
 ```
 
-## Quick-start: Live migration with CRIU
+## Quick-start: Copy or move to another machine
 
 ```bash
-# Checkpoint + push (captures process memory + disk state, source keeps running).
-# The checkpoint rides along with the artifact; `backup restore --up` boots from it.
-rdc repo push <repo> --to <target> --checkpoint
-rdc backup restore <repo> --as <repo> -m <target> --up
+# Push a copy; the source keeps running, and the copy starts from its disk.
+rdc repo push <repo> --to <target>
+rdc backup restore <repo>@<target> --as <repo> -m <target> --up
 
-# Or move the repo outright (two-phase, minimal downtime, placement follows)
-rdc repo migrate <repo> --to <target> --checkpoint
+# Or move the repo outright (two-phase, minimal downtime, placement follows).
+rdc repo migrate <repo> --to <target>
 ```
 
-## Quick-start: Same-machine fork with CRIU
+`--checkpoint` is not accepted in this version. The app starts from its disk.
+
+## Quick-start: Stop and start again
 
 ```bash
-# Fork with live state: app continues from checkpoint, DB starts fresh.
-# Forks are mounted automatically on first `repo up`; there is no separate `repo mount`.
-rdc repo fork <repo> --tag <tag> --checkpoint
-rdc repo up <repo>:<tag>
+rdc repo down <repo>    # Stops the app
+rdc repo up <repo>      # Starts from the disk
 ```
-
-## Quick-start: Save/restore (stop and resume later)
-
-```bash
-rdc repo down <repo> --checkpoint    # Saves state, stops
-rdc repo up <repo>                   # Auto-restores
-```
-
-Requires `rediacc.checkpoint=true` label on containers to checkpoint. See [backup.md](backup.md) for full CRIU details, label setup, and troubleshooting.
 
 ## Quick-start: Instant fork with Ceph (zero data transfer)
 
@@ -179,12 +187,14 @@ See [config.md](config.md) for full details.
 
 ## Security — Agent guards
 
-- **Fork-only mode** (default): AI agents can only modify fork repositories. Grand (original) repos are protected. To override, set `REDIACC_ALLOW_GRAND_REPO=<repo-name>`, a comma-separated list (`repo1,repo2`), or `REDIACC_ALLOW_GRAND_REPO=*` for all repos.
-- **MCP fork-only mode**: The MCP server (`rdc mcp serve`) runs in fork-only mode by default. Use `--allow-grand` flag to enable grand repo access.
+- **One decision, opt-in AND ceiling**: the CLI, the local MCP server (`rdc mcp serve`), the remote MCP server, `--proxy` and the web console ask one decision function. An agent acts only where BOTH the policy ceiling (org policy narrowed by team policy; owners and admins allowed, members not, when no policy record exists) AND a human opt-in allow it. Forks need no opt-in; grand (original) repos and cluster ops do. Refusals carry a stable code (`POLICY_DENIED`, `GRAND_REPO_DENIED`, `CLUSTER_OPS_DENIED`, `AGENT_OPT_IN_MISSING`, `FORK_BLOCKED`, `AGENT_BLOCKED`, `CONFIRMATION_REQUIRED`); branch on the code.
+- **Local opt-in**: `REDIACC_ALLOW_GRAND_REPO=<repo-name>`, a comma-separated list (`repo1,repo2`), or `*` for all repos, exported before the agent starts; the local MCP server's child `rdc` inherits it. **Remote opt-in**: the grant behind a remote MCP URL carries its own grand-repo and cluster opt-ins, set by a human in the account UI. Neither widens the policy ceiling.
+- **Destructive grand changes ask first**: an agent cleared for, say, `repo delete` on a grand gets `CONFIRMATION_REQUIRED`; ask the user, then retry (MCP: elicitation or the `confirm` argument; CLI: the user reruns with `--confirm-grand <repo>`).
+- **No whole-config edit**: `rdc config edit` (interactive, `--apply`, `--reveal`) is refused to agents with no override. Inspect with `rdc config edit --dump --redacted`; change one field with `rdc config field set --pointer <p> --current <old> --new <new>`, and a secret through stdin with `-` instead of the value. `--rotate-secret` and `config field rotate` count only for a human at a terminal.
 - **Per-repo SSH keys + server-side sandbox**: Each repo has its own SSH key with `command="renet sandbox-gateway <name>"` in `authorized_keys`. Every SSH session (term, VS Code, sync) is sandboxed server-side with Landlock filesystem restrictions, OverlayFS home overlay, and per-repo TMPDIR. Cross-repo access blocked by the kernel. `.envrc` auto-loaded for Docker access.
 - **Machine-level SSH**: Direct machine access (`rdc term connect <machine>`, where the target is a machine name rather than a repo ref) is blocked for agents unless `REDIACC_ALLOW_GRAND_REPO=*` is set. A comma-separated repo list does not unlock machine-level access, only `*` does (including `*` appearing inside a list such as `repo1,*,repo2`).
 - **Cluster/datastore verbs are blocked for agents**: `cluster create/destroy/scale/install/fork/migrate` and `datastore create/fork/...` need `REDIACC_ALLOW_CLUSTER_OPS=<cluster>`, a comma-separated list, or `*` (`*` is required for `cluster create` and datastore creation, which have no existing cluster yet). Note `repo create`/`repo migrate` sit behind `REDIACC_ALLOW_GRAND_REPO`, a SEPARATE variable, so infra work usually needs BOTH.
-- **The overrides are ANCESTRY-VERIFIED**: they must be exported in the terminal that LAUNCHES the agent session. An export from inside the session (or handed to a sub-agent) is rejected by design; do not retry or work around it. When a task needs a blocked verb, fail early with a message asking the operator to export the variable(s) and restart the session, or to run the command themselves. `rdc run` stays blocked in agent mode regardless of any override.
+- **The local opt-ins are ANCESTRY-VERIFIED**: they must be exported in the terminal that LAUNCHES the agent session. An export from inside the session (or handed to a sub-agent) is rejected by design; do not retry or work around it. When a task needs a blocked verb, fail early with a message asking the operator to export the variable(s) and restart the session, or to run the command themselves. `rdc run` stays blocked in agent mode regardless of any override.
 
 ## Operational details
 

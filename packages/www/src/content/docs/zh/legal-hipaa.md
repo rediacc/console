@@ -1,6 +1,6 @@
 ---
 title: "HIPAA 合规"
-description: "Rediacc 的加密和隔离架构如何满足 HIPAA 保护医疗信息的保障措施要求。"
+description: "Rediacc 的加密和隔离架构如何对应 HIPAA 对保护健康信息的保障措施要求。"
 category: "Legal"
 tags:
   - compliance
@@ -8,55 +8,45 @@ tags:
 subcategory: regulations
 order: 3
 language: zh
-sourceHash: "1a0a2df716f6628b"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-《健康保险流通与责任法案》(HIPAA) 是一部美国联邦法律，为保护敏感的患者健康信息 (PHI) 制定了标准。它适用于受覆盖实体（医疗保健提供者、健康计划、医疗信息交换所）及其业务伙伴。
+《健康保险流通与责任法案》（HIPAA）为受保实体及其业务伙伴所持有的受保护健康信息（PHI）设定了美国的保护标准。全文：[Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)。
 
-全文: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)
+Rediacc 提供技术保障措施。HIPAA 合规还需要政策、风险分析、培训和协议，这些是任何软件都无法提供的。
 
-## 保障措施映射
+## 技术保障措施
 
-HIPAA 要求管理、技术和物理保障措施。下表将其映射到 Rediacc 的功能。
+| 要求 | 引用 | Rediacc 功能 |
+|-------------|-----------|--------------------|
+| 访问控制 | 45 CFR 164.312(a) | SSH 密钥认证、带 IP 绑定的限定范围 API 令牌，以及仓库之间的隔离。 |
+| 审计控制 | 45 CFR 164.312(b) | 审计日志涵盖身份验证、API 令牌、配置存储、许可和机器操作，支持按用户和按团队审查以及 JSON 导出。 |
+| 完整性 | 45 CFR 164.312(c) | 分叉会在更改之前保留原始数据的副本。`rdc repo admin validate` 检查加密仓库、其文件系统及其配置。 |
+| 加密 | 45 CFR 164.312(a)(2)(iv) | 每个仓库都使用自己的密钥进行静态加密。配置存储在客户端加密。 |
+| 传输安全 | 45 CFR 164.312(e) | 远程操作通过 SSH 运行，备份传输的是加密卷。 |
 
-### 技术保障措施
-
-| 要求 | HIPAA 参考 | Rediacc 功能 |
-|------|----------|-------------|
-| 访问控制 | [45 CFR 164.312(a)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | SSH 密钥认证。带 IP 绑定和范围限制的 API 令牌。每仓库 Docker daemon 隔离防止跨仓库访问。 |
-| 审计控制 | [45 CFR 164.312(b)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | 40 多种账户级事件类型，涵盖身份验证、API 令牌、配置操作和许可。按用户和团队追踪。通过管理面板或门户活动页面导出（提供 JSON 导出）。 |
-| 完整性控制 | [45 CFR 164.312(c)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | CoW 快照在修改前保存原始数据。`rdc repo admin validate` 验证仓库完整性和备份健康状况（LUKS 容器、文件系统一致性、配置）。 |
-| 静态加密 | [45 CFR 164.312(a)(2)(iv)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | 所有仓库卷使用 LUKS2 AES-256 加密。凭据仅存储在操作员的本地配置中，从不在服务器上。配置存储使用分割密钥派生的零知识 AES-256-GCM 加密。即使服务器也无法解密存储的配置。 |
-| 传输安全 | [45 CFR 164.312(e)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | 所有远程操作使用 SSH。备份传输端到端加密。无未加密的数据传输。 |
-
-### 管理保障措施
+## 管理和物理保障措施
 
 | 要求 | Rediacc 功能 |
-|------|-------------|
-| 员工访问管理 | 范围限定权限的 API 令牌。基于团队的访问控制。从团队移除时自动撤销令牌。 |
-| 安全事件程序 | 审计日志提供所有操作的取证线索。每仓库隔离限制影响范围。 |
-| 应急计划 | `rdc repo push/pull` 支持多目标加密备份。CoW 快照实现即时恢复。 |
+|-------------|--------------------|
+| 工作人员访问 | 限定范围的 API 令牌和基于团队的访问，团队成员被移除时令牌会被吊销。 |
+| 安全事件 | 对于其涵盖的操作，审计日志会记录谁做了什么。付费方案的流量记录显示数据量和目的地而不是内容，正在计划中，在 Rediacc 托管的账户上尚不可用。不会生成针对 HIPAA 的专门报告。 |
+| 应急计划 | 使用 `rdc repo push` 和 `rdc repo pull` 进行加密的多目的地备份，并使用分叉进行恢复。 |
+| 设施和设备安全 | 机器由客户控制。未挂载的仓库是一个加密卷，没有凭证就无法读取。 |
 
-### 物理保障措施
+## 业务伙伴协议
 
-| 要求 | Rediacc 功能 |
-|------|-------------|
-| 设施访问控制 | 自托管：您的组织控制服务器的物理安全。核心操作不依赖第三方数据中心。 |
-| 工作站安全 | LUKS 加密所有静态数据。未挂载的仓库是磁盘上的加密 blob，没有操作员凭据无法读取。 |
+Rediacc 软件运行在客户的基础设施上，仓库数据不会经过 Rediacc 的系统，托管备份除外，它们用客户持有的密钥加密；客户使用[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天时，这两者读取的内容也除外。Rediacc 本身不提供 BAA。不得将 Rediacc AI 用于健康数据。通常需要与基础设施提供商（例如云或托管机房主机）签订 BAA。
 
-## 业务伙伴协议 (BAA)
+可选的配置存储通过 Rediacc 的账户服务器同步客户端加密的配置，账户服务器无法解密它们。Rediacc 的账户服务是否需要 BAA，取决于组织在其中存储了什么。请不要把 PHI 放进配置条目、仓库名称和标签，并向法律顾问确认立场。
 
-由于 Rediacc 是在您基础设施上运行的自托管软件，它不通过 Rediacc（公司）的系统处理、存储或传输 PHI。典型的 BAA 要求适用于您的基础设施提供商（云提供商或托管设施），而非 Rediacc。
+## 开发副本
 
-Rediacc 作为服务器上的软件工具运行，类似于操作系统或数据库引擎。它无权访问您的数据。可选的配置存储通过 Rediacc 的服务器同步加密 blob，但其零知识设计意味着服务器无法解密内容。它只存储不透明的密文。
+PHI 仓库的分叉包含 PHI。Rediaccfile 的 `up()` 钩子可以在分叉之后运行组织自己的脚本，以移除 PHI 和令牌。Rediacc 本身不会对数据去标识化，所以请在开发人员使用该副本之前核实结果。
 
-## 包含 PHI 的开发环境
+## 相关内容
 
-为开发目的克隆包含 PHI 的生产环境时，使用 Rediaccfile 的 `up()` 生命周期钩子运行清理脚本：
-
-- 从数据库表中去除 PHI
-- 将患者标识符替换为合成数据
-- 移除会话令牌和 API 密钥
-
-开发人员获得具有脱敏数据的类生产基础设施，满足 HIPAA 的最小必要标准。
+- [合规概览](/zh/docs/legal-overview)
+- [配置存储](/zh/docs/config-storage)
+- [安全模型](/zh/docs/security-model)

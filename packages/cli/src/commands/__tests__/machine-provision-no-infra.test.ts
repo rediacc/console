@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const createCloudMachine = vi.fn(async () => undefined);
 
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../services/tofu/index.js', () => ({
   createCloudMachine: (...args: unknown[]) => createCloudMachine(...(args as [])),
   destroyCloudMachine: vi.fn(),

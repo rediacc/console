@@ -1,7 +1,7 @@
 # PLAN: re-record the whole tutorial set, narrate it in every locale, and keep a stale cast from going unnoticed again
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: PLAN-tutorial-recorder-licence.md
 Priority: P3 -- every published cast is stale against its script, but the casts still play and the storyboard commands still resolve; the cost is wrong output on screen, not a broken page
@@ -48,11 +48,12 @@ The 30-day window is the default and an operator question. A selftest control pr
 - [ ] T1 [writer] Freshness section in `check-tutorial-parity.ts` per Design, with selftest controls for a fresh entry (passes), a stale entry inside the window (prints, passes) and a stale entry past the window (fails). Accept: its selftest controls all PASS, and `npm run check:ci-tutorial-parity` lists all 18 stale tutorials before T3 and exits 0 after it
 - [ ] T2 [live] After the prerequisite's R4: record the three uncovered tutorials and every tutorial T1 still reports stale, in sequence order, with only fixes to the three owned scripts if a command fails at runtime (any other script fix is reported to the lead). Accept: `./run.sh www tutorials record --keep-vms` rc 0 and `npm run check:ci-tutorial-casts` rc 0
 - [ ] T3 [live] `extract` and `scaffold-locales` on the new casts; review the English transcript diff for narration that changed only because the cast's timing moved. Accept: `./run.sh www tutorials extract` rc 0 and `npm run check:ci-tutorial-parity` rc 0 with no stale tutorial listed
-- [ ] T4 [writer] Naturalize every `TODO: translate` entry in the 12 non-English transcript trees per `docs/i18n/CONVENTIONS.md`. Accept: `grep -rl 'TODO: translate' packages/www/src/data/tutorial-transcripts` prints nothing and `npm run check:i18n` rc 0
+- [ ] T4 [writer] Naturalize every `TODO: translate` entry in the 12 non-English transcript trees per `docs/i18n/CONVENTIONS.md`. Accept: `grep -rl 'TODO: translate' packages/www/src/data/tutorial-transcripts` prints nothing and `npm run check:ci-i18n-media` rc 0
 - [ ] T5 [live] Restore the audio cache, then `generate` for the 10 voiced locales, quoting how many mp3s were synthesized against how many were reused. Accept: `./run.sh www tutorials generate` rc 0, `npm run check:ci-tutorial-caption-sync` rc 0 and `npm run validate:tutorial-audio -w @rediacc/www` rc 0
 - [ ] OP1 [operator] Approve rendering all 18 tutorials in the 10 voiced locales and publishing them to R2 (media-pipeline rule). Accept: the operator's answer quoted in the tick, then `./run.sh www tutorials video --jobs 6` rc 0, `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 --tutorials-only` rc 0 and `npm run check:ci-locale-tutorial-assets` rc 0
-- [ ] LP-bench [live] Fresh bench receipt for the regenerated timelines, transcripts and manifest.
+- [x] LP-bench [live] Fresh bench receipt for the regenerated timelines, transcripts and manifest.
   Accept: live-proof bench www-smoke
+    (ticked) 2026-12-13T07:47:11Z by d778be9d: tick-proven: live-proof lp-2226db54dbc7 bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
 
 ## Risks
 

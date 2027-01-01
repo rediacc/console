@@ -28,6 +28,7 @@ from collections.abc import Callable
 from rediacc_ci import paths
 from rediacc_ci.core import awscli
 from rediacc_ci.core import release_state_validator as rsv
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.release import check_stable_manifest
 from rediacc_ci.well_known import RELEASES_ORIGIN
 
@@ -91,11 +92,11 @@ def _short(commits: list[str]) -> str:
 
 def git_is_ancestor(repo: pathlib.Path, ancestor: str, descendant: str) -> bool | None:
     """`git -C <repo> merge-base --is-ancestor`: True, False, or None when git could not answer (an unknown object)."""
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", "-C", str(repo), "merge-base", "--is-ancestor", ancestor, descendant],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         capture_output=True,
         text=True,
-        check=False,
     )
     if proc.returncode == 0:
         return True
@@ -251,7 +252,7 @@ def live_sentinel_exists(version: str) -> bool | None:
 
 def live_tag_commit(tag: str, root: pathlib.Path | None = None) -> str | None:
     """`git rev-parse --verify -q <tag>^{commit}` in the console checkout, or None when the tag does not exist."""
-    proc = subprocess.run(
+    proc = git_bounded.run(
         [
             "git",
             "-C",
@@ -261,9 +262,9 @@ def live_tag_commit(tag: str, root: pathlib.Path | None = None) -> str | None:
             "-q",
             "refs/tags/%s^{commit}" % tag,
         ],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         capture_output=True,
         text=True,
-        check=False,
     )
     sha = proc.stdout.strip()
     return sha if proc.returncode == 0 and sha else None

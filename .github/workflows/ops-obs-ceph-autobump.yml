@@ -3,7 +3,7 @@ name: OBS Ceph Autobump
 run-name: "OBS Ceph autobump: ${{ github.event_name }}"
 
 # Moves the openSUSE Leap 16.0 Ceph pin to each new OBS build once CI - OBS Mirror
-# has captured it (PLAN-plan-per-pr-loop R1, operator /ask 2026-10-23 "Scheduled
+# has captured it (PLAN-plan-per-pr-loop R1, operator /r-ask 2026-10-23 "Scheduled
 # auto-bump"). OBS filesystems:ceph:squid/16.0 keeps only its latest build and
 # rebuilds every few days; until the pin moves, the nightly's `OBS upstream serves
 # the pin` step is red. rediacc_ci.infra.obs_ceph_autobump holds the logic and the

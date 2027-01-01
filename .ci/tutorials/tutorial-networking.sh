@@ -29,11 +29,11 @@ for ((i = 1; i <= 30; i++)); do
         "$TUTORIAL_MACHINE_USER@$TUTORIAL_MACHINE_IP" true 2>/dev/null && break
     sleep 2
 done
-rdc machine setup "$M"
+rdc machine setup "$M" --yes
 # Reap any orphaned repo state from previous tutorial runs.
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
-rdc repo delete infra --yes 2>/dev/null || true
+rdc repo delete infra --now --yes 2>/dev/null || true
 
 # Restore stdout/stderr so asciinema captures only the demo from here on.
 exec >&3 2>&4
@@ -41,7 +41,7 @@ exec >&3 2>&4
 clear_screen
 
 section "Step 2: Configure infrastructure on rdc"
-run_cmd "rdc machine infra set $M --public-ipv4 $TUTORIAL_MACHINE_IP --base-domain $BASE_DOMAIN --cert-email $CERT_EMAIL --cf-dns-token $CF_TOKEN"
+run_cmd "rdc machine infra set $M --public-ipv4 $TUTORIAL_MACHINE_IP --base-domain $BASE_DOMAIN --cert-email $CERT_EMAIL --cf-dns-token $CF_TOKEN --yes"
 
 pause 2
 
@@ -52,7 +52,7 @@ pause 2
 section "Step 3: Push it to the server"
 # The recording uses a dummy Cloudflare token (no real DNS), so the push is
 # typed but not executed — operators with real credentials run it verbatim.
-type_only_cmd "rdc machine infra push $M"
+type_only_cmd "rdc machine infra push $M --yes"
 
 pause 2
 
@@ -77,4 +77,4 @@ end_recording
 # Cleanup
 rdc repo down infra 2>/dev/null || true
 rdc repo down infra --unmount 2>/dev/null || true
-rdc repo delete infra --yes 2>/dev/null || true
+rdc repo delete infra --now --yes 2>/dev/null || true

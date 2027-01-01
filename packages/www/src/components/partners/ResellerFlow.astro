@@ -1,0 +1,46 @@
+---
+/** Who buys from whom, as the picture in the head of the partner page. Section 1.1 of the reseller agreement. */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { careersIcon } from '../careers/icons';
+import '../careers/careers.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.partners.flow';
+---
+
+<div class="cw-panel">
+  <div class="cw-flow">
+    <div class="cw-flow-box">
+      <span class="cw-flow-icon" aria-hidden="true">
+        <img src="/assets/images/icon-rediacc.svg" alt="" width="36" height="36" />
+      </span>
+      <strong>{t(`${ns}.rediacc`)}</strong>
+      <span>{t(`${ns}.rediaccNote`)}</span>
+    </div>
+    <div class="cw-flow-links">
+      <span class="cw-flow-to">{t(`${ns}.licenses`)}</span>
+      <span class="cw-flow-back">{t(`${ns}.paysUs`)}</span>
+    </div>
+    <div class="cw-flow-box cw-flow-box--main">
+      <span class="cw-flow-icon" aria-hidden="true"><Fragment set:html={careersIcon('building')} /></span>
+      <strong>{t(`${ns}.you`)}</strong>
+      <span>{t(`${ns}.youNote`)}</span>
+    </div>
+    <div class="cw-flow-links">
+      <span class="cw-flow-to">{t(`${ns}.offer`)}</span>
+      <span class="cw-flow-back">{t(`${ns}.paysYou`)}</span>
+    </div>
+    <div class="cw-flow-box">
+      <span class="cw-flow-icon" aria-hidden="true"><Fragment set:html={careersIcon('server')} /></span>
+      <strong>{t(`${ns}.customer`)}</strong>
+      <span>{t(`${ns}.customerNote`)}</span>
+    </div>
+  </div>
+  <p class="cw-flow-help">{t(`${ns}.help`)}</p>
+</div>

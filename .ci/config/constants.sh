@@ -173,7 +173,7 @@ readonly DEVBOX_OFFSET_TERM=5
 # base-path configuration. Chrome resolves *.localhost to 127.0.0.1 itself, so a
 # single forwarded port covers every worktree -- which is the whole point on
 # ChromeOS, where each published port otherwise needs its own manual forward.
-readonly DEVBOX_PROXY_IMAGE="traefik:v3.7.16" # same tag the product proxy pins
+readonly DEVBOX_PROXY_IMAGE="traefik:v3.8.3" # same tag the product proxy pins
 readonly DEVBOX_PROXY_NAME="rediacc-devbox-proxy"
 readonly DEVBOX_PROXY_PORT=8090
 readonly DEVBOX_NETWORK="rediacc-devbox"
@@ -184,7 +184,7 @@ readonly DEVBOX_DOMAIN="localhost"
 # =============================================================================
 PUBLISH_DOCKER_REGISTRY="${PUBLISH_DOCKER_REGISTRY:-$WK_IMAGE_REGISTRY}"
 
-# Bot identity for CI commits: the GIT_BOT_NAME / GIT_BOT_EMAIL Bitwarden secrets (ci-shared).
+# Bot identity for CI commits: the GIT_BOT_NAME / GIT_BOT_EMAIL Bitwarden secrets (release).
 # Used by: update-homebrew-tap.sh, cd-v2.yml (git tag creation).
 # NOT declared here to avoid breaking local scripts that source constants.sh.
 
@@ -236,13 +236,13 @@ readonly PKG_PRIORITY="optional"
 readonly R2_MAX_RELEASE_VERSIONS=20
 
 # nfpm configuration (replaces dpkg-deb + rpmbuild for package creation)
-readonly NFPM_VERSION="2.49.0"
+readonly NFPM_VERSION="2.49.2"
 # Verified against the checksums.txt asset of the goreleaser/nfpm release tagged
 # with the NFPM_VERSION above (https://github.com/goreleaser/nfpm/releases).
 # The tarball is piped straight into `sudo tar` in a job that also holds release
 # secrets, so an unverified download is arbitrary root-owned code. Update both
 # this and NFPM_VERSION together.
-readonly NFPM_SHA256_LINUX_X86_64="2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7"
+readonly NFPM_SHA256_LINUX_X86_64="494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15"
 
 # actionlint validates workflow YAML itself: `${{ }}` expression types, matrix
 # property references, runner labels, action input names, `if:` syntax. Pinned
@@ -274,8 +274,8 @@ readonly ACTIONLINT_SHA256_LINUX_ARM64="325e971b6ba9bfa504672e29be93c24981eeb1c0
 # `go install mvdan.cc/sh/v3/cmd/shfmt@v$SHFMT_VERSION`, which Go verifies
 # against its own checksum database -- a better guarantee than a hash we wrote
 # down ourselves.
-readonly SHELLCHECK_SHA256_LINUX_AARCH64="12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
-readonly SHELLCHECK_SHA256_LINUX_X86_64="8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+readonly SHELLCHECK_SHA256_LINUX_AARCH64="ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491"
+readonly SHELLCHECK_SHA256_LINUX_X86_64="28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754"
 # DARWIN, added 2026-09-06 to finish the fix in .ci/scripts/lib/toolchain.sh. Until these
 # existed, an arm64 Mac resolved SHELLCHECK_SHA256_LINUX_AARCH64, downloaded the LINUX
 # tarball, and it PASSED its checksum because that is genuinely that file. The wrong OS
@@ -283,8 +283,8 @@ readonly SHELLCHECK_SHA256_LINUX_X86_64="8c3be12b05d5c177a04c29e3c78ce89ac86f159
 # no idea it had installed the tool for another platform. Fetched from each release asset
 # and verified BY TYPE before recording (Mach-O 64-bit executables and XZ archives, not an
 # error page), which is the trap CLAUDE.md records about piping an unchecked HTTP response.
-readonly SHELLCHECK_SHA256_DARWIN_X86_64="3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6"
-readonly SHELLCHECK_SHA256_DARWIN_AARCH64="56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79"
+readonly SHELLCHECK_SHA256_DARWIN_X86_64="31b90f7479ff233e612e5a30b8120bd16194bc7453e9dfdbec40328ad791850a"
+readonly SHELLCHECK_SHA256_DARWIN_AARCH64="4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a"
 
 # shfmt release BINARIES, for the lanes that have no Go.
 #
@@ -295,18 +295,18 @@ readonly SHELLCHECK_SHA256_DARWIN_AARCH64="56affdd8de5527894dca6dc3d7e0a99a873b0
 # all, so an acquisition that requires it cannot run there. Recorded by
 # downloading the pinned release (re-recorded by the pins tool on each bump);
 # mvdan/sh publishes no checksums file, so this is trust-on-first-use, said plainly.
-readonly SHFMT_SHA256_LINUX_AMD64="76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf"
-readonly SHFMT_SHA256_LINUX_ARM64="5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489"
+readonly SHFMT_SHA256_LINUX_AMD64="f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41"
+readonly SHFMT_SHA256_LINUX_ARM64="80d76b688845a088c186a33842ab92678de473535e8c4a52a8777d0c69bd435a"
 # DARWIN, added 2026-09-06. Same reason as the shellcheck pair above. The arch spelling
 # differs between the two upstreams and that is NOT a typo: shfmt ships Go release names
 # and uses amd64/arm64, shellcheck uses x86_64/aarch64. toolchain.sh keys each variable off
 # the arch token that tool itself uses, so the two spellings must not be unified.
-readonly SHFMT_SHA256_DARWIN_AMD64="d33eee0da0f92835b3562e9767a05cee7e4eaeef47daa03bfd09da17b4b590a6"
-readonly SHFMT_SHA256_DARWIN_ARM64="b7c872db63553ccffc7253aba3ed7d4885a27d83f1ba567b1138c6315a5847e5"
+readonly SHFMT_SHA256_DARWIN_AMD64="443074cbeda9421d3733e33f2600f918f92a0e3386dfd012379a7c933f06e89d"
+readonly SHFMT_SHA256_DARWIN_ARM64="f47c095e05b61181986ae2043ff5025b6b7232ac194a75f519ab3f8e364653a9"
 
 # wrangler is installed globally in jobs that carry the production Cloudflare
 # API token, so it is pinned rather than floating on @latest.
-readonly WRANGLER_VERSION="4.166.0"
+readonly WRANGLER_VERSION="4.177.0"
 
 # Homebrew tap configuration
 readonly HOMEBREW_FORMULA_PATH="Formula/rediacc-cli.rb"

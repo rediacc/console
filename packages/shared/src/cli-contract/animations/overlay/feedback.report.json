@@ -1,0 +1,92 @@
+{
+  "command": "feedback report",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "pick-command",
+      "titleKey": "console.animations.cmd.feedback-report.steps.pick-command.title",
+      "detailKey": "console.animations.cmd.feedback-report.steps.pick-command.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "resolve-auth",
+      "titleKey": "console.animations.cmd.feedback-report.steps.resolve-auth.title",
+      "detailKey": "console.animations.cmd.feedback-report.steps.resolve-auth.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "preview",
+      "titleKey": "console.animations.cmd.feedback-report.steps.preview.title",
+      "detailKey": "console.animations.cmd.feedback-report.steps.preview.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "confirm",
+      "titleKey": "console.animations.cmd.feedback-report.steps.confirm.title",
+      "detailKey": "console.animations.cmd.feedback-report.steps.confirm.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "send",
+      "titleKey": "console.animations.cmd.feedback-report.steps.send.title",
+      "detailKey": "console.animations.cmd.feedback-report.steps.send.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "message": {
+      "from": "args",
+      "path": "message"
+    },
+    "ringEntry": {
+      "from": "config",
+      "path": "feedback-ring"
+    },
+    "preview": {
+      "from": "output",
+      "path": "preview",
+      "required": true
+    },
+    "response": {
+      "from": "output",
+      "path": "response"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.feedback-report.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.feedback-report.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.feedback-report.end.cancelled",
+      "leftBehind": "none"
+    }
+  },
+  "backendGaps": [
+    "No step events: pick, auth, preview, confirm and send are in-process awaits in runReport.",
+    "An agent run without --yes ends as preview-only (sent: false) with exit 0, a fourth end state the schema has no slot for.",
+    "A daily-limit 429 maps to a CliExitError with a code but the code is not in the contract."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/feedback.ts:147",
+      "packages/cli/src/commands/feedback.ts:157",
+      "packages/cli/src/commands/feedback.ts:162",
+      "packages/cli/src/commands/feedback.ts:167",
+      "packages/cli/src/commands/feedback.ts:175",
+      "packages/cli/src/services/feedback/send.ts:138"
+    ]
+  }
+}

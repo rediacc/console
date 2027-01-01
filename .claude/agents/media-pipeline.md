@@ -1,6 +1,6 @@
 ---
 name: media-pipeline
-description: Narration, captions and video across both media pipelines - solution/marketing videos in private/growth/video_pipeline and tutorial videos in private/generative (tutorial_tts). Covers the VoxCPM2 engine seam, per-locale voice references, act-level synthesis, forced alignment, the 13-locale matrix, GPU/CPU pipelining (render finished pairs while the GPU narrates the next), and the publish-then-flip dance. Use for anything touching TTS, voice casting, word timings, caption sync, Remotion rendering, or locale coverage. Never publishes to R2 or flips VIDEO_LANGS without explicit operator approval.
+description: Narration, captions and video across both media pipelines - solution/marketing videos in private/growth/video_pipeline and tutorial videos in private/generative (tutorial_tts). Covers the shared setup (site root, model ids and SDK floor, the encoder contract in .ci/media/encoder.json, the TTS launcher and models directory, pre-flight), the six-beat intro story and scene contract with its review gates, the VoxCPM2 engine seam, per-locale voice references, act-level synthesis, forced alignment, the 13-locale matrix, GPU/CPU pipelining (render finished pairs while the GPU narrates the next), and the publish-then-flip dance. Use for anything touching TTS, voice casting, word timings, caption sync, Remotion rendering, or locale coverage. Never publishes to R2 or flips VIDEO_LANGS without explicit operator approval.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: opus
 ---
@@ -44,30 +44,17 @@ Corollary: report counts of files that exist, not stages that "completed".
 
 ## Rule 1b - A STEP IS SKIPPED WHEN ITS OUTPUT EXISTS, AND NOTHING SAYS SO
 
-The pipeline resumes by artifact presence: `main.py:130` is `if (proc / step.output).exists(): continue`, and `steps/step8000_teaser.py:58` returns on a cached sentinel. **A phase can therefore print every slug marker, report zero failures, and do nothing at all.** Hit three times on 2026-08-28:
-
-- `--until 8000` across 26 slugs regenerated teasers for only the 5 subjects that had
-never had one. The other 21 kept their July artifacts. 26 markers, 0 failures.
-- The 12-locale phase logged `Using cached teaser` 15 times against `Building teaser cut`
-0 times. Left alone it would have run 28 hours and refreshed none of the 280 localized teasers, which was half the point of the run.
-
-The sentinel is `8000_teaser.json`, or `8000_teaser.<lang>.json` per locale. Deleting it re-runs that step ONLY. **Never reach for `--reprocess`**: it rebuilds from scratch and would discard renders that are already published.
+The pipeline resumes by artifact presence: `main.py` skips a step whose output exists and is not older than its declared inputs (`registry.get_resume_step`). **A phase can therefore print every slug marker, report zero failures, and do nothing at all.** Deleting a step's output (`<step>_<name>.json`, or `<step>_<name>.<lang>.json` per locale) re-runs that step ONLY. **Never reach for `--reprocess`**: it rebuilds from scratch and would discard renders that are already published.
 
 The tell is never in the log. Count artifacts, or measure one:
 
     ./media.sh luma <mp4>        # light is meanY about 210; the pre-palette files are 30-50
 
-## Rule 1d - `--until 8000` NOW REGENERATES SCRIPTS FOR 20 SLUGS. THAT IS CORRECT AND EXPENSIVE.
+## Rule 1d - A RESUME RE-DERIVES WHAT IS STALE. THAT IS CORRECT AND EXPENSIVE.
 
-Once `get_resume_step` began comparing artifacts against their inputs (2026-08-28), it started telling the truth: 20 of 26 English slugs are NOT done, because their `1000_source.json` genuinely re-derived after their `2000_script.json` was written. Step 1000 does not rewrite on a cache hit, so those timestamps are real.
+`get_resume_step` compares artifacts against their inputs, so a slug whose `1000_source.json` re-derived after its `2000_script.json` was written resumes at the script and RE-JUDGES it. That is the resume logic working, not a bug to route around, and the artifacts it would replace may be the ones behind videos already PUBLISHED to R2.
 
-So the next `--until 8000` on those slugs will regenerate and RE-JUDGE their scripts. That is the resume logic working, not a bug to route around, and the artifacts it would replace are the ones behind the 26 English videos already PUBLISHED to R2.
-
-**Do not trigger it casually.** Run `--until 6000` when you only want a render, and treat `--until 8000` on an already-published slug as a deliberate decision to re-derive its copy. If you do want the regeneration, say so out loud and re-publish afterwards, because the published mp4 and the local script would otherwise disagree about what the video says.
-
-## Rule 1c - A TEASER IS CUT FROM THE MAIN, SO ITS SOURCE MUST BE FRESH FIRST
-
-Rebuilding a teaser whose main video predates the palette change produces another dark teaser and looks like progress. Measured: `safe-os-testing.teaser.ru` rebuilt from a July main came out at meanY 46.9, indistinguishable from what it replaced. `./media.sh teaser` warns when the source main is older than `remotion/src/palette.ts`.
+**Do not trigger it casually.** Run `--until 6000` when only a render is wanted, and treat a full run on an already-published slug as a deliberate decision to re-derive its copy. If the regeneration is wanted, say so out loud and re-publish afterwards, because the published mp4 and the local script would otherwise disagree about what the video says.
 
 ## Rule 2 - A SILENT LANGUAGE FALLBACK IS THE HOUSE BUG. HUNT IT.
 
@@ -105,7 +92,7 @@ One sample is not a measurement. A Finnish control transcribed back at **0.01** 
 
 ## Rule 4 - NARRATION AND RENDERING USE DIFFERENT HARDWARE. OVERLAP THEM, PER PAIR.
 
-Narration saturates the GPU. Rendering is headless Chrome plus a **software** x264 encode (`h264_nvenc` only under `RDC_TUTORIAL_HWENC=1`). In sequence, one device always idles.
+Narration saturates the GPU. Rendering is headless Chrome plus an H.264 encode whose encoder is chosen per render process from `.ci/media/encoder.json` (see *The encoder contract*): NVENC only while the render holds the GPU lease, so while narration holds the card the render encodes on the iGPU (QSV) or the CPU. In sequence, one device always idles.
 
 **The unit of readiness is the (tutorial, language) PAIR, not the language.** `cli.py` finishes one pair completely - synthesis, alignment barrier, then an **atomic `os.replace`** of the timeline - before starting the next. A per-language trigger left the CPU idle at load 2.4 for ~20 minutes while 13 already-narrated tutorials sat unrendered.
 
@@ -140,6 +127,101 @@ Renders are `nice -n 10`; **narration is never niced** - the failure that matter
 
 **Measured cost**, so you can budget instead of guessing: a pair renders in **2 to 3 minutes** (115 logged renders at `--jobs 2`: median inter-dispatch 141 s, p90 303 s), making a 234-pair 13-locale sweep a **~5 hour render bill** - same order as narration, which is the entire reason overlapping them pays. The **~45% saving in `docs/media-pipeline-parallelism.md` §5 was never
 measured**; §10 has what was. Cheapest proof the pool is still parallel and has not silently gone serial: some inter-dispatch deltas should be **0 s** (both slots filling in one second). A serialised pool still emits correct video and a green gate, so nothing else catches it.
+
+---
+
+## The shared setup (site root, models, encoder, narration image, pre-flight)
+
+Every media pipeline (solution videos, the www/i18n/clarity/illustration pipelines, the leads pipeline and the tutorial renderer) runs on one setup. A run that skips pre-flight and fails an hour in on a missing model or a stale image is the failure this section exists to prevent.
+
+### Site root
+
+`MEDIA_SITE_ROOT` points every site read (page configs, the visual kit, sample chats, `packages/locales`, the publish target) at the tree that is actually current, usually a lease worktree: `MEDIA_SITE_ROOT=<worktree> ./run.sh --slug ...`. Unset means the checkout `private/growth` lives in. It must contain `packages/www`, or the pipeline refuses to start. It does NOT move `private/generative` or the TTS launcher, which are always the main checkout's.
+
+### Models and the SDK floor
+
+Model ids live in ONE place, `private/growth/pipeline_common/models.py` (tiers haiku, sonnet, opus, opus-1m; each step declares only its floor). The current model generation needs the Agent SDK with a bundled Claude Code of at least 2.1.280 (`claude-agent-sdk>=0.2.194`); an older SDK fails at the first paid step with an unknown-model error, after the free steps have already run. Pre-flight checks it.
+
+### The encoder contract (`.ci/media/encoder.json`)
+
+One switch for every H.264 encode in every pipeline: `MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu`. An unknown value is an error, never a guess. The numbers live only in the JSON, read by the solution-video pipeline (`pipeline_common/encoder.py`) and by the tutorial renderer (`packages/www/scripts/lib/video-encoder.ts`); each side has a parity test against the file.
+
+| value | encoder | settings | lease |
+|---|---|---|---|
+| `nvenc` (default) | `h264_nvenc` | `-preset p5 -tune hq -rc vbr -cq 25 -b:v 0` | holds the GPU lease; busy means qsv at once, never a wait |
+| `qsv` | `h264_qsv` on the Intel iGPU (`MEDIA_QSV_DEVICE`, else `/dev/dri/renderD129`, else the first i915/xe render node) | `-preset medium -global_quality 20` | none |
+| `cpu` | `libx264` | `-preset medium -crf 20` | none |
+
+Each chain falls through to `cpu` when an encoder is missing or fails a one-frame probe. Quality was measured against libx264 crf 20 on a 1080p test source: NVENC cq 25 is +13% bitrate at equal SSIM, QSV is +8%; cq 23 was +36%.
+
+**The GPU lease is generative's**, `tutorial_tts/gpu_lock.py`: `flock` on `$MEDIA_GPU_LOCK_FILE` (default `/var/tmp/rediacc-gpu/rediacc-gpu.lock`), with an identity line (`pid= host= label= since= argv=`) so a waiter prints who holds the card. Python takes it with `try_gpu_lease`; the tutorial renderer takes the same kernel lock through a `flock -n` child, as `lib/seg-lock.ts` does.
+
+**A tutorial render picks ONE encoder per process and holds the lease for the whole render.** A tutorial is many segments joined with `-c copy`, and an mp4 track carries one set of H.264 parameter sets; segments from two encoders joined that way decode wrong. Narration therefore waits at most one (tutorial, language) render. Force software with `MEDIA_VIDEO_ENCODER=cpu`. `RDC_TUTORIAL_HWENC` is a deprecated alias for one release (`1` -> nvenc, `0` -> cpu) and prints a deprecation line.
+
+### The narration image and its launcher (`.ci/media/tools/run-in-tts.sh`)
+
+Narration runs in the `rediacc/tts:<hash>` image, launched by `.ci/media/tools/run-in-tts.sh` (`.ci/docker/run-in-tts.sh` is a forwarding shim kept for old callers; new callers use the media path).
+
+- **The tag is a content hash** of `.ci/media/tts/Dockerfile` and `.ci/media/tts/generative-pyproject.toml`. Editing either rebuilds on the next run; `run-in-tts.sh --print-tag` prints the expected tag. A build is also tagged `rediacc/tts:local`.
+- **The stack is pinned**: `voxcpm>=2.0.3,<3` (1.5.0 cannot load VoxCPM2: it reports a 16 kHz rate and fails the 48 kHz check), `transformers==4.57.6`, `tokenizers==0.22.2`, `huggingface-hub==0.36.2`, installed last so nothing above can move them. The build fails if the stack cannot import. pip reports qwen-tts's `transformers==4.57.3` requirement as a conflict; that is expected (qwen-tts backs only the legacy engine).
+- **The GPU lease crosses the container boundary** by bind-mounting the host lock directory and setting `MEDIA_GPU_LOCK_FILE` inside. The workspace is mounted at its identical host path, because callers pass absolute paths.
+- **Environment**: `PYTHONPATH`, `MEDIA_TTS_*`, `QWEN_*`, `VOXCPM_*` and every `HF_*` except `HF_HOME` are forwarded. `HF_HUB_DISABLE_XET=1` is the default.
+- **IPv4 only.** IPv6 to Hugging Face is broken on some hosts and a download then hangs instead of failing over; the container runs with `--sysctl net.ipv6.conf.all.disable_ipv6=1`. For a download on the host, disable IPv6 the same way or force IPv4.
+
+### The models directory
+
+The weights (openbmb/VoxCPM2, Qwen/Qwen3-ASR-1.7B, Qwen/Qwen3-ForcedAligner-0.6B, about 11 GB) live in ONE host directory, `private/generative/.models` (git-ignored there), in the Hugging Face cache layout (`hub/models--<org>--<name>/snapshots/<rev>/`). `MEDIA_TTS_MODELS_DIR` overrides it; a linked worktree without its own `private/generative` falls back to the main checkout's. The launcher bind-mounts it at `HF_HOME=/models`, prints the mount, and:
+
+- sets `HF_HUB_OFFLINE=1` when all three snapshots are present (unless the caller set it), so a run never waits on the network for files it has;
+- leaves the hub online with a partial set, so the missing models download into the same directory;
+- refuses a models directory inside the console checkout that git does not ignore. **Weights never go into the public console repository.**
+
+### Pre-flight
+
+    cd private/growth && uv run --frozen python -m pipeline_common.preflight [--tts]
+
+Run first by every pipeline's `run.sh`; under 5 s without `--tts`. One line per check, `ok` or `FAIL` with the fix command, exit 1 on any FAIL: the SDK and its bundled Claude Code version; `MEDIA_SITE_ROOT` (packages/www, the kit, the sample chats); ffmpeg's NVENC and QSV each encode one frame; the GPU lock file is writable and its holder is shown; free disk; the Remotion browser; `PEXELS_API_KEY`. With `--tts`: the local image carries the tag `run-in-tts.sh --print-tag` prints, voxcpm >= 2.0.3 inside it, the three models present, free VRAM, Hugging Face reachable over IPv4. **A FAIL is fixed before the run, never worked around inside it.**
+
+---
+
+## Intro videos: the story and the scene contract
+
+Landing-page intro videos tell a story; they do not tour the page. The arc is six beats, in this order (budget for a 62-70 s video):
+
+| beat | seconds | pictures | rule |
+|---|---|---|---|
+| scenario | 0-14 | `stockScene`, `worryScene`, `timelineScene` | a concrete situation, in the page's own words, addressed to the viewer |
+| stakes | 14-21 | `stockScene`, `statScene`, `timelineScene` | only consequences the page states; the ONE question to the viewer is here |
+| turn | 21-25 | a short line leading into the chat | |
+| solution | 25-33 | `chatScene` (the page's sample chat) | |
+| payoff | 33-58 | 1-2 `kitScene` (the page's pictures) or the page's `runScene` | each line answers a scenario pain |
+| cta | 58-65 | `ctaScene` | the last spoken line is exactly "Create a free account." |
+
+Story rules, each checked by `postcheck.py` / `storyboard_contract.py`:
+
+- **Second person, addressed to the page's audience**: the developer on solution pages; the responsible person (CTO, CEO, the sector's lead) on persona and sector pages.
+- **Every scenario and stakes word comes from the page.** Every scene cites `source_keys` that must resolve. Day names from the page timeline are allowed.
+- **Exactly one question mark, in the stakes beat. At most two spoken figures**, both from the page. A page statistic may appear ON SCREEN in a `statScene` with its source, verbatim, never spoken.
+- **No proof, method or tutorial lines** ("recorded", "measured", "tutorial", "lab") and **no internals** (block, copy-on-write, tag, fork, snapshot, mount). Also banned: trial, instant, zero downtime, immutable, em dashes, unsourced superlatives.
+- The scene-length check runs on estimated durations BEFORE narration, and again on the measured narration.
+
+Scene contract (props in `remotion/src/props.ts`):
+
+- `stockScene { clip, offsetSeconds, line? }`: a card-framed clip on the light ground, the scenario line BELOW the card, never text over footage, light grade, no on-screen credit. At most 2 per video, 8 s total, only in the scenario and stakes beats. Stock rules: no identifiable faces, no women, no readable screens or UIs, logos, hooded hackers, matrix code, padlocks, handshakes, AI-generated clips or night-crisis moods; the clip is pinned per slug and deduplicated across slugs; `PEXELS_API_KEY` from the environment only.
+- `statScene { value, text, source }`: the page's stat callout verbatim with its source; at most one, in the stakes beat.
+- `worryScene`, `timelineScene`, `chatScene`, `kitScene`, `runScene`, `ctaScene` as before. `proofScene` and `stepsScene` are not part of the intro contract.
+- No two scenes share a frame: a short fade-out of the outgoing scene, then a cut, and every scene paints an opaque ground.
+- Outputs: landscape 1920x1080 and vertical 1080x1920. **There is no teaser and no LinkedIn post-text step**; page share tags (poster as `og:image`, `og:video`, title and description from the page) replace them.
+
+### Review gates: beat sheet, then animatic, then cut
+
+Paid steps run only after the cheap review passed. The operator approves each gate; nothing advances on a green check alone.
+
+1. **Beat sheet** (`--until 3000`, a few minutes): per beat the spoken line, the on-screen text and the picture; two scenario variants; a blind first-time-visitor read ("what problem, what benefit, what next").
+2. **Silent animatic**: the storyboard on estimated timings with the chosen stock clips, as a contact sheet and a low-resolution landscape render with captions.
+3. **Narrated cut**: landscape first, vertical after approval. Approved means the operator says yes, every check passes, and a blind viewer names the problem and the benefit unprompted.
+
+Visual QA (step 7000) is lint; the operator decides. It samples every scene boundary and reviews the vertical cut on its own.
 
 ---
 
@@ -182,7 +264,7 @@ zeros hit the 120 dB ceiling and passed the casting gate on silence.
 
 ## Solution videos (`private/growth/video_pipeline/`)
 
-Steps 1000→8000; `run.sh --slug X --until N`, `--batch`, `--localize --langs a,b`, `--render-jobs N`. Steps skip when their output exists, so **delete the output to re-run**.
+Steps 1000 (source) -> 2000 (script) -> 3000 (quality) -> 4000 (voiceover) -> 5000 (storyboard) -> 5500 (stock) -> 6000 (render) -> 7000 (visual QA); `run.sh --slug X --until N`, `--batch`, `--localize --langs a,b`, `--render-jobs N`. Steps skip when their output exists, so **delete the output to re-run**. Step 4000 narrates through `.ci/media/tools/run-in-tts.sh` in the main checkout.
 
 - **Segments, not scenes.** An *act* is a run of consecutive scenes sharing `scene_type`; a
 *segment* is an act split at any pause ≥ 1.0 s. One utterance per segment.
@@ -195,8 +277,8 @@ mis-mapped token can come back before its predecessor. Corrections are counted i
 - Phase B overlaps GPU and CPU via `anyio.to_thread.run_sync` + `CapacityLimiter`. Every step
 is `async def` wrapping a **blocking** `subprocess.run`, so awaiting them directly on the loop yields **zero** concurrency - the thread offload is load-bearing (measured on a structural probe: 3.42 s vs 6.40 s serial).
 - Fast loop: drive `tts_bridge.py` directly against an existing `_scenes.json`.
-- `prompts/script.py` authors **English only**. Its word budget and the 80 s
-`MAX_VIDEO_SECONDS` are English-authoring constraints, **never** localization constraints.
+- `prompts/script.py` authors **English only**, to the six-beat story above. Its word budget
+and `MAX_VIDEO_SECONDS` are English-authoring constraints, **never** localization constraints. Translations are produced by a model from the approved English, narration and on-screen text alike.
 
 ## Tutorials (`tutorial_tts/cli.py`)
 
@@ -226,19 +308,21 @@ mix Latin (`"التفريع، Commit والاسترجاع"`, `"فتح في VS Co
 
 The nine Latin/Cyrillic locales still render byte-identically (verified by hash across en/de/tr/ru/et/es/fr/it/pt), because their family strings are unchanged.
 
-## Publishing: the four-step order, and the two traps that break it
+## Publishing: solution videos from the originals, tutorials through the sync
 
-Publishing is not "run the sync script". It is four steps, and skipping any one produces a silent partial publish that every gate reports as fine.
+**Solution videos (since 2026-12-21) publish in one command, from the originals.** `video_pipeline/run.sh --publish-www [--langs a,b]` reads `processing/<slug>/video/<slug>.<lang>.mp4`, `<slug>.vertical.<lang>.mp4` and the poster it extracts beside them (`<slug>.poster.<lang>.jpg`), and for every file the manifest does not already record byte for byte it calls `.ci/media/tools/upload-r2.sh --remote-name <slug>[.vertical].mp4|<slug>.poster.jpg`, which uploads under `videos/solutions/<lang>/` and merges the manifest entry. Nothing is staged into `packages/www/public` any more, `--solutions-only` on the sync modules is retired (refused by name), and `generate-video-manifest.ts` no longer scans solutions. **Before and after:** `uv run --frozen python -m video_pipeline.publish --dry-run` (with `MEDIA_SITE_ROOT` naming the console tree) lists every pending upload and poster extraction; after a real publish it must report `pending=0`. Do not trust the exit code alone. Then purge (below).
 
-1. **Stage** - `video_pipeline/run.sh --publish-www --langs a,b` copies rendered solution
-videos into `packages/www/public/assets/videos/solutions/<lang>/`. The sync script reads that directory and nothing else. **Trap:** a locale rendered but not staged uploads nothing and the sync still exits 0. Verified: ar/et had 63 files each sitting only in the pipeline's `processing/` dir, and a bare sync would have published neither.
-2. **Upload** - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 [--audio-only|--tutorials-only|--solutions-only]`.
+**Previewing a render on the site** needs no publish: under `astro dev` the www dev server serves the originals (`packages/www/src/plugins/vite-growth-video.ts`). `REDIACC_WWW_VIDEO_SOURCE=preview` shows the latest render even when it differs from the published one; the default `auto` shows an original only when it is the published file; `r2` uses the CDN throughout. A build always uses the CDN (`check:ci-dist-solution-videos`).
+
+**Tutorial videos** still go through the sync:
+
+1. **Upload** - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 [--audio-only|--tutorials-only]`.
 Always `--dry-run` first and count; verify afterwards by re-running the dry run, which must report zero pending. Do not trust the exit code alone.
-3. **Manifest** - `packages/www/scripts/generate-video-manifest.ts`.
-**⚠ It is a SCAN, not a merge.** It rebuilds the manifest from whatever media is on disk, and media is gitignored, so on a normal checkout most locales are absent. Running it blind DROPPED ten locales from 21 slugs to 2-3 each (-5361 lines). Always `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2` first so the tree is complete, then regenerate.
-4. **Purge** - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache` (needs `CLOUDFLARE_API_TOKEN`, or
-`CF_GLOBAL_API_KEY` + `CF_EMAIL`). **Verify against the BUCKET, not the exit code**, and export `AWS_DEFAULT_REGION=auto`: the AWS CLI otherwise inherits a real region from ambient config and `list-objects-v2` returns an EMPTY list that reads as an empty bucket. The bucket is `rediacc-www-media`, hardcoded at `.ci/rediacc_ci/deploy/sync_media_to_r2.py:94`; nothing reads a bucket name from the
-environment. (Corrected 2026-09-02: this line claimed `R2_MEDIA_BUCKET` was not in `private/account/.env`. It was, under a comment saying publish.py and the sync scripts read it. Neither held, and the key is now deleted.) **Without the PURGE** the CDN keeps serving pre-publish copies, and `check-tutorial-caption-sync` - which fetches from `media.rediacc.com` - reports a large,
+2. **Manifest** - `packages/www/scripts/generate-video-manifest.ts`.
+**⚠ It is a SCAN, not a merge** (for tutorials; solution entries are carried over). It rebuilds the tutorial entries from whatever media is on disk, and media is gitignored, so on a normal checkout most locales are absent. Running it blind once DROPPED ten locales from 21 slugs to 2-3 each (-5361 lines). Always `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --tutorials-only` first so the tree is complete, then regenerate.
+3. **Purge** (both kinds) - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache` (needs `CLOUDFLARE_API_TOKEN`, or
+`CF_GLOBAL_API_KEY` + `CF_EMAIL`). **Verify against the BUCKET, not the exit code**, and export `AWS_DEFAULT_REGION=auto`: the AWS CLI otherwise inherits a real region from ambient config and `list-objects-v2` returns an EMPTY list that reads as an empty bucket. The bucket is `media` (`WK_MEDIA_BUCKET`, `.ci/config/well-known.env`); nothing reads a bucket name from the
+environment. **Without the PURGE** the CDN keeps serving pre-publish copies, and `check-tutorial-caption-sync` - which fetches from `media.rediacc.com` - reports a large,
 entirely false failure set. This produced a bogus 53-combo report. **After a publish, purge before believing any mass failure.** Prove the cache is fresh by fetching one `words.json` and diffing it against the local file.
 
 Only then flip `VIDEO_LANGS` / widen gate language lists. The manifest must be a superset first; the reverse order fails `check:ci-solution-videos` across all 21 slugs.
@@ -262,13 +346,13 @@ Every one was written after something shipped broken. Read the gate's own header
 |---|---|---|
 | `check:ci-tutorial-parity` | drift across the **four** sources describing a tutorial - cast markers, storyboard, per-language transcript, docs page | any one can be edited alone; the canonical count is the recorded cast |
 | `check:ci-tutorial-commands` | storyboard `commandFull` values that are not real CLI commands | a **text** extractor reads the display `command` label as a command missing its args, so the storyboards were dropped from the text gate - leaving **12 genuinely broken commands** unguarded. Never confuse `command` (label) with `commandFull` (runnable) |
-| `check:ci-tutorial-noninteractive` | an `rdc` command that **prompts** | `rdc repo delete x 2>/dev/null \|\| true` hung a re-record for **six hours** on tutorial 2 of 18, at 34 call sites in 15 of 19 scripts. `2>/dev/null` swallows the question and `\|\| true` cannot rescue a process that never exits. Only visible as *silence* |
+| `check:ci-tutorial-commands` (second rule) | an `rdc` command in a `.ci/tutorials` script that **prompts** | `rdc repo delete x 2>/dev/null \|\| true` hung a re-record for **six hours** on tutorial 2 of 18, at 34 call sites in 15 of 19 scripts. `2>/dev/null` swallows the question and `\|\| true` cannot rescue a process that never exits. Only visible as *silence* |
 | `check:ci-tutorial-casts` | what the video literally **shows** - error output, `\|\| true` / `2>/dev/null` / `timeout N` typed on camera, raw JSON where a table belongs, anything after "Tutorial complete!" | commands recorded via `run_cmd_expect_fail` are exempt: there the failure *is* the demo |
 | `check:ci-tutorial-render-queue` | the readiness predicate itself (self-test, 4 controls) | a predicate that answers cheerfully on an empty tree makes a broken checkout look finished |
 | `check:ci-locale-tutorial-assets` | the **five** files the player loads - mp4, poster, vtt, chaptersVtt, wordsJson - present in the R2 manifest | missing any one = black-frame player + 404s for that locale. Reads the manifest, never the local filesystem |
 | `check:ci-tutorial-card-fonts` | every card string in every locale is drawable by the font that locale is mapped to, checked against the font's own cmap | its sibling above proves the five files EXIST; both were green while eighteen Arabic tutorials shipped with every letter detached. Deliberately does NOT render: Unifont draws Arabic, just unjoined, so any "did something render" test passes on the broken output. Its `--selftest` must report Arabic missing from Inter, or the gate is not trustworthy |
 | `check:ci-tutorial-caption-sync` | captions that are the **evenly-distributed estimate**, not real ASR alignment | fires when audio was generated without `--subtitle`. Ground truth is the **published** words.json, not git: a tutorial can be correctly regenerated and published without its timeline diff ever being committed, so local-only checks give both false passes and false failures |
-| `validate:tutorial-audio` | timeline ↔ transcript consistency: hashes, step counts, replay ranges, wordTimings structure | chained into `check:i18n`; see the `AUDIO_LANGUAGES` publish trap below |
+| `validate:tutorial-audio` | timeline ↔ transcript consistency: hashes, step counts, replay ranges, wordTimings structure | chained into `check:ci-i18n-media` (the `Tutorial media` step); see the `AUDIO_LANGUAGES` publish trap below |
 
 Caption-sync fetches from `media.rediacc.com`, so it needs network and sees only published state. **CJK is special**: ja/zh are spaceless, so duration variance alone cannot see inside a collapsed cue - `vtt-emit.ts` segments them with `Intl.Segmenter`, and the check wants `MIN_WORDS_FOR_CHECK` (4) tokens spread wider than `FLAT_SPREAD_THRESHOLD_SEC` (0.02 s).
 
@@ -291,17 +375,17 @@ tagged `boundary_source: "estimated"`. Deliberate, not a defect.
 
 ### Use `./media.sh`, not a hand-rolled invocation
 
-Every pipeline must run with **cwd = `private/growth`** and **its own venv on PATH**. Get that wrong and config resolves `packages/www/...` against the wrong root, failing deep inside a step:
+Every pipeline must run with **cwd = `private/growth`** and **the one growth environment** (`private/growth/pyproject.toml` + `uv.lock`, run through `uv run --frozen`). Get that wrong and config resolves `packages/www/...` against the wrong root, failing deep inside a step:
 
     FileNotFoundError: .../private/growth/packages/www/src/config/persona-pages.ts
 
-On 2026-08-28 that landed AFTER the sentinels had already been deleted, leaving the tree mid-operation with no way back except finishing the rebuild. `./media.sh` cannot get the directory wrong, and its `teaser` verb deletes the sentinel and rebuilds as ONE step so it cannot half-finish:
+`./media.sh` cannot get the directory wrong:
 
-    ./media.sh run <pipeline> [args...]   # a normal invocation, correct cwd and venv
-    ./media.sh teaser <slug> [lang...]    # drop sentinel + rebuild; refuses a slug a live
-                                          # fleet pass is currently processing
+    ./media.sh run <pipeline> [args...]   # a normal invocation, correct cwd and environment
     ./media.sh luma <mp4>                 # measure luminance
 
+    .ci/media/tools/run-in-tts.sh --print-tag              # the narration image tag
+    .ci/media/tools/run-in-tts.sh ls /models/hub           # dry start: prints the mount, lists the models
 
     # what still needs rendering (the one predicate; refuses on an empty tree)
     node packages/www/scripts/list-tutorial-render-pairs.js --stale-only --require-provider voxcpm2
@@ -310,6 +394,7 @@ On 2026-08-28 that landed AFTER the sentinels had already been deleted, leaving 
     node packages/www/scripts/validate-tutorial-audio.js --lang et --quiet  # any locale on demand
     node packages/www/scripts/validate-tutorial-audio.js --lang xx --quiet  # MUST exit 1 - prove it fires
     cd private/generative && PYTHONPATH=src .venv/bin/python -m pytest tests/ -q
+    cd packages/www && npx vitest run scripts/lib/__tests__/video-encoder.test.ts  # encoder selection + parity
 
     # is the audio actually in the target language? transcribe it back - 
     # whisper-tiny is weak on non-English but distinguishes languages fine

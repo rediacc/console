@@ -2,10 +2,10 @@ import { type HealthFinding, withFix } from '@rediacc/shared/services/machine/fi
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
+import { sayRepoHealth, sayRepoHealthNotRun } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import type { ExecuteResult } from '../services/executor/executor-factory.js';
-import { isRenetFlagUnsupported } from '../services/executor/job-client.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
@@ -93,6 +93,8 @@ export function renderRepoHealthReport(
 ): number {
   const exitCode = REPO_HEALTH_LEVEL_EXIT[report.level];
   const files = report.files ?? [];
+  // Set before the print, so the JSON envelope of an unhealthy repo says success:false.
+  sayRepoHealth(exitCode);
   if (format === 'json') {
     outputService.print(
       {
@@ -132,6 +134,7 @@ export function renderRepoHealthFailure(
   repository: string,
   format: OutputFormat
 ): number {
+  sayRepoHealthNotRun(REPO_HEALTH_FAILURE_EXIT);
   if (format === 'json') {
     outputService.print(
       {
@@ -186,24 +189,21 @@ export function handleRepoHealthOutput(
   return renderRepoHealthReport({ ...report, level }, repository, format);
 }
 
-/** A failed job: an older renet rejecting `--strict` is named as such; anything else is renet's own error. Exit 2 either way. */
+/** A failed job, with renet's own error and exit 2. No line of it is searched: health() of the app writes among them. */
 export function handleRepoHealthJobFailure(
-  result: Pick<ExecuteResult, 'error' | 'stderr' | 'stdout'>,
+  result: Pick<ExecuteResult, 'error'>,
   repository: string,
-  machine: string,
   format: OutputFormat
 ): number {
-  const combined = `${result.stderr ?? ''}\n${result.stdout ?? ''}`;
-  const message = isRenetFlagUnsupported(combined)
-    ? t('commands.repo.health.unsupported', { machine })
-    : (result.error ?? t('commands.repo.health.renetFailed'));
+  const message = result.error ?? t('commands.repo.health.renetFailed');
   return renderRepoHealthFailure(message, repository, format);
 }
 
 // The `printRepoHealth` step renders the verdict once the job's output is seen, so a ticket handed back early prints nothing.
 bindStepHandler('printRepoHealth', ({ output, params, machine }) => {
   const name = typeof params.name === 'string' ? params.name : '';
-  setExitCode(handleRepoHealthOutput(output, name, machine, getOutputFormat()));
+  // The render sets the exit code itself, before it prints, so the JSON envelope agrees with it.
+  handleRepoHealthOutput(output, name, machine, getOutputFormat());
   return Promise.resolve();
 });
 
@@ -214,6 +214,7 @@ bindStepHandler('printRepoHealth', ({ output, params, machine }) => {
 export function registerRepoHealthCommand(repo: Command): void {
   repo
     .command('health')
+    .summary(t('commands.repo.health.descriptionShort'))
     .description(t('commands.repo.health.description'))
     .argument('<ref>', t('options.repoRef'))
     .option('--debug', t('options.debug'))
@@ -244,9 +245,7 @@ export function registerRepoHealthCommand(repo: Command): void {
           return;
         }
         if (!outcome.result.success) {
-          setExitCode(
-            handleRepoHealthJobFailure(outcome.result, name, machineName, getOutputFormat())
-          );
+          handleRepoHealthJobFailure(outcome.result, name, getOutputFormat());
         }
       } catch (error) {
         handleError(error);

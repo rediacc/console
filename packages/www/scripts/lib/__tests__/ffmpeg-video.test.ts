@@ -26,6 +26,8 @@ function streamKinds(file: string): string[] {
 
 describe.skipIf(!available)('ffmpeg-video (real ffmpeg)', () => {
   beforeAll(() => {
+    // The software encoder: a unit test must not take the host's GPU lease (lib/video-encoder.ts).
+    process.env.MEDIA_VIDEO_ENCODER = 'cpu';
     dir = mkdtempSync(path.join(tmpdir(), 'ffmpeg-video-'));
     clip = path.join(dir, 'clip.mp4');
     const made = spawnSync(

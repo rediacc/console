@@ -1,18 +1,34 @@
 import { DEFAULTS } from '@rediacc/shared/config';
+import { closedOutputSignal } from '../services/core/closed-output.js';
 import { outputService } from '../services/core/output.js';
 import { currentOutputFormat, setCurrentOutputFormat } from '../services/core/output-format.js';
+import { answerWithinLimits } from '../services/core/outside-names.js';
 import {
   currentRequestContext,
   DispatchExit,
   exitProcess,
   writeStdout,
 } from '../services/core/request-context.js';
-import { printFeedbackHint, withFeedbackOption } from '../services/feedback/hint.js';
+import {
+  type HintContext,
+  printFeedbackHint,
+  withFeedbackOption,
+} from '../services/feedback/hint.js';
 import { recordCommand } from '../services/feedback/ring.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
-import { type CliError, ERROR_CODES, type NextAction, ValidationError } from '../types/errors.js';
+import { errorOrigin } from '../types/error-origins.js';
+import {
+  type CliError,
+  ERROR_CODES,
+  FIRST_LOGIN_ERROR_CODES,
+  isRetryableExitCode,
+  type NextAction,
+  PASSKEY_REQUIRED_CODE,
+  ValidationError,
+} from '../types/errors.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
 import { CliExitError } from './cli-exit-error.js';
+import { errorTextForReader } from './text-for-ai.js';
 
 /**
  * Set the current output format for error handling.
@@ -29,12 +45,7 @@ export function getOutputFormat(): OutputFormat {
 /** Determine if an error is retryable based on exit code */
 function isRetryable(error: CliError): boolean {
   if (error.retryable !== undefined) return error.retryable;
-  const retryableCodes: number[] = [
-    EXIT_CODES.NETWORK_ERROR,
-    EXIT_CODES.RATE_LIMITED,
-    EXIT_CODES.API_ERROR,
-  ];
-  return retryableCodes.includes(error.exitCode);
+  return isRetryableExitCode(error.exitCode);
 }
 
 /** A CliError that also carries the named machine-readable code of the failure behind it. */
@@ -78,8 +89,13 @@ export function namedFailureOf(error: unknown): NamedFailure | undefined {
       ...(error.connectTarget && { connectTarget: error.connectTarget }),
     };
   }
-  // A provisioner refusal keeps its code across `rdc serve`, so a proxied caller can act on it.
-  if (error instanceof CliExitError && error.code.startsWith('RENET_')) {
+  // A provisioner refusal, a failed first login and a run that lacks the passkey keep their code across `rdc serve`, so a served caller can act on it.
+  if (
+    error instanceof CliExitError &&
+    (error.code.startsWith('RENET_') ||
+      error.code === PASSKEY_REQUIRED_CODE ||
+      FIRST_LOGIN_ERROR_CODES.has(error.code))
+  ) {
     return { errorCode: error.code, guidance: error.guidance };
   }
   const named = sshConnectError(error);
@@ -96,7 +112,7 @@ export function namedFailureOf(error: unknown): NamedFailure | undefined {
 function getGuidance(error: CliError): string | undefined {
   if (error.guidance) return error.guidance;
   const map: Record<number, string> = {
-    [EXIT_CODES.AUTH_REQUIRED]: 'Run "rdc subscription login" or set REDIACC_MASTER_PASSWORD',
+    [EXIT_CODES.AUTH_REQUIRED]: 'Run "rdc auth login" or set REDIACC_MASTER_PASSWORD',
     [EXIT_CODES.PERMISSION_DENIED]: 'Check team permissions or contact admin',
     [EXIT_CODES.NOT_FOUND]: 'Verify the resource name with "rdc machine status" or "rdc repo list"',
     [EXIT_CODES.NETWORK_ERROR]: 'Check network connectivity and retry',
@@ -109,13 +125,15 @@ function getGuidance(error: CliError): string | undefined {
 
 /** Output error in JSON envelope format */
 function outputJsonError(cliError: CliError): void {
+  const origin = errorOrigin(cliError.code, (cliError as NamedCliError).errorCode);
   const envelope = {
     success: false,
     command: outputService.getCommandName() ?? DEFAULTS.TELEMETRY.UNKNOWN,
-    data: null,
+    data: cliError.data ?? null,
     errors: [
       {
         code: cliError.code,
+        ...(origin && { origin }),
         message: cliError.message,
         ...(cliError.details?.length && { details: cliError.details }),
         ...((cliError as NamedCliError).errorCode && {
@@ -134,7 +152,7 @@ function outputJsonError(cliError: CliError): void {
   };
   // writeStdout, not process.stdout: inside an executor dispatch the envelope belongs to the
   // request that failed, and the client reads it from there.
-  writeStdout(`${JSON.stringify(envelope, null, 2)}\n`);
+  writeStdout(`${JSON.stringify(answerWithinLimits(envelope), null, 2)}\n`);
 }
 
 /** Output error in text format */
@@ -147,14 +165,51 @@ function outputTextError(cliError: CliError): void {
       }
     }
   }
-  if (cliError.next) {
+  outputWayOn(cliError);
+}
+
+/** Who runs it, and the commands that come next. */
+function outputWayOn({ forPerson, guidance, next }: CliError): void {
+  if (forPerson && guidance) outputService.error(guidance);
+  if (next) {
     outputService.error('');
-    outputService.error(`What to do: ${cliError.next.summary}`);
-    for (const opt of cliError.next.options ?? []) {
+    outputService.error(`What to do: ${next.summary}`);
+    for (const opt of next.options ?? []) {
       outputService.error(`  • ${opt.description}`);
       outputService.error(`      ${opt.run}`);
     }
   }
+}
+
+/** A refusal with a way on is no failure to report, and neither is one of what only a person may do. */
+const explainsItself = ({ exitCode, next, forPerson }: CliError): boolean =>
+  forPerson === true ||
+  ((exitCode === EXIT_CODES.BUSY || exitCode === EXIT_CODES.STATE_MISMATCH) &&
+    (next?.options?.length ?? 0) > 0);
+
+function withHint(cliError: CliError, context: HintContext): CliError {
+  if (explainsItself(cliError)) return cliError;
+  const next = withFeedbackOption(cliError.next, context);
+  return next ? { ...cliError, next } : cliError;
+}
+
+function hintAfter(cliError: CliError, context: HintContext): void {
+  if (!explainsItself(cliError)) printFeedbackHint(context);
+}
+
+/** The error in the words for whoever runs the command. */
+const forReader = (cliError: CliError): CliError => ({
+  ...cliError,
+  message: errorTextForReader(cliError.message),
+  ...(cliError.details && { details: cliError.details.map(errorTextForReader) }),
+  ...(cliError.guidance && { guidance: errorTextForReader(cliError.guidance) }),
+});
+
+/** Show a refusal in the format of the command, and leave the exit to the caller. */
+export function showError(error: CliExitError): void {
+  const cliError = forReader(normalizeError(error));
+  if (currentOutputFormat() === 'json') outputJsonError(cliError);
+  else outputTextError(cliError);
 }
 
 /**
@@ -164,7 +219,7 @@ function outputTextError(cliError: CliError): void {
  * - Other modes: outputs error message to stderr
  */
 export function handleError(error: unknown): never {
-  const cliError = normalizeError(error);
+  const cliError = forReader(normalizeError(error));
 
   // Track error in telemetry
   telemetryService.trackError(error, {
@@ -177,8 +232,9 @@ export function handleError(error: unknown): never {
   const hintContext = { argv, exitCode: cliError.exitCode };
   const json = currentOutputFormat() === 'json';
   if (json) {
-    const next = withFeedbackOption(cliError.next, hintContext);
-    outputJsonError(next ? { ...cliError, next } : cliError);
+    outputJsonError(withHint(cliError, hintContext));
+    // The reader of the envelope has gone, so the error is said where it can still be read.
+    if (closedOutputSignal('stdout').aborted) outputTextError(cliError);
   } else {
     outputTextError(cliError);
   }
@@ -190,7 +246,7 @@ export function handleError(error: unknown): never {
     errorMessage: cliError.message,
   });
   // JSON mode carries the hint in the envelope's `next`; text mode prints it after the error.
-  if (!json) printFeedbackHint(hintContext);
+  if (!json) hintAfter(cliError, hintContext);
 
   // Fire-and-forget telemetry shutdown (don't block exit). Inside an executor dispatch the process keeps serving other callers, and a shut-down SDK cannot be restarted, so one failed request would silence telemetry for all of them.
   if (!currentRequestContext()) {
@@ -279,7 +335,7 @@ function remoteConfigError(error: unknown): CliError | undefined {
     message,
     exitCode: EXIT_CODES[remote.code],
     retryable: remote.retryable,
-    // The message already names the remedy (`rdc config remote enable`, `rdc subscription login`, ...); the exit code's generic guidance would contradict it.
+    // The message already names the remedy (`rdc vault enable`, `rdc auth login`, ...); the exit code's generic guidance would contradict it.
     guidance: message,
   };
 }
@@ -344,6 +400,29 @@ function namedCliError(error: unknown): CliError | undefined {
 }
 
 /**
+ * The account server's own code of a refusal (services/account/account-client.ts), or undefined. It has a status beside it, which an
+ * error of Node (`ECONNREFUSED`) has not. The code tells a caller what happened, and the exit code stays that of the error's class.
+ */
+function serverCodeOf(error: unknown): string | undefined {
+  const { status, code } = (error ?? {}) as { status?: unknown; code?: unknown };
+  return typeof status === 'number' && typeof code === 'string' && /^[A-Z][A-Z0-9_]+$/.test(code)
+    ? code
+    : undefined;
+}
+
+/** The fields a CliExitError sets beside its code, message and exit code. */
+function optionalFields(error: CliExitError): Partial<CliError> {
+  return {
+    ...(error.details?.length && { details: error.details }),
+    ...(error.retryable !== undefined && { retryable: error.retryable }),
+    ...(error.next && { next: error.next }),
+    ...(error.guidance && { guidance: error.guidance }),
+    ...(error.forPerson && { forPerson: true }),
+    ...(error.data && { data: error.data }),
+  };
+}
+
+/**
  * Normalize various error types into a consistent CliError structure.
  */
 function normalizeError(error: unknown): CliError {
@@ -354,10 +433,7 @@ function normalizeError(error: unknown): CliError {
       code: error.code,
       message: error.message,
       exitCode: error.exitCode,
-      ...(error.details?.length && { details: error.details }),
-      ...(error.retryable !== undefined && { retryable: error.retryable }),
-      ...(error.next && { next: error.next }),
-      ...(error.guidance && { guidance: error.guidance }),
+      ...optionalFields(error),
     };
   }
 
@@ -381,7 +457,7 @@ function normalizeError(error: unknown): CliError {
 
   if (error instanceof ValidationError) {
     return {
-      code: ERROR_CODES.VALIDATION_ERROR,
+      code: serverCodeOf(error) ?? ERROR_CODES.VALIDATION_ERROR,
       message: error.message,
       exitCode: EXIT_CODES.INVALID_ARGUMENTS,
     };
@@ -390,9 +466,9 @@ function normalizeError(error: unknown): CliError {
   const named = namedCliError(error);
   if (named) return named;
 
-  // Unknown error
+  // A refusal of the account server, or an unknown error
   return {
-    code: ERROR_CODES.GENERAL_ERROR,
+    code: serverCodeOf(error) ?? ERROR_CODES.GENERAL_ERROR,
     message: error instanceof Error ? error.message : String(error),
     exitCode: EXIT_CODES.GENERAL_ERROR,
   };

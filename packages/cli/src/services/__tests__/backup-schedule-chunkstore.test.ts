@@ -344,9 +344,7 @@ describe('the CPU ceiling reaches the scheduled unit and the ad-hoc run', () => 
   it('renders one ExecStart per command, in order', () => {
     const unitText = generateAdhocServiceUnit('u', ['renet a', 'renet b'], 4);
     // More than one command runs in one `sh -c`, so a failure does not skip the next and the unit still exits non-zero.
-    expect(unitText).toMatch(
-      /ExecStart=\/bin\/sh -c .*renet a \|\| rc=1;.*renet b \|\| rc=1;.*exit \$\$rc/
-    );
+    expect(unitText).toMatch(/ExecStart=\/bin\/sh -c .*; run renet a ; run renet b ; exit \$\$rc/);
     expect(unitText).not.toContain('[Install]');
   });
 });

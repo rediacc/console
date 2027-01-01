@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, cast
 
 from rediacc_ci import paths
 from rediacc_ci.core import awscli
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.release import renet_key_gate
 from rediacc_ci.release.list_edge_releases import semver
 from rediacc_ci.release.retention_contract import KEEP_RELEASES
@@ -168,8 +169,23 @@ def _aws(
     if outfile:
         argv.append(outfile)
     return awscli.run(
-        argv, stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.PIPE
+        argv,
+        stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        env=_aws_env(),
     )
+
+
+def _aws_env() -> dict[str, str]:
+    """The process environment with the aws CLI's key names filled from the `r2-artifacts` names (`CLOUDFLARE_R2_*`) where unset, so a step bound to that profile alone reaches the bucket."""
+    out = dict(os.environ)
+    for aws_name, r2_name in (
+        ("AWS_ACCESS_KEY_ID", "CLOUDFLARE_R2_ACCESS_KEY_ID"),
+        ("AWS_SECRET_ACCESS_KEY", "CLOUDFLARE_R2_SECRET_ACCESS_KEY"),
+    ):
+        if not out.get(aws_name) and out.get(r2_name):
+            out[aws_name] = out[r2_name]
+    return out
 
 
 def _absent(stderr: str) -> bool:
@@ -475,12 +491,12 @@ def verify_natives_tar(tar_path: pathlib.Path, lockfile: pathlib.Path) -> None:
 
 
 def git_head() -> str:
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", "rev-parse", "HEAD"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         capture_output=True,
         text=True,
         cwd=paths.repo_root(),
-        check=False,
     )
     return proc.stdout.strip() if proc.returncode == 0 else "unknown"
 

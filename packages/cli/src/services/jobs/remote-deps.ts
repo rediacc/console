@@ -4,9 +4,7 @@
  * through `followProxy`; the notice cannot observe a proxy ticket yet.
  */
 
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { shellQuote } from '../../utils/shell-quote.js';
-import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { writeStderr } from '../core/request-context.js';
 import { JobLogCursor, type JobStatus, parseJobList } from '../executor/job-client.js';
@@ -18,11 +16,19 @@ import {
   replayJobLogs,
   runJobCommand,
 } from '../executor/job-remote.js';
-import { ProxyClient } from '../executor/proxy-client.js';
+import type { ProxyClient } from '../executor/proxy-client.js';
+import { proxyClientOf } from '../executor/proxy-client-of-login.js';
+import type { FollowedRun } from '../executor/proxy-slice-run.js';
 import type { RenetEvent } from '../executor/types.js';
-import { liveRepoExists, type NoticeDeps, type TicketObservation } from './finished-notice.js';
+import type { ConnectLimit } from '../machine/machine-connection.js';
+import {
+  liveMachineExists,
+  liveRepoExists,
+  type NoticeDeps,
+  type TicketObservation,
+} from './finished-notice.js';
 import type { JobWaitDeps } from './job-wait.js';
-import { type Ticket, TicketStore } from './ticket-store.js';
+import { followedByProxy, type Ticket, TicketStore } from './ticket-store.js';
 
 export function openTicketStore(): TicketStore {
   return new TicketStore(getEffectiveConfigName());
@@ -30,33 +36,29 @@ export function openTicketStore(): TicketStore {
 
 async function withConnection<T>(
   machine: string,
-  fn: (conn: JobConnection) => Promise<T>
+  fn: (conn: JobConnection) => Promise<T>,
+  limit?: ConnectLimit
 ): Promise<T> {
-  const conn = await connectForJobs(machine, 'read-only');
+  const conn = await connectForJobs(machine, 'read-only', limit);
+  const release = () => conn.lease.release();
+  // The last release closes the connection, and with it a read that nobody waits for any more.
+  limit?.signal?.addEventListener('abort', release, { once: true });
   try {
+    if (limit?.signal?.aborted) release();
     return await fn(conn);
   } finally {
-    conn.lease.release();
+    limit?.signal?.removeEventListener('abort', release);
+    release();
   }
 }
 
-/** The proxy client a ticket's `via.url` names, signed in with this device's account login. */
-function proxyClientFor(url: string): ProxyClient {
-  return new ProxyClient({
-    baseUrl: url,
-    contractVersion: CLI_CONTRACT_VERSION,
-    getToken: () => {
-      const state = getSubscriptionTokenState();
-      if (state.kind !== 'ready') {
-        return Promise.reject(
-          new Error(
-            'Following a proxied job needs an account login. Run "rdc subscription login" first.'
-          )
-        );
-      }
-      return Promise.resolve(state.token.token);
-    },
-  });
+/**
+ * The run that a proxy ticket is of, by the names that it gave. Its slice goes with each poll: the poll that sees the end of the
+ * job settles what the run left open, and that reads and writes the entries of the run. A ticket that has no names yet takes
+ * the place of a run that names nothing, whose slice holds every entry.
+ */
+function runOf({ requestId, verb = 'job logs', names }: Ticket): FollowedRun {
+  return { requestId, pathKey: verb, params: {}, positionals: {}, ...names };
 }
 
 /** Follow a proxy ticket by polls and give the terminal state in renet's status shape. */
@@ -64,7 +66,7 @@ export async function followProxyTicket(
   ticket: Ticket,
   signal: AbortSignal,
   onEvent: (event: RenetEvent, line?: number) => void,
-  clientFor: (url: string) => Pick<ProxyClient, 'followJob'> = proxyClientFor
+  clientFor: (url: string) => Pick<ProxyClient, 'followJob'> = proxyClientOf
 ): Promise<JobStatus | undefined> {
   if (!(ticket.via?.url && ticket.machine && ticket.jobId)) return undefined;
   const status = await clientFor(ticket.via.url).followJob(
@@ -72,7 +74,8 @@ export async function followProxyTicket(
     ticket.jobId,
     ticket.lastSeenLine,
     onEvent,
-    signal
+    signal,
+    runOf(ticket)
   );
   if (!status) return undefined;
   return {
@@ -91,18 +94,25 @@ export async function followProxyTicket(
  * job, undefined when the machine could not be asked (unreachable, an older
  * renet without the flag, a proxy ticket).
  */
-async function resolveStartingTicket(ticket: Ticket): Promise<string | null | undefined> {
-  if (ticket.via?.kind === 'proxy' || !ticket.machine) return undefined;
+async function resolveStartingTicket(
+  ticket: Ticket,
+  limit?: ConnectLimit
+): Promise<string | null | undefined> {
+  if (followedByProxy(ticket) || !ticket.machine) return undefined;
   try {
-    return await withConnection(ticket.machine, async (conn) => {
-      const stdout = await runJobCommand(
-        conn,
-        `sudo ${shellQuote(conn.remoteRenetPath)} job list --request-id ${shellQuote(ticket.requestId)} --json`,
-        'resolve a starting job'
-      );
-      const found = parseJobList(stdout);
-      return found.length === 0 ? null : found[0].job_id;
-    });
+    return await withConnection(
+      ticket.machine,
+      async (conn) => {
+        const stdout = await runJobCommand(
+          conn,
+          `sudo ${shellQuote(conn.remoteRenetPath)} job list --request-id ${shellQuote(ticket.requestId)} --json`,
+          'resolve a starting job'
+        );
+        const found = parseJobList(stdout);
+        return found.length === 0 ? null : found[0].job_id;
+      },
+      limit
+    );
   } catch {
     return undefined;
   }
@@ -116,7 +126,7 @@ export function sshWaitDeps(onEvent?: (event: RenetEvent, line?: number) => void
             followProxyTicket(ticket, signal, onEvent),
         }
       : {}),
-    resolveStarting: resolveStartingTicket,
+    resolveStarting: (ticket) => resolveStartingTicket(ticket),
     withConnection: (machine, fn) => withConnection(machine, (conn) => fn(conn)),
     follow: (
       conn,
@@ -149,21 +159,26 @@ export function liveNoticeDeps(): NoticeDeps {
     store: openTicketStore(),
     write: (line) => writeStderr(`${line}\n`),
     repoExists: liveRepoExists,
+    machineExists: liveMachineExists,
     resolveStarting: resolveStartingTicket,
-    observe: (ticket): Promise<TicketObservation | undefined> => {
-      if (ticket.via?.kind === 'proxy' || !ticket.machine || !ticket.jobId) {
+    observe: (ticket, limit): Promise<TicketObservation | undefined> => {
+      if (followedByProxy(ticket) || !ticket.machine || !ticket.jobId) {
         return Promise.resolve(undefined);
       }
       const jobId = ticket.jobId;
       const machine = ticket.machine;
-      return withConnection(machine, async (conn) => {
-        const status = await readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine);
-        return {
-          state: status.state,
-          exitCode: status.exit_code ?? undefined,
-          finishedAt: status.finished_at,
-        };
-      });
+      return withConnection(
+        machine,
+        async (conn) => {
+          const status = await readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine);
+          return {
+            state: status.state,
+            exitCode: status.exit_code ?? undefined,
+            finishedAt: status.finished_at,
+          };
+        },
+        limit
+      );
     },
   };
 }

@@ -13,6 +13,11 @@ const { update, exists, getEffectiveConfigName } = vi.hoisted(() => ({
   getEffectiveConfigName: vi.fn(),
 }));
 
+// These cases are a person's; what an agent is refused is in config-writers-agent.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({ t: (key: string) => key }));
 vi.mock('../../adapters/config-file-storage.js', () => ({
   configFileStorage: { exists, update },

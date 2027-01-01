@@ -1,0 +1,13 @@
+{
+  "$comment": "Generated files many writers rewrite as a side effect (operator ruling ASKED:2026-12-04T18:10Z, rail 6 rule 5). Read by .claude/rediacc_hooks/guards/block_writer_brief.py: a path any of these globs names never counts as an overlap between a new writer's Owns and an unfinished lease, because the land step regenerates it on the landed tree. Globs are repo-relative; `*` stays inside one path segment and `**` spans segments. A writer whose task IS the generator still lists the output in its own Owns line.",
+  "version": 1,
+  "paths": [
+    "agent/plans/QUEUE.md",
+    "agent/INDEX.md",
+    ".ci/config/shards/*.json",
+    ".ci/config/plan-boxes.json",
+    "**/.translation-hashes.json",
+    "scripts/data/doc-registry.md",
+    "docs/ci-overhaul/07-port-brief.md"
+  ]
+}

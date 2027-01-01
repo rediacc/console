@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import type { CliUpdateState } from '@rediacc/shared/update';
 import { isCooldownExpired } from '@rediacc/shared/update';
 import { t } from '../../i18n/index.js';
+import { ownArgs } from '../../utils/own-args.js';
 import {
   acquireUpdateLock,
   getOldBinaryPath,
@@ -397,7 +398,7 @@ export function resetAppliedAtStartupForTests(): void {
  * preserved across all invocations (prepareApply no longer reaps it).
  */
 export async function applyPendingUpdate(): Promise<string | null> {
-  if (process.argv.includes('--rollback')) return null;
+  if (ownArgs().includes('--rollback')) return null;
 
   const state = await prepareApply();
   if (!state?.pendingUpdate) return null;

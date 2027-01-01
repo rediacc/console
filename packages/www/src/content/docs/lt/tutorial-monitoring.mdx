@@ -1,0 +1,64 @@
+---
+title: "Stebėjimas"
+description: "Matykite savo serverių būklę ir saugyklų būseną tiesiogiai iš nešiojamojo kompiuterio su rdc machine komandomis."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: lt
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: stebėjimas](/assets/tutorials/tutorial-monitoring.cast)
+
+# Stebėjimas
+
+Programa įdiegta ir padaryta atsarginė kopija. Dabar rūpinkitės jos būkle. Tam ir skirta rdc. `rdc` iš nešiojamojo kompiuterio parodo visą bet kurio serverio vaizdą (būklę, konteinerius, saugyklas).
+
+## Trys dalykai, kuriuos galite patikrinti
+
+![Būklė, konteineriai, saugyklos](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Būklė: sistemos informacija
+
+<TutorialStep number={1} />
+
+Matysite sistemos veikimo trukmę, disko naudojimą ir duomenų saugyklos būseną. Jei kas nors negerai, pastebėsite.
+
+## Konteineriai
+
+<TutorialStep number={2} />
+
+Gausite kiekvieno konteinerio pavadinimą, būseną, būklę, CPU ir atmintį bei saugyklą, kuriai jis priklauso.
+
+## Saugyklos
+
+<TutorialStep number={3} />
+
+Matote visas saugyklas: jų dydį, prijungimo būseną, Docker būseną ir disko naudojimą.
+
+## Viskas vienu kartu
+
+<TutorialStep number={4} />
+
+`rdc machine status` be parinkčių parodo visą vaizdą: sistemos informaciją, saugyklas ir konteinerius. Pridėkite `--system`, `--containers`, `--repositories`, `--services`, `--network` arba `--block-devices`, kad matytumėte tik tą dalį.
+
+## Vietinė patikra
+
+`rdc doctor` tikrina vietinę sąranką (Node, SSH raktą, Rediacc agentą, Docker), nepriklausomai nuo konkretaus serverio:
+
+<TutorialStep number={5} />
+
+## Pagrindus jau mokate
+
+Dabar mokate įdiegti, sukonfigūruoti, įdiegti programą, atšakoti, paleisti viešai, įjungti automatinį paleidimą, daryti atsargines kopijas ir stebėti: viską iš savo terminalo ir savo serveriuose.
+
+Toliau prasideda pažengusiųjų dalis: saugyklų versijavimas kaip programos kodo.
+
+---
+
+Toliau: [šakojimas: commit ir grįžimas](/lt/docs/tutorial-branching).

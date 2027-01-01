@@ -14,6 +14,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CLI_CONTRACT } from '@rediacc/shared/cli-contract';
 import { describe, expect, it } from 'vitest';
+import type { DeleteCall } from '../../../commands/repo-delete-week.js';
+import { LONG_TIMEOUT_FUNCTIONS } from '../../executor/renet-command.js';
 import {
   JOB_EXCEPTIONS,
   JOB_PLANS,
@@ -35,6 +37,18 @@ interface OverlapModel {
   classFor(fn: string): string;
   classForJob(fn: string, repoGuid: string): string;
 }
+
+/** What a delete sends, from the type of the call: a new function does not compile here until it is named. */
+const DELETE_FUNCTIONS: Record<DeleteCall['functionName'], true> = {
+  repository_delete: true,
+  repository_delete_keep: true,
+  repository_delete_end: true,
+};
+
+const functionsOf = (plan: JobPlan): string[] => [
+  ...(plan.fn ? [plan.fn] : []),
+  ...(plan.orFn ?? []),
+];
 
 function quoted(list: string): string[] {
   return [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
@@ -104,8 +118,8 @@ const machinePlane = CLI_CONTRACT.commands
  */
 const GAP_LOCKS: Readonly<Record<string, string>> = {
   'backup schedule': 'machine-exclusive',
-  'subscription refresh': 'machine-exclusive',
-  'subscription status': 'read',
+  'plan refresh': 'machine-exclusive',
+  'plan status': 'read',
 };
 
 /** A plan with no `fn` is checked through the name it reads its lock from, or the gap it declares. */
@@ -218,6 +232,20 @@ describe('JOB_PLANS coverage', () => {
     }
   });
 
+  it('the plan of repo delete names every function a delete sends, each with its lock', () => {
+    const plan = JOB_PLANS['repo delete'];
+    expect(functionsOf(plan).sort(byText)).toEqual(Object.keys(DELETE_FUNCTIONS).sort(byText));
+    for (const fn of functionsOf(plan)) expect(overlap.classFor(fn), fn).toBe(plan.lock);
+  });
+
+  it('a plan never names the short class for a renet function of the long one', () => {
+    const short = Object.entries(JOB_PLANS)
+      .filter(([, p]) => p.timeout !== '24h')
+      .filter(([, p]) => functionsOf(p).some((fn) => LONG_TIMEOUT_FUNCTIONS.has(fn)))
+      .map(([cmd]) => cmd);
+    expect(short).toEqual([]);
+  });
+
   it('a plan that names its renet function carries the class overlap.go gives it', () => {
     const mismatched = Object.entries(JOB_PLANS).flatMap(([cmd, plan]) =>
       classMismatches(cmd, plan)
@@ -234,7 +262,7 @@ describe('JOB_PLANS coverage', () => {
 
   it('a plan with no fn is checked against overlap.go through lockFrom or a named lockGap', () => {
     const fnless = Object.entries(JOB_PLANS).filter(([, plan]) => !plan.fn);
-    expect(fnless.map(([cmd]) => cmd)).toContain('subscription refresh');
+    expect(fnless.map(([cmd]) => cmd)).toContain('plan refresh');
     expect(fnless.flatMap(([cmd, plan]) => classMismatches(cmd, plan))).toEqual([]);
   });
 
@@ -264,11 +292,9 @@ describe('JOB_PLANS coverage', () => {
     const infraPush = JOB_PLANS['machine infra push'];
     expect(infraPush.fn).toBe('infra-push');
     expect(classMismatches('machine infra push', { ...infraPush, lock: 'read' })).toHaveLength(1);
-    const refresh = JOB_PLANS['subscription refresh'];
+    const refresh = JOB_PLANS['plan refresh'];
     expect(refresh.lockGap).toBeDefined();
-    expect(
-      classMismatches('subscription refresh', { ...refresh, lock: 'repo-shared' })
-    ).toHaveLength(1);
+    expect(classMismatches('plan refresh', { ...refresh, lock: 'repo-shared' })).toHaveLength(1);
     // A gap over a name overlap.go lists, with the class it already gives, is no gap.
     const listedNoGap: JobPlan = {
       form: 'command-kind',
@@ -302,5 +328,10 @@ describe('JOB_PLANS coverage', () => {
       'repo push',
       'repo up',
     ]);
+  });
+
+  it('machine enrol stays an exception: a password login is never a spooled job', () => {
+    expect(JOB_EXCEPTIONS['machine enrol']).toMatch(/password[\s\S]*never enter a job spool/);
+    expect(Object.keys(JOB_PLANS)).not.toContain('machine enrol');
   });
 });

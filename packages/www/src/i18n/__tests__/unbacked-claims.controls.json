@@ -1,0 +1,1647 @@
+{
+  "ar": {
+    "seconds": {
+      "bad": [
+        "نعيدك إلى العمل عبر الإنترنت خلال 60 ثانية.",
+        "أنظمتك تعاود العمل في غضون 30 ثانية.",
+        "لكن نعيدك أونلاين في 60 ثانية."
+      ],
+      "fine": [
+        "تصبح النسخة جاهزة خلال 7 ثوانٍ.",
+        "تعيد الصفحة المحاولة بعد 60 ثانية.",
+        "بعد العودة إلى العمل إثر التحديث، يرسل الخادم تقريره خلال 30 ثانية."
+      ]
+    },
+    "saved": {
+      "bad": ["يُحفظ كل تغيير لحظة حدوثه.", "لن يضيع أي تعديل أبدًا، فكل التغييرات تُحفظ فورًا."],
+      "fine": [
+        "قد يؤدي العطل إلى فقدان التغييرات التي جرت منذ آخر لقطة.",
+        "يُسجَّل كل تغيير في الإعدادات في سجل التدقيق.",
+        "احفظ التغييرات قبل إغلاق الصفحة."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "نُجري استعادة تجريبية لكل نسخة احتياطية.",
+        "تُختبر كل نسخة احتياطية بتشغيلها والإقلاع منها."
+      ],
+      "fine": [
+        "اختبر إحدى النسخ الاحتياطية قبل إجراء التحديث.",
+        "كل نسخة احتياطية مشفّرة.",
+        "يمكنك أن تبدأ يدويًا استعادة تجريبية لأي نسخة احتياطية."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "خط ساخن للطوارئ على مدار الساعة للحوادث الحرجة",
+        "اتصل بخط الطوارئ لدينا ليلًا أو نهارًا.",
+        "خط ساخن للطوارئ على مدار 24/7 للحوادث الحرجة"
+      ],
+      "fine": [
+        "يرد فريق الدعم عبر البريد الإلكتروني.",
+        "يمكن إضافة الدعم على مدار الساعة إلى العقد.",
+        "تحدد خطة الطوارئ الأشخاص الذين يجب الاتصال بهم."
+      ]
+    },
+    "response": {
+      "bad": [
+        "أوقات استجابة مضمونة ومكتوبة",
+        "نضمن لك الرد خلال ساعة واحدة.",
+        "أوقات استجابة مضمونة كتابياً"
+      ],
+      "fine": [
+        "أوقات الاستجابة أهداف نسعى إليها وليست ضمانًا.",
+        "يبيّن رد الخادم حالة النظام.",
+        "وجود نسخة احتياطية لا يضمن نجاح الاستعادة."
+      ]
+    }
+  },
+  "bg": {
+    "seconds": {
+      "bad": ["Връщаме ви онлайн за 60 секунди.", "Системите ви отново работят след 30 секунди."],
+      "fine": [
+        "Копието е готово за 7 секунди.",
+        "Страницата опитва отново след 60 секунди.",
+        "След като се върне онлайн след обновяването, сървърът изпраща отчета си до 30 секунди."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Всяка промяна се запазва в мига, в който се случи.",
+        "Нито една промяна не се губи: всичко се записва веднага."
+      ],
+      "fine": [
+        "При срив може да се изгубят промените след последната моментна снимка.",
+        "Всяка промяна на настройка се записва в дневника за одит.",
+        "Запазете промените, преди да затворите страницата."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Правим пробно възстановяване на всяко резервно копие.",
+        "Всяко архивно копие се тества, като се стартира от него."
+      ],
+      "fine": [
+        "Тествайте някое резервно копие преди обновяване.",
+        "Всяко резервно копие е криптирано.",
+        "За всяко резервно копие може ръчно да се пусне пробно възстановяване."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Гореща линия за спешни случаи 24/7 при критични инциденти",
+        "Обадете се на спешния ни телефон денем и нощем."
+      ],
+      "fine": [
+        "Поддръжката отговаря по имейл.",
+        "Към договора може да се добави поддръжка 24/7.",
+        "В аварийния план е посочено на кого да се обадите."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Гарантирано време за реакция, записано черно на бяло",
+        "Гарантираме отговор в рамките на един час."
+      ],
+      "fine": [
+        "Времената за реакция са целеви, а не гарантирани.",
+        "Отговорът на сървъра показва състоянието.",
+        "Резервното копие не е гаранция, че възстановяването ще проработи."
+      ]
+    }
+  },
+  "cs": {
+    "seconds": {
+      "bad": ["Dostaneme vás zpět online za 60 sekund.", "Vaše systémy poběží znovu do 30 sekund."],
+      "fine": [
+        "Kopie je připravená za 7 sekund.",
+        "Stránka to zkusí znovu po 60 sekundách.",
+        "Když je server po aktualizaci zase online, odešle do 30 sekund své hlášení."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Každá změna se uloží v okamžiku, kdy nastane.",
+        "Žádná změna se nikdy neztratí, vše se ukládá okamžitě."
+      ],
+      "fine": [
+        "Při poruše můžete přijít o změny od posledního snímku.",
+        "Každá změna nastavení se zapisuje do auditního protokolu.",
+        "Než stránku zavřete, uložte změny."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "U každé zálohy provádíme zkušební obnovu.",
+        "Každou zálohu testujeme tím, že z ní nastartujeme systém."
+      ],
+      "fine": [
+        "Před aktualizací si některou zálohu vyzkoušejte.",
+        "Každá záloha je šifrovaná.",
+        "Zkušební obnovu lze u každé zálohy spustit ručně."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Nouzová linka 24/7 pro kritické incidenty",
+        "Na naši pohotovostní linku volejte ve dne i v noci."
+      ],
+      "fine": [
+        "Podpora odpovídá e-mailem.",
+        "Podporu 24/7 lze doplnit do smlouvy.",
+        "Havarijní plán uvádí, komu volat."
+      ]
+    },
+    "response": {
+      "bad": ["Garantované doby odezvy, a to písemně", "Zaručujeme odpověď do jedné hodiny."],
+      "fine": [
+        "Doby odezvy jsou cílové hodnoty, nikoli záruka.",
+        "Odpověď serveru ukazuje stav.",
+        "Záloha není zárukou, že se obnova podaří."
+      ]
+    }
+  },
+  "da": {
+    "seconds": {
+      "bad": [
+        "Vi får jer online igen på 60 sekunder.",
+        "Efter et nedbrud kører jeres systemer igen på 30 sekunder."
+      ],
+      "fine": [
+        "En kopi er klar på 7 sekunder, når du starter den i testmiljøet.",
+        "Siden prøver selv igen efter 60 sekunder, hvis den ikke kan komme online.",
+        "Når opdateringen er færdig og serveren er online igen, sender den sin rapport inden for 30 sekunder."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Hver ændring gemmes i samme øjeblik, den sker.",
+        "Ingen ændring går nogensinde tabt: alt bliver sikkerhedskopieret med det samme."
+      ],
+      "fine": [
+        "Et nedbrud kan koste de ændringer, der er lavet siden det seneste snapshot.",
+        "Hver ændring af en indstilling skrives i revisionsloggen, i samme øjeblik den gemmes.",
+        "Gem alle ændringer, før du lukker siden, ellers går de tabt."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Vi kører en testgendannelse af hver eneste sikkerhedskopi.",
+        "Hver backup bliver testet ved, at vi starter den op."
+      ],
+      "fine": [
+        "Test en sikkerhedskopi, før du går i gang med en opdatering.",
+        "Hver sikkerhedskopi krypteres, før den forlader maskinen, og du kan teste en gendannelse, når du vil.",
+        "Du kan selv starte en testgendannelse af hver sikkerhedskopi fra CLI'en."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Nødhotline døgnet rundt ved kritiske hændelser.",
+        "Ring til vores akutnummer både dag og nat."
+      ],
+      "fine": [
+        "Supporten svarer på e-mail, også når henvendelsen er akut.",
+        "Support døgnet rundt kan tilkøbes i en kontrakt.",
+        "Nødplanen angiver, hvem der skal ringes til, hvis noget sker om natten."
+      ]
+    },
+    "response": {
+      "bad": ["Garanterede svartider, på skrift.", "Vi garanterer svar inden for en time."],
+      "fine": [
+        "Svartiderne er mål, ikke en garanti.",
+        "Serverens svar viser, om tjenesten kører, men garanterer intet om svartiden.",
+        "En sikkerhedskopi er ingen garanti for, at en gendannelse virker."
+      ]
+    }
+  },
+  "de": {
+    "seconds": {
+      "bad": [
+        "Wir bringen Sie in 60 Sekunden wieder online.",
+        "Nach einem Ausfall laufen Ihre Systeme in 30 Sekunden wieder.",
+        "Wir bringen dich in 60 Sekunden wieder online."
+      ],
+      "fine": [
+        "Eine Kopie ist in 7 Sekunden bereit, wenn Sie sie zum Testen starten.",
+        "Ist die Seite nicht online erreichbar, versucht sie es nach 60 Sekunden erneut.",
+        "Sobald der Server nach dem Update wieder online ist, sendet er innerhalb von 30 Sekunden seinen Bericht."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Jede Änderung wird in dem Moment gesichert, in dem sie passiert.",
+        "Keine Änderung geht je verloren: Alles wird sofort gespeichert."
+      ],
+      "fine": [
+        "Bei einem Ausfall können die Änderungen seit dem letzten Snapshot verloren gehen.",
+        "Jede Änderung einer Einstellung wird sofort im Audit-Protokoll vermerkt.",
+        "Speichern Sie alle Änderungen, bevor Sie die Seite schließen, sonst gehen sie verloren."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Wir führen bei jedem Backup eine Test-Wiederherstellung durch.",
+        "Jede Sicherung wird geprüft, indem wir sie hochfahren."
+      ],
+      "fine": [
+        "Testen Sie vor jedem Update ein Backup.",
+        "Jedes Backup wird verschlüsselt, und eine Test-Wiederherstellung ist jederzeit möglich.",
+        "Für jedes Backup lässt sich von Hand ein Restore-Test starten."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "24/7-Notfall-Hotline bei kritischen Vorfällen.",
+        "Unsere Notrufnummer erreichen Sie Tag und Nacht.",
+        "24/7-Notfall-Hotline für kritische Vorfälle"
+      ],
+      "fine": [
+        "Der Support antwortet per E-Mail, auch in dringenden Fällen.",
+        "Ein Support rund um die Uhr kann vertraglich hinzugebucht werden.",
+        "Im Notfallplan steht, wen Sie bei einem nächtlichen Ausfall anrufen."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Garantierte Reaktionszeiten, schriftlich zugesichert.",
+        "Wir garantieren eine Antwort innerhalb einer Stunde.",
+        "Garantierte Reaktionszeiten – schriftlich festgehalten"
+      ],
+      "fine": [
+        "Die Reaktionszeiten sind Zielwerte, keine Garantie.",
+        "Die Antwort des Servers zeigt, in welchem Zustand er ist.",
+        "Ein Backup ist keine Garantie dafür, dass die Wiederherstellung gelingt."
+      ]
+    }
+  },
+  "el": {
+    "seconds": {
+      "bad": [
+        "Σας βάζουμε ξανά online σε 60 δευτερόλεπτα.",
+        "Μετά από βλάβη, τα συστήματά σας λειτουργούν ξανά σε 30 δευτερόλεπτα."
+      ],
+      "fine": [
+        "Ένα αντίγραφο είναι έτοιμο σε 7 δευτερόλεπτα, όταν το ξεκινάτε για δοκιμή.",
+        "Αν η σελίδα δεν μπορεί να συνδεθεί online, δοκιμάζει ξανά μετά από 60 δευτερόλεπτα.",
+        "Αφού ο διακομιστής επανέλθει online μετά την ενημέρωση, στέλνει την αναφορά του μέσα σε 30 δευτερόλεπτα."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Κάθε αλλαγή αποθηκεύεται τη στιγμή που γίνεται.",
+        "Καμία αλλαγή δεν χάνεται ποτέ: όλες αποθηκεύονται αμέσως."
+      ],
+      "fine": [
+        "Μια βλάβη μπορεί να κοστίσει τις αλλαγές που έγιναν μετά το τελευταίο στιγμιότυπο.",
+        "Κάθε αλλαγή ρύθμισης καταγράφεται αμέσως στο αρχείο ελέγχου.",
+        "Αποθηκεύστε όλες τις αλλαγές πριν κλείσετε τη σελίδα, αλλιώς θα χαθούν."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Εκτελούμε δοκιμαστική επαναφορά σε κάθε αντίγραφο ασφαλείας.",
+        "Κάθε backup ελέγχεται με πραγματική εκκίνηση από αυτό."
+      ],
+      "fine": [
+        "Δοκιμάστε ένα αντίγραφο ασφαλείας πριν από κάθε ενημέρωση.",
+        "Κάθε αντίγραφο ασφαλείας κρυπτογραφείται, και μπορείτε να κάνετε δοκιμαστική επαναφορά όποτε θέλετε.",
+        "Για κάθε αντίγραφο ασφαλείας μπορείτε να ξεκινήσετε χειροκίνητα μια δοκιμαστική επαναφορά."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Γραμμή έκτακτης ανάγκης 24/7 για κρίσιμα περιστατικά.",
+        "Καλέστε τη γραμμή επειγόντων μας μέρα και νύχτα."
+      ],
+      "fine": [
+        "Η υποστήριξη απαντά με email, ακόμη και σε επείγοντα θέματα.",
+        "Υποστήριξη 24/7 μπορεί να προστεθεί σε ένα συμβόλαιο.",
+        "Το σχέδιο έκτακτης ανάγκης αναφέρει ποιον θα καλέσετε αν κάτι συμβεί τη νύχτα."
+      ]
+    },
+    "response": {
+      "bad": ["Εγγυημένοι χρόνοι απόκρισης, γραπτώς.", "Εγγυόμαστε απάντηση μέσα σε μία ώρα."],
+      "fine": [
+        "Οι χρόνοι απόκρισης είναι στόχοι, όχι εγγύηση.",
+        "Η απόκριση του διακομιστή δείχνει την κατάστασή του.",
+        "Ένα αντίγραφο ασφαλείας δεν αποτελεί εγγύηση ότι η επαναφορά θα πετύχει."
+      ]
+    }
+  },
+  "es": {
+    "seconds": {
+      "bad": [
+        "Te volvemos a poner en línea en 60 segundos.",
+        "Sus sistemas vuelven a funcionar en 30 segundos.",
+        "Te recuperamos en 60 segundos."
+      ],
+      "fine": [
+        "Una copia está lista en 7 segundos.",
+        "La página vuelve a intentarlo al cabo de 60 segundos.",
+        "De nuevo en línea tras la actualización, el servidor envía su informe en un plazo de 30 segundos."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Cada cambio se guarda en el momento en que se produce.",
+        "Nunca se pierde ningún cambio: todos se guardan al instante."
+      ],
+      "fine": [
+        "Un fallo puede hacer que se pierdan los cambios posteriores a la última instantánea.",
+        "Cada cambio de un ajuste queda anotado en el registro de auditoría.",
+        "Guarde los cambios antes de cerrar la página."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Hacemos una restauración de muestra con cada copia de seguridad.",
+        "Cada copia de seguridad se prueba arrancándola."
+      ],
+      "fine": [
+        "Pruebe una copia de seguridad antes de una actualización.",
+        "Todas las copias de seguridad están cifradas.",
+        "Para cada copia de seguridad se puede iniciar a mano una restauración de prueba."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Línea de emergencia 24/7 para incidentes críticos",
+        "Llame a nuestro teléfono de urgencias, de día o de noche.",
+        "Línea de emergencia 24/7 para incidentes críticos"
+      ],
+      "fine": [
+        "El soporte responde por correo electrónico.",
+        "Se puede añadir soporte 24/7 a un contrato.",
+        "El plan de emergencia indica a quién hay que llamar."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Tiempos de respuesta garantizados, por escrito",
+        "Garantizamos una respuesta en el plazo de una hora.",
+        "Tiempos de respuesta garantizados por escrito"
+      ],
+      "fine": [
+        "Los tiempos de respuesta son objetivos, no una garantía.",
+        "La respuesta del servidor muestra el estado.",
+        "Una copia de seguridad no garantiza que la restauración funcione."
+      ]
+    }
+  },
+  "et": {
+    "seconds": {
+      "bad": [
+        "Toome teid 60 sekundiga tagasi võrku.",
+        "Teie süsteemid töötavad taas 30 sekundi pärast.",
+        "60 sekundiga oled taas töökorras."
+      ],
+      "fine": [
+        "Koopia on valmis 7 sekundiga.",
+        "Leht proovib 60 sekundi pärast uuesti.",
+        "Pärast uuendust taas võrgus olles saadab server oma aruande 30 sekundi jooksul."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Iga muudatus salvestatakse samal hetkel, kui see tehakse.",
+        "Ükski muudatus ei lähe kunagi kaduma: kõik salvestatakse kohe."
+      ],
+      "fine": [
+        "Rikke korral võivad viimasest hetktõmmisest hilisemad muudatused kaduma minna.",
+        "Iga seadistuse muudatus kirjutatakse auditilogisse.",
+        "Salvestage muudatused enne lehe sulgemist."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Teeme iga varukoopiaga proovitaaste.",
+        "Iga varukoopiat testitakse seda käivitades."
+      ],
+      "fine": [
+        "Testige varukoopiat enne uuendust.",
+        "Iga varukoopia on krüpteeritud.",
+        "Iga varukoopia jaoks saab käsitsi käivitada testtaaste."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Ööpäevaringne hädaabiliin kriitiliste intsidentide jaoks",
+        "Helistage meie hädaabinumbrile nii päeval kui ka öösel.",
+        "24/7 hädaabi telefoniliin kriitiliste intsidentide jaoks"
+      ],
+      "fine": [
+        "Klienditugi vastab e-posti teel.",
+        "Ööpäevaringse toe saab lepingusse lisada.",
+        "Hädaolukorra plaanis on kirjas, kellele helistada."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Garanteeritud reageerimisajad, kirjalikult",
+        "Garanteerime vastuse ühe tunni jooksul.",
+        "Garanteeritud reageerimisajad SLA-ga"
+      ],
+      "fine": [
+        "Reageerimisajad on eesmärgid, mitte garantii.",
+        "Serveri vastus näitab olekut.",
+        "Varukoopia ei garanteeri, et taastamine õnnestub."
+      ]
+    }
+  },
+  "fi": {
+    "seconds": {
+      "bad": [
+        "Saamme teidät takaisin verkkoon 60 sekunnissa.",
+        "Järjestelmänne toimivat taas 30 sekunnissa."
+      ],
+      "fine": [
+        "Kopio on valmis 7 sekunnissa.",
+        "Sivu yrittää uudelleen 60 sekunnin kuluttua.",
+        "Palattuaan päivityksen jälkeen verkkoon palvelin lähettää raporttinsa 30 sekunnin kuluessa."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Jokainen muutos tallennetaan heti, kun se tapahtuu.",
+        "Yksikään muutos ei koskaan katoa: kaikki tallennetaan välittömästi."
+      ],
+      "fine": [
+        "Vikatilanteessa viimeisimmän tilannevedoksen jälkeiset muutokset voivat kadota.",
+        "Jokainen asetuksen muutos kirjataan tarkastuslokiin.",
+        "Tallenna muutokset ennen kuin suljet sivun."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Teemme koepalautuksen jokaisesta varmuuskopiosta.",
+        "Jokainen varmuuskopio testataan käynnistämällä se."
+      ],
+      "fine": [
+        "Testaa varmuuskopio ennen päivitystä.",
+        "Jokainen varmuuskopio on salattu.",
+        "Kullekin varmuuskopiolle voi käynnistää palautustestin käsin."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Ympärivuorokautinen hätänumero kriittisiin häiriötilanteisiin",
+        "Soittakaa päivystysnumeroomme, oli päivä tai yö."
+      ],
+      "fine": [
+        "Asiakastuki vastaa sähköpostitse.",
+        "Sopimukseen voi lisätä ympärivuorokautisen tuen.",
+        "Hätätilannesuunnitelmassa luetellaan, kenelle soitetaan."
+      ]
+    },
+    "response": {
+      "bad": ["Taatut vasteajat, kirjallisesti", "Takaamme vastauksen tunnin kuluessa."],
+      "fine": [
+        "Vasteajat ovat tavoitteita, eivät takuu.",
+        "Palvelimen vastaus näyttää tilan.",
+        "Varmuuskopio ei takaa, että palautus onnistuu."
+      ]
+    }
+  },
+  "fr": {
+    "seconds": {
+      "bad": [
+        "Nous vous remettons en ligne en 60 secondes.",
+        "Vos systèmes refonctionnent au bout de 30 secondes.",
+        "Nous vous rétablissons en 60 secondes."
+      ],
+      "fine": [
+        "Une copie est prête en 7 secondes.",
+        "La page réessaie de se connecter après 60 secondes.",
+        "Une fois le serveur de nouveau en ligne après la mise à jour, il envoie son rapport dans les 30 secondes."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Chaque modification est sauvegardée à l'instant même où elle a lieu.",
+        "Aucun changement n'est jamais perdu : tout est enregistré immédiatement."
+      ],
+      "fine": [
+        "Une panne peut faire perdre les modifications faites depuis le dernier instantané.",
+        "Chaque modification d'un réglage est consignée dans le journal d'audit.",
+        "Enregistrez vos modifications avant de fermer la page."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Nous effectuons un test de restauration sur chaque sauvegarde.",
+        "Chaque sauvegarde est testée en la démarrant réellement."
+      ],
+      "fine": [
+        "Testez une sauvegarde avant une mise à jour.",
+        "Chaque sauvegarde est chiffrée.",
+        "Un test de restauration peut être lancé à la main pour chaque sauvegarde."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Ligne d'urgence 24 h/24 et 7 j/7 pour les incidents critiques",
+        "Appelez notre numéro d'urgence de jour comme de nuit.",
+        "Ligne d'urgence 24/7 pour les incidents critiques"
+      ],
+      "fine": [
+        "L'assistance répond par e-mail.",
+        "L'assistance 24/7 peut être ajoutée à un contrat.",
+        "Le plan d'urgence indique qui appeler, de jour comme de nuit."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Des délais de réponse garantis, par écrit",
+        "Nous vous garantissons une réponse en moins d'une heure.",
+        "Délais de réponse garantis par contrat"
+      ],
+      "fine": [
+        "Les délais de réponse sont des objectifs, pas une garantie.",
+        "La réponse du serveur indique son état.",
+        "Une sauvegarde ne garantit pas qu'une restauration réussira."
+      ]
+    }
+  },
+  "hr": {
+    "seconds": {
+      "bad": ["Vraćamo vas online za 60 sekundi.", "Vaši sustavi ponovno rade već za 30 sekundi."],
+      "fine": [
+        "Kopija je spremna za 7 sekundi.",
+        "Stranica ponovno pokušava nakon 60 sekundi.",
+        "Kad je poslužitelj nakon ažuriranja ponovno online, izvješće šalje u roku od 30 sekundi."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Svaka se promjena sprema onog trenutka kad nastane.",
+        "Nijedna promjena nikada se ne gubi: sve se sprema odmah."
+      ],
+      "fine": [
+        "Kvar može dovesti do gubitka promjena nastalih od zadnje snimke stanja.",
+        "Svaka promjena postavke bilježi se u revizijski dnevnik.",
+        "Spremite promjene prije nego što zatvorite stranicu."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Na svakoj sigurnosnoj kopiji provodimo probnu obnovu.",
+        "Svaka se kopija testira tako da se iz nje pokrene sustav."
+      ],
+      "fine": [
+        "Testirajte sigurnosnu kopiju prije ažuriranja.",
+        "Svaka je sigurnosna kopija šifrirana.",
+        "Probna obnova može se ručno pokrenuti za svaku kopiju."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Dežurna linija za hitne slučajeve 0-24 za kritične incidente",
+        "Nazovite naš broj za hitne slučajeve danju i noću."
+      ],
+      "fine": [
+        "Podrška odgovara e-poštom.",
+        "Podrška 24/7 može se dodati ugovoru.",
+        "Plan za hitne slučajeve navodi koga treba nazvati."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Zajamčeno vrijeme odgovora, u pisanom obliku",
+        "Jamčimo odgovor u roku od sat vremena."
+      ],
+      "fine": [
+        "Vremena odgovora su ciljana, a ne zajamčena.",
+        "Odgovor poslužitelja pokazuje u kakvom je stanju.",
+        "Sigurnosna kopija nije jamstvo da će obnova uspjeti."
+      ]
+    }
+  },
+  "hu": {
+    "seconds": {
+      "bad": [
+        "60 másodpercen belül újra online lesz.",
+        "A rendszerei 30 másodperc múlva ismét működnek."
+      ],
+      "fine": [
+        "Egy másolat 7 másodperc alatt elkészül.",
+        "Az oldal 60 másodperc múlva újra próbálkozik.",
+        "Miután a frissítést követően ismét online van, a kiszolgáló 30 másodpercen belül elküldi a jelentését."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Minden változást abban a pillanatban elmentünk, amikor megtörténik.",
+        "Egyetlen módosítás sem vész el soha: minden azonnal mentésre kerül."
+      ],
+      "fine": [
+        "Egy meghibásodás során elveszhetnek a legutóbbi pillanatkép óta történt változások.",
+        "A beállítások minden módosítása bekerül az auditnaplóba.",
+        "Mentse a módosításokat, mielőtt bezárja az oldalt."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Minden mentésen próba-visszaállítást végzünk.",
+        "Minden egyes biztonsági mentést elindítással tesztelünk."
+      ],
+      "fine": [
+        "Frissítés előtt teszteljen egy mentést.",
+        "Minden mentés titkosított.",
+        "Bármelyik mentéshez kézzel elindítható egy próba-visszaállítás."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "0–24 órás vészhelyzeti forródrót kritikus incidensekhez",
+        "Hívja ügyeleti számunkat éjjel-nappal."
+      ],
+      "fine": [
+        "A támogatás e-mailben válaszol.",
+        "A 24/7 támogatás hozzáadható a szerződéshez.",
+        "A vészhelyzeti terv felsorolja, kit kell felhívni."
+      ]
+    },
+    "response": {
+      "bad": ["Garantált válaszidő, írásban"],
+      "fine": [
+        "A válaszidők célértékek, nem garanciák.",
+        "A kiszolgáló válasza mutatja az állapotot.",
+        "A mentés nem garancia arra, hogy a visszaállítás sikerül."
+      ]
+    }
+  },
+  "id": {
+    "seconds": {
+      "bad": [
+        "Kami membuat Anda online kembali dalam 60 detik.",
+        "Sistem Anda sudah berjalan lagi dalam 30 detik."
+      ],
+      "fine": [
+        "Sebuah salinan siap dalam 7 detik.",
+        "Halaman akan mencoba memuat lagi setelah 60 detik.",
+        "Setelah kembali online usai pembaruan, server mengirim laporannya dalam 30 detik."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Setiap perubahan disimpan pada saat itu juga terjadi.",
+        "Tidak ada perubahan yang pernah hilang: semuanya langsung tersimpan."
+      ],
+      "fine": [
+        "Kegagalan dapat menghilangkan perubahan sejak snapshot terakhir.",
+        "Setiap perubahan pengaturan dicatat dalam log audit.",
+        "Simpan perubahan Anda sebelum menutup halaman."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Kami menjalankan uji pemulihan sampel pada setiap cadangan.",
+        "Setiap cadangan diuji dengan cara di-boot."
+      ],
+      "fine": [
+        "Uji sebuah cadangan sebelum melakukan pembaruan.",
+        "Setiap cadangan dienkripsi.",
+        "Uji pemulihan dapat dijalankan secara manual untuk setiap cadangan."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Hotline darurat 24/7 untuk insiden kritis",
+        "Hubungi saluran telepon darurat kami, siang maupun malam."
+      ],
+      "fine": [
+        "Dukungan menjawab melalui email.",
+        "Dukungan 24/7 dapat ditambahkan ke dalam kontrak.",
+        "Rencana darurat mencantumkan siapa yang harus dihubungi."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Waktu respons terjamin, secara tertulis",
+        "Kami menjamin jawaban dalam waktu satu jam."
+      ],
+      "fine": [
+        "Waktu respons adalah target, bukan jaminan.",
+        "Jawaban dari server menunjukkan statusnya.",
+        "Cadangan bukan jaminan bahwa pemulihan akan berhasil."
+      ]
+    }
+  },
+  "it": {
+    "seconds": {
+      "bad": [
+        "Ti rimettiamo online in 60 secondi.",
+        "I tuoi sistemi tornano a funzionare in 30 secondi.",
+        "Ti facciamo tornare online in 60 secondi."
+      ],
+      "fine": [
+        "Una copia è pronta in 7 secondi.",
+        "La pagina riprova dopo 60 secondi.",
+        "Tornato online dopo l'aggiornamento, il server invia il suo rapporto entro 30 secondi."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Ogni modifica viene salvata nel momento stesso in cui avviene.",
+        "Nessuna modifica va mai persa: tutto viene salvato all'istante."
+      ],
+      "fine": [
+        "Un guasto può far perdere le modifiche successive all'ultimo snapshot.",
+        "Ogni modifica a un'impostazione viene scritta nel registro di audit.",
+        "Salva le modifiche prima di chiudere la pagina."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Eseguiamo un ripristino di prova su ogni backup.",
+        "Ogni backup viene collaudato avviandolo."
+      ],
+      "fine": [
+        "Verifica un backup prima di un aggiornamento.",
+        "Ogni backup è cifrato.",
+        "Per ciascun backup si può avviare a mano un ripristino di prova."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Linea di emergenza 24/7 per gli incidenti critici",
+        "Chiama il nostro numero di emergenza, di giorno e di notte.",
+        "Hotline di emergenza 24/7 per incidenti critici"
+      ],
+      "fine": [
+        "L'assistenza risponde via email.",
+        "L'assistenza 24/7 può essere aggiunta a un contratto.",
+        "Il piano di emergenza elenca chi chiamare."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Tempi di risposta garantiti, per iscritto",
+        "Garantiamo una risposta entro un'ora.",
+        "Tempi di risposta garantiti con SLA"
+      ],
+      "fine": [
+        "I tempi di risposta sono obiettivi, non una garanzia.",
+        "La risposta del server mostra lo stato.",
+        "Un backup non garantisce che il ripristino funzioni."
+      ]
+    }
+  },
+  "ja": {
+    "seconds": {
+      "bad": [
+        "60秒でオンラインに復帰させます。",
+        "お使いのシステムは30秒で再び稼働します。",
+        "Rediaccなら60秒で復旧します。"
+      ],
+      "fine": [
+        "コピーは7秒で準備できます。",
+        "ページは60秒後にもう一度読み込みを試みます。",
+        "更新後にオンラインへ戻ったサーバーは、30秒以内にレポートを送信します。"
+      ]
+    },
+    "saved": {
+      "bad": [
+        "すべての変更は、行われた瞬間に保存されます。",
+        "変更が失われることは一切ありません。どれも即座に保存されます。"
+      ],
+      "fine": [
+        "障害が起きると、最後のスナップショット以降の変更は失われる可能性があります。",
+        "設定の変更はすべて監査ログに記録されます。",
+        "ページを閉じる前に変更を保存してください。"
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "すべてのバックアップでサンプル復元を実行しています。",
+        "どのバックアップも、実際に起動してテストします。"
+      ],
+      "fine": [
+        "更新の前にバックアップをテストしてください。",
+        "すべてのバックアップは暗号化されます。",
+        "復元テストは、どのバックアップに対しても手動で開始できます。"
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "重大な障害に備えた24時間365日の緊急ホットライン",
+        "緊急ダイヤルには、昼夜を問わずお電話いただけます。",
+        "重大インシデント対応の24時間365日緊急ホットライン"
+      ],
+      "fine": [
+        "サポートはメールで回答します。",
+        "24時間365日のサポートは、契約に追加できます。",
+        "緊急時対応計画には、連絡すべき相手が記載されています。"
+      ]
+    },
+    "response": {
+      "bad": [
+        "応答時間を書面で保証します",
+        "1時間以内の回答をお約束し、保証します。",
+        "SLA付きの応答時間保証"
+      ],
+      "fine": [
+        "応答時間は目標であり、保証ではありません。",
+        "サーバーの応答で状態がわかります。",
+        "バックアップがあっても、復元できる保証にはなりません。"
+      ]
+    }
+  },
+  "ko": {
+    "seconds": {
+      "bad": [
+        "60초 안에 다시 온라인 상태로 돌려 드려요.",
+        "30초면 고객의 시스템이 다시 돌아갑니다.",
+        "우리는 60초 안에 시스템을 온라인으로 복구시킵니다."
+      ],
+      "fine": [
+        "사본은 7초 만에 준비돼요.",
+        "페이지는 60초 후에 다시 시도합니다.",
+        "업데이트 후 다시 온라인이 되면 서버가 30초 안에 보고를 보냅니다."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "모든 변경 사항은 생기는 즉시 저장됩니다.",
+        "어떤 변경도 사라지지 않아요. 바꾸는 순간 바로 백업되니까요."
+      ],
+      "fine": [
+        "장애가 나면 마지막 스냅샷 이후의 변경 사항을 잃을 수 있어요.",
+        "설정을 변경할 때마다 감사 로그에 기록됩니다.",
+        "페이지를 닫기 전에 변경 사항을 저장하세요."
+      ]
+    },
+    "everyBackup": {
+      "bad": ["모든 백업에 대해 샘플 복원을 실행합니다."],
+      "fine": [
+        "업데이트 전에 백업을 테스트해 보세요.",
+        "모든 백업은 암호화됩니다.",
+        "어떤 백업이든 테스트 복원을 직접 시작할 수 있어요."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "중대 장애를 위한 24시간 연중무휴 긴급 핫라인",
+        "밤낮 언제든 긴급 전화로 연락하세요.",
+        "중대한 장애 대응을 위한 24/7 긴급 핫라인"
+      ],
+      "fine": [
+        "지원팀은 이메일로 답변해요.",
+        "24/7 지원은 계약에 추가할 수 있습니다.",
+        "비상 계획에는 누구에게 전화해야 하는지가 적혀 있어요."
+      ]
+    },
+    "response": {
+      "bad": ["응답 시간을 서면으로 보장합니다", "서면 보증된 대응 시간"],
+      "fine": [
+        "응답 시간은 목표일 뿐 보장이 아니에요.",
+        "서버의 응답에 상태가 표시됩니다.",
+        "백업이 있다고 해서 복원이 된다는 보장은 없어요."
+      ]
+    }
+  },
+  "lt": {
+    "seconds": {
+      "bad": [
+        "Per 60 sekundžių sugrąžinsime jus į internetą.",
+        "Jūsų sistemos vėl veiks po 30 sekundžių."
+      ],
+      "fine": [
+        "Kopija paruošiama per 7 sekundes.",
+        "Puslapis po 60 sekundžių bando dar kartą.",
+        "Po atnaujinimo vėl prisijungęs serveris per 30 sekundžių išsiunčia ataskaitą."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Kiekvienas pakeitimas išsaugomas tą pačią akimirką, kai tik atliekamas.",
+        "Joks pakeitimas niekada nedingsta: viskas įrašoma iš karto."
+      ],
+      "fine": [
+        "Įvykus gedimui, galima prarasti pakeitimus, atliktus po paskutinės momentinės kopijos.",
+        "Kiekvienas nustatymo pakeitimas įrašomas į audito žurnalą.",
+        "Prieš užverdami puslapį išsaugokite pakeitimus."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Kiekvienai atsarginei kopijai atliekame bandomąjį atkūrimą.",
+        "Kiekviena kopija patikrinama ją paleidžiant."
+      ],
+      "fine": [
+        "Prieš atnaujinimą išbandykite atsarginę kopiją.",
+        "Kiekviena atsarginė kopija šifruojama.",
+        "Bandomąjį bet kurios atsarginės kopijos atkūrimą galite paleisti rankiniu būdu."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Visą parą veikianti avarinė linija kritiniams incidentams",
+        "Skambinkite mūsų skubios pagalbos numeriu dieną ir naktį."
+      ],
+      "fine": [
+        "Pagalbos komanda atsako el. paštu.",
+        "Pagalbą 24/7 galima pasirinktinai įtraukti į sutartį.",
+        "Avariniame plane nurodyta, kam skambinti."
+      ]
+    },
+    "response": {
+      "bad": ["Garantuotas atsakymo laikas, įtvirtintas raštu"],
+      "fine": [
+        "Atsakymo laikas yra siekiamas, o ne garantuojamas.",
+        "Serverio atsakymas parodo būseną.",
+        "Atsarginė kopija dar negarantuoja, kad atkūrimas pavyks."
+      ]
+    }
+  },
+  "lv": {
+    "seconds": {
+      "bad": [
+        "60 sekunžu laikā mēs jūs atgriezīsim tiešsaistē.",
+        "Pēc 30 sekundēm jūsu sistēmas atkal darbojas."
+      ],
+      "fine": [
+        "Kopija ir gatava 7 sekundēs.",
+        "Lapa pēc 60 sekundēm mēģina vēlreiz.",
+        "Pēc atjauninājuma serveris, atkal nonācis tiešsaistē, 30 sekunžu laikā nosūta pārskatu."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Katra izmaiņa tiek saglabāta tajā pašā brīdī, kad tā notiek.",
+        "Neviena izmaiņa nekad nepazūd: viss tiek saglabāts uzreiz."
+      ],
+      "fine": [
+        "Kļūmes gadījumā var zust izmaiņas, kas veiktas kopš pēdējā momentuzņēmuma.",
+        "Katra iestatījuma izmaiņa tiek ierakstīta audita žurnālā.",
+        "Pirms lapas aizvēršanas saglabājiet izmaiņas."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Katrai rezerves kopijai mēs veicam parauga atjaunošanu.",
+        "Katra rezerves kopija tiek pārbaudīta, to palaižot."
+      ],
+      "fine": [
+        "Pirms atjauninājuma pārbaudiet rezerves kopiju.",
+        "Katra rezerves kopija ir šifrēta.",
+        "Jebkurai rezerves kopijai izmēģinājuma atjaunošanu var palaist manuāli."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Diennakts ārkārtas tālrunis kritiskiem incidentiem",
+        "Zvaniet uz mūsu avārijas līniju jebkurā diennakts laikā."
+      ],
+      "fine": [
+        "Atbalsta komanda atbild pa e-pastu.",
+        "24/7 atbalstu pēc izvēles var iekļaut līgumā.",
+        "Ārkārtas rīcības plānā norādīts, kam zvanīt."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Garantēts atbildes laiks, apstiprināts rakstiski",
+        "Mēs garantējam atbildi vienas stundas laikā."
+      ],
+      "fine": [
+        "Atbildes laiks ir mērķis, nevis garantija.",
+        "Servera atbilde parāda stāvokli.",
+        "Rezerves kopija vēl negarantē, ka atjaunošana izdosies."
+      ]
+    }
+  },
+  "nl": {
+    "seconds": {
+      "bad": [
+        "We hebben u binnen 60 seconden weer online.",
+        "Uw systemen draaien binnen 30 seconden weer."
+      ],
+      "fine": [
+        "Een kopie staat binnen 7 seconden klaar.",
+        "De pagina probeert het na 60 seconden opnieuw.",
+        "Zodra de server na de update weer online is, stuurt hij binnen 30 seconden zijn rapport."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Elke wijziging wordt opgeslagen op het moment dat ze plaatsvindt.",
+        "U raakt nooit meer een wijziging kwijt: alles wordt direct bewaard."
+      ],
+      "fine": [
+        "Bij een storing kunnen de wijzigingen sinds de laatste momentopname verloren gaan.",
+        "Elke wijziging van een instelling wordt direct in het auditlogboek genoteerd.",
+        "Sla uw wijzigingen op voordat u de pagina sluit."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Bij elke back-up voeren wij een proefherstel uit.",
+        "Iedere back-up wordt getest door hem op te starten."
+      ],
+      "fine": [
+        "Test een back-up voordat u gaat updaten.",
+        "Elke back-up wordt versleuteld.",
+        "Voor iedere back-up kunt u zelf handmatig een proefherstel starten."
+      ]
+    },
+    "hotline": {
+      "bad": ["24/7 noodlijn voor kritieke incidenten", "Bel dag en nacht ons noodnummer."],
+      "fine": [
+        "Support beantwoordt vragen per e-mail.",
+        "24/7-ondersteuning kan aan een contract worden toegevoegd.",
+        "In het noodplan staat wie u moet bellen."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Gegarandeerde reactietijden, zwart op wit",
+        "Wij garanderen een antwoord binnen een uur."
+      ],
+      "fine": [
+        "Reactietijden zijn streefwaarden, geen garantie.",
+        "Het antwoord van de server geeft de status weer.",
+        "Een back-up is geen garantie dat herstellen lukt."
+      ]
+    }
+  },
+  "pl": {
+    "seconds": {
+      "bad": ["Przywrócimy cię do działania w 60 sekund.", "Twoje systemy znów ruszą w 30 sekund."],
+      "fine": [
+        "Kopia jest gotowa w 7 sekund.",
+        "Strona ponawia próbę po 60 sekundach.",
+        "Gdy po aktualizacji serwer wróci do sieci, w ciągu 30 sekund wysyła raport."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Każda zmiana jest zapisywana w chwili, gdy powstaje.",
+        "Żadna zmiana nigdy nie ginie: wszystko zapisujemy natychmiast."
+      ],
+      "fine": [
+        "Awaria może spowodować utratę zmian od ostatniej migawki.",
+        "Każda zmiana ustawienia jest od razu odnotowywana w dzienniku audytu.",
+        "Zapisz zmiany, zanim zamkniesz stronę."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Dla każdej kopii zapasowej wykonujemy próbne przywracanie.",
+        "Każdą kopię testujemy, uruchamiając z niej system."
+      ],
+      "fine": [
+        "Przetestuj kopię zapasową przed aktualizacją.",
+        "Każda kopia zapasowa jest szyfrowana.",
+        "Dla każdej kopii można ręcznie uruchomić próbne przywracanie."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Całodobowa infolinia alarmowa na wypadek krytycznych incydentów",
+        "Dzwoń na nasz numer alarmowy w dzień i w nocy."
+      ],
+      "fine": [
+        "Pomoc techniczna odpowiada e-mailem.",
+        "Pomoc 24/7 można dodać do umowy.",
+        "Plan awaryjny wskazuje, do kogo należy zadzwonić."
+      ]
+    },
+    "response": {
+      "bad": ["Gwarantowany czas reakcji, na piśmie", "Gwarantujemy odpowiedź w ciągu godziny."],
+      "fine": [
+        "Czasy odpowiedzi są docelowe, nie są gwarantowane.",
+        "Odpowiedź serwera pokazuje jego stan.",
+        "Sama kopia zapasowa nie daje gwarancji, że przywracanie się uda."
+      ]
+    }
+  },
+  "pt": {
+    "seconds": {
+      "bad": [
+        "Voltamos a colocá-lo online em 60 segundos.",
+        "Os seus sistemas voltam a funcionar em 30 segundos.",
+        "Nós voltamos a pô-lo online em 60 segundos."
+      ],
+      "fine": [
+        "Uma cópia fica pronta em 7 segundos.",
+        "A página tenta novamente após 60 segundos.",
+        "Quando volta a estar online após a atualização, o servidor envia o relatório em 30 segundos."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Cada alteração é guardada no momento em que acontece.",
+        "Nenhuma alteração se perde: tudo é guardado de imediato."
+      ],
+      "fine": [
+        "Uma falha pode fazer perder as alterações feitas desde o último snapshot.",
+        "Cada alteração de uma definição fica imediatamente registada no registo de auditoria.",
+        "Guarde as alterações antes de fechar a página."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Fazemos um restauro de teste a cada cópia de segurança.",
+        "Cada backup é testado arrancando o sistema a partir dele."
+      ],
+      "fine": [
+        "Teste um backup antes de uma atualização.",
+        "Todas as cópias de segurança são encriptadas.",
+        "Pode iniciar manualmente um restauro de teste para cada backup."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Linha de emergência 24/7 para incidentes críticos",
+        "Ligue para a nossa linha de urgência, de dia ou de noite.",
+        "Linha de emergência 24/7 para incidentes críticos"
+      ],
+      "fine": [
+        "O suporte responde por e-mail.",
+        "O suporte 24/7 pode ser acrescentado a um contrato.",
+        "O plano de emergência indica a quem ligar."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Tempos de resposta garantidos, por escrito",
+        "Garantimos uma resposta no prazo de uma hora.",
+        "Tempos de resposta garantidos por escrito"
+      ],
+      "fine": [
+        "Os tempos de resposta são objetivos, não uma garantia.",
+        "A resposta do servidor indica o estado.",
+        "Ter uma cópia de segurança não é garantia de que o restauro funcione."
+      ]
+    }
+  },
+  "ro": {
+    "seconds": {
+      "bad": [
+        "Vă readucem online în 60 de secunde.",
+        "Sistemele dumneavoastră funcționează din nou în 30 de secunde."
+      ],
+      "fine": [
+        "O copie este gata în 7 secunde.",
+        "Pagina încearcă din nou să se încarce după 60 de secunde.",
+        "Odată revenit online după actualizare, serverul își trimite raportul în 30 de secunde."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Fiecare modificare este salvată în clipa în care apare.",
+        "Nicio modificare nu se pierde vreodată: toate sunt salvate pe loc."
+      ],
+      "fine": [
+        "O defecțiune poate duce la pierderea modificărilor făcute după ultimul instantaneu.",
+        "Fiecare modificare a unei setări este consemnată în jurnalul de audit.",
+        "Salvați modificările înainte de a închide pagina."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Rulăm o restaurare de probă la fiecare backup.",
+        "Fiecare copie de rezervă este testată prin pornirea ei."
+      ],
+      "fine": [
+        "Testați un backup înainte de o actualizare.",
+        "Fiecare backup este criptat.",
+        "Pentru fiecare backup se poate porni manual o restaurare de probă."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Linie telefonică de urgență 24/7 pentru incidente critice.",
+        "Sunați la numărul nostru de urgență, zi și noapte."
+      ],
+      "fine": [
+        "Echipa de asistență răspunde prin e-mail.",
+        "Asistența 24/7 poate fi adăugată la contract.",
+        "Planul de urgență arată pe cine trebuie să sunați."
+      ]
+    },
+    "response": {
+      "bad": ["Timpi de răspuns garantați, în scris.", "Vă garantăm un răspuns în cel mult o oră."],
+      "fine": [
+        "Timpii de răspuns sunt ținte, nu o garanție.",
+        "Răspunsul serverului arată starea.",
+        "Un backup nu este o garanție că restaurarea funcționează."
+      ]
+    }
+  },
+  "ru": {
+    "seconds": {
+      "bad": [
+        "Мы вернём вас в онлайн за 60 секунд.",
+        "Ваши системы снова заработают через 30 секунд.",
+        "Мы восстанавливаем вас за 60 секунд."
+      ],
+      "fine": [
+        "Копия готова за 7 секунд.",
+        "Страница повторяет попытку загрузки через 60 секунд.",
+        "Вернувшись в сеть после обновления, сервер отправляет отчёт в течение 30 секунд."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Каждое изменение сохраняется в тот же момент, когда оно происходит.",
+        "Ни одно изменение никогда не теряется: все они сохраняются мгновенно."
+      ],
+      "fine": [
+        "При сбое могут пропасть изменения, сделанные после последнего снимка.",
+        "Каждое изменение настройки записывается в журнал аудита.",
+        "Сохраните изменения, прежде чем закрыть страницу."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Мы выполняем пробное восстановление каждой резервной копии.",
+        "Каждый бэкап проверяется запуском системы из него."
+      ],
+      "fine": [
+        "Проверьте резервную копию перед обновлением.",
+        "Каждая резервная копия шифруется.",
+        "Для каждой резервной копии можно вручную запустить пробное восстановление."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Круглосуточная горячая линия экстренной помощи при критических инцидентах.",
+        "Звоните на наш аварийный номер днём и ночью.",
+        "Круглосуточная линия экстренной помощи при критических инцидентах"
+      ],
+      "fine": [
+        "Служба поддержки отвечает по электронной почте.",
+        "Круглосуточную поддержку 24/7 можно добавить в договор.",
+        "В плане аварийного восстановления указано, кому звонить."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Гарантированное время реакции — письменно.",
+        "Мы гарантируем ответ в течение одного часа.",
+        "Гарантированное время ответа по SLA"
+      ],
+      "fine": [
+        "Сроки ответа — это целевые показатели, а не гарантия.",
+        "Ответ сервера показывает его состояние.",
+        "Наличие резервной копии ещё не гарантирует, что восстановление сработает."
+      ]
+    }
+  },
+  "sk": {
+    "seconds": {
+      "bad": ["Dostaneme vás späť online za 60 sekúnd.", "Vaše systémy opäť pobežia do 30 sekúnd."],
+      "fine": [
+        "Kópia je pripravená za 7 sekúnd.",
+        "Stránka to po 60 sekundách skúsi znova.",
+        "Keď je server po aktualizácii opäť online, do 30 sekúnd odošle správu o stave."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Každá zmena sa uloží v okamihu, keď vznikne.",
+        "Žiadna zmena sa nikdy nestratí: všetky sa ukladajú okamžite."
+      ],
+      "fine": [
+        "Pri poruche môžete prísť o zmeny od poslednej snímky.",
+        "Každá zmena nastavenia sa zapisuje do auditného záznamu.",
+        "Pred zatvorením stránky si zmeny uložte."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Pri každej zálohe spúšťame skúšobnú obnovu.",
+        "Každú zálohu otestujeme tak, že z nej naštartujeme systém."
+      ],
+      "fine": [
+        "Pred aktualizáciou si zálohu otestujte.",
+        "Každá záloha je šifrovaná.",
+        "Pri ktorejkoľvek zálohe sa dá ručne spustiť skúšobná obnova."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Nonstop pohotovostná linka 24/7 pre kritické incidenty.",
+        "Volajte na naše núdzové číslo vo dne aj v noci."
+      ],
+      "fine": [
+        "Podpora odpovedá e-mailom.",
+        "Podporu 24/7 si možno doplniť do zmluvy.",
+        "Havarijný plán uvádza, komu treba zavolať."
+      ]
+    },
+    "response": {
+      "bad": ["Garantované časy odozvy, a to písomne.", "Zaručujeme odpoveď do jednej hodiny."],
+      "fine": [
+        "Časy odozvy sú cieľové hodnoty, nie záruka.",
+        "Odpoveď servera ukazuje jeho stav.",
+        "Záloha nie je zárukou, že obnova bude fungovať."
+      ]
+    }
+  },
+  "sl": {
+    "seconds": {
+      "bad": ["V 60 sekundah ste spet na spletu.", "Vaši sistemi znova delujejo v 30 sekundah."],
+      "fine": [
+        "Kopija je pripravljena v 7 sekundah.",
+        "Stran po 60 sekundah znova poskusi vzpostaviti povezavo.",
+        "Ko je strežnik po posodobitvi spet na spletu, pošlje poročilo v 30 sekundah."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Vsaka sprememba se shrani v trenutku, ko nastane.",
+        "Nobena sprememba se nikoli ne izgubi: vse se shranjuje sproti."
+      ],
+      "fine": [
+        "Ob okvari se lahko izgubijo spremembe, nastale po zadnjem posnetku stanja.",
+        "Vsaka sprememba nastavitve se zapiše v revizijski dnevnik.",
+        "Preden zaprete stran, shranite vse spremembe."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Pri vsaki varnostni kopiji izvedemo vzorčno obnovitev.",
+        "Vsako varnostno kopijo preizkusimo tako, da jo zaženemo."
+      ],
+      "fine": [
+        "Pred posodobitvijo preizkusite varnostno kopijo.",
+        "Vsaka varnostna kopija je šifrirana.",
+        "Preizkusno obnovitev lahko za vsako varnostno kopijo zaženete ročno."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Dežurna telefonska številka za kritične incidente, 24 ur na dan, 7 dni v tednu",
+        "Na našo linijo za nujne primere lahko pokličete podnevi in ponoči."
+      ],
+      "fine": [
+        "Podpora odgovarja po e-pošti.",
+        "Podporo 24/7 je mogoče dodati v pogodbo.",
+        "V načrtu za nujne primere je navedeno, koga poklicati."
+      ]
+    },
+    "response": {
+      "bad": ["Zajamčeni odzivni časi, tudi v pisni obliki", "Jamčimo vam odgovor v eni uri."],
+      "fine": [
+        "Odzivni časi so cilji in niso zajamčeni.",
+        "Odgovor strežnika pokaže njegovo stanje.",
+        "Varnostna kopija še ni jamstvo, da bo obnovitev uspela."
+      ]
+    }
+  },
+  "sv": {
+    "seconds": {
+      "bad": [
+        "Vi får dig online igen på 60 sekunder.",
+        "Dina system är igång igen inom 30 sekunder."
+      ],
+      "fine": [
+        "En kopia är klar på 7 sekunder.",
+        "Sidan försöker igen efter 60 sekunder.",
+        "När servern är online igen efter uppdateringen skickar den sin rapport inom 30 sekunder."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Varje ändring sparas i samma ögonblick som den görs.",
+        "Ingen ändring går någonsin förlorad: allt sparas direkt."
+      ],
+      "fine": [
+        "Vid ett fel kan ändringar som gjorts efter den senaste ögonblicksbilden gå förlorade.",
+        "Varje ändring av en inställning skrivs till granskningsloggen.",
+        "Spara ändringarna innan du stänger sidan."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Vi gör en provåterställning av varje säkerhetskopia.",
+        "Varje säkerhetskopia testas genom att den startas upp."
+      ],
+      "fine": [
+        "Testa en säkerhetskopia före en uppdatering.",
+        "Varje säkerhetskopia är krypterad.",
+        "En teståterställning kan startas för hand för varje säkerhetskopia."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Jourtelefon dygnet runt för kritiska incidenter",
+        "Ring vårt akutnummer, dag som natt."
+      ],
+      "fine": [
+        "Supporten svarar via e-post.",
+        "Support dygnet runt kan läggas till i ett avtal.",
+        "I beredskapsplanen står det vem man ska ringa."
+      ]
+    },
+    "response": {
+      "bad": ["Garanterade svarstider, skriftligen", "Vi garanterar svar inom en timme."],
+      "fine": [
+        "Svarstiderna är målsättningar, ingen garanti.",
+        "Serverns svar visar statusen.",
+        "En säkerhetskopia är ingen garanti för att en återställning fungerar."
+      ]
+    }
+  },
+  "th": {
+    "seconds": {
+      "bad": ["เราทำให้คุณกลับมาออนไลน์ได้ภายใน 60 วินาที", "ระบบของคุณกลับมาทำงานอีกครั้งใน 30 วินาที"],
+      "fine": [
+        "สำเนาพร้อมใช้ใน 7 วินาที",
+        "หน้าเว็บจะลองใหม่อีกครั้งหลังผ่านไป 60 วินาที",
+        "เมื่อกลับมาออนไลน์หลังอัปเดตแล้ว เซิร์ฟเวอร์จะส่งรายงานภายใน 30 วินาที"
+      ]
+    },
+    "saved": {
+      "bad": ["ทุกการเปลี่ยนแปลงถูกบันทึกทันทีที่เกิดขึ้น", "ไม่มีการเปลี่ยนแปลงใดสูญหาย เพราะทุกอย่างถูกบันทึกในทันที"],
+      "fine": [
+        "หากระบบขัดข้อง การเปลี่ยนแปลงหลังสแนปช็อตล่าสุดอาจสูญหายได้",
+        "การเปลี่ยนการตั้งค่าทุกครั้งจะถูกเขียนลงในบันทึกการตรวจสอบ",
+        "บันทึกการเปลี่ยนแปลงก่อนปิดหน้านี้"
+      ]
+    },
+    "everyBackup": {
+      "bad": ["เราทดลองกู้คืนข้อมูลสำรองทุกชุด", "ข้อมูลสำรองแต่ละชุดได้รับการทดสอบด้วยการบูตขึ้นมาจริง"],
+      "fine": [
+        "ทดสอบข้อมูลสำรองก่อนอัปเดต",
+        "ข้อมูลสำรองทุกชุดถูกเข้ารหัส",
+        "คุณสั่งทดสอบกู้คืนข้อมูลสำรองแต่ละชุดด้วยตนเองได้"
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "สายด่วนฉุกเฉินตลอด 24 ชั่วโมง ทุกวัน สำหรับเหตุวิกฤต",
+        "โทรหาสายฉุกเฉินของเราได้ทั้งกลางวันและกลางคืน"
+      ],
+      "fine": [
+        "ฝ่ายสนับสนุนตอบทางอีเมล",
+        "สามารถเพิ่มการสนับสนุนตลอด 24 ชั่วโมงทุกวันไว้ในสัญญาได้",
+        "แผนรับมือเหตุฉุกเฉินระบุว่าต้องโทรหาใคร"
+      ]
+    },
+    "response": {
+      "bad": ["รับประกันเวลาตอบกลับ เป็นลายลักษณ์อักษร", "เรารับประกันว่าจะตอบภายในหนึ่งชั่วโมง"],
+      "fine": [
+        "เวลาตอบกลับเป็นเพียงเป้าหมาย ไม่ใช่การรับประกัน",
+        "คำตอบจากเซิร์ฟเวอร์แสดงสถานะของระบบ",
+        "การมีข้อมูลสำรองไม่ได้รับประกันว่าการกู้คืนจะสำเร็จ"
+      ]
+    }
+  },
+  "tr": {
+    "seconds": {
+      "bad": [
+        "Sizi 60 saniyede yeniden çevrimiçi hale getiriyoruz.",
+        "Sistemleriniz 30 saniye içinde tekrar çalışır durumda.",
+        "Ama siz sadece 60 saniyede tekrar çalışıyor olursunuz."
+      ],
+      "fine": [
+        "Bir kopya 7 saniyede hazır olur.",
+        "Sayfa 60 saniye sonra yeniden denenir.",
+        "Güncellemenin ardından yeniden çevrimiçi olan sunucu, raporunu 30 saniye içinde gönderir."
+      ]
+    },
+    "saved": {
+      "bad": [
+        "Her değişiklik, yapıldığı anda kaydedilir.",
+        "Hiçbir değişiklik kaybolmaz: hepsi anında yedeklenir."
+      ],
+      "fine": [
+        "Bir arıza, son anlık görüntüden bu yana yapılan değişikliklerin kaybına yol açabilir.",
+        "Her ayar değişikliği denetim günlüğüne yazılır.",
+        "Sayfayı kapatmadan önce değişiklikleri kaydedin."
+      ]
+    },
+    "everyBackup": {
+      "bad": [
+        "Her yedekte örnek bir geri yükleme çalıştırıyoruz.",
+        "Her yedek, sistem ondan başlatılarak test edilir."
+      ],
+      "fine": [
+        "Güncellemeden önce bir yedeği test edin.",
+        "Her yedek şifrelenir.",
+        "Her yedek için deneme amaçlı bir geri yükleme elle başlatılabilir."
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "Kritik olaylar için 7/24 acil yardım hattı",
+        "Acil durum hattımızı gece gündüz arayabilirsiniz.",
+        "Kritik olaylar için 7/24 acil destek hattı"
+      ],
+      "fine": [
+        "Destek ekibi e-posta ile yanıt verir.",
+        "Sözleşmeye 7/24 destek eklenebilir.",
+        "Acil durum planında kimin aranacağı yazılıdır."
+      ]
+    },
+    "response": {
+      "bad": [
+        "Yazılı olarak garanti edilen yanıt süreleri",
+        "Bir saat içinde yanıt vermeyi garanti ediyoruz.",
+        "Yazılı olarak garantili yanıt süreleri"
+      ],
+      "fine": [
+        "Yanıt süreleri hedeftir, garanti değildir.",
+        "Sunucunun yanıtı durumu gösterir.",
+        "Yedek almak, geri yüklemenin çalışacağının garantisi değildir."
+      ]
+    }
+  },
+  "zh": {
+    "seconds": {
+      "bad": [
+        "我们在 60 秒内让您重新上线。",
+        "您的系统 30 秒就能恢复运行。",
+        "我们让你在60秒内恢复。"
+      ],
+      "fine": [
+        "副本在 7 秒内即可准备好。",
+        "页面会在 60 秒后重试。",
+        "更新后重新上线的服务器会在 30 秒内发送报告。"
+      ]
+    },
+    "saved": {
+      "bad": ["每一处更改都在发生的瞬间即被保存。", "任何改动都不会丢失：所有变更立即备份。"],
+      "fine": [
+        "发生故障时，可能丢失上次快照之后的变更。",
+        "每一次设置更改都会写入审计日志。",
+        "关闭页面前请保存更改。"
+      ]
+    },
+    "everyBackup": {
+      "bad": ["我们对每一个备份都运行抽样恢复。", "每个备份都会通过实际启动来验证。"],
+      "fine": [
+        "更新前请先测试一个备份。",
+        "每个备份都经过加密。",
+        "您可以为任意备份手动发起一次测试恢复。"
+      ]
+    },
+    "hotline": {
+      "bad": [
+        "针对重大故障的 7×24 小时紧急热线",
+        "我们的应急电话昼夜畅通，欢迎随时拨打。",
+        "重大事件 24/7 应急热线"
+      ],
+      "fine": [
+        "支持团队通过电子邮件回复。",
+        "合同中可以加购 24/7 支持。",
+        "应急预案中列明了应当给谁打电话。"
+      ]
+    },
+    "response": {
+      "bad": ["书面保证的响应时间", "我们保证一小时内给您答复。", "白纸黑字的响应时间保证"],
+      "fine": [
+        "响应时间只是目标，并非保证。",
+        "服务器的响应会显示当前状态。",
+        "有备份并不能保证恢复一定成功。"
+      ]
+    }
+  },
+  "zh-Hant": {
+    "seconds": {
+      "bad": ["我們在 60 秒內讓您重新上線。", "您的系統 30 秒就能恢復運作。"],
+      "fine": [
+        "複本在 7 秒內即可準備好。",
+        "頁面會在 60 秒後重試。",
+        "更新後重新上線的伺服器會在 30 秒內傳送報告。"
+      ]
+    },
+    "saved": {
+      "bad": ["每一項變更都在發生的當下立即儲存。", "任何改動都不會遺失：所有變更即時備份。"],
+      "fine": [
+        "發生故障時，可能遺失上次快照之後的變更。",
+        "每一次設定變更都會寫入稽核記錄。",
+        "關閉頁面前請先儲存變更。"
+      ]
+    },
+    "everyBackup": {
+      "bad": ["我們對每一份備份都執行抽樣還原。", "每個備份都會實際開機來測試。"],
+      "fine": [
+        "更新前請先測試一個備份。",
+        "每個備份都經過加密。",
+        "您可以為任一備份手動啟動測試還原。"
+      ]
+    },
+    "hotline": {
+      "bad": ["重大事故 24/7 緊急熱線", "我們的緊急電話日夜暢通，歡迎隨時撥打。"],
+      "fine": [
+        "支援團隊以電子郵件回覆。",
+        "合約中可以加購 24/7 支援。",
+        "緊急應變計畫列出了應該打電話給誰。"
+      ]
+    },
+    "response": {
+      "bad": ["白紙黑字保證回應時間", "我們保證一小時內給您答覆。"],
+      "fine": [
+        "回應時間僅為目標，並非保證。",
+        "伺服器的回應會顯示目前狀態。",
+        "有備份並不保證一定能成功還原。"
+      ]
+    }
+  }
+}

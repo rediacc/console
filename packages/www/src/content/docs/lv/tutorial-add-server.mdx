@@ -1,0 +1,57 @@
+---
+title: "Pirmā servera pievienošana"
+description: "Reģistrējiet pirmo serveri ar rdc, sagatavojiet to un uzziniet, kā rdc darbojas ar Rediacc aģentu serverī."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: lv
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: pirmā servera pievienošana](/assets/tutorials/tutorial-add-server.cast)
+
+# Pirmā servera pievienošana
+
+Divi rīki: `rdc` jūsu klēpjdatorā un Rediacc aģents serverī. Tā ir visa Rediacc arhitektūra. Pirms pievienojat serveri, lūk, kā tie savienojas.
+
+## Kāpēc divi rīki?
+
+![rdc klēpjdatorā, Rediacc aģents serverī, starp tiem SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** ir CLI jūsu klēpjdatorā. Komandas rakstāt šeit.
+- **Rediacc aģents** darbojas serverī. Tas gādā par šifrēšanu, Docker un izolāciju.
+
+Kad izpildāt komandu savā datorā, `rdc` savienojas caur SSH un serverī izpilda atbilstošo darbību. Jums nekad nav ar roku jāpieslēdzas serveriem caur SSH. To jūsu vietā dara `rdc`.
+
+## 1. solis: reģistrējiet serveri
+
+<TutorialStep number={1} />
+
+`rdc config init` nav vajadzīgs. Konfigurācijas fails tiek izveidots automātiski pirmajā lietošanas reizē, un `rdc` izmanto jūsu standarta `~/.ssh` atslēgu. Atslēgas izvēle ar nodomu ir minimāla: ja vajadzīga aģenta pārsūtīšana vai starpserveris (jump host), iestatiet to kā parasti failā `~/.ssh/config`, un `rdc` to ņems vērā.
+
+## 2. solis: sagatavojiet to
+
+<TutorialStep number={2} />
+
+Serveris ir gatavs mitināt repozitorijus.
+
+## Kur atrodas konfigurācija
+
+CLI visu glabā failā `~/.config/rediacc/rediacc.json`, vienā vienkāršā JSON failā:
+
+<TutorialStep number={3} />
+
+Šajā vienā failā ir jūsu ierīces, SSH atslēga un šifrēšanas piekļuves dati. Nokopējiet to uz citu klēpjdatoru, un varat vadīt tos pašus serverus no turienes.
+
+## Vairākas konfigurācijas
+
+Varat glabāt vairākas konfigurācijas, pa vienai katrai videi (produkcijas vide, testa vide, izstrāde), un pārslēgties starp tām ar karodziņu `--config` jebkurā komandā. Skatiet [Vairāku konfigurāciju iestatīšana](/lv/docs/setup#multiple-configs).
+
+---
+
+Tālāk: [Pirmā repozitorija izveide](/lv/docs/tutorial-create-repo).

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import regions from '../../../../regions.json';
@@ -95,16 +98,67 @@ describe('regionEndpoints', () => {
         host: 'proxy.eu.example.test',
         path: '/v1/health',
       },
+      {
+        id: 'account-api-eu',
+        kind: 'session-gate',
+        host: 'eu.example.test',
+        path: '/account/api/v1/portal/me',
+      },
     ]);
   });
 
-  it('covers all of regions.json, two endpoints per region', () => {
+  it('adds the bench account probe for a row that carries a bench host', () => {
+    const endpoints = regionEndpoints([
+      { id: 'eu', domain: 'eu.example.test', bench: { host: 'bench-eu.example.test' } },
+    ]);
+    expect(endpoints.find((e) => e.id === 'bench-account-api-eu')).toEqual({
+      id: 'bench-account-api-eu',
+      kind: 'session-gate',
+      host: 'bench-eu.example.test',
+      path: '/account/api/v1/portal/me',
+    });
+  });
+
+  it('covers all of regions.json: health, proxy, and the account route behind the middleware', () => {
     const endpoints = regionEndpoints();
-    expect(endpoints.length).toBe(regions.regions.length * 2);
+    const ids = endpoints.map((e) => e.id);
     for (const row of regions.regions) {
-      expect(endpoints.map((e) => e.id)).toEqual(
-        expect.arrayContaining([`health:account-${row.id}`, `health:proxy-${row.id}`])
+      expect(ids).toEqual(
+        expect.arrayContaining([
+          `health:account-${row.id}`,
+          `health:proxy-${row.id}`,
+          `account-api-${row.id}`,
+          `bench-account-api-${row.id}`,
+        ])
       );
     }
+    expect(ids.length).toBe(regions.regions.length * 4);
+  });
+
+  it('a target file may not reuse an account-api id', () => {
+    const file = { version: 1, probes: [{ id: 'account-api-eu', kind: 'tls', host: 'h.test' }] };
+    expect(() => parseTargetFile(JSON.stringify(file))).toThrow(/reserved/);
+  });
+
+  it('a target file may not reuse any id regionEndpoints builds', () => {
+    for (const { id } of regionEndpoints()) {
+      const file = { version: 1, probes: [{ id, kind: 'tls', host: 'h.test' }] };
+      expect(() => parseTargetFile(JSON.stringify(file)), id).toThrow(/reserved/);
+    }
+  });
+
+  // Review f29af784.3: the checkIds doc comment named only `health:` after `account-api-` and `bench-account-api-` joined the refusals.
+  it('the checkIds doc comment names every reserved prefix', () => {
+    const source = readFileSync(
+      fileURLToPath(new URL('../targets.ts', import.meta.url).href),
+      'utf8'
+    );
+    const list = /const RESERVED_PREFIXES = \[([^\]]*)\]/.exec(source);
+    const doc = /\/\*\*([^*]|\*(?!\/))*\*\/\s*function checkIds\(/.exec(source);
+    expect(list, 'RESERVED_PREFIXES is not a literal array in targets.ts').not.toBeNull();
+    expect(doc, 'checkIds has no doc comment').not.toBeNull();
+    const prefixes = [...(list?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(prefixes.length).toBeGreaterThan(0);
+    for (const prefix of prefixes) expect(doc?.[0], prefix).toContain(`\`${prefix}\``);
   });
 });

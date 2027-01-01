@@ -1,6 +1,6 @@
 ---
 title: "Configurazione della macchina"
-description: "Crea una config, aggiungi macchine, esegui il provisioning dei server e configura l'infrastruttura."
+description: "Crea una configurazione, registra un server ed eseguine il provisioning per i repository cifrati."
 category: "Guides"
 tags:
   - getting-started
@@ -8,293 +8,87 @@ tags:
 subcategory: setup
 order: 3
 language: it
-sourceHash: "b79c049c4f216e1a"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "af09c2e52c2868a8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Configurazione della macchina
 
-Quattro passi mettono in funzione la tua prima macchina: creare una config, registrare il server, eseguirne il provisioning e, facoltativamente, configurare l'infrastruttura per il traffico pubblico.
+Una macchina è un server che ospita repository. Configurarne una richiede tre comandi: creare una configurazione, registrare il server ed eseguirne il provisioning. Traffico pubblico, backend di storage e provisioning cloud sono facoltativi e trattati nelle loro pagine.
 
-## Passo 1: Crea una config
+## Creare una configurazione
 
-Una **config** è un file di configurazione con nome che memorizza le credenziali SSH, le definizioni delle macchine e i mapping dei repository. Considerala come un workspace di progetto.
+Una configurazione è un file con nome che contiene impostazioni SSH, macchine e mappature dei repository. Viene memorizzata in `~/.config/rediacc/<name>.json`; la configurazione predefinita è `rediacc.json` e viene creata automaticamente al primo utilizzo.
 
 ```bash
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-| Opzione | Richiesta | Descrizione |
-|---------|-----------|-------------|
-| `--ssh-key <path>` | Sì | Percorso alla tua chiave SSH privata. La tilde (`~`) viene espansa automaticamente. |
-| `--renet-path <path>` | No | Percorso personalizzato al binario renet sulle macchine remote. Usa per impostazione predefinita la posizione di installazione standard. |
+Per cambiare la chiave in seguito, esegui `rdc config ssh set --key <path>`.
 
-Questo crea una config denominata `my-infra` e la memorizza in `~/.config/rediacc/my-infra.json`. La config predefinita (quando non viene fornito alcun nome) viene memorizzata come `~/.config/rediacc/rediacc.json`.
-
-> Puoi avere più config (es. `production`, `staging`, `dev`). Passa da una all'altra con il flag `--config` su qualsiasi comando.
-
-## Passo 2: Aggiungi una macchina
-
-Registra il tuo server remoto come macchina nella config:
+## Aggiungere una macchina
 
 ```bash
 rdc machine add server-1 --ip 203.0.113.50 --user deploy
 ```
 
-| Opzione | Richiesta | Predefinito | Descrizione |
-|---------|-----------|-------------|-------------|
-| `--ip <address>` | Sì | - | Indirizzo IP o hostname del server remoto |
-| `--user <username>` | Sì | - | Nome utente SSH sul server remoto |
-| `--port <port>` | No | `22` | Porta SSH |
-| `--datastore <path>` | No | `/mnt/rediacc` | Percorso sul server in cui Rediacc memorizza i repository cifrati |
+| Opzione | Descrizione |
+|--------|-------------|
+| `--ip <address>` | Indirizzo IP o nome host del server |
+| `--user <username>` | Utente SSH, che richiede permessi `sudo` |
+| `--port <port>` | Porta SSH, `22` per impostazione predefinita |
 
-Dopo aver aggiunto la macchina, rdc esegue automaticamente `ssh-keyscan` per recuperare le chiavi host del server. Puoi anche eseguire questa operazione manualmente:
+Il comando recupera le chiavi host SSH del server. Dopo la reinstallazione di un server, aggiornale con `rdc machine scan-keys server-1`. Elenca le macchine registrate con `rdc machine list`.
 
-```bash
-rdc machine scan-keys server-1
-```
-
-Per visualizzare tutte le macchine registrate:
-
-```bash
-rdc machine list
-```
-
-## Passo 3: Configura la macchina
-
-Esegui il provisioning del server remoto con tutte le dipendenze richieste:
+## Eseguire il provisioning della macchina
 
 ```bash
 rdc machine setup server-1
 ```
 
-Questo comando:
-1. Carica il binario renet sul server tramite SFTP
-2. Installa Docker, containerd e cryptsetup (se non presenti)
-3. Crea l'utente di sistema `rediacc` (UID 7111)
-4. Crea la directory del datastore e la prepara per i repository cifrati
+Il comando installa l'agente Rediacc corrispondente, Docker, containerd e gli strumenti di cifratura del disco, crea l'utente di sistema `rediacc` e prepara il datastore che contiene i repository cifrati. Si può rieseguire senza rischi.
 
-| Opzione | Richiesta | Predefinito | Descrizione |
-|---------|-----------|-------------|-------------|
-| `--datastore <path>` | No | `/mnt/rediacc` | Directory del datastore sul server |
-| `--datastore-size <size>` | No | `95%` | Quanto dello spazio disco disponibile allocare per il datastore |
-| `--debug` | No | `false` | Abilita l'output dettagliato per la risoluzione dei problemi |
+| Opzione | Descrizione |
+|--------|-------------|
+| `--datastore-path <path>` | Directory del datastore sul server, `/mnt/rediacc` per impostazione predefinita |
+| `--datastore-size <size>` | Quota di disco da allocare, `95%` per impostazione predefinita; accetta `50G` o `1T` |
+| `--offline` | Configurazione air-gapped: nessuna chiamata al gestore di pacchetti, quindi Docker e i suoi strumenti devono essere già installati |
+| `--no-converge` | Salta il riavvio dei daemon dei repository che girano con una struttura di runtime più vecchia |
+| `--debug` | Output dettagliato |
 
-> La configurazione deve essere eseguita solo una volta per macchina. È sicuro rieseguirla se necessario.
+Backend del datastore e ridimensionamento sono in [Datastore](/it/docs/setup-datastore).
 
-## Backend del datastore
-
-Il datastore è il pool di storage per macchina che contiene le immagini dei repository cifrati. `machine setup` crea per default un datastore **locale**: un filesystem BTRFS su loop device sul disco del server stesso, dimensionato tramite `--datastore-size` (predefinito `95%` dello spazio disco disponibile). È il backend giusto per quasi ogni deployment a macchina singola e non richiede nulla oltre al server.
-
-### Dimensionamento del datastore
-
-`--datastore-size` accetta una percentuale (`95%`) o una dimensione assoluta (`50G`, `1T`). Il datastore può essere ampliato online in seguito:
-
-```bash
-rdc datastore resize ds-server-1 --size 200G
-```
-
-I repository all'interno del datastore vengono dimensionati indipendentemente al momento di `repo create` e possono essere espansi mentre sono in esecuzione, quindi non è necessario sovradimensionare il datastore in anticipo.
-
-### Backend Ceph RBD
-
-Per storage condiviso, scale-out o a supporto di Kubernetes, inizializza invece il datastore su un cluster Ceph esterno. Il datastore vive allora su un'immagine RBD (BTRFS sopra, senza livello LUKS per immagine), e i fork usano i clone copy-on-write di RBD anziché i reflink BTRFS.
-
-```bash
-# 1. Registra il riferimento Ceph della macchina (pool + immagine RBD, non segreto)
-
-# 2. Inizializza il datastore sul backend Ceph
-rdc datastore create ds-server-1 -m server-1 --backend ceph --pool rbd --image datastore-server1 --size 100G
-```
-
-I keyring Ceph restano sulle macchine; il file di configurazione contiene solo i riferimenti non segreti di pool e immagine. Ceph è anche lo strato di storage che i cluster Kubernetes utilizzano tramite ceph-csi. Consulta la guida [Kubernetes](/it/docs/kubernetes) per cluster e volumi persistenti, e [Architettura](/it/docs/architecture) per il confronto tra i due backend.
-
-## Gestione delle chiavi host
-
-Se la chiave host SSH di un server cambia (es. dopo la reinstallazione), aggiorna le chiavi memorizzate:
-
-```bash
-rdc machine scan-keys server-1
-```
-
-Questo aggiorna il campo `knownHosts` nella tua config per quella macchina.
-
-## Test della connettività SSH
-
-Dopo aver aggiunto una macchina, verifica che sia raggiungibile:
+## Verificare la connessione
 
 ```bash
 rdc term connect server-1 -c "hostname"
-```
-
-Questo apre una connessione SSH alla macchina ed esegue il comando. Se ha successo, la configurazione SSH è corretta.
-
-Per una diagnostica più dettagliata, esegui:
-
-```bash
 rdc doctor
 ```
 
-> **Suggerimento**: per verificare la connettività SSH, esegui `rdc term connect <machine> -c "hostname"` oppure usa `ssh` direttamente.
+Il primo comando esegue un comando via SSH. `rdc doctor` controlla la toolchain locale, la chiave SSH e la configurazione. Gli errori sono spiegati in [Risoluzione dei problemi](/it/docs/troubleshooting).
 
 ## Configurazione dell'infrastruttura
 
-Per le macchine che devono servire traffico pubblicamente, configura le impostazioni dell'infrastruttura:
+Una macchina che serve traffico pubblico ha bisogno di un dominio base, di indirizzi pubblici e di un contatto TLS. Si impostano con `rdc machine infra set` e si inviano con `rdc machine infra push`. Opzioni e comportamento del DNS sono in [Configurazione del traffico pubblico](/it/docs/setup-infrastructure).
 
-### Imposta l'infrastruttura
+## Più configurazioni
 
-```bash
-rdc machine infra set server-1 \
-  --public-ipv4 203.0.113.50 \
-  --base-domain example.com \
-  --cert-email admin@example.com \
-  --cf-dns-token your-cloudflare-api-token
-```
-
-| Opzione | Ambito | Descrizione |
-|---------|--------|-------------|
-| `--public-ipv4 <ip>` | Macchina | Indirizzo IPv4 pubblico; gli entrypoint proxy vengono creati solo per le famiglie di indirizzi configurate |
-| `--public-ipv6 <ip>` | Macchina | Indirizzo IPv6 pubblico; gli entrypoint proxy vengono creati solo per le famiglie di indirizzi configurate |
-| `--base-domain <domain>` | Macchina | Dominio base per le applicazioni (es. `example.com`) |
-| `--cert-email <email>` | Config | Email per i certificati TLS Let's Encrypt (condivisa tra le macchine) |
-| `--cf-dns-token <token>` | Config | Token API DNS Cloudflare per le sfide ACME DNS-01 (condiviso tra le macchine) |
-| `--tcp-ports <ports>` | Macchina | Porte TCP aggiuntive da forwardare, separate da virgola (es. `25,143,465,587,993`) |
-| `--udp-ports <ports>` | Macchina | Porte UDP aggiuntive da forwardare, separate da virgola (es. `53`) |
-
-Le opzioni con ambito macchina vengono memorizzate per ogni macchina. Le opzioni con ambito config (`--cert-email`, `--cf-dns-token`) sono condivise tra ogni macchina nella config. Impostale una volta e si applicano ovunque.
-
-### Visualizza l'infrastruttura
+Tieni una configurazione per ogni ambiente e selezionala su qualsiasi comando con `--config`:
 
 ```bash
-rdc machine infra show server-1
-```
-
-### Pubblica sul server
-
-Genera e distribuisce la configurazione del reverse proxy Traefik sul server:
-
-```bash
-rdc machine infra push server-1
-```
-
-Questo comando:
-1. Distribuisce il binario renet sulla macchina remota
-2. Configura il reverse proxy Traefik, il router e i servizi systemd
-3. Crea i record DNS Cloudflare per il sottodominio della macchina (`server-1.example.com` e `*.server-1.example.com`) se `--cf-dns-token` è impostato
-
-Il passaggio DNS è automatico e idempotente: crea i record mancanti, aggiorna i record con IP modificati e salta i record già corretti. Se non è configurato alcun token Cloudflare, il DNS viene ignorato con un avviso. I record DNS wildcard per singolo repository (per le route automatiche) vengono creati automaticamente quando esegui `rdc repo up`.
-
-## Provisioning cloud
-
-Invece di creare manualmente le VM, puoi configurare un provider cloud e lasciare che `rdc` esegua il provisioning delle macchine automaticamente usando [OpenTofu](https://opentofu.org/).
-
-### Prerequisiti
-
-Installa OpenTofu: [opentofu.org/docs/intro/install](https://opentofu.org/docs/intro/install/)
-
-Assicurati che la tua config SSH abbia una chiave registrata con `rdc`:
-
-```bash
-# Legge il file della chiave e incorpora il contenuto in /credentials/ssh.
-rdc config ssh set --key ~/.ssh/id_ed25519
-```
-
-### Aggiungi un provider cloud
-
-```bash
-rdc machine provider add my-linode \
-  --provider linode/linode \
-  --token-env LINODE_API_TOKEN \
-  --region us-east \
-  --type g6-standard-2
-```
-
-| Opzione | Richiesta | Descrizione |
-|---------|-----------|-------------|
-| `--provider <source>` | Sì* | Sorgente provider nota (es. `linode/linode`, `hetznercloud/hcloud`) |
-| `--source <source>` | Sì* | Sorgente provider OpenTofu personalizzata (per provider sconosciuti) |
-| `--token-env <var>` | Sì | Nome della variabile d'ambiente che contiene il token API del provider; il token non compare mai sulla riga di comando |
-| `--region <region>` | No | Regione predefinita per le nuove macchine |
-| `--type <type>` | No | Tipo/dimensione di istanza predefinita |
-| `--image <image>` | No | Immagine OS predefinita |
-| `--ssh-user <user>` | No | Nome utente SSH (predefinito: `root`) |
-
-\* È richiesto `--provider` o `--source`. Usa `--provider` per i provider noti (valori predefiniti incorporati). Usa `--source` con i flag aggiuntivi `--resource`, `--ipv4-output`, `--ssh-key-attr` per i provider personalizzati.
-
-### Esegui il provisioning di una macchina
-
-```bash
-rdc machine provision prod-2 --provider my-linode
-```
-
-Questo singolo comando:
-1. Crea una VM sul provider cloud tramite OpenTofu
-2. Attende la connettività SSH
-3. Registra la macchina nella tua config
-4. Installa renet e tutte le dipendenze
-5. Configura il proxy Traefik e il DNS Cloudflare (rileva automaticamente il dominio base dalle macchine adiacenti, o passa `--base-domain` esplicitamente)
-
-| Opzione | Descrizione |
-|---------|-------------|
-| `--provider <name>` | Nome del provider cloud (da `add-provider`) |
-| `--region <region>` | Sovrascrive la regione predefinita del provider |
-| `--type <type>` | Sovrascrive il tipo di istanza predefinito |
-| `--image <image>` | Sovrascrive l'immagine OS predefinita |
-| `--base-domain <domain>` | Dominio base per l'infrastruttura. Rilevato automaticamente dalle macchine adiacenti se non specificato |
-| `--no-infra` | Salta completamente la configurazione dell'infrastruttura (proxy + DNS) |
-| `--debug` | Mostra l'output dettagliato del provisioning |
-
-### Deprovisioning di una macchina
-
-```bash
-rdc machine deprovision prod-2
-```
-
-Distrugge la VM tramite OpenTofu e la rimuove dalla tua config. Richiede conferma a meno che non sia usato `--force`. Funziona solo per le macchine create con `machine provision`.
-
-### Elenca i provider
-
-```bash
-rdc machine provider list
-```
-
-## Impostazione dei valori predefiniti
-
-Imposta valori predefiniti in modo da non doverli specificare ad ogni comando:
-
-```bash
-rdc config field set --pointer /defaults/machine --new '"server-1"'   # Macchina predefinita
-rdc config set team my-team                   # Team predefinito per l'archivio di configurazione
-```
-
-Dopo aver impostato una macchina predefinita, puoi omettere `-m server-1` dai comandi:
-
-```bash
-rdc repo create my-app -m my-server --size 10G
-```
-
-## Config multiple
-
-Gestisci più ambienti con config con nome:
-
-```bash
-# Crea config separate
 rdc config init production --ssh-key ~/.ssh/id_prod
 rdc config init staging --ssh-key ~/.ssh/id_staging
-
-# Usa una config specifica
 rdc repo list -m server-1 --config production
-rdc repo list -m staging-1 --config staging
-```
-
-Visualizza tutte le config:
-
-```bash
 rdc config list
-```
-
-Mostra i dettagli della config corrente:
-
-```bash
 rdc config show
 ```
+
+`rdc config current` stampa la configurazione attiva. La variabile d'ambiente `REDIACC_CONFIG` ne seleziona una per un'intera shell.
+
+## Correlati
+
+- [Datastore](/it/docs/setup-datastore) per lo storage locale e Ceph
+- [Configurazione del traffico pubblico](/it/docs/setup-infrastructure) per domini, TLS e DNS
+- [Provisioning cloud](/it/docs/setup-cloud-provisioning) per creare server da un provider
+- [Requisiti](/it/docs/requirements) per i sistemi operativi supportati per i server
+- [Repository](/it/docs/repositories) per il passo successivo

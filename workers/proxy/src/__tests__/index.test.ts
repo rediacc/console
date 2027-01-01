@@ -13,7 +13,7 @@ const routed = vi.hoisted(() => ({ tenants: [] as string[] }));
 import { forwardAccountEgress as forward } from '../egress';
 import worker, { type Env } from '../index';
 import { type ExecutorIssuerRpc, resetIssuedTokenCache } from '../issued-token';
-import { executorEnv as executorEnvVars } from '../org-executor';
+import { executorEnv as executorEnvVars, executorTarget } from '../org-executor-support';
 import { resetReadyCache } from '../ready';
 
 const ACCOUNT_URL = 'https://account.test';
@@ -180,6 +180,8 @@ describe('the executor environment (B1)', () => {
       REDIACC_ACCOUNT_SERVER: `http://${ACCOUNT_EGRESS_HOST}`,
       REDIACC_REGION: 'eu',
       REDIACC_EXECUTOR_ORG_ID: ORG,
+      REDIACC_EXECUTOR_TARGET: executorTarget(env()),
+      REDIACC_ACCOUNT_PUBLIC_URL: ACCOUNT_URL,
     });
     expect(JSON.stringify(vars)).not.toContain(ISSUED);
   });

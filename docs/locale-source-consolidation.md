@@ -79,7 +79,7 @@ The liveness oracle is `video-manifest.json`, offline by construction. `check-so
 | `packages/www/src/i18n/types.ts:18` | **Keep, renamed** `LOCALE_DISPLAY_ORDER`; a real presentation fact driving `LanguageMenu`. Gate asserts it is a *permutation* of `SITE_LOCALES`. Do not reorder. |
 | 4 non-English lists | **Consolidate** to `NON_ENGLISH_LOCALES` |
 | NIS2 7-set (`check-directive-quotes.ts:62` + `fetch-directive-snapshot.ts:38`) | **Keep as a set, dedupe to one module** — a permanent fact about EU Directive 2022/2555 |
-| **Team videos, all 4 lists + the Python one** | **DELETE as dead** — verified: `TEAM_MEMBERS = {}`, **0** `teamVideo:` call sites, transcript dir absent, and the validator **exits 0 on the absent directory** while chained into `check:i18n`. A textbook vacuous gate. |
+| **Team videos, all 4 lists + the Python one** | **DELETE as dead**, verified: `TEAM_MEMBERS = {}`, **0** `teamVideo:` call sites, transcript dir absent, and the validator **exits 0 on the absent directory** while chained into the i18n aggregate. A textbook vacuous gate. |
 | `eslint.config.js:43` ↔ `i18n_pipeline/config.py:109` | **Widen to the 12, fix the 71, delete both** |
 
 ## 4. Python side
@@ -133,7 +133,7 @@ raise rather than an English fallback.
 - **Four lists exclude `en` structurally, not for coverage.** Mapping them to
 `SITE_LOCALES` causes silent data loss: `scaffold-tutorial-transcript-locales.js` would overwrite authored English transcripts with `TODO:` stubs; `translate-tutorial-transcripts.ts` would translate English into English over the source; the two freshness/untranslated checks would compare English to itself.
 - **The silent-fallback rule needs a distinction, not a blanket ban.**
-`packages/cli/src/i18n/config.ts:107-111` does `? base : 'en'` and that is **correct** — it normalizes untrusted input (`$LANG`, `--lang`). Use `assertSiteLocale()` only where the input is an internal invariant (manifest key, directory name). Conflating the two either crashes the CLI on a foreign `$LANG` or reintroduces the wrong-language bug.
+`knownLanguage` and its callers in `packages/cli/src/services/core/context-language.ts` fall back to English and that is **correct** — it normalizes untrusted input (`$LANG`, `--lang`). Use `assertSiteLocale()` only where the input is an internal invariant (manifest key, directory name). Conflating the two either crashes the CLI on a foreign `$LANG` or reintroduces the wrong-language bug.
 - **Adding a 14th locale becomes a compile error by design** — that is the feature, but it
 makes adding one a multi-file change. Say so rather than let someone find out mid-flight.
 - **`video-manifest.json` is a working-tree file** currently mid-migration, so a locally

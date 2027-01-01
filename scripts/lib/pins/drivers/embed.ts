@@ -125,6 +125,10 @@ export function createEmbedDriver(up: Upstream, mutant: EmbedMutant | null = nul
         }
       },
       text: (url) => up.text(url, url),
+      sha256(url) {
+        if (!up.sha256) throw new UnreadableListing('this upstream cannot digest an archive');
+        return up.sha256(url, url);
+      },
     };
   }
 

@@ -1,6 +1,6 @@
 ---
 title: "GPU"
-description: "Donner à un dépôt l'accès à un GPU grâce à une autorisation de périphérique CDI : lister les GPU de la machine, accorder et retirer des périphériques par dépôt, réserver une carte en exclusivité et travailler sous WSL."
+description: "Donnez à un dépôt l'accès à un GPU grâce à une autorisation de périphérique CDI : listez les GPU de la machine, accordez et retirez des périphériques, réservez une carte en exclusivité et travaillez sous WSL."
 category: "Guides"
 tags:
   - containers
@@ -8,102 +8,62 @@ tags:
 subcategory: workloads
 order: 7
 language: fr
-sourceHash: "9643e80c0e977946"
-sourceCommit: "80854ab96b06bee39cceae6b259e9efbc342f93a"
+sourceHash: "caa11265c095095e"
+sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 ---
 
 # GPU
 
-Un dépôt n'atteint un GPU que par une **autorisation de périphérique**. La machine publie les GPU dont elle dispose sous forme de périphériques nommés, et un opérateur accorde à un dépôt les noms qu'il peut utiliser. Un dépôt sans autorisation n'obtient aucun GPU, et un [fork](/fr/docs/repositories) démarre sans autorisation, même si son parent en a une.
+Un dépôt n'atteint un GPU qu'au moyen d'une **autorisation de périphérique**. La machine publie ses GPU sous forme de périphériques nommés, et un opérateur accorde à un dépôt les noms qu'il peut utiliser. Un dépôt sans autorisation n'a aucun GPU, et un [fork](/fr/docs/repositories) démarre sans autorisation même lorsque son parent en a une.
 
-Les noms suivent le Container Device Interface (CDI), la norme que Docker 25 et les versions suivantes utilisent pour décrire un périphérique et tout ce dont un conteneur a besoin pour s'en servir. Un nom CDI a la forme `<vendor>/<class>=<device>`, par exemple `nvidia.com/gpu=all`.
+Les noms de périphériques suivent la Container Device Interface (CDI) utilisée par Docker 25 et suivants, sous la forme `<vendor>/<class>=<device>`, par exemple `nvidia.com/gpu=all`.
 
-## Ce qu'est une autorisation CDI
+## Comment fonctionne une autorisation
 
-Chaque dépôt exécute son propre démon Docker derrière une passerelle d'API qui refuse toutes les façons d'attacher du matériel à un conteneur : un GPU ne s'obtient donc pas avec des options de `docker run`. L'autorisation est la seule porte. Elle enregistre un nom CDI exact pour un dépôt, et la passerelle accepte alors une requête de conteneur qui nomme ce périphérique et rien d'autre.
+Chaque dépôt exécute son propre daemon Docker, qui refuse toute manière d'attacher du matériel à un conteneur : les options de `docker run` ne peuvent donc pas atteindre un GPU. Une autorisation est la seule porte.
 
-- Une autorisation prend effet à la requête Docker suivante, sans redémarrage du démon.
-- Une autorisation désigne exactement un périphérique. Accorder `nvidia.com/gpu=all` admet `nvidia.com/gpu=all` et non `nvidia.com/gpu=0`. Pour donner une seule carte à un dépôt, il faut accorder le nom de cette carte.
-- À l'écriture, une autorisation est vérifiée par rapport aux spécifications de périphériques de la machine : un nom mal orthographié est refusé au lieu d'être enregistré.
-- Une autorisation appartient au dépôt pour lequel elle a été faite. Les forks et les copies ont besoin de la leur.
+- Une autorisation nomme exactement un périphérique : `nvidia.com/gpu=all` admet ce nom et pas `nvidia.com/gpu=0`.
+- Elle prend effet à la requête Docker suivante, sans redémarrage du daemon.
+- Un nom mal orthographié est refusé à l'écriture de l'autorisation.
+- Les forks et les copies ont besoin de leur propre autorisation.
 
 ## Préparer la machine
 
-`rdc machine setup <machine>` détecte les GPU de la machine et consigne le résultat dans `/etc/rediacc/gpu/inventory.json`. Quand un GPU NVIDIA est présent, le setup installe aussi le NVIDIA Container Toolkit et génère la spécification CDI dans `/etc/cdi/nvidia.yaml`. Une machine sans GPU reçoit tout de même un fichier d'inventaire, avec des listes vides.
+`rdc machine setup <machine>` détecte les GPU de la machine. Lorsqu'un GPU NVIDIA est présent, la configuration installe aussi le NVIDIA Container Toolkit et publie ses périphériques, et elle les actualise à chaque exécution pour suivre les changements de pilote.
 
-L'installation du toolkit se règle avec l'option `--install-nvidia-toolkit` de `renet setup` :
+Noms de périphériques :
 
-| Valeur | Comportement |
-|---|---|
-| `auto` | Le toolkit est installé quand un GPU NVIDIA est présent. C'est la valeur par défaut. |
-| `true` | Le toolkit est installé dans tous les cas. |
-| `false` | Le toolkit est ignoré, et aucune spécification NVIDIA n'est générée. |
+- NVIDIA : `nvidia.com/gpu=all` et un nom par carte.
+- N'importe quel nœud de rendu, sans logiciel de fournisseur sur l'hôte : `rediacc.io/dri=renderD128`.
+- AMD : `rediacc.io/amd=gpu0` par carte, ou `all`. Le calcul AMD exige les bibliothèques ROCm dans l'image du conteneur.
 
-Le setup ne configure aucun runtime de conteneur, car seul `runc` est admis. Le toolkit ne sert qu'à la spécification, régénérée à chaque setup pour suivre les changements de pilote.
-
-Deux types de périphériques viennent de Rediacc lui-même et n'exigent aucun composant utilisateur du fabricant, car ils ne font que mapper des nœuds de périphériques :
-
-| Type | Périphériques | Source |
-|---|---|---|
-| `rediacc.io/dri` | Un par nœud de rendu, comme `rediacc.io/dri=renderD128` | `/dev/dri/renderD<N>` |
-| `rediacc.io/amd` | `gpu<N>` pour une carte AMD et `all` | `/dev/kfd` plus le nœud de rendu de la carte |
-
-Les périphériques NVIDIA viennent de la spécification du toolkit : `nvidia.com/gpu=all` et un nom par carte. Le calcul AMD demande l'espace utilisateur ROCm dans l'image du conteneur, car le setup n'installe pas ROCm.
-
-## Lister les GPU
+## Lister, accorder et retirer
 
 ```bash
-rdc machine gpu list <machine>
-rdc machine gpu list <machine> -o json
+rdc machine gpu list server-1
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=all
+rdc repo gpu revoke my-app@server-1 --device nvidia.com/gpu=all
 ```
 
-Le tableau montre chaque GPU avec son nom, la version du pilote et la mémoire, la plateforme (native ou WSL), l'âge de l'inventaire et chaque nom de périphérique CDI pouvant être accordé. `-o json` affiche l'inventaire tel qu'il est enregistré sur la machine. Les autorisations en vigueur sont lues en direct sur la machine.
+`gpu list` affiche chaque GPU avec son nom, la version du pilote, la mémoire et la plateforme (native ou WSL), chaque nom de périphérique qui peut être accordé et les dépôts qui détiennent chacun. Ajoutez `-o json` pour l'inventaire complet. `grant` et `revoke` peuvent être répétés avec différentes valeurs de `--device`.
 
-## Accorder et retirer
-
-```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=all
-rdc repo gpu revoke <repo-ref> --device nvidia.com/gpu=all
-```
-
-`<repo-ref>` est un nom de dépôt, éventuellement suivi d'une machine, comme `gpu-a@wsl-gpu`. Les deux commandes se répètent avec différentes valeurs de `--device`. Après une autorisation, un conteneur de ce dépôt démarre avec le périphérique :
-
-```bash
-docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L
-```
-
-Le même conteneur est refusé dans un dépôt sans l'autorisation, et le message nomme l'autorisation manquante.
-
-## Outils côté hôte dans un Rediaccfile
-
-L'essentiel du travail sur GPU passe par Docker, et l'autorisation de périphérique ci-dessus suffit : `renet compose` avec `devices:` et `docker run --device` atteignent le périphérique via le démon Docker du dépôt, et les hooks CDI s'exécutent sous celui-ci. Un Rediaccfile qui appelle un outil de l'hôte comme `nvidia-smi` depuis `up()` ou `down()` touche le nœud de périphérique lui-même. Ces fonctions s'exécutent en tant qu'utilisateur universel sans privilèges dans un sandbox ; la même autorisation de périphérique leur ouvre donc aussi les nœuds de périphérique de la spécification CDI, et ajoute le groupe du nœud (`video` ou `render`) uniquement quand le mode du nœud en exige un. Les nœuds NVIDIA sous `/dev/nvidia*` sont normalement accessibles à tous, et `/dev/dri/renderD*` et `/dev/kfd` appartiennent normalement au groupe `render`.
-
-Sans l'autorisation de périphérique, `nvidia-smi` dans `up()` échoue faute de périphérique, et le journal nomme la commande d'autorisation. Un outil de l'hôte qui a besoin de plus que les nœuds de périphérique nécessite une autorisation de chemin, voir [Privilèges](/fr/docs/services#privileges).
+Après une autorisation, `docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L` fonctionne dans ce dépôt. Sans l'autorisation, il est refusé et le message nomme l'autorisation manquante. Un périphérique retiré reste attaché aux conteneurs qui le détiennent déjà jusqu'à leur redémarrage.
 
 ## Autorisations exclusives
 
 ```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=0 --exclusive
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=0 --exclusive
 ```
 
-Une autorisation exclusive réserve un périphérique à un seul dépôt. Elle est refusée quand un autre dépôt détient le même nom, et tant qu'elle existe, toute autorisation de ce nom à un autre dépôt est refusée. La vérification a lieu lors de l'octroi, sous un verrou couvrant toutes les autorisations de la machine.
+Une autorisation exclusive réserve un périphérique à un seul dépôt : elle est refusée lorsqu'un autre dépôt détient le nom, et les autorisations ultérieures de ce nom sont refusées tant qu'elle existe. C'est une réservation, pas un ordonnanceur : les conteneurs du dépôt autorisé se partagent donc quand même la carte.
 
-Une autorisation exclusive est une réservation, pas un ordonnanceur. Deux conteneurs du même dépôt autorisé se partagent toujours la carte.
+## Outils de l'hôte dans un Rediaccfile
 
-## Écritures refusées
+Un outil de l'hôte comme `nvidia-smi` appelé depuis `up()` ou `down()` utilise la même autorisation. Sans elle, l'outil échoue avec le périphérique manquant et le journal nomme la commande d'autorisation. Un outil qui a besoin de plus que le périphérique exige une autorisation de chemin, voir [Privilèges](/fr/docs/services-privileges).
 
-Toute autre voie vers un GPU reste refusée, avec ou sans autorisation. La forme CDI remplace chacune d'elles.
+## Écritures toujours refusées
 
-| Refusé | À utiliser à la place |
-|---|---|
-| `docker run --gpus all` | `docker run --device nvidia.com/gpu=all` |
-| `runtime: nvidia` dans Compose | `devices: [nvidia.com/gpu=all]` |
-| `deploy.resources.reservations.devices` dans Compose | `devices: [nvidia.com/gpu=all]` |
-| `gpus: all` dans Compose | `devices: [nvidia.com/gpu=all]` |
-| Périphériques bruts `/dev/dri` ou `/dev/kfd`, ou un bind sous `/dev` | `rediacc.io/dri=renderD128` ou `rediacc.io/amd=gpu0` |
-| Règles cgroup de périphériques | Une autorisation CDI pour le périphérique |
-
-Un service Compose qui utilise un périphérique autorisé ressemble à ceci :
+`docker run --gpus all`, `runtime: nvidia`, `gpus: all`, `deploy.resources.reservations.devices`, les périphériques bruts `/dev/dri` ou `/dev/kfd`, les montages sous `/dev` et les règles de cgroup de périphériques sont tous refusés, autorisés ou non. Utilisez à la place le nom CDI (`--device nvidia.com/gpu=all`, ou `devices:` dans compose, ou `rediacc.io/dri=renderD128`). `group_add` avec `video` ou `render` est accepté mais n'accorde rien.
 
 ```yaml
 services:
@@ -114,18 +74,12 @@ services:
       - nvidia.com/gpu=all
 ```
 
-Ajouter un groupe comme `video` ou `render` avec `group_add` est accepté mais n'accorde rien, car le groupe n'ouvre pas l'accès à un périphérique que le dépôt n'a pas reçu.
-
 ## WSL
 
-Sous WSL2, le pilote Windows fournit le GPU par `/dev/dxg` et les bibliothèques de `/usr/lib/wsl/lib`. La machine annonce sa plateforme comme `wsl`, et le setup génère la spécification NVIDIA au format WSL :
+Sous WSL2, le pilote Windows fournit le GPU. La machine déclare sa plateforme comme `wsl`, et la configuration publie les périphériques NVIDIA sous leur forme WSL. Une mise à jour du pilote sous Windows est prise en compte à la prochaine exécution de `rdc machine setup`. Accorder, lister et retirer fonctionnent comme sur une machine native.
 
-```bash
-nvidia-ctk cdi generate --mode=wsl --output=/etc/cdi/nvidia.yaml
-```
+## Voir aussi
 
-Le pilote se trouve côté Windows : une mise à jour y est donc prise en compte au prochain `rdc machine setup`. Les commandes d'octroi, de liste et de retrait fonctionnent comme sur une machine native.
-
-## NVIDIA natif
-
-Sur une machine NVIDIA native, le service `nvidia-cdi-refresh` du toolkit régénère la spécification après une installation, un changement de pilote et un démarrage. Le setup le pointe vers `/etc/cdi/nvidia.yaml`, le seul répertoire de spécifications que lit le démon Docker d'un dépôt. Quand `nvidia-persistenced` tourne, son socket est rendu visible aux démons des dépôts, car la spécification le monte dans les conteneurs.
+- [Privilèges et capacités](/fr/docs/services-privileges)
+- [Services](/fr/docs/services)
+- [Dépôts](/fr/docs/repositories)

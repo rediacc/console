@@ -1,0 +1,571 @@
+/*
+ * Product stages (src/components/stage/): the large framed product picture a
+ * page leads with. Prefix: st-.
+ *
+ * The frame's height is reserved here so a live island replacing the static
+ * stand-in shifts nothing. Desktop: a fixed height. Narrow screens: content
+ * height with a floor, so an island should fit within `--st-stage-min`.
+ * Tokens only, so dark mode follows the theme.
+ */
+
+.st-stage {
+  /* About 1320 by 680 on desktop: wider than the page column (--max-width), so the stage breaks out of its
+     parent symmetrically, never past the viewport minus a gutter. */
+  --st-stage-w: min(1320px, calc(100vw - 2 * var(--space-6)));
+  --st-stage-h: 680px;
+  /* The hero hosts the live chat (live.css): on a phone the frame keeps room for one whole exchange (a question,
+     its command row with the run picture or the fork's browser windows, and the reply text) above the chat bar. */
+  --st-stage-min: 640px;
+  --st-side-w: 232px;
+
+  width: var(--st-stage-w);
+  margin-inline: calc((100% - var(--st-stage-w)) / 2);
+}
+
+/* The portal's app shell: sidebar and main area in one rounded window. */
+.st-stage__frame {
+  display: flex;
+  height: var(--st-stage-h);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg-alt);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.st-stage__main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- The sidebar picture (portal tokens from the .rdui root) ---- */
+.st-shell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: var(--st-side-w);
+  padding: var(--space-3) var(--space-2);
+  border-inline-end: 1px solid var(--sidebar-border);
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  font-family: var(--font-family);
+  font-size: 13px;
+  line-height: 1.3;
+  user-select: none;
+}
+
+.st-shell__org {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.st-shell__logo {
+  flex: none;
+}
+
+.st-shell__org-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.st-shell__org-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The sidebar's 11px greys are the site's, not the shared UI's: that one is 4.4:1 here in light, and small text needs
+   4.5:1. */
+.st-shell__org-kind {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+
+.st-shell__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-shell__group--ruled {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.st-shell__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.st-shell__icon {
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Two classes: the shared UI's reset (`.rdui *`, ui.generated.css) clears margins at one. */
+.st-shell .st-shell__kbd {
+  margin-left: auto;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+}
+
+.st-shell__recents {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.st-shell__heading {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+
+/* The recents: a list of real buttons that switch the stage's sample chat (ProductStage.astro). */
+.st-shell__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-shell__chat {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 28px;
+  text-align: start;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.st-shell__chat:hover {
+  background: color-mix(in oklch, var(--sidebar-accent) 60%, transparent);
+}
+
+/* The chat shown, as the portal marks its selected chat. */
+.st-shell__chat[aria-current='true'] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground, inherit);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.st-shell__chat:focus-visible,
+.st-chips__chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Below 900px the sidebar is hidden: the same recents as a row of chips above the frame. */
+.st-chips {
+  display: none;
+}
+
+.st-chips__list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  /* Room past the last chip, so it scrolls clear of the fade. */
+  padding: 0 var(--space-8) var(--space-2) 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  /* The row fades out at its trailing edge: more chips scroll in from there (F5 review, item 9). */
+  mask-image: linear-gradient(to right, black calc(100% - var(--space-8)), transparent);
+}
+
+[dir='rtl'] .st-chips__list {
+  padding: 0 0 var(--space-2) var(--space-8);
+  mask-image: linear-gradient(to left, black calc(100% - var(--space-8)), transparent);
+}
+
+/* The row scrolls, but one very long title is cut with an ellipsis rather than filling it. */
+.st-chips .st-chips__chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.st-chips .st-chips__chip[aria-current='true'] {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+}
+
+/* The home hero's job chips (ProductStage.astro `jobs`, operator decision 2026-12-17): the row shows at every width,
+   under the frame (operator decision 2026-12-21), centred and wrapping onto more lines rather than scrolling past the
+   screen's edge, and the current chip fills from its start as its chat plays. The fill is a
+   transform the stage's script animates (one per stage); under reduced motion it steps with no animation. */
+.st-stage[data-stage='home-hero'] .st-chips {
+  display: block;
+  margin-top: var(--space-4);
+}
+
+.st-chips[data-jobs] .st-chips__list {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0 0 var(--space-2);
+  overflow: visible;
+  mask-image: none;
+}
+
+.st-chips[data-jobs] .st-chips__chip {
+  position: relative;
+  isolation: isolate;
+}
+
+.st-chips__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in oklch, var(--primary) 26%, var(--card));
+  transform: scaleX(0);
+  transform-origin: left center;
+  visibility: hidden;
+}
+
+[dir='rtl'] .st-chips__fill {
+  transform-origin: right center;
+}
+
+.st-chips__chip[aria-current='true'] .st-chips__fill {
+  visibility: visible;
+}
+
+/* The shown chat's result, one line under the chips (two reserved on a phone, so a longer one moves nothing). */
+.st-result {
+  margin: var(--space-1) 0 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-result__label {
+  margin-inline-end: var(--space-2);
+  color: var(--foreground);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+@media (max-width: 899.98px) {
+  .st-result {
+    min-height: 2.8em;
+    white-space: normal;
+  }
+}
+
+.st-shell__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 6px;
+  background: var(--sidebar-accent);
+}
+
+.st-shell__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--sidebar-primary);
+  color: var(--sidebar-primary-foreground);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.st-shell__user-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- The default stand-in: a prompt, a run card, a chat bar picture ---- */
+.st-chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: calc(760px + 2 * var(--space-6));
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+}
+
+.st-chat__thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+.st-chat__bubble {
+  align-self: flex-end;
+  max-width: 80%;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 16px;
+  background: var(--color-brand-tint);
+  color: var(--color-heading);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.st-chat__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.st-chat__hint {
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-chat__send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
+}
+
+.st-chat__send svg {
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Tablet and phone: no sidebar, the main area takes the whole frame. */
+@media (max-width: 899.98px) {
+  .st-stage {
+    --st-stage-w: 100%;
+    --st-stage-h: 600px;
+  }
+
+  .st-shell {
+    display: none;
+  }
+
+  .st-chips {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .st-stage__frame {
+    height: auto;
+    min-height: var(--st-stage-min);
+  }
+
+  .st-stage__main {
+    min-height: var(--st-stage-min);
+  }
+
+  .st-chat {
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
+  /* The full-screen button sits in the frame's top corner: the user's bubble keeps clear of it (F5 review,
+     item 9: its "User" label was clipped). */
+  .st-stage [data-role='user'] {
+    margin-inline-end: 36px;
+  }
+}
+
+/*
+ * The full-screen view (ProductStage.astro, stage/fullscreen.ts): a small button in the frame's top corner at the end of the line;
+ * open, the stage fills the viewport (the browser's full screen, or a fixed overlay with the page's scroll
+ * locked). The sidebar shows from 900px wide as on any screen; the step controls grow to 44px hit areas.
+ */
+.st-stage__frame {
+  position: relative;
+}
+
+.st-stage__expand {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-alt);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.st-stage__expand:hover {
+  color: var(--color-heading);
+}
+
+.st-stage__expand:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.st-stage__expand-icon {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.st-stage__expand-close,
+.st-stage[data-fullscreen] .st-stage__expand-open {
+  display: none;
+}
+
+.st-stage[data-fullscreen] .st-stage__expand-close {
+  display: block;
+}
+
+.st-stage[data-fullscreen] {
+  --st-stage-w: 100dvw;
+  --st-stage-h: 100%;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: 100dvw;
+  height: 100dvh;
+  margin: 0;
+  background: var(--color-bg);
+}
+
+.st-stage[data-fullscreen] .st-stage__frame {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* A screen larger than the design: the frame keeps the design layout and zooms to fill it (fullscreen.ts). */
+.st-stage[data-fullscreen-zoom] {
+  justify-content: center;
+  align-items: center;
+}
+
+.st-stage[data-fullscreen-zoom] .st-stage__frame {
+  flex: none;
+  width: calc(100dvw / var(--st-fs-zoom, 1));
+  height: calc(100dvh / var(--st-fs-zoom, 1));
+  zoom: var(--st-fs-zoom, 1);
+}
+
+.st-stage[data-fullscreen] .st-chips {
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.st-stage[data-fullscreen] .st-result {
+  padding-inline: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Touch-sized controls in full screen: at least 44px each. */
+.st-stage[data-fullscreen] .lv-nav__button,
+.st-stage[data-fullscreen] .lv-caption__dot,
+.st-stage[data-fullscreen] .st-shell__chat,
+.st-stage[data-fullscreen] .st-chips__chip,
+.st-stage[data-fullscreen] .st-stage__expand {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.st-stage[data-fullscreen] .lv-demo__view {
+  touch-action: pan-y;
+}
+
+.st-scroll-lock,
+.st-scroll-lock body {
+  overflow: hidden;
+}
+
+/* A short screen (a phone in landscape) in full screen: the chat keeps the height; the chips, the result line and the
+   small print go. */
+@media (max-height: 500px) {
+  .st-stage[data-fullscreen] .st-chips,
+  .st-stage[data-fullscreen] .st-result,
+  .st-stage[data-fullscreen] .lv-replay__caption {
+    display: none;
+  }
+
+  .st-stage[data-fullscreen] .lv-demo__bar {
+    zoom: 0.7;
+  }
+
+  .st-stage[data-fullscreen] .lv-demo__inner {
+    padding-top: var(--space-3);
+  }
+}
+
+/* A run card's command row truncates its command (the portal's `truncate` on the row's <code>), which at a phone's
+   width cut the one thing the row is for: "rdc repo fork billing-a..." (pages review 2026-12-14). In the stage the
+   command wraps instead, at spaces first. Matched as an attribute: the class is the portal's (account-ui). */
+@media (max-width: 640px) {
+  .st-stage code[class~='truncate'] {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

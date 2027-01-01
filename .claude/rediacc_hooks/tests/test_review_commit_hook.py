@@ -13,14 +13,19 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import types
 
 import pytest
+from rediacc_ci.dev import land_phase
 
 from rediacc_hooks import lifecycle
 from rediacc_hooks.tests import wlfix
 from rediacc_hooks.wellknown import CLAUDE_HAIKU_MODEL
+
+# The tests read the real process table of the machine they run on; the root is named once and overridable.
+PROCFS = os.environ.get("REDIACC_REVIEW_LAND_TEST_PROCFS", "/proc")
 
 R = wlfix.import_wl("wl_review")
 
@@ -224,6 +229,8 @@ class World:
 def world(tmp_path, monkeypatch):
     w = World(tmp_path)
     monkeypatch.setenv("TMPDIR", str(w.tmpdir))
+    # tempfile caches the first directory it resolves for the life of the process, so on a reused xdist worker the hook's mkstemp landed in an earlier test's already-removed tmpdir; resetting the cache makes each test resolve its own TMPDIR.
+    monkeypatch.setattr(tempfile, "tempdir", None)
     monkeypatch.setenv("PATH", w.env["PATH"])
     return w
 
@@ -666,6 +673,244 @@ def test_fresh_ledger_lines_share_one_surfaced_line_and_each_surfaces_once(world
     assert first[:8] not in text3, "the earlier ledger line was surfaced again"
 
 
+RIDE_NOTE = "ride the next commit"
+
+
+def _git_path(world, name):
+    return world.repo / world.git("rev-parse", "--git-path", name).stdout.strip()
+
+
+def _land_lock(world):
+    return (
+        world.repo / world.git("rev-parse", "--git-common-dir").stdout.strip() / "rediacc-land.lock"
+    )
+
+
+def _dead_pid():
+    """A pid that ran and exited, so `kill -0` reports it gone."""
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()
+    return proc.pid
+
+
+def _fresh_review(world):
+    sha = world.commit()
+    world.run_child(sha)
+    return sha
+
+
+def _assert_held(world, sha):
+    lines = R.surface_new(world.repo, BRANCH, SID)
+    text = "\n".join(lines)
+    assert "review %s (console): findings" % sha[:8] in text, text
+    assert "[high] %s.1 f.py:2" % sha[:8] in text, text
+    assert RIDE_NOTE not in text, "the commit note printed during a pick sequence: %s" % text
+
+
+def _assert_noted(world, sha):
+    lines = R.surface_new(world.repo, BRANCH, SID)
+    text = "\n".join(lines)
+    assert "review %s (console): findings" % sha[:8] in text, text
+    assert RIDE_NOTE in text, text
+
+
+def test_a_cherry_pick_head_holds_the_commit_note(world):
+    """D5 (PLAN-landing-all.md RV1): a pick in progress commits the records itself, so the note is held while the findings still surface."""
+    sha = _fresh_review(world)
+    _git_path(world, "CHERRY_PICK_HEAD").write_text(sha + "\n", encoding="utf-8")
+    assert R.pick_sequence_state(world.repo)[0]
+    _assert_held(world, sha)
+
+
+def test_a_sequencer_directory_holds_the_commit_note(world):
+    sha = _fresh_review(world)
+    seq = _git_path(world, "sequencer")
+    seq.mkdir(parents=True)
+    (seq / "todo").write_text("pick %s x\n" % sha, encoding="utf-8")
+    assert R.pick_sequence_state(world.repo)[0]
+    _assert_held(world, sha)
+
+
+def _land_like(world):
+    """A live process that is the landing tool to every reader (`python -m rediacc_ci worktree land <id> --all`, in the checkout): a throwaway `rediacc_ci` package whose `__main__` only sleeps, so nothing lands. A process that only carries the words in its argv holds nothing for `pick_sequence_state` (review 62bba439.1; `test_wl_review_land_marker.py`)."""
+    pkg = world.tmp / "fake-land-tool" / "rediacc_ci"
+    pkg.mkdir(parents=True, exist_ok=True)
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "__main__.py").write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    argv = [sys.executable, "-m", "rediacc_ci", "worktree", "land", "w1", "--all"]
+    proc = subprocess.Popen(
+        argv, cwd=str(world.repo), env=dict(os.environ, PYTHONPATH=str(pkg.parent))
+    )
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            if pathlib.Path(PROCFS, str(proc.pid), "cmdline").read_bytes().split(b"\0")[1] == b"-m":
+                return proc
+        except (OSError, IndexError):
+            pass
+        time.sleep(0.02)
+    proc.kill()
+    proc.wait()
+    raise AssertionError("the land-tool fixture never exec'd")
+
+
+def _no_land():
+    """A live process whose command line is no landing tool."""
+    return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+
+
+def test_a_land_lock_naming_a_live_pid_holds_the_commit_note(world):
+    sha = _fresh_review(world)
+    holder = _land_like(world)
+    try:
+        _land_lock(world).write_text("%d\n" % holder.pid, encoding="utf-8")
+        assert R.pick_sequence_state(world.repo)[0]
+        _assert_held(world, sha)
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_e266e2b6_a_land_lock_naming_a_live_pid_that_is_no_land_prints_the_note(world):
+    """Finding #e266e2b6: a pid that answers `kill -0` and is no `worktree land` (this test's own, a reused pid, a zombie) holds no lock, by the rule the land itself takes a stale lock over."""
+    sha = _fresh_review(world)
+    other = _no_land()
+    try:
+        _land_lock(world).write_text("%d\n" % other.pid, encoding="utf-8")
+        assert not R.pick_sequence_state(world.repo)[0]
+    finally:
+        other.kill()
+        other.wait()
+    _assert_noted(world, sha)
+
+
+def test_e266e2b6_the_stop_hook_reads_the_land_lock_by_the_same_rule(world):
+    checks = wlfix.import_wl("wl_checks")
+    other = _no_land()
+    try:
+        _land_lock(world).write_text("%d lease-x\n" % other.pid, encoding="utf-8")
+        assert not checks.land_lock_held(world.repo), "a live pid that is no land holds nothing"
+    finally:
+        other.kill()
+        other.wait()
+    holder = _land_like(world)
+    try:
+        _land_lock(world).write_text("%d lease-x\n" % holder.pid, encoding="utf-8")
+        assert checks.land_lock_held(world.repo), "the control: a running land holds the lock"
+    finally:
+        holder.kill()
+        holder.wait()
+    _land_lock(world).write_text("%d lease-x\n" % _dead_pid(), encoding="utf-8")
+    assert not checks.land_lock_held(world.repo)
+
+
+# Review 86a9c663.1, 801b5b40.3, 21857c29.2/.3: a lock that exists but names no usable pid never reaches `os.kill`. Both hooks read it as no landing and name it, since an unreadable record relaxes nothing (review 62bba439.1; the Stop hook through the same `land_lock_state`, #5de20999).
+UNUSABLE_LOCKS = {
+    "undecodable": b"\xff\xfe\x00\xff",
+    "empty": b"",
+    "no leading digits": b"lease-x\n",
+    "zero": b"0 lease-x\n",
+    "unicode digit": "\u00b2 lease-x\n".encode("utf-8"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(UNUSABLE_LOCKS))
+def test_a_lock_naming_no_usable_pid_reaches_no_kill(world, name, monkeypatch):
+    checks = wlfix.import_wl("wl_checks")
+    _land_lock(world).write_bytes(UNUSABLE_LOCKS[name])
+    killed = []
+    monkeypatch.setattr(os, "kill", lambda pid, _sig: killed.append(pid))
+    monkeypatch.setattr(checks, "READ_FAILURES", {})
+    assert not checks.land_lock_held(world.repo), "the Stop hook reads %s as no landing" % name
+    assert "land-lock" in checks.READ_FAILURES, "the Stop hook names %s" % name
+    live, problems = R.land_lock_state(_land_lock(world), world.repo)
+    assert not live, "the review hook reads %s as no landing" % name
+    assert len(problems) == 1, "the review hook names %s: %r" % (name, problems)
+    assert killed == [], "a pid that is no pid never reaches kill(2): %r" % killed
+
+
+def test_no_lock_file_is_held_by_neither_reader(world):
+    checks = wlfix.import_wl("wl_checks")
+    assert not _land_lock(world).exists()
+    assert not checks.land_lock_held(world.repo)
+    assert R.land_lock_state(_land_lock(world), world.repo) == (False, [])
+
+
+def test_a_land_lock_naming_a_dead_pid_prints_the_note_as_today(world):
+    sha = _fresh_review(world)
+    _land_lock(world).write_text("%d\n" % _dead_pid(), encoding="utf-8")
+    assert not R.pick_sequence_state(world.repo)[0]
+    _assert_noted(world, sha)
+
+
+def _check_marker(world, pid, start=0, label="w1"):
+    path = _land_lock(world).with_name("rediacc-land.check.%d" % pid)
+    path.write_text("%d %d %s\n" % (pid, start, label), encoding="utf-8")
+    return path
+
+
+def test_a_landing_in_its_check_phase_holds_the_commit_note(world):
+    """The land lock is released while the check runs; the check marker keeps the note held, since the landing still commits the records itself."""
+    sha = _fresh_review(world)
+    assert not _land_lock(world).exists()
+    holder = _land_like(world)
+    try:
+        marker = _check_marker(world, holder.pid, land_phase.start_ticks(holder.pid))
+        assert R.pick_sequence_state(world.repo)[0]
+        _assert_held(world, sha)
+        # Control: with the marker gone the repository is quiet again.
+        marker.unlink()
+        assert not R.pick_sequence_state(world.repo)[0]
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_a_check_marker_naming_a_dead_pid_prints_the_note_as_today(world):
+    sha = _fresh_review(world)
+    _check_marker(world, _dead_pid())
+    assert not R.pick_sequence_state(world.repo)[0]
+    _assert_noted(world, sha)
+
+
+def test_the_review_hook_reads_the_marker_the_landing_writes(world):
+    """One file format, two readers: the marker `land_phase.enter_check` writes for a running landing tool is active to `pick_sequence_state`, a reused pid (another start time) is not (review a6f4520a.6), and an unparsable marker is no landing and is named (review 62bba439.1)."""
+    holder = _land_like(world)
+    try:
+        marker = land_phase.enter_check(world.repo, "batch:w1,w2", pid=holder.pid)
+        assert R.pick_sequence_state(world.repo)[0]
+        pid, start, label = marker.read_text(encoding="utf-8").split(None, 2)
+        # The reused-pid arm: the marker names another start time than the live pid's.
+        marker.write_text("%s %d %s" % (pid, int(start) + 1, label), encoding="utf-8")
+        assert not R.pick_sequence_state(world.repo)[0]
+        marker.write_text("garbage\n", encoding="utf-8")
+        active, problems = R.pick_sequence_state(world.repo)
+        assert not active
+        assert len(problems) == 1, problems
+        land_phase.leave_check(marker)
+        assert not R.pick_sequence_state(world.repo)[0]
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_a_quiet_repository_prints_the_note_as_today(world):
+    """Control: with no pick, no sequencer and no lock the note is printed, so the held cases above can fail."""
+    sha = _fresh_review(world)
+    assert not R.pick_sequence_state(world.repo)[0]
+    _assert_noted(world, sha)
+
+
+def test_the_post_bash_hook_holds_the_note_during_a_pick(world):
+    """The same hold through the real post-bash member, the channel the session reads."""
+    sha = _fresh_review(world)
+    _git_path(world, "CHERRY_PICK_HEAD").write_text(sha + "\n", encoding="utf-8")
+    _rc, out, _e, _t = world.hook("ls")
+    text = _context(out)
+    assert "review %s (console): findings" % sha[:8] in text, text
+    assert RIDE_NOTE not in text, text
+
+
 def test_session_start_names_the_open_high_finding(world):
     sha = world.commit()
     world.run_child(sha)
@@ -810,6 +1055,184 @@ def test_mark_fixed_falls_back_to_the_flat_legacy_stub_when_the_fix_tree_has_non
     R.mark(world.repo, BRANCH, fid, "fixed", [fix], "deadbeef")
     review = R.parse(world.review_file(sha).read_text())
     assert review.findings[0].resolution.startswith("fixed %s | deadbeef " % fix)
+
+
+def _lease_fix(world, fid, body="a = 1\nb = 2\nc = 4\n"):
+    """A fix commit naming `fid` in a `Fixes-Review:` trailer, made off the branch the way a lease makes it; the branch is checked out again."""
+    world.git("checkout", "-q", "-b", "lease-side")
+    fix = world.commit("f.py", body=body, msg="fix(x): z\n\nFixes-Review: %s\nPR-TASK: 1" % fid)
+    world.git("checkout", "-q", BRANCH)
+    return fix
+
+
+def test_a_landing_pick_marks_the_planted_high_finding_its_trailer_names(world):
+    """DT10: the lead runs the printed `git cherry-pick -x` itself, and the post-bash hook marks the finding the picked commit's `Fixes-Review:` trailer names, fixed by the LANDED sha. CONTROL: the next call, with HEAD unmoved, marks nothing again."""
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    assert R.parse(world.review_file(sha).read_text()).findings[0].severity == "high"
+    fix = _lease_fix(world, fid)
+    world.hook("git status")
+    world.git("cherry-pick", "-x", fix)
+    landed = world.git("rev-parse", "HEAD").stdout.strip()
+    assert landed != fix
+    _rc, out, _e, _t = world.hook("git cherry-pick -x %s" % fix)
+    text = _context(out)
+    assert "Fixes-Review %s marked fixed %s" % (fid, landed[:10]) in text, text
+    review = R.parse(world.review_file(sha).read_text())
+    assert review.findings[0].resolution.startswith("fixed %s | deadbeef " % landed)
+    assert review.findings[1].resolution == "open", "a finding no trailer names was marked"
+    _rc, again, _e, _t = world.hook("git cherry-pick -x %s" % fix)
+    assert "Fixes-Review" not in _context(again)
+
+
+def test_a_trailer_naming_an_already_closed_finding_leaves_it(world):
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    fix = _lease_fix(world, fid)
+    first = world.commit("f.py", body="a = 1\nb = 2\nc = 5\n")
+    R.mark(world.repo, BRANCH, fid, "fixed", [first], "deadbeef")
+    world.hook("git status")
+    world.git("cherry-pick", "-x", "--strategy-option=theirs", fix)
+    _rc, out, _e, _t = world.hook("git cherry-pick -x %s" % fix)
+    assert "Fixes-Review %s" % fid in _context(out)
+    assert "already closed" in _context(out)
+    review = R.parse(world.review_file(sha).read_text())
+    assert review.findings[0].resolution.startswith("fixed %s | deadbeef " % first)
+
+
+def test_a_trailer_the_mark_refuses_is_named_with_the_manual_command(world):
+    """A trailer on a commit that does not touch the finding's file is refused by the mark's own checks, and said so."""
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    world.hook("git status")
+    world.commit("other.py", body="z = 1\n", msg="fix(x): z\n\nFixes-Review: %s" % fid)
+    _rc, out, _e, _t = world.hook("git commit -m z")
+    text = _context(out)
+    assert "Fixes-Review %s NOT marked" % fid in text, text
+    assert "worklist.py --review-mark deadbeef %s" % fid in text, text
+    assert R.parse(world.review_file(sha).read_text()).findings[0].resolution == "open"
+
+
+def test_an_empty_fixes_review_line_does_not_capture_the_next_trailer(world):
+    """f8f8c82a.2: `Fixes-Review:` with no id, followed by a one-word trailer line (`PR-TASK:`), names no finding; the pattern blank must not cross the newline and send `PR-TASK:` to --review-mark. CONTROL: the same commit with an id still marks it."""
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    world.hook("git status")
+    world.commit("f.py", body="a = 1\nb = 2\nc = 4\n", msg="fix(x): z\n\nFixes-Review:\nPR-TASK:")
+    _rc, out, _e, _t = world.hook("git commit -m z")
+    text = _context(out)
+    assert "PR-TASK" not in text, text
+    assert "Fixes-Review" not in text, text
+    world.commit(
+        "f.py",
+        body="a = 1\nb = 2\nc = 5\n",
+        msg="fix(x): z\n\nFixes-Review: %s\nPlan-Box: none -- x" % fid,
+    )
+    _rc, out, _e, _t = world.hook("git commit -m z")
+    assert "Fixes-Review %s marked fixed" % fid in _context(out), _context(out)
+
+
+def test_a_range_over_the_scan_cap_is_named_not_silently_skipped(world):
+    """f8f8c82a.1: more than FIXES_SCAN_MAX commits after one command is a pull or a reset, so no trailer is marked, and the skip is said with the ids and the manual command. CONTROL: a range inside the cap marks the same trailer."""
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    world.hook("git status")
+    for i in range(51):
+        world.git("commit", "-q", "--allow-empty", "-m", "filler %d" % i)
+    world.commit("f.py", body="a = 1\nb = 2\nc = 4\n", msg="fix(x): z\n\nFixes-Review: %s" % fid)
+    _rc, out, _e, _t = world.hook("git commit -m z")
+    text = _context(out)
+    assert "Fixes-Review %s not marked: the range holds more than 50 commits" % fid in text, text
+    assert "worklist.py --review-mark deadbeef" in text, text
+    assert R.parse(world.review_file(sha).read_text()).findings[0].resolution == "open"
+
+
+def test_an_over_cap_notice_counts_the_ids_past_the_eighth(world):
+    """e81cd4f8.1: the notice names the first eight ids and says how many more, so none vanishes."""
+    sha = world.commit()
+    world.run_child(sha)
+    world.hook("git status")
+    for i in range(51):
+        world.git("commit", "-q", "--allow-empty", "-m", "filler %d" % i)
+    ids = ["%s.%d" % (sha[:8], n) for n in range(1, 12)]
+    world.commit(
+        "f.py",
+        body="a = 1\nb = 2\nc = 4\n",
+        msg="fix(x): z\n\n" + "\n".join("Fixes-Review: %s" % i for i in ids),
+    )
+    _rc, out, _e, _t = world.hook("git commit -m z")
+    text = _context(out)
+    assert ids[7] in text, text
+    assert ids[8] not in text, text
+    assert "and 3 more" in text, text
+
+
+def test_an_over_cap_range_in_a_lease_is_named_for_the_report(world):
+    """e81cd4f8.2: inside a lease an over-cap range prints a notice too (no --review-mark from a lease)."""
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    lease = world.repo / ".claude" / "worktrees" / "l2"
+    world.git("worktree", "add", "-q", "--detach", str(lease), "HEAD")
+    env = {"CLAUDE_PROJECT_DIR": str(lease)}
+    world.hook("git status", cwd=lease, extra_env=env)
+    for i in range(51):
+        world.git("commit", "-q", "--allow-empty", "-m", "filler %d" % i, repo=lease)
+    (lease / "f.py").write_text("a = 1\nb = 2\nc = 4\n", encoding="utf-8")
+    world.git("commit", "-q", "-m", "fix(x): z\n\nFixes-Review: %s" % fid, "--", "f.py", repo=lease)
+    _rc, out, _e, _t = world.hook("git commit -m z -- f.py", cwd=lease, extra_env=env)
+    text = _context(out)
+    assert "Fixes-Review %s not read: the range holds more than 50 commits" % fid in text, text
+    assert "--review-mark" in text, text
+    assert "never" in text, text
+
+
+def test_a_head_that_is_not_a_fast_forward_marks_nothing(world):
+    """f8f8c82a.1: a reset followed by a new commit (a HEAD that does not descend from the recorded one) is not a landing, so its trailer is neither marked nor reported."""
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    tip = world.commit("g.py", body="x = 1\n", msg="feat(x): g")
+    world.hook("git status")
+    world.git("reset", "-q", "--hard", sha)
+    assert world.git("merge-base", "--is-ancestor", tip, "HEAD", check=False).returncode != 0
+    world.commit("f.py", body="a = 1\nb = 2\nc = 4\n", msg="fix(x): z\n\nFixes-Review: %s" % fid)
+    _rc, out, _e, _t = world.hook("git commit -m z")
+    assert "Fixes-Review" not in _context(out), _context(out)
+    assert R.parse(world.review_file(sha).read_text()).findings[0].resolution == "open"
+
+
+@pytest.mark.parametrize(
+    "project_dir",
+    [lambda repo, _lease: repo, lambda _repo, lease: lease],
+    ids=["project-is-the-main-checkout", "project-is-the-lease"],
+)
+def test_a_lease_commit_names_its_trailer_for_the_report_and_marks_nothing(world, project_dir):
+    """Inside a lease the commit is not the landed one: the trailer is named back to the writer (its report says fixed by that commit), and the record stays open until the landing pick. A writer's project directory is the main checkout (measured in a round-44 lease, where the note never fired), and the lease's HEAD is recorded from the call's cwd."""
+    sha = world.commit()
+    world.run_child(sha)
+    fid = "%s.1" % sha[:8]
+    lease = world.repo / ".claude" / "worktrees" / "l1"
+    world.git("worktree", "add", "-q", "--detach", str(lease), "HEAD")
+    env = {"CLAUDE_PROJECT_DIR": str(project_dir(world.repo, lease))}
+    world.hook("git status", cwd=lease, extra_env=env)
+    (lease / "f.py").write_text("a = 1\nb = 2\nc = 4\n", encoding="utf-8")
+    world.git("commit", "-q", "-m", "fix(x): z\n\nFixes-Review: %s" % fid, "--", "f.py", repo=lease)
+    leased = world.git("rev-parse", "HEAD", repo=lease).stdout.strip()
+    _rc, out, _e, _t = world.hook("git commit -m z -- f.py", cwd=lease, extra_env=env)
+    text = _context(out)
+    want = "Fixes-Review %s in lease commit %s: name it fixed by %s in the report" % (
+        fid,
+        leased[:10],
+        leased[:10],
+    )
+    assert want in text, text
+    assert R.parse(world.review_file(sha).read_text()).findings[0].resolution == "open"
 
 
 def test_mark_not_a_bug_needs_a_resolvable_citation(world):
@@ -994,6 +1417,83 @@ def test_review_commit_records_only_finished_files_with_the_trailer(world):
     ), status
     assert world.git("status", "--porcelain", "--", "agent").stdout == ""
     assert R.branch_state(world.repo, BRANCH, repos=())["uncommitted"] == []
+
+
+def _failing_run(verb, *, returncode=1, stderr="boom", raises=None):
+    """A `run` that behaves as subprocess.run except for the git verb `verb`: it fails with `returncode` or raises `raises`."""
+
+    def run(argv, **kw):
+        if verb in argv[3:5]:
+            if raises is not None:
+                raise raises
+            return subprocess.CompletedProcess(argv, returncode, "", stderr)
+        kw.pop("check", None)
+        return subprocess.run(argv, check=False, **kw)
+
+    return run
+
+
+def _marks(world):
+    return world.git("ls-files", "--", "agent").stdout.split()
+
+
+def test_review_commit_refuses_with_the_git_error_when_the_listing_fails(world):
+    sha = world.commit()
+    world.run_child(sha)
+    rc, text = R.commit_reviews(
+        world.repo,
+        BRANCH,
+        run=_failing_run("ls-files", returncode=7, stderr="no index"),
+        advance=None,
+    )
+    assert (rc, text) == (7, "no index")
+    assert _marks(world) == []
+
+
+def test_review_commit_stops_when_the_intent_to_add_fails(world):
+    sha = world.commit()
+    world.run_child(sha)
+    rc, text = R.commit_reviews(
+        world.repo, BRANCH, run=_failing_run("add", returncode=3, stderr="cannot add"), advance=None
+    )
+    assert (rc, text) == (3, "cannot add")
+    assert _marks(world) == []
+
+
+def test_review_commit_that_fails_drops_its_intent_marks_and_names_a_failed_drop(world):
+    sha = world.commit()
+    world.run_child(sha)
+    rel = str(world.review_file(sha).relative_to(world.repo))
+    rc, _text = R.commit_reviews(
+        world.repo,
+        BRANCH,
+        run=_failing_run("commit", returncode=1, stderr="hook refused"),
+        advance=None,
+    )
+    assert rc == 1
+    assert _marks(world) == [], "a refused commit left the intent-to-add marks in the shared index"
+
+    def both(argv, **kw):
+        if "rm" in argv[3:5]:
+            return subprocess.CompletedProcess(argv, 2, "", "rm broke")
+        return _failing_run("commit", stderr="hook refused")(argv, **kw)
+
+    rc, text = R.commit_reviews(world.repo, BRANCH, run=both, advance=None)
+    assert rc == 1
+    assert "hook refused" in text, text
+    assert "could not be dropped: rm broke" in text, text
+    assert rel in text, text
+    R.commit_reviews(world.repo, BRANCH, advance=None)  # drain the left mark
+
+
+def test_review_commit_that_raises_still_drops_its_intent_marks(world):
+    sha = world.commit()
+    world.run_child(sha)
+    with pytest.raises(OSError, match="gone"):
+        R.commit_reviews(
+            world.repo, BRANCH, run=_failing_run("commit", raises=OSError("gone")), advance=None
+        )
+    assert _marks(world) == [], "an exception left the intent-to-add marks in the shared index"
 
 
 def test_validate_marks_a_line_far_from_any_hunk_outside_diff():
@@ -1557,7 +2057,7 @@ def test_the_worklist_arm_supplies_the_triage_verdict_and_the_transcript_check(
     tmp_path, monkeypatch
 ):
     """worklist._review_cli hands wl_review.verb the fold as (state, text, triage verdict) and an `asked_ok` reading the lead transcript, so wl_review never imports wl_checks (PLAN-deferred-findings-block-merge L2)."""
-    wl = wlfix.import_wl("worklist")
+    wl = wlfix.import_wl("worklist").CLI
     transcript = _transcript(tmp_path, "2026-10-08T10:00:30+00:00")
     fold = types.SimpleNamespace(
         items=[

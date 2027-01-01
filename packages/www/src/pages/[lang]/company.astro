@@ -1,271 +1,154 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { createTranslator } from '../../i18n/utils';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CompanyFacts from '../../components/CompanyFacts.astro';
+import WhoAnswers from '../../components/careers/WhoAnswers.astro';
+import { careersIcon } from '../../components/careers/icons';
+import Sentences from '../../components/Sentences.astro';
+import DiagramFigure from '../../components/visual/DiagramFigure.astro';
+import FeatureShowcase from '../../components/visual/FeatureShowcase.astro';
+import { DESIGN_PARTNERS_SEGMENT } from '../../config/careers';
+import { calmHeadings, factsFirst } from '../../config/page-culture';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
-import { EXTERNAL_LINKS } from '../../config/constants';
-import Sentences from '../../components/Sentences.astro';
+import { createTranslator } from '../../i18n/utils';
+import '../../components/careers/careers.css';
 
 export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.params as { lang: Language };
-const { t } = createTranslator(lang);
+const { t, to } = createTranslator(lang);
+const ns = 'pages.company';
+
+/** What we do, each with a picture the solution pages use too: catalog key, drawing, name of the drawing's words. */
+const does = [
+  ['copy', 'whole-app-copy', 'wholeAppCopy'],
+  ['backUp', 'backup-runs-incremental', 'backupRunsIncremental'],
+  ['bringBack', 'instant-recovery', 'instantRecovery'],
+] as const;
 
 const values = [
-  { key: 'simplicity', title: t('pages.company.values.items.simplicity.title'), description: t('pages.company.values.items.simplicity.description') },
-  { key: 'security', title: t('pages.company.values.items.security.title'), description: t('pages.company.values.items.security.description') },
-  { key: 'success', title: t('pages.company.values.items.success.title'), description: t('pages.company.values.items.success.description') },
-  { key: 'innovation', title: t('pages.company.values.items.innovation.title'), description: t('pages.company.values.items.innovation.description') },
-  { key: 'global', title: t('pages.company.values.items.global.title'), description: t('pages.company.values.items.global.description') },
-  { key: 'transparency', title: t('pages.company.values.items.transparency.title'), description: t('pages.company.values.items.transparency.description') }
+  ['simplicity', 'message'],
+  ['security', 'lock'],
+  ['success', 'person'],
+  ['innovation', 'users'],
+  ['global', 'shield'],
+  ['transparency', 'eye'],
+] as const;
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('footer.organizationLinks.aboutUs'), url: `/${lang}/company` },
 ];
 ---
 
 <BaseLayout
   lang={lang}
-  title={t('pages.company.meta.title')}
-  description={t('pages.company.meta.description')}
-  keywords={t('pages.company.meta.keywords')}
+  title={t(`${ns}.meta.title`)}
+  description={t(`${ns}.meta.description`)}
+  keywords={t(`${ns}.meta.keywords`)}
   ogType="website"
+  ogImage={`${Astro.site}assets/images/share/company.png`}
   structuredDataType="organization"
   structuredData={{
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Rediacc',
-    description: t('pages.company.meta.description'),
-    foundingDate: '2024'
+    description: t(`${ns}.meta.description`)
   }}
 >
-  <article class="company-page">
-    <!-- Hero Section -->
-    <section id="about" class="company-hero">
+  <article class="cw-page">
+    <header id="about" class="cw-hero">
       <div class="container">
-        <h1>{t('pages.company.hero.title')}</h1>
-        <p class="hero-subtitle">{t('pages.company.hero.subtitle')}</p>
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <h1>{t(`${ns}.hero.title`)}</h1>
+        <p class="cw-hero-sub"><Sentences text={t(`${ns}.hero.subtitle`)} lang={lang} /></p>
+      </div>
+    </header>
+
+    <section id="overview" class="cw-section cw-section--alt cw-section--lead">
+      <div class="container cw-center"><h2>{t(`${ns}.overview.title`)}</h2></div>
+    </section>
+    {
+      does.map(([key, slug, diagram], i) => (
+        <FeatureShowcase
+          heading={t(`${ns}.overview.items.${key}.title`)}
+          body={t(`${ns}.overview.items.${key}.body`)}
+          reverse={i % 2 === 1}
+          id={`company-${slug}`}
+        >
+          <div slot="visual">
+            <DiagramFigure
+              slug={slug}
+              alt={t(`visual.diagrams.${diagram}.alt`)}
+              legend={to(`visual.diagrams.${diagram}.legend` as 'visual.diagrams.approvals.legend')}
+            />
+          </div>
+        </FeatureShowcase>
+      ))
+    }
+
+    {factsFirst(lang) && <CompanyFacts lang={lang} />}
+
+    <section id="mission" class="cw-final">
+      <div class="container cw-center">
+        <h2 class:list={{ 'cw-display': !calmHeadings(lang) }}>{t(`${ns}.mission.title`)}</h2>
+        <p class="cw-final-note"><Sentences text={t(`${ns}.mission.description`)} lang={lang} /></p>
       </div>
     </section>
 
-    <!-- Overview Section -->
-    <section id="overview" class="overview-section">
+    <section id="values" class="cw-section">
       <div class="container">
-        <div class="overview-content">
-          <h2>{t('pages.company.overview.title')}</h2>
-          <p class="overview-text"><Sentences text={t('pages.company.overview.description')} lang={lang} /></p>
-        </div>
+        <h2>{t(`${ns}.values.title`)}</h2>
+        <ul class="cw-grid cw-points cw-grid--three" role="list">
+          {
+            values.map(([key, icon]) => (
+              <li class="cw-point">
+                <span class="cw-icon" aria-hidden="true">
+                  <Fragment set:html={careersIcon(icon)} />
+                </span>
+                <h3>{t(`${ns}.values.items.${key}.title`)}</h3>
+                <p>
+                  <Sentences text={t(`${ns}.values.items.${key}.description`)} lang={lang} />
+                  {key === 'innovation' && (
+                    <a href={`/${lang}/${DESIGN_PARTNERS_SEGMENT}`}>{t('pages.company.values.items.innovation.link')}</a>
+                  )}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
 
-    <!-- Mission Section -->
-    <section id="mission" class="mission-section">
-      <div class="container">
-        <div class="mission-content">
-          <h2>{t('pages.company.mission.title')}</h2>
-          <p class="mission-text"><Sentences text={t('pages.company.mission.description')} lang={lang} /></p>
-          <p class="mission-belief"><Sentences text={t('pages.company.mission.belief')} lang={lang} /></p>
-        </div>
-      </div>
-    </section>
+    {!factsFirst(lang) && <CompanyFacts lang={lang} alt />}
+    <WhoAnswers lang={lang} />
 
-    <!-- Values Section -->
-    <section id="values" class="values-section">
-      <div class="container">
-        <h2>{t('pages.company.values.title')}</h2>
-
-        <div class="values-grid">
-          {values.map((value) => (
-            <div class="value-card">
-              <h3>{value.title}</h3>
-              <p>{value.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section id="contact-us" class="company-cta">
-      <div class="container">
-        <h2>{t('pages.company.cta.title')}</h2>
-        <p><Sentences text={t('pages.company.cta.subtitle')} lang={lang} /></p>
-        <div class="cta-actions">
-          <a href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION} target="_blank" rel="noopener noreferrer" class="btn btn-primary" aria-label={`${t('pages.company.cta.buttons.contact')} (${t('common.aria.opensInNewTab')})`}>
-            {t('pages.company.cta.buttons.contact')}
+    <section id="contact-us" class="cw-section cw-section--alt">
+      <div class="container cw-center">
+        <h2>{t(`${ns}.cta.title`)}</h2>
+        <p class="cw-lede"><Sentences text={t(`${ns}.cta.subtitle`)} lang={lang} /></p>
+        <div class="cw-actions">
+          <a
+            href={`/${lang}/get-started`}
+            class="btn btn--primary"
+            data-track="cta_click"
+            data-track-label="company-start"
+            data-track-dest="get-started"
+          >
+            {t(`${ns}.cta.buttons.start`)}
           </a>
-          <a href={`/${lang}`} class="btn btn-secondary">
-            {t('pages.company.cta.buttons.learnMore')}
+          <a
+            href={`/${lang}/contact`}
+            class="btn btn--secondary"
+            data-track="cta_click"
+            data-track-label="company-contact"
+            data-track-dest="contact"
+          >
+            {t(`${ns}.cta.buttons.contact`)}
           </a>
         </div>
       </div>
     </section>
   </article>
 </BaseLayout>
-
-<style>
-.company-page {
-  color: var(--color-text);
-}
-
-/* Hero Section */
-.company-hero {
-  padding: calc(var(--nav-top-offset) + var(--space-8)) 0 var(--space-12);
-  background: var(--color-bg-alt);
-  border-bottom: 1px solid var(--color-border);
-  text-align: center;
-}
-
-.company-hero h1 {
-  font-size: var(--font-size-4xl);
-  font-weight: var(--font-weight-bold);
-  margin-bottom: var(--space-4);
-  color: var(--color-text);
-}
-
-.hero-subtitle {
-  font-size: var(--font-size-xl);
-  color: var(--color-text-secondary);
-  max-width: var(--container-md);
-  margin: 0 auto;
-}
-
-/* Overview Section */
-.overview-section {
-  padding: var(--space-16) 0;
-  background: var(--color-bg);
-}
-
-.overview-content {
-  max-width: var(--container-md);
-  margin: 0 auto;
-  text-align: center;
-}
-
-.overview-section h2 {
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--space-8);
-  color: var(--color-text);
-}
-
-.overview-text {
-  font-size: var(--font-size-xl);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text);
-}
-
-/* Mission Section */
-.mission-section {
-  padding: var(--space-16) 0;
-  background: var(--color-bg-alt);
-}
-
-.mission-content {
-  max-width: var(--container-md);
-  margin: 0 auto;
-  text-align: center;
-}
-
-.mission-section h2 {
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--space-8);
-  color: var(--color-text);
-}
-
-.mission-text {
-  font-size: var(--font-size-xl);
-  line-height: var(--leading-relaxed);
-  margin-bottom: var(--space-8);
-  color: var(--color-text);
-}
-
-.mission-belief {
-  font-size: var(--font-size-lg);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-secondary);
-}
-
-/* Values Section */
-.values-section {
-  padding: var(--space-16) 0;
-  background: var(--color-bg);
-}
-
-.values-section h2 {
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--space-12);
-  text-align: center;
-  color: var(--color-text);
-}
-
-.values-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-8);
-  max-width: var(--container-xl);
-  margin: 0 auto;
-}
-
-.value-card {
-  padding: var(--space-6);
-  background: var(--color-bg-alt);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-}
-
-.value-card h3 {
-  margin-bottom: var(--space-4);
-  color: var(--color-brand-primary);
-}
-
-.value-card p {
-  color: var(--color-text-secondary);
-  line-height: var(--leading-relaxed);
-}
-
-/* CTA Section */
-.company-cta {
-  padding: var(--space-16) 0;
-  background: var(--color-bg-alt);
-  text-align: center;
-  border-top: 1px solid var(--color-border);
-}
-
-.company-cta h2 {
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--space-6);
-  color: var(--color-text);
-}
-
-.company-cta p {
-  font-size: var(--font-size-xl);
-  margin-bottom: var(--space-8);
-  color: var(--color-text-secondary);
-}
-
-.cta-actions {
-  display: flex;
-  gap: var(--space-4);
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-/* Responsive */
-@media (max-width: 48rem) {
-  .company-hero h1 {
-    font-size: var(--font-size-3xl);
-  }
-
-  .hero-subtitle {
-    font-size: var(--font-size-lg);
-  }
-
-  .values-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .overview-section h2,
-  .mission-section h2,
-  .values-section h2,
-  .company-cta h2 {
-    font-size: var(--font-size-2xl);
-  }
-}
-</style>

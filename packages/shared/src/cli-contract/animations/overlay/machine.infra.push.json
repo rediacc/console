@@ -1,0 +1,85 @@
+{
+  "command": "machine infra push",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "certs",
+      "titleKey": "console.animations.machine.infra.push.steps.certs.title",
+      "detailKey": "console.animations.machine.infra.push.steps.certs.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "configure",
+      "titleKey": "console.animations.machine.infra.push.steps.configure.title",
+      "detailKey": "console.animations.machine.infra.push.steps.configure.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"],
+      "progress": "none"
+    },
+    {
+      "id": "dns",
+      "titleKey": "console.animations.machine.infra.push.steps.dns.title",
+      "detailKey": "console.animations.machine.infra.push.steps.dns.detail",
+      "emits": [],
+      "internal": ["step_claim", "ensureMachineDns"],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "<machine>",
+      "required": true
+    },
+    "baseDomain": {
+      "from": "config",
+      "path": "machines[name].infra.baseDomain",
+      "required": false
+    },
+    "dnsRecords": {
+      "from": "event",
+      "path": "run.data dnsRecords",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.machine.infra.push.end.succeeded.badge",
+      "summaryKey": "console.animations.machine.infra.push.end.succeeded.summary"
+    },
+    "failed": {
+      "summaryKey": "console.animations.machine.infra.push.end.failed.summary",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.machine.infra.push.end.cancelled.summary",
+      "leftBehind": "none"
+    }
+  },
+  "backendGaps": [
+    "The infra-push job runs `renet proxy install --configure`, which configures and installs in one process, and hands its output lines to the job log; it emits no step_start and no step_done, so the configure step is indeterminate (private/renet/cmd/renet/job_infra_push.go:64).",
+    "A non-zero exit of `renet proxy install --configure` fails the job (job_infra_push.go:64). A proxy that was not running before and does not start now is only a line of its output; the end state cannot show it without a warning event.",
+    "The cached certificate upload runs over SSH before the job exists and emits no step (packages/cli/src/services/provision/infra-provision.ts:361).",
+    "ensureMachineDns is a ticket step, seen on the stream only as a step_claim leg, and a DNS failure there does not fail the job."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/provision/infra-provision.ts:333",
+      "packages/cli/src/services/provision/infra-provision.ts:361",
+      "packages/cli/src/services/provision/infra-provision.ts:365",
+      "packages/cli/src/services/provision/infra-provision.ts:311",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:132",
+      "private/renet/cmd/renet/job_infra_push.go:64",
+      "packages/cli/src/services/executor/local-executor.ts:370",
+      "packages/cli/src/services/executor/local-executor-provision.ts:66",
+      "packages/cli/src/services/jobs/run-job.ts:204",
+      "packages/cli/src/commands/machine/infra.ts:143"
+    ]
+  }
+}

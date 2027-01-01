@@ -151,14 +151,7 @@ function concat(chunks: Uint8Array[]): Uint8Array {
  * preventing agents from dropping a sensitive field to bypass preconditions.
  */
 export type CommitmentValueKind =
-  | 'null'
-  | 'boolean'
-  | 'number'
-  | 'string'
-  | 'array'
-  | 'object'
-  | 'bytes'
-  | 'missing';
+  'null' | 'boolean' | 'number' | 'string' | 'array' | 'object' | 'bytes' | 'missing';
 
 export function valueKind(value: unknown): CommitmentValueKind {
   if (value === undefined) return 'missing';

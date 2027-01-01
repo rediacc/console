@@ -1,0 +1,73 @@
+Licenca za programsko opremo Enterprise
+Začetek veljavnosti: 28. januar 2027
+
+1. Področje uporabe in Naročilni obrazec
+
+Ta Licenca za programsko opremo Enterprise (»Licenca«) velja za Naročnine Enterprise, kupljene od družbe Rediacc OÜ (»Rediacc«) ali prek pooblaščenega partnerja družbe Rediacc z Naročilnim obrazcem. Licenca, Naročilni obrazec in Pogoji uporabe <https://www.rediacc.com/sl/terms-of-service> skupaj tvorijo pogodbo za to Naročnino. Če so med seboj v nasprotju, velja Naročilni obrazec, nato ta Licenca, nato Pogoji uporabe. Ta Licenca je napisana v angleščini. Prevodi so na voljo le zaradi lažje uporabe. Če se prevod razlikuje od angleške različice, velja angleška različica.
+
+Kadar je Naročnina Enterprise kupljena prek partnerja, se o pristojbinah in plačilnih pogojih dogovorita Naročnik in partner, licenčne pravice in omejitve pa po tej Licenci podeljuje Rediacc.
+
+2. Opredelitev pojmov
+
+- »Licencirana programska oprema« pomeni Programsko opremo na lastni infrastrukturi, vključno s programsko opremo lastno gostovanega strežnika uporabniških računov za izvajanje funkcij Platforme na Naročnikovi lastni infrastrukturi, v obliki objektne kode, skupaj s posodobitvami, ki jih zagotovi Rediacc.
+- »Omejitev strojev« pomeni število Strojev, ki jih Naročnina pokriva po razdelku 6.5 Pogojev uporabe, kot je navedeno v Naročilnem obrazcu, ali dvesto (200), kadar ni navedeno nobeno.
+- »Trajanje naročnine« pomeni obdobje, navedeno v Naročilnem obrazcu, vključno s podaljšanji.
+- »Partner« pomeni preprodajalca ali ponudnika storitev, ki ga je Rediacc pooblastil za prodajo Naročnin Enterprise.
+
+3. Podelitev licence
+
+Ob upoštevanju te Licence in plačilu pristojbin Rediacc Naročniku za Trajanje naročnine podeli neizključno in neprenosljivo licenco brez pravice do podlicenciranja za namestitev in uporabo Licencirane programske opreme na infrastrukturi, ki je v Naročnikovi lasti ali pod njegovim nadzorom, do Omejitve strojev in izključno za interne poslovne namene Naročnika in njegovih povezanih družb. Pogodbeni sodelavci smejo uporabljati Licencirano programsko opremo v imenu Naročnika, Naročnik pa je zanje odgovoren.
+
+4. Omejitve
+
+Veljajo omejitve iz Pogojev uporabe. Poleg tega Naročnik ne bo presegel Omejitve strojev, razen kot to dovoljuje razdelek 12, ne bo poganjal lastno gostovanega strežnika uporabniških računov za kogar koli drugega kot za Naročnika in njegove povezane družbe in ne bo zagotavljal Licencirane programske opreme tretjim osebam kot gostovane ali upravljane storitve, razen če Naročilni obrazec to izrecno dovoljuje.
+
+5. Dostava, licenčne datoteke in preverjanje
+
+Rediacc Licencirano programsko opremo dostavi elektronsko. Licence so podpisane datoteke, ki jih Licencirana programska oprema preveri, tudi brez povezave. Lastno gostovani strežnik uporabniških računov deluje z lastno licenco in sprejem Naročnikove pogodbe zabeleži prek Naročilnega obrazca, ne prek spletnega postopka sprejema na Platformi.
+
+6. Podpora in posodobitve
+
+Rediacc ali Partner zagotavlja podporo in posodobitve na ravni, navedeni v Naročilnem obrazcu. Kadar ni navedena, se podpora zagotavlja po e-pošti ob delovnih dneh (razdelek 1 Pogojev uporabe), posodobitve pa so za Licencirano programsko opremo na voljo med Trajanjem naročnine.
+
+7. Pristojbine in plačilo
+
+Pristojbine, izdajanje računov in plačilni pogoji so navedeni v Naročilnem obrazcu. Če Naročilni obrazec ne določa drugače, je treba račune plačati v tridesetih (30) dneh, pristojbine ne vključujejo davkov, pristojbin za Trajanje naročnine pa ni mogoče odpovedati in se ne vračajo, razen kot to določata ta Licenca ali Pogoji uporabe.
+
+8. Lastništvo
+
+Rediacc in njegovi dajalci licenc imajo v lasti Licencirano programsko opremo in vse pravice intelektualne lastnine na njej ali imajo pravico, da zanjo podelijo licenco. Licencirana programska oprema se daje v licenco, se ne proda, in nobena pravica ni podeljena, razen kot je izrecno navedeno v tej Licenci.
+
+9. Omejeno jamstvo
+
+Rediacc jamči, da bo Licencirana programska oprema devetdeset (90) dni po dostavi v vseh bistvenih pogledih skladna s svojo Dokumentacijo. Izključno pravno sredstvo Naročnika za kršitev tega jamstva je, da Rediacc odpravi neskladnost ali, če Rediacc tega ne more storiti v razumnem roku, da katera koli pogodbena stranka odpove prizadeto Naročnino in da Rediacc vrne vnaprej plačane pristojbine za preostalo Trajanje naročnine.
+
+RAZEN TEGA OMEJENEGA JAMSTVA SE LICENCIRANA PROGRAMSKA OPREMA ZAGOTAVLJA »TAKŠNA, KOT JE«, IN VELJA IZKLJUČITEV JAMSTEV IZ POGOJEV UPORABE. Odstavek »Kaj ostane pri družbi Rediacc« o Pomočniku UI iz razdelka 12 Pogojev uporabe velja tudi tukaj, tudi po 90 dneh, v okviru omejitve iz razdelka 10 te Licence.
+
+10. Omejitev odgovornosti
+
+Skupna odgovornost vsake pogodbene stranke, ki izhaja iz te Licence ali je z njo povezana, je omejena na pristojbine, ki so bile za Naročnino po Naročilnem obrazcu plačane ali jih je treba plačati v dvanajstih (12) mesecih pred dogodkom, iz katerega izhaja zahtevek, razen če Naročilni obrazec določa drugačen znesek. Za ta znesek velja razdelek 19.4 Pogojev uporabe, kot določa razdelek 19.6 Pogojev uporabe. Ta omejitev ne velja za odgovornost, navedeno v razdelku 19.5 Pogojev uporabe. Prav tako ne omejuje Naročnikove dolžnosti, da plača pristojbine in ceno za uporabo brez potrebne licence po razdelku 8.5 Pogojev uporabe.
+
+11. Obramba pri kršitvi pravic
+
+Obveznost družbe Rediacc iz Pogojev uporabe glede obrambe pred zahtevki zaradi kršitve pravic velja za Licencirano programsko opremo.
+
+12. Preverjanje
+
+Strežnik uporabniških računov, ki ga gosti Rediacc, šteje Stroje. Lastno gostovani strežnik uporabniških računov, s povezavo z družbo Rediacc ali brez nje, te številke hrani sam in jih družbi Rediacc ne sporoča. Na razumno zahtevo, največ enkrat na leto, Naročnik pisno potrdi število svojih Strojev. Če se šteje več Strojev, kot jih pokriva Omejitev strojev, velja razdelek 6.5 Pogojev uporabe. To samo po sebi ni kršitev in ne povzroči nobene pristojbine. Če Naročnik potrebuje višjo Omejitev strojev, se pogodbeni stranki dogovorita o spremenjenem Naročilnem obrazcu. Če Naročnik ne odgovori po dveh opominih, poslanih v razmiku vsaj tridesetih (30) dni, pri čemer je drugi poslan tudi kontaktni osebi za pogodbe iz Naročilnega obrazca, lahko Rediacc zavrne dodatne licence, spremembe Naročilnega obrazca in novo Trajanje naročnine, dokler Naročnik ne odgovori. Do takrat lahko Rediacc potrdilo Naročnikovega strežnika uporabniških računov izdaja tudi za krajši čas, vendar vsakič za vsaj trideset (30) dni. Delujoči Repozitoriji, podaljšanja licenc in varnostne kopije potekajo naprej. Sam molk ni kršitev in popravljen odgovor nima posledic. Namerno lažen odgovor je bistvena kršitev. Velja tudi razdelek 21(4) Pogojev uporabe.
+
+13. Trajanje in prenehanje
+
+Ta Licenca velja za Trajanje naročnine. Vsaka pogodbena stranka jo lahko odpove zaradi bistvene kršitve, ki ni odpravljena v tridesetih (30) dneh po obvestilu v besedilni obliki. Ob izteku ali prenehanju Naročnik Licencirano programsko opremo uporablja le še tako, kot to še dovoljuje paket Free ali razdelek 21 Pogojev uporabe, in na zahtevo izbriše licenčne datoteke, ki jih za to ne potrebuje. Naročnik lahko lastno gostovani strežnik uporabniških računov še naprej poganja, da bere in izvozi svoje podatke. Razdelek 21 Pogojev uporabe tukaj velja tudi za začasno ustavitev, za ugovor in za prenehanje iz resnega razloga. Neplačan račun, ki ga je Rediacc izdal Naročniku, Naročnine ne konča po sedmih (7) dneh iz razdelka 7.5 Pogojev uporabe; namesto tega velja razdelek 21 Pogojev uporabe.
+
+14. Izvoz, pravo, ki se uporablja, in splošne določbe
+
+Za to Licenco veljajo določbe Pogojev uporabe o nadzoru izvoza, pravu, ki se uporablja, reševanju sporov in splošne določbe, razen če Naročilni obrazec določa druge pogoje. Razdelek Pogojev uporabe o arbitraži velja le za Naročnike, katerih glavni kraj poslovanja je v Združenih državah Amerike.
+
+15. Vir te Licence
+
+Deli te Licence so prirejeni po dokumentu Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), ki ga je objavila družba Common Paper, Inc. pod licenco Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Besedilo je bilo spremenjeno: preurejeno, skrajšano in prilagojeno Storitvam. Družba Common Paper, Inc. te Licence ne podpira in ne priporoča.
+
+Imate vprašanja?
+
+Če imate vprašanja o licenciranju Enterprise ali želite Naročilni obrazec, nam pišite na contact@rediacc.com <mailto:contact@rediacc.com>.

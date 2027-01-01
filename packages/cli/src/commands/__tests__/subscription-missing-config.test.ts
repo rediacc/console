@@ -14,6 +14,11 @@ const h = vi.hoisted(() => ({
   fetchServerInfo: vi.fn(),
 }));
 
+// These cases are a person's; what an agent is refused is in server-change-guard.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, vars?: Record<string, string>) => (vars?.name ? `${key}:${vars.name}` : key),
 }));
@@ -57,7 +62,7 @@ vi.mock('../../utils/spinner.js', () => ({
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), warn: vi.fn(), success: vi.fn(), error: vi.fn() },
 }));
-vi.mock('../subscription-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
+vi.mock('../subscription-scope-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
 vi.mock('../../utils/errors.js', async (orig) => ({
   ...(await orig<typeof import('../../utils/errors.js')>()),
   handleError: (error: unknown) => {
@@ -65,12 +70,12 @@ vi.mock('../../utils/errors.js', async (orig) => ({
   },
 }));
 
-import { registerSubscriptionCommands } from '../subscription.js';
+import { registerAuthCommands } from '../auth.js';
 
 async function run(...args: string[]): Promise<void> {
   const program = new Command();
-  registerSubscriptionCommands(program);
-  await program.parseAsync(['node', 'rdc', 'subscription', ...args]);
+  registerAuthCommands(program);
+  await program.parseAsync(['node', 'rdc', 'auth', ...args]);
 }
 
 const ASIA_REGION = BAKED_IN_REGIONS.find((r) => r.id === 'asia');
@@ -78,7 +83,7 @@ if (!ASIA_REGION) throw new Error('regions.json has no asia region');
 const ASIA = { region: { label: ASIA_REGION.label }, domain: ASIA_REGION.domain };
 const ASIA_ORIGIN = `https://${ASIA_REGION.domain}`;
 
-describe('subscription login/register on a config that does not exist', () => {
+describe('auth login/register on a config that does not exist', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     h.configName = 'eu-edge-asia';

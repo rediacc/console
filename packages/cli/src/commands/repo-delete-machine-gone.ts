@@ -14,9 +14,16 @@ import { placementViewFromConfig, resolveMachine } from '../services/addressing/
 import { configService } from '../services/config/config-resources.js';
 import { machineExists } from '../services/config/machine-gone-repos.js';
 import { outputService } from '../services/core/output.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
+import { clearPushBases } from '../services/repo/push-bases.js';
+import { endTemporaryFork } from '../services/repo/temporary-forks.js';
+import { isAiAsking } from '../utils/ai-asking.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
-import { isFork, settleCloudBackups, settleRepoLicense } from './repo-delete-settle.js';
+import { guestsOf, warnOfGuests } from './backup-purge-others.js';
+import { assertPurgeHitsNoOther, settleBackupsOf } from './repo-delete-places.js';
+import { isFork, settleRepoLicense } from './repo-delete-settle.js';
+import { endWherePurgeIsLeft } from './repo-delete-unattended.js';
+import { printRepoResult } from './repo-job-outcome.js';
 
 /**
  * The machine `ref`'s placement names when the config no longer has it; undefined when the machine
@@ -34,6 +41,20 @@ export async function goneMachineOf(ref: string): Promise<string | undefined> {
   return machineExists(config, machine) ? undefined : machine;
 }
 
+/** The delete that was typed, with the whole name `key`. An AI hears of no delete at once. */
+export function deleteAgain(
+  ref: string,
+  key: string,
+  options: { archiveConfig?: boolean; purgeBackups?: boolean; now?: boolean }
+): string {
+  const flags = [
+    options.archiveConfig && '--archive-config',
+    options.purgeBackups && '--purge-backups',
+    options.now && !isAiAsking() && '--now',
+  ];
+  return deleteCommand(keyRef(key), parseRef(ref).place, flags.filter(Boolean).join(' '));
+}
+
 /** Archive the config entry of `ref`, whose machine `machine` is gone, and say what was removed. */
 export async function deleteOnGoneMachine(
   ref: string,
@@ -42,10 +63,16 @@ export async function deleteOnGoneMachine(
 ): Promise<void> {
   const parsed = parseRef(ref);
   const repoKey = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
-  const { key: target, config: repoConfig } = await configService.resolveDestructiveTarget(repoKey);
-  await assertCommandPolicy(CMD.REPO_DELETE, target);
+  const { key: target, config: repoConfig } = await configService.resolveDestructiveTarget(
+    repoKey,
+    ({ key }) => deleteAgain(ref, key, options)
+  );
   if (options.purgeBackups && isFork(repoConfig)) {
     throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));
+  }
+  if (options.purgeBackups) {
+    await assertPurgeHitsNoOther(target, machine, repoConfig.repositoryGuid);
+    warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
   }
 
   if (options.dryRun) {
@@ -75,11 +102,26 @@ export async function deleteOnGoneMachine(
     }
   }
 
+  await endTemporaryFork(target, repoConfig.repositoryGuid);
+  await clearPushBases({ name: target, guid: repoConfig.repositoryGuid });
   await configService.archiveRepository(target);
   outputService.info(
     t('commands.repo.delete.machineGoneArchived', { repository: target, machine })
   );
   outputService.info(t('commands.repo.delete.restoreHint', { guid: repoConfig.repositoryGuid }));
-  await settleCloudBackups(target, repoConfig, !!options.purgeBackups);
+  await settleBackupsOf({
+    repository: target,
+    record: repoConfig,
+    machine,
+    purgeBackups: !!options.purgeBackups,
+    isInUse: true,
+  });
   await settleRepoLicense(target, repoConfig);
+  if (options.purgeBackups) await endWherePurgeIsLeft(target, repoConfig);
+  printRepoResult({
+    repository: target,
+    repositoryGuid: repoConfig.repositoryGuid,
+    machine,
+    action: 'delete',
+  });
 }

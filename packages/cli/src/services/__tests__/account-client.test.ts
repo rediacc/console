@@ -1,3 +1,4 @@
+import { WK_CONTACT_EMAIL } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockReadAccountPointer = vi.hoisted(() => vi.fn((): Record<string, unknown> => ({})));
@@ -36,8 +37,12 @@ vi.mock('@rediacc/shared/e2e', async (importOriginal) => ({
 }));
 
 import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { type E2eRequestEnvelope, openRequest, sealResponse } from '@rediacc/shared/e2e';
 import { BAKED_IN_REGIONS, type RegionInfo } from '@rediacc/shared/regions';
 import {
+  ACCOUNT_DEADLINE,
+  type AccountFetchError,
+  accountServerFetch,
   fetchServerInfo,
   getServerKeyMaterial,
   ServerE2eKeyUnavailableError,
@@ -349,7 +354,7 @@ describe('getServerKeyMaterial tiers', () => {
     expect(spkiOf(material.key)).toBe(VALID_SPKI);
   });
 
-  it('reads the saved key on every call, so a key saved mid-process (subscription login) replaces the one an earlier call used', async () => {
+  it('reads the saved key on every call, so a key saved mid-process (auth login) replaces the one an earlier call used', async () => {
     const server = devServer();
     const staleKey = freshSpki();
     const savedKey = freshSpki();
@@ -383,5 +388,130 @@ describe('getServerKeyMaterial tiers', () => {
     expect(edit(otherServer).account?.e2ePublicKey).toBeUndefined();
     // Still the same server and still no key: the discovered key is saved.
     expect(edit({ account: { accountServer: server } }).account?.e2ePublicKey).toBe(discovered);
+  });
+});
+
+/** Drives accountServerFetch against a server whose answer is `reply(aesKey)`: the inner 504 sealed in an HTTP 200, or a plain non-ok tunnel response. */
+async function deadlineCall(
+  method: string,
+  reply: (aesKey: CryptoKey) => Promise<Response>
+): Promise<AccountFetchError> {
+  const pair = (await crypto.subtle.generateKey({ name: 'X25519' }, true, [
+    'deriveBits',
+  ])) as CryptoKeyPair;
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    const { aesKey } = await openRequest(
+      pair.privateKey,
+      JSON.parse(init.body as string) as E2eRequestEnvelope
+    );
+    return reply(aesKey);
+  }) as unknown as typeof fetch;
+  return (await accountServerFetch('/account/api/v1/backups/stores/s1/verify', {
+    method,
+    token: 'rdt_x',
+    serverUrl: 'https://account.example.test',
+    fetchImpl,
+    serverKey: { key: pair.publicKey, keyId: 'test-key' },
+  }).catch((e: unknown) => e)) as AccountFetchError;
+}
+
+const tunnelDeadline = (body: Record<string, unknown>) => () =>
+  Promise.resolve(new Response(JSON.stringify({ error: 'deadline', ...body }), { status: 504 }));
+
+const sealedDeadline = (body: Record<string, unknown>) => async (aesKey: CryptoKey) =>
+  new Response(
+    JSON.stringify(await sealResponse(aesKey, 504, JSON.stringify({ error: 'deadline', ...body }))),
+    { status: 200 }
+  );
+
+describe('a request deadline claims nothing about changes the server did not state', () => {
+  it('a tunnel-level 504 with writeOutcome unknown on a write says the outcome is unknown', async () => {
+    const error = await deadlineCall('POST', tunnelDeadline({ writeOutcome: 'unknown' }));
+    expect(error.code).toBe(ACCOUNT_DEADLINE);
+    expect(error.status).toBe(504);
+    expect(error.message).toContain('outcome of this change is unknown');
+    expect(error.message).not.toContain('Nothing was changed');
+  });
+
+  it('a tunnel-level 504 on a read still names the deadline and offers a retry', async () => {
+    const error = await deadlineCall('GET', tunnelDeadline({}));
+    expect(error.code).toBe(ACCOUNT_DEADLINE);
+    expect(error.message).toContain('request deadline during GET');
+    expect(error.message).toContain('Try again');
+  });
+
+  it('a sealed 504 on a write without writeOutcome does not say nothing was changed', async () => {
+    const error = await deadlineCall('POST', sealedDeadline({}));
+    expect(error.code).toBe(ACCOUNT_DEADLINE);
+    expect(error.message).not.toContain('Nothing was changed');
+    expect(error.message).toContain('check its state before repeating');
+  });
+
+  it('a sealed 504 on a read never claims nothing was changed', async () => {
+    const error = await deadlineCall('GET', sealedDeadline({}));
+    expect(error.message).not.toContain('Nothing was changed');
+    expect(error.message).toContain('Try again');
+  });
+});
+
+describe('a country closed by law (451)', () => {
+  const body = {
+    error: 'short',
+    code: 'COUNTRY_CLOSED',
+    details: { country: 'RU', door: 'licence' },
+  };
+
+  it.each([
+    [
+      'sealed',
+      async (aesKey: CryptoKey) =>
+        new Response(JSON.stringify(await sealResponse(aesKey, 451, JSON.stringify(body))), {
+          status: 200,
+        }),
+    ],
+    ['plain', () => Promise.resolve(new Response(JSON.stringify(body), { status: 451 }))],
+  ])('a %s refusal says what goes on and where to write', async (_name, reply) => {
+    const error = await deadlineCall('POST', reply);
+    expect(error).toMatchObject({ name: 'ValidationError', status: 451, code: 'COUNTRY_CLOSED' });
+    expect(error.message).toContain('Your running apps go on');
+    expect(error.message).toContain(WK_CONTACT_EMAIL);
+  });
+});
+
+describe('a request the server refuses by its fields', () => {
+  const refused = (status: number, body: Record<string, unknown>) => async (aesKey: CryptoKey) =>
+    new Response(JSON.stringify(await sealResponse(aesKey, status, JSON.stringify(body))), {
+      status: 200,
+    });
+  const issue = (path: string, message: string) => ({ path, message });
+
+  it('names the field and the reason', async () => {
+    const details = [issue('clientMachineId', 'expected string, received undefined')];
+    const error = await deadlineCall('POST', refused(400, { error: 'Validation error', details }));
+    expect(error.message).toBe(
+      'Validation error: clientMachineId: expected string, received undefined'
+    );
+    expect(error.status).toBe(400);
+  });
+
+  it('names several, says when there are more, and leaves out an empty path', async () => {
+    const details = [issue('', 'pick one'), ...'abcde'.split('').map((f) => issue(f, 'bad'))];
+    const error = await deadlineCall('POST', refused(400, { error: 'Validation error', details }));
+    expect(error.message).toBe('Validation error: pick one; a: bad; b: bad; c: bad; d: bad; ...');
+  });
+
+  it('names them in a plain answer of the tunnel as well', async () => {
+    const body = { error: 'Validation error', details: [issue('envelope', 'too long')] };
+    const error = await deadlineCall('POST', () =>
+      Promise.resolve(new Response(JSON.stringify(body), { status: 400 }))
+    );
+    expect(error.message).toBe('Validation error: envelope: too long');
+  });
+
+  it('control: details that are no list leave the message alone and stay on the error', async () => {
+    const body = { error: 'Limit reached', code: 'LIMIT', details: { max: 3 } };
+    const error = await deadlineCall('POST', refused(409, body));
+    expect(error.message).toBe('Limit reached');
+    expect(error.details).toMatchObject({ max: 3 });
   });
 });

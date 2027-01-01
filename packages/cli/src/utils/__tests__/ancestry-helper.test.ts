@@ -37,9 +37,11 @@ function spawnResult(overrides: Partial<SpawnSyncReturns<string>>): SpawnSyncRet
 
 const VALID_OUTPUT = JSON.stringify({
   ancestors: [
-    { pid: 100, env: { CLAUDECODE: '1' } },
-    { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
+    { pid: 100, name: 'node', env: { CLAUDECODE: '1' }, hidden: false },
+    { pid: 50, name: 'zsh', env: {}, hidden: true },
   ],
+  end: 'unreadable',
+  above: 'login',
 });
 
 beforeEach(() => {
@@ -110,10 +112,14 @@ describe('runAncestryHelper', () => {
       ],
       expect.objectContaining({ timeout: 5000, windowsHide: true })
     );
-    expect(result).toEqual([
-      { pid: 100, env: { CLAUDECODE: '1' } },
-      { pid: 50, env: { CLAUDECODE: '1', REDIACC_ALLOW_GRAND_REPO: '*' } },
-    ]);
+    expect(result).toEqual({
+      ancestors: [
+        { pid: 100, name: 'node', env: { CLAUDECODE: '1' }, hidden: false },
+        { pid: 50, name: 'zsh', env: {}, hidden: true },
+      ],
+      end: 'unreadable',
+      above: 'login',
+    });
   });
 
   it('returns null when the binary cannot be resolved', () => {
@@ -142,20 +148,31 @@ describe('runAncestryHelper', () => {
   });
 
   it('returns null when the envelope shape is wrong', () => {
+    const entry = { pid: 100, name: 'sh', env: {}, hidden: false };
+    const answer = { ancestors: [entry], end: 'top', above: '' };
+    mockSpawnSync.mockReturnValue(spawnResult({ stdout: JSON.stringify(answer) }));
+    expect(runAncestryHelper(['CLAUDECODE']), 'control').toEqual(answer);
     for (const bad of [
-      '{}',
-      '{"ancestors": "nope"}',
-      '{"ancestors": [{"pid": "100", "env": {}}]}',
-      '{"ancestors": [{"pid": 100}]}',
-      '{"ancestors": [{"pid": 100, "env": {"A": 1}}]}',
+      {},
+      { ...answer, ancestors: 'nope' },
+      { ...answer, ancestors: [{ ...entry, pid: '100' }] },
+      { ...answer, ancestors: [{ ...entry, name: undefined }] },
+      { ...answer, ancestors: [{ ...entry, env: undefined }] },
+      { ...answer, ancestors: [{ ...entry, env: { A: 1 } }] },
+      { ...answer, ancestors: [{ ...entry, hidden: undefined }] },
+      { ...answer, end: undefined },
+      { ...answer, end: 'elsewhere' },
+      { ...answer, above: undefined },
+      { ancestors: [entry], limit_reached: false }, // a helper from before the walk named its end
     ]) {
-      mockSpawnSync.mockReturnValue(spawnResult({ stdout: bad }));
-      expect(runAncestryHelper(['CLAUDECODE']), `input: ${bad}`).toBeNull();
+      mockSpawnSync.mockReturnValue(spawnResult({ stdout: JSON.stringify(bad) }));
+      expect(runAncestryHelper(['CLAUDECODE']), JSON.stringify(bad)).toBeNull();
     }
   });
 
   it('accepts an empty ancestors array', () => {
-    mockSpawnSync.mockReturnValue(spawnResult({ stdout: '{"ancestors": []}' }));
-    expect(runAncestryHelper(['CLAUDECODE'])).toEqual([]);
+    const answer = { ancestors: [], end: 'limit', above: '' };
+    mockSpawnSync.mockReturnValue(spawnResult({ stdout: JSON.stringify(answer) }));
+    expect(runAncestryHelper(['CLAUDECODE'])).toEqual(answer);
   });
 });

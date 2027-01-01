@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT_EMAIL } from '../config/constants';
+import type { Language } from '../i18n/types';
+import { createTranslator, legalLanguage } from '../i18n/utils';
+import type { NoticeKind } from '../utils/contract-notice';
+import ContractNoticeForm from './ContractNoticeForm';
+import Sentences from './Sentences.astro';
+
+interface Props {
+  kind: NoticeKind;
+  lang: Language;
+}
+
+const { kind, lang } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.contractNotice';
+const textLang = legalLanguage(ns, lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.${kind}.title`)}
+  description={t(`${ns}.${kind}.intro`)}
+  ogType="website"
+>
+  <section class="contract-notice">
+    <div class="container" lang={textLang === lang ? undefined : textLang} dir={textLang === lang ? undefined : 'ltr'}>
+      {textLang !== lang && <p lang={lang} dir="auto">{t('legal.onlyEnglish')}</p>}
+      <h1>{t(`${ns}.${kind}.title`)}</h1>
+      <p>
+        <Sentences text={t(`${ns}.${kind}.intro`)} lang={textLang} />
+      </p>
+      <div class="contract-notice-form">
+        <ContractNoticeForm kind={kind} lang={lang} client:load />
+      </div>
+      <p>
+        {t(`${ns}.byMail`)} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </p>
+      <p>
+        {t(`${ns}.${kind}.otherAsk`)}{' '}
+        <a href={kind === 'cancel' ? `/${lang}/withdraw-contract` : `/${lang}/cancel-contract`}>
+          {t(`${ns}.${kind === 'cancel' ? 'withdraw' : 'cancel'}.title`)}
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .contract-notice {
+    padding: calc(var(--nav-top-offset) + var(--space-10)) 0 var(--space-20);
+  }
+
+  .contract-notice .container {
+    max-width: 44rem;
+  }
+
+  .contract-notice h1 {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-4);
+  }
+
+  .contract-notice p {
+    color: var(--color-text-secondary);
+    line-height: var(--leading-relaxed);
+  }
+
+  .contract-notice .contract-notice-form {
+    margin: var(--space-8) 0;
+    padding: var(--space-8);
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .contract-notice .contract-notice-hint {
+    margin-top: var(--space-1);
+    font-size: var(--font-size-sm);
+  }
+
+  .contract-notice .contract-notice-done {
+    outline: none;
+    scroll-margin-top: calc(var(--nav-top-offset) + var(--space-5));
+  }
+
+  .contract-notice .contract-notice-done > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .contract-notice .contract-notice-text {
+    margin: var(--space-4) 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 48rem) {
+    .contract-notice .contract-notice-form {
+      padding: var(--space-5);
+    }
+  }
+</style>

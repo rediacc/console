@@ -1,0 +1,19 @@
+{
+  "bound_audiences": [
+    "https://bao.rediacc.io"
+  ],
+  "bound_claims": {
+    "ref": "refs/heads/main",
+    "repository": "rediacc/console",
+    "workflow_ref": "rediacc/console/.github/workflows/ops-bao-pr-token.yml@refs/heads/main"
+  },
+  "bound_claims_type": "string",
+  "bound_subject": "repo:rediacc/console:ref:refs/heads/main",
+  "role_type": "jwt",
+  "token_max_ttl": 900,
+  "token_policies": [
+    "pr-minter"
+  ],
+  "token_ttl": 900,
+  "user_claim": "sub"
+}

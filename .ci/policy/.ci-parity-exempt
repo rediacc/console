@@ -33,9 +33,6 @@ ci-only  .ci/scripts/quality/check_claude_attribution.py
 # BLOCKER: asks the GitHub API which account it resolves each commit's author and committer email to; that answer exists only for commits that are pushed and attached to a PR, so a local checkout has nothing to judge
 ci-only  .ci/scripts/quality/check_commit_identity.py
 
-# BLOCKER: reads the pull request body and its updatedAt timestamp through the GitHub API to enforce the description-freshness rule; there is no PR body to read before the PR exists
-ci-only  .ci/scripts/quality/check_pr_description.py
-
 # BLOCKER: walks the PR's review threads via the GitHub GraphQL API and fails on unresolved ones; nothing about it is computable from a local working tree
 ci-only  .ci/scripts/quality/check_resolved_threads.py
 

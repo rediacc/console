@@ -1,0 +1,698 @@
+---
+/**
+ * "What Rediacc adds to the tools you use" (#without-rediacc; PLAN-comparison-import.md CM2): three
+ * comparisons behind tabs (the provider's snapshots, a backup product, a deploy panel), a note for people on virtual
+ * machines, and the sources. Each table opens with what Rediacc does, then one price row, then what
+ * Rediacc does not do.
+ *
+ * Nothing about a vendor is typed here: answers, prices, dates and addresses come from the shared list
+ * (src/data/market), and Rediacc's prices from PLAN_PRICING. A price read more than 120 days before the build is not
+ * printed. The page leaves the section out in the
+ * languages of COMPARISON_HIDDEN_IN (src/data/market/restrictions.ts).
+ *
+ * A small numbered mark after the words links to the page that states them; the fold at the end lists the same numbers.
+ * The three panels share one grid cell, so the section keeps its height when a tab is chosen and nothing below it moves.
+ * On a phone the table shows Rediacc beside one vendor, which the picker above it names. Without script every table is
+ * open, and a phone lists all vendors.
+ */
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import type { ComparisonId } from '../../data/market/comparisons';
+import { PRICES } from '../../data/market/prices';
+import { SOURCES } from '../../data/market/sources';
+import { comparisonTable } from '../../data/market/table';
+import type { Source, SourceId } from '../../data/market/types';
+import { buildPlans } from '../pricing-plans';
+import { type ListSentence, sentenceData } from './list-sentence';
+import { factWords, priceWords, providerCheaperWords, rediaccPriceWords, sourceHref, sourceLabel } from './market-words';
+import { formattersFor } from './plan-table-render';
+
+interface Props {
+  lang: Language;
+}
+
+interface Line {
+  answer?: string;
+  text?: string;
+  /** For a line with Rediacc's prices. */
+  usd?: ListSentence['usd'];
+  limit?: string;
+  /** "We found no statement" is no answer, so it is drawn quietly. */
+  muted?: boolean;
+  /** The pages that state the line. A price line leaves them to the next line when that one cites the same pages. */
+  sources: Source[];
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const W = 'pages.pricing.without';
+const fmt = formattersFor(lang);
+const now = new Date();
+const newTab = t('common.aria.opensInNewTab');
+const professional = buildPlans().find((p) => p.id === 'professional');
+const monthly = professional?.monthly ?? 0;
+const annual = professional?.annual ?? 0;
+const tabs: Array<{ id: string; comparison: ComparisonId; label: string; intro: string; cheaper: ListSentence }> = [
+  {
+    id: 'provider',
+    comparison: 'pricing-provider',
+    label: t(`${W}.provider.tab`),
+    intro: t(`${W}.provider.intro`),
+    cheaper: providerCheaperWords({ monthly, annual }, lang, t, fmt),
+  },
+  {
+    id: 'backup',
+    comparison: 'pricing-backup',
+    label: t(`${W}.backup.tab`),
+    intro: t(`${W}.backup.intro`),
+    cheaper: { text: t(`${W}.backup.cheaper`, { count: fmt.number(PRICES['veeam-community'].count) }) },
+  },
+  {
+    id: 'panel',
+    comparison: 'pricing-panel',
+    label: t(`${W}.panel.tab`),
+    intro: t(`${W}.panel.intro`),
+    cheaper: { text: t(`${W}.panel.cheaper`) },
+  },
+];
+
+const pages = (item: { source: SourceId; alsoSources?: readonly SourceId[] }): Source[] =>
+  [item.source, ...(item.alsoSources ?? [])].map((id) => SOURCES[id]);
+const samePages = (a: Source[], b: Source[] | undefined) =>
+  b !== undefined && a.length === b.length && a.every((page, i) => page === b[i]);
+
+const panels = tabs.map((tab) => {
+  const table = comparisonTable(tab.comparison, now);
+  const rows = table.rows.map((row) => ({
+    label: t(row.labelKey),
+    ours: row.cells[0].fact.value,
+    cells: row.cells.map(({ fact, source }): Line[] => [
+      { ...factWords(fact, source, t, fmt), muted: fact.value === 'not-stated', sources: pages(fact) },
+    ]),
+  }));
+  const price = {
+    label: t(`${W}.price.label`),
+    ours: 'worded',
+    cells: [
+      [
+        {
+          ...rediaccPriceWords({ monthly, annual }, t, fmt),
+          sources: [],
+        },
+      ],
+      ...table.prices.map(({ lines }) => {
+        const cited = lines.map((line) => pages(line.price));
+        return lines.map((line, i) => ({
+          text: priceWords(line, lang, t, fmt),
+          sources: samePages(cited[i], cited[i + 1]) ? [] : cited[i],
+        }));
+      }),
+    ] as Line[][],
+  };
+  // What Rediacc does, the price, then what it does not do.
+  const does = rows.filter((row) => row.ours !== 'no');
+  const doesNot = rows.filter((row) => row.ours === 'no');
+  return { ...tab, table, rows: [...does, price, ...doesNot] };
+});
+
+const sources = [...new Set(panels.flatMap((p) => p.table.sources))];
+const isExternal = (source: Source) => !source.url.startsWith('/');
+const numberOf = (source: Source) => fmt.number(sources.indexOf(source) + 1);
+/** "Source 3: Hetzner, read on December 22, 2026": the mark's spoken name and its tooltip. */
+const markLabel = (source: Source) => {
+  const name = t(`${W}.sources.mark`, {
+    n: numberOf(source),
+    publisher: source.publisher,
+    date: fmt.date(source.checkedOn),
+  });
+  return isExternal(source) ? `${name} (${newTab})` : name;
+};
+const oldest = (list: Source[]) => list.map((s) => s.checkedOn).reduce((a, b) => (a < b ? a : b));
+---
+
+<section class="wr section-light" id="without-rediacc" data-wr data-list-prices data-lang={lang}>
+  <div class="wr-inner">
+    <h2>{t(`${W}.heading`)}</h2>
+    <p class="wr-lead">{t(`${W}.lead`)}</p>
+
+    <div class="wr-tabs" role="tablist" aria-label={t(`${W}.tabsLabel`)}>
+      {panels.map((panel, i) => (
+        <button
+          type="button"
+          role="tab"
+          class="wr-tab"
+          id={`wr-tab-${panel.id}`}
+          aria-controls={`wr-panel-${panel.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >{panel.label}</button>
+      ))}
+    </div>
+
+    <div class="wr-panels">
+    {panels.map((panel, i) => (
+      <div
+        class:list={['wr-panel', { 'wr-off': i !== 0 }]}
+        role="tabpanel"
+        id={`wr-panel-${panel.id}`}
+        aria-labelledby={`wr-tab-${panel.id}`}
+      >
+        <p class="wr-intro">{panel.intro}</p>
+        <label class="wr-picker">
+          <span>{t(`${W}.pickerLabel`)}</span>
+          <select data-wr-picker autocomplete="off">
+            {panel.table.tools.map((tool, n) => <option value={n + 1}>{tool.name}</option>)}
+          </select>
+        </label>
+        <!-- The roles are written out because the phone layout draws the rows as grids, which drops the built-in ones. -->
+        <table class="wr-table" role="table" data-vendor="1">
+          <caption class="sr-only">{panel.label}</caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader" class="wr-corner"><span class="sr-only">{t(`${W}.rowHeader`)}</span></th>
+              <th scope="col" role="columnheader" class="wr-ours">Rediacc</th>
+              {panel.table.tools.map((tool, n) => (
+                <th scope="col" role="columnheader" data-col={n + 1}>{tool.name}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {panel.rows.map((row) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">{row.label}</th>
+                {row.cells.map((lines, n) => (
+                  <td role="cell" class:list={{ 'wr-ours': n === 0 }} data-col={n === 0 ? undefined : n}>
+                    {lines.map(({ answer, muted, text, usd, limit, sources: cited }) => {
+                      // Beside a limit, the first page backs the answer and any further one the limit.
+                      const split = limit && cited.length > 1 ? 1 : 0;
+                      const marks = (list: Source[]) => list.length > 0 && (
+                        <span class="wr-marks">{list.map((source) => (
+                          <a
+                            class="wr-mark"
+                            href={sourceHref(source, lang)}
+                            aria-label={markLabel(source)}
+                            title={markLabel(source)}
+                            target={isExternal(source) ? '_blank' : undefined}
+                            rel={isExternal(source) ? 'noopener noreferrer' : undefined}
+                          >{numberOf(source)}</a>
+                        ))}</span>
+                      );
+                      return (
+                        <p class:list={['wr-line', { 'wr-quiet': muted }]}>
+                          {answer && (muted ? answer : <strong>{text ? `${answer}.` : answer}</strong>)}{answer && text && ' '}{usd ? <span {...sentenceData(usd)}>{text}</span> : text}
+                          {marks(limit ? cited.slice(0, split) : cited)}
+                          {limit && <span class="wr-limit wr-quiet">{limit} {marks(cited.slice(split))}</span>}
+                        </p>
+                      );
+                    })}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p
+          class="wr-cheaper"
+          {...sentenceData(panel.cheaper.usd)}
+        >{panel.cheaper.text}</p>
+      </div>
+    ))}
+    </div>
+
+    <div class="wr-vm">
+      <h3>{t(`${W}.vm.heading`)}</h3>
+      <p>{t(`${W}.vm.body`)}</p>
+      <a href={`/${lang}/docs/migration`}>{t(`${W}.vm.link`)}</a>
+    </div>
+
+    <details class="wr-sources">
+      <summary>{t(`${W}.sources.summary`, { date: fmt.date(oldest(sources)) })}</summary>
+      <ul>
+        {sources.map((source) => (
+          <li>
+            <span class="wr-number">{numberOf(source)}</span>
+            <a href={sourceHref(source, lang)} dir="ltr">{sourceLabel(source)}</a>
+            <span class="wr-read">{source.publisher}, {t(`${W}.sources.readOn`, { date: fmt.date(source.checkedOn) })}</span>
+          </li>
+        ))}
+      </ul>
+      <p>{t(`${W}.sources.rights`)} <a href={`/${lang}/contact`}>{t(`${W}.sources.correct`)}</a></p>
+    </details>
+  </div>
+  <!-- Without script nothing switches: every table is open, and a phone lists all vendors under Rediacc. -->
+  <noscript>
+    <style is:inline>
+      .wr .wr-panels { display: block; }
+      .wr .wr-off { visibility: visible; }
+      .wr .wr-tabs, .wr .wr-picker { display: none; }
+      .wr .wr-table [data-col] { display: block; }
+    </style>
+  </noscript>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-wr]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const show = (chosen: HTMLButtonElement) => {
+      for (const tab of tabs) {
+        const selected = tab === chosen;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+        panel?.classList.toggle('wr-off', !selected);
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        const edge = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+        if (!step && edge < 0) return;
+        event.preventDefault();
+        // Right to left, the arrows follow the row as it is drawn.
+        const move = getComputedStyle(tab).direction === 'rtl' ? -step : step;
+        const next = tabs[edge >= 0 ? edge : (i + move + tabs.length) % tabs.length];
+        next.focus();
+        show(next);
+      });
+    });
+    root.querySelectorAll<HTMLSelectElement>('[data-wr-picker]').forEach((picker) => {
+      const table = picker.closest('[role="tabpanel"]')?.querySelector('table');
+      picker.addEventListener('change', () => table?.setAttribute('data-vendor', picker.value));
+    });
+  }
+</script>
+
+<style>
+  .wr {
+    padding: var(--space-12) var(--space-6);
+  }
+
+  .wr-inner {
+    max-width: var(--container-xl);
+    margin: 0 auto;
+  }
+
+  .wr h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-2xl);
+    text-align: center;
+  }
+
+  .wr-lead {
+    max-width: 46rem;
+    margin: 0 auto var(--space-6);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  /* The page's segmented control (.si-tabs), centred over the table it switches. */
+  .wr-tabs {
+    display: flex;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto var(--space-4);
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-bg);
+  }
+
+  .wr-tab {
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-tight);
+    cursor: pointer;
+  }
+
+  .wr-tab:hover {
+    color: var(--color-text);
+  }
+
+  .wr-tab[aria-selected='true'] {
+    background: var(--color-brand-tint);
+    color: var(--color-text);
+    box-shadow: inset 0 0 0 2px var(--color-brand-primary);
+  }
+
+  .wr-tab:focus-visible,
+  .wr-mark:focus-visible,
+  .wr-picker select:focus-visible,
+  .wr-sources summary:focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+
+  .wr-intro,
+  .wr-cheaper {
+    max-width: 46rem;
+    margin: 0 auto var(--space-4);
+    text-align: center;
+  }
+
+  .wr-cheaper {
+    margin-block: var(--space-4) 0;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .wr-picker {
+    display: none;
+  }
+
+  .wr-table {
+    flex: 1;
+    width: 100%;
+    table-layout: fixed;
+    border: 1px solid var(--color-border);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wr-table th,
+  .wr-table td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
+    line-height: var(--leading-normal);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  .wr-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .wr-table thead th {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .wr-table tbody th {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .wr-corner {
+    width: 17%;
+  }
+
+  .wr-table thead .wr-ours {
+    width: 26%;
+    box-shadow: inset 0 3px 0 var(--color-brand-primary);
+  }
+
+  .wr-table .wr-ours {
+    background: var(--color-brand-tint);
+  }
+
+  /* One cell for the three panels: it is as tall as the tallest, whichever is shown. */
+  .wr-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A shorter table shares the spare height among its rows, so no gap opens under it. */
+  .wr-panel {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+  }
+
+  /* Out of sight, off the tab order and unread, but still holding its height. */
+  .wr-off {
+    visibility: hidden;
+  }
+
+  .wr-line {
+    margin: 0;
+    text-wrap: wrap;
+  }
+
+  .wr-line + .wr-line {
+    margin-top: var(--space-1);
+  }
+
+  .wr-quiet {
+    color: var(--color-text-secondary);
+  }
+
+  .wr-limit {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--font-size-xs);
+  }
+
+  .wr-marks {
+    display: inline-flex;
+  }
+
+  .wr-mark + .wr-mark {
+    margin-inline-start: var(--space-1);
+  }
+
+  /* The source mark: a small number in a frame. Its ::after is the touch area, which takes no room in the row. */
+  .wr-mark {
+    position: relative;
+    display: inline-block;
+    min-width: 1.25rem;
+    padding-inline: 0.25rem;
+    border: 1px solid var(--color-text-tertiary);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.125rem;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .wr-mark:hover {
+    border-color: var(--color-brand-primary);
+    color: var(--color-text);
+  }
+
+  .wr h3 {
+    margin: var(--space-8) 0 var(--space-4);
+    font-size: var(--font-size-lg);
+    text-align: center;
+  }
+
+  .wr-vm {
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+  }
+
+  .wr-vm {
+    margin-top: var(--space-6);
+  }
+
+  .wr-vm h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-base);
+    text-align: start;
+  }
+
+  .wr-vm p {
+    margin: 0 0 var(--space-2);
+  }
+
+  .wr-vm a,
+  .wr-sources a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .wr-sources {
+    margin-top: var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .wr-sources summary {
+    padding-block: var(--space-3);
+    cursor: pointer;
+  }
+
+  .wr-sources ul {
+    margin: 0;
+    padding: 0;
+    columns: 2;
+    column-gap: var(--space-6);
+    list-style: none;
+  }
+
+  .wr-sources li {
+    margin-bottom: var(--space-2);
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+
+  .wr-number {
+    display: inline-block;
+    min-width: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wr-read {
+    display: block;
+    padding-inline-start: 1.5rem;
+  }
+
+  @media (forced-colors: active) {
+    .wr-tab[aria-selected='true'] {
+      border: 2px solid Highlight;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .wr {
+      padding-inline: var(--space-4);
+    }
+
+    .wr-tabs {
+      width: 100%;
+    }
+
+    .wr-tab {
+      flex: 1 1 auto;
+      padding: var(--space-2);
+      text-wrap: balance;
+    }
+
+    .wr-intro,
+    .wr-lead,
+    .wr-cheaper {
+      text-align: start;
+    }
+
+    .wr-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .wr-picker select {
+      min-height: 2.75rem;
+      padding-inline: var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg-alt);
+      color: var(--color-text);
+      font: inherit;
+    }
+
+    /* Each row: its label across the table, then Rediacc beside the vendor the picker names. */
+    .wr-table {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wr-table tbody {
+      display: grid;
+      flex: 1;
+    }
+
+    .wr-table tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+    }
+
+    .wr-table thead tr {
+      grid-template-rows: auto;
+    }
+
+    .wr-table .wr-corner,
+    .wr-table [data-col] {
+      display: none;
+    }
+
+    .wr-table[data-vendor='1'] [data-col='1'],
+    .wr-table[data-vendor='2'] [data-col='2'],
+    .wr-table[data-vendor='3'] [data-col='3'] {
+      display: block;
+    }
+
+    .wr-table th,
+    .wr-table td {
+      padding: var(--space-3);
+    }
+
+    .wr-table thead .wr-ours {
+      width: auto;
+    }
+
+    .wr-table tbody th {
+      grid-column: 1 / -1;
+      padding-bottom: var(--space-1);
+      border-bottom: 0;
+    }
+
+    .wr-mark::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2.75rem;
+      height: 2.75rem;
+      transform: translate(-50%, -50%);
+    }
+
+    .wr-limit {
+      margin-top: var(--space-2);
+    }
+
+    /* Two marks side by side keep their touch areas apart. */
+    .wr-mark + .wr-mark {
+      margin-inline-start: 1.75rem;
+    }
+
+    .wr-vm a,
+    .wr-sources a,
+    .wr-sources summary {
+      min-height: 2.75rem;
+    }
+
+    .wr-vm a,
+    .wr-sources a {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .wr-vm {
+      padding: var(--space-4);
+    }
+
+    .wr-sources ul {
+      columns: 1;
+    }
+  }
+
+  /* On the narrowest phones three tabs of long words ("Varundustooted") were wider than the screen. */
+  @media (max-width: 24rem) {
+    .wr-tab {
+      padding-inline: var(--space-1);
+      font-size: var(--font-size-xs);
+    }
+  }
+</style>

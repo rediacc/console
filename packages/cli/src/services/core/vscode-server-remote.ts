@@ -31,6 +31,7 @@ const REMOTE_PORT_BASE = 9300;
 const REMOTE_PORT_SPAN = 200;
 
 export interface ServerLaunchResult {
+  remoteIP: string;
   remotePort: number;
   /** Token (url-token providers) or password (password-env providers). */
   secret?: string;
@@ -54,8 +55,11 @@ async function execSSH(
   stdin?: string
 ): Promise<SSHExecResult> {
   const conn = new SSHConnection(privateKey, connectionDetails.known_hosts, {
+    host: connectionDetails.host,
     port: connectionDetails.port,
     forceTTY: false,
+    // The install goes with the key of the machine, everything else with the one of the app.
+    onlyThisKey: connectionDetails.ownKey && privateKey === connectionDetails.privateKey,
   });
   try {
     await conn.setup();
@@ -181,10 +185,18 @@ function portPlaceholder(arg: string): string {
   if (arg === '0') {
     return '__PORT__';
   }
-  if (arg === '127.0.0.1:0') {
-    return '127.0.0.1:__PORT__';
+  return arg.endsWith(':0') ? `${arg.slice(0, -1)}__PORT__` : arg;
+}
+
+/**
+ * Where the editor of an app listens: the first address of the app's network, which belongs to none of its services. A tunnel of the app reaches the app's own addresses.
+ */
+export function editorAddress(networkId: string | undefined): string {
+  const first = 0x7f000000 + Number(networkId) + 1;
+  if (!networkId || !Number.isInteger(first) || first >>> 24 !== 127) {
+    throw new ValidationError(t('errors.vscode.repoRequired'));
   }
-  return arg;
+  return [24, 16, 8, 0].map((bits) => (first >>> bits) & 255).join('.');
 }
 
 /** Deterministic per-repo base port so status/stop/reuse agree across runs. */
@@ -214,6 +226,7 @@ export async function launchServer(
   }
   const state = stateDirExpr(provider, connectionDetails.repositoryGuid);
   const basePort = deriveRemotePort(connectionDetails.repositoryGuid, provider.id);
+  const host = editorAddress(connectionDetails.networkId);
   const secret = randomBytes(24).toString('base64url');
   const usesToken = provider.auth.kind === 'url-token';
   const passwordEnv = provider.auth.kind === 'password-env' ? provider.auth.envVar : '';
@@ -231,6 +244,7 @@ export async function launchServer(
   // port substituted into the launch arguments.
   const argvTemplate = provider
     .launchArgs({
+      host,
       port: 0,
       stateDir: state,
       tokenFile: usesToken ? `${state}/token` : undefined,
@@ -247,8 +261,16 @@ chmod 700 "$STATE"
 ${findServerPidsFn(provider, state)}
 
 # Reuse a live server (matched by install dir + state data-dir in its cmdline,
-# not the unreliable recorded pid) so we never leak a duplicate.
-if [ -n "$(find_server_pids | head -1)" ] && [ -s "$STATE/port" ] && [ -s "$STATE/secret" ]; then
+# not the unreliable recorded pid) so we never leak a duplicate. One that
+# listens at another address cannot be reached, so it makes room.
+PIDS="$(find_server_pids)"
+if [ -n "$PIDS" ] && [ "$(cat "$STATE/host" 2>/dev/null)" != '${host}' ]; then
+  kill $PIDS 2>/dev/null || true
+  for i in $(seq 1 50); do PIDS="$(find_server_pids)"; [ -n "$PIDS" ] || break; sleep 0.1; done
+  [ -z "$PIDS" ] || kill -9 $PIDS 2>/dev/null || true
+  PIDS=""
+fi
+if [ -n "$PIDS" ] && [ -s "$STATE/port" ] && [ -s "$STATE/secret" ]; then
   echo "VSCODE_SERVER reused=1 port=$(cat "$STATE/port") secret=$(cat "$STATE/secret")"
   exit 0
 fi
@@ -257,7 +279,7 @@ fi
 PORT=""
 for i in $(seq 0 9); do
   CAND=$((${basePort} + i))
-  if ! (exec 3<>"/dev/tcp/127.0.0.1/$CAND") 2>/dev/null; then PORT="$CAND"; break; fi
+  if ! (exec 3<>"/dev/tcp/${host}/$CAND") 2>/dev/null; then PORT="$CAND"; break; fi
   exec 3>&- 2>/dev/null || true
 done
 [ -n "$PORT" ] || { echo "no free port in window" >&2; exit 1; }
@@ -265,6 +287,7 @@ done
 umask 077
 printf '%s' '${secret}' > "$STATE/secret"
 printf '%s' "$PORT" > "$STATE/port"
+printf '%s' '${host}' > "$STATE/host"
 ${usesToken ? `cp "$STATE/secret" "$STATE/token"` : ':'}
 ${seedCommands}
 
@@ -301,6 +324,7 @@ echo "VSCODE_SERVER reused=0 port=$PORT secret=${secret}"
       .map((kv) => kv.split('=', 2) as [string, string])
   );
   return {
+    remoteIP: host,
     remotePort: Number(fields.port),
     secret: fields.secret,
     reused: fields.reused === '1',
@@ -386,4 +410,52 @@ export async function waitForHttpReady(
     await new Promise((r) => setTimeout(r, 500));
   }
   return false;
+}
+
+/**
+ * What `renet repository vscode expose --output json` prints
+ * (private/renet/cmd/renet/repository_vscode.go vscodeExposeResult): the
+ * editor's public name behind the route server's portal-token gate. The
+ * container runs a pinned code-server image, so this path installs nothing on
+ * the host (agent/plans/PLAN-vscode-browser-exposure.md Design 2).
+ */
+export interface VSCodeExposeResult {
+  guid: string;
+  hostname: string;
+  url: string;
+  serviceIp: string;
+  folder: string;
+}
+
+function isExposeResult(value: unknown): value is VSCodeExposeResult {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.guid === 'string' &&
+    typeof v.hostname === 'string' &&
+    typeof v.url === 'string' &&
+    typeof v.serviceIp === 'string' &&
+    typeof v.folder === 'string'
+  );
+}
+
+/**
+ * Find the expose result in captured stdout. Bridge log lines may be
+ * interleaved (and prefixed `[tag] `), so each line is tried on its own and
+ * the last complete result wins.
+ */
+export function parseVSCodeExposeResult(stdout: string): VSCodeExposeResult | undefined {
+  let found: VSCodeExposeResult | undefined;
+  for (const raw of stdout.split('\n')) {
+    const line = raw.replace(/^\[[^\]]+\]\s?/, '').trim();
+    const brace = line.indexOf('{');
+    if (brace < 0) continue;
+    try {
+      const parsed: unknown = JSON.parse(line.slice(brace));
+      if (isExposeResult(parsed)) found = parsed;
+    } catch {
+      // Not JSON: a log line that happens to carry a brace.
+    }
+  }
+  return found;
 }

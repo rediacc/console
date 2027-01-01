@@ -1,0 +1,60 @@
+name: VM Receipt
+
+# Posts the `VM Receipt` commit status on a console PR head (merge-groups design D4, MG6).
+#
+# WHAT THE STATUS MEANS. A VERIFIED vm:check receipt lives on the machine that ran the VMs, which GitHub cannot read. `PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status --pr <n>` carries it across after a green run on the head. This workflow is the other half: for a head that touches no VM side it posts success at once, and for a head that does it posts `pending` whose description is the command to run. It never posts success for a touched head: it has no receipts.
+#
+# RUNS DEFAULT-BRANCH CODE ONLY. `pull_request_target` runs this file and every script it calls from the default branch, so a PR can never edit the judge of its own head. The PR head is fetched as DATA (`refs/pull/<n>/head`, git objects only) and diffed; nothing from it is checked out, built or executed.
+on:
+  pull_request_target: # security: approved, the default-branch code judges the head and never runs it
+    types: [opened, synchronize, ready_for_review]
+
+# Every job below declares its own permissions, so this workflow-level default
+# is deliberately empty: a job added without a block gets nothing and fails
+# loudly, rather than silently inheriting a scope nobody audited it for.
+permissions: {}
+
+# Latest push wins: each run judges the head it was started for and posts on that sha.
+concurrency:
+  group: vm-receipt-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  vm-receipt:
+    name: VM Receipt Status
+    runs-on: ubuntu-slim
+    timeout-minutes: 10 # CHECK 3: slim jobs must declare <= 14
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+    steps:
+      # Pinned to the default branch: this job holds statuses:write and must never execute PR-authored code. Full history, because the judge diffs merge-base(origin/main, head)..head.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          fetch-depth: 0
+          persist-credentials: false
+          # .ci/rediacc_ci and .ci/config, because the judge is `python3 -m rediacc_ci.proof.vm_status`; .claude, because it imports the receipt judge the ready flip and the merge use; .github/actions for the profiler.
+          sparse-checkout: |
+            .ci/scripts
+            .ci/rediacc_ci
+            .ci/config
+            .claude
+            .github/actions
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-slim
+
+      # Objects only: the head is read by git plumbing and never checked out.
+      - name: Fetch the PR head as data
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+
+      - name: Post the VM Receipt status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status --pr "$PR_NUMBER" --auto

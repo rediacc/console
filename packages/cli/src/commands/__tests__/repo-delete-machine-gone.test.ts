@@ -10,9 +10,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
   config: undefined as unknown,
   archived: [] as string[],
+  /** The base copies that were cleared, and how much was in the archive by then. */
+  cleared: [] as string[],
   info: [] as string[],
   settled: [] as string[],
+  printed: [] as unknown[],
   machineCalls: 0,
+  agent: false,
+  /** The archived records of the config. */
+  kept: [] as object[],
 }));
 
 vi.mock('../../services/config/config-resources.js', () => ({
@@ -23,6 +29,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
         key: key.includes(':') ? key : `${key}:latest`,
         config: { repositoryGuid: '11111111-1111-4111-8111-111111111111' },
       }),
+    // Live under its name, so no archived record of it is looked for.
+    getRepository: () => Promise.resolve({}),
+    getLiveGrand: () => Promise.resolve({}),
+    listRepositories: () => Promise.resolve([]),
+    listArchivedRepositories: () => Promise.resolve(h.kept),
     archiveRepository: (key: string) => {
       h.archived.push(key);
       return Promise.resolve();
@@ -30,7 +41,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
   },
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: () => Promise.resolve(),
+  enforceResolvedTarget: () => Promise.resolve(),
   CMD: { REPO_DELETE: 'repo.delete' },
 }));
 vi.mock('../../services/core/output.js', () => ({
@@ -39,7 +50,7 @@ vi.mock('../../services/core/output.js', () => ({
     warn: () => undefined,
     error: () => undefined,
     success: () => undefined,
-    print: () => undefined,
+    print: (data: unknown) => h.printed.push(data),
   },
 }));
 vi.mock('../repo-delete-settle.js', () => ({
@@ -54,6 +65,18 @@ vi.mock('../repo-delete-settle.js', () => ({
   },
   settleConfigEntry: () => Promise.resolve(),
 }));
+vi.mock('../../utils/agent-guard.js', async (orig) => ({
+  ...(await orig<object>()),
+  isAgentEnvironment: () => h.agent,
+}));
+vi.mock('../../services/repo/push-bases.js', () => ({
+  clearPushBases: ({ name }: { name: string }) => {
+    h.cleared.push(`${name}, archived: ${h.archived.length}`);
+    return Promise.resolve();
+  },
+}));
+const temporary = vi.hoisted(() => ({ end: vi.fn() }));
+vi.mock('../../services/repo/temporary-forks.js', () => ({ endTemporaryFork: temporary.end }));
 // The machine-side path must not run for a gone machine.
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () => {
@@ -62,6 +85,7 @@ vi.mock('../../utils/repo-target.js', () => ({
   },
 }));
 
+import { setCurrentOutputFormat } from '../../services/core/output-format.js';
 import { handleRepoDelete } from '../repo-create-delete-teardown.js';
 import { goneMachineOf } from '../repo-delete-machine-gone.js';
 
@@ -85,9 +109,13 @@ function config(machines: string[]): RdcConfig {
 
 beforeEach(() => {
   h.archived = [];
+  h.cleared = [];
   h.info = [];
   h.settled = [];
+  h.printed = [];
   h.machineCalls = 0;
+  h.kept = [];
+  h.agent = false;
 });
 
 describe('repo delete when the machine is gone', () => {
@@ -115,6 +143,70 @@ describe('repo delete when the machine is gone', () => {
     await handleRepoDelete('obsram:latest', { yes: true, archiveConfig: true });
     expect(h.archived).toEqual(['obsram:latest']);
     expect(h.machineCalls).toBe(0);
+  });
+
+  it('prints its result under -o json, and nothing on a terminal', async () => {
+    h.config = config(['hostinger']);
+    await handleRepoDelete('obsram:latest', { yes: true });
+    expect(h.printed).toEqual([]);
+
+    setCurrentOutputFormat('json');
+    try {
+      await handleRepoDelete('obsram:latest', { yes: true });
+    } finally {
+      setCurrentOutputFormat('table');
+    }
+    expect(h.printed).toEqual([
+      {
+        repository: 'obsram:latest',
+        repositoryGuid: '11111111-1111-4111-8111-111111111111',
+        machine: 'obs-lab',
+        action: 'delete',
+      },
+    ]);
+  });
+
+  it('does not purge the backups while another machine keeps an old disk of it', async () => {
+    h.config = config(['hostinger']);
+    const repositoryGuid = '11111111-1111-4111-8111-111111111111';
+    h.kept = [{ repositoryGuid, asideOn: 'hostinger', asideUntil: '2099-01-01T00:00:00Z' }];
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await handleRepoDelete('obsram:latest', { yes: true, purgeBackups: true });
+    expect([h.archived, h.settled]).toEqual([[], []]);
+    h.kept = [];
+    await handleRepoDelete('obsram:latest', { yes: true, purgeBackups: true });
+    exit.mockRestore();
+    expect(h.archived).toEqual(['obsram:latest']);
+  });
+
+  it('keeps the backups when an AI asks for their delete, and archives nothing', async () => {
+    h.config = config(['hostinger']);
+    h.agent = true;
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await handleRepoDelete('obsram:latest', { yes: true, purgeBackups: true });
+    exit.mockRestore();
+    expect([h.archived, h.settled]).toEqual([[], []]);
+  });
+
+  it('removes the temporary copy of a fork first, and archives nothing when that fails', async () => {
+    h.config = config(['hostinger']);
+    temporary.end.mockRejectedValueOnce(new Error('still there'));
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await handleRepoDelete('obsram:latest', { yes: true });
+    expect(h.archived).toEqual([]);
+    await handleRepoDelete('obsram:latest', { yes: true });
+    exit.mockRestore();
+    expect(temporary.end).toHaveBeenCalledWith(
+      'obsram:latest',
+      '11111111-1111-4111-8111-111111111111'
+    );
+    expect(h.archived).toEqual(['obsram:latest']);
+  });
+
+  it('clears the base copies of its pushes before the entry goes to the archive', async () => {
+    h.config = config(['hostinger']);
+    await handleRepoDelete('obsram:latest', { yes: true });
+    expect(h.cleared).toEqual(['obsram:latest, archived: 0']);
   });
 
   it('writes nothing on --dry-run', async () => {

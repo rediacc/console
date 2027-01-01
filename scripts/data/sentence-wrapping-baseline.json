@@ -4,7 +4,6 @@
     "packages/www/src/components/ContactModal.tsx:contactModal.success",
     "packages/www/src/components/DownloadsList.tsx:pages.downloads.cli.description",
     "packages/www/src/components/DownloadsList.tsx:pages.downloads.noReleases",
-    "packages/www/src/components/LeadMagnetModal.tsx:pages.solutionPages.leadMagnetModal.disclaimer",
     "packages/www/src/components/NewsletterReturnPopup.tsx:newsletter.returnPopup.note",
     "packages/www/src/components/NewsletterSignup.tsx:newsletter.description",
     "packages/www/src/components/SearchModal.tsx:common.search.unavailableMessage",

@@ -28,12 +28,12 @@ for ((i = 1; i <= 30; i++)); do
         "$TUTORIAL_MACHINE_USER@$TUTORIAL_MACHINE_IP" true 2>/dev/null && break
     sleep 2
 done
-rdc machine setup "$M"
+rdc machine setup "$M" --yes
 # Reap any orphaned repo state from previous tutorial runs.
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
 rdc repo delete my-app:test --yes 2>/dev/null || true
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true
 rdc repo create my-app --machine "$M" --size 2G
 # Stage the compose that consumes BOTH secret modes (env interpolation +
 # /run/secrets file mount) so the on-camera `repo up` has something real
@@ -66,7 +66,8 @@ run_cmd "rdc repo secret get my-app --key STRIPE_KEY"
 pause 2
 
 section "Rotate when you forget the old value"
-run_cmd "rdc repo secret set my-app --key STRIPE_KEY --value sk_test_new --mode file --rotate-secret"
+rotate="rdc repo secret set my-app --key STRIPE_KEY --value sk_test_new --mode file --rotate-secret"
+run_cmd "$rotate" "$(on_a_terminal "$rotate")"
 
 pause 2
 
@@ -107,4 +108,4 @@ end_recording
 # Cleanup
 rdc repo delete my-app:test --yes --archive-config -y 2>/dev/null || true
 rdc repo down my-app --unmount 2>/dev/null || true
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true

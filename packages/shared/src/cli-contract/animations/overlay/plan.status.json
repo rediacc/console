@@ -1,0 +1,60 @@
+{
+  "command": "plan status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-plan",
+      "titleKey": "console.animations.cmd.plan-status.steps.read-plan.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "renet_run"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": false
+    },
+    "all": {
+      "from": "args",
+      "path": "all",
+      "required": false
+    },
+    "status": {
+      "from": "output",
+      "path": "status",
+      "required": true
+    },
+    "machineSlots": {
+      "from": "output",
+      "path": "machineSlots",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.plan-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.plan-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Without -m it is one HTTP read of /account/api/v1/licenses/report with no steps and no job; only -m runs a license-status job.",
+    "The emit is a client-side job plan step (plans-machine.ts), not a renet step_start; renet license-status streams no steps (the executor adds renet_run).",
+    "A missing or unusable token fails with a ValidationError carrying no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/subscription.ts:30",
+      "packages/cli/src/commands/subscription-actions.ts:319",
+      "packages/cli/src/commands/subscription-actions.ts:352"
+    ]
+  }
+}

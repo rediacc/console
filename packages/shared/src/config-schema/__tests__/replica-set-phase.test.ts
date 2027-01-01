@@ -38,6 +38,19 @@ describe('ReplicaSetSchema phase and refreshing', () => {
     }
   });
 
+  it('keeps the label of the set, and the id of the app of a canary', () => {
+    expect(parseSet({ label: 'g-replicas' }).data?.replicaSets?.['sqldb-replicas']?.label).toBe(
+      'g-replicas'
+    );
+    const canary = {
+      ...{ repo: 'a', repoGuid: 'g', cluster: 'c', service: 'a', image: 'i', port: 1 },
+      ...{ replicas: 1, weight: 1, createdAt: 'T' },
+    };
+    expect(StateSchema.parse({ canaries: { 'a-canary': canary } }).canaries).toEqual({
+      'a-canary': canary,
+    });
+  });
+
   it('refuses a phase it does not know', () => {
     expect(parseSet({ phase: 'done' }).success).toBe(false);
   });

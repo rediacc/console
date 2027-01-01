@@ -1,0 +1,76 @@
+---
+title: "Gałęzie: commit i cofanie zmian"
+description: "Zamrażaj stany repozytorium w niezmienne commity, nazywaj je gałęziami i przywracaj dowolny commit jako fork z możliwością zapisu."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: pl
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: gałęzie, commit i cofanie zmian](/assets/tutorials/tutorial-branching.cast)
+
+# Gałęzie: commit i cofanie zmian
+
+Wersjonuj repozytoria jak kod. **Commit** zamraża fork w niezmienny obraz, **gałąź** nadaje mu nazwę, a **checkout** zamienia dowolny commit z powrotem w świeży fork z możliwością zapisu. W tym samouczku utworzymy commit ze sprawdzonym stanem, usuniemy prawdziwą tabelę PostgreSQL i w kilka sekund odzyskamy wszystkie wiersze.
+
+## Model
+
+![Commity, gałęzie, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commity nigdy się nie zmieniają: nie dają się nawet zamontować. Na forki się nie czeka: checkout jest niemal natychmiastowy, ponieważ nowy fork współdzieli niezmienione dane ze źródłem. Pełny opis modelu znajdziesz w [przewodniku po gałęziach](/pl/docs/repo-branching).
+
+## Utwórz punkt przywracania
+
+Dzięki plikowi znacznika wersję widać, a dzięki prawdziwej bazie danych cofnięcie ma znaczenie: tabela `customers` zawiera trzy wiersze.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commit obejmuje wszystko: pliki *i* katalog danych PostgreSQL. Gałąź `stable` nazywa teraz ten zamrożony stan.
+
+## Pracuj dalej
+
+<TutorialStep number={5} />
+
+## Katastrofa
+
+Ryzykowna zmiana usuwa tabelę. Potem zapytanie potwierdza, że szkoda jest prawdziwa.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Trzy wiersze przepadły. W prawdziwym życiu to chwila, w której ściska w żołądku; tutaj to przygotowanie do finału.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Historia zapisuje to, co naprawdę się stało, łącznie z zepsutym stanem: `v2 risky change` na górze, `v1 baseline` pod nim.
+
+## Cofnij zmiany w kilka sekund
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Fork ze stanem sprzed zmiany pokazuje `v1`, a tabela `customers` wraca ze wszystkimi trzema wierszami. Cofnięcie przywróciło bazę danych, a nie tylko pliki. Nic nie zostało nadpisane: fork roboczy nadal ma wersję drugą, a film otwiera oba w VS Code, aby to udowodnić.
+
+---
+
+Dalej: [Migracja na żywo](/pl/docs/tutorial-live-migration).

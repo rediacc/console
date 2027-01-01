@@ -456,6 +456,43 @@ describe('localExecutorService first-use onboarding', () => {
     expect(result.error).toContain('quota exceeded for plan');
   });
 
+  it('answers with the code and the sentence of the machine rule, and names no command that is refused as well', async () => {
+    mockGetSubscriptionTokenState.mockReturnValue({ kind: 'ready', token: { token: 'rdt_test' } });
+    const text = 'New work waits on all machines.';
+    mockRefreshRepoLicensesBatch.mockResolvedValueOnce({
+      scanned: 1,
+      issued: 0,
+      refreshed: 0,
+      unchanged: 0,
+      failed: 1,
+      valid: 0,
+      invalidSignatureDetected: 0,
+      failures: [{ repositoryGuid: 'abc-001', error: text, code: 'ACCOUNT_OVER_PLAN' }],
+      recoveryFailureMode: 'server_rejected_all',
+      serverErrorSample: text,
+      serverErrorCode: 'ACCOUNT_OVER_PLAN',
+    });
+    mockExecStreaming.mockImplementationOnce(
+      (_cmd: string, handlers: { onStderr?: (chunk: string) => void }) => {
+        handlers.onStderr?.(
+          '{"code":"LICENSE_REQUIRED","reason":"missing","message":"repo license required"}\n'
+        );
+        return Promise.resolve(10);
+      }
+    );
+    const result = await localExecutorService.execute({
+      functionName: 'backup_push',
+      machineName: 'hostinger',
+      captureOutput: true,
+    });
+    expect(result).toMatchObject({
+      success: false,
+      errorCode: 'ACCOUNT_OVER_PLAN',
+      error: text,
+      errorGuidance: text,
+    });
+  });
+
   it('reports token_not_ready guidance when recovery is blocked by missing token', async () => {
     mockGetSubscriptionTokenState.mockReturnValue({ kind: 'ready', token: { token: 'rdt_test' } });
     mockRefreshRepoLicensesBatch.mockResolvedValueOnce({
@@ -487,7 +524,7 @@ describe('localExecutorService first-use onboarding', () => {
 
     expect(result.success).toBe(false);
     expect(result.errorCode).toBe('REPO_LICENSE_ISSUANCE_REQUIRED');
-    expect(result.error).toContain('rdc subscription login');
+    expect(result.error).toContain('rdc auth login');
   });
 
   it('reports no_known_repos guidance when recovery cannot match repos to local config', async () => {
@@ -704,6 +741,62 @@ describe('localExecutorService create/fork licensing flow', () => {
     });
   });
 
+  // The account server counts one server setup per (machine, repository GUID) in a month, and reuses that slot when the same GUID is issued again on the same machine. So the pre-issue and the post-success identity refresh of one create, fork or commit (`repo checkout` runs as a fork) must name the SAME GUID and lineage: a refresh that drifted to another GUID would cost a second setup.
+  describe('one server setup per new repository: the two issuances name the same GUID', () => {
+    const newGuid = '22222222-3333-4444-8555-666666666666';
+    for (const [verb, functionName, params, expected] of [
+      [
+        'create',
+        'repository_create',
+        { repository: 'myrepo', size: '1G' },
+        { repositoryGuid: 'guid-1', kind: 'grand' },
+      ],
+      [
+        'fork',
+        'repository_fork',
+        { repository: 'myrepo', tag: newGuid, size: '1G' },
+        { repositoryGuid: newGuid, kind: 'fork', grandGuid: 'grand-1' },
+      ],
+      [
+        'commit',
+        'repository_commit',
+        { repository: 'myrepo', tag: newGuid, message: 'freeze', network_id: 3 },
+        { repositoryGuid: newGuid, kind: 'fork', grandGuid: 'grand-1' },
+      ],
+    ] as const) {
+      it(`${verb}: the identity refresh re-issues the GUID the pre-issue licensed`, async () => {
+        // A create names a fresh original (no lineage); fork and commit start from a fork of grand-1.
+        mockGetRepository.mockResolvedValue(
+          verb === 'create'
+            ? { repositoryGuid: 'guid-1' }
+            : { repositoryGuid: 'guid-1', grandGuid: 'grand-1' }
+        );
+        mockExec.mockResolvedValue(`${1024 * 1024 * 1024}\n`);
+
+        const result = await localExecutorService.execute({
+          functionName,
+          machineName: 'hostinger',
+          params,
+          captureOutput: true,
+        });
+
+        expect(result.success).toBe(true);
+        expect(mockIssueRepoLicense).toHaveBeenCalledTimes(1);
+        expect(mockRefreshRepoLicenseIdentity).toHaveBeenCalledTimes(1);
+        const pre = mockIssueRepoLicense.mock.calls[0];
+        const post = mockRefreshRepoLicenseIdentity.mock.calls[0];
+        // Same machine (the server keys the slot on the machine id read from it) and same GUID and lineage.
+        expect(post[0]).toBe(pre[0]);
+        expect(pre[3]).toMatchObject(expected);
+        expect(post[3]).toMatchObject({
+          repositoryGuid: pre[3].repositoryGuid,
+          kind: pre[3].kind,
+          grandGuid: pre[3].grandGuid,
+        });
+      });
+    }
+  });
+
   it('refreshIdentityFor acquires a pooled connection and shares it with licensing', async () => {
     await localExecutorService.refreshIdentityFor('repository_create', 'hostinger', {
       repository: 'myrepo',
@@ -791,6 +884,16 @@ describe('localExecutorService create/fork licensing flow', () => {
       expect(mockBuildLocalVault).toHaveBeenCalledTimes(1);
       const opts = mockBuildLocalVault.mock.calls[0][0] as { machine: { datastore?: string } };
       expect(opts.machine.datastore).toBe('/mnt/rediacc-ds/pds3');
+    });
+
+    it('tells the vault builder when the machine is not the place of the repository', async () => {
+      const call = { functionName: 'repository_status', machineName: 'hostinger' };
+      await localExecutorService.execute({
+        ...call,
+        elsewhere: true,
+        params: { repository: 'shop' },
+      });
+      expect(mockBuildLocalVault.mock.calls[0][0]).toMatchObject({ elsewhere: true });
     });
 
     it('leaves the machine default intact when no datastore is declared', async () => {
@@ -1014,7 +1117,7 @@ describe('localExecutorService create/fork licensing flow', () => {
       expect(out.lines().join('')).toBe('hello\nworld\n');
     });
 
-    it('drops renet logrus lines but keeps program output', async () => {
+    it('keeps a line of the program that looks like a log line of renet', async () => {
       streamStdout([
         'time="2026-07-18T19:09:33Z" level=info msg="Starting Go executor operation"\n',
         '[container_exec] real output\n',
@@ -1026,7 +1129,9 @@ describe('localExecutorService create/fork licensing flow', () => {
         passthroughOutput: true,
       });
       out.restore();
-      expect(out.lines().join('')).toBe('real output\n');
+      expect(out.lines().join('')).toBe(
+        'time="2026-07-18T19:09:33Z" level=info msg="Starting Go executor operation"\nreal output\n'
+      );
     });
 
     it('reassembles a line split across chunks', async () => {

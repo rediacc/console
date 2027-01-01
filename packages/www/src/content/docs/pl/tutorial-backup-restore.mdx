@@ -1,0 +1,98 @@
+---
+title: "Kopie zapasowe i przywracanie"
+description: "Skopiuj działające repozytorium na drugą maszynę, wyłącz pierwszą i odzyskaj dane."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: pl
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: kopie zapasowe i przywracanie](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Kopie zapasowe i przywracanie
+
+Twoja aplikacja działa na produkcji. Zrób jej kopię zapasową. `rdc` kopiuje całe repozytorium, czyli aplikację, jej bazę danych, pliki i konfigurację, na drugą maszynę i przywraca je, gdy pierwszej już nie ma.
+
+Ten samouczek tego nie opisuje. Robi to na dwóch prawdziwych maszynach i na końcu odczytuje dane z powrotem.
+
+## Trzy kroki
+
+![Skopiuj, przywróć, udowodnij](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Skopiuj** repozytorium na maszynę, którą kontrolujesz.
+2. **Przywróć** tę kopię do osobnego repozytorium.
+3. **Udowodnij**, że działa, odczytując z niej swoje dane.
+
+## Krok 1: Dane, które muszą przetrwać
+
+<TutorialStep number={1} />
+
+O wszystkim, co niżej, rozstrzyga ten jeden wiersz. Wypatruj go ponownie w kroku 7.
+
+## Krok 2: Skopiuj repozytorium na drugą maszynę
+
+<TutorialStep number={2} />
+
+[Samouczek o przesyłaniu przyrostowym](/pl/docs/tutorial-delta-transfer) pokazuje na żywo przyrostową część tego procesu.
+
+Artefakt nie jest działającym repozytorium i właśnie dlatego istnieje krok 5.
+
+## Krok 3: Maszyna zapasowa ma kopię
+
+<TutorialStep number={3} />
+
+## Krok 4: Katastrofa
+
+<TutorialStep number={4} />
+
+## Krok 5: Zamień artefakt w repozytorium
+
+<TutorialStep number={5} />
+
+Zrób to raz na każdej maszynie, zanim będzie potrzebne. Maszyna, na której nigdy nie sprawdzono całej drogi od kopii do przywrócenia, nie ma kopii zapasowej, nawet jeśli wysyłanie wygląda dobrze, a przywracanie pod nową nazwą jest bezpieczne na maszynie, która obsługuje ruch.
+
+## Krok 6: Zamontuj je
+
+<TutorialStep number={6} />
+
+## Krok 7: Dane przetrwały
+
+<TutorialStep number={7} />
+
+Porównaj oba wyniki. Krok 1, z oryginalnego repozytorium na maszynie podstawowej:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Krok 7, z repozytorium, którego dwa polecenia wcześniej nie było, na innym sprzęcie:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+To cały samouczek. Nie raport, że kopia zapasowa się udała, lecz sam wiersz odczytany z innej maszyny.
+
+## Krok 8: Kopie, po których możesz się cofać
+
+<TutorialStep number={8} />
+
+W twojej własnej instalacji, z kontem, pełna sekwencja wygląda tak:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+[Przewodnik po kopiach zapasowych i przywracaniu](/pl/docs/backup-restore) szczegółowo opisuje migawki, retencję i weryfikację.
+
+---
+
+Dalej: [Sieć i domeny](/pl/docs/tutorial-networking).

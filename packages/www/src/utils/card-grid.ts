@@ -78,7 +78,8 @@ function topLevelH2Offsets(html: string): number[] {
   let depth = 0;
 
   for (let match = pattern.exec(html); match !== null; match = pattern.exec(html)) {
-    const [token, closingSlash, rawName, attributes] = match;
+    // A comment fills none of the groups that a tag fills.
+    const [token, closingSlash = '', rawName = '', attributes = ''] = match;
     const name = rawName.toLowerCase();
     const kind = classify(token, closingSlash, name, attributes);
 

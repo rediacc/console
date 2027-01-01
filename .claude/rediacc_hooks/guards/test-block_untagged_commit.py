@@ -13,6 +13,10 @@ import pathlib
 import subprocess
 import sys
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+
 HERE = pathlib.Path(__file__).resolve().parent
 DISPATCH = str(HERE.parent / "dispatch.py")
 STEM = "block_untagged_commit"
@@ -115,6 +119,19 @@ WRITTEN = [
         WRITTEN_NEEDLE,
     ),
     (
+        # #a43284ad: `$F` may name good.txt, so the stale tagged file is not what the commit carries.
+        "a redirect onto a variable the walk cannot expand",
+        "printf 'feat: x' > $F && git commit -F good.txt -- a",
+        True,
+        WRITTEN_NEEDLE,
+    ),
+    (
+        "CONTROL: an unknown directory, another file name, the -F file still read",
+        "printf 'x' > $D/other.txt && git commit -F good.txt -- a",
+        False,
+        "",
+    ),
+    (
         "CONTROL: an unwritten tagged -F file is read",
         "git commit -F good.txt -- a",
         False,
@@ -190,7 +207,7 @@ def run(command, broken=False, mutant=False, root=REPO, cwd=None, defect=None):
         argv = [sys.executable, "-c", code]
     else:
         argv = [sys.executable, DISPATCH, STEM]
-    proc = subprocess.run(argv, input=payload, capture_output=True, text=True, check=False, env=env)
+    proc = _harness.run(argv, input=payload, capture_output=True, text=True, check=False, env=env)
     if (broken or mutant) and proc.returncode not in (0, 2):
         raise SystemExit("broken-copy runner crashed: %s" % proc.stderr[-800:])
     return proc.returncode != 0, proc.stderr
@@ -317,6 +334,8 @@ def two_trees(record=True):
 
 TT_M, TT_L = two_trees()
 NR_M, NR_L = two_trees(record=False)
+TT_L_SUB = TT_L / "sub"
+TT_L_SUB.mkdir()
 _C = 'git -C %s commit -m "feat: x%s" -- a'
 TWO_TREE_CASES = [
     # (name, command, root, cwd, want_blocked, flips under TWO_TREE_DEFECT)
@@ -355,6 +374,23 @@ TWO_TREE_CASES = [
         False,
     ),
     ("no record: no trailer in the sibling tree", _C % (NR_L, ""), NR_M, None, False, False),
+    # A relative `-C` composes from the cwd, as git composes it (class sweep of 2026-12-02): resolved from the root, `..` from `<landing>/sub` left every repository and the commit was admitted unjudged.
+    (
+        "landing root: -C .. from a subdirectory, no trailer",
+        _C % ("..", ""),
+        TT_L,
+        TT_L_SUB,
+        True,
+        False,
+    ),
+    (
+        "CONTROL landing root: -C .. from the root names no repository",
+        _C % ("..", ""),
+        TT_L,
+        None,
+        False,
+        False,
+    ),
 ]
 _TT_NS: dict[str, object] = {}
 for _line in GUARD.read_text(encoding="utf-8").split("\n"):

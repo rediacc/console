@@ -24,7 +24,7 @@
 {"_key": "default|edge-a restore of the settings file#cad71a50c905f1e1", "err": "\u274c BLOCKED: Cannot delete or restore protected hook files\n", "out": "", "rc": "2"}
 {"_key": "default|edge-a single-quoted variable under a recursive rm#c9eae32d779ddbbe", "err": "\u274c BLOCKED: Cannot delete or restore protected hook files\n", "out": "", "rc": "2"}
 {"_key": "default|edge-a subshell consumer is fed#fe4a5b5944df7ea6", "err": "\u274c BLOCKED: Cannot delete or restore protected hook files\n", "out": "", "rc": "2"}
-{"_key": "default|edge-a tee between the producer and xargs#7fbcbbac3429db5e", "err": "\u274c BLOCKED: Cannot delete or restore protected hook files\n", "out": "", "rc": "2"}
+{"_key": "default|edge-a tee between the producer and xargs#7fbcbbac3429db5e", "err": "BLOCKED: nothing in this command ran, including `tee /tmp/l`.\n\nA pre-bash guard refuses the WHOLE command before its first clause, so none of\nits file writes happened: `tee /tmp/l`. Run them again\nonce the refusal below is answered.\n\n\u274c BLOCKED: Cannot delete or restore protected hook files\n", "intentional": "#04719605: a refusal names the file writes of the command it stopped", "out": "", "rc": "2"}
 {"_key": "default|edge-a variable holding the path#e3644c2ed5199c37", "err": "\u274c BLOCKED: Cannot delete or restore protected hook files\n", "out": "", "rc": "2"}
 {"_key": "default|edge-a wrapper payload is still scanned#81a2aebeafbef26b", "err": "\u274c BLOCKED: Cannot delete or restore protected hook files\n", "out": "", "rc": "2"}
 {"_key": "default|edge-an earlier stage of the pipe feeds xargs too#d0ab0955f2a43c72", "err": "\u274c BLOCKED: Cannot delete or restore protected hook files\n", "out": "", "rc": "2"}

@@ -18,6 +18,7 @@
 
 import { DEFAULTS } from '@rediacc/shared/config';
 import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { PLACE_STATEMENT } from '@rediacc/shared/legal';
 import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
 import { PLAN_LIMITS } from '@rediacc/shared/subscription';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
@@ -32,10 +33,10 @@ import { shellQuote } from '../../utils/shell-quote.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { updateConfigAtPointer } from '../config/synced-write.js';
 import { outputService } from '../core/output.js';
+import { yesGiven } from '../core/request-context.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { accountServerFetch } from './account-client.js';
 import { assertActiveConfigExists } from './active-config-guard.js';
-import { readLocalMachineId } from './client-machine-id.js';
 import { readRemoteMachineId, writeRepoLicense } from './license-machine.js';
 import {
   getConfiguredServerUrl,
@@ -73,7 +74,6 @@ function communityHintVars(): Record<string, string | number> {
   return {
     repoGb: PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb,
     issuances: PLAN_LIMITS.COMMUNITY.maxRepoLicenseIssuancesPerMonth,
-    backupGb: PLAN_LIMITS.COMMUNITY.storageQuotaBytes / 1024 ** 3,
     url: freeLicenseSignupUrl(),
   };
 }
@@ -85,11 +85,28 @@ export function resetFreeLicenseStateForTests(): void {
   serverSignupUrl = undefined;
   chosenServerUrl = undefined;
   requestedRegion = undefined;
+  restoreInheritedRegion();
+}
+
+/** The region the process was launched with, so a cleared flag leaves the environment as it came. */
+const inheritedRegion = process.env.RDC_LICENSE_REGION;
+
+function restoreInheritedRegion(): void {
+  if (inheritedRegion === undefined) delete process.env.RDC_LICENSE_REGION;
+  else process.env.RDC_LICENSE_REGION = inheritedRegion;
 }
 
 /** Record the `--license-region <id>` flag so the free path honours it without every caller threading it. */
 export function setFreeLicenseRegion(regionId: string | undefined): void {
   requestedRegion = regionId;
+  // Also in the environment, as `--accept-terms` is: the licence pre-flight of `repo create` runs in the executor daemon, which inherits the environment it was spawned under and never sees this module state.
+  if (regionId === undefined) restoreInheritedRegion();
+  else process.env.RDC_LICENSE_REGION = regionId;
+}
+
+/** The region the run asked for: the flag in this process, else `RDC_LICENSE_REGION` (the form a daemon inherits). */
+function requestedLicenseRegion(): string | undefined {
+  return requestedRegion ?? (process.env.RDC_LICENSE_REGION || undefined);
 }
 
 /** The account server a FREE licence is issued by and renews at: the run's pick, else the configured one. */
@@ -103,7 +120,7 @@ function freeLicenseSignupUrl(): string {
 }
 
 function autoTakesFree(): boolean {
-  return isAgentEnvironment() || process.env.REDIACC_YES === '1';
+  return isAgentEnvironment() || yesGiven();
 }
 
 /**
@@ -128,7 +145,7 @@ export async function resolveLicenseAuthority(
   if (autoTakesFree()) {
     // The terms come first: an unattended run without `--accept-terms` refuses before any network call.
     await ensureTermsAcceptance();
-    await chooseFreeLicenseRegion(options.region ?? requestedRegion, false);
+    await chooseFreeLicenseRegion(options.region ?? requestedLicenseRegion(), false);
     outputService.warn(
       t('errors.freeLicense.autoTaken', {
         ...communityHintVars(),
@@ -150,7 +167,7 @@ export async function resolveLicenseAuthority(
     ]);
     if (choice === 'free') {
       await ensureTermsAcceptance();
-      await chooseFreeLicenseRegion(options.region ?? requestedRegion, true);
+      await chooseFreeLicenseRegion(options.region ?? requestedLicenseRegion(), true);
       chosenAuthority = 'free';
       return 'free';
     }
@@ -237,12 +254,9 @@ export async function issueFreeRepoLicense(
   const termsAcceptance = await ensureTermsAcceptance();
   return withSharedOrPooledSftp(
     sharedSftp,
-    sftpConfigForMachine(machine, sshPrivateKey),
+    sftpConfigForMachine(machine, sshPrivateKey, machineName),
     async (sftp) => {
-      const [machineId, clientMachineId] = await Promise.all([
-        readRemoteMachineId(sftp, remoteRenetPath),
-        readLocalMachineId(),
-      ]);
+      const machineId = await readRemoteMachineId(sftp, remoteRenetPath);
       const { license, signupUrl } = await accountServerFetch<{
         license: unknown;
         signupUrl?: string;
@@ -252,13 +266,14 @@ export async function issueFreeRepoLicense(
         serverUrl: freeLicenseServerUrl(),
         body: {
           machineId,
-          clientMachineId,
           repositoryGuid: params.repositoryGuid,
           grandGuid: params.grandGuid,
           kind: params.kind,
           requestedSizeGb: params.requestedSizeGb,
           datastoreId: params.datastoreId,
           termsAcceptance,
+          // Every version this rdc accepts or finds cached was asked together with this statement (`noticeFor` in terms.ts).
+          placeStatement: PLACE_STATEMENT.version,
         },
       });
       if (signupUrl) serverSignupUrl = signupUrl;

@@ -1,6 +1,6 @@
 ---
 title: "Autostart & Wiederherstellung"
-description: "Wie Autostart funktioniert, der periodische Reconciler, der Repositories nach dem Start wiederherstellt, und wie man den Wiederherstellungsstatus prüft."
+description: "Wie Autostart Repositories beim Booten hochfährt, wie der periodische Reconciler Repositories wiederherstellt, die später ausfallen, und wie man den Wiederherstellungszustand prüft."
 category: "Guides"
 tags:
   - operations
@@ -8,122 +8,73 @@ tags:
 subcategory: operations
 order: 5
 language: de
-sourceHash: "0a87131bd0d87a34"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Autostart & Wiederherstellung
 
-Repositories mit aktiviertem Autostart starten beim Boot automatisch auf. Sollte eines später ausfallen, bringt es der periodische Reconciler wieder zurück. Keine Aufforderungen. Kein manueller Neustart.
-
-Informationen zum Aktivieren oder Deaktivieren von Autostart für ein Repository finden Sie unter [Dienste: Autostart beim Start](/de/docs/services#autostart-on-boot).
+Repositories mit aktiviertem Autostart kommen beim Booten von selbst hoch. Fällt eines danach aus, holt es ein periodischer Reconciler zurück, ohne Abfrage und ohne manuellen Neustart. Das Aktivieren und Deaktivieren von Autostart beschreibt [Dienste: Autostart beim Booten](/de/docs/services-autostart).
 
 ## Wie Autostart funktioniert
 
-Wenn Sie Autostart für ein Repository aktivieren, generiert Rediacc eine 256-Byte-LUKS-Schlüsseldatei und fügt sie dem LUKS-Slot 1 des verschlüsselten Volumes hinzu. Die Schlüsseldatei wird gespeichert unter:
+Beim Aktivieren von Autostart wird dem verschlüsselten Volume des Repositorys eine zufällige Schlüsseldatei als zweite Entsperrmethode hinzugefügt, sodass die Maschine es ohne den Datenträgerschlüssel einbindet. Der Datenträgerschlüssel funktioniert unverändert weiter. Beim Booten bindet die Unit `rediacc-autostart.service` jedes Autostart-Repository ein, startet seinen Docker-Daemon und führt den Rediaccfile-Hook `up()` aus. Beim Herunterfahren führt sie `down()` aus, stoppt Docker und schließt die Volumes.
 
-```
-{datastore}/.credentials/keys/{guid}.key
-```
+> **Sicherheitshinweis:** Die Schlüsseldatei öffnet das Repository ohne den Datenträgerschlüssel. Jeder mit Root-Rechten auf der Maschine kann Autostart-Repositories einbinden. Wägen Sie das gegen das Bedrohungsmodell ab, bevor Sie Autostart für sensible Repositories aktivieren.
 
-Dadurch kann die Maschine das Repository einbinden, ohne nach der Passphrase zu fragen. LUKS-Slot 0 (Ihre Passphrase) wird nicht verändert.
+Repositories, die vor dem schnellen Schlüsseldatei-Entsperren angelegt wurden, zahlen bei jedem Einbinden eine Schlüsselableitung von mehreren Sekunden. Sie umzustellen ist eine Aufgabe des Operators auf der Maschine, bei ausgehängtem Repository.
 
-Der Schlüsseldatei-Slot verwendet den schnellen PBKDF2-KDF: Eine 256-Byte-Zufallsschlüsseldatei bringt ihre eigene Sicherheitsmarge mit, sodass ein speicherintensiver KDF nur Einbindungslatenz hinzufügen würde, ohne den Schutz zu erhöhen. Das Einbinden dauert deutlich unter einer Sekunde. Repositories, die vor dieser Optimierung erstellt wurden, zahlen noch die mehrere Sekunden lange Argon2id-Ableitung pro Einbindung; sie lassen sich an Ort und Stelle konvertieren (Repository ausgehängt) mit dem Operator-Befehl `renet repository kdf-migrate --name <guid>` auf der Maschine. Slot 0 behält Argon2id, die richtige Wahl für eine menschliche Passphrase.
+## Der periodische Reconciler
 
-Beim Start liest ein einmaliger systemd-Dienst namens `rediacc-autostart.service` die Liste der Autostart-aktivierten Repositories, bindet jedes mit seiner Schlüsseldatei ein, startet den repository-eigenen Docker-Daemon und führt den `up()`-Hook der Rediaccfile aus. Beim Herunterfahren führt der Dienst `down()` aus, stoppt Docker und schließt die LUKS-Volumes.
+Der Boot-Autostart läuft einmal pro Boot, und der Router-Watchdog startet nur Container innerhalb eines eingebundenen Repositorys mit laufendem Docker-Daemon neu. Den Rest deckt der Reconciler ab. Die Unit `rediacc-autostart-reconcile.timer` feuert etwa alle 3 Minuten und prüft jedes Autostart-Repository:
 
-> **Sicherheitshinweis:** Die Schlüsseldatei ermöglicht Root-Zugriff auf das Repository ohne Passphrase. Jeder mit Root-Zugriff auf den Server kann Autostart-aktivierte Repositories einbinden. Prüfen Sie dies anhand Ihres Bedrohungsmodells, bevor Sie Autostart für sensible Repos aktivieren.
+1. Ist das Volume eingebunden?
+2. Läuft sein Docker-Daemon?
+3. Laufen seine Dienste?
 
-## Die Wiederherstellungslücke
+Schlägt eine Prüfung fehl, bindet der Reconciler das Volume ein, startet den Daemon und führt `up()` aus, jeweils mit der Schlüsseldatei. Gesunde Repositories, Repositories, die einem laufenden [Cold-Backup](/de/docs/backup-restore-cold) gehören, und Repositories in ihrem Back-off-Fenster werden übersprungen.
 
-Der Boot-Autostart läuft genau einmal pro Start. Der Router-Watchdog, der danach kontinuierlich läuft, startet nur *Container innerhalb eines bereits laufenden Repos mit einem laufenden Docker-Daemon* neu. Er kann ein LUKS-Volume nicht neu einbinden oder einen per-Netzwerk-Docker-Daemon neu starten, der gestoppt wurde.
+| Ebene | Behandelt |
+|-------|---------|
+| Router-Watchdog | Einen Container, der in einem gesunden Repository abgestürzt ist |
+| Reconciler | Ein Repository, dessen Volume oder Docker-Daemon verschwunden ist |
 
-Das bedeutet: Wenn das LUKS-Volume eines Repositories ausgehängt wird oder sein Docker-Daemon nach dem Serverstart stoppt, wird weder der Boot-Dienst noch der Watchdog es wiederherstellen. Vor dem Reconciler blieb ein Repo in diesem Zustand ausgefallen, bis ein Operator eingriff.
+## Back-off und Fehlermarkierungen
 
-## Periodischer Reconciler
+Ein Repository, das sich nicht wiederherstellen lässt, wird mit wachsenden Abständen erneut versucht.
 
-Der systemd-Timer `rediacc-autostart-reconcile.timer` feuert ungefähr alle 3 Minuten und führt `renet repository reconcile` aus. Für jedes Autostart-aktivierte Repository prüft der Reconciler drei Dinge:
-
-1. Ist das LUKS-Volume eingebunden?
-2. Läuft der per-Netzwerk-Docker-Daemon?
-3. Sind die Dienste des Repositories aktiv?
-
-Schlägt eine Prüfung fehl, stellt der Reconciler das Repository mithilfe seiner Schlüsseldatei wieder her: Er bindet das Volume ein, startet den Docker-Daemon und führt `up()` aus. Eine Passphrase ist nicht erforderlich.
-
-Repositories, die gesund sind, gerade von einem Cold-Backup-Lauf belegt werden oder sich innerhalb ihres Backoff-Fensters befinden, werden übersprungen.
-
-### Backoff und persistente Fehlermarkierungen
-
-Ein Repository, das nicht wiederhergestellt werden kann, wiederholt den Versuch nicht sofort bei jedem Tick. Der Reconciler verwendet exponentielles Backoff:
-
-| Fehleranzahl | Wartezeit bis nächstem Versuch |
-|--------------|-------------------------------|
+| Anzahl Fehlschläge | Wartezeit vor dem nächsten Versuch |
+|---------------|------------------------------|
 | 1 | 1 Minute |
 | 2 | 2 Minuten |
 | 3 | 5 Minuten |
 | 4 | 15 Minuten |
-| 5+ | 30 Minuten, dann 60 Minuten |
+| 5 | 30 Minuten |
+| 6 und mehr | 60 Minuten |
 
-Nach 5 aufeinanderfolgenden Fehlern schreibt der Reconciler eine dauerhafte Markierungsdatei unter:
+Nach 5 aufeinanderfolgenden Fehlschlägen schreibt der Reconciler eine Markierungsdatei und protokolliert einen Fehler. Die Markierung übersteht die Log-Rotation und bedeutet, dass das Repository die Aufmerksamkeit des Operators braucht. Die automatische Wiederherstellung läuft weiter, mit einem Versuch alle 60 Minuten. Eine erfolgreiche Wiederherstellung entfernt die Markierung.
 
-```
-/var/lib/rediacc/reconcile/failed/{guid}
-```
+Häufige Ursachen:
 
-Diese Datei überlebt Log-Rotation. Ihre Existenz bedeutet, dass das Repository Operatoren-Eingriff erfordert. Der Reconciler protokolliert den Fehler auf Fehlerebene und stellt keine automatischen Wiederherstellungsversuche mehr für dieses Repository an, bis die Markierung gelöscht wird.
+- Eine nicht vertrauenswürdige oder abgelaufene Repository-Lizenz.
+- Eine gelöschte Schlüsseldatei, wodurch es ohne den Datenträgerschlüssel keinen Weg zum Einbinden gibt.
+- Ein defektes Rediaccfile, etwa mit Syntaxfehler oder einem `up()`, das immer fehlschlägt.
 
-Häufige Ursachen für persistente Wiederherstellungsfehler:
-
-- **Nicht vertrauenswürdige oder abgelaufene Repo-Lizenz**: die Lizenzprüfung läuft vor `up()`.
-- **Fehlende Schlüsseldatei**: wurde die Schlüsseldatei unter `{datastore}/.credentials/keys/{guid}.key` gelöscht, kann der Reconciler das Volume ohne Passphrase nicht einbinden.
-- **Defektes Rediaccfile**: ein Syntaxfehler oder ein `up()`-Hook, der immer mit einem Fehlercode beendet wird.
-
-### Verhältnis zum Router-Watchdog
-
-Der Reconciler und der Router-Watchdog behandeln verschiedene Fehlerebenen und sind darauf ausgelegt, sich zu ergänzen:
-
-| Ebene | Was behandelt wird |
-|-------|-------------------|
-| **Router-Watchdog** | Container-Neustarts innerhalb eines laufenden, eingebundenen Repos mit einem aktiven Docker-Daemon |
-| **Reconciler (`rediacc-autostart-reconcile.timer`)** | Repository-Wiederherstellung: LUKS neu einbinden, Docker-Daemon neu starten, `up()` erneut ausführen |
-
-Fällt ein einzelner Container in einem gesunden Repo aus, behandelt der Watchdog dies. Stoppt der gesamte Repo-Daemon, behandelt der Reconciler dies.
-
-## Wiederherstellungsstatus prüfen
-
-### Status von Timer und Dienst
+## Wiederherstellung prüfen
 
 ```bash
-systemctl status rediacc-autostart-reconcile.timer
 systemctl list-timers rediacc-autostart-reconcile.timer
-```
-
-### Reconciler-Protokolle
-
-```bash
-journalctl -u rediacc-autostart-reconcile.service
 journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
-```
-
-### Persistente Fehlermarkierungen
-
-Repositories mit dauerhaften Fehlermarkierungen auflisten:
-
-```bash
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Jeder Dateiname ist eine Repository-GUID. Gleichen Sie diese mit `rdc repo list` ab, um GUIDs auf Repository-Namen abzubilden.
-
-Um eine Markierung nach Behebung des zugrundeliegenden Problems zu löschen, löschen Sie die Datei:
+Jede Markierungsdatei ist nach einer Repository-GUID benannt. Ordnen Sie sie mit `rdc repo list` einem Namen zu. Nach dem Beheben der Ursache folgt der nächste Versuch innerhalb von 60 Minuten. Um es schon beim nächsten Timer-Lauf erneut zu versuchen, löschen Sie die Markierung und die gespeicherte Wartezeit:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/{guid}
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
-Der Reconciler versucht beim nächsten Timer-Tick erneut die Wiederherstellung.
+## Verwandte Themen
 
-## Verwandte Seiten
-
-- [Dienste: Autostart beim Start](/de/docs/services#autostart-on-boot): Autostart aktivieren und deaktivieren, Schlüsseldateiverwaltung
-- [Backup & Wiederherstellung](/de/docs/backup-restore): Interaktion von Cold-Backup mit laufenden Diensten
+- [Dienste: Autostart beim Booten](/de/docs/services-autostart)
+- [Backup & Wiederherstellung](/de/docs/backup-restore)

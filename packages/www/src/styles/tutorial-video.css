@@ -37,6 +37,12 @@
   aspect-ratio: 16 / 9;
 }
 
+/* In full screen the picture takes the whole screen and stands in its middle. The page-wide `video { height: auto }`
+   beats the skin's own height: an upright phone showed the picture at the top, and one held sideways cut it off. */
+.tvp-root:not(.tvp-root--below) .tvp-skin:fullscreen video {
+  height: 100%;
+}
+
 /* The skin sets no aspect ratio of its own; the portrait cut needs the same
    9:16 on the skin root as on .tvp-root or the file letterboxes. */
 .tvp-root--portrait .media-skin {
@@ -53,17 +59,27 @@
 
 /* The skin renders captions with the BROWSER's cue renderer. Our .tvp-caption
  * overlay draws the same text with per-word highlighting, so the native one is
- * hidden or every line shows twice. The player sets data-tvp-native-fs on the
- * video between webkitbeginfullscreen and webkitendfullscreen (iOS), where the
- * native renderer is the only caption left. The subtitles track stays loaded so
- * the skin's CC button and the textTracks state keep working. */
-.tvp-root .media-skin video:not([data-tvp-native-fs])::cue {
+ * hidden wherever that overlay is, or every line shows twice. A film without a
+ * words sidecar has no overlay and keeps the browser's captions. The player
+ * sets data-tvp-native-fs on the video between webkitbeginfullscreen and
+ * webkitendfullscreen (iOS), where the native renderer is the only caption
+ * left. The subtitles track stays loaded so the skin's CC button and the
+ * textTracks state keep working. */
+.tvp-root:has(.tvp-caption) .media-skin video:not([data-tvp-native-fs])::cue {
   opacity: 0;
   background: transparent;
 }
 
-.tvp-root .media-skin video:not([data-tvp-native-fs])::-webkit-media-text-track-container {
+.tvp-root:has(.tvp-caption)
+  .media-skin
+  video:not([data-tvp-native-fs])::-webkit-media-text-track-container {
   display: none;
+}
+
+/* The browser's own size is a share of the picture's height: about 10px on a
+ * phone, and on a large screen two lines cover the words in the picture. */
+.tvp-root:not(:has(.tvp-caption)) .media-skin video::cue {
+  font-size: clamp(0.875rem, 1.7vw, 1.75rem);
 }
 
 .tvp-caption {
@@ -142,6 +158,79 @@
   }
 }
 
+/* THE SUBTITLES BELOW THE PICTURE (the player's `subtitles="below"`): a film whose picture has words in the language it
+ * speaks, on a page in another one. The strip is part of the skin, so full screen has it too, and what the skin lays
+ * over the picture ends where the picture does. Its height comes from where the film plays (video-theater.css). */
+.tvp-root--below,
+.tvp-root--below .tvp-skin {
+  aspect-ratio: auto;
+}
+
+.tvp-root--below .tvp-skin {
+  height: auto;
+  padding-bottom: var(--tvp-caption-strip);
+}
+
+.tvp-root--below .tvp-skin video {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.tvp-root--below.tvp-root--portrait .tvp-skin video {
+  aspect-ratio: 9 / 16;
+}
+
+/* In a narrow window the bar's buttons are placed one by one, not as a part of the bar. */
+.tvp-root--below .tvp-skin > :not(video, .tvp-caption, .media-popup),
+.tvp-root--below .video-controls-compact-primary {
+  margin-bottom: var(--tvp-caption-strip);
+}
+
+/* The skin gives its poster a height, which would win over the margin. */
+.tvp-root--below .tvp-skin > .media-poster {
+  height: auto;
+}
+
+/* Full screen: the picture and the line are one block in the middle, so on an upright phone the line stays with it. */
+.tvp-root--below .tvp-skin:fullscreen {
+  --tvp-picture: 16 / 9;
+  height: 100%;
+  padding-bottom: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+
+.tvp-root--below.tvp-root--portrait .tvp-skin:fullscreen {
+  --tvp-picture: 9 / 16;
+}
+
+.tvp-root--below .tvp-skin:fullscreen video {
+  width: min(100vw, calc((100vh - var(--tvp-caption-strip)) * var(--tvp-picture)));
+}
+
+.tvp-root--below .media-skin .tvp-caption--below,
+.tvp-root--below .media-skin[data-controls-visible] .tvp-caption--below,
+.tvp-root--below .media-skin:fullscreen .tvp-caption--below,
+.tvp-root--below .media-skin:fullscreen[data-controls-visible] .tvp-caption--below {
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--tvp-caption-strip);
+  display: grid;
+  place-items: center;
+  padding: 0 var(--space-3);
+  background: none;
+  font-size: var(--tvp-caption-size);
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+.tvp-root--below .media-skin:fullscreen .tvp-caption--below {
+  position: static;
+  transform: none;
+}
+
 /* Language picker row above the player.
  *
  * It sits OUTSIDE .tvp-root on purpose. .tvp-root is a 16/9 box with
@@ -156,6 +245,14 @@
   margin: 0;
 }
 
+/* Picture-in-picture OFF (TutorialVideoPlayer's `pictureInPicture="off"`: the video dialogs in Firefox, see
+ * utils/picture-in-picture.ts). The skin decides its PiP button from the API alone and ignores the <video>'s
+ * `disablepictureinpicture`, so in Firefox 162, which has the API, the button would stay and its request would be
+ * refused. Hidden here instead; the inline players never get the class. */
+.tvp-shell--no-pip .media-pip-button {
+  display: none;
+}
+
 .tvp-toolbar {
   display: flex;
   align-items: center;
@@ -165,8 +262,16 @@
   color: var(--color-text-muted);
 }
 
-.tvp-toolbar-icon {
+/* A globe. Drawn here and not in the script, which loads with every video. */
+.tvp-toolbar::before {
+  content: '';
   flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3c-2.5 3-2.5 15 0 18M12 3c2.5 3 2.5 15 0 18M3 12h18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 /* The language picker INSIDE the player frame, top-right, over the video.

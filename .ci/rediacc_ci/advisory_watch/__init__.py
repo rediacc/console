@@ -1,0 +1,1 @@
+"""The advisory watch: an AI session or a person regularly looks at the public lists of security holes, works each new item off and drafts entries (agent/plans/PLAN-advisory-watch.md). `./run.sh advisory` is `cli`; the freshness check is `rediacc_ci.quality.advisory_watch`."""

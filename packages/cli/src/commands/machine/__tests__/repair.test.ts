@@ -6,6 +6,7 @@
 import type { HealthFinding } from '@rediacc/shared/services/machine/findings';
 import { withFix } from '@rediacc/shared/services/machine/findings';
 import { describe, expect, it, vi } from 'vitest';
+import { inMaintenanceWindow, parseMaintenanceWindow } from '../maintenance-window.js';
 
 vi.mock('../../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), error: vi.fn(), warn: vi.fn(), print: vi.fn() },
@@ -19,9 +20,7 @@ vi.mock('../../../services/machine/machine-connection.js', () => ({
 
 const {
   FIX_HANDLERS,
-  inMaintenanceWindow,
   realDeps,
-  parseMaintenanceWindow,
   repairExitCode,
   repoRepairOutcome,
   runMachineRepair,
@@ -75,6 +74,7 @@ function fakeMachine(
         opts.snapshotOk === false ? { ok: false, detail: 'no store' } : { ok: true }
       );
     },
+    whyLeft: () => Promise.resolve(undefined),
     journal: (_m, a) => {
       journal.push(`${a.code}:${a.result}`);
       return Promise.resolve();

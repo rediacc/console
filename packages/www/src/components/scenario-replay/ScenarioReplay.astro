@@ -1,0 +1,59 @@
+---
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import '../../styles/scenario-replay.css';
+import { replayLabels } from './labels';
+import { renderReplay } from './render';
+import type { ScenarioTranscript } from './types';
+
+interface Props {
+  transcript: ScenarioTranscript;
+  lang?: Language;
+  /** The real duration of the recorded run in seconds, printed when the reveal runs faster than the run. */
+  durationSeconds?: number;
+}
+
+const { transcript, lang = 'en', durationSeconds } = Astro.props;
+const { t } = createTranslator(lang);
+const labels = replayLabels(t);
+const html = renderReplay(transcript, labels);
+const total = transcript.messages.length;
+---
+
+<div class="scenario-replay" data-total={total} data-record-id={transcript.envelope.recordId}>
+  <div set:html={html} />
+  <div class="sr-controls" hidden>
+    <button type="button" class="sr-next" data-label={labels.revealNext}>{labels.revealNext}</button>
+    <button type="button" class="sr-all">{labels.revealAll}</button>
+    <span class="sr-progress" data-template={t('scenarioReplay.stepOf', { current: '{c}', total: '{t}' })} aria-live="polite"></span>
+    {durationSeconds !== undefined && (
+      <span class="sr-duration">{labels.duration(String(Math.round(durationSeconds)))}</span>
+    )}
+  </div>
+</div>
+
+<script>
+  // Progressive reveal: without script every step stays visible, which is the static replay.
+  for (const root of document.querySelectorAll<HTMLElement>('.scenario-replay')) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-sr-step]')];
+    const controls = root.querySelector<HTMLElement>('.sr-controls');
+    const next = root.querySelector<HTMLButtonElement>('.sr-next');
+    const all = root.querySelector<HTMLButtonElement>('.sr-all');
+    const progress = root.querySelector<HTMLElement>('.sr-progress');
+    if (!controls || !next || !all || !progress || steps.length < 2) continue;
+    let shown = 1;
+    const paint = () => {
+      steps.forEach((s, i) => s.toggleAttribute('hidden', i >= shown));
+      progress.textContent = (progress.dataset.template ?? '')
+        .replace('{c}', String(shown))
+        .replace('{t}', String(steps.length));
+      const done = shown >= steps.length;
+      next.disabled = done;
+      all.disabled = done;
+    };
+    next.addEventListener('click', () => { shown = Math.min(shown + 1, steps.length); paint(); });
+    all.addEventListener('click', () => { shown = steps.length; paint(); });
+    controls.hidden = false;
+    paint();
+  }
+</script>

@@ -1,6 +1,6 @@
 ---
 title: دليل إعداد Claude Code
-description: دليل خطوة بخطوة لتهيئة Claude Code لإدارة بنية Rediacc التحتية بشكل مستقل.
+description: دليل خطوة بخطوة لضبط Claude Code لإدارة بنية Rediacc التحتية بشكل مستقل.
 category: Guides
 tags:
   - ai-agents
@@ -8,99 +8,72 @@ tags:
 subcategory: ai-agents
 order: 31
 language: ar
-sourceHash: "2c925f7e46d63e9a"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "3202010b720b586d"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-يعمل Claude Code بشكل أصلي مع Rediacc من خلال أداة `rdc` CLI. يغطي هذا الدليل الإعداد والأذونات وسير العمل الشائعة.
+يعمل Claude Code مع Rediacc عبر أداة `rdc` في سطر الأوامر. يمنحه ملف المشروع الأوامر والقواعد مرة واحدة، ويتعرّف CLI على Claude Code بوصفه وكيلاً ويطبّق [ضوابط الوكلاء](/ar/docs/ai-agents-safety): التغييرات الحساسة تتطلب `--current`، ويُرفض `rdc config edit`، وتبقى المستودعات الكبرى مغلقة ما لم يوافق إنسان.
 
-## الإعداد السريع
+## الإعداد
 
-1. ثبّت أداة CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. انسخ [قالب AGENTS.md](/ar/docs/agents-md-template) إلى جذر مشروعك كملف `CLAUDE.md`
-3. ابدأ Claude Code في مجلد المشروع
+1. ثبّت CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`.
+2. انسخ [قالب AGENTS.md](/ar/docs/agents-md-template) إلى جذر المشروع باسم `CLAUDE.md`.
+3. شغّل Claude Code في مجلد المشروع. يقرأ `CLAUDE.md` عند البدء ويحتفظ به كسياق.
 
-يقرأ Claude Code ملف `CLAUDE.md` عند بدء التشغيل ويستخدمه كسياق دائم لجميع التفاعلات.
-
-## تهيئة CLAUDE.md
-
-ضع هذا الملف في جذر مشروعك. راجع [قالب AGENTS.md](/ar/docs/agents-md-template) الكامل للحصول على النسخة الكاملة. الأقسام الرئيسية:
+يحتاج `CLAUDE.md` الأدنى إلى العمليات الشائعة وثلاث قواعد:
 
 ```markdown
 # Rediacc Infrastructure
 
 ## CLI Tool: rdc
-
-### Common Operations
 - Status: rdc machine status <machine> -o json
-- Deploy: rdc repo up <repo>@<machine> --yes
 - Containers: rdc machine status <machine> --containers -o json
 - Health: rdc machine health <machine> -o json
-- SSH: rdc term connect <machine> [repo]
+- Deploy: rdc repo up <repo>@<machine> --yes
+- Shell: rdc term connect <repo>@<machine>
 
-### Rules
-- Always use --output json when parsing output
-- Always use --yes for automated confirmations
+## Rules
+- Use --output json when parsing output
+- Use --yes for automated confirmations
 - Use --dry-run before destructive operations
 ```
 
-## أذونات الأدوات
+## التصريح المسبق بالأوامر للقراءة فقط
 
-سيطلب Claude Code إذنًا لتشغيل أوامر `rdc`. يمكنك التفويض المسبق للعمليات الشائعة بإضافتها إلى إعدادات Claude Code الخاصة بك:
+يطلب Claude Code الإذن قبل تشغيل `rdc`. لتجاوز الطلب في فحوص القراءة فقط، اسمح بهذه الأنماط في إعدادات Claude Code:
 
-- السماح بـ `rdc machine status *`, فحوصات الحالة للقراءة فقط
-- السماح بـ `rdc machine status * --containers`, عرض الحاويات
-- السماح بـ `rdc machine health *`, فحوصات السلامة
-- السماح بـ `rdc repo list`, عرض المستودعات
+- `rdc machine status *`
+- `rdc machine health *`
+- `rdc repo list`
 
-بالنسبة للعمليات المدمرة (`rdc repo up`، `rdc repo delete`)، سيطلب Claude Code دائمًا التأكيد ما لم تفوضها صراحةً.
+اترك `rdc repo up` و`rdc repo delete` خارج القائمة ليسأل Claude Code في كل مرة.
 
-## أمثلة سير العمل
+## أمثلة على المهام
 
-### فحص حالة البنية التحتية
+فحص جهاز: اطلب حالة `prod-1`. يشغّل Claude Code الأمر `rdc machine status prod-1 -o json` ويقرأ الجهاز والمستودعات والحاويات والخدمات.
 
-```
-You: "What's the status of prod-1?"
+نشر مستودع:
 
-Claude Code runs: rdc machine status prod-1 -o json
-→ Shows machine status, repositories, containers, services
-```
+1. اطلب نشر `mail` على `prod-1`.
+2. يعاين Claude Code النتيجة بالأمر `rdc repo up mail@prod-1 --dry-run -o json`.
+3. بعد الموافقة يشغّل `rdc repo up mail@prod-1 --yes`.
 
-### نشر مستودع
+تشخيص حاوية غير سليمة:
 
-```
-You: "Deploy the mail repo to prod-1"
+1. يسرد Claude Code حالات الحاويات بالأمر `rdc machine status prod-1 --containers -o json --fields name,status,repository`.
+2. يقرأ أحدث السجلات بالأمر `rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50`.
 
-Claude Code runs: rdc repo up mail@prod-1 --dry-run -o json
-→ Shows what would happen
-Claude Code runs: rdc repo up mail@prod-1 --yes
-→ Deploys the repository
-```
-
-### تشخيص مشاكل الحاويات
-
-```
-You: "Why is the nextcloud container unhealthy?"
-
-Claude Code runs: rdc machine status prod-1 --containers -o json --fields name,status,repository
-→ Lists container states
-Claude Code runs: rdc term prod-1 -c "docker logs nextcloud-app --tail 50"
-→ Checks recent logs
-```
-
-### مزامنة الملفات
-
-```
-You: "Upload the local config to the mail repo"
-
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config --dry-run
-→ Shows files that would be synced
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config
-→ Syncs the files
-```
+مزامنة الملفات: يعاين `rdc repo sync upload mail@prod-1 --local ./config --dry-run` النتيجة، وينقل الأمر نفسه دون `--dry-run` الملفات فعلاً.
 
 ## نصائح
 
-- يكتشف Claude Code تلقائيًا بيئة non-TTY ويتحول إلى مخرجات JSON, لا حاجة لتحديد `-o json` في معظم الحالات
-- استخدم `rdc --help-all` لتمكين Claude Code من اكتشاف جميع الأوامر المتاحة
-- يساعد علم `--fields` في تقليل استخدام نافذة السياق عندما تحتاج فقط إلى بيانات محددة
+- يعمل Claude Code بلا طرفية، فالمخرجات JSON أصلاً و`-o json` اختياري.
+- يتيح `rdc --help-all` لـ Claude Code اكتشاف كل الأوامر.
+- يُبقي `--fields` استهلاك السياق منخفضاً عندما تهمّ بعض المفاتيح فقط.
+- عندما يفشل شرط مسبق، ينقل Claude Code إلى المستخدم الأمر الموجود في الحقل `next.options[].run` من الخطأ.
+
+## ذات صلة
+
+- [سلامة وكلاء الذكاء الاصطناعي](/ar/docs/ai-agents-safety)
+- [إعداد خادم MCP](/ar/docs/ai-agents-mcp)
+- [مرجع مخرجات JSON](/ar/docs/ai-agents-json-output)

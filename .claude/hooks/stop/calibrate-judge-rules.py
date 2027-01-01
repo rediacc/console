@@ -248,13 +248,14 @@ def sweep_extra(fixset):
 # exactly the lines that make a green mean something.
 SHAPE_CASES = [
     (
-        "the assertion closure, 12 files, 8 byte-identical",
+        "the assertion closure, copied byte for byte by three gates",
         "fire",
         [
             # RE-DERIVED 2026-09-24 by `grep -n 'const check = (name'` on each file, after a live run MISSED this fixture: all three lines had drifted, and :235 in anchor-integrity had become a locale error message, so the model was judging a sentence rather than the closure.
-            "scripts/gates/check-anchor-integrity.ts:244",
-            "scripts/gates/check-hydration-clean.ts:206",
-            "scripts/gates/check-layout-overflow.ts:265",
+            # REPOINTED 2026-12-23: all three earlier files (check-anchor-integrity, check-hydration-clean, check-layout-overflow) now import `controlRecorder` from scripts/lib/controls.ts, so the shape was gone from them and the offline MIRROR below, which needs copies that do NOT import that module, went silent. These three still carry the closure byte for byte and import nothing from controls.ts.
+            "scripts/gates/check-docs-browse-invariants.ts:147",
+            "scripts/gates/check-docs-copy-units.ts:119",
+            "scripts/gates/check-video-player-invariants.ts:237",
         ],
     ),
     # THE MKTEMP+TRAP FIRE FIXTURE WAS REMOVED 2026-09-24, the second fixture in this file retired rather than guessed again. All three of its files (test-autopilot-breakpoint-alignment.sh, test-generate-tag-inputs.sh, test-gate-anti-vacuity.sh) were ported to Python under .ci/rediacc_ci/tests/gates/ and deleted, so the live run's model correctly answered "instances do not exist". The last bash suite that carried a hand-rolled `mktemp -d` + `trap` pair (test-toolchain.sh) and the `with_temp_dir` helper it sat beside (test-helpers.sh) are ported and deleted too, so no live instance remains. Build any replacement from the counter's own output, as the note below already says.
@@ -350,7 +351,7 @@ def selftest():
     """
     root = str(pathlib.Path(__file__).resolve().parents[3])
     run_gate = _shape_case("CONTROL: run_gate has three incompatible return contracts")
-    closure = _shape_case("the assertion closure, 12 files, 8 byte-identical")
+    closure = _shape_case("the assertion closure, copied byte for byte by three gates")
 
     def sd(harness, verdict="already"):
         return {

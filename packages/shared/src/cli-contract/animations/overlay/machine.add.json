@@ -1,0 +1,72 @@
+{
+  "command": "machine add",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "register",
+      "titleKey": "console.animations.machine.add.steps.register.title",
+      "detailKey": "console.animations.machine.add.steps.register.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "scan-keys",
+      "titleKey": "console.animations.machine.add.steps.scan-keys.title",
+      "detailKey": "console.animations.machine.add.steps.scan-keys.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "<name>",
+      "required": true
+    },
+    "ip": {
+      "from": "args",
+      "path": "--ip",
+      "required": true
+    },
+    "user": {
+      "from": "args",
+      "path": "--user",
+      "required": true
+    },
+    "port": {
+      "from": "args",
+      "path": "--port",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.machine.add.end.succeeded.badge",
+      "summaryKey": "console.animations.machine.add.end.succeeded.summary",
+      "next": "machine setup {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.machine.add.end.failed.summary",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "addExistingMachine writes the config record and scans host keys inline; neither emits step_start or step_done, and the host-key scan failure is a warning that leaves the run succeeded without pinned keys (packages/cli/src/services/machine/add-existing.ts:39-65).",
+    "A served run carries only the request legs (account, routing, executor_admit); the command itself is local to the config file, so there is no machine place and no real progress."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/machine/add-existing.ts:39",
+      "packages/cli/src/services/machine/add-existing.ts:52",
+      "packages/cli/src/commands/machine/add.ts:219",
+      "packages/cli/src/services/serve/request-timing.ts:55"
+    ]
+  }
+}

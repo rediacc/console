@@ -1,0 +1,57 @@
+---
+title: "Uw eerste server toevoegen"
+description: "Registreer uw eerste server met rdc, richt hem in en begrijp hoe rdc samenwerkt met de Rediacc-agent op de server."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: nl
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: uw eerste server toevoegen](/assets/tutorials/tutorial-add-server.cast)
+
+# Uw eerste server toevoegen
+
+Twee tools: `rdc` op uw laptop, de Rediacc-agent op de server. Dat is de hele architectuur van Rediacc. Voordat u een server toevoegt, ziet u hier hoe ze verbinding maken.
+
+## Waarom twee tools?
+
+![rdc op de laptop, de Rediacc-agent op de server, SSH ertussen](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** is de CLI op uw laptop. Hier typt u opdrachten.
+- **De Rediacc-agent** draait op de server. Hij verzorgt versleuteling, Docker en isolatie.
+
+Als u lokaal een opdracht uitvoert, maakt `rdc` verbinding via SSH en voert de bijbehorende bewerking op de server uit. U logt nooit met de hand via SSH in op uw servers. `rdc` doet dat voor u.
+
+## Stap 1: de server registreren
+
+<TutorialStep number={1} />
+
+`rdc config init` is niet nodig. Het configuratiebestand wordt automatisch aangemaakt bij het eerste gebruik, en `rdc` valt terug op uw standaardsleutel in `~/.ssh`. De keuze van sleutels is bewust minimaal. Heeft u agent forwarding of een jump host nodig, stel die dan zoals gewoonlijk in `~/.ssh/config` in; `rdc` neemt ze over.
+
+## Stap 2: de server inrichten
+
+<TutorialStep number={2} />
+
+De server is klaar om repository's te hosten.
+
+## Waar de configuratie staat
+
+De CLI bewaart alles in `~/.config/rediacc/rediacc.json`, één gewoon JSON-bestand:
+
+<TutorialStep number={3} />
+
+Dit ene bestand bevat uw machines, SSH-sleutel en schijfsleutels. Kopieer het naar een andere laptop en u kunt dezelfde servers vanaf daar aansturen.
+
+## Meerdere configuraties
+
+U kunt meerdere configuraties bijhouden, één per omgeving (productie, staging, dev), en ertussen wisselen met de optie `--config` bij elke opdracht. Zie [meerdere configuraties instellen](/nl/docs/setup#multiple-configs).
+
+---
+
+Volgende: [Uw eerste repository aanmaken](/nl/docs/tutorial-create-repo).

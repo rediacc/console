@@ -1,6 +1,6 @@
 ---
 title: "PCI DSS vastavus"
-description: "Kuidas Rediacc vastab PCI DSS nõuetele: muutumatud varukoopiad, automaatne võrgusegmenteerimine ja juurdepääsukontroll infrastruktuuri tasemel."
+description: "Kuidas Rediacci krüptimine, hoidlapõhine eraldatus ja auditilogi vastavad PCI DSS nõuetele."
 category: "Legal"
 tags:
   - compliance
@@ -8,52 +8,47 @@ tags:
 subcategory: frameworks
 order: 6
 language: et
-sourceHash: "d748e8f6b0b7e064"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9b62d022863d0938"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Kuula: PCI DSS v4.0.1 pole valikuline, kui käsitlead kaardiomaniku andmeid. Versioon 4.0.1 taandub ühele nõudele: infrastruktuuri tasandi isoleerimisele kõigest muust.
+PCI DSS v4.0.1 kehtib igale organisatsioonile, mis salvestab, töötleb või edastab kaardiomaniku andmeid. Viide: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
 
-Viide: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/)
+Rediacc on infrastruktuuritööriist ja pole PCI-sertifitseeritud teenus. Selle hoidlaeraldatus ja krüptimine võivad kitsendada kaardiomaniku andmeid hoidvaid süsteeme. Ulatuse määramine, tõendid ja hindamine jäävad organisatsiooni tööks koos selle hindajaga.
 
-## Nõuete vastavusmaatriks
+## Nõuete vastendus
 
-| PCI DSS nõue | Kirjeldus | Rediacc võimalus |
-|---------------------|-------------|-------------------|
-| **Nõue 1**, Võrgu turvakontrollid | Installige ja hoidke võrgu turvakontrolle | Hoidlapõhised iptables-reeglid blokeerivad kõik hoidlatevahelised liiklused. Igal hoidlal on oma loopback-IP-alamvõrk (/26). |
-| **Nõue 2**, Turvalised konfiguratsioonid | Rakendage turvalised konfiguratsioonid kõikidele süsteemi komponentidele | Rediaccfile elutsükli haagid tagavad deterministlikud, reprodutseeritavad konfiguratsioonid. Vaikemandaate pole. LUKS-võtmed genereerib operaator. |
-| **Nõue 3**, Talletatud kontoandmete kaitse | Kaitse talletatud kontoandmeid krüptimisega | LUKS2 AES-256 krüptimine kõikidel hoidlamahtudel. Krüptimine on kohustuslik, mitte valikuline. Krüptograafiline kustutamine LUKS-võtme hävitamise kaudu. |
-| **Nõue 4**, Transiiditavate andmete kaitse | Kaitse kaardiomaniku andmeid edastuse ajal tugeva krüptograafiaga | Kõik kaugoperatsioonid toimuvad üle SSH. Varukoopiate transport on otsast otsani krüptitud. Krüpteerimata andmeteid pole. |
-| **Nõue 6**, Turvaline arendus | Arendage ja hoidke turvalisi süsteeme ja tarkvara | CoW kloonimine loob eraldatud testkeskkondi ilma tootmise kaardiomaniku andmeid arenduskeskkonnale paljastamata. Hargnemine-testimine-edendamine töövoog. |
-| **Nõue 7**, Juurdepääsu piiramine | Piirake juurdepääsu süsteemi komponentidele ja kaardiomaniku andmetele ärivajaduse alusel | Hoidlapõhised Dockeri deemoni soklid. Juurdepääs ühele hoidlale ei anna juurdepääsu teisele. SSH-võtmepõhine autentimine. |
-| **Nõue 8**, Kasutajate tuvastamine ja autentimine | Tuvastage kasutajad ja autentida juurdepääs süsteemi komponentidele | SSH-võtme autentimine. API-tokenid IP-sidumise ja piiratud õigustega. Kahefaktoriline autentimine (TOTP). |
-| **Nõue 9**, Füüsilise juurdepääsu piiramine | Piirake füüsilist juurdepääsu kaardiomaniku andmetele | Isehallatav: füüsiline turvalisus on teie otsese kontrolli all. LUKS-krüptimine muudab varastatud draivid loetamatuks. |
-| **Nõue 10**, Logimine ja jälgimine | Logige ja jälgige kõiki juurdepääse süsteemi komponentidele ja kaardiomaniku andmetele | 70+ sündmusetüüpi (autentimine, API-tokenid, konfiguratsioon, litsentsimine, masina toimingud). Haldusarmatuurlaud ja portaal kasutaja, meeskonna, tüübi ning kuupäeva järgi filtreerimisega, pluss JSON-eksport programmiliseks kasutamiseks. Masina toimingud salvestatakse ka süsteemilogidesse kaitsesügavuse eesmärgil. |
-| **Nõue 12**, Organisatsioonipoliitikad | Toetage infoturvet organisatsioonipoliitikate ja -programmidega | Isehallatav lahendus kõrvaldab kolmanda osapoole töötleja ulatuse (Nõue 12.8). Vähendab PCI DSS vastavuse piiri. |
+| Nõue | Rediacci võimekus |
+|-------------|--------------------|
+| Nõue 1, võrguturvakontrollid | Iga hoidla töötab oma Dockeri deemonis ja võrgus ning erinevate hoidlate konteinerid omavahel ei suhtle. |
+| Nõue 2, turvalised konfiguratsioonid | Rediaccfile'i elutsükli konksud teevad konfiguratsiooni korratavaks. Krüptimismandaadid luuakse juhuslikult. |
+| Nõue 3, salvestatud kontoandmete kaitse | Iga hoidla on puhkeolekus krüptitud oma võtmega. |
+| Nõue 4, edastatavate andmete kaitse | Kaugtoimingud töötavad SSH kaudu ja varukoopiad edastavad krüptitud köiteid. |
+| Nõue 6, turvaline arendus | Hargnemine annab testkeskkonna ilma ühenduseta tootmisega. Hargnemine hoiab endiselt tootmisandmeid, seega puhasta see või käsitle seda ulatusse kuuluvana. |
+| Nõue 7, ligipääsu piiramine | Ligipääs ühele hoidlale ei anna ligipääsu teisele. SSH-võtmega autentimine. |
+| Nõue 8, tuvastamine ja autentimine | SSH-võtmed, IP-ga seotud ulatatud API tokenid, valikuline kaheastmeline autentimine. |
+| Nõue 9, füüsiline ligipääs | Masinaid kontrollib klient. Krüptitud köited on ilma mandaatideta loetamatud. |
+| Nõue 10, logimine ja jälgimine | Auditilogi salvestab autentimise, API tokenid, konfiguratsioonisalve, litsentsimise ja masinatoimingud, filtreeritavad kasutaja, meeskonna, tüübi ja kuupäeva järgi, JSON-ekspordiga. |
+| Nõue 12.8, kolmanda osapoole pakkujad | Rediacc ei töötle hoidla andmeid, välja arvatud majutatud varukoopiad, mida see salvestab krüptitult, ja see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad, kui organisatsioon neid kasutab. |
 
-## Võrgusegmenteerimine
+## Võrgu segmenteerimine
 
-PCI DSS tugineb tugevalt segmenteerimisele. Näen pidevalt meeskondade katset rakendada iptables-reegleid ebapiisavate isolatsioonide peale. See ei tööta. Edukalt auditi läbinud meeskonnad on segmenteerimise üles ehitanud arhitektuuri. Rediacc annab selle sulle vaikimisi:
+Eraldatus on igal hoidlal vaikimisi, mitte tulemüürireeglite komplekt, mida hooldada. Maksetöötluse hoidlal on oma Dockeri deemon ja võrk, eraldi teistest samas masinas olevatest rakendustest.
 
-- Iga hoidla töötab oma Dockeri deemonis aadressil `/var/run/rediacc/net-<networkId>/docker-<networkId>.sock`
-- Hoidlatel on eraldatud loopback-IP-alamvõrgud (127.0.x.x/26, 61 kasutatavat IP-d võrgu kohta)
-- Renet'i poolt jõustatud iptables-reeglid blokeerivad kõik deemoniülese liikluse
-- Eri hoidlate konteinerid ei saa võrgutasandil suhelda
+See, kas selline segmenteerimine täidab nõude 1 konkreetse kaardiomaniku andmete keskkonna jaoks, on hindaja otsus. Hosti tasemel kontrollid, masina enda tulemüür ja ligipääs masinale jäävad väljapoole hoidla piiri.
 
-Maksete töötlemise hoidla töötab oma Dockeri deemonis ja oma loopback-alamvõrgus, eraldatuna võrgutasandil kõigist teistest rakendustest samal masinal. Lisafaileri reegleid ei ole vaja kirjutada.
+## Ulatus
 
-## Ulatuse vähendamine
+Isehostimine võib ulatust vähendada järgmistel viisidel:
 
-Isehallatav Rediacc vähendab PCI DSS vastavuse ulatust. Te ei pea käsitsi võrgusegmenteerimist konfigureerima; see on automaatne.
+- Ükski pilvepakkuja ei asu Rediacci kaudu kaardiomaniku andmete voos.
+- Krüptimismandaate hoitakse kliendi konfiguratsioonis.
+- Füüsilist turvalisust haldab klient.
 
-- Kaardiomaniku andmevoos puudub kolmanda osapoole pilveserver
-- Pole SaaS-tarnijat, keda hinnata Nõude 12.8 alusel (kolmanda osapoole teenusepakkujad)
-- Füüsilise turvalisuse kontrollid on teie otsese halduse all
-- Krüptimisvõtmeid talletatakse ainult operaatori kohalikus konfiguratsioonis
+Rediacci kontoteenus käsitleb konto- ja litsentsiandmeid, mitte hoidla sisu. Hoia kaardiomaniku andmed konfiguratsioonisalve kirjetest, hoidlate nimedest ja siltidest väljas.
 
-## Täitemenetlused
+## Seotud
 
-Nõrk segmenteerimine ja puuduv krüptimine on kulukate PCI DSS täitemenetluste taga:
-
-- Heartland Payment Systems (2008): ründajad liikusid külgsuunaliselt 48 andmebaasi üle nõrga võrgusegmenteerimise tõttu, paljastades 130 miljonit kaardinumbrit. [Kogukulu ületas 200 miljonit dollarit.](https://www.philadelphiafed.org/-/media/frbp/assets/consumer-finance/discussion-papers/d-2010-january-heartland-payment-systems.pdf)
-- Target (2013): ründajad liikusid HVAC-tarnija võrgujuurdepääsust kassasüsteemidesse tasase võrguarhitektuuri tõttu, kaaperdades 40 miljonit maksekaart. [Lahendati 18,5 miljoni dollariga 47 osariigi peaprokuröriga.](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data)
+- [Vastavuse ülevaade](/et/docs/legal-overview)
+- [Arhitektuur](/et/docs/architecture)
+- [Konto turvalisus ja API ülevaade](/et/docs/account-security)

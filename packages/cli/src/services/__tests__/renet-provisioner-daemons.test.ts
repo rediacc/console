@@ -17,8 +17,10 @@ const {
   parseDaemonUpgradeJson,
   parseStaleRenetProcesses,
   reportDaemonUpgrade,
+  reposDown,
   upgradeDaemons,
 } = await import('../renet/renet-daemons.js');
+const { configService } = await import('../config/config-resources.js');
 const { REMOTE_RENET_PATH, renetProvisioner } = await import('../renet/renet-provisioner.js');
 
 const CUR = '/usr/lib/rediacc/renet/0.9.2/renet';
@@ -136,12 +138,28 @@ describe('renet daemons upgrade (C2)', () => {
         ],
       }),
     });
-    expect(await renetProvisioner.refreshRouter(sftp, CUR)).toBe(true);
+    expect(await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' })).toBe(
+      true
+    );
     expect(sftp.calls[1]).toBe(`sudo '${CUR}' daemons upgrade --json 2>/dev/null`);
     expect(info).toHaveBeenCalledWith(expect.stringContaining('rediacc-hub.service (pid 101)'));
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('rediacc-docker-64.service (pid 202)')
     );
+  });
+
+  it('refreshRouter names the app that does not run after the restart', async () => {
+    const guid = '0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+    vi.spyOn(configService, 'getRepositoryGuidMap').mockResolvedValue({ [guid]: 'shop:latest' });
+    const unit = 'rediacc-docker-3000.service';
+    const error = `start it with rdc repo up ${guid}`;
+    const repos = [{ unit, network_id: 3000, healthy: false, error, containers: [] }];
+    const sftp = fakeSftp({
+      'systemctl is-active --quiet rediacc-router': 'RESTARTED\n',
+      'daemons upgrade --json': JSON.stringify({ processes: [], repos }),
+    });
+    await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('start it with rdc repo up shop '));
   });
 
   it('an older renet without the verb still reports what is stale, from /proc', async () => {
@@ -153,7 +171,7 @@ describe('renet daemons upgrade (C2)', () => {
     const report = await upgradeDaemons(sftp, CUR, REMOTE_RENET_PATH);
     expect(report.ran).toBe(false);
     expect(report.stale.map((p) => p.pid)).toEqual([101, 202]);
-    await renetProvisioner.refreshRouter(sftp, CUR);
+    await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' });
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('has no `daemons upgrade`'));
   });
 
@@ -162,7 +180,9 @@ describe('renet daemons upgrade (C2)', () => {
       'systemctl is-active --quiet rediacc-router': '',
       'daemons upgrade --json': JSON.stringify({ processes: [] }),
     });
-    expect(await renetProvisioner.refreshRouter(sftp, CUR)).toBe(false);
+    expect(await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' })).toBe(
+      false
+    );
     expect(sftp.calls.some((c) => c.includes('daemons upgrade --json'))).toBe(true);
     expect(warn).not.toHaveBeenCalled();
   });
@@ -259,6 +279,55 @@ describe('per-repo health after a supervisor restart (C3)', () => {
     expect(warn).toHaveBeenCalledWith(
       'Repository not healthy after the restart: rediacc-docker-3000.service: db not healthy (containers: db running/unhealthy)'
     );
+  });
+
+  it('tells an app that did not run before from one that the restart has lost', () => {
+    const app = (network: number, more: object) => ({
+      unit: `rediacc-docker-${network}.service`,
+      network_id: network,
+      healthy: false,
+      error: `app ${network} does not run`,
+      containers: [],
+      ...more,
+    });
+    const repos = [app(3000, { was_down: true }), app(3064, { was_down: false }), app(3128, {})];
+    const report = parseDaemonUpgradeJson(JSON.stringify({ processes: [], repos }));
+    expect(report.repos.map((repo) => repo.wasDown)).toEqual([true, undefined, undefined]);
+    // The restart did its work for the first one, so that one is a note.
+    expect(reposDown(report.repos).map((repo) => repo.networkId)).toEqual([3064, 3128]);
+    reportDaemonUpgrade({ ran: true, ...report });
+    const notes = info.mock.calls.map(([line]) => String(line)).join('\n');
+    expect(notes).toContain(
+      'Did not run before the restart either: rediacc-docker-3000.service: app 3000 does not run'
+    );
+    const lost = 'Repository not healthy after the restart: rediacc-docker';
+    expect(warn.mock.calls.map(([line]) => line)).toEqual([
+      `${lost}-3064.service: app 3064 does not run (containers: none)`,
+      `${lost}-3128.service: app 3128 does not run (containers: none)`,
+    ]);
+  });
+
+  it('one app named twice, the second time without a word on before: one note, and not down', () => {
+    const entry = {
+      unit: 'rediacc-docker-3000.service',
+      network_id: 3000,
+      healthy: false,
+      containers: [],
+    };
+    const repos = [
+      { ...entry, was_down: true, error: 'did not run' },
+      { ...entry, error: 'does not run' },
+    ];
+    const report = parseDaemonUpgradeJson(JSON.stringify({ processes: [], repos }));
+    expect(reposDown(report.repos)).toEqual([]);
+    reportDaemonUpgrade({ ran: true, ...report });
+    expect(warn).not.toHaveBeenCalled();
+    // Control: a word on one app says nothing of another one.
+    const other = { ...entry, network_id: 3064, unit: 'rediacc-docker-3064.service' };
+    const both = parseDaemonUpgradeJson(
+      JSON.stringify({ processes: [], repos: [repos[0], other] })
+    );
+    expect(reposDown(both.repos).map((repo) => repo.networkId)).toEqual([3064]);
   });
 
   it('skips null entries instead of throwing away the whole report', () => {

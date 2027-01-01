@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: ja
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Rediacc のリポジトリは、サーバー上の1つの暗号化ファイル�
 
 ![暗号化ファイルが分離されたフォルダとしてマウントされる](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-ディスク上は1つの暗号化イメージです。マウントすると以下が利用できます。
+ディスク上では、専用の鍵で暗号化されています。マウントすると以下が利用できます。
 
 - 専用の Docker デーモン（ホストとは別のもの）
 - 暗号化ボリューム内のアプリケーションデータ
-- 同じサーバー上の他のものと衝突しないループバック IP
+- 同じサーバー上の他のものと衝突しない専用の IP アドレス
 
 リポジトリは移動できます。マシン間でコピーしたり、バックアップを取ったり、フォークすることができます（フォークはほぼ即時で一定時間、100 GB のリポジトリでも 1 GB のリポジトリと同じ速さでフォークできます）。各リポジトリは同じサーバー上の他のすべてのリポジトリから切り離されています。
 

@@ -1,6 +1,6 @@
 ---
 title: "Ajouter votre premier serveur"
-description: "Enregistrez votre premier serveur avec rdc, préparez-le et découvrez l'architecture rdc + renet."
+description: "Enregistrez votre premier serveur avec rdc, préparez-le et découvrez comment rdc fonctionne avec l'agent Rediacc sur le serveur."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: fr
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "9564a3394dd46ae9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Ajouter votre premier serveur
 
-Deux outils : `rdc` sur votre ordinateur portable, `renet` sur le serveur. C'est toute l'architecture Rediacc. Voici comment ils se connectent avant d'ajouter un serveur.
+Deux outils : `rdc` sur votre ordinateur portable, l'agent Rediacc sur le serveur. C'est toute l'architecture Rediacc. Voici comment ils se connectent avant d'ajouter un serveur.
 
 ## Pourquoi deux outils ?
 
-![rdc sur votre ordinateur portable, renet sur le serveur, SSH entre eux](/img/tutorials/tutorial-add-server/slide-1.svg)
+![rdc sur votre ordinateur portable, l'agent Rediacc sur le serveur, SSH entre eux](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** est le CLI sur votre ordinateur. Vous saisissez les commandes ici.
-- **`renet`** est l'orchestrateur sur le serveur. Il gère le chiffrement, Docker et l'isolation.
+- **L'agent Rediacc** s'exécute sur le serveur. Il gère le chiffrement, Docker et l'isolation.
 
-Lorsque vous exécutez une commande localement, `rdc` se connecte via SSH et exécute `renet` sur le serveur. Vous n'avez jamais besoin de vous connecter manuellement à vos serveurs en SSH. `rdc` le fait pour vous.
+Lorsque vous exécutez une commande localement, `rdc` se connecte via SSH et exécute l'opération correspondante sur le serveur. Vous n'avez jamais besoin de vous connecter manuellement à vos serveurs en SSH. `rdc` le fait pour vous.
 
 ## Étape 1 : Enregistrer le serveur
 

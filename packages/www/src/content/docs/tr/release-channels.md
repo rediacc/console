@@ -1,6 +1,6 @@
 ---
 title: "Sürüm Kanalları"
-description: "Edge ve Stable'ın farkları ve hangi kanalı çalıştırmalısınız."
+description: "Edge ve Stable'ın nasıl farklılaştığı ve hangi kanalın çalıştırılacağı."
 category: "Concepts"
 tags:
   - cli
@@ -8,70 +8,53 @@ tags:
 subcategory: platform
 order: 2
 language: tr
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "ae269d80d87b7991"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc, CLI güncellemelerini iki kanal üzerinden yayınlar: **Stable** ve **Edge**. İkisi de aynı ürüne bağlanır, bu yüzden hesap, plan ve limitler her iki kanalda da aynıdır. Kanallar yalnızca bir sürümün size ne kadar çabuk ulaştığı konusunda ayrılır.
+Rediacc CLI güncellemelerini iki kanaldan sunar: **Stable** ve **Edge**. İkisi de aynı ürüne bağlanır; bu yüzden bir hesap, planı ve limitleri her ikisinde de aynıdır. Kanallar yalnızca bir sürümün bir kuruluma ne kadar çabuk ulaştığında farklılaşır.
 
-## Stable Kanal
-
-Stable, tüm kullanıcılar için varsayılan kanaldır. Sürümler, bildirilen sorun olmaksızın 7 günlük bir bekleme süresinin ardından Edge'den terfi ettirilir.
-
-- Muhafazakar bir yükseltme temposu tercih ediyorsanız önerilir
-- Edge'de 7 günlük test sonrasında dağıtılır
-- Kritik durumlarda düzeltmeler doğrudan iletilebilir
-
-## Edge Kanal
-
-Edge, her değişikliği main'e merge edildiği anda alır. Sürekli olarak dağıtılan yazılımın en güncel sürümüdür.
-
-- Main'e her merge'de yayınlanır
-- Stable ile aynı hesaplar, planlar ve limitler
-- Yeni özellikleri erken denemek için en uygunu
-
-## Tek Ürün, İki Kanal
-
-Hesabınız, hangi kanalı kullanırsanız kullanın, veri bölgenizde `eu.rediacc.cloud`, `us.rediacc.cloud` veya `asia.rediacc.cloud` üzerinde durur. Kanal değiştirmek hesabınıza, verilerinize ve aboneliğinize dokunmaz. Bölgeler için [Veri Bölgeleri](/tr/docs/data-regions) sayfasına bakın.
-
-## Karşılaştırma
+## Kanalları karşılaştırma
 
 | | Stable | Edge |
 |---|---|---|
-| **Dağıtım sıklığı** | 7 günlük bekleme sonrası | Main'e her merge'de |
-| **Kararlılık** | 7 gün test edildi | En güncel kod, daha az bekleme süresi |
-| **Planlar ve limitler** | Aynı | Aynı |
-| **Hesap ve veriler** | Ortak | Ortak |
-| **En uygun olduğu durum** | Üretim, ücretli iş yükleri | Erken erişim, değerlendirme |
+| **Dağıtım sıklığı** | Edge üzerinde 7 günlük beklemeden sonra | main'e yapılan her birleştirme |
+| **En uygun olduğu** | Üretim ve ücretli iş yükleri | Erken erişim ve değerlendirme |
+| **Ödünleşim** | En yeni özellikler 7 güne kadar geç gelir | Daha yeni, daha az test edilmiş kod |
+| **Planlar, limitler, hesap ve veri** | Aynı | Aynı |
 
-## Terfiler Nasıl Çalışır
+Edge varsayılandır: kurulum betikleri ve `rdc update`, bir kanal seçilmedikçe ya da yapılandırmada zaten saklanmadıkça onu kullanır. Üretim ve ücretli iş yükleri Stable'ı seçer. Kritik acil düzeltmeler, beklemeyi atlayarak Stable'a yayımlanabilir.
 
-1. Main branch'e her merge, hemen Edge'e dağıtılır.
-2. 7 gün sorunsuz geçtikten sonra Edge, otomatik olarak Stable'a terfi ettirilir.
-3. Kritik düzeltmeler her iki kanala da aynı anda iletilebilir.
+## Yükseltme nasıl çalışır
 
-Bu, Stable'ın her zaman Edge'in en fazla 7 gün gerisinde olduğu anlamına gelir. Bekleme süresi, regresyonları Edge'den Stable'a yayılmadan önce yakalar.
+1. main'e yapılan her birleştirme hemen Edge'e yayımlanır.
+2. Edge'de 7 gün geçtikten sonra sürüm Stable'a yükseltilir.
+3. Kritik bir acil düzeltme aynı anda her iki kanala gidebilir.
 
-## Hangi Kanalı Seçmeliyim?
+Bu nedenle Stable, Edge'in en fazla 7 gün gerisindedir ve bekleme süresi gerilemeleri Stable'a ulaşmadan yakalar.
 
-**Stable'ı seçin:**
-- 7 günlük bekleme penceresiyle muhafazakar bir yükseltme temposu tercih ediyorsanız
-- En yeni özelliklerden çok maksimum güvenilirliği tercih ediyorsanız
+## Tek ürün, iki kanal
 
-**Edge'i seçin:**
-- Yeni özellikleri erken denemek istiyorsanız
-- Platformu değerlendiriyorsanız
-- Daha yeni, daha az test edilmiş kodla rahat çalışabiliyorsanız
+Bir hesap, hangi kanal çalışırsa çalışsın veri bölgesinde (`eu.rediacc.cloud`, `us.rediacc.cloud` veya `asia.rediacc.cloud`) yaşar. Kanal değiştirmek hesaba, verisine veya aboneliğine asla dokunmaz. Bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
-## Kurulum
+## Kanal değiştirme
 
-Her iki kanaldan kurulum komutları, paket yöneticisi yapılandırması ve Docker etiketleri dahil olmak üzere [Kurulum](/tr/docs/installation) sayfasına bakın.
-
-## CLI Kanal Yönetimi
-
-CLI, kurulum sırasında yapılandırdığınız kanalı kullanır. Kanal değiştirmek için:
+CLI, kurulumda seçilen kanalı kullanır. Kanal başına kurulum komutları, paket yöneticisi kurulumu ve Docker etiketleri [Kurulum](/tr/docs/installation) sayfasındadır. Kurulu bir CLI'ı değiştirmek için:
 
 ```bash
-rdc update --channel edge      # Edge'e geç
-rdc update --channel stable    # Stable'a geç
+rdc update --channel edge
+rdc update --channel stable
 ```
+
+## Sürüm politikası
+
+Bir dağıtımın kök yöneticisi, servisin kabul ettiği en eski istemci sürümlerini **/account/admin/version-policy** sayfasında belirler; böylece bir sürüm, her kurulumun güncellenmesini beklemeden kullanımdan kaldırılabilir. Her istemci türünün (CLI, masaüstü ve web) kendi satırı vardır.
+
+1. **Politika ekle:** yanında, istemci türünün adını taşıyan **Ekle**, satırı olmayan bir istemci türü için yeni bir satır açar.
+2. **Edit**, servisin istemciyi reddettiği altındaki **Min Version** değerini ve istemciye güncelleme söylenen altındaki **Warn Version** değerini ayarlar.
+3. **Kaydet** veya yeni bir satırda **Ekle**, değişikliği zamanı ve değişikliği yapan yöneticiyle kaydeder.
+
+## İlgili sayfalar
+
+- [Kurulum](/tr/docs/installation)
+- [Veri Bölgeleri](/tr/docs/data-regions)

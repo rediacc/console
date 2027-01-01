@@ -11,6 +11,7 @@ import { configService } from '../services/config/config-resources.js';
 import { machinesBoundToStrategy } from '../services/config/config-strategy-binding.js';
 import { outputService } from '../services/core/output.js';
 import type { BackupStrategyConfig } from '../types/index.js';
+import { namesAtHand, prepareNames } from '../utils/names-at-hand.js';
 
 /** Say what a replication-rule sync did. Never throws: the config change it follows has already been written. */
 export function reportReplication(
@@ -32,9 +33,9 @@ export function reportReplication(
   for (const failure of result.failures) {
     outputService.warn(
       t('commands.backup.strategy.replication.failed', {
-        lineage: failure.lineageGuid,
+        lineage: namesAtHand(failure.lineageGuid),
         target: failure.target,
-        reason: failure.reason,
+        reason: namesAtHand(failure.reason),
       })
     );
   }
@@ -53,6 +54,7 @@ export async function withReplication(
     return;
   }
   try {
+    await prepareNames();
     await run(strategy);
   } catch (error) {
     outputService.warn(

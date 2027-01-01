@@ -1,6 +1,6 @@
 """`rediacc_ci.quality.editorconfig` against the shell and the awk it replaced.
 
-WHAT IS WORTH TESTING HERE, and it is not "does it see a CRLF". The shadow ledger `.ci/shadow/w7p2-editorconfig.observations.jsonl` drove the whole gate over five distinct trees carrying all four violation classes, and licensed the port at K=5; the bash twin `.ci/scripts/quality/check-editorconfig.sh` was retired in W7 P5 on the strength of it. What a ledger row could not
+WHAT IS WORTH TESTING HERE, and it is not "does it see a CRLF". The shadow ledger the ledger (deleted in commit:936280cd35) drove the whole gate over five distinct trees carrying all four violation classes, and licensed the port at K=5; the bash twin `.ci/scripts/quality/check-editorconfig.sh` was retired in W7 P5 on the strength of it. What a ledger row could not
 isolate is the two pieces that decide WHICH FILES ARE EVEN LOOKED AT:
 
   * the awk binary classifier, whose bug the twin's own header documented (a
@@ -124,6 +124,30 @@ def test_a_symlink_is_skipped_and_its_target_is_not(tmp_path: pathlib.Path) -> N
     (tmp_path / "link.ts").symlink_to(tmp_path / "real.ts")
     assert ec.scan(tmp_path, ["link.ts"], set()) == []
     assert ec.scan(tmp_path, ["real.ts"], set()) == [("NEWLINE", "real.ts")]
+
+
+def test_newline_exemptions_cover_only_package_and_content_addressed_paths(
+    tmp_path: pathlib.Path,
+) -> None:
+    """A program's package/ copy and the content-addressed fixture objects may lack a final newline; a sibling file may not, and the exemption does not hide a BOM or CRLF."""
+    exempt = [
+        "agent/programs/p/package/spec.md",
+        "packages/cli/src/services/server/ai/__tests__/fixtures/objects/abc123",
+        "private/renet/pkg/hostcatalog/testdata/publisher/objects/abc123",
+    ]
+    caught = [
+        "agent/programs/p/README.md",
+        "agent/programs/p/state/inv.json",
+        "packages/cli/src/services/server/ai/__tests__/fixtures/other.json",
+    ]
+    for name in exempt + caught:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(b"x = 1;")
+    bad = "agent/programs/p/package/crlf.md"
+    (tmp_path / bad).write_bytes(b"x = 1;\r\n")
+    found = ec.scan(tmp_path, exempt + caught + [bad], set())
+    assert [p for k, p in found if k == "NEWLINE"] == caught
+    assert ("CRLF", bad) in found
 
 
 def test_selftest_is_green() -> None:

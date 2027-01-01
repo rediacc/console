@@ -28,7 +28,7 @@ THE THREE THINGS THIS MODULE IS CAREFUL ABOUT
 
 2. A GUARD'S OBSERVABLE CONTRACT IS (rc, stdout, stderr), so that is what a
    guard returns. Messages are the product for at least the 21 `check_out`
-   assertions in `.claude/hooks/test-hooks.sh`, whose whole point is that "an
+   assertions in `.claude/rediacc_hooks/tests/hookcases.py`, whose whole point is that "an
    exit code alone cannot tell 'blocked, here is the correct command' from
    'blocked, good luck'". So the ports write their messages BYTE FOR BYTE and
    the differential compares the bytes, not a needle.
@@ -40,12 +40,15 @@ THE THREE THINGS THIS MODULE IS CAREFUL ABOUT
    process. A guard that reached for `print()` would work today and break both.
 """
 
+import contextlib
 import io
 import json
 import os
 import pathlib
 import re
+import stat
 import subprocess
+import sys
 import threading
 
 # Re-exported so a guard does not grow a second spelling of the character classes bash means by [[:space:]]. `shellscan` owns the definitions; a guard that needs them imports them from here, and there is exactly one copy.
@@ -128,6 +131,7 @@ class Event:
         self._env = os.environ if env is None else env
         self._cwd = cwd
         self._doc = _UNPARSED
+        self._writes = None
 
     # -- the payload ------------------------------------------------------
 
@@ -192,6 +196,22 @@ class Event:
             out.extend(_jq_collect(self.doc, path))
         return "\n".join(out)
 
+    def writes(self):
+        """`shellscan.writes` over this event's command, as `[(path, how)]`, computed once per Event (PLAN-tooling-code-reduction CR5, D5); [] for an event with no command.
+
+        PER EVENT, NOT PER COMMAND TEXT, on purpose. The walk itself is already shared across a chain: `shellscan._analyse` memoizes the parse by the command string, and every guard of a chain asks about the same string. What `writes` adds reads the disk (whether a copy's destination is a directory, a script passed by path), so a memo keyed on the text would answer a long-lived process (a test run driving many cases in-process) from a world that has since changed. A guard that asks twice pays once; a new Event reads the disk again.
+
+        The paths are placed from the payload's `cwd` when it carries one, else from the event's own directory.
+        """
+        if self._writes is None:
+            from rediacc_hooks import shellscan
+
+            # The pair view of the records the chain's other guards read: one walk per Event serves both (`shellscan.event_write_records`), each pair once, in walk order, as `shellscan.writes` lists them.
+            self._writes = list(
+                dict.fromkeys((w.path, w.how) for w in shellscan.event_write_records(self))
+            )
+        return self._writes
+
     # -- the environment --------------------------------------------------
 
     def env(self, name, fallback=""):
@@ -230,7 +250,37 @@ class Event:
         self.err.write(text)
 
     def result(self, rc):
+        """`(rc, stdout, stderr)`. The one place every DENY path passes through (tests, `dispatch.run_one` and the chain all call it), so a preamble build that raises ANY exception leaves the refusal text as the guard wrote it (`_name_unrun_writes`). A refusal of a Bash event names every file-writing clause it stopped (`shellscan.unrun_writes_preamble`, #04719605): a guard runs before the first clause, so a heredoc or `cp` in a refused command never ran, and a writer who is not told reads the next failure (no test files found) as a different defect."""
+        rc, out, err = self.raw_result(rc)
+        if rc == DENY:
+            err = self._name_unrun_writes(err)
+        return rc, out, err
+
+    def raw_result(self, rc):
+        """`(rc, stdout, stderr)` exactly as the guard wrote them, with no preamble. What `_name_unrun_writes` falls back to when the preamble build raises."""
         return rc, self.out.getvalue(), self.err.getvalue()
+
+    def _name_unrun_writes(self, err):
+        """`err` with the unrun-writes preamble before it (or, after a guard's own `V_SPLIT` opening, the clauses it left out), for an event that carries a command. A walk that fails with ANY exception leaves `err` as it was, so the refusal still refuses, and writes one line naming the exception type and message to the process stderr, so a broken walk is seen rather than silently dropping the preamble from every refusal."""
+        cmd = self.field("tool_input", "command")
+        if not cmd:
+            return err
+        try:
+            from rediacc_hooks import shellscan
+
+            note = shellscan.unrun_writes_preamble(cmd, shellscan.event_write_records(self), err)
+        except Exception as exc:
+            sys.stderr.write(
+                "hookio: unrun-writes preamble skipped: %s: %s\n" % (type(exc).__name__, exc)
+            )
+            return err
+        if not note:
+            return err
+        if "nothing in this command ran" in err:
+            # After the guard's own `V_SPLIT` block, before the refusal it prefaces.
+            at = err.find("\nBLOCKED:", 1)
+            return err[: at + 1] + note + err[at + 1 :] if at >= 0 else err + "\n" + note
+        return note + err
 
 
 _UNPARSED = object()
@@ -457,7 +507,56 @@ def _stdin_bytes(text):
         return b"".join(out)
 
 
-def run_out(argv, cwd=None, env=None, want_rc=False, stdin=None):
+# THE HOOK'S CHILD ENVIRONMENT, AND WHY A GUARD MUST NEVER WAIT ON THE NETWORK BY ACCIDENT (#1198cd5a). This checkout is a blob:none partial clone (`remote.origin.promisor=true`), and git answers a question about an object it does not hold by fetching it from the promisor remote, one object at a time. Measured 2026-12-01: `git cat-file --batch-check` over the 2,093 shas named by
+# `agent/reviews/1121-1/<sha>.md` took 0.077 s with GIT_NO_LAZY_FETCH=1 and about 0.8 s PER MISSING SHA without it (595 are submodule commits the console never holds, so roughly 475 s), which is how 49 pre-bash chains timed out at 120 s on 2026-12-01 and failed open with every guard behind block_unproven_bulk_transform unrun.
+# GIT_TERMINAL_PROMPT=0 is the same refusal for credentials: a hook has no terminal, and a git that asks for a password waits until its deadline. Both are DEFAULTS: a caller that set either keeps its value, and `lazy_fetch=True` is the one sanctioned way back for a read that needs a historical blob's CONTENT (a `git show <rev>:<path>`), where a missing blob would otherwise read as "no such file".
+CHILD_ENV_FLOOR = {"GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
+
+# Seconds any hook child may take before it is killed and read as a command that failed. Local git answers in milliseconds; this bounds the network (gh, a promisor fetch a caller opted into) far below the per-guard budget in `dispatch.GUARD_BUDGET_S`, so one slow child costs one answer and never the chain.
+CHILD_TIMEOUT_S = 15.0
+
+# The exit status a timed-out child reads as: coreutils `timeout`'s own, so a caller that already knows that number reads it right.
+TIMED_OUT_RC = 124
+
+
+def child_env(env=None, lazy_fetch=False):
+    """The environment a hook child runs under: `env` (or this process's), with `CHILD_ENV_FLOOR` filled in where unset, and lazy fetching switched back ON when `lazy_fetch` is asked for."""
+    out = dict(os.environ if env is None else env)
+    for key, value in CHILD_ENV_FLOOR.items():
+        out.setdefault(key, value)
+    if lazy_fetch:
+        out["GIT_NO_LAZY_FETCH"] = "0"
+    return out
+
+
+def run(argv, *, timeout=CHILD_TIMEOUT_S, env=None, lazy_fetch=False, **kwargs):
+    """`subprocess.run` for every hook child: the `child_env` floor and a deadline by default.
+
+    A child that outlives `timeout` is killed (subprocess.run does that) and comes back as a CompletedProcess with returncode `TIMED_OUT_RC`, empty output of the type the caller asked for, and a stderr naming the deadline, so every caller's existing "non-zero means git could not answer" branch is the timeout branch too; nothing new to catch. `check=True` keeps subprocess's own contract and raises. OSError and ValueError still reach the caller exactly as `subprocess.run` raises them.
+    `subprocess.run` is looked up at CALL time, so `_gitmemo.chain_memo()`'s memo still answers a repeated read-only git question inside a chain.
+    """
+    check = kwargs.pop("check", False)
+    try:
+        return subprocess.run(
+            argv, check=check, timeout=timeout, env=child_env(env, lazy_fetch=lazy_fetch), **kwargs
+        )
+    except subprocess.TimeoutExpired:
+        if check:
+            raise
+    textual = any(kwargs.get(k) for k in ("text", "universal_newlines", "encoding", "errors"))
+    empty = "" if textual else b""
+    captured = kwargs.get("capture_output")
+    stdout = empty if captured or kwargs.get("stdout") == subprocess.PIPE else None
+    note = "hook child timed out after %ss: %s\n" % (timeout, " ".join(str(a) for a in argv))
+    stderr = None
+    if captured or kwargs.get("stderr") == subprocess.PIPE:
+        stderr = note if textual else note.encode("utf-8")
+    return subprocess.CompletedProcess(argv, TIMED_OUT_RC, stdout=stdout, stderr=stderr)
+
+
+def run_out(
+    argv, cwd=None, env=None, want_rc=False, stdin=None, timeout=CHILD_TIMEOUT_S, lazy_fetch=False
+):
     """A command substitution: stdout with its trailing newlines stripped.
 
     stderr is discarded because every call site in the guards writes
@@ -465,16 +564,19 @@ def run_out(argv, cwd=None, env=None, want_rc=False, stdin=None):
     `x=$(cmd) || exit 0` shape; the default returns the (possibly empty) output
     and drops the status, which is the `x=$(cmd 2>/dev/null)` shape. Confusing
     the two is how a failing command becomes an empty string that reads as a real answer, so the caller has to choose.
+    A child past `timeout` is a command that failed (see `run`).
     """
     data = _stdin_bytes(stdin) if isinstance(stdin, str) else stdin
     try:
-        proc = subprocess.run(
+        proc = run(
             list(argv),
             capture_output=True,
             check=False,
             cwd=cwd,
             env=env,
             input=data,
+            timeout=timeout,
+            lazy_fetch=lazy_fetch,
         )
     # ValueError is what subprocess raises for an argument or cwd holding a NUL byte, which bash itself cuts at. Uncaught, it crashed the guard, and a crashed guard is no decision, so the command ran (block_unproven_bulk_transform `gh pr create --head` with a NUL, 2026-10-15); a word that cannot be passed is a command that did not run.
     except (OSError, ValueError):
@@ -484,10 +586,10 @@ def run_out(argv, cwd=None, env=None, want_rc=False, stdin=None):
     return _command_substitution(proc.stdout.decode("utf-8", "surrogateescape"))
 
 
-def run_rc(argv, cwd=None, env=None):
-    """`cmd >/dev/null 2>&1; echo $?` -- the status alone."""
+def run_rc(argv, cwd=None, env=None, timeout=CHILD_TIMEOUT_S):
+    """`cmd >/dev/null 2>&1; echo $?` -- the status alone; `TIMED_OUT_RC` past `timeout`."""
     try:
-        proc = subprocess.run(argv, capture_output=True, check=False, cwd=cwd, env=env)
+        proc = run(argv, capture_output=True, check=False, cwd=cwd, env=env, timeout=timeout)
     except (OSError, ValueError):
         return 127
     return proc.returncode
@@ -524,9 +626,9 @@ def have(name):
     return command_v(name) != ""
 
 
-def git_out(args, cwd=None, want_rc=False):
-    """`git ... 2>/dev/null` as a command substitution."""
-    return run_out(["git", *args], cwd=cwd, want_rc=want_rc)
+def git_out(args, cwd=None, want_rc=False, lazy_fetch=False):
+    """`git ... 2>/dev/null` as a command substitution; `lazy_fetch` as in `child_env`."""
+    return run_out(["git", *args], cwd=cwd, want_rc=want_rc, lazy_fetch=lazy_fetch)
 
 
 def project_root(start):
@@ -583,10 +685,32 @@ def landing(path, cwd=None, root=None):
     return landed, judged, shown
 
 
+# The temp directory the differential goldens were recorded under: they quote `/tmp/rediacc-guard-*` literally, so a guard case builds its world there whatever TMPDIR says. The test conftest points TMPDIR at a private directory when the host's TMPDIR is outside /tmp, and a world built there is one no golden payload names.
+GOLDEN_TEMP_DIR = "/tmp"
+
+
+def golden_world(name):
+    """The fixed world directory `name` of a guard case, under the temp directory the goldens quote, created here (0700) and refused when it is not a real directory this user owns.
+
+    The path is predictable in a shared temp directory (0c9a169c.4), so another local user could pre-create it, or plant a symlink there, and every fixture write would follow into a place that user controls. A world that already exists is admitted only as a directory (never a symlink) owned by this uid.
+    """
+    path = os.path.join(GOLDEN_TEMP_DIR, name)
+    with contextlib.suppress(FileExistsError):
+        os.mkdir(path, 0o700)
+    st = os.lstat(path)
+    if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+        msg = "guard world %s is not a directory this user (uid %d) owns; remove it and rerun" % (
+            path,
+            os.getuid(),
+        )
+        raise RuntimeError(msg)
+    return path
+
+
 def write_world_file(path, text):
     """Write a differential fixture file at a FIXED path without a torn read.
 
-    Several guards build their world at one `tempfile.gettempdir()` path, because the goldens quote that path literally. Every pytest process on the host shares it: xdist workers, and a second checkout's pre-push. `open(path, "w")` truncates first, so a guard run by one process between another's truncate and write read an empty record and admitted the edit (rc 0 against golden rc 2, block_compacted_plan_edit, 1006-2 pre-push 2026-10-06). Equal bytes are left alone; anything else lands whole through `os.replace`.
+    Several guards build their world at one fixed `golden_world` path under /tmp, because the goldens quote that path literally. Every pytest process on the host shares it: xdist workers, and a second checkout's pre-push. `open(path, "w")` truncates first, so a guard run by one process between another's truncate and write read an empty record and admitted the edit (rc 0 against golden rc 2, block_compacted_plan_edit, 1006-2 pre-push 2026-10-06). Equal bytes are left alone; anything else lands whole through `os.replace`.
     """
     path = pathlib.Path(path)
     try:

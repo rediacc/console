@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // CHECK_DEPS_ROOT is the selftest's seam: it points the whole gate (manifests, lockfiles, blocklist, allow file, release-age config) at a synthetic fixture tree so the --upgrade path can be driven end to end without touching the real one. When it is set, changelog lookups are skipped too, because a fixture never needs them and they are the only network call left.
 export const FIXTURE_ROOT = process.env.CHECK_DEPS_ROOT;
@@ -98,7 +100,42 @@ export function isBreakingBump(current: string, latest: string): boolean {
 }
 
 /**
- * Find which workspace packages contain a given dependency
+ * The root's npm workspaces under packages/, as directory names, read from the `workspaces` list of the root package.json (an array, or `{ "packages": [...] }`); `packages/*` names every directory there.
+ * A directory under packages/ that the list does not name is its own npm project, not a workspace: on 2026-12-20 packages/mobile (own package-lock.json) declared @types/node, the planner scanned every directory under packages/, and `npm install -w=packages/mobile` failed with "No workspaces found", which aborted the whole `pins -- bump npm` transaction.
+ */
+export function rootWorkspaceNames(root: string = CONSOLE_ROOT): string[] {
+  const packagesDir = path.join(root, 'packages');
+  let declared: unknown;
+  try {
+    declared = (
+      JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf-8')) as {
+        workspaces?: unknown;
+      }
+    ).workspaces;
+  } catch {
+    return [];
+  }
+  const list = Array.isArray(declared)
+    ? declared
+    : (declared as { packages?: unknown } | undefined)?.packages;
+  if (!Array.isArray(list)) return [];
+  const names = new Set<string>();
+  for (const entry of list) {
+    if (typeof entry !== 'string') continue;
+    const rel = entry.replace(/^\.\//, '').replace(/\/$/, '');
+    if (rel === 'packages/*') {
+      if (!fs.existsSync(packagesDir)) continue;
+      for (const dir of fs.readdirSync(packagesDir)) names.add(dir);
+      continue;
+    }
+    const m = rel.match(/^packages\/([^/*]+)$/);
+    if (m) names.add(m[1]);
+  }
+  return [...names].sort(byCodeUnit);
+}
+
+/**
+ * Find which root workspaces (rootWorkspaceNames) contain a given dependency
  */
 export function findWorkspacesWithPackage(
   packageName: string,
@@ -107,9 +144,7 @@ export function findWorkspacesWithPackage(
   const workspaces: string[] = [];
   const packagesDir = path.join(root, 'packages');
 
-  if (!fs.existsSync(packagesDir)) return workspaces;
-
-  for (const dir of fs.readdirSync(packagesDir)) {
+  for (const dir of rootWorkspaceNames(root)) {
     const pkgPath = path.join(packagesDir, dir, 'package.json');
     if (!fs.existsSync(pkgPath)) continue;
 

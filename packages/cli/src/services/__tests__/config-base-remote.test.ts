@@ -149,7 +149,7 @@ describe('ConfigServiceBase remote integration', () => {
   // ─── startup and login reads ──────────────────────────────────────
 
   describe('account and preference reads', () => {
-    // The preAction hook, the telemetry context and `subscription login` read these before any command runs. A pull there made a remote config whose token could not be renewed fail every command, the login that renews it included (2026-09-26), so they read the local file and never reach the adapter.
+    // The preAction hook, the telemetry context and `auth login` read these before any command runs. A pull there made a remote config whose token could not be renewed fail every command, the login that renews it included (2026-09-26), so they read the local file and never reach the adapter.
     it('serve the cached file and never pull, even when the pull would fail', async () => {
       // The default config is read through getOrCreateDefault(), which creates it on first use; neither path pulls.
       mockConfigFileStorage.getOrCreateDefault.mockResolvedValue({
@@ -158,13 +158,15 @@ describe('ConfigServiceBase remote integration', () => {
         account: { team: 'ops', userEmail: 'a@example.com', region: 'eu' },
       });
       mockAdapterInstance.pull.mockRejectedValue(new Error('cannot renew config tokens'));
-      delete process.env.REDIACC_LANG;
+      vi.stubEnv('REDIACC_LANG', 'fr');
 
       expect(await service.getTeam()).toBe('ops');
       expect(await service.getUserEmail()).toBe('a@example.com');
       expect(await service.getRegion()).toBe('eu');
+      // The saved value alone: chooseConsentLanguage weighs it against REDIACC_LANG and the system language.
       expect(await service.getLanguage()).toBe('de');
       expect(mockAdapterInstance.pull).not.toHaveBeenCalled();
+      vi.unstubAllEnvs();
     });
 
     it('answer empty when the file cannot be read', async () => {
@@ -268,6 +270,17 @@ describe('ConfigServiceBase remote integration', () => {
       warnSpy.mockRestore();
     });
 
+    it('says that a copy of an older build needs one read from the server', async () => {
+      // The load dropped its version (shared config-schema/normalize.ts); the time of the copy is still there.
+      const remote = { ...remotePointer, cachedAt: '2026-12-01T00:00:00.000Z' };
+      const old = { ...cachedOnDisk, remote };
+      mockConfigFileStorage.getOrCreateDefault.mockResolvedValue(old);
+      mockConfigFileStorage.loadDecrypted.mockResolvedValue(old);
+      mockAdapterInstance.pull.mockRejectedValue(await unreachable());
+
+      await expect(service.getCurrent()).rejects.toThrow(/older version of rdc.*vault refresh/s);
+    });
+
     it('rethrows with a refresh hint when the pointer has no cache yet', async () => {
       // Pre-migration bare pointer: no cachedVersion on disk.
       const bare = { ...localConfigWithRemote };
@@ -275,7 +288,20 @@ describe('ConfigServiceBase remote integration', () => {
       mockConfigFileStorage.loadDecrypted.mockResolvedValue(bare);
       mockAdapterInstance.pull.mockRejectedValue(await unreachable());
 
-      await expect(service.getCurrent()).rejects.toThrow(/config remote refresh/);
+      await expect(service.getCurrent()).rejects.toThrow(/vault refresh/);
+    });
+
+    it('aims the refresh hint at the active config, not the default one', async () => {
+      const bare = { ...localConfigWithRemote };
+      mockConfigFileStorage.exists.mockResolvedValue(true);
+      mockConfigFileStorage.load.mockResolvedValue(bare);
+      mockConfigFileStorage.loadDecrypted.mockResolvedValue(bare);
+      mockAdapterInstance.pull.mockRejectedValue(await unreachable());
+      service.setRuntimeConfig('eu-remote');
+
+      await expect(service.getCurrent()).rejects.toThrow(
+        'Run "rdc --config eu-remote vault refresh"'
+      );
     });
 
     it('rethrows auth errors without falling back to the cache', async () => {

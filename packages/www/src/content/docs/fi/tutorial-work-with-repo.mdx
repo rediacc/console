@@ -1,0 +1,60 @@
+---
+title: "Työskentely säilön kanssa"
+description: "Tunneloi portti selaimeesi, aja komentoja hiekkalaatikon sisällä ja synkronoi tiedostoja kannettavan ja säilön välillä."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: fi
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: työskentely säilön kanssa](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Työskentely säilön kanssa
+
+Sovelluksesi on käynnissä, mutta toistaiseksi olet nähnyt sen vain komennon `docker ps` tulosteessa. Kolme komentoa kattaa päivittäisen työnkulun: **tunnel** näyttää sovelluksen selaimessa, **term** ajaa komentoja hiekkalaatikossa ja **sync** siirtää tiedostoja kannettavan ja säilön välillä.
+
+## Päivittäiset kolme
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: avaa sovelluksesi selaimessa.
+2. **Term**: aja komento hiekkalaatikossa.
+3. **Sync**: siirrä tiedostoja sisään ja ulos.
+
+## Tunnel: näe sovelluksesi selaimessa
+
+Sovellus toimii palvelimella, ei kannettavallasi. Välitä kontin portti SSH:n kautta:
+
+<TutorialStep number={1} />
+
+Avaa selaimessa osoite, jonka komento tulostaa, esimerkiksi `localhost:3000`. Sovelluksesi on siinä. Paina `Ctrl+C`, kun olet valmis.
+
+## Term: aja komentoja säilön sisällä
+
+Ohita VS Code, kun tarvitset vain komentotulkin. Siirry säilön hiekkalaatikkoon ja aja mitä tahansa sen Docker-daemonia vasten:
+
+<TutorialStep number={2} />
+
+Näet vain säilön `my-app` kontit, aivan kuten VS Codessa.
+
+## Sync: siirrä tiedostoja kannettavan ja säilön välillä
+
+Esikatsele ensin, jos olet epävarma. `--dry-run` näyttää, mikä muuttuisi, kopioimatta mitään:
+
+<TutorialStep number={3} />
+
+Kun esikatselu näyttää oikealta, tee lähetys oikeasti:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Päivän työhön riittää kolme komentoa.
+
+---
+
+Seuraavaksi: [VS Code selaimessa](/fi/docs/tutorial-vscode-browser).

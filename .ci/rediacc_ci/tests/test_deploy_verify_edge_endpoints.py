@@ -24,7 +24,7 @@ let the next port "correct" one and diverge. They are FINDING 1 (a missing
 FINDING 3 IS THE ONE PLACE THE PORT IS DELIBERATELY NOT FAITHFUL, and it has its own case below with the mechanism spelled out: a fractional `EDGE_RETRY_SLEEP` makes the twin report `Smoke test passed` and exit 0 on a deployment that failed. Reproducing a silent pass in a second language is not a port, so the port answers correctly and this file asserts the DIVERGENCE rather than
 pretending it away.
 
-K=5 LEDGER: `.ci/shadow/w7p6-verify-edge-endpoints.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -52,6 +52,11 @@ TWIN = ROOT / ".ci" / "scripts" / "deploy" / "verify-edge-endpoints.sh"
 STABLE_TWIN = ROOT / ".ci" / "scripts" / "deploy" / "verify-stable-endpoints.sh"
 PORT_FILE = ROOT / ".ci" / "rediacc_ci" / "deploy" / "verify_edge_endpoints.py"
 REGIONS = ROOT / "regions.json"
+# The subprocess's account API smoke answers from a table (fixtures/api_smoke_stub/sitecustomize.py), so no run reaches the network.
+SMOKE_PYTHONPATH = "%s:%s" % (
+    ROOT / ".ci" / "rediacc_ci" / "tests" / "fixtures" / "api_smoke_stub",
+    ROOT / ".ci",
+)
 
 # The recording fake. `$*` rather than a per-argument encoding because that is what a reader compares by eye when a case fails, and no argument here contains a space. A per-slug counter file lets a fixture answer DIFFERENTLY on the second attempt, which is the only way to exercise `fetch_retry`'s agree-late branch without a real eventually-consistent CDN.
 FAKE_CURL = r"""#!/bin/bash
@@ -189,7 +194,7 @@ class Run:
 def _port_answer(env: dict[str, str], log: pathlib.Path, tree, module: str):
     """The re-record seam (`regolden --source port`): the real module's `(rc, out, err, curl_log)` over the OLD side's fixture and log, once the twin is deleted. A planted `port_file` is the NEW side's subject only and is never recorded."""
     port_env = dict(env)
-    port_env["PYTHONPATH"] = str(ROOT / ".ci")
+    port_env["PYTHONPATH"] = SMOKE_PYTHONPATH
     port_env["PYTHONDONTWRITEBYTECODE"] = "1"
     if tree is not None:
         port_env["REDIACC_CI_ROOT"] = str(tree)
@@ -239,7 +244,7 @@ def drive(
                 script = tree / ".ci" / "scripts" / "deploy" / script.name
             command = "bash %s" % script
         else:
-            env["PYTHONPATH"] = str(ROOT / ".ci")
+            env["PYTHONPATH"] = SMOKE_PYTHONPATH
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             if tree is not None:
                 env["REDIACC_CI_ROOT"] = str(tree)
@@ -871,3 +876,121 @@ def test_a_port_that_forgot_the_cache_buster_is_caught_by_the_call_log(
     assert old.rc == new.rc == 0, "the defect is invisible to the exit code"
     assert old.out == new.out, "and invisible to stdout, which is the point"
     assert new.log != old.log, "PLANT DID NOT FIRE: the call log is not being compared"
+
+
+# --------------------------------------------------------------------------- D-smoke per region (PLAN-account-api-health S2) ---------------------------------------------------------------------------
+
+
+def port_only(
+    tmp_path: pathlib.Path, module: str, red: str, fixture=healthy_fixture
+) -> tuple[int, str]:
+    """The port alone, with the smoke stub answering RED (`<route-suffix>=<code>`)."""
+    fixture_dir = tmp_path / "fx-smoke"
+    fixture(fixture_dir)
+    log = tmp_path / "log-smoke"
+    log.write_text("", encoding="utf-8")
+    env = diff.env_for(
+        PATH="%s:%s" % (make_bin(tmp_path), os.environ.get("PATH", "")),
+        FAKE_DIR=str(fixture_dir),
+        FAKE_LOG=str(log),
+        API_SMOKE_STUB_RED=red,
+        PYTHONPATH=SMOKE_PYTHONPATH,
+        PYTHONDONTWRITEBYTECODE="1",
+        VERSION="1.2.3",
+        **BUDGET,
+    )
+    rc, out, _err = diff.bash_streams("python3 -m %s" % module, env=env, timeout=60)
+    return rc, out
+
+
+def test_a_500_behind_the_middleware_fails_the_edge_smoke_per_region(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc, out = port_only(tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "portal/me=500")
+    assert rc == 1
+    for domain in region_domains():
+        assert "::error::%s API smoke: portal-me answered 500, expected 401" % domain in out
+    assert "Smoke test passed" not in out
+
+
+def test_a_red_api_smoke_still_reports_the_header_finding_of_the_same_region(
+    tmp_path: pathlib.Path,
+) -> None:
+    def hsts_only(target: pathlib.Path) -> None:
+        healthy_fixture(target)
+        for domain in region_domains():
+            _put(
+                target,
+                "%s/account/api/v1/.well-known/server-info" % domain,
+                "hdr",
+                "HTTP/2 200\r\nstrict-transport-security: max-age=1\r\n\r\n",
+            )
+
+    rc, out = port_only(
+        tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "portal/me=500", fixture=hsts_only
+    )
+    assert rc == 1
+    for domain in region_domains():
+        assert "::error::%s API smoke: portal-me answered 500" % domain in out
+        assert "::error::%s has HSTS but missing X-Content-Type-Options: nosniff" % domain in out
+
+
+def test_a_green_api_smoke_adds_no_output_to_the_edge_smoke(tmp_path: pathlib.Path) -> None:
+    rc, out = port_only(tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "")
+    assert rc == 0
+    assert "API smoke" not in out
+
+
+# --------------------------------------------------------------------------- The version is a literal, not a pattern (port only: the twin interpolated it raw) ---------------------------------------------------------------------------
+
+
+def _port_only(tmp_path: pathlib.Path, footer_body: str, version: str) -> Run:
+    """Drive only the port: the retired twin handed the version to an ERE raw, so on a `+` version it is the side that is wrong."""
+    binary_dir = make_bin(tmp_path)
+    fixture_dir = tmp_path / "fx-port"
+    healthy_fixture(fixture_dir, version=version)
+    _put(fixture_dir, (EDGE_HOST + "/en/"), "body", footer_body)
+    log = tmp_path / "log-port"
+    log.write_text("", encoding="utf-8")
+    env = diff.env_for(
+        PATH="%s:%s" % (binary_dir, os.environ.get("PATH", "")),
+        FAKE_DIR=str(fixture_dir),
+        FAKE_LOG=str(log),
+        VERSION=version,
+        PYTHONPATH=SMOKE_PYTHONPATH,
+        PYTHONDONTWRITEBYTECODE="1",
+        **BUDGET,
+    )
+    rc, out, err = diff.bash_streams(
+        "python3 -m rediacc_ci.deploy.verify_edge_endpoints", env=env, timeout=60
+    )
+    return Run(rc, out, err, log.read_text(encoding="utf-8"))
+
+
+def test_a_branch_release_version_with_a_plus_matches_the_live_footer(
+    tmp_path: pathlib.Path,
+) -> None:
+    version = "4.0.1+1121-1.d1b604d8"
+    run = _port_only(tmp_path, '<p class="footer-version">v<!-- -->%s</p>\n' % version, version)
+    assert run.rc == 0, run.out
+    assert "  marketing (footer version): OK (v%s)" % version in run.out
+
+
+def test_a_plain_release_version_still_matches_the_footer(tmp_path: pathlib.Path) -> None:
+    run = _port_only(tmp_path, '<p class="footer-version">v<!-- -->4.0.1</p>\n', "4.0.1")
+    assert run.rc == 0, run.out
+
+
+def test_a_different_version_does_not_match_even_when_the_dot_would(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Control: the escaped `.` is literal, so `4x0.1` cannot satisfy `4.0.1`, and a `+` version cannot be satisfied by its own quantifier reading."""
+    run = _port_only(tmp_path, '<p class="footer-version">v<!-- -->4x0x1</p>\n', "4.0.1")
+    assert run.rc == 1
+    (tmp_path / "b").mkdir()
+    run = _port_only(
+        tmp_path / "b",
+        '<p class="footer-version">v<!-- -->4.0.11-1.d1b604d8</p>\n',
+        "4.0.1+1121-1.d1b604d8",
+    )
+    assert run.rc == 1

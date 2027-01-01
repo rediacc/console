@@ -1,0 +1,48 @@
+{
+  "note": "Recorded by hand from the bench run card on 2026-12-03. The event stream below is reconstructed from the step timings (start offsets assume steps ran back to back). Real fixtures should be recorded from the event pipeline.",
+  "command": "repo fork",
+  "argv": "rdc repo fork mail@hostinger --tag falcon",
+  "internalSteps": [
+    { "name": "Config", "ms": 0 },
+    { "name": "SSH connect", "ms": 0 },
+    { "name": "Renet provision", "ms": 890 },
+    { "name": "Machine verify", "ms": 2 },
+    { "name": "Renet run", "ms": 409 },
+    { "name": "Cow sync", "ms": 155 },
+    { "name": "Cow reflink", "ms": 1700 },
+    { "name": "License", "ms": 4200 },
+    { "name": "Step claim", "ms": 1100 },
+    { "name": "Account server", "ms": 240 },
+    { "name": "Routing", "ms": 121 },
+    { "name": "Executor start", "ms": 54 },
+    { "name": "AI turn", "ms": 3300 }
+  ],
+  "result": {
+    "success": true,
+    "command": "repo fork",
+    "data": { "repository": "mail:falcon", "repositoryGuid": "87fed63a-2f6f-53ed-9440-ecedd2c0afd4", "machine": "hostinger", "parent": "mail" },
+    "errors": null
+  },
+  "context": {
+    "machine": { "name": "hostinger", "ip": "2a02:4780:c:e9b5::1", "disk": { "total": "5.9G", "used": "4.2G" } },
+    "parent": { "name": "mail", "guid": "24effd58-fbcf-4fad-b535-8eeddd1f7b7b", "size_human": "6.0 GB", "mounted": true, "container_count": 2, "network_id": 3264 },
+    "siblings": ["mail:pre-cve-20261120", "mail:test", "mail:test2"]
+  },
+  "events": [
+    { "runId": "fixture-fork-1", "seq": 0, "ts": "2026-12-03T12:42:50.000Z", "type": "run.planned", "command": "repo fork", "steps": [
+      { "id": "connect", "internal": ["Config", "SSH connect", "Renet provision", "Machine verify", "Renet run"] },
+      { "id": "flush", "internal": ["Cow sync"] },
+      { "id": "reflink", "internal": ["Cow reflink"] },
+      { "id": "register", "internal": ["License", "Step claim", "Account server", "Routing", "Executor start"] } ] },
+    { "runId": "fixture-fork-1", "seq": 1, "ts": "2026-12-03T12:42:50.000Z", "type": "step.started", "stepId": "connect" },
+    { "runId": "fixture-fork-1", "seq": 2, "ts": "2026-12-03T12:42:51.301Z", "type": "step.ended", "stepId": "connect", "ms": 1301 },
+    { "runId": "fixture-fork-1", "seq": 3, "ts": "2026-12-03T12:42:51.301Z", "type": "step.started", "stepId": "flush" },
+    { "runId": "fixture-fork-1", "seq": 4, "ts": "2026-12-03T12:42:51.456Z", "type": "step.ended", "stepId": "flush", "ms": 155 },
+    { "runId": "fixture-fork-1", "seq": 5, "ts": "2026-12-03T12:42:51.456Z", "type": "step.started", "stepId": "reflink" },
+    { "runId": "fixture-fork-1", "seq": 6, "ts": "2026-12-03T12:42:53.156Z", "type": "run.data", "key": "guid", "value": "87fed63a-2f6f-53ed-9440-ecedd2c0afd4" },
+    { "runId": "fixture-fork-1", "seq": 7, "ts": "2026-12-03T12:42:53.156Z", "type": "step.ended", "stepId": "reflink", "ms": 1700 },
+    { "runId": "fixture-fork-1", "seq": 8, "ts": "2026-12-03T12:42:53.156Z", "type": "step.started", "stepId": "register" },
+    { "runId": "fixture-fork-1", "seq": 9, "ts": "2026-12-03T12:42:58.871Z", "type": "step.ended", "stepId": "register", "ms": 5715 },
+    { "runId": "fixture-fork-1", "seq": 10, "ts": "2026-12-03T12:42:58.871Z", "type": "run.finished", "status": "succeeded", "endState": "stopped", "result": { "repository": "mail:falcon", "machine": "hostinger" } }
+  ]
+}

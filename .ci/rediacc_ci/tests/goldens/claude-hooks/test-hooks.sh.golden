@@ -904,7 +904,7 @@ check 2 guards/block_admin_merge.py "$(bash_json "'/bin/bash' -c 'gh pr merge 53
 check 2 guards/block_admin_merge.py "$(bash_json 'gh pr merge 531 --squash --admin=true')" "admin-merge: --admin=value bypass blocked"
 check 2 guards/block_admin_merge.py "$(bash_json 'X=--admin; gh pr merge 531 $X')" "admin-merge: variable-indirection bypass blocked"
 check 2 guards/block_nondraft_pr_create.py "$(bash_json "sh -c 'gh pr create --title x --body y'")" "nondraft-create: sh -c wrapper bypass blocked"
-# Round-46 (live during a real /pr-merge): fields were parsed from the WHOLE
+# Round-46 (live during a real /r-land): fields were parsed from the WHOLE
 # bash line, so sibling gh invocations donated fields to each other and only
 # ONE invocation per line was ever examined. Each of these pairs a compliant
 # invocation with a violating one; both must be judged on their own segment.
@@ -2040,11 +2040,11 @@ check 0 guards/block_git_force_push.py "$(bash_json 'git p''ush --set-upstream o
 # start refusing legitimate pushes.
 check 0 guards/block_git_force_push.py "$(bash_json 'git p''ush origin HEAD:refs/heads/feature+x')" "force-push: a plus inside a branch name is not a force refspec"
 check 0 guards/block_git_force_push.py "$(bash_json 'git p''ush --tags origin')" "force-push: --tags ok"
-# LOAD-BEARING. This is the exact form the /pr-merge GitLab step uses. If the
+# LOAD-BEARING. This is the exact form the /r-land GitLab step uses. If the
 # guard ever matches it, that step dies SILENTLY -- a blocked hook is an exit 2
 # the step never distinguishes from a push that simply did not happen. Note how
 # close it comes: `--follow-tags` begins `--f`, one character from the `-f` arm.
-check 0 guards/block_git_force_push.py "$(bash_json 'git p''ush gitlab refs/heads/main:refs/heads/main --follow-tags')" "force-push: the /pr-merge GitLab refspec push is NOT blocked"
+check 0 guards/block_git_force_push.py "$(bash_json 'git p''ush gitlab refs/heads/main:refs/heads/main --follow-tags')" "force-push: the /r-land GitLab refspec push is NOT blocked"
 # The `[^|;&]*` boundary, asserted rather than assumed: a forcing flag on the far
 # side of a pipe belongs to a different command, so the scan must stop at the
 # pipe instead of pairing it with the push.

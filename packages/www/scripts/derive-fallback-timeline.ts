@@ -6,7 +6,7 @@
  * audioSrc at the ENGLISH mp3s and swaps on-screen text to the locale's translation.
  * ar/et/tr were the last three, because Qwen3-TTS could not voice them.
  *
- * VoxCPM2 replaced that engine and voices all 13 site locales natively from committed
+ * VoxCPM2 replaced that engine and voices all languages of `media` in packages/locales natively from committed
  * per-locale voice references, so every locale now has real audio and real word timings
  * and NONE of them should be derived. The script is kept, not deleted, only for a future
  * locale that genuinely has no narration yet — and deriveOne() hard-refuses any locale
@@ -30,7 +30,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-// EMPTY, and that is the correct value: no locale falls back to English audio any more. VoxCPM2 voices all 13 site locales natively, each from its own committed voice reference, so ar/et/tr — the last three that used to be derived from English — now have real narration, real per-locale mp3s and real word timings.
+// EMPTY, and that is the correct value: no language of `media` in packages/locales falls back to English audio any more. VoxCPM2 voices them all natively, each from its own committed voice reference, so ar/et/tr — the last three that used to be derived from English — now have real narration, real per-locale mp3s and real word timings.
 //
 // Leaving ['ar','et','tr'] here was a loaded gun: running this script would have overwritten those genuine timelines with English-derived ones, replacing native narration with English audio and stripping the word timings. The guard in deriveOne()
 // below is the real protection; this list being empty is the first line of it.

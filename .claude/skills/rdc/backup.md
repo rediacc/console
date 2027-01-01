@@ -21,92 +21,39 @@ Two nouns are involved:
 
 ### List backups
 
-### CRIU checkpoint label
+### Copy or move to another machine
 
-Only containers with the `rediacc.checkpoint=true` label are checkpointed. Containers without it (databases, caches) start fresh and recover via their own mechanisms (WAL, LDF, AOF). CRIU capabilities (`CHECKPOINT_RESTORE`, `SYS_PTRACE`, `NET_ADMIN`) are only injected for labeled containers.
-
-```yaml
-services:
-  db:
-    image: postgres:16-alpine
-    # No label — starts fresh, recovers via WAL
-
-  app:
-    image: node:20-alpine
-    labels:
-      - "rediacc.checkpoint=true"   # Opt-in to CRIU
-    depends_on:
-      db:
-        condition: service_healthy
-```
-
-### Live migration with CRIU checkpoint
-
-CRIU (Checkpoint/Restore In Userspace) captures running process memory state. The process resumes on the target exactly where it left off — in-memory variables, open connections, counters all preserved.
+`--checkpoint` is not accepted in this version. The app starts from its disk. The label `rediacc.checkpoint=true` can stay in a compose file; it saves nothing now.
 
 ```bash
-# Checkpoint labeled containers + push (captures process memory + disk state).
-# The checkpoint rides along with the artifact; `backup restore --up` boots from it.
-rdc repo push <repo> --to <target> --checkpoint
-rdc backup restore <repo> --as <repo> -m <target> --up
+# Push a copy; the source keeps running.
+rdc repo push <repo> --to <target>
+rdc backup restore <repo>@<target> --as <repo> -m <target> --up
 
 # Or move the repo outright: two-phase rsync, brief cutover, placement follows.
-rdc repo migrate <repo> --to <target> --checkpoint
+rdc repo migrate <repo> --to <target>
 ```
 
-**What's preserved**: Process memory, open file descriptors, in-memory variables, timers. The app continues from the exact instruction where it was checkpointed.
+The app and its databases start fresh and recover from their disk (WAL, LDF, AOF). Connections do not survive, so clients have to connect again.
 
-**What to expect**: After restore, the app doesn't re-run up() lifecycle — checkpoint containers resume directly. Non-checkpoint containers (DBs) start fresh and recover from disk. Restore is dependency-aware (uses `depends_on` to start DBs first, wait for healthy, then CRIU restore apps).
-
-### Same-machine fork with CRIU (instant clone with live state)
+### Fork to another machine
 
 ```bash
-# Fork with checkpoint: captures process state, then CoW clones.
-# Forks mount automatically on first `repo up`; the old `repo mount` step is gone.
-rdc repo fork <parent> --tag <tag> --checkpoint
-rdc repo up <parent>:<tag>
-# Auto-detects checkpoint → DB starts fresh → app CRIU restores (counter continues)
+# One command: makes the fork, sends it, starts it there and prints its address
+rdc repo fork <parent> --tag <tag> --to <target> --up
 ```
 
-### Cross-machine fork with CRIU
+### Stop and start again
 
 ```bash
-# Fork with checkpoint, then push the fork to the target and deploy it there
-rdc repo fork <parent> --tag <tag> --checkpoint
-rdc repo push <parent>:<tag> --to <target>
-rdc backup restore <parent>:<tag> --as <parent> -m <target> --up
+rdc repo down <repo>    # Stops the app
+rdc repo up <repo>      # Starts from the disk
 ```
 
-### Save/restore cycle (stop and resume later)
+### Host networking
 
-```bash
-rdc repo down <repo> --checkpoint    # Saves process state, then stops
-rdc repo up <repo>                   # Auto-detects checkpoint, resumes
-```
-
-### CRIU troubleshooting
-
-- **Docker experimental is auto-enabled**: Per-repo Docker daemons have `"experimental": true` in their generated daemon.json. System Docker is configured during `rdc machine setup <name>`. You don't need to enable this manually.
-- **CRIU must be installed on VMs**: `rdc machine setup <name>` installs CRIU from system packages and writes `/etc/criu/runc.conf` with `tcp-established`. If checkpoint fails with "CRIU is not installed", re-run `rdc machine setup <name>`.
-- **Host networking is forced by renet**: `renet compose` overwrites all services to `network_mode: host` regardless of what the compose file says. This is required for CRIU compatibility.
-- **CRIU security settings are auto-injected for labeled containers**: `renet compose` adds `cap_add: [CHECKPOINT_RESTORE, SYS_PTRACE, NET_ADMIN]`, `security_opt: [apparmor=unconfined]`, and `userns_mode: host` to containers with `rediacc.checkpoint=true`. Containers without the label run with a cleaner security posture. Docker's default seccomp profile is preserved (CRIU suspends it via `PTRACE_O_SUSPEND_SECCOMP`).
-- **TCP connections break after cross-machine restore**: Apps with persistent connections (database pools, websockets) must handle both `ECONNRESET` (stale socket) and `ECONNREFUSED` (service not yet accepting connections). After restore, dependent services like databases may need a few seconds to become ready even though their containers show as "running". See the [heartbeat template](https://github.com/rediacc/console/tree/main/packages/json/templates/monitoring/heartbeat) for a CRIU-safe reference implementation.
-- **`restart: always` conflicts with CRIU**: Use `restart: on-failure` or omit it.
-- CRIU captures kernel-specific state (cgroup paths, mount IDs, container IDs). Cross-machine restore works best with compatible Docker versions.
-- **Checkpoint restore is auto-detected**: `repo up` automatically checks for checkpoint data and restores if found. Use `--skip-checkpoint` to force a fresh start instead.
-- If checkpoint fails, the deploy still succeeds — it falls back to a fresh start (no process memory preservation).
-
-### CRIU performance (tested)
-
-| Metric | Value |
-|--------|-------|
-| Checkpoint | ~2s for 2 containers (hot backup, source keeps running) |
-| Transfer (delta, no checkpoint) | ~1.8MB of 2.15GB (speedup 985x with small changes) |
-| Transfer (delta, with checkpoint) | ~130MB of 2.15GB (speedup ~16x — CRIU image data is new each time) |
-| Restore | ~7s including LUKS mount + Docker daemon start |
-| Total migration | ~22s end-to-end |
-
-**Note**: Checkpoint pushes always transfer more than non-checkpoint pushes because CRIU process memory dumps are new content each time. Non-checkpoint delta pushes only transfer changed disk blocks.
+- **Host networking is forced by renet**: `renet compose` overwrites all services to `network_mode: host` regardless of what the compose file says.
+- **Per-repo Docker daemons** have `"experimental": true` in their generated daemon.json. There is no need to enable this by hand.
 
 ## Backup scheduling
 
@@ -133,7 +80,7 @@ rdc backup retention clear <repo-ref>                          # keep every snap
 rdc backup retention clear <repo-ref> --stream <id>               # keep every snapshot of one stream
 rdc backup snapshots delete <repo-ref> <snapshot-id>              # data only that snapshot used is freed by the next GC
 ```
-`retention set` replaces every knob rather than merging, so pass the whole policy. `retention set`, `retention clear` and `snapshots delete` are excluded from the MCP tools. `rdc repo delete <ref> --purge-backups` also deletes the repository's cloud backups at once instead of letting them expire.
+`retention set` replaces every knob rather than merging, so pass the whole policy. `retention set`, `retention clear` and `snapshots delete` are excluded from the MCP tools. `rdc repo delete <ref> --now --purge-backups` also deletes the repository's cloud backups, after the account's delay for deletions; a person only, never for a fork.
 
 ### Deploy backup schedule to machine (systemd timer)
 ```bash
@@ -145,8 +92,10 @@ rdc backup schedule -m <machine>
 rdc backup run daily -m <machine>         # run a strategy now
 rdc backup status daily -m <machine>
 rdc backup list <artifact-ref> -m <machine>
-rdc backup restore <artifact-ref> --as <new-name> -m <machine> --up
+rdc backup restore <repo>@<place> --as <new-name> -m <machine> --up
 ```
+
+A backup becomes a copy with its mailers, schedules and workers held back, or the app itself. Without a person at a terminal: a copy while the app is still on its machine, the app itself when it is gone. When the machine of the app does not answer, an agent is refused: add `--lineage fork` for a copy, or let a person run it. `--lineage original` is for a person or a script, never for an agent.
 
 ## File sync (rsync-based file transfer)
 
@@ -156,31 +105,24 @@ File transfer between local machine and remote repositories. See [sync.md](sync.
 
 | Goal | Command | Result |
 |------|---------|--------|
-| **Independent copy** on another machine | `repo fork <ref> --tag <tag>`, `repo push <ref>:<tag> --to <m>`, then `backup restore ... --up` | New GUID, new networkId, new IPs |
+| **Independent copy** on another machine | `repo fork <ref> --tag <tag> --to <m> --up` | New GUID, new networkId, new IPs, named `<ref>-<m>:<tag>` |
 | **Migrate/backup** same repo to another machine | `repo push <ref> --to <m>`, then `backup restore ... --up` | Same GUID, same identity |
 | **Move** a repo to another machine | `repo migrate <ref> --to <m>` | Same GUID, placement follows |
 | **Test copy** on same machine | `repo fork <ref> --tag <tag>` then `repo up <ref>:<tag>` | New GUID, shares encryption cred |
 
 ### Cross-machine fork (independent copy)
 
-The fork uses the name:tag model — `<parent>:<tag>` (e.g., `my-app:staging`). It's an independent repo with its own GUID and networkId. Both parent and fork can run simultaneously on different machines.
-
 ```bash
-# 1. Fork (creates new identity; runs where the parent lives, the machine is derived)
-rdc repo fork <parent> --tag <tag>
-
-# 2. Push the fork to target and deploy it there
-rdc repo push <parent>:<tag> --to <target-machine>
-rdc backup restore <parent>:<tag> --as <parent> -m <target-machine> --up
+rdc repo fork <parent> --tag <tag> --to <target-machine> --up
 ```
 
-**Note**: The CLI automatically resolves the parent repo's LUKS credential for forks. This is handled internally because forks inherit the parent's encryption key.
+The parent keeps running and is not changed. The copy is named `<parent>-<target-machine>:<tag>` (for example `my-app-server2:staging`), because an app and its forks have one place in the config. It has its own GUID and networkId. The temporary fork beside the parent is removed once the target has the copy. All data of the app goes along, stored passwords included. After a break the same command goes on from where it stopped. Without `--up` the copy stays stopped. A target without a domain gives the copy no public address, and the command says so before it copies.
 
 ### Simple migration (same identity)
 ```bash
 # Push and deploy on the target in one command
 rdc repo push <repo> --to <target-machine>
-rdc backup restore <repo> --as <repo> -m <target-machine> --up
+rdc backup restore <repo>@<target-machine> --as <repo> -m <target-machine> --up
 ```
 
 ## Delta transfer for repo push

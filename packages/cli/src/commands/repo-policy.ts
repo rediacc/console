@@ -1,6 +1,12 @@
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import {
+  carriesOtherLineage,
+  isForkConfig,
+  isKnownFork,
+  isMadeByFork,
+} from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
@@ -8,14 +14,29 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { assertReachApproved } from '../utils/approved-run.js';
+import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
-import { isOverrideLegitimate } from '../utils/process-ancestry.js';
+import { personOnlyValue } from '../utils/person-only.js';
+import { isOverrideLegitimate, overrideOrigin } from '../utils/process-ancestry.js';
 import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef, resolveRepoTarget } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
 import { parseDatastorePruneOutput } from './datastore-prune-parser.js';
+import { egressLine, forkLines, forkWarnings, wideningOptions } from './repo-policy-egress.js';
+import {
+  addLineage,
+  assertLineageTaken,
+  confirmFork,
+  isPersonAtTerminal,
+  type PolicyRepo,
+  type PolicyTarget,
+  recordLineage,
+  whoOrders,
+  whoSays,
+} from './repo-policy-lineage.js';
 
 interface PolicySetOptions {
   machine?: string;
@@ -33,35 +54,12 @@ interface PolicySetOptions {
   pidsMax?: string;
   ramVolume?: string;
   clearLimits?: boolean;
+  egress?: string;
+  egressShells?: string;
+  lineage?: 'fork' | 'original';
+  workers?: 'run' | 'held';
   force?: boolean;
   debug?: boolean;
-}
-
-/** The repository a single-repo policy ref names: what the limit functions and the agent guard need. */
-interface PolicyRepo {
-  name: string;
-  repoKey: string;
-  /** A fork's grandGuid is another repository's guid; a grand repository has none of its own to differ from. */
-  grand: boolean;
-}
-
-/**
- * The resolved policy target: the execution machine plus the renet scope param.
- *
- * There is deliberately NO kubeCluster here. Size policy (auto-grow / auto-trim)
- * is a property of the VOLUME in a datastore, not of a container runtime: there is
- * no kubectl in this path, so there is nothing for a KUBECONFIG to do. The derived
- * machine is already the datastore's attach host, which is exactly where the policy
- * must be applied, for either runtime.
- */
-interface PolicyTarget {
-  machineName: string;
-  /** Recorded datastore mount for a single-repo ref; undefined machine-wide (#74). */
-  datastore?: string;
-  /** `{ name: <guid> }` for a single-repo ref, `{}` for the machine-wide form. */
-  params: Record<string, unknown>;
-  /** The repository of a single-repo ref; undefined machine-wide. */
-  repo?: PolicyRepo;
 }
 
 /**
@@ -93,7 +91,11 @@ async function resolvePolicyTarget(
       repo: {
         name: resolved.name,
         repoKey: resolved.repoKey,
-        grand: !(repo.grandGuid && repo.grandGuid !== repo.repositoryGuid),
+        grand: !isForkConfig(repo),
+        guid: repo.repositoryGuid,
+        ...(carriesOtherLineage(repo) && { grandGuid: repo.grandGuid }),
+        madeByFork: isMadeByFork(repo),
+        knownFork: isKnownFork(repo),
       },
     };
   }
@@ -114,13 +116,13 @@ function parseBoolOption(flag: string, value: string | undefined): string | unde
 
 /**
  * Run the policy function; true when its answer reached this process finished and successful.
- * `merge` (json and yaml print one document) makes the settings step hold its document in `heldPolicy` for the limits step to fold in.
+ * `rendering.lineage` is the lineage a person stated, which the answer has to confirm. `rendering.merge` (json and yaml print one document) makes the settings step hold its document in `heldPolicy` for the limits step to fold in.
  */
 async function runPolicyFunction(
   functionName: 'repository_policy_set' | 'repository_policy_get',
   target: PolicyTarget,
   debug: boolean | undefined,
-  merge = false
+  rendering: { merge?: true; lineage?: string; name?: string; repo?: string } = {}
 ): Promise<boolean> {
   await assertMachineExists(target.machineName);
 
@@ -135,7 +137,7 @@ async function runPolicyFunction(
       debug,
       captureOutput: true,
     },
-    [planStep('renderPolicyResult', merge ? { merge } : {})]
+    [planStep('renderPolicyResult', rendering)]
   );
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);
@@ -152,15 +154,19 @@ async function runPolicyFunction(
 /** The settings document a `repo policy get -o json|yaml` holds until its limits step folds it into the one printed document. */
 let heldPolicy: Record<string, unknown> | undefined;
 
-bindStepHandler('renderPolicyResult', ({ output, params }) => {
+bindStepHandler('renderPolicyResult', async ({ output, params }) => {
   const text = requireStepOutput(output, 'repo policy');
-  if (text === undefined) return Promise.resolve();
+  if (text === undefined) return;
   const parsed = parseDatastorePruneOutput(text);
   if (params.merge === true) {
     heldPolicy = parsed;
-    return Promise.resolve();
+    return;
   }
-  return renderPolicyResult(parsed);
+  if (params.lineage === 'fork' || params.lineage === 'original') {
+    assertLineageTaken(parsed, params.lineage, String(params.name));
+    await recordLineage(String(params.repo), params.lineage);
+  }
+  await renderPolicyResult(parsed);
 });
 
 interface PolicyFields {
@@ -173,11 +179,23 @@ interface PolicyFields {
   trim_interval_hours?: number | null;
 }
 
+/** What of an order did not take effect, or did more than it says: read it before the settings. */
+function sayWarnings(parsed: Record<string, unknown>): void {
+  for (const line of forkWarnings(parsed)) outputService.warn(line);
+}
+
 /** Render the policy payload as a settings table (effective/override/default). */
 async function renderPolicyResult(parsed: Record<string, unknown>): Promise<void> {
   const format = getOutputFormat();
   if (format !== 'table') {
     outputService.print(parsed, format);
+    return;
+  }
+  sayWarnings(parsed);
+  const egress = [egressLine(parsed), ...forkLines(parsed)].filter(Boolean).join('\n');
+  // `set --egress` alone answers with the egress result and no size settings, so there is no table to print.
+  if (typeof parsed.egress === 'string' && parsed.effective === undefined) {
+    if (egress) outputService.info(egress);
     return;
   }
 
@@ -213,6 +231,7 @@ async function renderPolicyResult(parsed: Record<string, unknown>): Promise<void
     machineDefault: cell(machineDefault, f),
   }));
   outputService.print(rows, 'table');
+  if (egress) outputService.info(egress);
 }
 
 /** The limit flags and the repository_limits_set param each maps to (PLAN-repo-resource-limits Decision 2). */
@@ -252,16 +271,21 @@ function hasSizeFlags(options: PolicySetOptions): boolean {
 
 /**
  * Refuse a limit change on a grand repository to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the
- * agent started: the ancestry check `repo permission grant --path` makes. A limit decrease can OOM-kill the
+ * agent started: the ancestry check `repo privilege grant --path` makes. A limit decrease can OOM-kill the
  * repository's containers. A fork stays free.
  */
 function assertLimitsChangeAllowed(repo: PolicyRepo): void {
-  if (!isAgentEnvironment() || !repo.grand) return;
+  // Whatever is not certainly a fork can be a real app.
+  if (!isAgentEnvironment() || repo.knownFork) return;
   if (!isRepoAllowedByGrandEnv(repo.name)) {
     throw new ValidationError(t('errors.agent.limitsGrantBlocked', { name: repo.name }));
   }
   if (!isOverrideLegitimate()) {
-    throw new ValidationError(t('errors.agent.limitsGrantOverride', { name: repo.name }));
+    const key =
+      overrideOrigin() === 'unverified'
+        ? 'errors.agent.limitsGrantUnverified'
+        : 'errors.agent.limitsGrantOverride';
+    throw new ValidationError(t(key, { name: repo.name }));
   }
 }
 
@@ -372,6 +396,71 @@ function addSizeParams(params: Record<string, unknown>, options: PolicySetOption
   if (options.trimInterval) params.trim_interval = options.trimInterval;
 }
 
+/** True when an egress flag (`--egress`, `--egress-shells`) was given. */
+function hasEgressFlags(options: PolicySetOptions): boolean {
+  return options.egress !== undefined || options.egressShells !== undefined;
+}
+
+/** What a fork may do belongs to one fork; the machine-wide form has none. */
+function assertForkRef(ref: string | undefined, options: PolicySetOptions): void {
+  if (ref) return;
+  if (options.workers !== undefined) {
+    throw new ValidationError(t('commands.repo.policy.workersNeedsRef'));
+  }
+  if (options.egress !== undefined) {
+    throw new ValidationError(t('commands.repo.policy.egressNeedsRef'));
+  }
+  if (options.egressShells !== undefined) {
+    throw new ValidationError(t('commands.repo.policy.egressShellsNeedsRef'));
+  }
+}
+
+/**
+ * Add `--egress` and `--egress-shells` to the policy params; a grand repository is refused before anything runs, as
+ * renet refuses it.
+ */
+function addEgressParam(target: PolicyTarget, options: PolicySetOptions): void {
+  if (!hasEgressFlags(options)) return;
+  if (target.repo?.grand) {
+    throw new ValidationError(t('commands.repo.policy.egressGrand', { name: target.repo.name }));
+  }
+  if (options.egress !== undefined) target.params.egress = options.egress;
+  if (options.egressShells !== undefined) target.params.egress_shells = options.egressShells;
+}
+
+/**
+ * Add `--workers`. They send real mail, so only a person lets those of a fork run, and renet refuses it to everybody
+ * else too. Holding them back is open to all.
+ */
+function addWorkersParam(target: PolicyTarget, workers: PolicySetOptions['workers']): void {
+  if (workers === undefined) return;
+  const name = target.repo?.name ?? '';
+  if (target.repo?.grand) {
+    throw new ValidationError(t('commands.repo.policy.workersGrand', { name }));
+  }
+  if (workers === 'run' && !isPersonAtTerminal()) {
+    throw personOnlyValue(t('errors.agent.workersByPerson', { name }));
+  }
+  target.params.workers = workers;
+}
+
+/** Add what a fork may do, and who says so; true when there is any of it. */
+function addForkParams(target: PolicyTarget, options: PolicySetOptions): boolean {
+  addEgressParam(target, options);
+  addWorkersParam(target, options.workers);
+  const given = hasEgressFlags(options) || options.workers !== undefined;
+  if (given || options.lineage !== undefined) Object.assign(target.params, whoSays());
+  return given;
+}
+
+/** What the job's step needs to check the machine's answer and to keep the statement. */
+function statedLineage(
+  { repo }: PolicyTarget,
+  lineage: PolicySetOptions['lineage']
+): { lineage?: string; name?: string; repo?: string } {
+  return lineage ? { lineage, name: repo?.name, repo: repo?.repoKey } : {};
+}
+
 async function handlePolicySet(ref: string | undefined, options: PolicySetOptions): Promise<void> {
   const limitParams = limitParamsOf(options);
   const wantsLimits = Object.keys(limitParams).length > 0;
@@ -379,20 +468,27 @@ async function handlePolicySet(ref: string | undefined, options: PolicySetOption
   if (wantsLimits && !ref) {
     throw new ValidationError(t('commands.repo.policy.limitsNeedRef'));
   }
+  assertForkRef(ref, options);
   // set is mutating, so resolve without readOnly (like `repo up`).
   const target = await resolvePolicyTarget(ref, options.machine, 'policy set', false);
   if (wantsLimits && target.repo) assertLimitsChangeAllowed(target.repo);
+  const forkSettings = addForkParams(target, options);
+  assertReachApproved(target.repo?.name ?? '', wideningOptions(options));
   addSizeParams(target.params, options);
+  // A fork that lost its mark on the machine gets it back here, without being started.
+  await addLineage(target, options.lineage);
+  await confirmFork(target.repo, options.lineage);
 
-  if (hasSizeFlags(options) || !wantsLimits) {
-    await runPolicyFunction('repository_policy_set', target, options.debug);
+  if (hasSizeFlags(options) || forkSettings || !wantsLimits) {
+    const stated = statedLineage(target, options.lineage);
+    await runPolicyFunction('repository_policy_set', target, options.debug, stated);
   }
   if (wantsLimits && target.repo) {
     await assertMachineExists(target.machineName);
     await runLimitsFunction(
       'repository_limits_set',
       { ...target, repo: target.repo },
-      limitParams,
+      { ...limitParams, by: whoOrders() },
       options.debug
     );
   }
@@ -437,6 +533,25 @@ export function registerRepoPolicyCommand(repo: Command): void {
     .option('--pids-max <count>', t('commands.repo.policy.set.pidsMaxOption'))
     .option('--ram-volume <size>', t('commands.repo.policy.set.ramVolumeOption'))
     .option('--clear-limits', t('commands.repo.policy.set.clearLimitsOption'))
+    .option('--egress <policy>', t('commands.repo.policy.set.egressOption'))
+    .addOption(
+      new Option(
+        '--egress-shells <mode>',
+        t('commands.repo.policy.set.egressShellsOption')
+      ).choices(['bound', 'exempt'])
+    )
+    .addOption(
+      new Option('--lineage <kind>', t('commands.repo.policy.set.lineageOption')).choices([
+        'fork',
+        'original',
+      ])
+    )
+    .addOption(
+      new Option('--workers <state>', t('commands.repo.policy.set.workersOption')).choices([
+        'run',
+        'held',
+      ])
+    )
     .option('--force', t('commands.repo.policy.set.forceOption'))
     .option('-m, --machine <name>', t('commands.repo.machineOption'))
     .option('--debug', t('options.debug'))
@@ -447,6 +562,11 @@ export function registerRepoPolicyCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(policy, 'set', [
+    requires('egress', 'ref'),
+    requires('egress-shells', 'ref'),
+    requires('workers', 'ref'),
+  ]);
 
   policy
     .command('get')
@@ -461,7 +581,9 @@ export function registerRepoPolicyCommand(repo: Command): void {
         const target = await resolvePolicyTarget(ref, options.machine, 'policy get', true);
         // json and yaml print ONE document: the settings merged with the limits, so the limits job folds in the settings the first job held.
         const merge = target.repo !== undefined && getOutputFormat() !== 'table';
-        const read = await runPolicyFunction('repository_policy_get', target, options.debug, merge);
+        const read = await runPolicyFunction('repository_policy_get', target, options.debug, {
+          ...(merge && { merge }),
+        });
         // A single-repo get adds the repository's limits table (Decision 2).
         if (target.repo && (read || !merge)) {
           await runLimitsFunction(

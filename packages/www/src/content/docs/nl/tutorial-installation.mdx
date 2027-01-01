@@ -1,0 +1,58 @@
+---
+title: "Installatie"
+description: "Installeer de rdc-CLI op uw laptop met één opdracht en controleer de installatie met rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: nl
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: installatie](/assets/tutorials/tutorial-installation.cast)
+
+# Installatie
+
+`rdc` installeren gaat in drie stappen: open de installatiepagina, kies uw besturingssysteem en plak de opdracht in uw terminal. Het geheel is meestal binnen een minuut of twee klaar.
+
+## De drie stappen
+
+![Overzicht van de drie stappen](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Open de [installatiepagina](/nl/install).
+2. Kies uw besturingssysteem.
+3. Kopieer de installatieopdracht en plak die in uw terminal.
+
+## Stap 1: de CLI installeren
+
+<TutorialStep number={1} />
+
+De installatiepagina maakt de juiste opdracht voor u. Op Windows (PowerShell) is de overeenkomstige opdracht op één regel:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Stap 2: de installatie controleren
+
+<TutorialStep number={2} />
+
+Voer `rdc doctor` uit om Node, SSH en de andere afhankelijkheden van `rdc` te controleren en tekortkomingen te melden.
+
+## Waarom `rdc` op uw laptop staat
+
+![rdc op uw laptop, de Rediacc-agent op de server](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` is de CLI op uw laptop. Op de server draait de Rediacc-agent, die `rdc` via SSH installeert en aanstuurt. U hoeft nooit zelf via SSH op een server in te loggen. `rdc` regelt dat. Dat is het model: één tool op uw machine, niets dat u rechtstreeks op de server hoeft te beheren.
+
+Het instellen van de server komt in de volgende twee tutorials aan bod. Het vraagt meer werk dan het installeren van de CLI, maar u doet het maar één keer per machine.
+
+Elke tutorial staat op zichzelf: hij richt de machine, configuratie en repository's in die hij gebruikt, en niets wat de ene tutorial achterlaat, werkt door in de volgende.
+
+---
+
+Volgende: [SSH-sleutel configureren](/nl/docs/tutorial-ssh-keys).

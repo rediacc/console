@@ -82,6 +82,12 @@ const ReplicaSetSchema = z.object({
    * `repo` above stays the k8s-facing name (namespace, Services, set name).
    */
   repoGuid: z.string().optional(),
+  /**
+   * The value of the label that every object of the set carries, and that its teardown goes by. It begins with the GUID, because a volume
+   * lies in no namespace and the name of an app is not the only one of its kind in a cluster. Absent on a set of an earlier rdc: its label
+   * is its name, and its objects lie in the namespace that has the name of the app.
+   */
+  label: z.string().optional(),
   datastore: z.string(),
   cluster: z.string(),
   /** Number of replicas + the fork datastore/mount + node per replica. */
@@ -113,6 +119,8 @@ const ReplicaSetSchema = z.object({
  */
 const CanarySetSchema = z.object({
   repo: z.string(),
+  /** The repo's GUID, which is the namespace of the canary. Absent on one of an earlier rdc: it lies in the namespace that has the name of the app. */
+  repoGuid: z.string().optional(),
   cluster: z.string(),
   /** The stable Service the canary splits traffic with. */
   service: z.string(),
@@ -155,6 +163,10 @@ export const StateSchema = z.object({
       z.object({
         lastSeenAt: z.string().optional(),
         renetVersion: z.string().optional(),
+        /** The code the account server knows this machine by, as of its last license. */
+        machineCode: z.string().optional(),
+        /** Its codes before a reinstall. */
+        earlierCodes: z.array(z.string()).optional(),
       })
     )
     .optional(),
@@ -188,10 +200,12 @@ export const StateSchema = z.object({
           registryPort: z.number().int().min(21000).max(28999).optional(),
           // CDI device names granted to this repository (`rdc repo gpu grant`); a mirror of the machine's grant store, which stays the enforcement point.
           gpuDevices: z.array(z.string()).optional(),
-          // The lifecycle grant of this repository (`rdc repo permission grant`): root, and the paths its Rediaccfile's up() and down() may reach. A mirror of the machine's grant store, which stays the enforcement point.
+          // The lifecycle grant of this repository (`rdc repo privilege grant`): root, and the paths its Rediaccfile's up() and down() may reach. A mirror of the machine's grant store, which stays the enforcement point.
           lifecycleRoot: z.boolean().optional(),
           lifecyclePaths: z.array(z.string()).optional(),
           pushState: PushStateSchema.optional(),
+          // The machine that a move is taking it away from, and since when the config has the new place. It goes when the old machine has confirmed the move, so an app that has it can still need something there (services/repo/open-moves.ts).
+          movedFrom: z.object({ machine: z.string(), at: z.string() }).optional(),
           headCommit: z.string().optional(),
           commitMessage: z.string().optional(),
           commitAuthor: z.string().optional(),
@@ -207,6 +221,9 @@ export const StateSchema = z.object({
   networkIds: z.object({ next: z.number().int().optional() }).optional(),
   certCache: z.record(z.string(), AcmeCertCacheSchema).optional(),
 
+  /** The account server whose license contact the operator confirmed, asked at the first machine setup. */
+  licenseContact: z.object({ server: z.string(), confirmedAt: z.string() }).optional(),
+
   /**
    * The Terms of Service acceptance the CLI gave for the anonymous Free License
    * (PLAN-terms-acceptance Design 5). Host-local like `networkIds`: written via
@@ -219,6 +236,8 @@ export const StateSchema = z.object({
       sha256: z.string(),
       acceptedAt: z.string(),
       method: z.enum(['cli-prompt', 'cli-flag-unattended']),
+      /** The language the consent notice was shown in; absent in a record written before the field. A plain string, so a language this build does not know still reads. */
+      language: z.string().optional(),
     })
     .optional(),
 
@@ -256,6 +275,13 @@ export const StateSchema = z.object({
       })
     )
     .optional(),
+  /**
+   * Marks on cloud backups that still have to be taken back, by lineage GUID: `repo undelete` did not reach the account server.
+   * Later commands send them (packages/cli/src/services/backup/open-mark-cancels.ts). `tried` is the last try without an answer.
+   */
+  openMarkCancels: z
+    .record(z.string(), z.object({ since: z.string(), tried: z.string().optional() }))
+    .optional(),
   /** Managed read-replica sets keyed by set name (spec 05 §1, R2-F17). */
   replicaSets: z.record(z.string(), ReplicaSetSchema).optional(),
   /** Managed canary sets keyed by set name (spec 05 §2, R2-F17). */
@@ -282,7 +308,7 @@ export const StateSchema = z.object({
    * trips — when a recent process already proved this machine current.
    * Honored only when the recorded CLI version matches and the entry is
    * within TTL; any provision failure or explicit clearCache() drops it.
-   * Config-state, not a sidecar file, for the same reasons as licenseRefresh.
+   * Written by older versions of rdc only: this one keeps it on the device (`renet/provision-state.ts`).
    */
   renetProvision: z
     .record(

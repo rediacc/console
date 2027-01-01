@@ -1,6 +1,6 @@
 ---
 title: "Kurulum"
-description: "Rediacc CLI'yı Linux, macOS veya Windows üzerine yükleyin."
+description: "rdc CLI'ı Linux, macOS ve Windows'ta kurun, güncelleyin ve geri alın."
 category: "Guides"
 tags:
   - getting-started
@@ -8,43 +8,37 @@ tags:
 subcategory: setup
 order: 1
 language: tr
-sourceHash: "dee69e89a962aa32"
-sourceCommit: "9900c15aaef286077bf72464af2a52f248a555c5"
+sourceHash: "9f70969f6bd1600f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Kurulum
 
-`rdc` CLI'yi iş istasyonunuza kurun. Manuel olarak kurmanız gereken tek araç budur -- geri kalan her şey uzak makineleri yapılandırırken otomatik olarak halledilir.
+`rdc`, elle kurulan tek araçtır ve iş istasyonunda çalışır. Sunucudaki Rediacc ajanını `rdc machine setup` kurar. Aşağıdan bir kurulum yöntemi seçin, ardından `rdc --version` ile doğrulayın.
 
-## Hızlı Kurulum
+## Kurulum betiği
 
-### Linux ve macOS
+Linux ve macOS:
 
 ```bash
 curl -fsSL https://www.rediacc.com/install.sh | bash
 ```
 
-Bu komut `rdc` ikili dosyasını `$HOME/.local/bin/` dizinine indirir. Bu dizinin PATH'inizde olduğundan emin olun:
+İkili dosya `$HOME/.local/bin` içine iner. Eksikse bu dizini kabuk profilindeki `PATH`'e ekleyin.
 
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Kalıcı hale getirmek için bu satırı kabuk profilinize (`~/.bashrc`, `~/.zshrc`, vb.) ekleyin.
-
-### Windows
-
-PowerShell'de çalıştırın:
+Windows PowerShell:
 
 ```powershell
 irm https://www.rediacc.com/install.ps1 | iex
 ```
 
-Bu komut `rdc.exe` dosyasını `%LOCALAPPDATA%\rediacc\bin\` dizinine indirir. Gerekirse yükleyici, dosyayı PATH'inize eklemenizi isteyecektir.
+İkili dosya `%LOCALAPPDATA%\rediacc\bin` içine iner ve yükleyici onu `PATH`'e eklemeyi önerir.
 
-## Paket Yöneticileri
+## Paket yöneticileri
 
-### APT (Debian / Ubuntu)
+Tüm depolar `releases.rediacc.com/<format>/<channel>/` altındadır. Edge kanalı için `stable` yerine `edge` yazın.
+
+**APT (Debian, Ubuntu)**
 
 ```bash
 curl -fsSL https://releases.rediacc.com/apt/stable/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/rediacc.gpg
@@ -52,16 +46,14 @@ echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.c
 sudo apt-get update && sudo apt-get install rediacc-cli
 ```
 
-### DNF (Fedora / RHEL uyumlu)
+**DNF (Fedora, RHEL uyumlu)**
 
 ```bash
 sudo curl -fsSL https://releases.rediacc.com/rpm/stable/rediacc.repo -o /etc/yum.repos.d/rediacc.repo
 sudo dnf install rediacc-cli
 ```
 
-Oracle Linux, AlmaLinux ve Rocky Linux aynı DNF akışını kullanır; `dnf` içeren herhangi bir RHEL uyumlu dağıtım yukarıdaki depoyu ekleyebilir. Not: **Oracle Linux 10, Rediacc sunucu hedefi olarak resmi desteklenen tek RHEL ailesi dağıtımıdır** (bkz. [Gereksinimler](/en/docs/requirements)). Rocky/Alma 10, renet veri düzleminin gerektirdiği btrfs çekirdek modülüne sahip değildir; ancak `rdc` CLI bunlara sorunsuz kurulur.
-
-### Zypper (openSUSE Leap)
+**Zypper (openSUSE Leap 16.0+)**
 
 ```bash
 sudo zypper addrepo https://releases.rediacc.com/rpm/stable/rediacc.repo
@@ -69,160 +61,111 @@ sudo zypper --gpg-auto-import-keys refresh
 sudo zypper install rediacc-cli
 ```
 
-openSUSE Leap 16.0 ve sonrasında test edilmiştir.
-
-### APK (Alpine Linux)
+**APK (Alpine)**
 
 ```bash
 echo "https://releases.rediacc.com/apk/stable" | sudo tee -a /etc/apk/repositories
-sudo apk update
-sudo apk add --allow-untrusted rediacc-cli
+sudo apk update && sudo apk add --allow-untrusted rediacc-cli
 ```
 
-Not: `gcompat` paketi (glibc uyumluluk katmanı) bağımlılık olarak otomatik kurulur.
-
-### Pacman (Arch Linux)
+**Pacman (Arch)**
 
 ```bash
 echo "[rediacc]
 SigLevel = Optional TrustAll
 Server = https://releases.rediacc.com/archlinux/stable/\$arch" | sudo tee -a /etc/pacman.conf
-
 sudo pacman -Sy rediacc-cli
 ```
 
-### npm (Node.js)
+**npm** için Node.js 24.15 veya üstü gerekir:
 
 ```bash
 npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-latest.tgz
 ```
 
-Node.js 22 veya üzeri gerektirir. Belirli bir sürümü kurmak için:
-
-```bash
-npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-0.8.5.tgz
-```
+Bu paket yöneticileri yalnızca CLI'ı kurar. Sunucu işletim sistemleri [Gereksinimler](/tr/docs/requirements) sayfasında listelenir; Rocky ve Alma 10 CLI'ı çalıştırır ama sunucu olarak çalışmaz.
 
 ## Docker
 
-CLI'yi bir konteyner olarak çekin ve çalıştırın:
-
 ```bash
-docker pull ghcr.io/rediacc/rdc:stable
-
 docker run --rm ghcr.io/rediacc/rdc:stable --version
-```
-
-Kolaylık için bir takma ad oluşturun:
-
-```bash
 alias rdc='docker run --rm -it -v $(pwd):/workspace ghcr.io/rediacc/rdc:stable'
 ```
 
-Mevcut Docker etiketleri:
+Etiketler: `:stable` (ayrıca `:latest`), `:edge` ve değiştirilemez bir sabitleme için `:<version>`.
 
-| Etiket | Açıklama |
-|--------|----------|
-| `:stable` | En son kararlı sürüm (önerilen) |
-| `:edge` | En son edge sürümü |
-| `:0.8.4` | Sabitlenmiş sürüm (değiştirilemez) |
-| `:latest` | `:stable` için takma ad |
+## Güncelleme ve geri alma
 
-## Kurulumu Doğrulama
+| Görev | Komut |
+|------|---------|
+| Güncelleme | `rdc update` |
+| Kurmadan denetleme | `rdc update --check-only` |
+| Sürümü, kanalı ve durumu gösterme | `rdc update --status` |
+| Önceki sürüme dönme | `rdc update --rollback` |
 
-```bash
-rdc --version
-```
+## Sürüm kanalları
 
-## Güncelleme
+`stable`, `edge` üzerinde yedi gün geçtikten sonra bir sürüm alır; `edge`, main'e yapılan her birleştirmeyi alır. Önizleme derlemeleri bir `pr-N` kanalı kullanır. Kanal; kurulum betikleri, paket depoları, Docker etiketleri ve `rdc update` için aynı şekilde geçerlidir. Ödünleşimler için bkz. [Sürüm Kanalları](/tr/docs/release-channels).
 
-En son sürüme güncelleyin:
+Kurulum betikleri varsayılan olarak `edge` kanalını ya da mevcut bir yapılandırmada saklanan kanalı kullanır. Başka bir kanalı, betiği çalıştıran kabukta değişkeni ayarlayarak seçin:
 
 ```bash
-rdc update
+curl -fsSL https://www.rediacc.com/install.sh | REDIACC_CHANNEL=stable bash
+rdc update --channel stable
 ```
 
-Kurulum yapmadan güncellemeleri kontrol edin:
+Bir çekme isteği önizleme sitesinden kurulan CLI, o önizleme için otomatik olarak yapılandırılır: güncellemeler ve hesap komutları `pr-N` kanalını ve sunucusunu izler.
 
-```bash
-rdc update --check-only
-```
+## Uzak ikili dosya güncellemeleri
 
-Mevcut güncelleme durumunu görüntüleyin:
+Dağıtımlar, yedekler ve `rdc machine setup` gibi bir makineyi değiştiren komutlar, önce ona eşleşen Rediacc ajanını kurar. Güncelleme trafiği kesmez: rotalar son yapılandırmalarıyla hizmet vermeye devam eder, mevcut bağlantılar etkilenmez ve uygulama konteynerlerine dokunulmaz. Salt okunur komutlar ajanı asla değiştirmez ve sürümler farklıysa uyarı yazdırır.
 
-```bash
-rdc update --status
-```
+Bir güncellemeden sonra proxy rotalarının yenilenmesini `--skip-router-restart` veya `REDIACC_SKIP_ROUTER_RESTART=1` ile atlayın.
 
-Önceki sürüme geri dönün:
+## Kullanım verileri
 
-```bash
-rdc update --rollback
-```
+`rdc`, örneğin hangi komutun çalıştığı, ne kadar sürdüğü ve başarısız olup olmadığı gibi kullanım verilerini yalnızca bir kişi evet dedikten sonra gönderir. Soruyu bir terminalde, `rdc auth login` veya `rdc config init` sırasında bir kez sorar. [Telemetri Politikası](/tr/telemetry-policy) hepsini listeler. Yanıt istendiği zaman değiştirilebilir:
 
-## Yayın Kanalları
+| Görev | Komut |
+|------|---------|
+| Hayır de | `rdc telemetry off` |
+| Soruyu yeniden gör ve yanıtla | `rdc telemetry on` |
+| Açık mı kapalı mı ve neden, göster | `rdc telemetry status` |
 
-Rediacc, kanal tabanlı bir yayın sistemi kullanır. Kanal, CLI güncellemeleri, paket yöneticisi kurulumları ve Docker çekme işlemleri için hangi sürümü alacağınızı belirler.
+Yanıt, aynı kullanıcı hesabının her yapılandırması ve her `rdc` komutu için geçerlidir. Yalnızca cihazda saklanır ve hiçbir zaman eşitlenmez. Yanıt yoksa veya okunamıyorsa hayır sayılır: `rdc` o zaman kullanım verisi için hiçbir bağlantı açmaz. Bir betiğe, CI işine veya yapay zekâ ajanına hiçbir zaman sorulmaz ve `rdc telemetry on` onları reddeder. `REDIACC_TELEMETRY_DISABLED=1` ve `CI` ortam değişkenleri, evet yanıtından sonra bile kullanım verilerini kapalı tutar.
 
-| Kanal | Açıklama | Ne zaman güncellenir |
-|-------|----------|----------------------|
-| `stable` | Üretime hazır sürümler | 7 günlük deneme süresinden sonra edge'den yükseltilir |
-| `edge` | En son özellikler ve düzeltmeler | Main dalına her birleştirmede |
-| `pr-N` | PR önizleme derlemeleri | Her pull request için otomatik |
+Bir sunucudaki Rediacc ajanı, yalnızca kuruluşun sahibi portaldaki kuruluş ayarlarında izin verdiğinde kullanım verisi gönderir. Ajanı `rdc` başlattığında cihazdaki yanıtın da evet olması gerekir. Aynı sayfa, kuruluşun tüm bilgisayarlarının kullanım verilerini ve barındırılan konsolun istatistiklerini kapatır.
 
-### Kanal değiştirme
+Bir cihazdaki anahtarın etkilemedikleri:
 
-```bash
-rdc update --channel edge      # Edge kanalına geç
-rdc update --channel stable    # Stable kanalına geri dön
-```
+- Diğer kişiler, diğer kullanıcı hesapları ve diğer cihazlar. Her birinin kendi yanıtı vardır.
+- Barındırılan konsolda veya bir proxy üzerinden çalışan komutlar. Orada neyin kaydedildiğini Telemetri Politikası açıklar.
+- Zaten çalışan işler. Bir makinedeki iş, başladığı andaki ayarı korur; çalışan bir komut da son performans profilini yine gönderebilir.
 
-www.rediacc.com üzerindeki tek satırlık kurulum betikleri edge kanalını kurar. Stable kanalını kurmak için `REDIACC_CHANNEL` ayarlanır:
+Bir makinedeki zamanlanmış yedekler ve diğer zamanlayıcılar `rdc` olmadan çalışır ve kullanım verisi göndermez.
 
-```bash
-REDIACC_CHANNEL=stable curl -fsSL https://www.rediacc.com/install.sh | bash
-```
+## Kapalı ülkeler
 
-Paket yöneticileri için depo URL'sindeki `stable` ifadesini `edge` ile değiştirin:
+Avrupa Birliği hukuku Rusya, Belarus ve Kuzey Kore'yi bu yazılıma kapatır. Kontrol, ağ adresinin o andaki ülkesine bakar. Kimseye uyruğu sorulmaz; VPN veya Tor aranmaz.
 
-```bash
-# APT edge
-echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.com/apt/edge stable main" | sudo tee /etc/apt/sources.list.d/rediacc.list
+| Yer | İndirme ve güncellemeler | Yeni hesap | Ücretsiz lisans | Ücretli sipariş |
+|------|------|------|------|------|
+| Rusya, Belarus, Kuzey Kore | Hayır | Hayır | Hayır | Hayır |
+| İran, Suriye, Küba, Ukrayna'nın işgal altındaki bölgeleri | Evet | Evet | Evet | Hayır |
 
-# Docker edge
-docker pull ghcr.io/rediacc/rdc:edge
-```
+Kapalı bir erişim noktası HTTP 451 durumu ve kısa bir metinle yanıt verir. Belgeler ve herkese açık kaynak kodu her yerde açık kalır.
 
-### Kanallar nasıl çalışır
+Rusya, Belarus veya Kuzey Kore'ye seyahat eden bir müşteri için:
 
-Kanal, tüm dağıtım yöntemlerinde aynı şekilde uygulanır:
+- Çalışan uygulamalar çalışmaya devam eder. Yüklü lisanslar kendi bitiş tarihlerine kadar geçerli kalır ve diğer ülkelerdeki sunucular lisanslarını her zamanki gibi yeniler.
+- Var olan bir hesapta oturum açmak mümkündür.
+- `rdc update` ile yeni veya yenilenen bir lisans, nedenini belirten bir mesajla reddedilir.
 
-- **Kurulum betikleri**: www'daki tek satırlık kurulum betikleri varsayılan olarak `edge` kullanır; `REDIACC_CHANNEL` ortam değişkeni başka bir kanalı seçer
-- **Paket depoları**: `releases.rediacc.com/{format}/{kanal}/`
-- **Docker etiketleri**: `ghcr.io/rediacc/rdc:{kanal}`
-- **CLI güncellemeleri**: `rdc update` kurulum sırasında yapılandırılan kanalı kontrol eder
+Yanlışlıkla verilen bir ret durumunda, örneğin hatalı bir ağ adresi nedeniyle, contact@rediacc.com adresine yazın.
 
-### PR önizleme otomatik yapılandırması
+## İlgili sayfalar
 
-Bir PR önizleme dağıtımından (örn. `pr-420.rediacc.workers.dev`) kurulum yaptığınızda, kanal ve hesap sunucusu otomatik olarak yapılandırılır:
-
-- CLI ikili dosyası `pr-420` kanalından indirilir
-- `rdc update` güncellemeler için `pr-420` kanalını kontrol eder
-- Tüm hesap/abonelik komutları PR önizleme sunucusuna bağlanır
-- Önizleme sitesindeki Docker komutları `cli:pr-420` gösterir
-
-Manuel yapılandırma gerekmez. Kurulum betiği, dağıtım bağlamını URL'den algılar.
-
-## Uzak İkili Güncellemeler
-
-Makinede değişiklik yapan komutlar (dağıtımlar, yedeklemeler ve `rdc machine setup` gibi) eşleşen `renet` ikili dosyasını otomatik olarak sağlar. İkili dosya güncellenirse, yeni sürümü alması için yol sunucusu (`rediacc-router`) otomatik olarak yeniden başlatılır. `rdc machine status` ve `rdc repo list` gibi yalnızca okuma yapan komutlar ikili dosyayı hiçbir zaman değiştirmez: makinede zaten bulunan sürümü kullanır ve bu sürüm CLI'ın kendi sürümünden farklıysa bir uyarı gösterir.
-
-Yeniden başlatma şeffaftır ve **kesinti yaratmaz**:
-
-- Yol sunucusu ~1-2 saniyede yeniden başlar.
-- Bu süre zarfında Traefik, bilinen son yönlendirme yapılandırmasını kullanarak trafiğe hizmet etmeye devam eder. Hiçbir yol düşmez.
-- Traefik, bir sonraki yoklama döngüsünde (5 saniye içinde) yeni yapılandırmayı alır.
-- **Mevcut istemci bağlantıları (HTTP, TCP, UDP) etkilenmez.** Yol sunucusu bir yapılandırma sağlayıcısıdır -- veri yolunda değildir. Traefik tüm trafiği doğrudan yönetir.
-- Uygulama konteynerlerinize dokunulmaz -- yalnızca sistem düzeyindeki yol sunucusu süreci yeniden başlatılır.
-
-Otomatik yeniden başlatmayı atlamak için renet sağlayan bir komuta `--skip-router-restart` parametresini ekleyin veya `REDIACC_SKIP_ROUTER_RESTART=1` ortam değişkenini ayarlayın.
+- [Gereksinimler](/tr/docs/requirements)
+- [Hızlı Başlangıç](/tr/docs/quick-start)
+- [Sürüm Kanalları](/tr/docs/release-channels)
+- [Araçlar](/tr/docs/tools)

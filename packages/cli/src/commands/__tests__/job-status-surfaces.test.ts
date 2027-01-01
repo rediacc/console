@@ -153,3 +153,69 @@ describe('repo status record printing', () => {
     expect(out.info).not.toHaveBeenCalled();
   });
 });
+
+describe('repo status freeze and route switch lines (PLAN-ai-security-fixes-mobile RV3, RV4)', () => {
+  beforeEach(() => {
+    out.info.mockClear();
+    out.print.mockClear();
+  });
+
+  it('the text view names a freeze and a route switch, each in one line', () => {
+    out.format = 'table';
+    printRepoStatusRecord(
+      JSON.stringify({
+        name: 'mail',
+        jobs: [],
+        freeze: { frozen: true, frozenAt: 't0', expiresAt: 't1', pausedCount: 3 },
+        route_switch: {
+          parent_guid: GUID,
+          fork_guid: FOREIGN,
+          fork_name: 'mail:blue',
+          role: 'parent',
+        },
+      }),
+      'mail'
+    );
+    const lines = out.info.mock.calls.map((c) => String(c[0]));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain('commands.repo.freeze.status');
+    expect(lines[0]).toContain('"paused":"3"');
+    expect(lines[1]).toContain('commands.repo.route.statusParent');
+    expect(lines[1]).toContain('"fork":"mail:blue"');
+  });
+
+  it('the text view names a hold with its reason, or with its state when nobody could read it', () => {
+    out.format = 'table';
+    const holdLine = (hold: Record<string, unknown>) => {
+      out.info.mockClear();
+      printRepoStatusRecord(JSON.stringify({ name: 'mail', jobs: [], route_hold: hold }), 'mail');
+      return out.info.mock.calls.map((c) => String(c[0]));
+    };
+    expect(holdLine({ held: true, state: 'held', reason: 'install' })).toEqual([
+      'commands.repo.route.statusHeld {"reason":"install"}',
+    ]);
+    expect(holdLine({ held: true, state: 'unreadable' })).toEqual([
+      'commands.repo.route.statusHeld {"reason":"unreadable"}',
+    ]);
+    expect(holdLine({ held: false })).toEqual([]);
+  });
+
+  it('JSON output carries the hold as a field', () => {
+    out.format = 'json';
+    const hold = { held: true, state: 'held', reason: 'person' };
+    printRepoStatusRecord(JSON.stringify({ name: 'mail', jobs: [], route_hold: hold }), 'mail');
+    expect(out.print.mock.calls[0][0]).toMatchObject({ route_hold: hold });
+  });
+
+  it('a repository in neither state adds no line, and JSON output adds none', () => {
+    out.format = 'table';
+    printRepoStatusRecord(JSON.stringify({ name: 'mail', jobs: [] }), 'mail');
+    expect(out.info).not.toHaveBeenCalled();
+    out.format = 'json';
+    printRepoStatusRecord(
+      JSON.stringify({ name: 'mail', jobs: [], freeze: { frozen: true } }),
+      'mail'
+    );
+    expect(out.info).not.toHaveBeenCalled();
+  });
+});

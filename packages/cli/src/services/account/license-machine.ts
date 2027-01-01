@@ -9,7 +9,6 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { isValidPublicKeyId } from '@rediacc/shared/subscription';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import type { MachineConfig } from '../../types/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { outputService } from '../core/output.js';
 import { getExecutor } from '../executor/executor-factory.js';
@@ -148,7 +147,7 @@ export async function measureRepoSizeGb(
  *
  * renet passes `--all-datastores` on both reads, and that is a correctness fix rather than a convenience:
  * without it a scan sees only the machine's primary datastore, so every repo living in a NAMED datastore was
- * invisible to `subscription refresh` and to the license table. Those repos still expire, still block backups,
+ * invisible to `plan refresh` and to the license table. Those repos still expire, still block backups,
  * and still need renewal; they were simply never looked at. renet folds the primary and every attached named
  * datastore into one array, tagging each entry with the datastore it came from.
  */
@@ -180,21 +179,6 @@ export async function scanRemoteLicenseStatuses(
   const output = await runLicenseJob(machineName, 'license-status', { datastore });
   const parsed = JSON.parse(output) as unknown;
   return Array.isArray(parsed) ? (parsed as RuntimeRepoLicenseStatus[]) : [];
-}
-
-/**
- * The cluster this machine belongs to, for the informational `clusterId` that
- * rides every issuance and renewal. It exists so support and analytics can see
- * cluster context; it carries no enforcement semantics.
- *
- * KNOWN LIMITATION: the design names the cluster CA fingerprint as the value,
- * but no CLI surface exposes that fingerprint yet, so this sends the cluster
- * NAME from the config. Names are unique within a config and stable in
- * practice, which is enough for the telemetry this field is for; swapping in
- * the fingerprint is a one-line change here once it has a reader.
- */
-export function clusterIdFor(machine: MachineConfig): string | undefined {
-  return machine.cluster?.cluster;
 }
 
 export async function writeRepoLicense(

@@ -4,7 +4,7 @@ WHY. The PR body's generated epic block (the pr-epics skill) groups the branch's
 `git log --grep='^PR-TASK: <id>'`. A commit with no trailer belongs to no epic,
 so the block omits it silently. The ruleset requires only `CI Complete`; the trailer is not a merge check, it is what keeps the PR's account of its own work complete.
 
-ANCHORED TO LINE START, deliberately. The sibling guard block-commit-meta.sh states the rule this follows in its own header: a guard whose only failure mode is refusing CORRECT input teaches people to reword honest messages until it
+ANCHORED TO LINE START, deliberately. The sibling guard block_commit_meta.py states the rule this follows in its own header: a guard whose only failure mode is refusing CORRECT input teaches people to reword honest messages until it
 stops complaining. A commit whose prose merely mentions PR-TASK is not tagged;
 only a real trailer line is.
 
@@ -37,9 +37,12 @@ import json
 import os
 import pathlib
 import re
-import subprocess
+from typing import Any
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _repo_scope, tables
+
+__getattr__ = tables("block_untagged_commit", "EDGE_CASES", "ENVS", "FIXTURES", "_fixture")
 
 CHAIN = "pre-bash"
 ORDER = 37
@@ -77,85 +80,6 @@ NO_EPIC = (
     "by that id, the PR body's epic block never lists the commit, and the gap is\n"
     "reported by nobody. A single mistyped character does it.\n"
 )
-
-
-def _fixture(path):
-    """A checkout on a branch that HAS an epic snapshot.
-
-    Without it the id-validation arm is unreachable: this worktree carries no `agent/pr/<branch>.md`, so `KNOWN` is empty on every case and the guard can only ever answer "missing trailer" or "allowed". The corpus would then have compared two constants for the branch that the 2026-08-27 typo finding exists for.
-    """
-    env = dict(
-        os.environ,
-        GIT_AUTHOR_NAME="Fixture",
-        GIT_AUTHOR_EMAIL="fixture@example.invalid",
-        GIT_COMMITTER_NAME="Fixture",
-        GIT_COMMITTER_EMAIL="fixture@example.invalid",
-        GIT_CONFIG_GLOBAL="/dev/null",
-        GIT_CONFIG_SYSTEM="/dev/null",
-    )
-    path.mkdir(parents=True)
-    subprocess.run(
-        ["git", "init", "--initial-branch=0831-1", "-q"],
-        cwd=str(path),
-        check=True,
-        capture_output=True,
-        env=env,
-    )
-    snap = path / "agent" / "pr"
-    snap.mkdir(parents=True)
-    (snap / "0831-1.md").write_text(
-        "### Port the guards\n\n`PR-TASK: a1b2c3d4`\n\n### Wire the registry\n\n`PR-TASK: 0f9e8d7c`\n",
-        encoding="utf-8",
-    )
-    (path / "seed.txt").write_text("seed\n", encoding="utf-8")
-    subprocess.run(["git", "add", "-A"], cwd=str(path), check=True, capture_output=True, env=env)
-    subprocess.run(
-        ["git", "commit", "-q", "-m", "seed"],
-        cwd=str(path),
-        check=True,
-        capture_output=True,
-        env=env,
-    )
-    return path
-
-
-FIXTURES = {"epic-snapshot": _fixture}
-
-ENVS = [
-    ("snapshot", {"CLAUDE_PROJECT_DIR": "{FIXTURE:epic-snapshot}"}, {}),
-    # This checkout's SHAPE, synthetic and pinned since 2026-09-24: a `MMDD-N` branch and an `agent/pr/<branch>.md` in the published format, with no other session able to rewrite either. See `_synthetic_this_worktree` in test_guards_differential.py.
-    ("this-worktree", {"CLAUDE_PROJECT_DIR": "{FIXTURE:this-worktree-snapshot}"}, {}),
-    # ON `main`, where a `[hotfix]` needs no trailer (F5 of the commit-policy plan) and anything else still does.
-    ("main", {"CLAUDE_PROJECT_DIR": "{FIXTURE:git-main}"}, {}),
-]
-
-EDGE_CASES = [
-    ("no trailer at all", 'git commit -m "feat(x): a change"'),
-    ("a real trailer", 'git commit -m "feat(x): a change\n\nPR-TASK: a1b2c3d4"'),
-    ("an escaped-newline trailer", 'git commit -m "feat(x): a change\\n\\nPR-TASK: a1b2c3d4"'),
-    # The 2026-08-27 typo finding: one character off, and the commit LOOKS tagged.
-    ("an id naming no epic", 'git commit -m "feat(x): a\n\nPR-TASK: f2757831"'),
-    # The `-F` shapes the same finding widened.
-    (
-        "-F - with a heredoc is readable",
-        "git commit -F - <<'EOF'\nfeat(x): a\n\nPR-TASK: a1b2c3d4\nEOF",
-    ),
-    ("-F - on a pipe is not readable, so allowed", "cat msg.txt | git commit -F -"),
-    ("-F on a file that does not exist", "git commit -F /nonexistent-msg.txt"),
-    # Prose about committing is not a commit.
-    ("prose naming the trailer", "echo 'add a PR-TASK: a1b2c3d4 trailer'"),
-    ("git log is not git commit", "git log --grep='^PR-TASK: a1b2c3d4'"),
-    # A foreign checkout's commits are not this repo's epics' business.
-    ("a commit in another tree", 'cd /tmp && git commit -m "x"'),
-    ("git -C into another tree", 'git -C /tmp commit -m "x"'),
-    # A TAB after `-C` is a blank like any other since the Rule T fix to shellscan.target_root (A4); /tmp is not a repository, so this and the space form above both judge this tree.
-    ("git -C with a TAB is still a -C", 'git -C\t/tmp commit -m "x"'),
-    # F5: a hotfix on `main` has no epic to name. Off `main` the tag buys nothing here.
-    (
-        "a hotfix names no epic",
-        'git commit -m "fix(ci): x [hotfix]\n\nHotfix-Evidence: 12345678" -- a.ts',
-    ),
-]
 
 
 # A LANDING COMMIT IS JUDGED IN ITS OWN TREE (agent/plans/PLAN-two-track-merge-dev.md, box LT12). The commit's toplevel used to be foreign whenever it was not the session root, so a commit typed in the landing tree from the development root (or in the main checkout from the landing root) went unjudged. With a landing record both trees are bound (`commit_policy.bound_trees`), and a commit in the other one is judged against that tree's own branch and epic snapshot (`_judged_root`). Planted, the bound trees are the root alone and the other tree is foreign again.
@@ -216,7 +140,7 @@ def epic_menu(known, snap, branch_key, branch):
                 text = ""
             # `grep -B4 -F "PR-TASK: $id" | grep -E '^### ' | tail -1 | sed 's/^### //'`
             lines = text.split("\n")
-            heads = []
+            heads: list[Any] = []
             for i, line in enumerate(lines):
                 if ("PR-TASK: " + record) in line:
                     heads.extend(h for h in lines[max(0, i - 4) : i + 1] if h.startswith("### "))
@@ -293,27 +217,23 @@ def run(ev):
     # (one that cannot possibly name an epic for a repo it has never heard of), so every such commit was refused for a trailer no epic file could ever supply. Detect a `cd`/`git -C` into another repo anywhere on the line -- a cd applies to every later segment, so this is deliberately line-wide, matching hook_target_repo's convention in lib/command-scan.sh -- and if the git root
     # THAT resolves to is a real repo distinct from this one, this guard has nothing to check: that repo's commits are not this repo's epics' business. THE RESOLUTION MOVED TO lib/command-scan.sh when a third guard needed it. Two siblings had the same defect -- block-unverified-push.sh refused a foreign repo's push against THIS tree's gate stamp (reproduced live), and
     # warn-remote-drift.sh has the same shape latently -- so the walk this file pioneered is now shared rather than copied twice more.
-    target = shellscan.target_root(scan, root, verb="commit", cmd=cmd)
-    if target != "":
-        # The other bound tree is not foreign: its commit is judged there (`_judged_root`).
-        root = _judged_root(target, root)
-        if not root:
-            return hookio.ALLOW
 
     # THE TOOL CALL'S OWN `cwd` IS A SECOND, MORE RELIABLE SIGNAL than the text-parsed `cd`/`-C` hint above -- reproduced live 2026-09-23: a session ran `git commit` with the Bash tool's `cwd` field pointed at an independent local clone (`/home/developer/console-ci-fix-scratch`, cloned to keep a risky change out of this shared tree), with no `cd`/`-C` anywhere in the command text
-    # itself, so `target_root` found no hint at all and this guard judged the commit against THIS repo's stale index and its `agent/pr/<this-branch>.md` epic snapshot -- the exact wrong-tree failure the comment above already fixed for the text-hint case, reachable from a second direction the fix never covered. `ev.field("cwd") or root` is the same fallback
-    # `block_unproven_bulk_transform.py:262` already uses for this exact field.
+    # itself, so `target_root` found no hint at all and this guard judged the commit against THIS repo's stale index and its `agent/pr/<this-branch>.md` epic snapshot -- the exact wrong-tree failure the comment above already fixed for the text-hint case, reachable from a second direction the fix never covered. The base below is that `cwd` when it is absolute and the root otherwise:
+    # a relative or empty `cwd` names no directory this hook can place a commit from, so the root answers for it.
     # A repository variable or a moving global option outranks the cwd: `GIT_DIR=<this checkout>/.git git commit` from a scratch cwd commits here (#f2e3507a, `shellscan.git_scope_doubt`).
+    #
+    # ONE READING FOR BOTH SIGNALS (class sweep of 2026-12-02). The `cd`/`-C` hint was resolved from the root and the cwd read only when no hint placed the commit, so from `<root>/sub` the commit `git -C .. commit` (this checkout) resolved to the root's parent, a directory naming no repository, and was admitted unjudged. `_repo_scope.placed_top` composes each commit's `cd` and `-C` onto the cwd the way bash and git do; a doubt judges this checkout. The other bound tree is not foreign: its commit is judged there (`_judged_root`).
     _cwd = ev.field("cwd")
-    # A `cd`/`-C` hint that placed the commit in the other bound tree above already decided where it is judged.
-    if target == "" and _cwd and _cwd != root and not shellscan.git_scope_doubt(cmd):
-        _cwd_root = hookio.git_out(["-C", _cwd, "rev-parse", "--show-toplevel"], want_rc=True)
-        if _cwd_root is not None and _cwd_root.strip() not in ("", root):
-            # A cwd in the other bound tree moves the judgement there.
-            other = _judged_root(_cwd_root.strip(), root)
-            if not other:
-                return hookio.ALLOW
-            root = other
+    base = _cwd if _cwd and os.path.isabs(_cwd) else root
+    expected = _repo_scope.text_matches(COMMIT_AT_COMMAND_POS, scan)
+    top = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("commit"), expected, root)
+    if not top:
+        return hookio.ALLOW
+    if os.path.realpath(top) != os.path.realpath(root):
+        root = _judged_root(top, root)
+        if not root:
+            return hookio.ALLOW
 
     # A `-F <file>` this same command writes first holds an earlier command's bytes (shellscan.writes_file, #9ec22810). Skipping it used to leave the message "unreadable", so the commit was ALLOWED unjudged; the four commit-message guards now refuse it alike, naming the write (commit_policy.written_message_refusal, #9888de00).
     for commit in commit_policy.git_runs(cmd, "commit"):

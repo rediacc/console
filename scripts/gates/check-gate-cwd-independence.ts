@@ -39,6 +39,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { type ControlCase, dispatchSelftest, requireControls } from '../lib/controls.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [
@@ -101,23 +102,24 @@ function scan(files: string[]): Finding[] {
   return out;
 }
 
-function selftest(): void {
+function selftestCases(): ControlCase[] {
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'gcwd-'));
   const w = (n: string, b: string): string => {
     const p = path.join(tmp, n);
     fs.writeFileSync(p, b);
     return p;
   };
+  const cases: ControlCase[] = [];
 
   const good = w(
     'check-good.ts',
     "const R = path.resolve(import.meta.dirname, '..');\nfs.readFileSync(R + '/.ci/x');\n"
   );
-  if (scan([good]).length !== 0) {
-    console.error('  FAIL  CONTROL: a self-anchored gate was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a self-anchored gate is accepted');
+  cases.push({
+    name: 'CONTROL: a self-anchored gate is accepted',
+    ok: scan([good]).length === 0,
+    detail: 'a self-anchored gate was reported',
+  });
 
   // PLANT 1: the negative clause.
   const CWD_CALL = ['pro', 'cess.', 'cwd', '()'].join(''); // spelled indirectly: see above
@@ -126,32 +128,32 @@ function selftest(): void {
     `const R = path.resolve(${CWD_CALL}, '..');\nfs.readFileSync('.ci/x');\n`
   );
   const c = scan([cwd]);
-  if (c.length !== 1 || !c[0]?.why.includes('working directory')) {
-    console.error(`  FAIL  the cwd-derived path was not caught: ${JSON.stringify(c)}`);
-    process.exit(1);
-  }
-  console.log('  PASS  a path derived from cwd is caught');
+  cases.push({
+    name: 'a path derived from cwd is caught',
+    ok: c.length === 1 && !!c[0]?.why.includes('working directory'),
+    detail: `the cwd-derived path was not caught: ${JSON.stringify(c)}`,
+  });
 
   // CONTROL: a bare relative literal is CORRECT here -- 45 gates use one and
   // the contract is that a gate runs from the workspace root. Policing it would
   // make the usual outcome a false positive.
   const bare = w('check-bare.sh', "grep -q foo '.ci/scripts/quality/thing.sh'\n");
-  if (scan([bare]).length !== 0) {
-    console.error('  FAIL  CONTROL: a bare relative path was policed');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a bare relative path is not policed');
+  cases.push({
+    name: 'CONTROL: a bare relative path is not policed',
+    ok: scan([bare]).length === 0,
+    detail: 'a bare relative path was policed',
+  });
 
   // CONTROL: prose about the rule must not trip it.
   const prose = w(
     'check-prose.sh',
     `SCRIPT_DIR="$(dirname "\${BASH_SOURCE[0]}")"\n# never use path.resolve(${CWD_CALL}, "..") in a gate\ngrep x "$SCRIPT_DIR/../.ci/y"\n`
   );
-  if (scan([prose]).length !== 0) {
-    console.error('  FAIL  CONTROL: a comment about the rule was policed');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: prose about the rule is not policed');
+  cases.push({
+    name: 'CONTROL: prose about the rule is not policed',
+    ok: scan([prose]).length === 0,
+    detail: 'a comment about the rule was policed',
+  });
 
   // THE SHAPE THIS GATE WAS BLIND TO, and the reason the pattern was widened.
   // It matched cwd only as the FIRST argument of path.resolve/join, so the
@@ -162,46 +164,48 @@ function selftest(): void {
     'check-fallback.ts',
     `const ROOT = process.env.SOME_ROOT ?? ${CWD_CALL};\nreadFileSync(ROOT + '/x');\n`
   );
-  if (scan([fallback]).length !== 1) {
-    console.error('  FAIL  an env-override fallback to cwd was not caught');
-    process.exit(1);
-  }
-  console.log('  PASS  an env override falling back to cwd IS caught');
+  cases.push({
+    name: 'an env override falling back to cwd IS caught',
+    ok: scan([fallback]).length === 1,
+    detail: 'an env-override fallback to cwd was not caught',
+  });
 
   const orFallback = w('check-or.ts', `const ROOT = process.env.X || ${CWD_CALL};\n`);
-  if (scan([orFallback]).length !== 1) {
-    console.error('  FAIL  a `||` fallback to cwd was not caught');
-    process.exit(1);
-  }
-  console.log('  PASS  the `||` spelling is caught too');
+  cases.push({
+    name: 'the `||` spelling is caught too',
+    ok: scan([orFallback]).length === 1,
+    detail: 'a `||` fallback to cwd was not caught',
+  });
 
   // CONTROL, the other direction: the widening must not police an anchored default.
   const anchored = w(
     'check-anchored.ts',
     `const ROOT = envRoot('SOME_ROOT');\nreadFileSync(ROOT + '/x');\n`
   );
-  if (scan([anchored]).length !== 0) {
-    console.error('  FAIL  CONTROL: a properly anchored gate was policed');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: an anchored default is not policed');
+  cases.push({
+    name: 'CONTROL: an anchored default is not policed',
+    ok: scan([anchored]).length === 0,
+    detail: 'a properly anchored gate was policed',
+  });
 
   // CONTROL: a gate that reads no repo path needs no anchor.
   const argvOnly = w('check-argv.ts', 'const target = process.argv[2];\nconsole.log(target);\n');
-  if (scan([argvOnly]).length !== 0) {
-    console.error('  FAIL  CONTROL: a gate that reads no repo path was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a gate reading no repo path needs no anchor');
+  cases.push({
+    name: 'CONTROL: a gate reading no repo path needs no anchor',
+    ok: scan([argvOnly]).length === 0,
+    detail: 'a gate that reads no repo path was reported',
+  });
   fs.rmSync(tmp, { recursive: true, force: true });
+  return cases;
 }
 
 function main(): void {
-  if (process.argv.includes('--selftest')) {
-    selftest();
-    console.log('check-gate-cwd-independence: selftest ok (5 controls)');
+  if (
+    dispatchSelftest('check-gate-cwd-independence', () =>
+      requireControls('check-gate-cwd-independence controls', selftestCases)
+    )
+  )
     return;
-  }
   const files = gateFiles();
   // A NAMED FLOOR, not merely "> 0". Zero is the obvious collapse; the quiet one
   // is a directory rename that leaves the glob finding a handful of gates while

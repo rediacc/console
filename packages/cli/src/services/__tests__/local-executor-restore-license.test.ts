@@ -307,7 +307,16 @@ describe('backup restore: licensing the target machine', () => {
       repositoryGuid: FORK_CHILD_GUID,
       grandGuid: SOURCE_GUID,
       kind: 'fork',
+      purpose: 'restore',
     });
+  });
+
+  it('asks for the throwaway copy of a test restore as new work', async () => {
+    await localExecutorService.execute({
+      ...restoreOptions,
+      params: { ...restoreOptions.params, repository: 'restoretest-1a2b3c4d' },
+    });
+    expect(mockIssueRepoLicense.mock.calls[0][3]).toMatchObject({ purpose: 'new' });
   });
 
   // T3, the size cannot come from the machine: the image being licensed does not exist there yet. A stat-based fallback caps a restored 500 GB repo at the 1 GB floor for the rest of its life, because MaxRepositorySizeGb is signed into the payload.

@@ -390,8 +390,8 @@ CASES = [
     inject(
         ("check_inject fires", "bench-login-is-the-agents-step"),
         inject_json(
-            "cd /x && REDIACC_CONFIG=eu-bench ./rdc.sh subscription status",
-            "Not logged in. Humans should run `rdc subscription login`.",
+            "cd /x && REDIACC_CONFIG=eu-bench ./rdc.sh auth status",
+            "Not logged in. Humans should run `rdc auth login`.",
         ),
         "trapguard: a REDIACC_CONFIG=eu-bench prefix with no login fires too",
     ),
@@ -422,8 +422,8 @@ CASES = [
     inject(
         ("check_inject fires", "npm run login:bench -- --region asia"),
         inject_json(
-            "cd /x && REDIACC_CONFIG=asia-bench ./rdc.sh subscription status",
-            "Not logged in. Humans should run `rdc subscription login`.",
+            "cd /x && REDIACC_CONFIG=asia-bench ./rdc.sh auth status",
+            "Not logged in. Humans should run `rdc auth login`.",
         ),
         "trapguard: a REDIACC_CONFIG=asia-bench prefix names the asia region's login (review f21aec00.1)",
     ),
@@ -438,8 +438,8 @@ CASES = [
     inject(
         ("check_inject silent", ""),
         inject_json(
-            "cd /x && REDIACC_CONFIG=asia-benchmark ./rdc.sh subscription status",
-            "Not logged in. Humans should run `rdc subscription login`.",
+            "cd /x && REDIACC_CONFIG=asia-benchmark ./rdc.sh auth status",
+            "Not logged in. Humans should run `rdc auth login`.",
         ),
         "trapguard CONTROL: a REDIACC_CONFIG value that only starts with a bench name is not a bench run",
     ),
@@ -454,7 +454,7 @@ CASES = [
     inject(
         ("check_inject silent", ""),
         inject_json(
-            "./rdc.sh --config eu-remote machine status hostinger",
+            "./rdc.sh --config rediacc machine status hostinger",
             "this device's login is tied to another network address. Your IP address changed",
         ),
         "trapguard CONTROL: another config keeps human login and says nothing",
@@ -682,6 +682,8 @@ def _worklist_git(directory: str, *args: str) -> str:
     done = subprocess.run(
         ["python3", str(WORKLIST), "--git", *args],
         cwd=directory,
+        # f514a66232: the git verbs root at project_start(), CLAUDE_PROJECT_DIR first, so the fixture is pinned there rather than left to cwd.
+        env={**os.environ, "CLAUDE_PROJECT_DIR": directory},
         capture_output=True,
         stdin=subprocess.DEVNULL,
         timeout=600,

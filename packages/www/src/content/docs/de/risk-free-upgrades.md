@@ -1,8 +1,6 @@
 ---
 title: Risikofreie Upgrades
-description: >-
-  Testen Sie Datenbank-Upgrades ohne Risiko mithilfe von Instant Cloning und
-  stündlichen Snapshots.
+description: "Testen Sie Datenbank-Upgrades ohne Risiko mit Instant-Forks, geplanten Backups und einem Promote."
 category: Use Cases
 tags:
   - forking
@@ -10,13 +8,13 @@ tags:
 subcategory: resilience
 order: 4
 language: de
-sourceHash: "852e967b9d505861"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Alles testen. Nichts riskieren. Upgraden Sie mit Zuversicht.**
 
-Kurzer Hinweis: Rediacc hat derzeit keine produktiven Kunden. Dies ist ein Anwendungsbeispiel, das zeigt, wie die Architektur dieses Szenario in der Praxis bewältigt, keine Fallstudie einer echten Bereitstellung.
+Kurzer Hinweis: Rediacc hat derzeit keine produktiven Kunden. Dies ist ein Anwendungsbeispiel, das zeigt, wie die Architektur dieses Szenario in der Praxis bewältigt, keine Fallstudie einer echten Bereitstellung. Eine solche Größe braucht eine Enterprise-Bestellung, die sie erlaubt: Ohne diese kann eine App bis zu 1 TB fassen.
 
 **Krisenszenario:** Während eines Datenbank-Upgrades tritt ein **unerwarteter Fehler** auf, der sowohl das Zurücksetzen auf die alte Version als auch den Übergang zur neuen Version verhindert. Kunden können nicht auf Systeme zugreifen, und 5000+ Mitarbeiter können nicht arbeiten. Die einzige Lösung ist eine vollständige Systemwiederherstellung, die Stunden Engineerzeit kostet, während das Geschäft offline ist.
 
@@ -53,21 +51,22 @@ So ändert sich alles mit Rediacc:
 * Ein **Klon der 100 TB großen Datenbank wird innerhalb von Sekunden erstellt**
 * Upgrade-Tests werden durchgeführt, **ohne das Livesystem zu beeinflussen**
 
-### 2. **Stündliche Snapshots**
-* Es wird bestimmt, **an welchem Schritt seit wann Fehler während des Upgrade-Prozesses auftreten**
-* Problematische Vorgänge werden **im Voraus identifiziert** und korrigiert
+### 2. **Geplante Backups**
+* Eine stündliche [Backup-Strategie](/de/docs/backup-restore-schedules) hält für jede Stunde einen Wiederherstellungspunkt vor, und jeder Lauf lädt nur die geänderten Zellen hoch
+* Ein fehlgeschlagener Schritt der Probe wird von einem frischen Fork aus wiederholt; die Backups sind die Wiederherstellungspunkte des Livesystems, kein Protokoll darüber, welcher Schritt fehlschlug
 
-### 3. **Nahtloses Upgrade**
-* Falls das Upgrade fehlschlägt, ist **die Liveumgebung nicht betroffen**
-* Falls das Upgrade erfolgreich ist, wird die neue Liveumgebung zum neuesten Klon
+### 3. **Promote**
+* Schlägt das Upgrade auf dem Fork fehl, ist **die Liveumgebung nicht betroffen**
+* Gelingt es, tauscht `rdc repo promote` die Daten des Forks unter der Identität des Live-Repositorys ein und behält die alten Daten als Backup-Fork, sodass ein Promote dieses Forks es rückgängig macht
+* Der Promote stoppt beide Repositories für den Tausch, und Schreibvorgänge, die das Livesystem nach dem Fork aufnahm, sind nicht in den promoteten Daten enthalten, es sei denn, das Upgrade wird auf dem Live-Repository wiederholt oder die Schreibvorgänge werden zuvor eingefroren (`rdc repo freeze`)
 
 ## Ergebnis
 
 **Zeit- und Kosteneinsparungen:**
-* Die Backup-Zeit wurde von **7 Tagen auf 10 Sekunden** reduziert
+* Eine vollständige Kopie zum Proben dauerte **Sekunden statt eines mehrtägigen Backups**; das erste Backup von 100 TB dauert weiterhin so lange wie der Upload
 
 **Risikofreies Upgrade:**
-* Fehler wurden im Voraus in der Testumgebung erkannt → **Keine Probleme im Livesystem**
+* Fehler wurden zuerst auf dem Fork gefunden, **bevor das Livesystem angefasst wurde**
 
-**Keine Ausfallzeiten:**
-* Kunden und Mitarbeiter **spürten keine Beeinträchtigung**
+**Kurze, geplante Ausfallzeit:**
+* Der einzige Ausfall ist das Stoppen und Tauschen beim Promote, statt eines Wochenendfensters

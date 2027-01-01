@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({ listRepositories: vi.fn(), getCurrent: vi.fn(), wa
 vi.mock('../../config/config-resources.js', () => ({
   configService: { listRepositories: m.listRepositories, getCurrent: m.getCurrent },
 }));
+vi.mock('../../repo/family-apart.js', () => ({ strangersOn: () => Promise.resolve([]) }));
 vi.mock('../../core/output.js', () => ({ outputService: { warn: m.warn } }));
 
 import { guardMachineRemoval } from '../machine-remove-guard.js';

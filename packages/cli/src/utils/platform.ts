@@ -19,12 +19,7 @@ export const UPDATE_STATE_FILE = join(getStateDir(), 'update-state.json');
 const UPDATE_LOCK_FILE = join(getStateDir(), 'update.lock');
 
 export type PlatformKey =
-  | 'linux-x64'
-  | 'linux-arm64'
-  | 'mac-x64'
-  | 'mac-arm64'
-  | 'win-x64'
-  | 'win-arm64';
+  'linux-x64' | 'linux-arm64' | 'mac-x64' | 'mac-arm64' | 'win-x64' | 'win-arm64';
 
 export type InstallMethod = 'sea' | 'npm' | 'dev';
 

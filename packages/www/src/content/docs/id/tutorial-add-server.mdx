@@ -1,0 +1,57 @@
+---
+title: "Menambahkan Server Pertama Anda"
+description: "Daftarkan server pertama Anda dengan rdc, siapkan, dan pahami cara rdc bekerja dengan agen Rediacc di server."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: id
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Menambahkan server pertama Anda](/assets/tutorials/tutorial-add-server.cast)
+
+# Menambahkan Server Pertama Anda
+
+Dua alat: `rdc` di laptop Anda, agen Rediacc di server. Itulah seluruh arsitektur Rediacc. Jadi, inilah cara keduanya terhubung sebelum Anda menambahkan server.
+
+## Mengapa dua alat?
+
+![rdc on laptop, the Rediacc agent on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** adalah CLI di laptop Anda. Anda mengetik perintah di sini.
+- **Agen Rediacc** berjalan di server. Agen ini menangani enkripsi, Docker, dan isolasi.
+
+Saat Anda menjalankan perintah secara lokal, `rdc` terhubung lewat SSH dan menjalankan operasi yang sesuai di server. Anda tidak pernah perlu masuk ke server lewat SSH secara manual. `rdc` melakukannya untuk Anda.
+
+## Langkah 1: Daftarkan server
+
+<TutorialStep number={1} />
+
+Anda tidak perlu menjalankan `rdc config init`. File konfigurasi dibuat otomatis saat pertama kali dipakai, dan `rdc` memakai kunci `~/.ssh` standar Anda. Pemilihan kunci sengaja dibuat minimal: jika Anda memerlukan agent forwarding atau jump host, atur di `~/.ssh/config` seperti biasa; `rdc` akan memakainya.
+
+## Langkah 2: Siapkan server
+
+<TutorialStep number={2} />
+
+Server siap menampung repositori.
+
+## Lokasi konfigurasi
+
+CLI menyimpan semuanya di `~/.config/rediacc/rediacc.json`, satu file JSON biasa:
+
+<TutorialStep number={3} />
+
+Satu file ini memuat mesin, kunci SSH, dan kredensial enkripsi Anda. Salin ke laptop lain, dan Anda siap mengendalikan server yang sama dari sana.
+
+## Beberapa konfigurasi
+
+Anda dapat menyimpan beberapa konfigurasi, satu untuk setiap lingkungan (produksi, staging, dev), dan beralih di antaranya dengan flag `--config` pada perintah apa pun. Lihat [menyiapkan beberapa konfigurasi](/id/docs/setup#multiple-configs).
+
+---
+
+Berikutnya: [Membuat Repositori Pertama Anda](/id/docs/tutorial-create-repo).

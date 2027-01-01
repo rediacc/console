@@ -1,0 +1,93 @@
+{
+  "code": "LU",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Ministry of the Economy",
+      "url": "https://meco.gouvernement.lu/en.html"
+    },
+    {
+      "name": "Administration de l'enregistrement, des domaines et de la TVA",
+      "url": "https://pfi.public.lu/fr.html"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "Before you start almost any regular economic activity, you need a business permit (autorisation d'établissement)."
+      ],
+      "links": [
+        {
+          "name": "Applying for a business permit",
+          "url": "https://guichet.public.lu/en/entreprises/creation-developpement/autorisation-etablissement/autorisation-honorabilite/autorisation-etablissement.html"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You apply online at MyGuichet.lu with a LuxTrust certificate, or by appointment at the House of Entrepreneurship.",
+        "The office usually decides within three months after it has all your papers.",
+        "After that you register with the social security centre (CCSS) and, if needed, for VAT."
+      ],
+      "links": [
+        {
+          "name": "Applying for a business permit",
+          "url": "https://guichet.public.lu/en/entreprises/creation-developpement/autorisation-etablissement/autorisation-honorabilite/autorisation-etablissement.html"
+        },
+        {
+          "name": "Commercial activities and services",
+          "url": "https://guichet.public.lu/en/entreprises/creation-developpement/autorisation-etablissement/commerce/commerce.html"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["The stamp duty for the permit is 50 euros (December 2026)."],
+      "links": [
+        {
+          "name": "Applying for a business permit",
+          "url": "https://guichet.public.lu/en/entreprises/creation-developpement/autorisation-etablissement/autorisation-honorabilite/autorisation-etablissement.html"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "Employees must file an income tax return when their side income is above 600 euros net a year.",
+        "You charge no VAT while your yearly turnover is not above 50,000 euros.",
+        "You must still register for VAT before you sell a service to a business in another EU country."
+      ],
+      "links": [
+        {
+          "name": "Administration des contributions directes: Information for Residents",
+          "url": "https://impotsdirects.public.lu/fr/support/foire-aux-questions/faq-en/residents.html"
+        },
+        {
+          "name": "Registration for VAT",
+          "url": "https://guichet.public.lu/en/entreprises/creation-developpement/obligations-fiscales-sociales/impots/inscription-tva.html"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "If you earn at most one third of the yearly minimum wage, you can ask for an exemption from social contributions.",
+        "The exempt activity then gives you no health, accident or pension cover.",
+        "If you get unemployment benefit, you must declare all income from paid work, also occasional work.",
+        "Citizens of non-EU countries first need a residence permit for self-employed persons."
+      ],
+      "links": [
+        {
+          "name": "Affiliation of self-employed persons",
+          "url": "https://guichet.public.lu/en/entreprises/creation-developpement/obligations-fiscales-sociales/securite-sociale/affiliation-independant.html"
+        },
+        {
+          "name": "ADEM: Indemnités de chômage",
+          "url": "https://adem.public.lu/fr/support/faq/faq-cho.html"
+        }
+      ]
+    }
+  }
+}

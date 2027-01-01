@@ -2,6 +2,7 @@ import {
   executeRsync,
   planMissingParents,
   type RsyncExecutorOptions,
+  rsyncUserHost,
   skeletonDestination,
   writeSkeleton,
 } from '../remote/sync/index.js';
@@ -17,7 +18,7 @@ export interface EnsureRemoteParentsArgs {
   subPath: string;
   /** `user@host` of the rsync destination. */
   userHost: string;
-  /** The upload's options; only ssh options and the universal user are reused. */
+  /** The upload's options; only ssh options, the universal user and the remote command are reused. */
   rsyncOptions: RsyncExecutorOptions;
   probe: (remotePath: string) => Promise<boolean>;
   runRsync: (options: RsyncExecutorOptions) => Promise<{ success: boolean; errors: string[] }>;
@@ -39,6 +40,7 @@ export async function ensureRemoteParents(args: EnsureRemoteParentsArgs): Promis
     const result = await args.runRsync({
       sshOptions: args.rsyncOptions.sshOptions,
       universalUser: args.rsyncOptions.universalUser,
+      remoteRsyncPath: args.rsyncOptions.remoteRsyncPath,
       isUpload: true,
       source: skeleton.source,
       destination: skeletonDestination(args.userHost, existingAncestor, missing),
@@ -67,7 +69,7 @@ export async function ensureUploadParents(
       ensureRemoteParents({
         baseRemotePath,
         subPath,
-        userHost: `${ctx.details.user}@${ctx.details.host}`,
+        userHost: rsyncUserHost(ctx.details.user, ctx.details.host),
         rsyncOptions,
         probe: (p) => sftp.exists(p),
         runRsync: executeRsync,

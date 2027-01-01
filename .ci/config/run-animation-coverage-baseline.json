@@ -1,0 +1,19 @@
+{
+  "$comment": "Shrink-only debt of check:ci-run-animation-coverage (agent/plans/PLAN-run-animations.md D7): `R1 <command>` has no verified overlay, `R3 <id>` is an emitted step id nothing claims. Drained with `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --write-baseline`, which refuses any addition; never hand-add an entry.",
+  "gaps": [
+    "R3 backup_schedule",
+    "R3 cold_down",
+    "R3 cold_stage",
+    "R3 cold_sync",
+    "R3 cold_up",
+    "R3 cold_verify",
+    "R3 convert_keyfile_slot",
+    "R3 filesystem_expand",
+    "R3 filesystem_resize",
+    "R3 fork_up",
+    "R3 inspect",
+    "R3 post_up",
+    "R3 service_ready",
+    "R3 thaw_resume"
+  ]
+}

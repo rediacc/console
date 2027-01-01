@@ -3,16 +3,23 @@
  * write path, which applies it to the document being written.
  */
 
-import type { BackupStrategyConfig, BackupStrategyDestination } from '../../types/index.js';
+import type {
+  BackupStrategyConfig,
+  BackupStrategyDestination,
+  RdcConfig,
+} from '../../types/index.js';
 
-/** Create the strategy or merge `update` into it. */
-export function applyStrategyUpdate(
-  strategies: Record<string, BackupStrategyConfig>,
+/** Create the strategy or merge `update` into it. `recheck` judges the config that is written then, and throws. */
+export function strategyUpdate(
   strategyName: string,
-  update: Partial<BackupStrategyConfig>
-): void {
-  const existing = strategies[strategyName] ?? { destinations: [], schedule: '' };
-  strategies[strategyName] = { ...existing, ...update };
+  update: Partial<BackupStrategyConfig>,
+  recheck?: (before: RdcConfig, after: RdcConfig) => void
+): (strategies: Record<string, BackupStrategyConfig>, cfg: RdcConfig) => void {
+  return (strategies, cfg) => {
+    const existing = strategies[strategyName] ?? { destinations: [], schedule: '' };
+    strategies[strategyName] = { ...existing, ...update };
+    recheck?.(cfg, withStrategies(cfg, strategies));
+  };
 }
 
 /** Add the destination, or merge it into the one of the same name; destinations stay sorted by name. */
@@ -43,4 +50,12 @@ export function applyDestinationRemoval(
     ...strategy,
     destinations: strategy.destinations.filter((d) => d.name !== destName),
   };
+}
+
+/** The config with these strategies instead of its own. */
+export function withStrategies(
+  cfg: RdcConfig,
+  strategies: Record<string, BackupStrategyConfig>
+): RdcConfig {
+  return { ...cfg, resources: { ...(cfg.resources ?? {}), backupStrategies: strategies } };
 }

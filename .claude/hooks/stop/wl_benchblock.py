@@ -6,7 +6,7 @@ THE FAILURE THIS PREVENTS (2026-11-10). Bench (the `BENCH_ORIGIN` and `PROXY_BEN
 WHAT FIRES, AND WHAT MUST NOT. Both notes need a BENCH COMMAND: one naming a `login_bench.BENCH_CONFIGS` config after `--config` (either spelling, or a `REDIACC_CONFIG=` prefix), or a bench host. The context is read off the command and never off the output, so reading a document that quotes a 403 is silent. Then:
   - the allowlist note needs a 403 SHAPE in the output (`WAF_SIGNALS`): Cloudflare's block page, a `cf-mitigated` header, an HTTP status line or envelope message of 403, `403 Forbidden`. A bare `403` in other text is not one. Only Cloudflare's own signals (`CF_BLOCK`: the page, the `cf-mitigated` header) make it the allowlist FOR CERTAIN; any other 403 shape (the CLI envelope's bare "HTTP 403") is also what the account API answers for a permission it refuses after the WAF let the request through, so that note is HEDGED and names `bench_access.PREFLIGHT_COMMAND`, which probes the bench root and adds this machine only on the WAF's 403 (review dcd1a513.2);
   - the login note needs one of `login_bench.LOGIN_NEEDED_MARKERS` in the output.
-An eu-remote 403, a GitHub 403 and a bench command printing an unrelated 403 are all silent. Each note is skipped when the output already names its own fix, compared against the IMPORTED text (an allowlist command, `bench_access.COMMAND` or `PREFLIGHT_COMMAND`, as deploy_bench's HINT and ops_health's hints print it; `login_bench.REMEDY` as live_proof prints it), so a command that told the reader is not told twice and a renamed command cannot split the two (review dcd1a513.1).
+A 403 from another config, a GitHub 403 and a bench command printing an unrelated 403 are all silent. Each note is skipped when the output already names its own fix, compared against the IMPORTED text (an allowlist command, `bench_access.COMMAND` or `PREFLIGHT_COMMAND`, as deploy_bench's HINT and ops_health's hints print it; `login_bench.REMEDY` as live_proof prints it), so a command that told the reader is not told twice and a renamed command cannot split the two (review dcd1a513.1).
 
 ONCE PER OUTPUT, NOT ONCE PER SESSION. The IP rotates nightly, so one long session meets the block more than once, and a note shown only the first time is absent the second. `trapguard[bench-login-is-the-agents-step]` (`.claude/hooks/trapguard/dispatch.py`) says the login half once per session; this says it every time the refusal appears.
 
@@ -17,8 +17,10 @@ Advisory: always exits 0 and never blocks the tool call that already ran.
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import sys
@@ -75,6 +77,8 @@ class Sources(typing.NamedTuple):
     markers: tuple  # login_bench.LOGIN_NEEDED_MARKERS
     hosts: tuple  # bench_access.bench_hosts()
     configs: tuple  # login_bench.BENCH_CONFIGS
+    # bench_access.egress_blocked: True when bench answers this machine's own egress 403 at the bench root, False when not, None when unprobeable
+    egress: typing.Callable = staticmethod(lambda: None)
 
 
 def sources():
@@ -92,6 +96,10 @@ def sources():
         markers=tuple(login_bench.LOGIN_NEEDED_MARKERS),
         hosts=hosts,
         configs=tuple(login_bench.BENCH_CONFIGS),
+        # WL_BENCHBLOCK_NO_PROBE=1 leaves the egress unprobed (the member script's own test runs it as a subprocess)
+        egress=(lambda: None)
+        if os.environ.get("WL_BENCHBLOCK_NO_PROBE")
+        else bench_access.egress_blocked,
     )
 
 
@@ -119,16 +127,32 @@ def notes(cmd, out, src):
             )
             lines.append("  fix, then rerun: %s" % src.command)
         else:
-            lines.append(
-                "bench-block: if this 403 is the bench IP allowlist (one Cloudflare WAF rule; this "
-                "machine's egress IP rotates nightly), it is NOT a rate limit and waiting does not "
-                "clear it; a bare HTTP 403 is also the account API refusing a permission."
-            )
-            lines.append(
-                "  decide and fix in one step, then rerun: %s (it probes the bench root and adds "
-                "this machine only when the WAF answers 403; any other status means this 403 is "
-                "the API's own refusal)" % src.preflight
-            )
+            verdict = src.egress()
+            if verdict is True:
+                lines.append(
+                    "bench-block: this machine's IP is not on the bench allowlist (the bench root "
+                    "answered this machine 403 just now). It is NOT a rate limit and waiting does "
+                    "not clear it."
+                )
+                lines.append("  fix, then rerun: %s" % src.command)
+            elif verdict is False:
+                lines.append(
+                    "bench-block: this 403 is NOT the bench IP allowlist (the bench root answers "
+                    "this machine normally); it is the account API refusing a permission or a "
+                    "route, so read the refusal, not the network."
+                )
+            else:
+                lines.append(
+                    "bench-block: if this 403 is the bench IP allowlist (one Cloudflare WAF rule; "
+                    "this machine's egress IP rotates nightly), it is NOT a rate limit and waiting "
+                    "does not clear it; a bare HTTP 403 is also the account API refusing a "
+                    "permission."
+                )
+                lines.append(
+                    "  decide and fix in one step, then rerun: %s (it probes the bench root and "
+                    "adds this machine only when the WAF answers 403; any other status means this "
+                    "403 is the API's own refusal)" % src.preflight
+                )
     if any(m in out for m in src.markers) and src.remedy not in out:
         lines.append(
             "bench-login-eu: the eu-bench login is tied to the old IP address. Moving it is the "
@@ -182,6 +206,7 @@ def render(text):
 def main(stdin=None, stdout=None, src=None):
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
+    raw = ""
     try:
         raw = stdin.read()
         if not _maybe(raw):
@@ -213,8 +238,18 @@ def main(stdin=None, stdout=None, src=None):
         lines = notes(cmd, out, src)
         if lines:
             stdout.write(render("\n".join(lines)))
-    except Exception:
-        pass
+    except Exception as exc:
+        # A hook never raises into the tool call, but a bench-shaped output (the same prefilter every arm above uses) that the hint failed on is named, not dropped.
+        if _maybe(raw):
+            with contextlib.suppress(Exception):
+                stdout.write(
+                    render(
+                        "bench-block: a bench refusal may be in this output, but the hint failed "
+                        "(%s: %s). A bench 403 is the IP allowlist or the API's own refusal, never a "
+                        "rate limit; see .ci/rediacc_ci/ops/bench_access.py."
+                        % (type(exc).__name__, exc)
+                    )
+                )
     return 0
 
 

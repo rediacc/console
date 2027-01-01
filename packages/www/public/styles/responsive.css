@@ -32,6 +32,14 @@
   }
 }
 
+/* On a phone a button in the page may take two lines: a long label on one line was wider than the screen. */
+@media (max-width: 36rem) {
+  main .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 /* Small tablets (576px and up) */
 @media (min-width: 36rem) {
   .footer-bottom {
@@ -57,8 +65,9 @@
   }
 }
 
-/* Desktop (1024px and up) */
-@media (min-width: 64rem) {
+/* Desktop (1200px and up). Not from 1024px: one word there can be wider than a sixth of the row ("Auftragsverarbeitungsvertrag"),
+   and a grid column never gets narrower than its longest word, so the footer pushed the whole page sideways. */
+@media (min-width: 75rem) {
   .footer-columns {
     grid-template-columns: auto repeat(5, 1fr);
   }
@@ -83,49 +92,10 @@
   }
 }
 
-/* Image modal responsive */
-@media (max-width: 48rem) {
-  .image-modal-content {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
-    padding: var(--space-2);
-    border-radius: 0;
-    border: none;
-  }
-
-  .image-modal-close {
-    width: var(--touch-target-min);
-    height: var(--touch-target-min);
-    font-size: var(--font-size-xl);
-  }
-
-  .nav-prev {
-    inset-inline-start: var(--space-1);
-  }
-
-  .nav-next {
-    inset-inline-end: var(--space-1);
-  }
-
-  .zoom-controls {
-    bottom: var(--space-2);
-  }
-
-  .image-indicator {
-    top: var(--space-1);
-  }
-}
-
 /* Safe area insets for modern phones with notches/home indicators */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   .nav {
     padding-top: env(safe-area-inset-top);
-  }
-
-  .sidebar {
-    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .footer {
@@ -138,12 +108,8 @@
   /* !important is intentionally used here to ensure these elements are hidden when printing,
        overriding any inline styles or higher specificity selectors that might interfere */
   .nav,
-  .sidebar,
-  .sidebar-overlay,
   .footer-social,
-  .hamburger-btn,
-  .search-modal,
-  .image-modal {
+  .search-modal {
     display: none !important;
   }
 
@@ -174,7 +140,7 @@
   }
 
   /* Display URLs for external links */
-  a[href^='http']:not(.btn):not(.hero-cta-primary)::after {
+  a[href^='http']:not(.btn)::after {
     content: ' (' attr(href) ')';
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);

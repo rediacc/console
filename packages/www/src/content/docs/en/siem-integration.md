@@ -1,6 +1,6 @@
 ---
 title: SIEM Integration
-description: Route Rediacc audit events to Splunk, OpenSearch, Sentinel, or any OpenTelemetry-compatible SIEM
+description: Route Rediacc audit events to Splunk, OpenSearch, Sentinel or any OpenTelemetry-compatible SIEM, and read the same events in the portal.
 category: Guides
 tags:
   - security
@@ -10,102 +10,53 @@ order: 15
 language: en
 ---
 
-# SIEM Integration
+# SIEM integration
 
-Every machine-level operation issued through the Rediacc CLI is logged
-to the account server's `event_log` table and simultaneously emitted as
-an OpenTelemetry log record. Operators route those records into a SIEM
-(Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch, etc.) by
-pointing the account server at an OpenTelemetry Collector that exports
-to the SIEM of their choice.
+Every account-level event (sign-in, config storage, licenses) and every machine-level CLI operation (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) is stored in the account server's audit log and also emitted as an OpenTelemetry log record. An OpenTelemetry Collector pointed at the account server forwards those records to Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch or any other SIEM.
 
-This page covers how to wire it up. The audit-event schema and
-collector reference deployment are in the public monorepo at
-[`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
+The collector reference deployment is in the public repository under [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
 
-## What gets logged
+## Record attributes
 
-Every entry written to the account server's `event_log` table -- and
-that includes both account-level events (auth, config storage, license)
-and machine-level CLI events (`cli.repo.up`, `cli.repo.fork`,
-`cli.backup.push`, `cli.sync.upload`, `cli.term.session`, …) -- is
-mirrored to the OTLP logs pipeline.
-
-The event-type vocabulary is a closed discriminated union defined in
-[`packages/shared/src/audit/event-schema.ts`](https://github.com/rediacc/console/blob/main/packages/shared/src/audit/event-schema.ts).
-Adding a new event type requires a code change and is gated by CI, so
-SIEM rule authors can rely on the vocabulary being stable.
-
-Each log record carries OpenTelemetry semantic attributes:
+The event types form a closed list, and adding one needs a code change gated by CI, so rule authors can rely on the vocabulary.
 
 | Attribute | Meaning |
 |---|---|
-| `event.domain` | Fixed `rediacc.audit` -- filter on this to ignore unrelated logs |
-| `event.name` | The canonical event type (e.g. `cli.repo.up`) |
-| `event.source` | `cli`, `api`, `system`, … |
-| `enduser.id` | Initiating user |
-| `organization.id`, `team.id` | Org/team scope |
-| `cloud.account.id` | Stripe customer ID |
-| `subscription.id` | License subscription |
-| `audit.data.*` | Flattened operation payload |
+| `event.domain` | Always `rediacc.audit`; filter on it to ignore other logs |
+| `event.name` | The event type, such as `cli.repo.up` |
+| `event.source` | `cli`, `api`, `system` and so on |
+| `enduser.id` | The initiating user |
+| `organization.id`, `team.id` | Organization and team scope |
+| `audit.data.*` | The flattened operation details |
 
-## Wiring it up
+## Set up the pipeline
 
-### 1. Deploy the collector
+1. Deploy the collector:
 
-```bash
-git clone https://github.com/rediacc/console
-cd console/compose/otel-collector
-docker compose up -d
-```
+   ```bash
+   git clone https://github.com/rediacc/console
+   cd console/compose/otel-collector
+   docker compose up -d
+   ```
 
-By default the collector listens on `:4318` (OTLP/HTTP) and writes to
-its own stdout via the `debug` exporter -- useful for verifying the
-pipeline before routing anywhere expensive.
+   It listens on `:4318` (OTLP over HTTP) and by default prints records to its own output, which is useful for checking the pipeline first.
 
-### 2. Point the account server at it
+2. Point the account server at it with an environment variable, then restart the server. An on-premise server sets it in its process environment.
 
-In the account server's environment (`private/account/.env` or your
-Docker/Wrangler equivalent):
+   ```bash
+   OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+   ```
 
-```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
-```
+3. In `config.yaml`, uncomment one exporter and use it in place of `debug` in the `logs` pipeline, then restart the collector. The file carries examples for OpenSearch, Splunk HEC, AWS CloudWatch Logs and Microsoft Sentinel (through the Azure Monitor exporter). Any [contrib exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter) that accepts logs also works.
 
-Restart the account server. Audit events will begin flowing to the
-collector immediately.
+Sensitive keys such as passwords, tokens and secrets are redacted in the collector before export.
 
-### 3. Configure your SIEM exporter
+## Detection rules
 
-Edit `compose/otel-collector/config.yaml`. The file ships with four
-commented exporter examples:
-
-- **OpenSearch / Elasticsearch** -- `opensearch` exporter, requires
-  `basicauth/opensearch` extension.
-- **Splunk HEC** -- `splunk_hec` exporter, requires an HEC token + index.
-- **AWS CloudWatch Logs** -- `awscloudwatchlogs` exporter, requires IAM
-  credentials in the collector's env.
-- **Microsoft Sentinel** -- via the `azuremonitor` exporter with an App
-  Insights connection string.
-
-Uncomment exactly one, swap it for `debug` in the `logs:` pipeline's
-`exporters:` list, and restart the collector.
-
-Any [OTel Collector contrib
-exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter)
-that accepts logs will work -- the audit pipeline produces standard
-OTLP log records.
-
-## Detection content
-
-Audit events are designed for [Sigma](https://sigmahq.io) rule authoring.
-Sigma rules are vendor-neutral and convert via `sigma-cli` to native
-queries for OpenSearch, Splunk, Sentinel, and others.
-
-Example rule (failed `repo.fork` from an unexpected user):
+Events suit [Sigma](https://sigmahq.io) rules, which `sigma-cli` converts to native queries for each SIEM. This rule matches a failed repository fork:
 
 ```yaml
-title: Unexpected Rediacc repo fork
+title: Failed Rediacc repo fork
 detection:
   selection:
     event.domain: rediacc.audit
@@ -115,22 +66,26 @@ detection:
 level: medium
 ```
 
-## Compliance posture
-
-The audit pipeline is the foundation for the audit-logging requirements
-referenced in Rediacc's compliance documentation:
-
-- **GDPR Art. 30** -- records of processing activities
-- **SOC 2 CC6.1 / CC7.2** -- access logging + monitoring
-- **HIPAA 45 CFR 164.312(b)** -- audit controls
-- **PCI DSS Req 10** -- track and monitor all access
-- **NIS2 Art. 21** -- incident reporting capability
-- **DORA Art. 10** -- ICT-related incident detection
-
 ## Reliability
 
-OTLP emission is fire-and-forget -- a collector outage will never block
-or fail a Rediacc API request, and every event is still persisted to
-the account server's `event_log` table regardless. Combined with the
-collector's batching and retry behavior, this makes the pipeline safe
-to deploy in front of any SIEM.
+Emission is fire-and-forget. A collector outage never blocks or fails a Rediacc request, and every event is still kept in the audit log. Batching and retry in the collector cover short outages.
+
+## Compliance
+
+The audit pipeline is an input to access logging and monitoring controls such as GDPR Art. 30, SOC 2 CC6.1 and CC7.2, PCI DSS Req 10 and NIS2 Art. 21. Incident timelines, clocks and staged reports are separate features ([Incident response](/en/docs/incident-response)).
+
+## Console audit
+
+**/account/console/audit** is the in-portal view of actions taken through the web console, for owners and admins. It answers who ran what, and is the quickest check before wiring a SIEM.
+
+1. Read the records: command runs, config and policy saves, step-ups and reveals, newest first, with time, type, actor, target and detail. Agent and support actors are marked.
+2. Filter by event type or actor user ID, and select **Load more** for older records.
+3. Check the hash chain. Each day shows intact, broken or not compacted yet, and unreadable records are counted.
+
+An organization on a plan without audit sees a preview of daily record counts and a link to the subscription page.
+
+## Related
+
+- [Monitoring](/en/docs/monitoring)
+- [Forensics](/en/docs/forensics)
+- [Security model](/en/docs/security-model)

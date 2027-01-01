@@ -24,8 +24,13 @@ WHAT `run` PROVES, per distro:
 
   * `renet ceph install --profile admin`, `--profile client` and `--profile fork-dest` exit 0;
   * MIRROR SERVES THE PIN (plan section 2a, D2): the pinned ceph-common and cephadm resolve from the repository
-    renet configured (Fedora `fedora`, the SIG and OBS `rediacc-ceph-squid`). With `--obs-mirror` (the Leap
+    renet configured (Fedora `fedora`, OBS `rediacc-ceph-squid`). On EL10 no repository has it: renet gives dnf the
+    address of each package in the archive of the CentOS build system, so there the check reads that the installed
+    pinned build came in by address. With `--obs-mirror` (the Leap
     leg in CI) that repository is the captured OBS mirror, so this proves the artifact lists the pin;
+  * SIGNATURES CHECKED (EL10): dnf checks a package given by address only when told to, and the install looks the
+    same without it. So the install command is read back from dnf's history and must carry both options
+    (SIGNATURE_OPTIONS). A command that cannot be read is a FAIL;
   * OBS MIRROR (`--obs-mirror`, zypper legs; PLAN-renet-obs-mirror.md section 4 item 4): before the container
     starts, the `obs-mirror-v1-opensuse-16.0-<pin>` tag for the host.opensuse-16.0 pin is pulled and verified
     (obs_mirror's `fetch`), bind-mounted read-only at /srv/obs-mirror, and /etc/rediacc/ceph-zypper-mirror is
@@ -40,9 +45,13 @@ WHAT `run` PROVES, per distro:
   * THE LOCK: an upgrade dry run (`dnf upgrade --assumeno`, `zypper -n up --dry-run`) lists no Ceph package.
     zypper prints a notice naming every LOCKED package before the transaction, so only its "going to be
     upgraded" and "going to be downgraded" sections are read, never a grep over the whole output (P2's
-    finding). On dnf the same dry run is repeated with the lock lifted as a CONTROL: it must list a Ceph
-    package, or the lock check could not have failed; an empty control is a warning, since it only means
-    the repository has no newer build yet;
+    finding). On dnf the same dry run is repeated with the lock lifted as a CONTROL: dnf must then try to move
+    a Ceph package, or the lock check could not have failed. EL10 has no repository with a newer build any more, so
+    both dry runs get the SIG mirror for their own length (NEWER_CEPH). The attempt shows as a transaction row, or as the
+    error "cannot install the best update candidate for package ceph-common...": on CentOS Stream 10 every
+    newer Ceph build links a library EPEL replaced, so there the unlocked upgrade stops on that error. A
+    control without either is a warning, since it only means the repository has no newer build yet. A host
+    without ceph-common fails the check, since nothing is held there;
   * `renet setup --gpu-resolve-only` for AMD and for Nvidia (box P5): the GPU repository setup for real,
     then a resolve-only install.
 
@@ -71,8 +80,9 @@ import sys
 import uuid
 from typing import TYPE_CHECKING
 
-from rediacc_ci import log
+from rediacc_ci import log, proc
 from rediacc_ci.core import pins
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.infra import obs_mirror
 from rediacc_ci.infra.vm_bake_image import BakeImageError
 
@@ -82,8 +92,17 @@ if TYPE_CHECKING:
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 PIN_FILE = ROOT / "private" / "renet" / ".ceph-image-pin"
 
-# The repository id renet writes for the SIG and OBS sources (pkg/infra/cephpkg RepoName).
+# The repository id renet writes for the OBS source (pkg/infra/cephpkg RepoName).
 CEPH_REPO_ID = "rediacc-ceph-squid"
+# What dnf names as the repository of a package that was installed by its address (EL10).
+BY_ADDRESS = "@commandline"
+# Without the first one dnf installs an unsigned package given by address (tried on 2026-12-29 in the three EL10 images); the second is dnf's switch for every check.
+SIGNATURE_OPTIONS = ("--setopt=localpkg_gpgcheck=1", "--setopt=gpgcheck=1")
+# The CentOS Storage SIG mirror, which carries only builds newer than the EL10 pin: something for the lock to hold against. A mirror that is away leaves the control vacuous, which is a warning, and not a red leg.
+NEWER_CEPH = [
+    "--repofrompath=ceph-newer,https://mirror.stream.centos.org/SIGs/10-stream/storage/$basearch/ceph-squid/",
+    "--setopt=ceph-newer.skip_if_unavailable=1",
+]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -93,14 +112,14 @@ class Distro:
     image: str
     target: str
     manager: str  # "dnf" or "zypper"
-    repo: str  # the repository id the pinned build must resolve from
+    repo: str  # the repository id the pinned build must resolve from, or BY_ADDRESS
 
 
 DISTROS: dict[str, Distro] = {
     "fedora-43": Distro("fedora:43", "fedora-43", "dnf", "fedora"),
-    "oracle-10": Distro("oraclelinux:10", "el10", "dnf", CEPH_REPO_ID),
-    "rocky-10": Distro("rockylinux/rockylinux:10", "el10", "dnf", CEPH_REPO_ID),
-    "centos-stream-10": Distro("quay.io/centos/centos:stream10", "el10", "dnf", CEPH_REPO_ID),
+    "oracle-10": Distro("oraclelinux:10", "el10", "dnf", BY_ADDRESS),
+    "rocky-10": Distro("rockylinux/rockylinux:10", "el10", "dnf", BY_ADDRESS),
+    "centos-stream-10": Distro("quay.io/centos/centos:stream10", "el10", "dnf", BY_ADDRESS),
     "opensuse-16.0": Distro("opensuse/leap:16.0", "opensuse-16.0", "zypper", CEPH_REPO_ID),
 }
 
@@ -135,6 +154,11 @@ CEPH_NAME = re.compile(
 # One dnf transaction row: ` name arch version repo size`, or dnf5's `   replacing name arch ...`.
 DNF_ROW = re.compile(
     r"^\s+(?:replacing\s+)?(?P<name>\S+)\s+(?:x86_64|aarch64|noarch|i686)\s+\S+\s+\S+"
+)
+# dnf4's line for an update it wanted but could not install; the name ends before `-[epoch:]version-release.arch`.
+DNF_BLOCKED = re.compile(
+    r"cannot install the best update candidate for package (\S+?)-(?:\d+:)?\d[^-\s]*-[^-\s]+$",
+    re.MULTILINE,
 )
 # Markers that the dnf dry run resolved at all: without one, "no Ceph row" proves nothing.
 DNF_RESOLVED = (
@@ -262,6 +286,12 @@ def dnf_ceph_rows(stdout: str) -> list[str]:
     return names
 
 
+def dnf_blocked_ceph(text: str) -> list[str]:
+    """Ceph packages a failed dnf upgrade names as an update it wanted and could not install."""
+    names = DNF_BLOCKED.findall(text)
+    return list(dict.fromkeys(n for n in names if CEPH_NAME.match(n)))
+
+
 def zypper_changed(stdout: str) -> list[str]:
     """Package names in the "going to be upgraded" and "going to be downgraded" sections of a zypper dry run.
 
@@ -350,9 +380,29 @@ def check_command(
 def check_drift(
     distro_name: str, d: Distro, pin: str, run: Callable[[Sequence[str]], Result]
 ) -> Verdict:
-    """The pinned build resolves from the repository renet configured: the OBS mirror under --obs-mirror, else OBS or the SIG."""
+    """The pinned build resolves from the repository renet configured: the OBS mirror under --obs-mirror, else OBS. On EL10 it is installed, and came in by address."""
     name = "mirror serves the pin"
-    if d.manager == "dnf":
+    if d.repo == BY_ADDRESS:
+        res = run(
+            [
+                "dnf",
+                "-q",
+                "repoquery",
+                "--installed",
+                "--qf",
+                "%{name} %{epoch}:%{version}-%{release} %{from_repo}\n",
+                "ceph-common",
+                "cephadm",
+            ]
+        )
+        found = dnf_available(
+            "\n".join(
+                line.removesuffix(BY_ADDRESS)
+                for line in res.stdout.splitlines()
+                if line.endswith(" " + BY_ADDRESS)
+            )
+        )
+    elif d.manager == "dnf":
         specs = [f"ceph-common-{pin}", f"cephadm-{pin}"]
         res = run(
             [
@@ -500,10 +550,34 @@ def check_no_podman(run: Callable[[Sequence[str]], Result]) -> Verdict:
     )
 
 
+def check_signatures(run: Callable[[Sequence[str]], Result]) -> Verdict:
+    """Every dnf command that put ceph-common on the machine had the signature check on, by dnf's own history."""
+    name = "ceph install checked the signatures"
+    res = run(["dnf", "history", "info", "ceph-common"])
+    commands = [
+        line.partition(":")[2].split()
+        for line in res.stdout.splitlines()
+        if line.startswith("Command Line")
+    ]
+    if res.rc != 0 or not commands or not all("install" in c for c in commands):
+        return Verdict(
+            name, False, f"the install command cannot be read from dnf's history\n{_tail(res)}"
+        )
+    for c in commands:
+        missing = [o for o in SIGNATURE_OPTIONS if o not in c]
+        # dnf takes --nog as --nogpgcheck, and any value but a yes turns a check off (0, off and False tried on 2026-12-29 in the Rocky image).
+        off = [a for a in c if a.startswith("--nog") or re.search(r"gpgcheck=(?!1$)", a)]
+        if missing or off:
+            return Verdict(
+                name, False, f"missing: {missing}, turned off by: {off}\n{' '.join(c)[:2000]}"
+            )
+    return Verdict(name, True, f"{len(commands)} install command(s) with both options")
+
+
 def upgrade_dry_run(d: Distro, unlocked: bool) -> list[str]:
     if d.manager == "zypper":
         return ["zypper", "-n", "up", "--dry-run"]
-    argv = ["dnf", "upgrade", "--assumeno"]
+    argv = ["dnf", "upgrade", "--assumeno", *(NEWER_CEPH if d.repo == BY_ADDRESS else [])]
     if unlocked:
         # Lift both lock kinds: dnf4 versionlock (EL10) and the dnf5 `updates` exclude (Fedora).
         argv += (
@@ -516,6 +590,8 @@ def upgrade_dry_run(d: Distro, unlocked: bool) -> list[str]:
 
 def check_lock(d: Distro, run: Callable[[Sequence[str]], Result]) -> Verdict:
     name = "lock: upgrade moves no Ceph package"
+    if run(["rpm", "-q", "ceph-common"]).rc != 0:
+        return Verdict(name, False, "ceph-common is not installed, so there is no lock to judge")
     res = run(upgrade_dry_run(d, unlocked=False))
     if not resolved(d.manager, res.stdout):
         return Verdict(
@@ -539,11 +615,18 @@ def check_lock(d: Distro, run: Callable[[Sequence[str]], Result]) -> Verdict:
     offered = dnf_ceph_rows(control.stdout)
     if offered:
         return Verdict(name, True, f"locked; unlocked, the dry run offers {', '.join(offered[:3])}")
+    stopped = dnf_blocked_ceph(control.stdout + "\n" + control.stderr)
+    if stopped:
+        return Verdict(
+            name,
+            True,
+            f"locked; unlocked, dnf tries to move {', '.join(stopped[:3])} and stops on a dependency",
+        )
     return Verdict(
         name,
         True,
-        "no Ceph package in the transaction",
-        warning="CONTROL VACUOUS: with the lock lifted no newer Ceph build is offered either",
+        "NOT SHOWN: no newer Ceph build was on offer",
+        warning="the lock was NOT shown in this run (CONTROL VACUOUS): no newer Ceph build was on offer, so nothing would have moved without the lock either",
     )
 
 
@@ -578,6 +661,9 @@ def run_checks(
         check_command(f"gpu resolve-only ({vendor})", argv, run)
         for vendor, argv in GPU_RUNS.items()
     )
+    # Last, so that no step above can touch ceph-common after it was read.
+    if d.repo == BY_ADDRESS:
+        out.append(check_signatures(run))
     return out
 
 
@@ -779,12 +865,25 @@ def scope_decision(
 
 def _git(args: Sequence[str], cwd: pathlib.Path) -> str:
     return subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True, check=True
+        ["git", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=git_bounded.GIT_TIMEOUT_S,
     ).stdout
+
+
+def fetch_error(sha: str, sub: pathlib.Path) -> str:
+    """Why `sha` could not be fetched into the submodule after three tries, or "" when it is there. One dropped connection reds no job."""
+    argv = ["git", "fetch", "--quiet", "--depth=1", "origin", sha]
+    got = proc.retry_command(argv, cwd=sub, timeout=git_bounded.GIT_TIMEOUT_S)
+    return "" if got.ok else f"{got.describe()}: {' '.join(got.stderr.split())[-300:]}"
 
 
 def cmd_scope(args: argparse.Namespace) -> int:
     renet_changed: list[str] | None = None
+    unread = ""
     console_changed: list[str] = []
     if args.event == "pull_request":
         # On pull_request the checkout is the merge commit, whose first parent is the base branch tip.
@@ -793,9 +892,13 @@ def cmd_scope(args: argparse.Namespace) -> int:
             old = _git(["rev-parse", f"HEAD^1:{RENET_SUBMODULE}"], ROOT).strip()
             new = _git(["rev-parse", f"HEAD:{RENET_SUBMODULE}"], ROOT).strip()
             sub = ROOT / RENET_SUBMODULE
-            _git(["fetch", "--quiet", "--depth=1", "origin", old], sub)
-            renet_changed = _git(["diff", "--name-only", old, new], sub).split()
+            unread = fetch_error(old, sub)
+            if not unread:
+                renet_changed = _git(["diff", "--name-only", old, new], sub).split()
     hit, reason = scope_decision(args.event, args.labels, console_changed, renet_changed)
+    if unread and not hit:
+        # What changed in the engine is unknown, so the matrix runs.
+        hit, reason = True, f"the engine commit of the base could not be read: {unread}"
     print(f"renet pkg scope: hit={str(hit).lower()} ({reason})", flush=True)
     out = os.environ.get("GITHUB_OUTPUT", "")
     if out:

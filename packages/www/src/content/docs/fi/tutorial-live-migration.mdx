@@ -1,0 +1,63 @@
+---
+title: "Live-migraatio"
+description: "Siirrä käynnissä oleva säilö kontteineen ja tietokantoineen toiselle koneelle yhdellä komennolla ja lyhyellä käyttökatkolla."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: fi
+sourceHash: "350ea227efc87d31"
+sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: live-migraatio](/assets/tutorials/tutorial-live-migration.cast)
+
+# Live-migraatio
+
+> Valitsinta `--checkpoint` ei hyväksytä tässä versiossa. Sovellus käynnistyy levyltään. Video näyttää aiemman version ja sanoo, että muisti siirtyy mukana: nyt sovellus käynnistyy uudelleen uudella koneella eikä sen muisti siirry mukana.
+
+Palvelimia vaihdetaan: laitteisto vanhenee, palveluntarjoajat vaihtuvat, alueet muuttuvat. `rdc repo migrate` siirtää säilön toiselle koneelle yhdellä komennolla. Esittelysovellus `pulse` pitää laskuria RAM-muistissa ja kirjoittaa lyöntinsä tietokantaan.
+
+## Miten siirto toimii
+
+![Kaksi vaihetta, mahdollisimman lyhyt käyttökatko](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Ensimmäinen kopio tehdään sovelluksen ollessa käynnissä. Sitten sovellus pysähtyy, ensimmäisen kopion jälkeen tehdyt muutokset siirretään perässä, ja sovellus käynnistyy uudella koneella. Käyttökatko koostuu sovelluksen sammutuksesta, tästä viimeisestä kopiosta ja käynnistyksestä uudella koneella ja kestää yleensä muutamasta sekunnista muutamaan minuuttiin. Ensimmäinen kopio ei kuulu siihen.
+
+## Vaihe 1: Laskuri RAM-muistissa
+
+<TutorialStep number={1} />
+
+Tallenteessa laskuri nousee lukemaan 5, yksi lyönti viiden sekunnin välein. Se on vain prosessin muistissa: kun prosessi käynnistyy uudelleen, se aloittaa ykkösestä.
+
+## Vaihe 2: Siirrä se
+
+<TutorialStep number={2} />
+
+Tuloste näyttää ensimmäisen 2 Gt:n kopion lähteen pysyessä toiminnassa ja sitten käyttökatkon: sovellus sammuu, sen jälkeen tehdyt muutokset siirretään perässä, ja sovellus käynnistyy uudella koneella. Lopun `Downtime`-rivi laskee ajan siihen asti, että viimeiset tiedot on siirretty, ei siihen asti, että sovellus on taas käynnissä.
+
+## Vaihe 3: Tarkista uusi koti
+
+<TutorialStep number={3} />
+
+Kohteessa `pulse` on liitettynä, Docker on käynnissä ja kontit toimivat.
+
+## Vaihe 4: Lähde on pysäytetty
+
+<TutorialStep number={4} />
+
+Lähteessä ei enää ole mitään käynnissä: ei liitettynä, ei Dockeria, nolla konttia. Tallenteen rivi, jonka nimenä on GUID, ei ole sovellus. Se on jäädytetty kopio, jota siirto käytti. Lähde säilyttää myös vanhan levyn vähintään 7 päivää, ja `rdc repo deleted list` näyttää sen. Niin kauan kuin se on olemassa, [siirto takaisin](/fi/docs/repositories-migrate#the-old-disk) lähettää vain erot.
+
+## Vaihe 5: Sovellus uudella koneella
+
+<TutorialStep number={5} />
+
+Tallenteessa laskuri jatkaa lukemasta 17, koska se versio siirsi myös muistin. Nyt sovellus käynnistyy levyltään: laskuri alkaa taas ykkösestä, ja tietokannassa ovat kaikki siirtoa edeltäneet lyönnit.
+
+---
+
+Seuraavaksi: [Erotussiirto](/fi/docs/tutorial-delta-transfer).

@@ -121,6 +121,14 @@ describe('printServiceUrlPattern', () => {
     expect(printed.split('https://')[1] ?? '').not.toContain(':');
   });
 
+  it('prints the grand route for the default :latest tag, not a fork route', () => {
+    printServiceUrlPattern('demo-stackoverflow:latest', 'hostinger.example.com');
+
+    const printed = mockInfo.mock.calls[0][0] as string;
+    expect(printed).toContain('https://{service}.demo-stackoverflow.hostinger.example.com');
+    expect(printed).not.toContain('-fork-');
+  });
+
   it('flattens fork composite key into {service}-fork-<tag>.<parent>.<machineDomain>', () => {
     printServiceUrlPattern('demo-stackoverflow:aldaniz2', 'hostinger.example.com');
 
@@ -221,6 +229,39 @@ describe('printResolvedServiceUrls', () => {
       'Exposed: https://mautic-app-fork-bugrepro.mautic.hostinger.example.com'
     );
     expect(mockInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it('prints the grand route for a repo named :latest', async () => {
+    mockFetchMachineStatus.mockResolvedValueOnce(LIST_RESULT);
+    mockGetMachineContainers.mockReturnValueOnce([
+      {
+        id: 'g1',
+        name: 'pgadmin-1',
+        image: 'pgadmin:latest',
+        command: '',
+        created: '',
+        status: 'running',
+        state: 'running',
+        ports: '',
+        port_mappings: [],
+        repository: 'demo-stackoverflow',
+        labels: {
+          'rediacc.repo_name': 'demo-stackoverflow:latest',
+          'rediacc.service_name': 'pgadmin',
+          'rediacc.service_port': '80',
+        },
+      },
+    ]);
+
+    await printResolvedServiceUrls(
+      'demo-stackoverflow:latest',
+      'hostinger',
+      'hostinger.example.com'
+    );
+
+    expect(mockInfo).toHaveBeenCalledWith(
+      'Exposed: https://pgadmin.demo-stackoverflow.hostinger.example.com'
+    );
   });
 
   it('falls back to template when query throws', async () => {

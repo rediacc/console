@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import subprocess
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.infra import obs_ceph_autobump as ab
 
 OLD = "19.2.3-lp160.2.1"
@@ -120,7 +122,8 @@ def test_parse_bump_reads_the_three_verdicts() -> None:
         "bump", OLD, NEW
     )
     assert ab.parse_bump(
-        1, "nothing written.\nREFUSED os:opensuse-16.0-ceph: current: current\n"
+        1,
+        "nothing written.\nREFUSED os:opensuse-16.0-ceph: already current: pinned at 20.1.0, no newer release\n",
     ) == ab.Plan("none")
     with pytest.raises(ab.AutobumpError, match="no obs-mirror tag"):
         ab.parse_bump(1, "REFUSED os:opensuse-16.0-ceph: no obs-mirror tag for %s\n" % NEW)
@@ -128,6 +131,40 @@ def test_parse_bump_reads_the_three_verdicts() -> None:
         ab.parse_bump(1, "os:opensuse-16.0-ceph: %s -> %s\ngates: rc=1\n" % (OLD, NEW))
     with pytest.raises(ab.AutobumpError):
         ab.parse_bump(0, "os:opensuse-16.0-ceph: %s -> 20.1.0;rm\n" % OLD)
+
+
+PINS_TS = "scripts/pins/pins.ts"
+# The `current` branch of the pins writer's refusal, and the line shape every refusal is printed in, read from the writer's own source.
+CURRENT_WHY_RE = re.compile(r"v\.state === 'current'\)\s*why = `([^`]*)`;")
+CURRENT_PLACEHOLDER = "${v.current ?? 'no version'}"
+# The autobump never passes --to, so the writer words the tail as "no newer release".
+TO_PLACEHOLDER = "${sel.to?.length ? 'the version --to names' : 'no newer release'}"
+REFUSAL_LINE = "w.err.push(`REFUSED ${r.id}: ${r.why}`);"
+
+
+def _writer_current_refusal(evr: str) -> str:
+    source = paths.from_root(PINS_TS).read_text(encoding="utf-8")
+    assert REFUSAL_LINE in source, (
+        "%s no longer prints a refusal as `REFUSED <id>: <why>`" % PINS_TS
+    )
+    m = CURRENT_WHY_RE.search(source)
+    assert m, "%s no longer words the already-current refusal where this test reads it" % PINS_TS
+    # Only the pinned-version and --to placeholders are rendered. Any other interpolation the writer grows would make this fixture diverge from its real output, so it fails here instead.
+    placeholders = set(re.findall(r"\$\{[^}]*\}", m.group(1)))
+    assert placeholders == {CURRENT_PLACEHOLDER, TO_PLACEHOLDER}, (
+        "%s interpolates %s into the already-current refusal; render each one here"
+        % (PINS_TS, sorted(placeholders))
+    )
+    why = m.group(1).replace(CURRENT_PLACEHOLDER, evr).replace(TO_PLACEHOLDER, "no newer release")
+    return "REFUSED %s: %s\n" % (ab.ENTRY_ID, why)
+
+
+def test_parse_bump_reads_the_pins_writers_own_already_current_wording() -> None:
+    """Review fb371fc9.1: the already-current refusal is rendered from scripts/pins/pins.ts itself, so a rewording there (as 791745ccfb did) fails here instead of turning a quiet day into an autobump failure. Control: the same line with other words is a refusal, not `none`."""
+    line = _writer_current_refusal("20.1.0")
+    assert ab.parse_bump(1, "nothing written.\n" + line) == ab.Plan("none")
+    with pytest.raises(ab.AutobumpError, match="exited 1"):
+        ab.parse_bump(1, line.replace("already current", "up to date"))
 
 
 def _plan_tree(tmp_path: pathlib.Path, evr: str) -> pathlib.Path:

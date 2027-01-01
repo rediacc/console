@@ -43,10 +43,17 @@
  * is the signal, and the message names the fix (drop `--changed`, or set
  * `CI_RUNNER_BASE` to a ref that resolves).
  *
- * NAME-SHAPED SCOPE (PLAN-ciquick-cpu W2.4). A gate that declares `lists` or `names` reads tracked NAMES, not content (scripts/ci-runner/input-hash.ts), so it is scoped even with no `paths`, and a changed file matching nothing it declares can still move its input: an add under a listed directory. It is selected exactly when its `list`/`name` lines differ between the base and the judged state, built by the same `listLines`/`nameLines` input-hash.ts hashes with, from the two listings the change set supplies (`ChangeSet.listings`). A change set that cannot list either side selects every such gate and says so in the note: the fail-open direction, never a silent drop. `refs` does not scope a gate (a ref is not a tree read): a gate declaring only `refs` stays unscoped, and a path-scoped gate that declares `refs` is selected by any non-empty change set, since the commit a ref names may have moved with it.
+ * NAME-SHAPED SCOPE (PLAN-ciquick-cpu W2.4). A gate that declares `lists` or `names` reads tracked NAMES, not content (scripts/ci-runner/input-hash.ts), so it is scoped even with no `paths`, and a changed file matching nothing it declares can still move its input: an add under a listed directory. It is selected when its `list`/`name` lines differ between the base and the judged state, or when a GLOBAL_INPUTS file changed (which selects every scoped gate), built by the same `listLines`/`nameLines` input-hash.ts hashes with, from the two listings the change set supplies (`ChangeSet.listings`). A change set that cannot list either side selects every such gate and says so in the note: the fail-open direction, never a silent drop. `refs` does not scope a gate (a ref is not a tree read): a gate declaring only `refs` stays unscoped, and a path-scoped gate that declares `refs` is selected by any non-empty change set, since the commit a ref names may have moved with it.
  */
 import { isEntryPoint } from '../lib/entry-point.js';
-import { type LsEntry, listLines, matchGlob, nameLines } from './input-hash';
+import {
+  GLOBAL_INPUTS,
+  type LsEntry,
+  listLines,
+  lockfileReachedBy,
+  matchGlob,
+  nameLines,
+} from './input-hash';
 
 /** The narrow shape `select()` needs. Structural, so `GateSpec` satisfies it. */
 export interface PathScopedSpec {
@@ -58,6 +65,8 @@ export interface PathScopedSpec {
   readonly names?: readonly string[];
   /** Refs whose commit the gate reads (GateSpec.refs). */
   readonly refs?: readonly string[];
+  /** The gate's leaf closure (GateSpec.leaves): input-hash.ts and quick-select.ts count a leaf under a lockfile's directory as reaching it. */
+  readonly leaves?: readonly string[];
 }
 
 /** One tracked entry of a listing: its mode and path, enough to build `list` and `name` lines. */
@@ -173,7 +182,7 @@ function nameShape(entries: readonly NameEntry[], s: PathScopedSpec): string {
  * a second thing to drift.
  *
  * THE FAIL-OPEN CLAUSE IS `spec.paths === undefined`, NOT `!spec.paths?.length`. An
- * entry that declares `paths: []` has said something -- "nothing selects me" -- and
+ * entry that declares `paths: []` has said something -- "nothing but the GLOBAL_INPUTS selects this entry" -- and
  * conflating that with saying nothing is how a typo becomes an exemption. Neither form
  * is in the lock today; the distinction is written down before one appears.
  */
@@ -196,12 +205,18 @@ export function selectChanged<T extends PathScopedSpec>(
   const listed = before !== undefined && after !== undefined;
   const nameMoved = (s: PathScopedSpec): boolean =>
     namesScoped(s) && (!listed || nameShape(before ?? [], s) !== nameShape(after ?? [], s));
+  // K8: a nested workspace lockfile reached by the gate's paths (input-hash.ts lockfileReachedBy) is in its hash, so a change to it selects the gate.
   const byPaths = (s: PathScopedSpec): boolean =>
-    s.paths !== undefined && changeSet.files.some((f) => matches(f, s.paths ?? []));
+    s.paths !== undefined &&
+    changeSet.files.some(
+      (f) => matches(f, s.paths ?? []) || lockfileReachedBy(f, s.paths ?? [], s.leaves ?? [])
+    );
+  // THE GLOBAL INPUTS SELECT EVERY SCOPED GATE, because input-hash.ts hashes them into every scoped gate's inputs and path-trace.ts drops a read inside them for exactly that reason. Selection that honoured only `paths` dropped a gate the hash said was touched: after 9a66691457 traced check:ci-test-gate-wiring, its read of scripts/ci-runner/manifest.ts was dropped as global, and a manifest.ts change no longer selected the gate that judges manifest.ts (review 9a666914.1).
+  const globalTouched = changeSet.files.some((f) => matches(f, GLOBAL_INPUTS));
   // A ref may move with any change; it never scopes a gate, so it only widens one that paths or names already scope.
   const byRefs = (s: PathScopedSpec): boolean =>
     changeSet.files.length > 0 && arr(s.refs).length > 0;
-  const matched = scoped.filter((s) => byPaths(s) || nameMoved(s) || byRefs(s));
+  const matched = scoped.filter((s) => globalTouched || byPaths(s) || nameMoved(s) || byRefs(s));
   const nameMatched = named.filter(nameMoved).length;
   // Order is preserved from `specs` rather than concatenating the two buckets: the pool uses array index as a scheduling tiebreaker, so reordering here would change the run without changing the set.
   const keep = new Set<T>([...unscoped, ...matched]);
@@ -264,6 +279,8 @@ export function selectSelftest(matches: (file: string, globs: readonly string[])
     { id: 'g:refs', paths: ['docs/**'], refs: ['HEAD'] },
     { id: 'g:refsonly', refs: ['HEAD'] },
     { id: 'g:whole' },
+    { id: 'g:lockpaths', paths: ['workers/demo/src/**'] },
+    { id: 'g:lockleaf', paths: ['docs/**'], leaves: ['workers/leafy/scripts/x.js'] },
   ];
   const pick = (c: ChangeSet): string[] => selectChanged(specs, c, matches).chosen.map((s) => s.id);
 
@@ -349,6 +366,26 @@ export function selectSelftest(matches: (file: string, globs: readonly string[])
   check(
     emptyRefused,
     'an empty change set is refused before any gate (refs-declaring ones included) is judged, so no refs gate is selected on empty input (65ac06bf.1)'
+  );
+  const global = pick(cs(['scripts/ci-runner/manifest.ts'], base));
+  check(
+    global.includes('g:paths') && global.includes('g:lists') && global.includes('g:names'),
+    `a change inside GLOBAL_INPUTS (which every scoped gate hashes) must select every scoped gate, its paths, lists and names alike, got ${global.join(',')} (review 9a666914.1)`
+  );
+  check(
+    !pick(cs(['scripts/gates/x.ts'], base)).includes('g:paths'),
+    "CONTROL: a change outside GLOBAL_INPUTS and outside a gate's paths still leaves that gate unselected"
+  );
+  // K8 (review 6f1df5d5.1/.2): a nested workspace lockfile selects the gates whose paths or leaves reach its directory, and only those.
+  const lockPick = pick(cs(['workers/demo/package-lock.json'], base));
+  check(
+    lockPick.includes('g:lockpaths') && !lockPick.includes('g:lockleaf'),
+    `a nested lockfile selects the gate whose paths reach it and not the one whose leaves are elsewhere, got ${lockPick.join(',')}`
+  );
+  const leafPick = pick(cs(['workers/leafy/package-lock.json'], base));
+  check(
+    leafPick.includes('g:lockleaf') && !leafPick.includes('g:lockpaths'),
+    `a nested lockfile under a gate's leaf file selects that gate (the hash counts leaves), got ${leafPick.join(',')}`
   );
   const shape = selectChanged(specs, cs(['cfg/b.json'], [...base, ent('cfg/b.json')]), matches);
   check(

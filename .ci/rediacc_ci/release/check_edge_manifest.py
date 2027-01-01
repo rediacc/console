@@ -10,6 +10,8 @@ by putting a fake `curl` first on PATH for BOTH the bash run and this port's run
 REWORDED, NOT BYTE-IDENTICAL, on the missing-GITHUB_OUTPUT path only: the
 twin's `${VAR:?msg}` diagnostic carries a bash line number that is not worth
 reproducing (same reasoning as every other port's module docstring). The manifest-found and manifest-missing paths are byte-identical, because those are this port's own literal strings, matching the twin's.
+
+SIGNED ONLY, WHERE THE TWIN READ ANYTHING (box UM2 of agent/plans/PLAN-fu-signed-updates.md). A manifest that is present must verify against the pinned release-manifest key (`rediacc_ci.release.sign_manifest.verify_data`); an unsigned one, one with a signature that does not verify, or one whose unsigned fields differ from its signed payload stops the run with exit 1, a stderr line naming why and nothing written to `GITHUB_OUTPUT`, so no unsigned edge release is promoted to stable. `version` and `date` come from the verified payload. The twin printed the version of any manifest, so the differential tests pin this divergence.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import os
 import subprocess
 import sys
 
+from rediacc_ci.release import sign_manifest
 from rediacc_ci.well_known import RELEASES_ORIGIN
 
 SELF = "rediacc_ci.release.check_edge_manifest"
@@ -55,6 +58,11 @@ def main(argv: list[str]) -> int:
             data = json.loads(manifest_text)
         except json.JSONDecodeError:
             # `jq -r '.version'` on non-JSON input exits 5; under `set -euo pipefail` that aborts the twin silently, before any output. Same silence here, same reasoning as check_soak_period.py's own silent-abort note.
+            return 1
+        try:
+            data = sign_manifest.verify_data(data)
+        except sign_manifest.ManifestError as exc:
+            print(f"{SELF}: refusing the edge manifest at {MANIFEST_URL}: {exc}", file=sys.stderr)
             return 1
         # jq -r prints the literal string "null" for an absent/null field, never Python's "None".
         version = data.get("version")

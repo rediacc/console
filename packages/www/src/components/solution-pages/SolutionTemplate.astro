@@ -1,0 +1,479 @@
+---
+/**
+ * The solution page template (phase 4 of the www redesign, aikido.dev as the reference for "picture first, words
+ * second"). A page opts in with `template` in src/config/solution-pages.ts; `sections` still decides which parts
+ * show. Top to bottom:
+ *
+ *   1. Hero: the H1, one line, the free account button, then the page's picture at full content
+ *      width. The button replaces operator decision n6 (no button in the hero): check:ci-page-density found no
+ *      call to action in the first viewport, so the closing band's account link also sits here (same href, same
+ *      cta_click tracking, label `solution-hero`). The picture, in the operator's order: the live product (a ProductStage playing the page's sample chat
+ *      with its large run picture, SolutionChatStage.astro), else the chat told as a story, else a textless
+ *      diagram (DiagramFigure).
+ *   2. The page's film, right after the stage (`video`).
+ *   3. The measured proof band (`proof`): numbers with a published method only (SPProof).
+ *   4. The steps (`howItWorks`, without the mock pictures: the stage is the picture), and under them one row of
+ *      disclosures, each from its section: the timeline with the problem and its cited numbers (`problem`), the
+ *      mechanism (`techDiff`, with the page's own note and picture, mechanism.ts), the comparison
+ *      (`competitorComparison`), and right under them the sources those disclosures cite (SPSources, collapsed).
+ *   5. The showcase rows (`<page>.rows`, rows.ts): a heading, a short body and a large picture each, the picture
+ *      side alternating as on the AI page; a page with no rows in the catalog renders none.
+ *   6. The related solutions (`exploreSolutions`: the `related` constellation with the click-to-play
+ *      player) and the closing band with the free account (`bottomCta`).
+ *
+ * Named slots: `after-hero-line` (a sector page's plain "what it is" line), `video-note` (a note under the film:
+ * the for-ai-agents terminal illustration) and `after-rows` (a sector page's proof block, or the for-ai-agents
+ * page's own sections, between the rows and the map). The closing band takes the contact-first
+ * variant when `bottom.contact` is set.
+ *
+ * Persona pages can adopt it by passing their own subtree in `content` with the same shape (hero, proof,
+ * howItWorks, problem, techDiff, mechanism, comparison, references, bottomCta) and a `template`.
+ */
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import type { SectionType, SolutionRole, SolutionTemplate } from '../../config/solution-pages';
+import { sampleChats } from '../../data/sample-chats';
+import ProductStage from '../stage/ProductStage.astro';
+import SolutionChatStage from '../live/SolutionChatStage.astro';
+import { solutionSampleChat } from '../live/solution-sample-chat';
+import DiagramFigure from '../visual/DiagramFigure.astro';
+import SPSolutionVideo from './SPSolutionVideo.astro';
+import SPProof from './SPProof.astro';
+import SPHowItWorks from './SPHowItWorks.astro';
+import SPProblem from './SPProblem.astro';
+import SPTechDiff from './SPTechDiff.astro';
+import SPComparisonTable from './SPComparisonTable.astro';
+import SPSources from './SPSources.astro';
+import SPBottomCta from './SPBottomCta.astro';
+import SolutionConstellation from './SolutionConstellation.astro';
+import RunStill from '../live/RunStill.astro';
+import Sentences from '../Sentences.astro';
+import { relatedSlugs } from './constellation';
+import { mechanismOf, type PageMechanism } from './mechanism';
+import { rowsOf, type ShowcaseRow } from './rows';
+import FeatureShowcase from '../visual/FeatureShowcase.astro';
+import AccountLink from '../AccountLink.astro';
+import { opensAccountSignup, SOLUTION_SIGNUP_HREF } from '../../config/solution-pages';
+
+interface Props {
+  lang: Language;
+  /** The page's slug: the film, the ids, the constellation's current node. */
+  slug: string;
+  role: SolutionRole;
+  template: SolutionTemplate;
+  sections: readonly SectionType[];
+  /** The page's subtree of the catalog (pages.solutionPages.<key>). */
+  content: Record<string, any>;
+  /** The page's key under pages.solutionPages, for the template's per-page keys (the diagram's alt). */
+  contentPath: string;
+  /** The comparison's competitor columns (`comparison.tools`, from the shared list in data/market). */
+  competitors?: readonly string[];
+  /** A persona page's own worry for the hero chat (persona-pages.ts `worry`), in place of the chat's. */
+  worry?: string;
+  /**
+   * The closing band. `contact` and `links` switch it to the contact-first variant (SPBottomCta.astro): a sector
+   * page passes them, the solution and persona pages do not.
+   */
+  bottom: {
+    primary: string;
+    secondaryHref: string;
+    secondaryLabel: string;
+    contact?: { href: string; label: string; trackLabel: string };
+    links?: { href: string; label: string }[];
+  };
+  /**
+   * A page whose pictures are not in mechanism.ts and rows.ts (a sector page, SectorPage.astro) passes its own
+   * mechanism and rows, resolved the same way; unset, the template looks them up by `contentPath`.
+   */
+  pageMechanism?: PageMechanism;
+  pageRows?: ShowcaseRow[];
+  /** The comparison's layout (SPComparisonTable `layout`): a sector page stacks it on a phone, Rediacc last. */
+  comparisonLayout?: 'scroll' | 'stack';
+}
+
+const {
+  lang,
+  slug,
+  role,
+  template,
+  sections,
+  content,
+  contentPath,
+  competitors,
+  worry,
+  bottom,
+  pageMechanism,
+  pageRows,
+  comparisonLayout,
+} = Astro.props;
+const { t, to } = createTranslator(lang);
+const has = (section: SectionType) => sections.includes(section);
+
+const visual = template.hero;
+// The sidebar's one recent names the chat the stage plays (a ref's chat id, e.g. fork-a-repo).
+const recentChat = visual.kind === 'chat' ? solutionSampleChat(visual.chat, sampleChats) : undefined;
+if (visual.kind === 'chat' && !recentChat) throw new Error(`No sample chat for ${slug}`);
+const recents =
+  visual.kind === 'chat' && recentChat
+    ? [{ key: visual.recent.key, en: visual.recent.en, chat: recentChat.id }]
+    : [];
+
+const hero = content.hero ?? {};
+const references = content.references?.items;
+const showProblem = has('problem') && Boolean(content.problem?.timeline);
+// The page's own mechanism: its note (`<page>.mechanism.note`) and its picture (mechanism.ts).
+const mechanism = pageMechanism ?? mechanismOf(lang, contentPath);
+const mechanismPicture = mechanism?.picture;
+// The diagram's legend, as ai.astro passes it; a diagram whose legend key is not in the catalog yet gets none.
+const legendValue =
+  mechanismPicture?.kind === 'diagram'
+    ? to(`visual.diagrams.${mechanismPicture.diagramKey}.legend` as 'visual.diagrams.approvals.legend')
+    : undefined;
+const mechanismLegend = Array.isArray(legendValue) ? legendValue : undefined;
+// Every page carries the same three disclosures where it has the content for them (operator direction
+// 2026-12-14): the mechanism shows for a page with its own note or picture even without a techDiff table
+// (for-ceos), and the comparison for a page with comparison rows and competitor columns.
+const showMechanism =
+  has('techDiff') && Boolean(content.techDiff || mechanism?.note || mechanismPicture);
+const showComparison =
+  Boolean(content.comparison?.features?.length) && Boolean(competitors && competitors.length > 0);
+const hasDetails = showProblem || showMechanism || showComparison;
+// The showcase rows (rows.ts). A run picture is a synthetic fixture: the first one says so once, as the hero's
+// chat does, because a page with a diagram hero has no caption above it.
+const rows = pageRows ?? rowsOf(lang, contentPath);
+const firstRunRow = rows.find((row) => row.picture?.kind === 'run')?.key;
+// What a visitor installs and where, once per page under the steps (round 2 review: "what I install, where, what
+// it needs"): the shared solutions.template.requirements words, from docs/requirements. A page may override any of
+// them in its own `requirements` subtree (the public-sector page installs offline); an empty command prints none.
+const needs = (content.requirements ?? {}) as {
+  title?: string;
+  text?: string;
+  command?: string;
+  linkLabel?: string;
+  href?: string;
+};
+const needsCommand = needs.command ?? t('solutions.template.requirements.command');
+// The hero's button: the closing band's free account (its own label, else the shared one) and href.
+const heroCtaHref = opensAccountSignup(bottom.primary) ? bottom.primary : SOLUTION_SIGNUP_HREF;
+const heroCtaLabel = content.bottomCta?.primaryCta ?? t('getStarted.cta.primary');
+---
+
+<section class="spt-hero">
+  <div class="spt-hero-inner">
+    <h1>{hero.title}</h1>
+    {/* `line` is the template's one line; the long-form `subtitle` (with its emphasis span) is the fallback. */}
+    {hero.line ? <p class="spt-hero-line">{hero.line}</p> : <p class="spt-hero-line" set:html={hero.subtitle} />}
+    {/* A sector page's plain "what it is" line (SectorPage.astro); no other page fills this slot. */}
+    <slot name="after-hero-line" />
+    <AccountLink
+      label={heroCtaLabel}
+      href={heroCtaHref}
+      className="sp-btn-primary"
+      trackEvent="cta_click"
+      trackLabel="solution-hero"
+      trackDest="account"
+    />
+  </div>
+  <div class="spt-hero-stage">
+    {
+      visual.kind === 'chat' ? (
+        <ProductStage
+          lang={lang}
+          id={`solution-${slug}`}
+          label={t('solutions.template.stageLabel', 'The Rediacc console playing a sample chat')}
+          recents={recents}
+        >
+          <SolutionChatStage lang={lang} chat={visual.chat} worry={worry} />
+        </ProductStage>
+      ) : (
+        <DiagramFigure slug={visual.slug} alt={t(`visual.diagrams.${visual.diagramKey}.alt` as any)} />
+      )
+    }
+  </div>
+</section>
+
+{
+  has('video') && (
+    <section class="spt-video">
+      <div class="spt-video-inner sp-hero-media">
+        <SPSolutionVideo lang={lang} slug={slug} />
+        {/* A page's note under its film (the for-ai-agents terminal illustration, PersonaPage.astro). */}
+        <slot name="video-note" />
+      </div>
+    </section>
+  )
+}
+
+{has('proof') && <SPProof lang={lang} title={t('solutions.proof.title')} proof={content.proof} />}
+
+{
+  has('howItWorks') && content.howItWorks && (
+    <SPHowItWorks howItWorks={content.howItWorks} role={role} visuals={false}>
+      <p class="spt-needs">
+        <strong>{needs.title ?? t('solutions.template.requirements.title')}</strong>{' '}
+        {needs.text ?? t('solutions.template.requirements.text')}{' '}
+        {needsCommand && (
+          <>
+            <code>{needsCommand}</code>{' '}
+          </>
+        )}
+        <a href={`/${lang}${needs.href ?? '/docs/requirements'}`}>
+          {needs.linkLabel ?? t('solutions.template.requirements.linkLabel')}
+        </a>
+      </p>
+      {hasDetails && (
+        <div class="spt-details">
+          {showProblem && (
+            <SPProblem
+              variant="disclosure"
+              timelineLabel={t('solutions.disclosure.timeline')}
+              problem={content.problem}
+              referenceItems={references}
+              slug={slug}
+            />
+          )}
+          {showMechanism && (
+            <SPTechDiff
+              variant="disclosure"
+              techDiff={content.techDiff}
+              title={t('solutions.disclosure.mechanism')}
+              triggerLabel={t('solutions.disclosure.mechanism')}
+              mechanismNote={mechanism?.note}
+              popId="sp-pop-mechanism"
+            >
+              {/* No illustration caption here: the popover's own words carry measured figures (64 ms, 63 s), and
+                  "names and timings are made up" beside them read as a contradiction (pages review). The page says
+                  once, under the hero's chat, that its chat and run pictures are illustrations. */}
+              {mechanismPicture?.kind === 'run' && (
+                <div class="spt-mechanism-run">
+                  <RunStill lang={lang} picture={mechanismPicture} />
+                </div>
+              )}
+              {mechanismPicture?.kind === 'diagram' && (
+                <DiagramFigure
+                  slug={mechanismPicture.slug}
+                  alt={t(`visual.diagrams.${mechanismPicture.diagramKey}.alt` as any)}
+                  legend={mechanismLegend}
+                />
+              )}
+            </SPTechDiff>
+          )}
+          {showComparison && competitors && (
+            <SPComparisonTable
+              variant="disclosure"
+              triggerLabel={t('solutions.disclosure.comparison')}
+              popId="sp-pop-comparison"
+              comparison={content.comparison}
+              competitors={competitors}
+              referenceItems={references}
+              layout={comparisonLayout}
+            />
+          )}
+        </div>
+      )}
+      {/* The sources sit right under the panel whose timeline and comparison cite them (operator 2026-12-14). */}
+      <SPSources
+        items={references}
+        title={t('solutions.references.title', 'Sources')}
+        variant="inline"
+      />
+    </SPHowItWorks>
+  )
+}
+
+{
+  rows.length > 0 && (
+    <div class="spt-rows">
+      {rows.map((row, i) => (
+        <FeatureShowcase heading={row.heading} body={row.body} reverse={i % 2 === 1} id={`${slug}-${row.key}`}>
+          {row.picture && (
+            <div slot="visual">
+              {row.picture.kind === 'run' ? (
+                <figure class="spt-row-run">
+                  <RunStill lang={lang} picture={row.picture.still} />
+                  {row.key === firstRunRow && (
+                    <figcaption class="spt-row-caption">
+                      <Sentences text={t('solutions.template.illustration')} lang={lang} />
+                    </figcaption>
+                  )}
+                </figure>
+              ) : (
+                <DiagramFigure slug={row.picture.slug} alt={row.picture.alt} legend={row.picture.legend} />
+              )}
+            </div>
+          )}
+        </FeatureShowcase>
+      ))}
+    </div>
+  )
+}
+
+{/* A sector page's proof block (SectorPage.astro, SPSectorProof.astro), after the rows and before the map. */}
+<slot name="after-rows" />
+
+{
+  has('exploreSolutions') && (
+    <SolutionConstellation
+      lang={lang}
+      preset="related"
+      focus={role}
+      slugs={relatedSlugs(role)}
+      currentSlug={slug}
+      heading={t('solutions.constellation.title', 'Explore Other Solutions')}
+      player
+    />
+  )
+}
+
+{
+  has('bottomCta') && content.bottomCta && (
+    <SPBottomCta
+      bottomCta={content.bottomCta}
+      ctaHref={bottom.primary}
+      secondaryHref={bottom.secondaryHref}
+      secondaryLabel={bottom.secondaryLabel}
+      contact={bottom.contact}
+      links={bottom.links}
+      lang={lang}
+    />
+  )
+}
+
+<style>
+  /* The hero's height comes from its content (the stage's own height is fixed by stage.css), like the home
+     hero (SPHomeHero.astro), not the long form's `min-height: 100dvh`. */
+  .spt-hero {
+    background: var(--color-bg-band);
+    padding: var(--space-12) var(--space-6) var(--space-16);
+    text-align: center;
+  }
+
+  .spt-hero-inner {
+    max-width: var(--sp-hero-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .spt-hero h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-heading);
+  }
+
+  .spt-hero-line {
+    margin: 0;
+    max-width: 640px;
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .spt-hero-stage {
+    max-width: var(--max-width);
+    margin: var(--space-12) auto 0;
+    text-align: left;
+  }
+
+  .spt-video {
+    padding: var(--space-16) var(--space-12);
+    background: var(--sp-bg-white, var(--color-bg));
+  }
+
+  .spt-video-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+
+  /* The mechanism's run picture (no caption of its own: the hero's caption covers the page's run pictures). */
+  .spt-mechanism-run {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* The showcase rows sit on the page band between the steps (white, with the sources under them) and the map. */
+  .spt-rows {
+    background: var(--color-bg);
+  }
+
+  /* A row's run picture at rest, with the one illustration caption under the first. */
+  .spt-row-run {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .spt-row-caption {
+    margin-top: var(--space-3);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  /* The shared "What you need" line under the steps: small, centred, the commands in code. */
+  .spt-needs {
+    max-width: 44rem;
+    margin: var(--space-10) auto 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+
+  /* A command stays whole while it fits a line and breaks only when a line cannot hold it. */
+  .spt-needs code {
+    padding: 1px 5px;
+    border: 1px solid var(--sp-border-light);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-alt);
+    font-family: var(--sp-font-mono);
+    font-size: var(--font-size-sm);
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .spt-needs strong {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-heading);
+  }
+
+  .spt-needs a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* The disclosures sit in one row under the steps, centred, wrapping on a narrow screen. */
+  .spt-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-12);
+  }
+
+  @media (max-width: 900px) {
+    .spt-hero {
+      padding: var(--space-8) var(--space-4) var(--space-10);
+    }
+
+    .spt-hero-stage {
+      margin-top: var(--space-8);
+    }
+
+    .spt-video {
+      padding: var(--space-10) var(--space-6);
+    }
+
+    .spt-details {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

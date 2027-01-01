@@ -28,6 +28,7 @@ export {
   configureVSCodeSettings,
   setHostRemotePlatform,
   setHostServerInstallPath,
+  setHostServerPorts,
 } from './settings.js';
 // SSH config management
 export {

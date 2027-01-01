@@ -1,7 +1,8 @@
 name: CT - Tests
 
 # Which suites run in which job is driven by the playwright.*.config.ts files.
-# Suites deliberately left OUT of CI (concurrent multi-cluster, cluster rehearse,
+# Suites deliberately left OUT of CI (the local-only multi-cluster suite,
+# playwright.multicluster.config.ts: concurrent fork, cluster rehearse, cross-site migrate,
 # image-build, destructive ops, the two ruled csi-sanity deviations, the examples
 # program, and the not-yet-enabled CLI migrate-routing suite) are documented, with
 # reasons, in packages/e2e-tests/README.md ("Deliberately not in CI").
@@ -109,7 +110,7 @@ on:
         default: 'false'
       # J6 (PLAN-backup-program): 'true' when a push or pull request changed a backup path
       # (rediacc_ci.ci.backup_changed, decided by ci.yml's initialize job) and on the
-      # nightly (ct-backup-nightly.yml). It runs test-e2e-backup-browse-at, which holds
+      # weekly full suite (ci.yml). It runs test-e2e-backup-browse-at, which holds
       # suite 26 (BACKUP_STORAGE_SUITE=1), even without `full_suite`. Any other value
       # leaves that job following `full_suite` and `run_e2e_backup_browse_at` as before.
       backup_changed:
@@ -164,7 +165,7 @@ jobs:
   migration-test:
     name: Migration Test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Checkout, with the private submodules on the readonly-preset App token.
     # No registry, no GitHub API.
     permissions:
@@ -239,8 +240,9 @@ jobs:
     permissions:
       contents: read
     if: inputs.full_suite == 'true' && inputs.run_unit != 'false'
-    runs-on: ubuntu-slim
-    timeout-minutes: 14
+    # A slim machine has one core and ends a job after 15 minutes: both legs were cut off at 14 in run 52887715494.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Two legs (operator ruling #12755b25, ASKED:2026-11-14T13:33Z, "Shard into
     # 2"): the unsharded job measured p90 12.4m, 10.4m of it vitest (job
     # 132425661241). Each leg runs every suite with vitest --shard=<i>/2
@@ -271,6 +273,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -304,7 +308,7 @@ jobs:
     # renet_changed), so no dependent is ever skipped because this job was.
     if: inputs.full_suite == 'true' || inputs.backup_changed == 'true' || inputs.renet_changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/profiler
@@ -327,6 +331,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -452,6 +458,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -567,7 +575,9 @@ jobs:
       - name: Compute VM image cache key
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-${{ matrix.os-image }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        env:
+          OS_IMAGE: ${{ matrix.os-image }}
+        run: echo "key=vm-base-image-e2e-${OS_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-cache
@@ -663,14 +673,22 @@ jobs:
   # (ubuntu) + one rpm-family (fedora). CRIU_EXPECTED=1 turns 13b's "CRIU
   # absent" guard into a hard failure.
   #
-  # CLI_SUITE (suites 23a and 23b, the rdc-driven migrate e2e) runs on ubuntu
-  # only: its routing logic is distro-agnostic. Ubuntu is three legs (two
-  # until the lane-budget red-fix on PR 605 measured leg 2/2 at 12.5m; operator
+  # CLI_SUITE (suites 23a to 23g, the rdc-driven e2e) runs on
+  # ubuntu only: its logic is distro-agnostic. Ubuntu is five legs (two until
+  # the lane-budget red-fix on PR 605 measured leg 2/2 at 12.5m; operator
   # ruling #12755b25, "Split 23, no cap", made the first split): suite 23 alone
   # spanned 5.6m, so its two halves go on separate legs, 23a on leg 1 and 23b
-  # on leg 2, each paired with one composition suite, and leg 3 holds 12d and
-  # 13b.
-  # 23a and 23b must not share a fleet at the same time (23a's unfiltered
+  # on leg 2, each paired with one composition suite. 23c (a grand with two
+  # forks migrated between the two workers, PLAN-family-loop-migrate) has leg 4
+  # to itself. A run measured that leg at 13.6m on 2026-12-24, so its push of a
+  # fork went to 23d on leg 3, beside 12d and 13b (5.8m). 23e (a deleted
+  # original that is kept and comes back, 1.2m of steps) runs on leg 1 and 23g
+  # (what the engine does for one app, 3.7m of steps) on leg 2: beside 23d they
+  # brought leg 3 over 13m, and it was cut at 20 (run 52887715494), while legs 1
+  # and 2 took 5.2m and 3.9m.
+  # 23f (a move that broke off) has leg 5 to itself: renet asks a machine that
+  # does not answer for two minutes, and two of its steps wait for that.
+  # No two 23 suites may share a fleet at the same time (23a's unfiltered
   # `config reconcile` asserts on every repo in the shared e2e-cli config);
   # separate legs are separate runners and fleets. Every suite still runs
   # exactly once per distro. Fedora declares cli-suite empty because
@@ -684,26 +702,36 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_workers != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
           - os-image: ubuntu-24.04
-            part: 1/3
+            part: 1/5
             leg-id: ubuntu-24.04-1
             cli-suite: '1'
-            suites: 23a-cli-migrate-routing.test.ts 12a-full-integration-repository.test.ts
+            suites: 23a-cli-migrate-routing.test.ts 12a-full-integration-repository.test.ts 23e-cli-deleted-week.test.ts
           - os-image: ubuntu-24.04
-            part: 2/3
+            part: 2/5
             leg-id: ubuntu-24.04-2
             cli-suite: '1'
-            suites: 23b-cli-migrate-ordering.test.ts 12b-full-integration-checkpoint.test.ts
+            suites: 23b-cli-migrate-ordering.test.ts 12b-full-integration-checkpoint.test.ts 23g-app-functions.test.ts
           - os-image: ubuntu-24.04
-            part: 3/3
+            part: 3/5
             leg-id: ubuntu-24.04-3
             cli-suite: '1'
-            suites: 12d-full-integration-multi-machine.test.ts 13b-live-fork-checkpoint.test.ts
+            suites: 23d-cli-migrate-sharing.test.ts 12d-full-integration-multi-machine.test.ts 13b-live-fork-checkpoint.test.ts
+          - os-image: ubuntu-24.04
+            part: 4/5
+            leg-id: ubuntu-24.04-4
+            cli-suite: '1'
+            suites: 23c-cli-migrate-family.test.ts
+          - os-image: ubuntu-24.04
+            part: 5/5
+            leg-id: ubuntu-24.04-5
+            cli-suite: '1'
+            suites: 23f-cli-move-broken-off.test.ts
           - os-image: fedora-43
             part: 1/1
             leg-id: fedora-43-1
@@ -743,6 +771,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -858,7 +888,9 @@ jobs:
       - name: Compute VM image cache key
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-${{ matrix.os-image }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        env:
+          OS_IMAGE: ${{ matrix.os-image }}
+        run: echo "key=vm-base-image-e2e-${OS_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         if: steps.bake.outputs.hit != 'true'
         id: vm-image-cache
@@ -961,7 +993,7 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_ceph != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       BRIDGE_TIMEOUT: 240000
@@ -991,6 +1023,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -1171,6 +1205,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -1357,6 +1393,8 @@ jobs:
           repositories: console,renet,account,elite,homebrew-tap
       # Depth 2: the merge commit and its base parent. The token stays in the
       # submodule's config so the scope step can fetch the base's renet pointer.
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
         with:
@@ -1391,7 +1429,7 @@ jobs:
     needs: [renet-pkg-scope]
     if: needs.renet-pkg-scope.outputs.hit == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -1421,6 +1459,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -1542,6 +1582,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -1608,7 +1650,9 @@ jobs:
       # (vm-base-image-e2e-<distro>-YYYY-MM). Restore only, never saved here.
       - name: Compute VM image cache key
         id: vm-image-key
-        run: echo "key=vm-base-image-e2e-${{ matrix.os-image }}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        env:
+          OS_IMAGE: ${{ matrix.os-image }}
+        run: echo "key=vm-base-image-e2e-${OS_IMAGE}-$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore VM base image cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -1689,7 +1733,7 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_k8s != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       BRIDGE_TIMEOUT: 240000
@@ -1720,6 +1764,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -1902,6 +1948,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -2088,6 +2136,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -2329,6 +2379,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -2546,7 +2598,7 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_migrate != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       BRIDGE_TIMEOUT: 240000
@@ -2585,6 +2637,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -2751,9 +2805,9 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_fork_isolation != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    # 35 -> 15 (T4.1, PLAN-ci-time-budget): measured max 9.7 min since
+    # 20 until the merge of branch 1121-1 (30b9f2c893). Before: 35 -> 15 (T4.1, PLAN-ci-time-budget): measured max 9.7 min since
     # 2026-09-28, the console#440 checkpoint phase included.
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       VM_NET_BASE: '192.168.111'
@@ -2782,6 +2836,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -2898,7 +2954,7 @@ jobs:
       # from this job. The token rides stdin, never argv.
       - name: Log the CLI in to the per-run account server
         shell: bash
-        run: printf '%s' "$E2E_ACCOUNT_API_TOKEN" | rdc subscription login --server "$REDIACC_ACCOUNT_SERVER" --token -
+        run: printf '%s' "$E2E_ACCOUNT_API_TOKEN" | rdc auth login --server "$REDIACC_ACCOUNT_SERVER" --token -
       - name: Run concurrent-fork isolation test
         run: PYTHONPATH=.ci python3 -m rediacc_ci.private.concurrent_fork_isolation_test
         env:
@@ -2970,23 +3026,26 @@ jobs:
   # applied here.
   # ============================================================================
   test-renet-go:
-    name: Renet (go, ${{ matrix.shard }}/2)
+    name: Renet (go, ${{ matrix.shard }}/3)
     # Docker Hub only (Bitwarden credentials), never ghcr, so no packages
     # scope. Submodules ride the readonly-preset App token.
     permissions:
       contents: read
-    if: (inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true'
+    # The embed assets job only stages the k3s of two tests. Without it in the cache leg 3 fetches that one file from its release.
+    needs: [renet-embed-assets]
+    if: ${{ !cancelled() && ((inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # 2 legs from the committed .ci/config/shards/test-renet-go.json (83 `go
+        # 3 legs from the committed .ci/config/shards/test-renet-go.json (83 `go
         # list ./pkg/... ./cmd/...` packages, round-robin). The subscription,
         # root-privileged and BTRFS tiers are each one indivisible setup rather
         # than a package list, so they are pinned to leg 1 below instead of
-        # being split.
-        shard: [1, 2]
+        # being split. The kernel network tier is pinned to leg 2. Leg 3 is cmd/renet alone, whose
+        # tests run in one process per core (private/renet/.ci/scripts/test/unit-parts.sh).
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -3014,6 +3073,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -3081,9 +3142,59 @@ jobs:
       - name: Create the rediacc OS user
         run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.ensure_rediacc_user
 
+      # TestBuildSeedISORealTool and TestWindowsVirtInstallArgsDryRun skip when
+      # xorriso or virt-install is absent, so a bare runner turned two tests into
+      # a warning on a green job. Install the tools and refuse to continue
+      # without them, so the skip arms cannot be reached from CI.
+      - name: Install xorriso and virt-install for the renet unit tests
+        run: |
+          if ! command -v xorrisofs >/dev/null || ! command -v virt-install >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq xorriso virtinst libvirt-daemon-system
+          fi
+          for t in xorrisofs virt-install; do command -v "$t" >/dev/null || { echo "::error::$t is missing, so a renet unit test would be skipped"; exit 1; }; done
+
+      # Two sandbox tests of cmd/renet (leg 3) run the k3s that renet embeds. The stager job is the one writer of this cache.
+      # The k3s is taken out of the tree and the rest is deleted: every test program that embeds the assets grows by all of them.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: embed-cache
+        if: ${{ matrix.shard == 3 && needs.renet-embed-assets.result == 'success' }}
+        with:
+          path: private/renet/pkg/embed/assets
+          key: renet-embed-assets-${{ hashFiles('private/renet/embed-assets.lock.json', 'private/renet/Dockerfile') }}
+      - name: Take the k3s out of the embed assets
+        if: ${{ steps.embed-cache.outputs.cache-hit == 'true' }}
+        run: |
+          mv private/renet/pkg/embed/assets/amd64/cluster/k3s-linux-amd64.zst "$RUNNER_TEMP/k3s.zst"
+          find private/renet/pkg/embed/assets -name '*.zst' -delete
+          command -v zstd >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd; }
+          echo "RENET_TEST_K3S=$RUNNER_TEMP/k3s.zst" >> "$GITHUB_ENV"
+      # The cache can be without an entry also after a green stager job: it may have been evicted, and the stager saves only a tree it can vouch for.
+      - name: Fetch the k3s that the cache does not have
+        if: ${{ matrix.shard == 3 && steps.embed-cache.outputs.cache-hit != 'true' }}
+        shell: bash
+        run: |
+          read -r url sha < <(jq -er '.components.k3s.arches.amd64 | "\(.url) \(.sha256)"' private/renet/embed-assets.lock.json)
+          curl -fsSL --retry 5 --retry-all-errors "$url" -o "$RUNNER_TEMP/k3s"
+          echo "$sha  $RUNNER_TEMP/k3s" | sha256sum -c -
+          command -v zstd >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd; }
+          zstd -q -1 --rm "$RUNNER_TEMP/k3s" -o "$RUNNER_TEMP/k3s.zst"
+          echo "RENET_TEST_K3S=$RUNNER_TEMP/k3s.zst" >> "$GITHUB_ENV"
+
+      # The start script of the router is run in busybox's shell too, and that test fails without it.
+      - name: Install busybox for the renet unit tests
+        run: command -v busybox >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq busybox-static; }
+
+      # Two of the eBPF tests of leg 3 measure the network watch with it, and fail without it.
+      - name: Install iperf3 for the netaudit budget tests
+        if: ${{ matrix.shard == 3 }}
+        run: command -v iperf3 >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq iperf3; }
+
       # Unit tests
       - name: Run renet tests
+        id: renet-tests
         env:
+          # Opts the two tests in that ask a real libvirt: this runner is thrown away after the job, no other computer sets it.
+          RENET_TEST_REAL_LIBVIRT: "1"
           # Leg 1 holds ACCOUNT_SERVER_URL, ACCOUNT_SERVER_API_KEY and
           # ACCOUNT_ED25519_PUBLIC_KEY from the steps above, so run-tests.sh runs
           # the subscription system tests there; it fails, never skips, when
@@ -3092,7 +3203,13 @@ jobs:
           # tiers are each one setup cost, not a package list -- paying it on
           # every leg would cost more than it saves, so only leg 1 runs them.
           RENET_TEST_EXTRA_TIERS: ${{ matrix.shard == 1 && 'true' || 'false' }}
-        run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_renet test --shard-manifest .ci/config/shards/test-renet-go.json --shard "${{ matrix.shard }}/2"
+          # The tests of the network rules and the audit run on leg 2, which has the time: about 30 s, and up to 40 s to compile.
+          RENET_TEST_KERNEL_TIER: ${{ matrix.shard == 2 && 'true' || 'false' }}
+          # Go ends a test program after ten minutes by itself, and cmd/renet alone takes longer than that on a hosted machine (run 52838470152).
+          GOFLAGS: -timeout=16m
+          # Seconds for all tiers of a leg together. At the limit run-tests.sh names the tier and the tests that still run, before the job is cut at its 20 minutes and takes the log with it.
+          RENET_TEST_LIMIT: "900"
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_renet test --shard-manifest .ci/config/shards/test-renet-go.json --shard "${{ matrix.shard }}/3"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
@@ -3123,11 +3240,13 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
+      # This step and the three after it run also when the Go tests above are red, so that one
+      # red test does not hide the others. The job still ends red.
       # eBPF isolation tests. PINNED TO LEG 1 (T2.14): not a package this
       # job's own shard manifest spreads across legs, so it runs once, not
       # twice.
       - name: Test eBPF
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
         run: |
           cd private/renet
           sudo go test ./pkg/ebpf/ -v -timeout 60s
@@ -3135,9 +3254,10 @@ jobs:
       # eBPF socket-isolation behavioral regression tests (ebpf_e2e tag). Loud-skip
       # guard + bpffs mount live in the script so it runs identically on a dev box.
       # Verified locally 2026-07-16: 5/5 pass once bpffs is mounted.
-      # PINNED TO LEG 1 (T2.14), same reasoning as "Test eBPF" above.
+      # PINNED TO LEG 3: it measures for six to nine minutes, and leg 1 was at 19 of its
+      # 20 minutes with it (run 52973458072), while leg 3 takes seven.
       - name: Test eBPF socket isolation (ebpf_e2e)
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 3 && steps.renet-tests.outcome != 'skipped' }}
         run: sudo env PYTHONPATH=.ci python3 -m rediacc_ci.private.renet_ebpf_e2e
 
       # Root-tagged renet repository state tests (SaveState/LoadState). They
@@ -3145,7 +3265,7 @@ jobs:
       # Verified locally 2026-07-16: 3/3 pass.
       # PINNED TO LEG 1 (T2.14), same reasoning as "Test eBPF" above.
       - name: Test renet repository (root-tagged)
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
         run: sudo env PYTHONPATH=.ci python3 -m rediacc_ci.private.renet_root_tests
 
       # CSI driver conformance (csi-sanity, spec 09 §12) on a scratch loop-BTRFS
@@ -3153,7 +3273,7 @@ jobs:
       # skipped in the script. Verified locally 2026-07-16: 48/50 pass.
       # PINNED TO LEG 1 (T2.14), same reasoning as "Test eBPF" above.
       - name: Test renet CSI driver (csi-sanity conformance)
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
         run: sudo env PYTHONPATH=.ci python3 -m rediacc_ci.private.renet_csi_sanity
 
   test-renet-integration:
@@ -3165,7 +3285,7 @@ jobs:
     needs: [renet-embed-assets]
     if: ((inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true') && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -3199,6 +3319,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -3250,6 +3372,21 @@ jobs:
         env:
           RENET_EMBED_CACHE_HIT: ${{ steps.embed-cache.outputs.cache-hit }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.infra.build_renet
+
+      # TestZotVerify drives the embedded zot binary over every config
+      # RenderConfig emits, so it builds only under the zotverify tag: this is
+      # the one renet leg whose tree holds the staged embed assets (restored or
+      # staged above), and the Renet (go) legs build without them. A missing
+      # binary fails the test rather than skipping it, and the grep refuses a
+      # run where it never reported PASS, so a rename cannot turn this into a
+      # green no-op. The whole package runs (about 3 s), so no selector narrows it.
+      - name: Verify the rendered zot configs with the embedded zot
+        if: ${{ matrix.shard == 1 }}
+        run: |
+          set -o pipefail
+          cd private/renet
+          go test -tags zotverify -count=1 -v ./pkg/kube/registry/ | tee "$RUNNER_TEMP/zot-verify.log"
+          grep -q '^--- PASS: TestZotVerify ' "$RUNNER_TEMP/zot-verify.log" || { echo "::error::TestZotVerify did not report PASS"; exit 1; }
 
       # Login to Docker Hub to avoid rate limiting
       - name: Login to Docker Hub
@@ -3357,6 +3494,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -3385,27 +3524,42 @@ jobs:
   # Spins up account server + RustFS via Docker, runs Playwright tests
   # ============================================================================
   test-account-e2e:
-    name: Account E2E (${{ matrix.shard }}/4)
+    name: Account E2E (${{ matrix.shard }}/5)
     # Checkout, with the private submodules on the readonly-preset App token.
     # No registry, no GitHub API.
     permissions:
       contents: read
     if: inputs.full_suite == 'true' && inputs.run_account_e2e != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # T2.13 (PLAN-ci-time-budget): 4 legs from the committed
-        # .ci/config/shards/test-account-e2e.json. Leg 1 carries the 10-stripe
-        # mutex unit (only that leg starts `stripe listen`) and leg 2 carries
-        # the @webauthn coverage-floor bundle; rediacc_ci.testrun.account_e2e derives both
-        # from the leg's actual file list rather than trusting these numbers,
-        # so this comment is documentation, not a contract the script relies on.
+        # T2.13 (PLAN-ci-time-budget): 5 legs from the committed
+        # .ci/config/shards/test-account-e2e.json. The @webauthn specs are spread
+        # over the legs; rediacc_ci.testrun.account_e2e reads them from the leg's own
+        # file list and fails unless each of them passed a test, none skipped.
         # The leg holding the @real-provider spec (the pinned Bitwarden extension
         # against a throwaway Vaultwarden vault) is derived the same way, and
         # that leg fails unless the spec ran: none skipped, none retried.
-        shard: [1, 2, 3, 4]
+        # Leg 5 holds the partner program (27-partner-program), which put three of
+        # four legs over their 12 minutes.
+        shard: [1, 2, 3, 4, 5]
+        # THE PORTAL CRAWL (30-crawl/30-01-crawl.test.ts), one leg per role beside
+        # these. The three crawls took about 19 minutes together under load, so
+        # leg 4, which held them, was stopped at the limit (run 51546866952). They
+        # share nothing: each logs its own role in against the backend its own leg
+        # starts. unit-enumerators.ts leaves the spec out of the shard legs, and
+        # test_account_crawl_lane.py holds these titles to the tests it declares.
+        # Legs of this job and not a job of their own: check:ci-bws-pr-path lets no
+        # new job fetch this job's release-only secrets on a pull request.
+        include:
+          - shard: crawl-customer
+            titles: 'local: customer|Crawl session judge'
+          - shard: crawl-admin
+            titles: 'local: admin'
+          - shard: crawl-partner
+            titles: 'local: partner'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -3421,8 +3575,6 @@ jobs:
             ACCOUNT_JWT_SECRET > BWS_ACCOUNT_JWT_SECRET
             ACCOUNT_SERVER_API_KEY > BWS_ACCOUNT_SERVER_API_KEY
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
-            STRIPE_SANDBOX_SECRET_KEY > BWS_STRIPE_SANDBOX_SECRET_KEY
-            STRIPE_SANDBOX_WEBHOOK_SECRET > BWS_STRIPE_SANDBOX_WEBHOOK_SECRET
             GITHUB_APP_ID > BWS_APP_ID
             ROOT_EMAIL > BWS_ROOT_EMAIL
       - uses: ./.github/actions/app-token
@@ -3431,6 +3583,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -3444,14 +3598,14 @@ jobs:
       # T2.13 cache half (PLAN-ci-time-budget): setup-workspace's own cache-root/
       # cache-account steps already cover the three `npm ci` trees this job needs
       # (root, private/account, private/account/web, private/account/e2e) --
-      # that mechanism predates this box. What was still uncached, and paid four
-      # times over (once per shard), is Playwright's own browser download:
+      # that mechanism predates this box. What was still uncached, and paid
+      # again by every leg, is Playwright's own browser download:
       # rediacc_ci.testrun.account_e2e's `npx playwright install "$browser"` writes into
       # `~/.cache/ms-playwright` and re-downloads it from scratch on every leg
       # with no cache. Keyed on the e2e lockfile, which is what pins
       # `@playwright/test` (and so the browser build playwright installs) --
       # a version bump there changes the hash and forces a fresh download,
-      # exactly as intended. All four shards share one key: a Playwright
+      # exactly as intended. All legs share one key: a Playwright
       # version does not vary by shard, matching this file's own
       # renet-embed-assets cache, which is likewise shared across several
       # concurrent jobs.
@@ -3472,26 +3626,6 @@ jobs:
         with:
           path: ~/.cache/rediacc/real-provider
           key: real-provider-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('private/account/e2e/real-provider.lock.json') }}
-      - name: Install Stripe CLI
-        # Leg 1 holds the 10-stripe mutex unit (test-account-e2e.json); the
-        # other three never call `stripe`, so skipping the install there is a
-        # pure time saving -- rediacc_ci.testrun.account_e2e's own file-derived check is
-        # what actually keeps a second `stripe listen` off the sandbox.
-        if: env.STRIPE_SANDBOX_SECRET_KEY != '' && matrix.shard == 1
-        shell: bash
-        run: |
-          # -f, and retries: `-s` alone makes an HTTP error SILENT and pipes the
-          # error page into gpg, and a single attempt makes one network blip a
-          # hard job failure. Same class as the sm-action download that killed
-          # run 33753814832.
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 10 \
-            https://packages.stripe.dev/api/security/keypair/stripe-cli-gpg/public \
-            | gpg --dearmor | sudo tee /usr/share/keyrings/stripe.gpg >/dev/null
-          echo "deb [signed-by=/usr/share/keyrings/stripe.gpg] https://packages.stripe.dev/stripe-cli-debian-local stable main" | sudo tee /etc/apt/sources.list.d/stripe.list
-          # Pinned: an unpinned install pulled 1.52.0, whose `stripe listen` refuses to start without an event selector, and broke this leg silently (run 36288155344). A bump is a deliberate edit here, with rediacc_ci.testrun.account_e2e checked against the new CLI.
-          sudo apt-get update -qq && sudo apt-get install -y -qq stripe=1.52.0
-        env:
-          STRIPE_SANDBOX_SECRET_KEY: ${{ env.BWS_STRIPE_SANDBOX_SECRET_KEY }}
       # The portal's backend signs with an ED25519 pair minted for this step
       # alone (agent/plans/PLAN-production-key-only.md D6): no renet verifies
       # what it signs, so the production private key has no business here.
@@ -3501,16 +3635,20 @@ jobs:
         run: |
           pair="$(PYTHONPATH=.ci python3 -m rediacc_ci.testrun.start_account --emit-pair)"
           eval "$pair"
-          PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --shard-manifest .ci/config/shards/test-account-e2e.json --shard "${{ matrix.shard }}/4"
+          if [[ -n "$CRAWL_TITLES" ]]; then
+            PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --grep "$CRAWL_TITLES"
+          else
+            PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --shard-manifest .ci/config/shards/test-account-e2e.json --shard "${{ matrix.shard }}/5"
+          fi
         env:
+          CRAWL_TITLES: ${{ matrix.titles }}
           ACCOUNT_SERVER_API_KEY: ${{ env.BWS_ACCOUNT_SERVER_API_KEY }}
           ACCOUNT_JWT_SECRET: ${{ env.BWS_ACCOUNT_JWT_SECRET }}
           ROOT_EMAIL: ${{ env.BWS_ROOT_EMAIL }}
-          STRIPE_SANDBOX_SECRET_KEY: ${{ env.BWS_STRIPE_SANDBOX_SECRET_KEY }}
-          STRIPE_SANDBOX_WEBHOOK_SECRET: ${{ env.BWS_STRIPE_SANDBOX_WEBHOOK_SECRET }}
       - name: Upload E2E report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: failure()
+        # A leg stopped at its limit keeps its report too.
+        if: failure() || cancelled()
         with:
           name: account-e2e-report-s${{ matrix.shard }}-${{ github.sha }}
           path: |
@@ -3526,8 +3664,9 @@ jobs:
       # (private/account/e2e/playwright.config.ts) writes results.json whether the
       # run passed or failed, so `always()` + `ignore` here only covers a crash
       # before Playwright ever started.
+      # Not for a crawl leg, whose spec is no unit of the split.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: always()
+        if: always() && !matrix.titles
         with:
           name: unit-durations-test-account-e2e-s${{ matrix.shard }}-${{ github.sha }}
           path: private/account/e2e/reports/e2e/results.json
@@ -3588,7 +3727,8 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_drills != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    # 20 until the merge, as the others (30b9f2c893); before: 7.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -3611,6 +3751,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true

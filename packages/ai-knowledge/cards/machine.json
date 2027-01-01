@@ -1,0 +1,640 @@
+{
+  "machine access remove": {
+    "purpose": "Unbinds an access key from a machine; the next machine access push removes it there. An AI agent is refused on a real machine.",
+    "for": ["remove an access key from a machine", "unbind a key"],
+    "notFor": [],
+    "questions": [
+      "remove an access key from a machine",
+      "unbind a key",
+      "revoke a key on a machine",
+      "take a key off a server",
+      "stop this key reaching the machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Unbinds an access key from a machine; the next machine access push removes it there. An AI agent is refused on a real machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/access.ts",
+        "symbol": "commands.machine.access.remove.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "38e21fd63605d7e4ba30b954e408070fa209ab2f05e234d84b4c21ac1288efee"
+    }
+  },
+  "machine access set": {
+    "purpose": "Binds an access key to a machine; machine access push applies it. An AI agent is refused on a real machine.",
+    "for": ["bind an access key to a machine", "give a key access to a machine"],
+    "notFor": [],
+    "questions": [
+      "bind an access key to a machine",
+      "give a key access to a machine",
+      "attach a key to a server",
+      "allow this key on a machine",
+      "set machine access"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Binds an access key to a machine; machine access push applies it. An AI agent is refused on a real machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/access.ts",
+        "symbol": "commands.machine.access.set.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "38e21fd63605d7e4ba30b954e408070fa209ab2f05e234d84b4c21ac1288efee"
+    }
+  },
+  "machine access show": {
+    "purpose": "Shows the access keys bound to a machine and the ranges each resolves to there.",
+    "for": ["which keys access this machine", "show machine access"],
+    "notFor": [],
+    "questions": [
+      "which keys access this machine",
+      "show machine access",
+      "who can reach this server",
+      "list keys bound to a machine",
+      "what ranges does a key resolve to"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the access keys bound to a machine and the ranges each resolves to there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/access.ts",
+        "symbol": "commands.machine.access.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "38e21fd63605d7e4ba30b954e408070fa209ab2f05e234d84b4c21ac1288efee"
+    }
+  },
+  "machine add": {
+    "purpose": "Adds a machine that is reachable over SSH to the config. For a new server with only a password, a person types it in the form; the password is never asked for in the conversation.",
+    "for": ["add a machine", "register a server"],
+    "notFor": [],
+    "questions": [
+      "add a machine",
+      "register a server",
+      "add a server to the config",
+      "connect a new machine",
+      "include a host in the config"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Adds a machine that is reachable over SSH to the config. For a new server with only a password, a person types it in the form; the password is never asked for in the conversation.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/add.ts",
+        "symbol": "commands.machine.add.description"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-26",
+      "sourceHash": "3dba6271b19dd95ed35b7d1b95b5c767fc0f35ab42307769dae010ecbb798c63"
+    }
+  },
+  "machine converge": {
+    "purpose": "Moves stale repository daemons onto the current runtime layout.",
+    "for": ["converge a machine", "update stale repository daemons"],
+    "notFor": [],
+    "questions": [
+      "converge a machine",
+      "update stale repository daemons",
+      "move daemons to the new runtime layout",
+      "fix old daemons on a machine",
+      "bring a machine up to the current layout"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Moves stale repository daemons onto the current runtime layout.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/converge.ts",
+        "symbol": "commands.machine.converge.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "2362e90ed8a252ba12772db20e5a5c838569654f9b901c15a6fde53e3e502f41"
+    }
+  },
+  "machine deprovision": {
+    "purpose": "Destroys a cloud provisioned machine and removes it from the config. The question names the apps on it and their cloud backups. Refused, with --force too, while it holds images that this config does not name, or deleted apps that can still be brought back. An AI agent in a shell cannot run it.",
+    "for": ["destroy a cloud machine", "deprovision a server"],
+    "notFor": [],
+    "questions": [
+      "destroy a cloud machine",
+      "deprovision a server",
+      "delete the cloud VM",
+      "tear down a provisioned machine",
+      "shut down and delete a cloud host"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Destroys a cloud provisioned machine and removes it from the config. Refused, even with force, if images are unlisted or not in this config, or if deleted apps on it can still be brought back.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provision.ts",
+        "symbol": "commands.machine.deprovision.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ef5ff6ccc4f05030755ec06e2eaebac7d6ffc08a45f2cf0b705332c696846979"
+    }
+  },
+  "machine fingerprint": {
+    "purpose": "Shows the SSH host key fingerprints of an address before it is added as a machine.",
+    "for": ["show the fingerprint of a new server", "check a server before adding it"],
+    "notFor": [],
+    "questions": [
+      "show the fingerprint of a new server",
+      "check a server before adding it",
+      "what is the ssh fingerprint of this ip",
+      "compare the host key with the one of the provider",
+      "is this really the new server"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the SSH host key fingerprints of an address before it is added as a machine. A person runs it and compares them with the ones of the provider.",
+    "cliOnly": {
+      "reason": "The comparison with the provider is made by a person.",
+      "line": "rdc machine fingerprint --ip <address>"
+    },
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/fingerprint.ts",
+        "symbol": "commands.machine.fingerprint.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "5706aa73f9af441ec4f36f2638248c45d700e2d5089ebb5c361f32d216d883a6"
+    }
+  },
+  "machine gpu list": {
+    "purpose": "Lists a machine's GPUs, CDI devices and grants.",
+    "for": ["list gpus", "which gpus does the machine have"],
+    "notFor": [],
+    "questions": [
+      "list gpus",
+      "which gpus does the machine have",
+      "show CDI devices",
+      "gpu grants on a machine",
+      "what graphics devices are available"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists a machine's GPUs, CDI devices and grants.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/gpu.ts",
+        "symbol": "commands.machine.gpu.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "1bcd85c9fa19cc16a74ec1ff9031365c9ae9304723ad9078c0a27879d35135ea"
+    }
+  },
+  "machine health": {
+    "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories. It also names an app that a backup run left stopped, a move or promote that broke off, and what the last backup runs left out.",
+    "for": ["is the machine healthy", "check machine health"],
+    "notFor": [],
+    "questions": [
+      "is the machine healthy",
+      "check machine health",
+      "health check for a pipeline",
+      "run the machine health check",
+      "is this server ok"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Finds out what is wrong with a machine: checks system, containers, services, disks, repositories, the last backup runs and moves that broke off, and lists the findings.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/health.ts",
+        "symbol": "commands.machine.health.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "a10182849ca90985956e4ded64e43d6f8b6301338c131f5f41b3a34e335b2e84"
+    }
+  },
+  "machine infra push": {
+    "purpose": "Pushes the infrastructure configuration to a machine.",
+    "for": ["push the infra config", "apply infrastructure settings to a machine"],
+    "notFor": [],
+    "questions": [
+      "push the infra config",
+      "apply infrastructure settings to a machine",
+      "deploy the infra config",
+      "send infra settings to the server",
+      "sync infrastructure to a machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Pushes the infrastructure configuration to a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/infra.ts",
+        "symbol": "commands.machine.infra.push.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
+    }
+  },
+  "machine infra set": {
+    "purpose": "Sets the infrastructure configuration of a machine.",
+    "for": ["set the infra config", "change infrastructure settings"],
+    "notFor": [],
+    "questions": [
+      "set the infra config",
+      "change infrastructure settings",
+      "configure machine infrastructure",
+      "set the public domain for a machine",
+      "edit machine infra"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Sets the infrastructure configuration of a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/infra.ts",
+        "symbol": "commands.machine.infra.set.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
+    }
+  },
+  "machine infra show": {
+    "purpose": "Shows the infrastructure configuration of a machine.",
+    "for": ["show infra config", "what infrastructure is configured"],
+    "notFor": [],
+    "questions": [
+      "show infra config",
+      "what infrastructure is configured",
+      "display machine infra settings",
+      "how is the machine infrastructure set",
+      "read the infra config"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the infrastructure configuration of a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/infra.ts",
+        "symbol": "commands.machine.infra.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
+    }
+  },
+  "machine infra tls clear": {
+    "purpose": "Removes the cached TLS certificates.",
+    "for": ["clear the certificate cache", "delete cached certificates"],
+    "notFor": [],
+    "questions": [
+      "clear the certificate cache",
+      "delete cached certificates",
+      "remove cached TLS certs",
+      "reset the certificate cache",
+      "wipe TLS cache"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes the cached TLS certificates.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/infra.ts",
+        "symbol": "commands.machine.infra.tls.clear.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
+    }
+  },
+  "machine infra tls push": {
+    "purpose": "Uploads the cached TLS certificates to a machine.",
+    "for": ["push the certificates", "upload TLS certificates to a machine"],
+    "notFor": [],
+    "questions": [
+      "push the certificates",
+      "upload TLS certificates to a machine",
+      "deploy cached certificates",
+      "send the certs to the server",
+      "install cached TLS certs"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Uploads the cached TLS certificates to a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/infra.ts",
+        "symbol": "commands.machine.infra.tls.push.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
+    }
+  },
+  "machine infra tls status": {
+    "purpose": "Shows the inventory of cached certificates.",
+    "for": ["show cached certificates", "what certificates are cached"],
+    "notFor": [],
+    "questions": [
+      "show cached certificates",
+      "what certificates are cached",
+      "TLS certificate status",
+      "list cached TLS certs",
+      "are the certificates cached"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the inventory of cached certificates.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/infra.ts",
+        "symbol": "commands.machine.infra.tls.status.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "91f41270a9d585b158c4a4a6116a55a20cf71ada4adb98b142ee1095f9c326f1"
+    }
+  },
+  "machine list": {
+    "purpose": "Lists the machines in the config.",
+    "for": ["list machines", "what machines exist"],
+    "notFor": [],
+    "questions": [
+      "list machines",
+      "what machines exist",
+      "show the servers",
+      "which machines are configured",
+      "list hosts"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the machines in the config.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/register.ts",
+        "symbol": "commands.machine.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
+    }
+  },
+  "machine provision": {
+    "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
+    "for": ["provision a machine", "create a cloud server"],
+    "notFor": [],
+    "questions": [
+      "provision a machine",
+      "create a cloud server",
+      "spin up a new VM",
+      "get a new machine from the provider",
+      "launch a cloud machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Provisions a new machine on a cloud provider using OpenTofu.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/provision.ts",
+        "symbol": "commands.machine.provision.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "ef5ff6ccc4f05030755ec06e2eaebac7d6ffc08a45f2cf0b705332c696846979"
+    }
+  },
+  "machine prune": {
+    "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images no config here names: a copy at once, others after seven days or more, a deleted app's only on the machine where it was deleted. Check --dry-run first. A hosted run ends no image. --push-bases lists base copies of pushes; an AI and a hosted run get that list only, and a person removes.",
+    "for": ["prune a machine", "clean orphaned resources"],
+    "notFor": [],
+    "questions": [
+      "prune a machine",
+      "clean orphaned resources",
+      "remove stale snapshots on a machine",
+      "free space on a server",
+      "garbage collect a machine",
+      "what have pushes left on a server"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Prunes orphaned resources and stale snapshots; two options also end images no config here names (others than copies after 7 days). push_bases only lists. dry_run first. Hosted runs end no image.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/prune.ts",
+        "symbol": "commands.machine.prune.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "69fd0c4ab28e0cfe129499a73d1964503c7a190f0b466ff1b58e700927d753bd"
+    }
+  },
+  "machine remove": {
+    "purpose": "Removes a machine from the config only and frees its place in the plan, unless the config has that server under another name too; the machine itself keeps running. Deleted apps that it still keeps are named: without the machine in the config they cannot be brought back from here.",
+    "for": ["remove a machine", "delete a server from the config"],
+    "notFor": [
+      {
+        "use": "machine deprovision",
+        "when": "destroying a rented machine"
+      }
+    ],
+    "questions": [
+      "remove a machine",
+      "delete a server from the config",
+      "forget a machine",
+      "unregister a host",
+      "drop a machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes a machine from the config only; it keeps running. Frees its place in the plan, unless the config has it under another name too. Deleted apps it still keeps cannot come back from here then.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/register.ts",
+        "symbol": "commands.machine.remove.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
+    }
+  },
+  "machine repair": {
+    "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
+    "for": ["repair a machine", "fix machine health problems"],
+    "notFor": [],
+    "questions": [
+      "repair a machine",
+      "fix machine health problems",
+      "auto fix the server",
+      "apply safe repairs",
+      "the health check failed, fix it"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Runs the safe fixes for a machine's health findings, then checks it again.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/repair.ts",
+        "symbol": "commands.machine.repair.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "64991cdee5c7d851aac6d1be8c5dcc12f01ed07ee2011d18b1b0833f023f8150"
+    }
+  },
+  "machine restart-services": {
+    "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
+    "for": ["restart machine services", "restart the Rediacc services"],
+    "notFor": [
+      {
+        "use": "repo up",
+        "when": "one app is to be restarted: its repository is stopped and then started again, the services of the machine stay as they are"
+      }
+    ],
+    "questions": [
+      "restart machine services",
+      "restart the Rediacc services",
+      "reload services after an update",
+      "restart daemons on a machine",
+      "pick up the new agent version"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Restarts Rediacc services still on a replaced version. include_docker restarts repository containers too; repo narrows that. Exits 1 if a unit fails or an app stays down.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/restart-services.ts",
+        "symbol": "commands.machine.restartServices.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "1aaff98ea3f7396daaae1cff7b6524299e1e2fb260dc2a62d527f2ae2f969ef1"
+    }
+  },
+  "machine scan-keys": {
+    "purpose": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",
+    "for": ["scan ssh host keys", "refresh host keys"],
+    "notFor": [],
+    "questions": [
+      "scan ssh host keys",
+      "refresh host keys",
+      "trust the machine host key",
+      "ssh host key changed, rescan",
+      "collect host keys"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/register.ts",
+        "symbol": "commands.machine.scanKeys.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
+    }
+  },
+  "machine setup": {
+    "purpose": "Provisions a remote machine so it can hold repositories.",
+    "for": ["set up a machine", "prepare a server for repositories"],
+    "notFor": [],
+    "questions": [
+      "set up a machine",
+      "prepare a server for repositories",
+      "install the Rediacc agent on a machine",
+      "initialize a new host",
+      "bootstrap a machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Provisions a remote machine so it can hold repositories.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/register.ts",
+        "symbol": "commands.machine.setup.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
+    }
+  },
+  "machine status": {
+    "purpose": "Shows the status of a machine, with the apps that need attention and those that run there although this config has them elsewhere.",
+    "for": ["machine status", "how is the machine"],
+    "notFor": [],
+    "questions": [
+      "machine status",
+      "how is the machine",
+      "show server state",
+      "is the machine up",
+      "resources on a machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the status of a machine and what needs attention there, also apps that this config has on another machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/machine/status.ts",
+        "symbol": "commands.machine.status.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "229b0d430e3ffcf11bc0d3ecc3af02746b65bb3314a49968258f905130a5cd7a"
+    }
+  }
+}

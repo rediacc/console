@@ -1,0 +1,60 @@
+---
+title: "Darbs ar repozitoriju"
+description: "Izveidojiet tuneli no porta uz pārlūku, izpildiet komandas smilškastē un sinhronizējiet failus starp klēpjdatoru un repozitoriju."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: lv
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: darbs ar repozitoriju](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Darbs ar repozitoriju
+
+Jūsu lietotne darbojas, bet līdz šim tā bija redzama tikai ar `docker ps`. Ikdienas darbam pietiek ar trim komandām: **tunnel**, lai lietotni redzētu pārlūkā, **term**, lai izpildītu komandas smilškastē, **sync**, lai pārvietotu failus starp klēpjdatoru un repozitoriju.
+
+## Trīs ikdienas komandas
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: atveriet lietotni pārlūkā.
+2. **Term**: izpildiet komandu smilškastē.
+3. **Sync**: pārvietojiet failus uz iekšu un ārā.
+
+## Tunnel: lietotne pārlūkā
+
+Lietotne darbojas serverī, nevis jūsu klēpjdatorā. Pārsūtiet konteinera portu, izmantojot SSH:
+
+<TutorialStep number={1} />
+
+Atveriet pārlūkā adresi, ko izdrukā komanda, piemēram, `localhost:3000`. Tur ir jūsu lietotne. Lai pabeigtu, nospiediet `Ctrl+C`.
+
+## Term: komandas repozitorijā
+
+Ja vajag tikai čaulu, iztieciet bez VS Code. Ieejiet repozitorija smilškastē un izpildiet jebko tā Docker dēmonā:
+
+<TutorialStep number={2} />
+
+Redzami tikai `my-app` konteineri, tas pats skats, ko redzētu VS Code.
+
+## Sync: faili starp klēpjdatoru un repozitoriju
+
+Ja ir šaubas, vispirms priekšskatiet. `--dry-run` parāda, kas mainītos, neko nekopējot:
+
+<TutorialStep number={3} />
+
+Kad priekšskatījums izskatās pareizs, izpildiet īsto augšupielādi:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Ar šīm trim komandām pietiek ikdienas darbam.
+
+---
+
+Tālāk: [VS Code pārlūkā](/lv/docs/tutorial-vscode-browser).

@@ -1,10 +1,11 @@
-"""`rediacc_ci.legal.entity`: the projection of the ten SELLER_* vault entries, and the verify that holds it equal to them.
+"""`rediacc_ci.legal.entity`: the projection of the SELLER_* vault entries, and the verify that holds it equal to them.
 
 Every case drives fake vault values chosen so that each is a distinctive marker, and asserts that no marker reaches stdout or stderr: the verify prints FIELD NAMES, never values. The vault is the environment the `legal-entity` profile would bind; the unreachable-vault case injects the child runner that `bws_env exec` would be, failing.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import typing
 
@@ -27,6 +28,7 @@ VAULT = {
     "SELLER_POSTAL_CODE": "M3333",
     "SELLER_COUNTRY": "EE",
     "SELLER_EMAIL": "marker@example.invalid",
+    "SELLER_LEGAL_FACTS": '{"openingHours": "Marker Hours", "founded": "2099-01-31"}',
 }
 HYDRATED = {**VAULT, entity.PROFILES_ENV: "legal-entity"}
 
@@ -35,6 +37,8 @@ def _no_value_in(text: str) -> None:
     for name, value in VAULT.items():
         if name == "SELLER_COUNTRY":
             continue
+        if name == "SELLER_LEGAL_FACTS":
+            assert "Marker Hours" not in text
         assert value not in text, "the value of %s reached a stream" % name
 
 
@@ -46,9 +50,21 @@ def _synced(tmp_path: pathlib.Path) -> pathlib.Path:
 def test_the_vault_names_are_the_legal_entity_profile() -> None:
     supply = json.loads(paths.from_root(".ci", "config", "secret-supply.json").read_text("utf-8"))
     profile = supply["consumers"][entity.PROFILE]
-    assert sorted(profile["required"]) == sorted(entity.VAULT_NAMES)
-    assert len(entity.VAULT_NAMES) == 10
-    assert profile["optional"] == []
+    assert entity.OPTIONAL_VAULT_NAMES == (
+        "SELLER_REGISTRATION_NUMBER",
+        "SELLER_VAT_NUMBER",
+        "SELLER_LEGAL_FACTS",
+    )
+    required = set(entity.VAULT_NAMES) - set(entity.OPTIONAL_VAULT_NAMES)
+    assert sorted(profile["required"]) == sorted(required)
+    assert len(entity.VAULT_NAMES) == 11
+    bound = [n for n in entity.OPTIONAL_VAULT_NAMES if n not in entity.UNBOUND_VAULT_NAMES]
+    assert sorted(profile["optional"]) == sorted(bound)
+    # An entry the vault map holds is no longer waiting: bind it in the profile.
+    vault_map = json.loads(
+        paths.from_root(".ci", "config", "bws-secret-map.json").read_text("utf-8")
+    )
+    assert not set(entity.UNBOUND_VAULT_NAMES) & set(vault_map["secrets"])
 
 
 def test_sync_writes_the_projection_with_sorted_keys_and_no_email(
@@ -93,7 +109,11 @@ def test_verify_exits_1_on_a_one_field_drift_naming_no_value(
 ) -> None:
     root = _synced(tmp_path)
     capsys.readouterr()
-    drifted = {**HYDRATED, name: ("FR" if name == "SELLER_COUNTRY" else VAULT[name] + " DRIFTED")}
+    moved = {
+        "SELLER_COUNTRY": "FR",
+        "SELLER_LEGAL_FACTS": '{"openingHours": "Marker Hours DRIFTED"}',
+    }
+    drifted = {**HYDRATED, name: moved.get(name, VAULT[name] + " DRIFTED")}
     assert entity.main(["verify"], env=drifted, root=root) == 1
     out = capsys.readouterr()
     text = out.out + out.err
@@ -190,7 +210,112 @@ def test_the_committed_projection_matches_its_own_render() -> None:
     doc = json.loads(root.joinpath(*entity.JSON_REL).read_text("utf-8"))
     assert root.joinpath(*entity.TS_REL).read_text("utf-8") == entity.render_ts(doc)
     assert list(doc) == sorted(doc)
-    assert set(doc) == {key for _n, key in entity.FIELDS if key} | {
+    assert set(doc) == {key for name, key in entity.FIELDS if key and name != entity.FACTS_NAME} | {
         "registeredAddress",
         "sourceSha256",
     }
+
+
+def test_the_facts_are_projected_and_hashed_only_when_set(tmp_path: pathlib.Path) -> None:
+    root = _synced(tmp_path)
+    doc = json.loads(root.joinpath(*entity.JSON_REL).read_text("utf-8"))
+    assert doc["facts"] == {"openingHours": "Marker Hours", "founded": "2099-01-31"}
+    ts = root.joinpath(*entity.TS_REL).read_text("utf-8")
+    assert "  facts: {\n    founded: '2099-01-31',\n    openingHours: 'Marker Hours',\n  },\n" in ts
+    without = {**VAULT, "SELLER_LEGAL_FACTS": ""}
+    assert "facts" not in entity.project(without)
+    # The same hash as before the entry existed, so a seller without facts needs no new sync.
+    before = {k: v for k, v in VAULT.items() if k != "SELLER_LEGAL_FACTS"}
+    canonical = json.dumps(before, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    assert entity.source_sha256(without) == hashlib.sha256(canonical.encode()).hexdigest()
+    assert entity.source_sha256(VAULT) != entity.source_sha256(without)
+
+
+@pytest.mark.parametrize(
+    ("raw", "named"),
+    [
+        ("Marker Hours", "does not parse"),
+        ('["Marker Hours"]', "not a JSON object"),
+        ('{"openingHours": ""}', "openingHours"),
+        ('{"openingHours": ["Marker Hours"]}', "openingHours"),
+        ('{"Marker Hours": "x"}', "no identifier"),
+    ],
+)
+def test_facts_that_are_no_flat_object_of_texts_are_refused(
+    raw: str, named: str, tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    env = {**HYDRATED, "SELLER_LEGAL_FACTS": raw}
+    assert entity.main(["sync"], env=env, root=tmp_path) == 1
+    out = capsys.readouterr()
+    assert named in out.err
+    assert "Marker Hours" not in out.out + out.err
+    assert not tmp_path.joinpath(*entity.JSON_REL).exists()
+
+
+def test_a_fact_can_write_the_registered_address_in_another_order(tmp_path: pathlib.Path) -> None:
+    env = {
+        **HYDRATED,
+        "SELLER_ADDRESS_LINE2": "",
+        "SELLER_LEGAL_FACTS": '{"registeredAddress": "Marker Street 1, M3333 Marker City"}',
+    }
+    assert entity.main(["sync"], env=env, root=tmp_path) == 0
+    doc = json.loads(tmp_path.joinpath(*entity.JSON_REL).read_text("utf-8"))
+    assert doc["registeredAddress"] == "Marker Street 1, M3333 Marker City"
+    assert doc["addressLine2"] == ""
+    assert "facts" not in doc
+    assert entity.main(["verify"], env=env, root=tmp_path) == 0
+
+
+UNNUMBERED = ("SELLER_REGISTRATION_NUMBER", "SELLER_VAT_NUMBER")
+BARE = {k: v for k, v in HYDRATED.items() if k not in UNNUMBERED}
+
+
+@pytest.mark.parametrize("unset", ["absent", "empty"])
+def test_an_absent_optional_value_syncs_and_is_named(
+    unset: str, tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    env = BARE if unset == "absent" else {**BARE, **dict.fromkeys(UNNUMBERED, "")}
+    assert entity.main(["sync"], env=env, root=tmp_path) == 0
+    out = capsys.readouterr()
+    for name in UNNUMBERED:
+        assert "optional value absent: %s" % name in out.out
+    _no_value_in(out.out + out.err)
+    doc = json.loads(tmp_path.joinpath(*entity.JSON_REL).read_text("utf-8"))
+    assert doc["registryCode"] is None
+    assert doc["vatNumber"] is None
+    ts = tmp_path.joinpath(*entity.TS_REL).read_text("utf-8")
+    assert "  registryCode: undefined as string | undefined,\n" in ts
+    assert "  vatNumber: undefined as string | undefined,\n" in ts
+    assert ts == entity.render_ts(doc)
+    assert entity.main(["verify"], env=env, root=tmp_path) == 0
+    assert "optional value absent: SELLER_VAT_NUMBER" in capsys.readouterr().out
+
+
+def test_a_full_seller_reports_no_absent_value(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _synced(tmp_path)
+    assert "optional value absent" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", entity.OPTIONAL_VAULT_NAMES)
+def test_an_optional_secret_that_goes_unset_fails_verify(
+    name: str, tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The record holds the value: losing the vault entry is drift, never a pass."""
+    root = _synced(tmp_path)
+    capsys.readouterr()
+    unset = {k: v for k, v in HYDRATED.items() if k != name}
+    assert entity.main(["verify"], env=unset, root=root) == 1
+    out = capsys.readouterr()
+    assert "field %s differs from the vault" % dict(entity.FIELDS)[name] in out.err
+    _no_value_in(out.out + out.err)
+
+
+@pytest.mark.parametrize("name", sorted(set(VAULT) - set(entity.OPTIONAL_VAULT_NAMES)))
+def test_every_other_field_stays_required(
+    name: str, tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert entity.main(["sync"], env={**BARE, name: ""}, root=tmp_path) == 1
+    assert name in capsys.readouterr().err
+    assert not tmp_path.joinpath(*entity.JSON_REL).exists()

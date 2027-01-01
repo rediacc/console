@@ -1,0 +1,58 @@
+---
+title: "Az első alkalmazás telepítése"
+description: "Indítson el egy konténerizált alkalmazást beépített sablonból az `rdc repo up` paranccsal."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: hu
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: az első alkalmazás telepítése](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Az első alkalmazás telepítése
+
+Van egy üres adattára. Az `rdc` beépített sablonokat tartalmaz, így valódi alkalmazásokat indíthat anélkül, hogy a nulláról `docker-compose` fájlt kellene írnia. Válasszon sablont, alkalmazza, futtassa.
+
+## Válasszon, alkalmazza, futtassa
+
+![Válasszon sablont, alkalmazza, futtassa](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## 1. lépés: Választás
+
+<TutorialStep number={1} />
+
+Kész beállításokat talál a gyakori alkalmazásokhoz: Postgres, Redis, webkiszolgálók és mások.
+
+## 2. lépés: Alkalmazás
+
+<TutorialStep number={2} />
+
+Kész. Ez bemásolja a sablon fájljait az adattárba.
+
+## 3. lépés: Nézze meg, mi került oda
+
+<TutorialStep number={3} />
+
+Két fájl: a `docker-compose.yml`, amely a konténereket írja le, és a `Rediaccfile`, amely meghatározza, mi történik az alkalmazás indulásakor és leállásakor (az `up` és `down` életciklus-horgai). A `2>/dev/null` elrejti a kapcsolódási naplókat, így csak a fájllista látszik.
+
+## 4. lépés: Futtatás
+
+<TutorialStep number={4} />
+
+A CLI elindítja a konténereket, csatolja a titkosított kötetet, és elkülönített Docker-démont állít be ehhez az adattárhoz. (Már az adattár sandboxában van a VS Code-on keresztül? A `renet dev up` egyenértékű, sandboxon belüli alternatíva.)
+
+## 5. lépés: Ellenőrzés
+
+<TutorialStep number={5} />
+
+A `docker ps` itt csak ennek az adattárnak a konténereit listázza. Az ugyanazon a kiszolgálón lévő többi adattár külön Docker-démont futtat: a konténereik innen teljesen láthatatlanok. Ez az elkülönítés a lényeg: szabadon tesztelhet a szomszédos szolgáltatások érintése nélkül.
+
+---
+
+Következő: [Munka az adattárral](/hu/docs/tutorial-work-with-repo).

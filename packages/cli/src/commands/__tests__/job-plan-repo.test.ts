@@ -16,6 +16,7 @@ vi.mock('../../i18n/index.js', () => ({
 }));
 
 const mockAddRepository = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mockArchiveRepository = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockRemoveRepository = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockListRepositories = vi.hoisted(() => vi.fn().mockResolvedValue([]));
 vi.mock('../../services/config/config-resources.js', () => ({
@@ -30,11 +31,22 @@ vi.mock('../../services/config/config-resources.js', () => ({
     allocateNetworkId: vi.fn(),
     addRepository: mockAddRepository,
     removeRepository: mockRemoveRepository,
+    archiveRepository: mockArchiveRepository,
     listRepositories: mockListRepositories,
+    // Whether another machine keeps a disk of it too.
+    listArchivedRepositories: () => Promise.resolve([]),
+    setArchivedAside: vi.fn().mockResolvedValue(undefined),
     applyDefaults: () => Promise.resolve({ team: 't' }),
     resolveDestructiveTarget: (key: string) =>
       Promise.resolve({ key, config: { repositoryGuid: 'g-shop', parentGuid: 'g-grand' } }),
   },
+}));
+const mockKeepReplaced = vi.hoisted(() =>
+  vi.fn((_f: string, _g: string, key: string) => Promise.resolve(key))
+);
+vi.mock('../../services/config/pre-promote-entry.js', () => ({
+  choosePrePromoteKey: () => Promise.resolve('shop:pre-promote-20261225'),
+  keepReplacedData: mockKeepReplaced,
 }));
 // The repo verbs below resolve their ref, policy and network id through these seams; each answers for the one repo `shop`.
 vi.mock('../../utils/repo-target.js', () => ({
@@ -44,7 +56,7 @@ vi.mock('../../utils/repo-target.js', () => ({
     Promise.resolve({ machineName: target.machine ?? 'm1' }),
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn(),
+  enforceResolvedTarget: vi.fn(),
   CMD: new Proxy({}, { get: (_t, key) => String(key) }),
 }));
 vi.mock('../../services/config/network-id-discovery.js', async (orig) => ({
@@ -106,7 +118,6 @@ vi.mock('../../services/core/output.js', () => ({
     setTimelineRendered: vi.fn(),
   },
 }));
-vi.mock('../../utils/agent-guard.js', () => ({ assertAgentRepoCreate: vi.fn() }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
 // `repo checkout` forks through the shared pooled connection and deploys the new fork's key; neither is under test.
 vi.mock('../../services/machine/machine-connection.js', () => ({
@@ -148,6 +159,7 @@ const { registerExtendedRepoCommands } = await import('../repo-extended.js');
 const { registerRepoMaintenanceCommands } = await import('../repo-maintenance.js');
 await import('../repo-delta.js');
 const { Command } = await import('commander');
+const { commandRules } = await import('../../utils/command-rules.js');
 const { setOutputFormat } = await import('../../utils/errors.js');
 
 type Executed = {
@@ -178,7 +190,8 @@ let answer: Record<string, unknown>;
 beforeEach(() => {
   vi.clearAllMocks();
   plain.calls.length = 0;
-  plain.stdoutFor = {};
+  // A machine that uses no network number says so with an empty list.
+  plain.stdoutFor = { network_used: '[]' };
   plain.answer = { success: true, exitCode: 0, durationMs: 0, state: 'succeeded', stdout: '' };
   mockListRepositories.mockResolvedValue([]);
   vi.mocked(configService.getRepository).mockResolvedValue(undefined);
@@ -231,7 +244,7 @@ describe('repo create (one job; rollback, identity refresh and schedules as step
       size: '5G',
     });
     expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
-    expect(mockRemoveRepository).not.toHaveBeenCalled();
+    expect(mockArchiveRepository).not.toHaveBeenCalled();
     expect(store.tickets()[0].acknowledged).toBe(true);
   });
 
@@ -246,7 +259,7 @@ describe('repo create (one job; rollback, identity refresh and schedules as step
     });
     await handleRepoCreate('shop', { machine: 'm1', size: '5G' });
 
-    expect(mockRemoveRepository).toHaveBeenCalledExactlyOnceWith('shop');
+    expect(mockArchiveRepository).toHaveBeenCalledExactlyOnceWith('shop:latest');
     expect(mockRefreshIdentity).not.toHaveBeenCalled();
     expect(mockReconcile).not.toHaveBeenCalled();
   });
@@ -322,12 +335,15 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
     const del = (repo: CommandT) => registerRepoCreateDeleteCommands(repo);
 
     it('makes one job with the settlement as its success step, and runs it when followed', async () => {
+      const until = '2027-01-01T20:15:00Z';
+      const kept = { guid: 'g-shop', until, earliestEnd: until, sizeOnlyHere: null };
+      answer = { ...FINISHED, stdout: JSON.stringify(kept) };
       await runVerb(del, 'delete', 'shop:latest', '-y');
 
-      expect(executed.map((o) => o.functionName)).toEqual(['repository_delete']);
+      expect(executed.map((o) => o.functionName)).toEqual(['repository_delete_keep']);
       expect(executed[0].machineName).toBe('m1');
-      expect(stepNames(executed[0])).toEqual(['settleRepoDelete']);
-      expect(settle.entry).toHaveBeenCalledTimes(1);
+      expect(stepNames(executed[0])).toEqual(['settleRepoDelete-guarded']);
+      expect(settle.license).toHaveBeenCalledTimes(1);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
     });
 
@@ -337,7 +353,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
       expect(settle.entry).not.toHaveBeenCalled();
       expect(mockReconcile).not.toHaveBeenCalled();
-      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settleRepoDelete']);
+      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settleRepoDelete-guarded']);
     });
 
     it('control: a failed job settles nothing', async () => {
@@ -360,25 +376,29 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(promote, 'promote', 'shop:latest', '-y');
 
       expect(executed.map((o) => o.functionName)).toEqual(['repository_promote']);
-      expect(stepNames(executed[0])).toEqual(['settlePromote']);
-      expect(mockAddRepository).toHaveBeenCalledExactlyOnceWith(
-        expect.stringMatching(/^shop:pre-promote-\d{8}$/),
-        expect.anything()
-      );
-      expect(mockRemoveRepository).toHaveBeenCalledExactlyOnceWith('shop:latest');
+      expect(stepNames(executed[0])).toEqual([
+        'settlePromote-guarded',
+        'renewOutdatedLicence',
+        'promoteStart-guarded',
+      ]);
+      const planned = 'shop:pre-promote-20261225';
+      expect(mockKeepReplaced).toHaveBeenCalledExactlyOnceWith('shop:latest', 'g-shop', planned);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
     });
 
     it('control: a ticket handed back early swaps no config, and a failed job swaps none either', async () => {
       answer = BACKGROUND;
       await runVerb(promote, 'promote', 'shop:latest', '-y');
-      expect(mockAddRepository).not.toHaveBeenCalled();
-      expect(mockRemoveRepository).not.toHaveBeenCalled();
-      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settlePromote']);
+      expect(mockKeepReplaced).not.toHaveBeenCalled();
+      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual([
+        'settlePromote-guarded',
+        'renewOutdatedLicence',
+        'promoteStart-guarded',
+      ]);
 
       answer = FAILED;
       await runVerb(promote, 'promote', 'shop:latest', '-y');
-      expect(mockRemoveRepository).not.toHaveBeenCalled();
+      expect(mockKeepReplaced).not.toHaveBeenCalled();
     });
   });
 
@@ -412,7 +432,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(stepNames(executed[0])).toEqual([
         'rollbackFork',
         'identityRefresh',
-        'advanceHeadCommit',
+        'advanceHeadCommit-guarded',
       ]);
       expect(store.tickets().map((ticket) => ticket.verb)).toEqual(['repo checkout']);
       expect(mockReconcile).not.toHaveBeenCalled();
@@ -423,7 +443,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(checkout, 'checkout', 'main', '--from', 'shop', '--tag', 'w');
       expect(mockRefreshIdentity).not.toHaveBeenCalled();
       expect(mockReconcile).not.toHaveBeenCalled();
-      expect(store.tickets()[0].steps.map((s) => s.name)).toContain('advanceHeadCommit');
+      expect(store.tickets()[0].steps.map((s) => s.name)).toContain('advanceHeadCommit-guarded');
       // Only the new fork's registration was written, and it carries no tip.
       expect(mockAddRepository).toHaveBeenCalledTimes(1);
       expect(mockAddRepository.mock.calls[0][1]).not.toHaveProperty('headCommit');
@@ -432,6 +452,22 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       mockRefreshIdentity.mockClear();
       await runVerb(checkout, 'checkout', 'main', '--from', 'shop', '--tag', 'w2');
       expect(mockRefreshIdentity).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('repo merge', () => {
+    it('makes one job that sets the tip and then renews the license of the app that was merged into', async () => {
+      vi.mocked(configService.getRepository).mockImplementation((key: string) =>
+        Promise.resolve({ repositoryGuid: `g-${key}`, networkId: 7, credential: 'c' } as never)
+      );
+      const merge = (repo: CommandT) => registerRepoBranchingCommands(repo);
+      await runVerb(merge, 'merge', 'shop', '--from', 'work');
+
+      expect(executed.map((o) => o.functionName)).toEqual(['repository_merge']);
+      expect(stepNames(executed[0])).toEqual(['advanceHeadCommit-guarded', 'renewOutdatedLicence']);
+      const [ticket] = store.tickets();
+      const licence = ticket.steps.find((s) => s.name === 'renewOutdatedLicence');
+      expect(licence?.params).toEqual({ guid: `g-${String(executed[0].params?.repository)}` });
     });
   });
 
@@ -503,6 +539,9 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
   describe('repo exec and repo logs', () => {
     const container = (repo: CommandT) => registerRepoContainerCommands(repo);
+    // Without a named container the verb first reads which ones there are: one read, no job.
+    const look = 'container_list';
+    const calls = () => plain.calls.map((c) => c.functionName);
 
     it('exec is one job with no steps, and the remote exit code is the result', async () => {
       answer = { ...FAILED, exitCode: 7 };
@@ -510,7 +549,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
       expect(executed.map((o) => o.functionName)).toEqual(['container_exec']);
       expect(stepNames(executed[0])).toEqual([]);
-      expect(plain.calls).toEqual([]);
+      expect(calls()).toEqual([look]);
       expect(process.exitCode).toBe(7);
     });
 
@@ -518,18 +557,19 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(container, 'exec', 'shop:latest', '-i', '--', 'sh');
 
       expect(executed).toEqual([]);
-      expect(plain.calls.map((c) => c.functionName)).toEqual(['container_exec']);
+      expect(calls()).toEqual([look, 'container_exec']);
     });
 
     it('logs is one read job, and the -f form streams without one', async () => {
       await runVerb(container, 'logs', 'shop:latest');
       expect(executed.map((o) => o.functionName)).toEqual(['container_logs']);
-      expect(plain.calls).toEqual([]);
+      expect(calls()).toEqual([look]);
 
       executed = [];
+      plain.calls.length = 0;
       await runVerb(container, 'logs', 'shop:latest', '-f');
       expect(executed).toEqual([]);
-      expect(plain.calls.map((c) => c.functionName)).toEqual(['container_logs']);
+      expect(calls()).toEqual([look, 'container_logs']);
     });
   });
 
@@ -560,8 +600,15 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
         expect(executed.map((o) => o.functionName)).toEqual([fn]);
         expect(executed[0].machineName).toBe('m1');
-        expect(stepNames(executed[0])).toEqual([]);
-        expect(plain.calls).toEqual([]);
+        expect(stepNames(executed[0])).toEqual(
+          fn === 'repository_autostart_enable' ? ['warnWhatStaysDown'] : []
+        );
+        // repo resize probes the mount first (e704539f30), and behind autostart the machine is asked what it cannot start. Both only read.
+        const reads: Partial<Record<string, string[]>> = {
+          repository_resize: ['repository_list'],
+          repository_autostart_enable: ['repository_autostart_list'],
+        };
+        expect(plain.calls.map((c) => c.functionName)).toEqual(reads[fn] ?? []);
       }
     );
 
@@ -571,24 +618,42 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(store.tickets().map((ticket) => ticket.verb)).toEqual(['repo resize']);
     });
 
-    it('repo admin template apply makes one job carrying the template', async () => {
-      const file = join(dir, 'tmpl.json');
-      writeFileSync(file, '{}');
-      await runVerb(
-        extended,
-        'admin',
-        'template',
-        'apply',
-        'shop:latest',
-        '--template',
-        'x',
-        '--file',
-        file
-      );
+    // With a name beside it, the file is taken: the website shows the command that way.
+    it.each([[[]], [['--template', 'x']]])(
+      'repo admin template apply with a file and %j makes one job carrying the file',
+      async (named) => {
+        const file = join(dir, 'tmpl.json');
+        writeFileSync(file, '{"version":"2"}');
+        const argv = ['admin', 'template', 'apply', 'shop:latest', ...named, '--file', file];
+        await runVerb(extended, ...argv);
 
-      expect(executed.map((o) => o.functionName)).toEqual(['repository_template_apply']);
-      expect(stepNames(executed[0])).toEqual([]);
-      expect(typeof executed[0].params?.tmpl).toBe('string');
+        expect(executed.map((o) => o.functionName)).toEqual(['repository_template_apply']);
+        expect(stepNames(executed[0])).toEqual([]);
+        // The app and its template are all that the engine takes.
+        const tmpl = Buffer.from('{"version":"2"}').toString('base64');
+        expect(executed[0].params).toEqual({ repository: 'shop:latest', tmpl });
+        const said = vi.mocked(outputService.success).mock.calls.flat().join();
+        expect(said).toContain('{"repository":"shop:latest","machine":"m1"}');
+      }
+    );
+
+    it('repo admin template apply needs a name or a file, and its rule names both', () => {
+      const [repo, admin] = [new Command('repo'), new Command('admin')];
+      extended(repo, admin);
+      const named = (parent: CommandT, name: string) =>
+        parent.commands.find((c) => c.name() === name) as CommandT;
+      const apply = named(named(admin, 'template'), 'apply');
+      expect(commandRules(apply)).toEqual([{ kind: 'anyOf', names: ['template', 'file'] }]);
+    });
+
+    it('a machine that refuses a template: its sentence and its exit code are passed on', async () => {
+      answer = { ...FAILED, exitCode: 7, error: 'the app is closed for a move' };
+      const argv = ['admin', 'template', 'apply', 'shop:latest', '--template', 'app-postgres'];
+      await runVerb(extended, ...argv);
+
+      const [refused] = vi.mocked(renderLocalExecutionFailure).mock.calls[0];
+      expect(refused).toMatchObject({ exitCode: 7, error: 'the app is closed for a move' });
+      expect(vi.mocked(outputService.success)).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -711,6 +776,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
         ['repository_autostart_enable_all', 'm1'],
       ]);
+      expect(stepNames(executed[0])).toEqual(['warnWhatStaysDown']);
     });
 
     it('repo admin autostart list is one read job with the table as its step', async () => {
@@ -739,7 +805,8 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       registerRepoMaintenanceCommands(repo, admin);
     beforeEach(() => {
       mockListRepositories.mockResolvedValue([
-        { name: 'c1', config: { repositoryGuid: 'g-c1', immutable: true } },
+        // A commit object: `repo commit` keys the record by its own GUID. A named immutable fork is a repository gc never collects.
+        { name: 'g-c1', config: { repositoryGuid: 'g-c1', immutable: true } },
       ]);
       plain.answer = { ...plain.answer, stdout: '[{"name":"g-c1","mounted":false}]' };
     });
@@ -832,6 +899,21 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
         ).rejects.toThrow('fsck.noReport');
       }
       expect(vi.mocked(outputService.error)).not.toHaveBeenCalled();
+    });
+
+    it('the report step fails when the config names no app, as nothing was compared then', async () => {
+      mockListRepositories.mockResolvedValue([]);
+      const handler = await resolveStepHandler('reportRepoFsck');
+      const reported = (guids: string[]) =>
+        handler({
+          ...{ jobId: 'job-1', machine: 'm1', params: {}, state: 'succeeded' as const },
+          output: `${JSON.stringify({ fsck_present: { datastore: '/d', guids } })}\n`,
+        });
+      await expect(reported(['g-c1'])).rejects.toThrow('fsck.nothingCompared');
+      expect(vi.mocked(outputService.success)).not.toHaveBeenCalled();
+      // Control: a machine that holds nothing is clean.
+      await reported([]);
+      expect(vi.mocked(outputService.success)).toHaveBeenCalled();
     });
 
     it('the report step fails when a datastore the job was asked to list never reported', async () => {

@@ -1,0 +1,48 @@
+{
+  "command": "config access list",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-access",
+      "titleKey": "console.animations.cmd.config-access-list.steps.read-access.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "keys": {
+      "from": "config",
+      "path": "access.keys",
+      "required": false
+    },
+    "sourceRanges": {
+      "from": "config",
+      "path": "access.sourceRanges",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-access-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-access-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Local config read; no step events, no machine or account call.",
+    "Rows never carry the public key itself, only name, restrict, ranges and machines."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config-access.ts:295",
+      "packages/cli/src/commands/config-access.ts:300"
+    ]
+  }
+}

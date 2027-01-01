@@ -1,0 +1,82 @@
+---
+title: "Ein hoher Fragmentierungswert bedeutet nicht langsames Lesen. Wir haben es gemessen."
+description: "Stark genutzte Repositories und ihre langlebigen Kopien zeigen im Speicherbericht einen hohen Fragmentierungswert. Auf SSDs kostete das in unserem Test keine Lesegeschwindigkeit, und Forks teilen sich weiterhin den Speicherplatz."
+author: Rediacc
+publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
+category: guide
+tags:
+  - storage
+  - performance
+  - benchmarks
+  - monitoring
+featured: false
+language: de
+audience: "Teams, die Datenbanken und stark ausgelastete Container in Rediacc-Repositories betreiben und den Speicherbericht lesen"
+readerProblem: "Der Speicherbericht markiert stark beschriebene Repositories mit einem hohen Fragmentierungswert, und der erste Impuls ist eine Bereinigung, die alles verlangsamen oder die Festplatte füllen könnte."
+benefit: "Langlebige, stark beschriebene Repositories und ihre Kopien bleiben auf SSDs schnell, und der Speicherverbrauch bleibt vorhersehbar, weil nichts gemeinsam genutzte Daten neu schreibt."
+proofSource:
+  - packages/www/src/content/blog/en/fragmentation-score-and-read-speed.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
+---
+
+> **Kurzfassung.** Teams, die Datenbanken in Rediacc betreiben, sehen bei ihren aktivsten Repositories einen hohen Fragmentierungswert und fragen sich, ob das Lesen langsamer wird und ob sie aufräumen sollten. In unserem Test auf SSD-Speicher las ein Repository mit 16-mal höherem Wert genauso schnell (149 MB/s gegenüber 143 MB/s) und beantwortete kleine zufällige Lesezugriffe sogar schneller (719 gegenüber 957 Mikrosekunden). Der Wert erfordert also kein Handeln, und Forks teilen sich weiterhin ihren Speicherplatz.
+
+## Das Problem
+
+`rdc machine status --storage-health` zeigt für jedes Repository die Größe, den Anteil, der nur ihm gehört, und einen Fragmentierungswert. Datenbanken und Container-Workloads schreiben den ganzen Tag in kleinen, zufällig verteilten Stücken, daher zeigen ihre Repositories einen hohen Wert, oft als „high“ gekennzeichnet.
+
+Der Reflex aus Jahren mit drehenden Festplatten heißt: defragmentieren. Auf einer Maschine voller Kopien hat dieser Reflex seinen Preis. Eine Bereinigung, die Daten neu schreibt, würde jedem Fork und jedem Snapshot eine eigene private Kopie von Daten geben, die sie sich derzeit teilen. Der Speicherverbrauch würde sprunghaft steigen, und auf einer fast vollen Maschine würde die Bereinigung mittendrin scheitern.
+
+Die eigentliche Frage ist, ob der Wert überhaupt etwas kostet.
+
+## Was sich ändert
+
+- **Keine Leseeinbußen auf SSDs.** Ein hoher Wert verlangsamt das Lesen von Anwendungen auf Flash-Speicher nicht, daher bleiben stark genutzte, langlebige Repositories auf Dauer schnell.
+- **Der Speicherverbrauch bleibt vorhersehbar.** Rediacc bringt keinen Defragmentierungsbefehl mit, daher schreibt nichts gemeinsam genutzte Daten neu, und Forks und Snapshots teilen sich weiterhin den Platz.
+- **Eine bessere Kennzahl zum Beobachten.** Die Spalte Divergence zeigt, wie viel eines Repositorys nur ihm gehört, und das ist der Speicher, den eine Bereinigung tatsächlich freigeben würde.
+
+Der [Leitfaden zur Speicherüberwachung](/de/docs/monitoring-storage) erklärt jede Spalte.
+
+## So sieht es aus
+
+```bash
+rdc machine status --storage-health
+```
+
+Lesen Sie die Spalten in dieser Reihenfolge:
+
+1. **Allocated** und **Unique**: was das Repository im Pool belegt, und der Teil, der nur ihm gehört.
+2. **Divergence**: der Anteil, der nur diesem Repository gehört. Ein frischer Fork liegt nahe 0 %, weil er fast alles mit seinem Original teilt. Ein Repository, das seit dem Fork stark beschrieben wurde, steigt Richtung 100 %.
+3. **Frag**: nur zur Information. Hoch bei Datenbank- und Container-Workloads und auf SSDs kein Indikator für die Lesegeschwindigkeit.
+
+Beim Aufräumen liegen die Bytes dort, wo die Divergence hoch ist. Ein Repository mit niedriger Divergence zu löschen, gibt fast nichts frei, weil seine Daten geteilt sind.
+
+## Belege
+
+Gemessen auf einer laufenden Produktionsmaschine. Zwei Repositories an entgegengesetzten Enden der Skala, eines mit einem 16-mal höheren Fragmentierungswert als das andere. Die Lesezugriffe gingen direkt auf die Festplatte, am Cache vorbei.
+
+| Messgröße | Hoher Wert | Niedriger Wert |
+|---|---|---|
+| Sequenzielles Lesen | **149 MB/s** | 143 MB/s |
+| Latenz zufälliger 4K-Lesezugriffe | **719 µs** | 957 µs |
+| Zufällige 4K-Lesezugriffe pro Sekunde | **1.390** | 1.045 |
+| Hintergrundscan des ganzen Repositorys | 3,19 s | 0,74 s |
+
+Das stärker fragmentierte Repository war nicht langsamer; die kleinen Unterschiede folgen aus Dateigröße und Caching. Die einzigen messbaren Kosten sind ein paar Sekunden Scanzeit im Hintergrund, und die betreffen Aufgaben wie den Speicherbericht, nicht die Anwendung.
+
+Die Maschine war ein SSD-gestützter virtueller Server auf einem geteilten Host. Das setzt für beide Repositories die absolute Obergrenze von etwa 145 MB/s und 1.000 Lesezugriffen pro Sekunde.
+
+## Grenzen
+
+- **Nur Flash-Speicher.** Das Ergebnis gilt für SSDs. Auf drehenden Festplatten kostet Fragmentierung Suchzeit, und der Wert verdient mehr Gewicht.
+- **Eine Maschine, zwei Repositories.** Andere Hardware liefert andere absolute Zahlen. Der Befund ist der Vergleich zwischen hohem und niedrigem Wert.
+- **Hintergrundscans wachsen mit dem Wert.** Aufgaben, die ein ganzes Repository durchlaufen, etwa der Speicherscan, dauern bei den am stärksten fragmentierten einige Sekunden länger.
+- **Keine manuelle Bereinigung.** Ein Team, das einen niedrigeren Wert möchte, findet dafür bewusst keinen Rediacc-Befehl.
+
+## Nächster Schritt
+
+Führen Sie `rdc machine status --storage-health` auf einer Maschine aus und lesen Sie zuerst die Divergence, mit dem [Leitfaden zur Speicherüberwachung](/de/docs/monitoring-storage) daneben.

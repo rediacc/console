@@ -113,7 +113,7 @@ Stage 3 depends on Stage 2's TOC object existing, so Stage 2 must land, be teste
 - **Mandatory regression controls, per this repo's own convention (every new feature carries an "the old path still works" case):**
   - A `backup snapshot` run with no keyfile/mount available must still succeed and still be listed by `GET /backups/manifests` (with `hasIndex:false`) -- proving Stage 2 never became a gate on backups.
   - `rdc backup browse <repo-ref>` with **no** `--at` against a locally mounted repo must be asserted to take the exact same code path with zero new server calls -- extend `packages/e2e-tests/tests/25-backup-chunk-store.test.ts`'s existing `backup_browse` leg with a sibling assertion in the same file, so a future change that regresses Stage 1 trips the test file Stage 1 already lives in.
-- **CI plumbing to touch:** `.e2e-coverage-allowlist`; suite 25 and/or 26 (`26-backup-storage-cli.test.ts`, per `backup_restore.go`'s own comment naming that file's sketch as its precedent); `check:ci-command-planes` / `check:ci-command-tree` for the new FunctionDef and CLI flag; `check:i18n` / `check:ci-i18n-cli-key-usage` for every new user-facing string, matching Stage 1's convention of wrapping every message in `i18n.T(...)`.
+- **CI plumbing to touch:** `.e2e-coverage-allowlist`; suite 25 and/or 26 (`26-backup-storage-cli.test.ts`, per `backup_restore.go`'s own comment naming that file's sketch as its precedent); `check:ci-command-planes` / `check:ci-command-tree` for the new FunctionDef and CLI flag; `check:ci-i18n-completeness` / `check:ci-i18n-cli-key-usage` for every new user-facing string, matching Stage 1's convention of wrapping every message in `i18n.T(...)`.
 
 ## Boxes
 

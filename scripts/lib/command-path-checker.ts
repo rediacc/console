@@ -287,6 +287,12 @@ export function scanSourceText(
       continue;
     for (const match of lines[i].matchAll(SOURCE_PATTERN)) {
       if (opts.python && pythonProsePosition(lines[i], match.index)) continue;
+      // `an rdc command` and `its rdc line` are English: the word after `rdc` is a noun here, never a subcommand, and a word right before `rdc` rules out a launcher position such as `sudo rdc command`.
+      if (
+        /^(?:command|line)s?\b/.test(match[1]) &&
+        /[A-Za-z]\s+$/.test(lines[i].slice(0, match.index))
+      )
+        continue;
       // A first word running into a file extension is a FILE handed to a binary, not a subcommand: `RDC_BINARY=/path/to/rdc test-rdc-update.sh` (testrun/rdc_update.py's usage line). No `rdc` subcommand contains a dot.
       if (
         /^\.\w/.test(

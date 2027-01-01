@@ -1,4 +1,5 @@
 import type { Ora } from 'ora';
+import { plainWords } from '../services/core/foreign-text.js';
 import { writeStderr } from '../services/core/request-context.js';
 import { getOutputFormat } from './errors.js';
 
@@ -15,7 +16,7 @@ let currentSpinner: Ora | null = null;
 /**
  * Options for every ora spinner in the CLI. `discardStdin: false` keeps the terminal in cooked mode, so Ctrl-C stays a
  * real SIGINT: ora's default puts stdin in RAW mode and listens for 0x03 with `prependListener('data')`, which never
- * starts a stream that has not flowed yet, so the byte was swallowed and every spinner (e.g. `config remote enable`
+ * starts a stream that has not flowed yet, so the byte was swallowed and every spinner (e.g. `vault enable`
  * waiting on the browser) ignored Ctrl-C (2026-09-25).
  */
 export function oraOptions(text: string): { text: string; discardStdin: false } {
@@ -50,7 +51,7 @@ export function startSpinner(text: string): Ora | null {
  */
 export function updateSpinnerText(text: string): boolean {
   if (!currentSpinner) return false;
-  currentSpinner.text = text;
+  currentSpinner.text = plainWords(text);
   return true;
 }
 

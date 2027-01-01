@@ -1,0 +1,104 @@
+{
+  "code": "ES",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Agencia Tributaria",
+      "url": "https://sede.agenciatributaria.gob.es/"
+    },
+    {
+      "name": "Seguridad Social, Importass",
+      "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "Before you start a business activity, you register with the tax office (Agencia Tributaria).",
+        "If you work for yourself regularly, you also register as self-employed (autónomo) with the social insurance, even with a job."
+      ],
+      "links": [
+        {
+          "name": "Obligados a declarar, modelo 036",
+          "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/guia-practica-cumplimentacion-modelo-censal-036/anexos/anexo-03-instrucciones-modelo-036/obligados-declarar.html"
+        },
+        {
+          "name": "Importass, Trabajo Autónomo",
+          "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "For the tax office, you send form 036 online or hand it in.",
+        "For the social insurance, you use the portal Importass.",
+        "You register there on the day you start, or up to 60 days before."
+      ],
+      "links": [
+        {
+          "name": "Darme de alta en el Censo de empresarios",
+          "url": "https://sede.agenciatributaria.gob.es/Sede/censos-nif-domicilio-fiscal/tramites-censales-relacionados-empresarios-profesionales-retenedores/darme-alta-censo-empresarios-profesionales-retenedores.html"
+        },
+        {
+          "name": "Importass, Trabajo Autónomo",
+          "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": false,
+      "text": [
+        "If you register as self-employed for the first time, contributions can be 80 euros a month for 12 months."
+      ],
+      "links": [
+        {
+          "name": "Importass, Trabajo Autónomo",
+          "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "With sales up to 600,000 euros a year, you can calculate your profit in a simplified way (estimación directa simplificada).",
+        "Spain has no VAT exemption for small businesses.",
+        "To sell services to businesses in other EU countries, you need a VAT number (NIF-IVA) from the ROI register."
+      ],
+      "links": [
+        {
+          "name": "Estimación directa simplificada",
+          "url": "https://sede.agenciatributaria.gob.es/Sede/irpf/empresarios-individuales-profesionales/regimenes-determinar-rendimiento-actividad/estimacion-directa-simplificada.html"
+        },
+        {
+          "name": "ROI, VIES, NIF-IVA",
+          "url": "https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/identificacion-realizar-operaciones-otros-empresarios-ue.html"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "With a job and self-employment together, you can get back 50% of excess contributions for common risks.",
+        "Public employees need official approval (compatibilidad) before they start a private activity.",
+        "If you receive unemployment benefit, ask within 15 days after the start whether you can keep it.",
+        "Citizens of non-EU countries need a work and residence permit."
+      ],
+      "links": [
+        {
+          "name": "Importass, Trabajo Autónomo",
+          "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass/Colectivos/Trabajo+Autonomo/guia"
+        },
+        {
+          "name": "Ley 53/1984, de Incompatibilidades",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-151"
+        },
+        {
+          "name": "He encontrado trabajo como autónomo o autónoma",
+          "url": "https://www.sepe.es/HomeSepe/prestaciones-desempleo/cobrando-prestacion-subsidio-desempleo/trabajo-como-autonomo"
+        }
+      ]
+    }
+  }
+}

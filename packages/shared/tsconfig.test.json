@@ -22,6 +22,7 @@
     "src/**/*.tsx",
     "src/**/*.json",
     "vitest.config.ts",
+    "vitest.pq-node.config.ts",
     "scripts/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]

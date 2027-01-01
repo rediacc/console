@@ -26,12 +26,15 @@ import re
 import shlex
 import urllib.parse
 
-from rediacc_hooks import commit_policy, hookio, shellscan, wellknown
+from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _git_target, tables
 from rediacc_hooks.guards import block_worktree_add as programs
+
+__getattr__ = tables("block_origin_clone", "EDGE_CASES", "_CONSOLE", "_GHO", "_MIRROR", "_RENET")
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
-ORDER = 67
+ORDER = 66
 
 # The mirror host is `githooks.MIRROR_HOST`, the one place it is typed; loaded BY FILE like `block_push_to_protected_branch` does.
 _GITHOOKS_SPEC = importlib.util.spec_from_file_location(
@@ -143,6 +146,13 @@ SPELLABLE = ("clone", "fetch", "pull", "remote", "submodule")
 # Each dashed prefix starts at a word boundary too, so `digit-clone`, `legit-pull` and `foo--fetch` are names while `/usr/lib/git-core/git-pull` still counts (review 91768330.1).
 VERB_WORD = re.compile(r"(?<![\w.-])(?:--|git-)?(?:%s)(?![\w.-])" % "|".join(SPELLABLE))
 OUTSIDE_VERBS = frozenset(("fetch", "pull", "remote", "submodule"))
+# A verb in a FILE's text, which is source code or prose and holds `remote`, `fetch` or `pull` as ordinary words (gen-docs.ts does): only a git or gh invocation counts there, spelled as a command line (`git -C x clone`, `git-pull`, `gh repo clone`, `--clone`) or as an argv list (`"git", "fetch"`). The command's own text keeps the bare `VERB_WORD` reading (#f0af70ed).
+FILE_VERB = re.compile(
+    r"(?<![\w.-])git[\s\"',\[]+(?:-[^\s\"',]+[\s\"',]+(?:[^-\s\"',][^\s\"',]*[\s\"',]+)?)*(?:%(v)s)(?![\w.-])"
+    r"|(?<![\w.-])git-(?:%(v)s)(?![\w.-])"
+    r"|(?<![\w.-])gh[\s\"',\[]+repo[\s\"',\[]+(?:clone|fork)(?![\w.-])"
+    r"|(?<![\w.-])--clone(?![\w.-])" % {"v": "|".join(SPELLABLE)}
+)
 
 MESSAGE = (
     "BLOCKED: %s\n"
@@ -268,6 +278,7 @@ class World:
         self.text = cmd
         self._common = None
         self._origins = None
+        self._worktrees = None
 
     def common(self):
         if self._common is None:
@@ -295,16 +306,35 @@ class World:
             self._origins = found
         return self._origins
 
+    def worktrees(self):
+        """Every registered worktree of this repository (the landing tree at its sibling path, the leases), the checkout itself first."""
+        if self._worktrees is None:
+            listed = (
+                commit_policy.git(["worktree", "list", "--porcelain"], cwd=self.root, foreign=True)
+                or ""
+            )
+            roots = [self.root]
+            roots.extend(
+                line[len("worktree ") :]
+                for line in listed.splitlines()
+                if line.startswith("worktree ")
+            )
+            self._worktrees = roots
+        return self._worktrees
+
     def is_place_of_ours(self, real):
-        """Is the resolved path this checkout, its git directory, or a path in them?"""
+        """Is the resolved path this checkout, one of its registered worktrees, its git directory, or a path in them?"""
         common = self.common()
         if common and commit_policy.is_inside(real, common):
             return True
-        if not commit_policy.is_inside(real, self.root):
-            return False
-        rel = os.path.relpath(real, os.path.realpath(self.root))
-        first = rel.split(os.sep, 1)[0]
-        return rel == "." or first in ALWAYS_OURS or os.path.exists(os.path.join(self.root, first))
+        for root in self.worktrees():
+            if not commit_policy.is_inside(real, root):
+                continue
+            rel = os.path.relpath(real, os.path.realpath(root))
+            first = rel.split(os.sep, 1)[0]
+            if rel == "." or first in ALWAYS_OURS or os.path.exists(os.path.join(root, first)):
+                return True
+        return False
 
     def is_source_of_ours(self, real):
         """Does a clone SOURCE name this checkout or its git directory? A place test is too wide for a source: from a run standing below the root (a package directory, a lease under `.claude/worktrees/`) every bare word resolves under an existing top-level entry, so `fetch` read as a source was "ours" (#11ad5926). git clones only a source that exists, so a source must exist, apart from a path under `.git` and an absent submodule directory (`private/<name>`). A bare absent `private` is not one: it is a plain directory of the superproject, never a repository, so git clones nothing from it (review c804bc45.2)."""
@@ -400,14 +430,39 @@ def _judge(word, directory, world, hops=0, parts_of=url_parts):
     return None
 
 
-def _rewrite(source, before_verb):
-    """`source` under the `-c url.<base>.insteadOf=<prefix>` the command line sets."""
-    for k, word in enumerate(before_verb[:-1]):
-        if word == "-c":
-            found = INSTEAD_OF.match(before_verb[k + 1])
-            if found and source.startswith(found.group(2)):
-                return found.group(1) + source[len(found.group(2)) :]
-    return source
+def _rewrite(source, before_verb, env=None):
+    """`source` under the `url.<base>.insteadOf=<prefix>` rules the command line sets, read the way git applies them: from `-c` and from `--config-env` (both spellings, the prefix read from the named variable in the run's environment or the hook's), and the LONGEST matching prefix wins wherever it stands. Until 2026-12-02 the first `-c` whose prefix matched won and `--config-env` was not read, so `git -c url.X.insteadOf=z -c url.<ours>.insteadOf=zz/ clone zz/console.git` and `V=zz/ git --config-env=url.<ours>.insteadOf=V clone zz/console.git` were admitted."""
+    rules = []
+    k = 0
+    while k < len(before_verb):
+        word = before_verb[k]
+        setting = None
+        if word in ("-c", "--config-env") and k + 1 < len(before_verb):
+            setting = before_verb[k + 1]
+            k += 2
+        elif word.startswith("--config-env="):
+            setting = word.split("=", 1)[1]
+            k += 1
+        elif word in _git_target.VALUE_OPTS:
+            k += 2
+            continue
+        else:
+            k += 1
+            continue
+        found = INSTEAD_OF.match(setting)
+        if not found:
+            continue
+        prefix = found.group(2)
+        if word.startswith("--config-env"):
+            prefix = (env or {}).get(prefix, dict(os.environ).get(prefix))
+            if prefix is None:
+                continue
+        rules.append((found.group(1), prefix))
+    best = None
+    for base, prefix in rules:
+        if source.startswith(prefix) and (best is None or len(prefix) > len(best[1])):
+            best = (base, prefix)
+    return best[0] + source[len(best[1]) :] if best else source
 
 
 def _fed_words(run_):
@@ -460,7 +515,7 @@ def _judge_git(run_, world, inits):
     if verb == "clone":
         before = words[:verb_at]
         source = clone_source(after)
-        candidates = ([_rewrite(source, before)] if source else []) + _fed_words(run_)
+        candidates = ([_rewrite(source, before, run_.env)] if source else []) + _fed_words(run_)
         for candidate in candidates:
             why = _judge(candidate, directory, world)
             if why:
@@ -699,10 +754,9 @@ def _program_reason(family, code, world, depth, by_path=False):
 
 def _shell_script_text(run_, world):
     """`(text, kind)` for a shell script run by path, the rules of `shellscan.interpreter_program`: what the command wrote there, else the file, a tracked unchanged one exempt."""
-    path = programs._shell_script_path(run_, world.cmd, world.base)
-    if not path:
+    if not shellscan.shell_script_operand(run_, world.cmd, world.base):
         return None, None
-    target = shellscan._script_path(path, run_.cwd, world.base)
+    target = shellscan.script_target(run_, world.base, world.cmd)
     written = shellscan._written_scripts(world.cmd, run_, world.base)
     if target in written:
         return (written[target], "file") if written[target] is not None else (None, "unjudgeable")
@@ -719,7 +773,7 @@ def _script_file(target):
 def _names_a_verb(cmd, world):
     """Does `cmd` spell a clone verb as a word, or name a readable, untracked-or-changed file whose text does?
 
-    The whole text is read, not only the runs' words, because a verb written into the unread script sits in a heredoc body, a `sed` expression or an assignment as often as in an argv. A file the command names is read the way a script run by path is: a source copied or `cat`'d into the unread script carries its verbs under any name, and a tracked unchanged one is exempt.
+    The whole text is read, not only the runs' words, because a verb written into the unread script sits in a heredoc body, a `sed` expression or an assignment as often as in an argv. A file the command names is read the way a script run by path is: a source copied or `cat`'d into the unread script carries its verbs under any name, and a tracked unchanged one is exempt. Its text counts only where a git or gh invocation spells a verb (`FILE_VERB`), since source and prose use `remote` and `fetch` as ordinary words.
     """
     if VERB_WORD.search(PLAIN_NOISE.sub("", cmd)):
         return True
@@ -734,7 +788,7 @@ def _names_a_verb(cmd, world):
         if not os.path.isfile(target):
             continue
         text = _script_file(target)[0]
-        if text and VERB_WORD.search(PLAIN_NOISE.sub("", text)):
+        if text and FILE_VERB.search(text):
             return True
     return False
 
@@ -820,34 +874,6 @@ def _walk_text(cmd, world, depth):
             if why:
                 return why
     return _by_path_reason(cmd, world, depth)
-
-
-_GHO = wellknown.GH_ORIGIN
-_CONSOLE = wellknown.GH_REPO
-_RENET = wellknown.RENET_REPO
-_MIRROR = githooks.MIRROR_HOST
-EDGE_CASES = [
-    ("the origin", f"git clone {_GHO}/{_CONSOLE}.git /tmp/x"),
-    ("a submodule", f"git clone git@github.com:{_RENET}.git /tmp/x"),
-    ("the mirror", f"git clone https://{_MIRROR}/rediacc-org/github/console.git /tmp/x"),
-    ("gh", f"gh repo clone {_CONSOLE}"),
-    ("a wrapper", f"sh -c 'git clone {_GHO}/{_CONSOLE} /tmp/x'"),
-    (
-        "init and fetch",
-        f"git init /tmp/x && git -C /tmp/x fetch {_GHO}/{_CONSOLE}.git",
-    ),
-    (
-        "program text",
-        f"python3 -c \"import os; os.system('git clone {_GHO}/{_CONSOLE} /x')\"",
-    ),
-    ("control: a fixture", "git clone /tmp/fixture /tmp/y"),
-    ("control: an unrelated url", "git clone https://example.invalid/a.git /tmp/y"),
-    ("control: prose", f"echo git clone {_GHO}/{_CONSOLE}.git /tmp/x"),
-    (
-        "control: a heredoc body",
-        f"cat > n.md <<'EOF'\ngit clone {_GHO}/{_CONSOLE}.git /tmp/x\nEOF",
-    ),
-]
 
 
 def run(ev):

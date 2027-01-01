@@ -1,0 +1,19 @@
+{
+  "EDGE_CASES": [
+    {"//": "refused: a parent looked up in the same command, every process, a shared name, the login session"},
+    ["the command of 2026-12-26", "kill 11 12; L=$(ps -o ppid= -p 13 | tr -d ' '); kill $L"],
+    ["a parent lookup into xargs kill", "ps -o ppid= -p 7 | xargs kill"],
+    ["every process of the user", "kill -9 -1"],
+    ["a name other sessions run too", "pkill node"],
+    ["the user manager", "systemctl --user exit"],
+    ["the tmux server", "tmux kill-server"],
+    {"//": "admitted: numbers, own jobs and paths, a look without a kill, another host, prose"},
+    ["numbers", "kill -9 2413940"],
+    ["the last job", "sleep 5 & kill $!"],
+    ["a look alone", "ps -o ppid= -p 7"],
+    ["an own path", "pkill -f /tmp/mine/n.sh"],
+    ["a tmux server on its own socket", "tmux -L test kill-server"],
+    ["another host", "ssh host 'kill -9 -1'"],
+    ["prose in a commit message", "git commit -m 'never kill -9 -1'"]
+  ]
+}

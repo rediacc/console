@@ -20,10 +20,12 @@ import wl_planenforce as E
 import wl_planfile as PF
 import wl_planorder as PO
 import wl_store as S
-import worklist as W
+import worklist
 import worklist_messages as M
 from wl_checks import dep_first_rows, guided_slice
 
+# The verbs live in wl_cli (PLAN-tooling-speed.md SP3); importing worklist binds it to the probed siblings.
+W = worklist.CLI
 _CI = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "rediacc_ci"
 
 
@@ -458,6 +460,24 @@ def writer_gate(prereq_box):
     return "allowed"
 
 
+def writer_gate_boxes(boxes, prereq_box):
+    """`writer_gate` with the dependent plan's boxes replaced by `boxes`; T1 is ticked."""
+    import wl_planrec
+
+    root = writer_root(prereq_box)
+    path = root / "agent" / "plans" / "PLAN-wx.md"
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("- [ ] T1 [writer] the code of wx\n", boxes),
+        encoding="utf-8",
+    )
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            W._plantick_dep_gate(wl_planrec, root, "agent/plans/PLAN-wx.md", "T1", "ran it rc 0")
+        except SystemExit as exc:
+            return exc.code
+    return "allowed"
+
+
 check(
     "plan-tick gate: a [writer] box whose prerequisite holds only live work is allowed",
     writer_gate("- [ ] Y1 [live] deploy wy"),
@@ -467,6 +487,145 @@ check(
     "plan-tick gate: a [writer] box whose prerequisite still holds writer work is refused",
     writer_gate("- [ ] Y1 [writer] more code of wy"),
     2,
+)
+
+
+# ---- --plan-tick in a plan whose header says `no-dep`: the box's own `Depends on:` refs and its "after X" prose still hold it (item #b0cc0150; sma-onprem-ai LP-hostinger `Depends on: OP1`, windows-lane LP-hostinger "after WL3 and WL9" both ticked with rc 0).
+def boxlevel_gate(boxes, selector, evidence="ran it rc 0"):
+    import wl_planrec
+
+    root = pathlib.Path(runtmp.run_dir("depgate-boxlevel-"))
+    folder = root / "agent" / "plans"
+    folder.mkdir(parents=True)
+    head = PLAN % {"name": "bx", "status": "in-progress", "ME": ME, "dep": NOSIG}
+    (folder / "PLAN-bx.md").write_text(
+        head.replace("- [ ] T1 the first box of bx\n", boxes), encoding="utf-8"
+    )
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            W._plantick_dep_gate(wl_planrec, root, "agent/plans/PLAN-bx.md", selector, evidence)
+        except SystemExit as exc:
+            return exc.code
+    return "allowed"
+
+
+DEP_BOXES = (
+    "- [ ] OP1 [writer] the code of bx\n"
+    "- [ ] LP1 [live] receipt for bx\n  Depends on: OP1.\n  Accept: live-proof x y\n"
+)
+check(
+    "plan-tick gate: a no-dep plan's box with `Depends on:` an open box is refused",
+    boxlevel_gate(DEP_BOXES, "LP1"),
+    2,
+)
+check(
+    "plan-tick gate: ...and the waiver frees it",
+    boxlevel_gate(DEP_BOXES, "LP1", "ran it DEPS-WAIVED: OP1 is replaced by a rewrite"),
+    "allowed",
+)
+check(
+    "plan-tick gate: ...and a ticked prerequisite frees it",
+    boxlevel_gate(
+        DEP_BOXES.replace(
+            "- [ ] OP1 [writer] the code of bx\n",
+            "- [x] OP1 [writer] the code of bx\n  (ticked) 2026-12-01T00:00:00Z by x: done\n",
+        ),
+        "LP1",
+    ),
+    "allowed",
+)
+AFTER_BOXES = (
+    "- [ ] WL3 [writer] first code\n"
+    "- [ ] WL9 [live] hostinger leg\n"
+    "- [ ] LP2 [live] A fresh receipt after WL3 and WL9: record and tick.\n  Accept: live-proof x y\n"
+)
+check(
+    "plan-tick gate: a no-dep plan's box that comes `after WL3 and WL9` is refused",
+    boxlevel_gate(AFTER_BOXES, "LP2"),
+    2,
+)
+check(
+    "plan-tick gate: `waits on WL9` is refused too",
+    boxlevel_gate(AFTER_BOXES.replace("after WL3 and WL9", "waits on WL9"), "LP2"),
+    2,
+)
+check(
+    "plan-tick gate: prose `after the merge` names no box and is allowed",
+    boxlevel_gate(AFTER_BOXES.replace("after WL3 and WL9", "after the merge"), "LP2"),
+    "allowed",
+)
+check(
+    "plan-tick gate: `after WL99`, a box that does not exist, is allowed",
+    boxlevel_gate(AFTER_BOXES.replace("after WL3 and WL9", "after WL99"), "LP2"),
+    "allowed",
+)
+
+
+# ---- review 42a90012.1: a plan whose header edge is finished still holds a box on its own `Depends on:` and "after X" refs.
+def headerdep_gate(boxes, selector):
+    import wl_planrec
+
+    root = pathlib.Path(runtmp.run_dir("depgate-headerdep-"))
+    folder = root / "agent" / "plans"
+    folder.mkdir(parents=True)
+    head = PLAN % {"name": "hx", "status": "in-progress", "ME": ME, "dep": "PLAN-hy.md"}
+    (folder / "PLAN-hx.md").write_text(
+        head.replace("- [ ] T1 the first box of hx\n", boxes), encoding="utf-8"
+    )
+    up = PLAN % {"name": "hy", "status": "done", "ME": ME, "dep": NOSIG}
+    (folder / "PLAN-hy.md").write_text(
+        up.replace(
+            "- [ ] T1 the first box of hy\n",
+            "- [x] T1 the first box of hy\n  (ticked) 2026-12-01T00:00:00Z by x: done\n",
+        ),
+        encoding="utf-8",
+    )
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            W._plantick_dep_gate(
+                wl_planrec, root, "agent/plans/PLAN-hx.md", selector, "ran it rc 0"
+            )
+        except SystemExit as exc:
+            return exc.code
+    return "allowed"
+
+
+check(
+    "plan-tick gate: a finished header edge alone admits the box",
+    headerdep_gate("- [ ] OP1 [writer] the code of hx\n- [ ] LP1 [live] receipt\n", "LP1"),
+    "allowed",
+)
+check(
+    "plan-tick gate: a finished header edge still holds a box on its own `Depends on:` an open box",
+    headerdep_gate(DEP_BOXES, "LP1"),
+    2,
+)
+check(
+    "plan-tick gate: ...and on `after WL3 and WL9` prose",
+    headerdep_gate(AFTER_BOXES, "LP2"),
+    2,
+)
+check(
+    "plan-tick gate: a [writer] box the KEEP rule frees is still held by its own `after OP1` prose",
+    writer_gate_boxes(
+        "- [ ] OP1 [writer] first code of wx\n- [ ] T1 [writer] the code of wx, after OP1\n",
+        "- [ ] Y1 [live] deploy wy",
+    ),
+    2,
+)
+check(
+    "plan-tick gate: ...and freed once OP1 is ticked",
+    writer_gate_boxes(
+        "- [x] OP1 [writer] first code of wx\n  (ticked) 2026-12-01T00:00:00Z by x: done\n"
+        "- [ ] T1 [writer] the code of wx, after OP1\n",
+        "- [ ] Y1 [live] deploy wy",
+    ),
+    "allowed",
+)
+check(
+    "box_waits: reads the id run, case-sensitive",
+    D.box_waits("- [ ] LP2 x after WL3, OP1 and WL9: go. after setup"),
+    ("WL3", "OP1", "WL9"),
 )
 
 # ---- the messages exist and take their substitutions.

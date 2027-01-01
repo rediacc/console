@@ -8,10 +8,11 @@
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { storedGrandTag } from './grand-tag.js';
 
 /** The machine a family's placement resolves to, or undefined when it names none. */
-function placementMachine(
-  config: RdcConfig,
+export function placementMachine(
+  config: Pick<RdcConfig, 'state'>,
   placement: { machine: string } | { datastore: string } | undefined
 ): string | undefined {
   if (!placement) return undefined;
@@ -49,7 +50,8 @@ export function findGoneMachineRepos(config: RdcConfig): GoneMachineRepo[] {
   for (const [name, family] of Object.entries(config.resources?.repositories ?? {})) {
     const machine = placementMachine(config, family.placement);
     if (machine === undefined || machineExists(config, machine)) continue;
-    const grand = family.grand ? family.tags[family.grand] : undefined;
+    const grandTag = storedGrandTag(name, family);
+    const grand = grandTag ? family.tags[grandTag] : undefined;
     out.push({ name, machine, guid: grand?.repositoryGuid });
   }
   return out;

@@ -1,0 +1,114 @@
+---
+/**
+ * A sector page's proof block: what a regulated buyer can check today, said plainly, including what is not there
+ * yet. ONE shape on every sector page (round 2 review fix 4): the items come from sectorProofItems() in their fixed
+ * order (certifications, company, data processing agreement, service level, support and incident response,
+ * updates at an offline site, reference customers, leaving), under the shared headings and with the links fixed
+ * in sector-proof.ts; only the texts are the sector's own. The block is one list of rows (heading beside its text
+ * on a wide screen, above it on a phone), so seven or eight items leave no empty grid cell. No logo, no quote, no
+ * badge: the invented social proof this site once carried was deleted (SPSocialProof.astro), and this block must
+ * not grow it back.
+ */
+import type { SectorProofItem } from './sector-proof';
+
+interface Props {
+  /** The shared heading (pages.industries.proof.title). */
+  title: string;
+  items: SectorProofItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section class="spt-proof" aria-labelledby="spt-proof-title">
+      <div class="spt-proof-inner">
+        <h2 id="spt-proof-title">{title}</h2>
+        <ul class="spt-proof-list" role="list">
+          {items.map((item) => (
+            <li class="spt-proof-item" data-proof={item.field}>
+              <h3 class="spt-proof-label">
+                {item.href ? <a href={item.href}>{item.label}</a> : item.label}
+              </h3>
+              <p class="spt-proof-text">{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .spt-proof {
+    padding: var(--space-16) var(--space-6);
+    background: var(--color-bg-band);
+  }
+
+  .spt-proof-inner {
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  .spt-proof h2 {
+    margin: 0 0 var(--space-8);
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-tight);
+    text-align: center;
+    color: var(--color-heading);
+  }
+
+  .spt-proof-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* One row per item: the heading in a fixed column, its text beside it. */
+  .spt-proof-item {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    gap: var(--space-2) var(--space-8);
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .spt-proof-label {
+    margin: 0;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.5;
+    color: var(--color-heading);
+  }
+
+  .spt-proof-label a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .spt-proof-label a:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .spt-proof-text {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 768px) {
+    .spt-proof {
+      padding: var(--space-10) var(--space-4);
+    }
+
+    .spt-proof-item {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

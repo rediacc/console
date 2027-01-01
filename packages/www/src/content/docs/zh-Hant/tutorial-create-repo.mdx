@@ -1,0 +1,52 @@
+---
+title: "建立您的第一個儲存庫"
+description: "在您的伺服器上建立加密儲存庫，並在 VS Code 中開啟。"
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: zh-Hant
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：建立您的第一個儲存庫](/assets/tutorials/tutorial-create-repo.cast)
+
+# 建立您的第一個儲存庫
+
+簡單來說，Rediacc 儲存庫就是伺服器上的一個加密檔案。掛載後，您會得到一個資料夾，裡面有自己的 Docker 常駐程式和自己的應用程式資料，與機器上的其他一切完全隔開。
+
+可以把它想成正式環境用的 USB 隨身碟：靜止時是一個檔案，執行時是一台伺服器。
+
+## 磁碟上是檔案，掛載後是環境
+
+![加密檔案掛載為隔離的資料夾](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+它在磁碟上以自己的金鑰加密。掛載後，您會得到：
+
+- 專屬的 Docker 常駐程式（與主機的分開）
+- 位於加密磁碟區內的應用程式資料
+- 自己的 IP 位址，不會與機器上的其他項目衝突
+
+儲存庫是可以搬移的。在機器之間複製、備份，或分叉（分叉幾乎是即時完成，耗時固定，100 GB 的儲存庫與 1 GB 的一樣快）。每個儲存庫都與同一伺服器上的其他儲存庫隔開。這種隔離正是重點所在。
+
+## 建立一個
+
+<TutorialStep number={1} />
+
+這會建立一個 2 GB 的加密儲存庫並掛載。驗證：
+
+<TutorialStep number={2} />
+
+## 在 VS Code 中開啟
+
+<TutorialStep number={3} />
+
+VS Code 會透過 SSH 在儲存庫內開啟。工作區刻意從空白開始。您在此建立的任何內容都存在加密磁碟區內，機器上的其他儲存庫看不到。
+
+---
+
+下一篇：[部署您的第一個應用程式](/zh-Hant/docs/tutorial-deploy-app)。

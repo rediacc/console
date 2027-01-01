@@ -1,12 +1,10 @@
 /**
  * Attaches the curated worked examples (COMMAND_EXAMPLES in config/command-docs)
- * to the built Commander tree as a localized "Examples:" help block. Called once
+ * to the built Commander tree as an "Examples:" help block. Called once
  * from cli.ts after the tree is fully constructed.
  *
- * The block is rendered eagerly with the active locale (the same pattern the
- * hand-written addHelpText calls use), so `rdc <cmd> --help` shows the examples
- * in the operator's language. Keys resolve through the standard i18n resolver,
- * which the runtime help-render gate (scripts/check-cli-i18n-help-render.ts)
+ * The block is rendered eagerly, the same pattern the hand-written addHelpText
+ * calls use. Keys resolve through the standard i18n resolver, which the runtime help-render gate (scripts/check-cli-i18n-help-render.ts)
  * exercises so a missing/raw key fails loudly.
  */
 import type { Command } from 'commander';

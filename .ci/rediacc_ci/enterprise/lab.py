@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
-import hashlib
-import hmac
 import importlib
 import itertools
 import json
@@ -33,7 +31,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
-from rediacc_ci.core import gh_retry, https, wrangler
+from rediacc_ci.core import gh_retry, https, terms_notice, wrangler
 from rediacc_ci.deploy import console_executor, deploy_proxy
 from rediacc_ci.enterprise import (
     cli,
@@ -61,6 +59,7 @@ PROOF_STORAGE_GB = 10
 # The contract limits a proof company is added with (`onboarding.Request.max_machines` and `max_storage_gb`).
 PROOF_MAX_MACHINES = 50
 PROOF_MAX_STORAGE_GB = 1024
+PROOF_COUNTRY = "DE"
 RING_REASON = "placed by enterprise proof"
 
 
@@ -78,6 +77,7 @@ SEAMS: dict[str, Seam] = {
     "S2": Seam("rediacc_ci.deploy.deploy_signer", "the regional signers and their binding"),
     "V1": Seam(__name__, "the caller-side signer probe"),
     "K2": Seam("rediacc_ci.release.rings_run", "the ring runner"),
+    "V5": Seam(__name__, "the release rehearsal reset"),
     "C2": Seam("rediacc_ci.enterprise.lifecycle", "list, update, suspend, export and remove"),
     "A1": Seam(__name__, "the owner mail a bench company captured"),
     "V3": Seam(__name__, "the www lookup entry reader"),
@@ -108,7 +108,11 @@ _GROUPS: dict[str, tuple[str, ...]] = {
         "fetch", "expected_worker", "region_hosts", "specific_hosts", "cert_log_names",
         "turnstile_domains",
     ),
-    "K2": ("target_version", "versions", "caller_version", "release"),
+    "K2": (
+        "target_version", "versions", "caller_version", "caller_uploaded_at", "caller_build_commit",
+        "commit_contains", "commit_time", "release",
+    ),
+    "V5": ("reset_release",),
     "V6": ("mint", "present"),
     "V7": (
         "container_app", "durable_object", "console_command", "egress_ips", "set_allowlist",
@@ -206,14 +210,12 @@ class LiveLab:
         return registry.Registry(control_db.transport(), bench=self.bench)
 
     def _provision(self) -> Callable[..., Any] | None:
-        """The secrets-step provisioner over the enterprise bws project `ENTERPRISE_PROOF_BWS_PROJECT` names (the id `store_api_key` reads); None without it, and the step then refuses naming `--bws-project`."""
-        project = os.environ.get(BWS_PROJECT_ENV, "")
-        return onboarding.live_provision(project) if project else None
+        """The secrets-step provisioner over `bao_path()` (`ENTERPRISE_PROOF_BAO_PATH`, else `enterprise`; the path `store_api_key` reads)."""
+        return onboarding.live_provision(bao_path())
 
     def _api_key_of(self) -> Callable[[str], str] | None:
-        """The company's own ACCOUNT_SERVER_API_KEY reader over the same project; None without it."""
-        project = os.environ.get(BWS_PROJECT_ENV, "")
-        return onboarding.live_api_key(project) if project else None
+        """The company's own ACCOUNT_SERVER_API_KEY reader over the same path."""
+        return onboarding.live_api_key(bao_path())
 
     def _live_add(self, req: onboarding.Request, stop_after: str = "") -> onboarding.Outcome:
         try:
@@ -293,13 +295,13 @@ class LiveLab:
     ) -> Any:
         # None lets the context inherit os.environ, as the CLI path does; the CI simulation sets only its variable.
         env = {"GITHUB_ACTIONS": "true"} if github_actions else None
-        # The enterprise bws project the proof lab's other steps read, so export, remove and update open the store `--bws-project` would.
-        project = os.environ.get(BWS_PROJECT_ENV, "")
+        # The OpenBao path the proof lab's other steps read, so export, remove and update open the store `--bao-path` would.
+        project = bao_path()
         return self._lifecycle_ctx(
             lifecycle,
             bench=self.bench,
             env=env,
-            bws_project=project,
+            bao_path=project,
             lookup_domains=tuple(lookup_domains),
         )
 
@@ -315,6 +317,7 @@ class LiveLab:
             storage_gb=PROOF_STORAGE_GB,
             max_machines=PROOF_MAX_MACHINES,
             max_storage_gb=PROOF_MAX_STORAGE_GB,
+            country=PROOF_COUNTRY,
             unlisted=unlisted,
             lookup_domain=lookup_domain,
             bench=self.bench,
@@ -333,7 +336,7 @@ class LiveLab:
         try:
             return tuple(lifecycle.missing_buckets(self._context(lifecycle), name))
         except lifecycle.LifecycleError as exc:
-            raise proof.LabError("company %s: %s" % (name, _with_project_hint(exc))) from None
+            raise proof.LabError("company %s: %s" % (name, str(exc))) from None
 
     def _discard(self, row: dict, why: str) -> None:
         """Take out the proof company of `row` so the next add starts it afresh: export it (remove needs a verified export), then remove it with its data. `why` names the reason in every error. Only a `proof-*` company is taken out (its data is deleted, so a company the lab did not create is refused, as it never gets the accept flag either). A step that fails is a LabError naming the company, never a silent test of the broken one."""
@@ -390,6 +393,7 @@ class LiveLab:
             storage_gb=PROOF_STORAGE_GB,
             max_machines=PROOF_MAX_MACHINES,
             max_storage_gb=PROOF_MAX_STORAGE_GB,
+            country=PROOF_COUNTRY,
             unlisted=True,
             lookup_domain=domain,
             bench=self.bench,
@@ -414,6 +418,26 @@ class LiveLab:
         if row is None:
             return ""
         return str(self.versions([str(row["id"])]).get(str(row["id"]), ""))
+
+    def caller_uploaded_at(self, caller: str) -> str:
+        """When the newest deployment of the caller's company Worker was created (an upload or a rollback), or "" when it is no company's Worker."""
+        name = caller.removeprefix("account-")
+        if self._live_find(name) is None:
+            return ""
+        return worker_uploaded_at(caller)
+
+    def caller_build_commit(self, caller: str) -> str:
+        """The commit the company Worker was built from (the `build:<sha>` message its newest deployment was uploaded with), or "" when it is no company's Worker or its deployment records none."""
+        name = caller.removeprefix("account-")
+        if self._live_find(name) is None:
+            return ""
+        return worker_build_commit(caller)
+
+    def commit_contains(self, repo: str, ancestor: str, commit: str) -> bool:
+        return commit_is_ancestor(repo, ancestor, commit)
+
+    def commit_time(self, repo: str, commit: str) -> str:
+        return commit_time(repo, commit)
 
     def caller_of(self, company: str) -> str:
         return "account-%s" % self._row(company)["name"]
@@ -447,12 +471,15 @@ class LiveLab:
     def export(self, company: str, *, accept_missing: Sequence[str] = ()) -> int:
         lifecycle = self._lifecycle()
         name = str(self._row(company)["name"])
+        if bao_path_unset():
+            print(DESTRUCTIVE_BAO_REFUSAL % "export", file=sys.stderr)
+            return 1
         extra = {"accept_missing_buckets": tuple(accept_missing)} if accept_missing else {}
         try:
             lifecycle.export(self._context(lifecycle), name, **extra)
         except lifecycle.LifecycleError as exc:
             # The lifecycle names the company by the label it was handed; the proof's output carries the id only.
-            text = console_executor.mask_label(_with_project_hint(exc), name, company)
+            text = console_executor.mask_label(str(exc), name, company)
             print("enterprise export: %s" % text, file=sys.stderr)
             return 1
         return 0
@@ -461,6 +488,9 @@ class LiveLab:
         """Remove `company` through the lifecycle. A `proof-*` company's lookup domain is named (`proof.proof_lookup_domain`, the domain every lab add writes), as `--lookup-domain` names it on the CLI: the control row does not hold it, and a listed company's remove refuses to drop an entry it cannot name. Any other company gets none."""
         lifecycle = self._lifecycle()
         name = str(self._row(company)["name"])
+        if delete_data and bao_path_unset():
+            print(DESTRUCTIVE_BAO_REFUSAL % "remove --delete-data", file=sys.stderr)
+            return 1
         domains = (
             (proof.proof_lookup_domain(name),) if name.startswith(PROOF_COMPANY_PREFIX) else ()
         )
@@ -468,21 +498,10 @@ class LiveLab:
         try:
             lifecycle.remove(ctx, name, delete_data=delete_data, confirm=name)
         except lifecycle.LifecycleError as exc:
-            text = console_executor.mask_label(_with_project_hint(exc), name, company)
+            text = console_executor.mask_label(str(exc), name, company)
             print("enterprise remove: %s" % text, file=sys.stderr)
             return 1
         return 0
-
-
-def _with_project_hint(exc: Exception) -> str:
-    """`exc`'s text, naming the variable to set when the lifecycle refused for want of `--bws-project` and the lab passed none because `ENTERPRISE_PROOF_BWS_PROJECT` is unset (the lab's equivalent of the flag)."""
-    text = str(exc)
-    if "--bws-project" in text and not os.environ.get(BWS_PROJECT_ENV):
-        return "%s (the proof lab passes the project from %s, which is not set)" % (
-            text,
-            BWS_PROJECT_ENV,
-        )
-    return text
 
 
 def build(*, bench: bool, **seams: Any) -> LiveLab:
@@ -1136,15 +1155,15 @@ def turnstile_domains(*, listing: Listing = cf_list) -> list[str]:
 #
 # The `enterprise proof replay` and `proof proxy` token readers (agent/plans/PLAN-enterprise-isolation.md, box V6's group, which V7's proxy token rides). SEAMS binds them by name.
 #
-# SIGNING IN AS A FAKE OWNER. `owner_session(company)` is the owner's first sign-in, the one company mode designs: the owner account is passwordless (private/account/src/services/enterprise-bootstrap.service.ts `ensureOwner`), and `POST /account/api/v1/subscriptions/enterprise/owner-mail` under the company's own `ACCOUNT_SERVER_API_KEY` mails it a magic link (`authService.sendCompanyOwnerMail`). That route carries no captcha, unlike the public `POST /auth/magic-link`. A bench company captures every mail in its own D1 (`captured_emails`, `kind = 'magic-link'`), so the link is read back from `account-<name>`, the one mail body the owner did not hold before the request (a set difference, so neither clock nor row order is read; two new bodies mean another sign-in raced this one and are a `LabError`), and `POST /account/api/v1/auth/magic-link/verify` answers the session as its `access_token` cookie. The owner has no TOTP; a verify answering `requiresTwoFactor` is a `LabError`. The owner address is read from the company D1 (`company_orgs` -> `organizations.owner_user_id` -> `users.email`) and the key from the enterprise bws project (`secrets.store_name(<id>, "ACCOUNT_SERVER_API_KEY")`, project id in `ENTERPRISE_PROOF_BWS_PROJECT`). The link's token is never put into an error.
+# SIGNING IN AS A FAKE OWNER. `owner_session(company)` is the owner's first sign-in, the one company mode designs: the owner account is passwordless (private/account/src/services/enterprise-bootstrap.service.ts `ensureOwner`), and `POST /account/api/v1/subscriptions/enterprise/owner-mail` under the company's own `ACCOUNT_SERVER_API_KEY` mails it a magic link (`authService.sendCompanyOwnerMail`). That route carries no captcha, unlike the public `POST /auth/magic-link`. A bench company captures every mail in its own D1 (`captured_emails`, `kind = 'magic-link'`), so the link is read back from `account-<name>`, the one mail body the owner did not hold before the request (a set difference, so neither clock nor row order is read; two new bodies mean another sign-in raced this one and are a `LabError`), and `POST /account/api/v1/auth/magic-link/verify` answers a step-up (a server-minted link has no browser binding), which the confirmation `POST /account/api/v1/auth/magic-link/step-up` completes from the same address and answers the session as its `access_token` cookie. The owner has no TOTP; a verify answering `requiresTwoFactor` is a `LabError`. The owner address is read from the company D1 (`company_orgs` -> `organizations.owner_user_id` -> `users.email`) and the key from OpenBao (`secrets.store_name(<id>, "ACCOUNT_SERVER_API_KEY")`, path in `ENTERPRISE_PROOF_BAO_PATH`). The link's token is never put into an error.
 #
 # `mint(company, kind)`: a `session` is that cookie; an `api-token` (scope `license:read`) and a `proxy-token` (scope `proxy:exec`) are `POST /account/api/v1/api-tokens` under the session for the subscription the company's control row names (`scope.subscription_id`).
 #
-# A `config-token` is a rotating token of the company's config store (`X-Config-Token`, private/account/src/middleware/config-token.ts). `ensure_store` sets the store up the first time the way the portal does. Setup sits behind `requireTwoFactor` and `requireElevated` (`POST /configs/setup`), so the owner is elevated through the reauth mail (`POST /auth/reauth`, the link read back from `captured_emails` kind `reauth` by the same set difference as the magic link, then `POST /auth/reauth/verify`). A second factor is enrolled for the length of the setup only (`/auth/2fa/setup` and `/enable`, the code from `ops.totp`), the store is created with one master-password slot, and the second factor is disabled again with a later code, because the owner's magic-link sign-in has no second factor to answer. A store already there is opened through `POST /configs/bootstrap-session` with method `password`, which `requireTwoFactor` gates as well, so the bootstrap runs under the same elevated, short-lived second factor. Either answer carries a fresh config token, and that token is the artifact. The slot password is never stored: it is an HMAC of the company's `ACCOUNT_SERVER_API_KEY` under a fixed label (`store_password`), so a later run derives it again and a removed company leaves nothing behind for it.
+# A `config-token` is a rotating token of the company's config store (`X-Config-Token`, private/account/src/middleware/config-token.ts). `ensure_store` opens the store the portal set up. The lab cannot set one up: `POST /configs/setup` demands a passkey slot with a verified WebAuthn registration (a recovery code alone is refused, private/account/src/routes/configs.ts), and password slots no longer exist, so a company without a store is a `LabError` that names the portal step. The store is opened through `POST /configs/bootstrap-session` with method `recovery`, which sits behind `requireTwoFactor`, so the owner is elevated through the reauth mail (`POST /auth/reauth`, the link read back from `captured_emails` kind `reauth` by the same set difference as the magic link, then `POST /auth/reauth/verify`) and a second factor is enrolled for the length of the bootstrap only (`/auth/2fa/setup` and `/enable`, the code from `ops.totp`) and disabled again with a later code, because the owner's magic-link sign-in has no second factor to answer. The answer carries a fresh config token, and that token is the artifact. The recovery code is the operator's: the kit the portal showed at the store's setup, supplied in `ENTERPRISE_PROOF_RECOVERY_CODE` (`store_recovery_code`), never stored by the lab.
 #
 # An `e2e-envelope` is a request sealed to the company's X25519 key, as the CLI's tunnel seals every request (packages/cli/src/services/account/account-client.ts). The key is the one `GET /account/api/v1/.well-known/server-info` publishes, and the sealed request is `GET /account/api/v1/licenses/status` under a fresh `license:read` token of the same company.
 #
-# THE CRYPTOGRAPHY IS THE PRODUCT'S OWN. The slot wrap, the CEK unwrap, the config push payload, the CEK handoff to an executor and the request seal are the TypeScript functions of `@rediacc/shared` (`config-crypto`, `config-schema`, `e2e`, `cli-contract`), imported from packages/shared/src by `ts_crypto` and run through the repository's `tsx`, one JSON request on stdin and one JSON answer on stdout. Nothing is ported to Python, a password or a CEK never reaches argv, and the helper's stderr is never put into an error.
+# THE CRYPTOGRAPHY IS THE PRODUCT'S OWN. The slot wrap, the CEK unwrap, the config push payload, the CEK handoff to an executor and the request seal are the TypeScript functions of `@rediacc/shared` (`config-crypto`, `config-schema`, `e2e`, `cli-contract`), imported from packages/shared/src by `ts_crypto` and run through the repository's `tsx`, one JSON request on stdin and one JSON answer on stdout. Nothing is ported to Python, a recovery code or a CEK never reaches argv, and the helper's stderr is never put into an error.
 #
 # `present(company, kind, artifact)` sends one artifact to the company's own account host and maps the answer: 2xx is admitted, 401 or 403 is refused with the status, anything else is a `LabError` (a 5xx or a 404 says the probe is wrong, not that the artifact was refused). Each kind has one probe: a `session` is the `access_token` cookie on `GET /account/api/v1/portal/me` (private/account/src/middleware/session.ts); an `api-token` is the bearer of `GET /account/api/v1/licenses/status` (scope `license:read`, private/account/src/routes/license.ts); a `proxy-token` is the bearer of `POST /account/api/v1/proxy/introspect` with `{"token": "self", "self": true}` (scope `proxy:exec`, private/account/src/routes/proxy.ts), the lookup the company's proxy makes through its own account Worker's `ExecutorIssuer`, over the same D1. The api-token middleware binds a first-use token to the presenting address, which is this machine for both companies, so a refusal by the other company is never an address mismatch. A `config-token` is the `X-Config-Token` of `POST /configs/session`; the token rotates on use but stays good for three, so the other company refuses a live token. An `e2e-envelope` is posted to `POST /account/api/v1/tunnel`: the company that holds the key opens it and answers 200 with the inner status in the clear (`E2eResponseEnvelope.status`), which is then the verdict, and a company that does not answers 400 `Decryption failed`, the refusal.
 
@@ -1153,11 +1172,36 @@ ME_PATH = "/account/api/v1/portal/me"
 STATUS_PATH = "/account/api/v1/licenses/status"
 INTROSPECT_PATH = "/account/api/v1/proxy/introspect"
 VERIFY_PATH = "/account/api/v1/auth/magic-link/verify"
+STEP_UP_PATH = "/account/api/v1/auth/magic-link/step-up"
 TOKENS_PATH = "/account/api/v1/api-tokens"
 TERMS_PATH = "/account/api/v1/portal/terms"
 TERMS_ACCEPT_PATH = TERMS_PATH + "/accept"
 REFUSED = (401, 403)
-BWS_PROJECT_ENV = "ENTERPRISE_PROOF_BWS_PROJECT"
+BAO_PATH_ENV = "ENTERPRISE_PROOF_BAO_PATH"
+# The OpenBao path company secrets live under when the variable is unset: `enterprise` (every company), the `--bao-path` the proof-tiers argv names and `secrets.bao_base` accepts.
+DEFAULT_BAO_PATH = "enterprise"
+
+
+# A verb that writes an export or deletes a company's data never falls back to the shared `enterprise` store: a run that forgot the variable would act on the wrong store.
+DESTRUCTIVE_BAO_REFUSAL = (
+    "enterprise %s: refused, "
+    + BAO_PATH_ENV
+    + " is not set; name the OpenBao path the company's secrets live under (the read-only steps fall back to `enterprise`, this one does not)"
+)
+
+
+def bao_path(environ: Mapping[str, str] | None = None) -> str:
+    """The OpenBao path the proof lab's steps read and write: `ENTERPRISE_PROOF_BAO_PATH`, else `enterprise`, so a run needs no variable for the one path company secrets live under."""
+    source = os.environ if environ is None else environ
+    return (source.get(BAO_PATH_ENV) or "").strip() or DEFAULT_BAO_PATH
+
+
+def bao_path_unset(environ: Mapping[str, str] | None = None) -> bool:
+    """Whether `ENTERPRISE_PROOF_BAO_PATH` names no path (unset, empty or blank), so `bao_path` would fall back to the shared store."""
+    source = os.environ if environ is None else environ
+    return not (source.get(BAO_PATH_ENV) or "").strip()
+
+
 API_KEY_ENTRY = "ACCOUNT_SERVER_API_KEY"
 MAIL_TRIES = 10
 MAIL_POLL_S = 3.0
@@ -1204,7 +1248,7 @@ REAUTH_SQL = (
     "ORDER BY created_at DESC LIMIT 50"
 )
 REAUTH_TOKEN = login_bench.REAUTH_TOKEN
-STORE_PASSWORD_LABEL = b"rediacc-enterprise-proof-config-store-v1"
+RECOVERY_CODE_ENV = "ENTERPRISE_PROOF_RECOVERY_CODE"
 CRYPTO_TIMEOUT_S = 120
 # The crypto helper `ts_crypto` runs: `@rediacc/shared` imported from packages/shared/src (argv[2], a file URL), one
 # JSON request on stdin, one JSON answer on stdout. Every operation is a call into the shared package.
@@ -1223,14 +1267,23 @@ const x25519 = (spki) =>
   crypto.subtle.importKey('spki', cc.fromBase64(spki), { name: 'X25519' }, false, []);
 let out;
 if (req.op === 'setup') {
+  // The key material of a new store: the CEK wrapped under a fresh recovery slot and under a fresh machine secret.
   const cek = await cc.generateCek();
   const serverSecret = cc.generateServerSecret();
-  const params = cc.newPasswordSlotParams();
-  const secret = await cc.derivePasswordSlotSecret(req.password, params);
+  const recoveryCode = cc.generateRecoveryCode();
+  const recoveryParams = cc.newRecoverySlotParams();
+  const recoverySecret = await cc.deriveRecoverySlotSecret(recoveryCode, recoveryParams);
+  const machineSecret = cc.generateMachineSecret();
+  const machineParams = cc.newMachineSecretParams();
+  const machineSlotSecret = await cc.deriveMachineSecretSlotSecret(machineSecret, machineParams);
   const pair = await crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits']);
   const spki = new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey));
   out = {
     cek: await rawCek(cek),
+    recoveryCode,
+    machineSecret,
+    machineSecretKdfParams: machineParams,
+    machineSecretWrappedCek: await cc.wrapCekForSlot(cek, machineSlotSecret, serverSecret),
     body: {
       orgId: '',
       sdkMaster: b64(cc.generateSdkMaster()),
@@ -1238,9 +1291,9 @@ if (req.op === 'setup') {
       orgPassphrase: b64(cc.randomBytes(32)),
       slots: [
         {
-          method: 'password',
-          kdfParams: params,
-          wrappedCek: await cc.wrapCekForSlot(cek, secret, serverSecret),
+          method: 'recovery',
+          kdfParams: recoveryParams,
+          wrappedCek: await cc.wrapCekForSlot(cek, recoverySecret, serverSecret),
         },
       ],
       requirePasskey: false,
@@ -1248,7 +1301,14 @@ if (req.op === 'setup') {
     },
   };
 } else if (req.op === 'unwrap') {
-  const secret = await cc.derivePasswordSlotSecret(req.password, req.kdfParams);
+  // A recovery code opens a recovery slot, a machine secret a machine-secret wrap; exactly one is given.
+  if ((req.recoveryCode === undefined) === (req.machineSecret === undefined)) {
+    throw new Error('unwrap takes a recoveryCode or a machineSecret');
+  }
+  const secret =
+    req.recoveryCode === undefined
+      ? await cc.deriveMachineSecretSlotSecret(req.machineSecret, req.kdfParams)
+      : await cc.deriveRecoverySlotSecret(req.recoveryCode, req.kdfParams);
   const cek = await cc.unwrapCekForSlot(req.wrappedCek, secret, cc.fromBase64(req.serverSecret));
   out = { cek: await rawCek(cek) };
 } else if (req.op === 'push') {
@@ -1259,6 +1319,7 @@ if (req.op === 'setup') {
     sdkDerived: await cc.importAesKey(cc.fromBase64(req.sdkDerived)),
     cek: await cc.importAesKey(cc.fromBase64(req.cek)),
     storeId: req.storeId,
+    cekGeneration: req.cekGeneration,
   });
   out = { encryptedBlob: payload.encryptedBlob, envelope: payload.envelope };
 } else if (req.op === 'seal-cek') {
@@ -1376,21 +1437,17 @@ def _host(company: str, companies: Companies) -> str:
 
 
 def store_api_key(company: str, *, env: Mapping[str, str] | None = None) -> str:
-    """The company's ACCOUNT_SERVER_API_KEY from the enterprise bws project `ENTERPRISE_PROOF_BWS_PROJECT` names."""
+    """The company's ACCOUNT_SERVER_API_KEY from the OpenBao path `ENTERPRISE_PROOF_BAO_PATH` names."""
     environ = os.environ if env is None else env
-    project = environ.get(BWS_PROJECT_ENV, "")
-    if not project:
-        raise proof.LabError("%s is not set (the enterprise bws project id)" % BWS_PROJECT_ENV)
+    project = bao_path(environ)
     try:
         name = secrets.store_name(company, API_KEY_ENTRY)
-        found = secrets.BwsStore.from_env(project).read([name])
+        found = secrets.BaoStore.from_env(project).read([name])
     except secrets.SecretsError as exc:
         raise proof.LabError("company %s: %s" % (company, exc)) from None
     value = found.get(name, "")
     if not value:
-        raise proof.LabError(
-            "company %s: no %s in the enterprise project" % (company, API_KEY_ENTRY)
-        )
+        raise proof.LabError("company %s: no %s in OpenBao" % (company, API_KEY_ENTRY))
     return value
 
 
@@ -1505,16 +1562,45 @@ def owner_session(
         )
     if answer.json().get("requiresTwoFactor"):
         raise proof.LabError("company %s: the owner sign-in asks for a second factor" % company)
+    if answer.json().get("requiresStepUp"):
+        # A server-minted link carries no browser binding, so the verify answers `requiresStepUp` for it (private/account/src/services/auth.service.ts); a verify that answers none is taken as signed in. The owner is passwordless without a factor, so the one answerable step is the confirmation; any other method is refused rather than answered, since the lab holds no password, code or passkey for the owner.
+        answer = _confirm_step_up(company, host, answer.json(), call)
     for cookie in answer.header_values("Set-Cookie"):
         got = ACCESS_COOKIE.search(cookie)
         if got:
-            accept_terms(company, host, got.group(1), call=call)
+            accept_terms(company, host, got.group(1), owner, call=call)
             return got.group(1)
     raise proof.LabError("company %s: the magic-link verify set no access_token" % company)
 
 
-def accept_terms(company: str, host: str, cookie: str, *, call: Call = http_call) -> bool:
-    """Accept the Terms in force for the signed-in owner, as the portal checkbox does; True when it accepted, False when the owner already satisfied them. The account answers every gated route, `POST /api-tokens` and `/configs` among them, with 403 TERMS_ACCEPTANCE_REQUIRED until then (private/account/src/middleware/terms.ts `requireCurrentTerms`), and the owner `ensureOwner` creates has never seen them. A status or acceptance that is not the documented shape is a `LabError` naming the status."""
+def _confirm_step_up(company: str, host: str, challenge: dict, call: Call) -> HttpAnswer:
+    """Answer the `confirm` step-up of the owner's magic-link verify from the same address, as the portal's confirm button does; any other method, or a missing token, is a `LabError`. The token is never put into an error."""
+    method = challenge.get("method")
+    token = challenge.get("stepUpToken")
+    if method != "confirm" or not isinstance(token, str) or not token:
+        raise proof.LabError(
+            "company %s: the owner sign-in asks for a step-up the lab cannot answer (method %s)"
+            % (company, method)
+        )
+    answer = call(
+        "POST",
+        "https://%s%s" % (host, STEP_UP_PATH),
+        {"Content-Type": "application/json"},
+        json.dumps({"stepUpToken": token, "confirm": True}).encode(),
+    )
+    if answer.status != 200:
+        raise proof.LabError(
+            "company %s: the magic-link step-up answered HTTP %d" % (company, answer.status)
+        )
+    return answer
+
+
+def accept_terms(
+    company: str, host: str, cookie: str, owner: str, *, call: Call = http_call
+) -> bool:
+    """Accept the Terms in force for the signed-in owner, as the portal checkbox does; True when it accepted, False when the owner already satisfied them. The account answers every gated route, `POST /api-tokens` and `/configs` among them, with 403 TERMS_ACCEPTANCE_REQUIRED until then (private/account/src/middleware/terms.ts `requireCurrentTerms`), and the owner `ensureOwner` creates has never seen them. A status or acceptance that is not the documented shape is a `LabError` naming the status.
+
+    Only for an owner a proof made (`proof.is_proof_owner`): anybody else reads the Terms and accepts them in the portal, so an open acceptance of theirs is a `LabError` and nothing is posted."""
     jar = {"Cookie": "access_token=%s" % cookie}
     read = call("GET", "https://%s%s" % (host, TERMS_PATH), jar, None)
     status = read.json()
@@ -1524,15 +1610,15 @@ def accept_terms(company: str, host: str, cookie: str, *, call: Call = http_call
         )
     if status["satisfied"]:
         return False
-    current = status.get("current")
-    if not isinstance(current, dict) or not current.get("version") or not current.get("sha256"):
-        raise proof.LabError("company %s: the Terms status names no current version" % company)
-    body = {
-        "version": current["version"],
-        "sha256": current["sha256"],
-        "locale": "en",
-        "method": "web-checkbox",
-    }
+    if not proof.is_proof_owner(owner):
+        raise proof.LabError(
+            "company %s: its owner has not accepted the Terms in force, and is not one of our proof addresses, so no script accepts them: the owner signs in to the portal and accepts them, or the proof runs on a company added with the owner proof.proof_owner(<company>)"
+            % company
+        )
+    try:
+        body = terms_notice.accept_body(status)
+    except ValueError as exc:
+        raise proof.LabError("company %s: %s" % (company, exc)) from None
     answer = call(
         "POST",
         "https://%s%s" % (host, TERMS_ACCEPT_PATH),
@@ -1751,10 +1837,15 @@ class StoreKeys:
     configs: int
 
 
-def store_password(company: str, *, api_key: ApiKey = store_api_key) -> str:
-    """The master password of the store's proof slot: an HMAC of the company's server key, derived again on every run and stored nowhere."""
-    key = api_key(company).encode()
-    return hmac.new(key, STORE_PASSWORD_LABEL, hashlib.sha256).hexdigest()
+def store_recovery_code(*, env: Mapping[str, str] | None = None) -> str:
+    """The recovery code that opens the store's recovery slot: the operator's kit from the portal, read from `ENTERPRISE_PROOF_RECOVERY_CODE` and never stored by the lab."""
+    value = (os.environ if env is None else env).get(RECOVERY_CODE_ENV, "").strip()
+    if not value:
+        raise proof.LabError(
+            "%s is not set (the recovery code the portal showed when the store was set up)"
+            % RECOVERY_CODE_ENV
+        )
+    return value
 
 
 # The account's coded 503 for a console leg no executor can serve (private/account/src/routes/console.ts `consoleUnavailable`).
@@ -1871,35 +1962,12 @@ def _under_second_factor[T](world: Owner, action: Callable[[], T]) -> T:
     return result
 
 
-def _setup_store(world: Owner, password: str) -> StoreKeys:
-    """Create the store with one master-password slot, under a second factor that lives only as long as the setup."""
-
-    def setup() -> StoreKeys:
-        material = world.crypto({"op": "setup", "password": password})
-        made = _expect(
-            world.send("POST", SETUP_PATH, material.get("body")),
-            (201,),
-            world.company,
-            "the config store setup",
-        )
-        store = made.get("store")
-        store_id = str(store.get("id") or "") if isinstance(store, dict) else ""
-        token = made.get("initialToken")
-        if not store_id or not isinstance(token, str) or not token:
-            raise proof.LabError(
-                "company %s: the store setup answered no store or token" % world.company
-            )
-        return StoreKeys(store_id, str(material.get("cek") or ""), token, 0)
-
-    return _under_second_factor(world, setup)
-
-
-def _open_store(world: Owner, store_id: str, configs: int, password: str) -> StoreKeys:
-    """Open an existing store through its password slot: a fresh config token and the CEK. The bootstrap runs under the same short-lived second factor as the setup, since `POST /configs/bootstrap-session` is `requireTwoFactor` gated too."""
+def _open_store(world: Owner, store_id: str, configs: int, recovery_code: str) -> StoreKeys:
+    """Open an existing store through its recovery slot: a fresh config token and the CEK. The bootstrap runs under the same short-lived second factor as the setup, since `POST /configs/bootstrap-session` is `requireTwoFactor` gated too."""
     slot = _under_second_factor(
         world,
         lambda: _expect(
-            world.send("POST", BOOTSTRAP_PATH, {"storeId": store_id, "method": "password"}),
+            world.send("POST", BOOTSTRAP_PATH, {"storeId": store_id, "method": "recovery"}),
             (200,),
             world.company,
             "the store bootstrap",
@@ -1911,7 +1979,7 @@ def _open_store(world: Owner, store_id: str, configs: int, password: str) -> Sto
     opened = world.crypto(
         {
             "op": "unwrap",
-            "password": password,
+            "recoveryCode": recovery_code,
             "kdfParams": slot.get("kdfParams"),
             "wrappedCek": slot.get("wrappedCek"),
             "serverSecret": slot.get("serverSecret"),
@@ -1921,15 +1989,18 @@ def _open_store(world: Owner, store_id: str, configs: int, password: str) -> Sto
 
 
 def ensure_store(world: Owner) -> StoreKeys:
-    """The company's config store, set up on first use and opened after that."""
+    """The company's config store, opened through its recovery slot. A company without a store is refused: setup needs a passkey registration the lab cannot make."""
     info = _expect(world.send("GET", STORE_INFO_PATH), (200,), world.company, "the store info")
-    password = store_password(world.company, api_key=world.api_key)
-    if info.get("configured") is True:
-        store_id = str(info.get("storeId") or "")
-        if not store_id:
-            raise proof.LabError("company %s: a configured store names no id" % world.company)
-        return _open_store(world, store_id, int(info.get("configCount") or 0), password)
-    return _setup_store(world, password)
+    if info.get("configured") is not True:
+        raise proof.LabError(
+            "company %s has no config store: setup needs a passkey slot with a verified WebAuthn "
+            "registration, so the owner sets it up in the portal first and saves the recovery kit"
+            % world.company
+        )
+    store_id = str(info.get("storeId") or "")
+    if not store_id:
+        raise proof.LabError("company %s: a configured store names no id" % world.company)
+    return _open_store(world, store_id, int(info.get("configCount") or 0), store_recovery_code())
 
 
 def e2e_envelope(
@@ -1972,7 +2043,7 @@ def e2e_envelope(
 #
 # A signer Worker has no route, so the proof asks a caller to ask it: `POST /account/api/v1/subscriptions/signer-probe` on the caller's own host (private/account/src/services/signer-probe.service.ts) makes one canned request through that Worker's `LICENSE_SIGNER` binding and answers `{ok, body, props}` or `{ok: false, error: <code>}`. The route answers on bench alone (404 elsewhere, before any key is read) and under the answering Worker's own `ACCOUNT_SERVER_API_KEY`.
 #
-# TWO KINDS OF CALLER. A bench region's account Worker (`account-bench`, `account-bench-<r>`) answers on that region's bench host (regions.json `bench.host`) under the shared key, which the `enterprise` profile (`PROFILE`) binds alongside the Cloudflare pair. A bench company's `account-<name>` answers on its own account host (`names.hosts`) under the company's own key, read from the enterprise bws project (`store_api_key`); every bench company Worker carries `ENVIRONMENT = "bench"` and binds `LICENSE_SIGNER` through workers/account/enterprise.template.toml. Any other caller is a `LabError` before a request is sent. A company Worker builds its requests on its own subscription, so of the scope cases it is asked only `proof.COMPANY_SCOPE_CODES`.
+# TWO KINDS OF CALLER. A bench region's account Worker (`account-bench`, `account-bench-<r>`) answers on that region's bench host (regions.json `bench.host`) under the shared key, which the `enterprise` profile (`PROFILE`) binds alongside the Cloudflare pair. A bench company's `account-<name>` answers on its own account host (`names.hosts`) under the company's own key, read from OpenBao (`store_api_key`); every bench company Worker carries `ENVIRONMENT = "bench"` and binds `LICENSE_SIGNER` through workers/account/enterprise.template.toml. Any other caller is a `LabError` before a request is sent. A company Worker builds its requests on its own subscription, so of the scope cases it is asked only `proof.COMPANY_SCOPE_CODES`.
 #
 # RENEWAL. `renew(caller)` sends the licence last issued to the caller in this run back as the `renew` kind, and the account server signs its successor (next sequence, chained to the presented payload) through the same binding; an admitted renewal becomes the caller's current licence. A caller with no licence yet is issued one first, and a refused issue is the renewal's answer.
 #
@@ -2249,6 +2320,7 @@ def _push_proof_config(world: Owner, keys: StoreKeys) -> None:
             "sdkDerived": session.get("sdk_derived"),
             "cek": keys.cek,
             "storeId": keys.store_id,
+            "cekGeneration": session.get("cekGeneration"),
         }
     )
     body = {
@@ -2366,9 +2438,7 @@ def egress_ips(*, fetch: Callable[[str], str] | None = None) -> list[str]:
 def _update_scope(name: str, ips: Sequence[str]) -> None:
     try:
         lifecycle.update(
-            cli.lifecycle_context(
-                lifecycle, bench=BENCH, bws_project=os.environ.get(BWS_PROJECT_ENV, "")
-            ),
+            cli.lifecycle_context(lifecycle, bench=BENCH, bao_path=bao_path()),
             name,
             allow_ips=list(ips),
         )
@@ -2506,11 +2576,86 @@ def request_from(
     return answer.status
 
 
+# ==== box V5: the release rehearsal reset (`proof release`)
+#
+# `reset_release(version)` takes `version`'s progress out of every bench control database, so a rehearsal meets companies that have not taken it: the `rollout` rows of that version and its `ring-resmoke` audit rows, the two things of a version's progress the ring runner reads (`rings_run.read_world`). The proof rehearses the version edge runs, so without the reset a stop latched by an earlier rehearsal of the same version stops the next one before its planted failure (the 2026-11-24 `proof release --bench` run was stopped by the 2026-11-22 stop of `proof-ring-canary`), and a rehearsal that finished leaves nothing to stop. The `deploy-record` audit rows stay: `proof cost` reads them.
+#
+# Only proof companies' rows, and the ring-level re-smoke rows, are taken out. The deletes name the proof company ids they take (`company_id IN (SELECT value FROM json_each(?))`), never the whole version, so a company that is not a `proof-*` company of the bench control databases (or is in none of them) keeps every row, and the reset never rewrites the history of a company the lab did not create. The two refusals left name what the lab cannot clear without deleting a foreign row: a foreign company whose last rollout row of the version is `failed` latches the ring runner's stop (`rings.decide`), which would stop the rehearsal before its planted failure, so it is a `LabError` naming the company and the `--resume` that clears it, raised before anything is deleted. A foreign company that finished, or has not started, the version blocks nothing and is left as it is. Returns the proof company ids whose rows were taken out.
+#
+# THE EMPTY ID IS A RING-LEVEL ROW, NOT A COMPANY (bench 2026-12-20, `proof release --bench` rc 1: "rows of 4.0.1 name , cd33be6e4c499a226"). `rings_run._resmoke` writes its `ring-resmoke` audit row once per control database and ring, with `company_id` NULL, since the row says "ring X was re-smoked for V", not that one company was; `audit.company_id` is nullable, while `rollout.company_id` is NOT NULL and a foreign key (private/account/control/migrations/0001_control.sql), so only an audit row can be empty. The old reset read NULL as the id "" and refused it as a foreign company, so every rehearsal after a ring re-smoke was refused for good. A NULL row belongs to no company, so it is taken out (`company_id IS NULL`) with the proof companies' rows. The writer stays as it is: attributing one row to one company of the ring would misstate it, and `rings_run.read_world` reads only the row's version and ring.
+
+
+RESET_ROLLOUT_SQL = (
+    "SELECT company_id, status FROM rollout WHERE version = ? ORDER BY finished_at, release_id"
+)
+RESMOKE_ACTION = "ring-resmoke"
+RESET_RESMOKE_SQL = "SELECT DISTINCT company_id FROM audit WHERE action = ? AND json_extract(detail, '$.version') = ?"
+
+
+# The company ids a delete may take travel as ONE parameter, a JSON array read back with `json_each`, so the statements are fixed text whatever the number of companies (and the bound-parameter limit never applies).
+RESET_DELETE_ROLLOUT_SQL = (
+    "DELETE FROM rollout WHERE version = ? AND company_id IN (SELECT value FROM json_each(?))"
+)
+# A ring-level row (no company) goes with the proof companies' rows.
+RESET_DELETE_RESMOKE_SQL = (
+    "DELETE FROM audit WHERE action = ? AND json_extract(detail, '$.version') = ?"
+    " AND (company_id IS NULL OR company_id IN (SELECT value FROM json_each(?)))"
+)
+
+
+def reset_release(
+    version: str,
+    *,
+    query: Query = d1_query,
+    companies: Companies = all_companies,
+) -> list[str]:
+    names = {str(r.get("id")): str(r.get("name") or "") for r in companies(BENCH)}
+
+    def is_proof(company: str) -> bool:
+        return names.get(company, "").startswith(PROOF_COMPANY_PREFIX)
+
+    databases = sorted(registry.databases(BENCH).values())
+    # Every read comes before the first delete, so a refusal leaves every database as it was.
+    rollouts = {database: query(database, RESET_ROLLOUT_SQL, [version]) for database in databases}
+    resmoked = {
+        database: query(database, RESET_RESMOKE_SQL, [RESMOKE_ACTION, version])
+        for database in databases
+    }
+    latched: dict[str, str] = {}
+    for rows in rollouts.values():
+        last: dict[str, str] = {}
+        for row in rows:
+            last[str(row.get("company_id") or "")] = str(row.get("status") or "")
+        latched.update({c: s for c, s in last.items() if s == "failed" and not is_proof(c)})
+    if latched:
+        named = ", ".join(sorted(latched))
+        clears = "; ".join("--resume %s --company %s" % (version, c) for c in sorted(latched))
+        raise proof.LabError(
+            "the rollout rows of %s leave a stop latched by %s, which is not a proof company of the bench control databases; "
+            "the lab rewrites no other company's history, so the rehearsal would stop on it before its planted failure "
+            "(the ring runner clears it with %s, or rehearse another version)"
+            % (version, named, clears)
+        )
+    owned = {
+        database: sorted(
+            {str(r.get("company_id") or "") for r in rollouts[database]}
+            | {str(r.get("company_id") or "") for r in resmoked[database]}
+        )
+        for database in databases
+    }
+    owned = {d: [c for c in ids if c and is_proof(c)] for d, ids in owned.items()}
+    for database in databases:
+        mine = json.dumps(owned[database])
+        query(database, RESET_DELETE_ROLLOUT_SQL, [version, mine])
+        query(database, RESET_DELETE_RESMOKE_SQL, [RESMOKE_ACTION, version, mine])
+    return sorted(set().union(*owned.values()))
+
+
 # ==== box V8: deploy records, usage, the image rebuild and the limits (`proof cost`)
 #
 # The `enterprise proof cost` readers (agent/plans/PLAN-enterprise-isolation.md, box V8). SEAMS binds them by name.
 #
-# `deploy_records(bench)` reads every company deploy record from the region control databases: the `audit` rows of action `deploy-record` that `deploy_record after --sink control` writes, each carrying the whole record. A row becomes `{company, version, duration_s}`, the duration being the record's `recorded_at` less its `taken_at` (the `before` stamp the record keeps); a record missing either stamp has no duration, which the proof names as broken rather than guessing one.
+# `deploy_records(bench)` reads every live company's deploy record from the region control databases: the `audit` rows of action `deploy-record` that `deploy_record after --sink control` writes, each carrying the whole record. A row becomes `{company, version, duration_s}`, the duration being the record's `recorded_at` less its `taken_at` (the `before` stamp the record keeps); a record missing either stamp has no duration, which the proof names as broken rather than guessing one.
 #
 # `usage_rows(bench)` reads the Workers dataset `cf_usage_report` reads (`workersInvocationsAdaptive` over the billing month, through `cf_usage_report.graphql`) and keeps each company Worker (`account-<name>`, `proxy-<name>`) as `{company, worker, requests, cpu_ms}`, the company given by its opaque id. A shared Worker has no row.
 #
@@ -2543,7 +2688,11 @@ def _at(text: object) -> datetime.datetime | None:
         return None
 
 
-def deploy_records(*, bench: bool, query: Query = d1_query) -> list[dict[str, object]]:
+def deploy_records(
+    *, bench: bool, query: Query = d1_query, companies: Companies = all_companies
+) -> list[dict[str, object]]:
+    # A removed company's Workers are gone, so its records can no longer meet a usage row; only live companies are measured.
+    live = {str(r["id"]) for r in live_companies(bench, companies=companies)}
     out: list[dict[str, object]] = []
     for _region, database in sorted(registry.databases(bench).items()):
         for row in query(database, RECORDS_SQL, [RECORD_ACTION]):
@@ -2551,11 +2700,15 @@ def deploy_records(*, bench: bool, query: Query = d1_query) -> list[dict[str, ob
                 record = json.loads(row.get("detail") or "{}")
             except ValueError:
                 record = {}
+            company = str(row.get("company_id") or "")
+            # Only a record of a known, no-longer-live company is dropped; a record with no company id stays, so the proof names it broken instead of losing it.
+            if company and company not in live:
+                continue
             start, end = _at(record.get("taken_at")), _at(record.get("recorded_at"))
             duration = (end - start).total_seconds() if start and end else None
             out.append(
                 {
-                    "company": str(row.get("company_id") or ""),
+                    "company": company,
                     "version": str(record.get("version") or ""),
                     "duration_s": duration,
                 }
@@ -2806,8 +2959,8 @@ def _json_value(text: str, open_ch: str) -> object:
     return best[1] if best else None
 
 
-def worker_versions(worker: str, *, run: Runner = run_process) -> list[str]:
-    """The 100% version of each deployment of `worker`, newest first, each version once."""
+def _deployments(worker: str, run: Runner) -> list[dict]:
+    """The deployments of `worker`, newest first (`wrangler deployments list --json`)."""
     argv = [*wrangler.ARGV, "deployments", "list", "--json", "--name", worker]
     done = run(argv, root().joinpath(*WRANGLER_REL), None)
     if done.rc != 0:
@@ -2817,18 +2970,59 @@ def worker_versions(worker: str, *, run: Runner = run_process) -> list[str]:
     data = _json_value(done.stdout, "[")
     if not isinstance(data, list):
         raise proof.LabError("wrangler deployments list printed no JSON list")
-    rows = sorted(
+    return sorted(
         (d for d in data if isinstance(d, dict)),
         key=lambda d: str(d.get("created_on", "")),
         reverse=True,
     )
+
+
+def worker_versions(worker: str, *, run: Runner = run_process) -> list[str]:
+    """The 100% version of each deployment of `worker`, newest first, each version once."""
     out: list[str] = []
-    for row in rows:
+    for row in _deployments(worker, run):
         for v in row.get("versions") or []:
             vid = str(v.get("version_id") or "") if isinstance(v, dict) else ""
             if vid and v.get("percentage") in (100, 100.0) and vid not in out:
                 out.append(vid)
     return out
+
+
+def worker_uploaded_at(worker: str, *, run: Runner = run_process) -> str:
+    """When the newest deployment of `worker` was created (its `created_on`), or "" when none carries one."""
+    rows = _deployments(worker, run)
+    return str(rows[0].get("created_on") or "") if rows else ""
+
+
+BUILD_MESSAGE = re.compile(r"\bbuild:([0-9a-f]{40})\b")
+
+
+def worker_build_commit(worker: str, *, run: Runner = run_process) -> str:
+    """The full commit named by `build:<sha>` in the message of `worker`'s newest deployment (a company deploy writes it, `deploy_account.deploy_argv`), or "" when that deployment carries none."""
+    rows = _deployments(worker, run)
+    if not rows:
+        return ""
+    annotations = rows[0].get("annotations")
+    message = str(annotations.get("workers/message") or "") if isinstance(annotations, dict) else ""
+    found = BUILD_MESSAGE.search(message)
+    return found.group(1) if found else ""
+
+
+def commit_is_ancestor(repo: str, ancestor: str, commit: str, *, run: Runner = run_process) -> bool:
+    """Whether `ancestor` is `commit` or one of its ancestors in the repository `repo`; False when the directory is absent or either commit is unknown there."""
+    cwd = root().joinpath(repo)
+    if not cwd.is_dir():
+        return False
+    return run(["git", "merge-base", "--is-ancestor", ancestor, commit], cwd, None).rc == 0
+
+
+def commit_time(repo: str, commit: str, *, run: Runner = run_process) -> str:
+    """The committer time (ISO 8601) of `commit` in the repository `repo` (a path under the checkout root, "" for the root itself), or "" when that repository does not hold it."""
+    cwd = root().joinpath(repo)
+    if not cwd.is_dir():
+        return ""
+    done = run(["git", "show", "-s", "--format=%cI", commit], cwd, None)
+    return done.stdout.strip() if done.rc == 0 else ""
 
 
 def put_version(worker: str, version_id: str, *, run: Runner = run_process) -> None:

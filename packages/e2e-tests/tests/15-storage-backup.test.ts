@@ -133,7 +133,7 @@ test.describe('Machine Backup Operations @bridge @storage', () => {
         destinationType: 'machine',
         machines: [DEFAULT_WORKER_2_IP],
         state: 'offline',
-        checkpoint: true,
+        // No checkpoint: renet refuses it in this version, and suite 14 holds that.
         override: true,
         grand: 'grand-repo-guid',
       });

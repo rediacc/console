@@ -55,8 +55,9 @@
 
 import { fromBase64, toBase64 } from './aes.js';
 import { type CommitmentValueKind, canonicalize, valueKind } from './canonical.js';
+import { cekIkmKey } from './cek-companions.js';
 import { HKDF_INFO } from './constants.js';
-import { hkdfDeriveRaw } from './hkdf.js';
+import { hkdfDeriveRawFromKey } from './hkdf.js';
 
 /** ArrayBuffer coercion helper (Web Crypto needs the underlying buffer). */
 function buf(data: Uint8Array): ArrayBuffer {
@@ -91,12 +92,19 @@ export async function derivePointerBlindingKey(
   cek: CryptoKey,
   configId: string
 ): Promise<CryptoKey> {
-  const cekRaw = new Uint8Array(await crypto.subtle.exportKey('raw', cek));
   const salt = new TextEncoder().encode(configId);
-  const raw = await hkdfDeriveRaw(cekRaw, salt, HKDF_INFO.POINTER_BLIND);
-  return crypto.subtle.importKey('raw', buf(raw), { name: 'HMAC', hash: 'SHA-256' }, false, [
-    'sign',
-  ]);
+  const raw = await hkdfDeriveRawFromKey(await cekIkmKey(cek), salt, HKDF_INFO.POINTER_BLIND);
+  try {
+    return await crypto.subtle.importKey(
+      'raw',
+      buf(raw),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+  } finally {
+    raw.fill(0);
+  }
 }
 
 /** The v3 envelope key of one JSON pointer: base64(HMAC-SHA256(blinding key, pointer)). */
@@ -135,13 +143,19 @@ export async function deriveFieldCommitmentKey(
   cek: CryptoKey,
   fckSaltB64: string
 ): Promise<CryptoKey> {
-  const cekRaw = new Uint8Array(await crypto.subtle.exportKey('raw', cek));
   const salt = fromBase64(fckSaltB64);
-  const fckRaw = await hkdfDeriveRaw(cekRaw, salt, HKDF_INFO.FIELD_COMMITMENT);
-  return crypto.subtle.importKey('raw', buf(fckRaw), { name: 'HMAC', hash: 'SHA-256' }, false, [
-    'sign',
-    'verify',
-  ]);
+  const fckRaw = await hkdfDeriveRawFromKey(await cekIkmKey(cek), salt, HKDF_INFO.FIELD_COMMITMENT);
+  try {
+    return await crypto.subtle.importKey(
+      'raw',
+      buf(fckRaw),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign', 'verify']
+    );
+  } finally {
+    fckRaw.fill(0);
+  }
 }
 
 /**

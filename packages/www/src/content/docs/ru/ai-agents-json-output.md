@@ -1,8 +1,6 @@
 ---
-title: Справочник по JSON-выводу
-description: >-
-  Полный справочник по формату JSON-вывода rdc CLI, схеме конверта, обработке
-  ошибок и командам обнаружения агентов.
+title: "Справочник по выводу JSON"
+description: "Справочник по конверту JSON-вывода rdc, полям ошибок, подсказкам следующих действий и выводу dry-run."
 category: Reference
 tags:
   - ai-agents
@@ -10,222 +8,125 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ru
-sourceHash: "fa5406e6f4dcdd08"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
-Все команды `rdc` выводят структурированный JSON. Результат можно передать в скрипт или напрямую в агент.
+Любая команда `rdc` может вывести результат в виде одного JSON-конверта, поэтому скрипт или ИИ-агент разбирает фиксированную структуру, а не текст. Вывод переключается на JSON сам, когда `rdc` запускается без терминала (в конвейере, в подоболочке или порождённый агентом). Добавьте `--output json` (или `-o json`), чтобы включить его принудительно.
 
-## Включение JSON-вывода
-
-### Явный флаг
-
-```bash
-rdc machine status prod-1 --output json
-rdc machine status prod-1 -o json
-```
-
-### Автоопределение
-
-Когда `rdc` запускается в не-TTY среде (конвейер, подоболочка или запуск AI-агентом), вывод автоматически переключается на JSON. Флаг не требуется.
-
-```bash
-# Produces JSON automatically
-result=$(rdc machine status prod-1)
-```
-
-## JSON-конверт
-
-Каждый JSON-ответ использует единообразный конверт:
+## Конверт
 
 ```json
 {
   "success": true,
-  "command": "machine query",
-  "data": {
-    "name": "prod-1",
-    "status": "running",
-    "repositories": []
-  },
+  "command": "machine status",
+  "data": { "name": "prod-1" },
   "errors": null,
   "warnings": [],
-  "metrics": {
-    "duration_ms": 142
-  }
+  "metrics": { "duration_ms": 142 }
 }
 ```
 
 | Поле | Тип | Описание |
 |-------|------|-------------|
-| `success` | `boolean` | Успешно ли завершилась команда |
-| `command` | `string` | Полный путь команды (например, `"machine query"`, `"repo up"`) |
-| `data` | `object \| array \| null` | Полезная нагрузка команды при успехе, `null` при ошибке |
-| `errors` | `array \| null` | Объекты ошибок при сбое, `null` при успехе |
-| `warnings` | `string[]` | Некритичные предупреждения, собранные при выполнении |
-| `metrics` | `object` | Метаданные выполнения |
+| `success` | boolean | Завершилась ли команда |
+| `command` | string | Полный путь команды, например `repo up` |
+| `data` | object, array или null | Полезные данные при успехе, `null` при ошибке |
+| `errors` | array или null | Объекты ошибок при сбое, `null` при успехе |
+| `warnings` | string[] | Некритичные предупреждения |
+| `metrics` | object | Метаданные выполнения, например `duration_ms` |
 
-## Ответы с ошибками
+Чтобы сократить расход токенов, ограничьте данные выбранными ключами через `--fields`:
 
-Неуспешные команды возвращают структурированные ошибки с подсказками по восстановлению:
-
-```json
-{
-  "success": false,
-  "command": "machine query",
-  "data": null,
-  "errors": [
-    {
-      "code": "NOT_FOUND",
-      "message": "Machine \"prod-2\" not found",
-      "retryable": false,
-      "guidance": "Verify the resource name with \"rdc machine status\" or \"rdc repo list\""
-    }
-  ],
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 12
-  }
-}
+```bash
+rdc machine status prod-1 --containers -o json --fields name,status,repository
 ```
 
-### Поля ошибок
+## Ошибки
+
+Неудавшаяся команда возвращает `success: false`, `data: null` и один или несколько объектов ошибок.
 
 | Поле | Тип | Описание |
 |-------|------|-------------|
-| `code` | `string` | Машиночитаемый код ошибки (полный перечень см. в константах `ERROR_CODES`) |
-| `message` | `string` | Описание, понятное человеку |
-| `retryable` | `boolean` | Может ли повторная попытка той же команды быть успешной |
-| `guidance` | `string` | Произвольная подсказка (устаревшее поле. Для структурированных данных о действии используйте `next`) |
-| `next` | `object?` | Структурированная подсказка о следующем действии (если присутствует). См. ниже |
+| `code` | string | Стабильный машиночитаемый код, например `NOT_FOUND` |
+| `message` | string | Описание для человека |
+| `retryable` | boolean | Может ли та же команда выполниться при повторе |
+| `guidance` | string | Свободная подсказка (устаревшее; предпочитайте `next`) |
+| `next` | object | Структурированная подсказка следующего действия, есть только у ошибок с определённым способом восстановления |
 
-### Структурированные подсказки для действий `next`
+Повторять можно только `NETWORK_ERROR`, `RATE_LIMITED` и `API_ERROR`, а также `REDIACC_RATE_LIMITED` размещённого MCP-сервера через число секунд, указанное в его сообщении. Ошибки аутентификации, «не найдено» и неверных аргументов сначала требуют исправления.
 
-Для ряда важных кодов ошибок, таких как `PRECONDITION_MISMATCH`, ошибка содержит поле `next` с точными командами, которые следует предложить пользователю. Это поле есть не у каждого кода ошибки -- только у тех, для которых определён путь восстановления. **Агентам следует передавать `next.options[].run` пользователю дословно, не составляя команды самостоятельно.** Это исключает ситуацию, когда агент придумывает несуществующую команду. Такое случается чаще, чем кажется.
+### Коды вызовов инструментов MCP
+
+Результат инструмента MCP несёт тот же код ошибки в `structuredContent.code`. Помимо кодов контракта CLI, слой MCP выдаёт пять собственных, а размещённый сервер добавляет `REDIACC_RATE_LIMITED`.
+
+| Код | Значение |
+|-----|----------|
+| `REDIACC_GRANT_EXPIRED` | Срок действия разрешения истёк. В результате есть `reauthUrl` для получения нового. |
+| `REDIACC_GRANT_REVOKED` | Разрешение отозвано в аккаунте. |
+| `REDIACC_KEY_ROTATED` | Ключ конфигурации сменили после создания разрешения, поэтому его нужно авторизовать заново. |
+| `POLICY_DENIED` | Явное согласие или потолок политики организации не позволяет использовать этот инструмент. |
+| `NEEDS_CONFIRMATION` | Перед выполнением вызова нужно подтверждение пользователя. |
+| `REDIACC_RATE_LIMITED` | Больше 60 вызовов в минуту или больше 5 одновременных для одного разрешения. В сообщении указано, сколько секунд подождать. |
+
+Исполнитель, выполняющий команду с изменением конфигурации, может также ответить `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` или `AUDIT_UNAVAILABLE`, а на сессию, которую исполнитель потерял, он отвечает `EXECUTOR_SESSION_UNKNOWN`. См. [Прокси и исполнитель](/ru/docs/proxy-and-executor).
+
+### Структурированные подсказки следующих действий
+
+Для ошибок вроде `PRECONDITION_MISMATCH` поле `next` перечисляет точные команды, которые стоит предложить пользователю. Агент передаёт `next.options[].run` дословно и никогда не придумывает собственную команду.
 
 ```json
 {
   "errors": [{
     "code": "PRECONDITION_MISMATCH",
-    "message": "--current digest mismatch (expected 3264f8ee…, got 611dfd8a…)",
+    "message": "--current digest mismatch",
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        {
-          "description": "Re-read current digest, then retry with --current",
-          "run": "rdc repo secret get mail --key STRIPE_KEY"
-        },
-        {
-          "description": "Skip the precondition (rotation, audited)",
-          "run": "rdc repo secret set mail --key STRIPE_KEY --value <new> --mode file --rotate-secret"
-        }
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
+          "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }
   }]
 }
 ```
 
-Схема:
+`next.summary` это решение в одну строку, `next.options[]` содержит альтернативы, а у каждой есть `description` и команда `run`.
 
-| Поле | Тип | Описание |
-|-------|------|-------------|
-| `next.summary` | `string` | Краткое описание того, что нужно решить пользователю |
-| `next.options[]` | `array` | Конкретные действия; каждый вариант является альтернативой на выбор |
-| `next.options[].description` | `string` | Описание варианта, понятное человеку |
-| `next.options[].run` | `string` | Точная команда CLI. Передавать пользователю дословно |
+### Подсказка о сбое и обратная связь
 
-### Подсказка при сбое и вариант отправки отзыва
+После неудачной команды (любой ненулевой код выхода, кроме ошибки использования) `rdc` выводит в stderr `Unexpected? rdc feedback report --last`. В выводе JSON тот же указатель добавляется в `next.options[]`. Подсказки нет для ошибок использования и для неудавшихся команд `rdc feedback`. Установка `REDIACC_FEEDBACK_HINT=0` отключает её.
 
-После неудачной команды (любой ненулевой код выхода, кроме ошибки использования) `rdc` выводит в stderr подсказку `Unexpected? rdc feedback report --last`. В JSON-выводе тот же указатель добавляется в `next.options[]` как вариант, запускающий `rdc feedback report --last`; ошибка без `next` получает его вместе с кратким описанием, спрашивающим, не был ли сбой неожиданным. Подсказки нет при ошибках использования, при сбоях команд `rdc feedback` и для запросов, обслуживаемых `rdc serve`. `REDIACC_FEEDBACK_HINT=0` отключает её.
+`rdc feedback report` выводит ровно то, что было бы отправлено. Ничего не отправляется, пока не передан `--yes` или человек не подтвердит.
 
-Команда report выводит ровно то, что будет отправлено. Без `--yes` агент получает этот предпросмотр и команду для отправки; ничего не уходит, пока не передан `--yes` или не подтвердит человек.
+## Dry run
 
-### Повторяемые ошибки
-
-Следующие типы ошибок помечены как `retryable: true`:
-
-- **NETWORK_ERROR**, сбой SSH-соединения или сети
-- **RATE_LIMITED**, слишком много запросов, подождите и повторите
-- **API_ERROR**, временный сбой бэкенда
-
-Неповторяемые ошибки (аутентификация, не найдено, недопустимые аргументы) требуют корректирующих действий перед повторной попыткой.
-
-## Фильтрация вывода
-
-Используйте `--fields` для ограничения вывода определёнными ключами и сокращения потребления токенов:
-
-```bash
-rdc machine status prod-1 --containers -o json --fields name,status,repository
-```
-
-## Вывод пробного запуска
-
-Деструктивные команды поддерживают `--dry-run` для предварительного просмотра:
+Эти команды принимают `--dry-run` и сообщают, что произошло бы, с `"dryRun": true` в `data`: `repo up`, `repo down`, `repo delete`, `repo sync upload` и `repo sync download`. Остальные команды, принимающие его, перечислены в `rdc <command> --help`.
 
 ```bash
 rdc repo delete mail@prod-1 --dry-run -o json
 ```
 
-```json
-{
-  "success": true,
-  "command": "repo delete",
-  "data": {
-    "dryRun": true,
-    "repository": "mail",
-    "machine": "prod-1",
-    "guid": "a1b2c3d4-..."
-  },
-  "errors": null,
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 8
-  }
-}
-```
-
-Команды с поддержкой `--dry-run`: `repo up`, `repo down`, `repo delete`, `snapshot delete`, `sync upload`, `sync download`.
-
-## Примеры парсинга
-
-### Shell (jq)
+## Разбор конверта
 
 ```bash
-status=$(rdc machine status prod-1 -o json | jq -r '.data.status')
+status=$(rdc machine status prod-1 -o json | jq -r '.data.name')
 ```
-
-### Python
 
 ```python
 import subprocess, json
 
-result = subprocess.run(
-    ["rdc", "machine", "query", "--name", "prod-1", "-o", "json"],
-    capture_output=True, text=True
-)
-envelope = json.loads(result.stdout)
-
-if envelope["success"]:
-    print(envelope["data"]["status"])
-else:
+out = subprocess.run(["rdc", "machine", "status", "prod-1", "-o", "json"],
+                     capture_output=True, text=True).stdout
+envelope = json.loads(out)
+if not envelope["success"]:
     error = envelope["errors"][0]
-    if error["retryable"]:
-        # retry logic
-        pass
-    else:
-        print(f"Error: {error['message']}")
-        print(f"Fix: {error['guidance']}")
+    print(error["message"], error["retryable"])
 ```
 
-### Node.js
+## Связанные материалы
 
-```javascript
-import { execFileSync } from 'child_process';
-
-const raw = execFileSync('rdc', ['machine', 'query', '--name', 'prod-1', '-o', 'json'], { encoding: 'utf-8' });
-const { success, data, errors } = JSON.parse(raw);
-
-if (!success) {
-  const { message, retryable, guidance } = errors[0];
-  throw new Error(`${message} (retryable: ${retryable}, fix: ${guidance})`);
-}
-```
+- [Безопасность ИИ-агентов](/ru/docs/ai-agents-safety)
+- [Шаблон AGENTS.md](/ru/docs/agents-md-template)
+- [Настройка сервера MCP](/ru/docs/ai-agents-mcp)
+- [Удалённый сервер MCP](/ru/docs/ai-agents-mcp-remote)

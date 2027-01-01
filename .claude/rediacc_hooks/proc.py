@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reading the process table, for the two guards that refuse to corrupt a running script.
 
-WHO NEEDS THIS. `block-bash-write-to-running-script.sh` and `block-edit-of-running-script.sh` cover the two doors -- Bash and Edit -- onto the same failure: bash reads a script LAZILY, by byte offset, so rewriting it mid-run makes the interpreter resume at its old offset inside the new bytes and die parsing mid-token, naming an INNOCENT line while `bash -n` on that same file stays
+WHO NEEDS THIS. `block_bash_write_to_running_script.py` and `block_edit_of_running_script.py` cover the two doors -- Bash and Edit -- onto the same failure: bash reads a script LAZILY, by byte offset, so rewriting it mid-run makes the interpreter resume at its old offset inside the new bytes and die parsing mid-token, naming an INNOCENT line while `bash -n` on that same file stays
 clean. Documented at docs/agent-reference/TRAPS.md, hit three times on 2026-08-26/27 and again on 2026-08-09.
 
 Both guards answer the same question three ways, and this module is those three reads with nothing else attached:
@@ -160,7 +160,7 @@ class _PsBackend:
         # `=` suppressing the header.
         comms = self._run(["ps", "-Awwo", "pid=,comm="])
         args = self._run(["ps", "-Awwo", "pid=,args="])
-        table = {}
+        table: dict[int, list] = {}
         for line in comms.splitlines():
             pid, _, name = line.strip().partition(" ")
             if pid.isdigit():
@@ -192,9 +192,12 @@ class _PsBackend:
     @staticmethod
     def _run(argv):
         try:
-            proc = subprocess.run(argv, capture_output=True, check=False)
+            # Bounded (#1198cd5a): a `ps` that hangs is a question with no answer, never a hook that waits for ever.
+            proc = subprocess.run(argv, capture_output=True, check=False, timeout=15)
         except OSError as exc:
             raise ProcError("cannot run %s: %s" % (argv[0], exc)) from exc
+        except subprocess.TimeoutExpired as exc:
+            raise ProcError("%s did not answer within 15s" % " ".join(argv)) from exc
         if proc.returncode != 0:
             raise ProcError("%s exited %d" % (" ".join(argv), proc.returncode))
         return proc.stdout.decode("utf-8", "surrogateescape")

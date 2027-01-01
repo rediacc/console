@@ -1,0 +1,102 @@
+/* The guide "How to start as a small business". The page frame is careers.css; logical properties only. */
+
+.bg-body {
+  max-width: var(--container-md);
+  margin: 0 auto;
+}
+
+.bg-notice {
+  margin: 0 0 var(--space-12);
+  padding: var(--space-6);
+  border: 2px solid var(--color-brand-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-alt);
+}
+
+.cw-section .bg-notice h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-xl);
+  text-align: start;
+}
+
+.bg-notice ul {
+  margin: 0;
+  padding-inline-start: var(--space-6);
+}
+
+.bg-notice li {
+  margin-block: var(--space-2);
+}
+
+.bg-office {
+  margin-inline-end: var(--space-3);
+  font-weight: var(--font-weight-semibold);
+}
+
+.bg-checked {
+  margin: var(--space-4) 0 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.bg-point {
+  margin-block: 0 var(--space-10);
+}
+
+.cw-section .bg-point h2,
+.cw-section h2.bg-heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-2xl);
+  text-align: start;
+}
+
+.bg-point h3 {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.bg-point p {
+  margin: 0 0 var(--space-3);
+}
+
+.bg-unconfirmed {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.bg-links {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.bg-links a {
+  overflow-wrap: anywhere;
+}
+
+.bg-general {
+  margin-block: 0 var(--space-10);
+  padding-inline-start: var(--space-6);
+}
+
+.bg-general li {
+  margin-block: var(--space-2);
+}
+
+.bg-countries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+
+.bg-countries a {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}

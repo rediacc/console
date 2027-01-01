@@ -1,0 +1,706 @@
+{
+  "backup browse": {
+    "purpose": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
+    "for": ["what files are in the backup", "browse a backup snapshot"],
+    "notFor": [],
+    "questions": [
+      "what files are in the backup",
+      "browse a backup snapshot",
+      "list files inside a snapshot",
+      "look inside a stored backup",
+      "show the files a repo contains"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.browse.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
+    }
+  },
+  "backup cancel": {
+    "purpose": "Cancels a backup that is currently running on a remote machine.",
+    "for": ["stop the running backup", "cancel the backup"],
+    "notFor": [],
+    "questions": [
+      "stop the running backup",
+      "cancel the backup",
+      "abort a backup in progress",
+      "kill the backup job on the machine",
+      "a backup was started by mistake, stop it"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Cancels a backup that is currently running on a remote machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.cancel.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
+    }
+  },
+  "backup check": {
+    "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
+    "for": ["can the backup be opened", "test that a snapshot is restorable"],
+    "notFor": [],
+    "questions": [
+      "can the backup be opened",
+      "test that a snapshot is restorable",
+      "prove the backup passphrase works",
+      "check a stored snapshot",
+      "verify this backup can be restored"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-check.ts",
+        "symbol": "commands.backup.check.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "c3922cfc18782a05bf211ee3fb7c86ceedd10c07df3f39d68d8e18d74636777f"
+    }
+  },
+  "backup immutability show": {
+    "purpose": "Shows the delayed deletion window currently in force for stored backups.",
+    "for": ["how long before a backup delete takes effect", "show the immutability window"],
+    "notFor": [],
+    "questions": [
+      "how long before a backup delete takes effect",
+      "show the immutability window",
+      "what is the delayed delete period",
+      "is the backup protected from deletion",
+      "show backup deletion delay"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the delayed deletion window currently in force for stored backups.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-immutability.ts",
+        "symbol": "commands.backup.immutability.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1228",
+      "at": "2026-12-28",
+      "sourceHash": "2c28fafd8a6889ed34588956ac8426bbff9032b059bb8ed2e6137cce8bace19c"
+    }
+  },
+  "backup list": {
+    "purpose": "Lists the backup artifacts that exist on a machine.",
+    "for": ["what backups exist", "list backups on a machine"],
+    "notFor": [
+      {
+        "use": "backup manifests",
+        "when": "the snapshots in the cloud backup store are wanted, not the files that lie on one machine"
+      }
+    ],
+    "questions": [
+      "what backups exist",
+      "list backups on a machine",
+      "show the backup artifacts",
+      "which backups exist",
+      "what can be restored from"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the backup artifacts that exist on a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup.ts",
+        "symbol": "commands.backup.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "6fa06c6dd1633adfbe693ac9a3e314aa3c6bcef8bd0427cb77151041e9e0c64a"
+    }
+  },
+  "backup manifests": {
+    "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
+    "for": ["show backup manifests", "list snapshot manifests"],
+    "notFor": [],
+    "questions": [
+      "show backup manifests",
+      "list snapshot manifests",
+      "which snapshots are recorded on the server",
+      "what snapshots does the server know",
+      "list recorded backup snapshots"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.manifests.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
+    }
+  },
+  "backup reconcile": {
+    "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
+    "for": ["fix the backup storage numbers", "the stored bytes ledger is wrong"],
+    "notFor": [],
+    "questions": [
+      "fix the backup storage numbers",
+      "the stored bytes ledger is wrong",
+      "reconcile backup usage with the store",
+      "backup usage does not match the store",
+      "reset the stored bytes ledger"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-reconcile.ts",
+        "symbol": "commands.backup.reconcile.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "2709e50c8707487d3d574beeaf7258e819498bf534eb1f6e2b7b112c8e461180"
+    }
+  },
+  "backup repair": {
+    "purpose": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
+    "for": ["the backup store lost data", "repair a damaged backup"],
+    "notFor": [],
+    "questions": [
+      "the backup store lost data",
+      "repair a damaged backup",
+      "re-upload missing backup data",
+      "fix corrupted data in the backup store",
+      "backup verify found damage, repair it"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-repair.ts",
+        "symbol": "commands.backup.repair.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "358d6f81bcc40b38d7dc53f54a20fb54f33fcc444b8e31324226461bf65c12c4"
+    }
+  },
+  "backup restore": {
+    "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag. Refused when it would put an app and its forks in two places.",
+    "for": [
+      "restore the backup",
+      "bring a backup back as a repository",
+      "restore a single file from a backup"
+    ],
+    "notFor": [],
+    "questions": [
+      "restore the backup",
+      "bring a backup back as a repository",
+      "recover a repo from a snapshot",
+      "restore a backup onto another machine",
+      "rebuild a repo from its backup",
+      "get one deleted file back from a backup"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at), lineage fork holds its mailers and workers back. A bare name is the app; a fork is name:tag.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup.ts",
+        "symbol": "commands.backup.restore.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "6fa06c6dd1633adfbe693ac9a3e314aa3c6bcef8bd0427cb77151041e9e0c64a"
+    }
+  },
+  "backup retention preview": {
+    "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
+    "for": ["what would retention delete", "preview the next backup sweep"],
+    "notFor": [],
+    "questions": [
+      "what would retention delete",
+      "preview the next backup sweep",
+      "how much space will retention free",
+      "which snapshots will be pruned",
+      "dry run of backup retention"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-retention-commands.ts",
+        "symbol": "commands.backup.retention.preview.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1228",
+      "at": "2026-12-28",
+      "sourceHash": "be7169f6f64074d702ea97f74044697b2e1b70df2896ae9d7f74f35616c415a5"
+    }
+  },
+  "backup run": {
+    "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
+    "for": ["back up now", "run a backup immediately"],
+    "notFor": [],
+    "questions": [
+      "back up now",
+      "run a backup immediately",
+      "take a backup of the repo",
+      "start a backup right away",
+      "make a backup before changing something",
+      "secure a repository",
+      "save the data of an app"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.run.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
+    }
+  },
+  "backup schedule": {
+    "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
+    "for": ["install the backup schedule", "deploy scheduled backups to a machine"],
+    "notFor": [],
+    "questions": [
+      "install the backup schedule",
+      "deploy scheduled backups to a machine",
+      "turn on timed backups",
+      "push the backup timers to the server",
+      "make backups run automatically"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.schedule.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
+    }
+  },
+  "backup snapshot": {
+    "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
+    "for": ["upload a snapshot to the store", "take an incremental backup snapshot"],
+    "notFor": [],
+    "questions": [
+      "upload a snapshot to the store",
+      "take an incremental backup snapshot",
+      "snapshot to the backup store",
+      "push a snapshot of the repo to backup storage",
+      "create a store snapshot"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Uploads a backup snapshot: everything the first time, then only what changed.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage-snapshot.ts",
+        "symbol": "commands.backup.snapshot.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "7f2fe8b74822eee01b7734df463ac5992f462b9c67b86d684884bb6a80bc0a50"
+    }
+  },
+  "backup status": {
+    "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional. A connection with a limit gets no log lines of a strategy.",
+    "for": ["are the backups running", "show backup status"],
+    "notFor": [],
+    "questions": [
+      "are the backups running",
+      "show backup status",
+      "did the scheduled backup run",
+      "check the backup timers",
+      "what is the backup state on this machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.status.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "9dd3e4accbe82ac42a65de3f11e9c9381e8a643a33dba1c4fda4ab68ee9bed75"
+    }
+  },
+  "backup store key remove": {
+    "purpose": "Removes the delete key of one own backup store from the config. Backups go on. The key stays valid at the storage provider until it is deleted there. Only a person does it.",
+    "for": ["remove the delete key of an own bucket", "forget the clean-up key of a backup store"],
+    "notFor": [
+      {
+        "use": "provider remove",
+        "when": "the token of a cloud provider goes"
+      }
+    ],
+    "questions": [
+      "remove the delete key of our own bucket",
+      "forget the key of the backup store",
+      "take the clean-up key out of the config",
+      "delete the storage key from this config",
+      "drop the saved R2 token of a store"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes the delete key of an own backup store from the config. Only a person does it, in a terminal or in the web console with the passkey.",
+    "cliOnly": {
+      "reason": "A person has saved the key, and a person takes it away.",
+      "line": "rdc backup store key remove <store>"
+    },
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-store-key.ts",
+        "symbol": "commands.backup.store.key.remove.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "70e7d7bbcaaa4512c2c0e098081bcf2dead82f88a8ae7d30c0a3d10cbc01450b"
+    }
+  },
+  "backup store key set": {
+    "purpose": "Saves the key that can delete in a backup store of the customer's own, in the config only. The account server never gets it. A person types it in a terminal, or gives it in the web console with the passkey; an AI is refused.",
+    "for": ["save the delete key of an own bucket", "let a clean-up delete in an own backup store"],
+    "notFor": [
+      {
+        "use": "provider add",
+        "when": "the token is for making machines at a cloud provider"
+      }
+    ],
+    "questions": [
+      "save the delete key of our own bucket",
+      "give the key that can delete old backups in our own storage",
+      "change the delete key of a backup store",
+      "add the Cloudflare token for the lock of our R2 bucket",
+      "where does the key for cleaning up our own storage go"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Saves the key that can delete in an own backup store. Only a person does it, in a terminal or in the web console with the passkey. Never ask for the key.",
+    "cliOnly": {
+      "reason": "The key can delete backups, so a person gives it, and it never passes through a chat.",
+      "line": "rdc backup store key set <store>"
+    },
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-store-key.ts",
+        "symbol": "commands.backup.store.key.set.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "70e7d7bbcaaa4512c2c0e098081bcf2dead82f88a8ae7d30c0a3d10cbc01450b"
+    }
+  },
+  "backup strategy bind": {
+    "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
+    "for": ["attach a backup strategy to a machine", "use this strategy on that machine"],
+    "notFor": [],
+    "questions": [
+      "attach a backup strategy to a machine",
+      "use this strategy on that machine",
+      "bind a strategy",
+      "apply a backup strategy to a server",
+      "make a machine follow a strategy"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.bind.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
+    }
+  },
+  "backup strategy list": {
+    "purpose": "Lists every backup strategy that is defined.",
+    "for": ["what backup strategies exist", "list backup strategies"],
+    "notFor": [],
+    "questions": [
+      "what backup strategies exist",
+      "list backup strategies",
+      "show the strategies",
+      "which strategies are configured",
+      "show all backup plans"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists every backup strategy that is defined.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
+    }
+  },
+  "backup strategy remove": {
+    "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
+    "for": ["delete a backup strategy", "remove a backup destination"],
+    "notFor": [],
+    "questions": [
+      "delete a backup strategy",
+      "remove a backup destination",
+      "drop this strategy",
+      "get rid of a backup plan",
+      "remove where backups are sent"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.remove.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
+    }
+  },
+  "backup strategy set": {
+    "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep of covered originals; two different rules for one app send neither, and a rule already on the server stays. A served request may not set it; an AI agent is judged for each repository it reaches, and the product AI may not widen it.",
+    "for": ["create a backup strategy", "change how often backups run"],
+    "notFor": [],
+    "questions": [
+      "create a backup strategy",
+      "change how often backups run",
+      "add a backup destination",
+      "update a strategy",
+      "set the backup retention"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, name:tag or name:*. retention deletes the rest; an AI agent may be refused it or more repositories. Differing rules send neither.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.set.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
+    }
+  },
+  "backup strategy show": {
+    "purpose": "Shows the details of one backup strategy.",
+    "for": ["show a backup strategy", "what does this strategy do"],
+    "notFor": [],
+    "questions": [
+      "show a backup strategy",
+      "what does this strategy do",
+      "display strategy details",
+      "how is this strategy configured",
+      "read the backup plan"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the details of one backup strategy.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
+    }
+  },
+  "backup strategy unbind": {
+    "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
+    "for": ["detach a strategy from a machine", "stop backups on this machine"],
+    "notFor": [],
+    "questions": [
+      "detach a strategy from a machine",
+      "stop backups on this machine",
+      "unbind a backup strategy",
+      "remove the strategy from the server",
+      "machine should no longer use this strategy"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.unbind.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
+    }
+  },
+  "backup toc-key sync": {
+    "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
+    "for": ["install the listing key", "sync the table of contents key"],
+    "notFor": [],
+    "questions": [
+      "install the listing key",
+      "sync the table of contents key",
+      "backup browse cannot list files, fix the key",
+      "replace the repo listing key",
+      "push the toc key to the machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Installs a repository's listing key on its machine, or replaces a different one.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-toc-key.ts",
+        "symbol": "commands.backup.tocKey.sync.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "c69aefab9392a0ed8cf3ae3d4ade5668d126d399505466db37f8b45a787f8fc4"
+    }
+  },
+  "backup undelete": {
+    "purpose": "Cancels a delayed snapshot delete before it takes effect.",
+    "for": ["undo a snapshot delete", "a snapshot was deleted by mistake"],
+    "notFor": [],
+    "questions": [
+      "undo a snapshot delete",
+      "a snapshot was deleted by mistake",
+      "cancel a pending backup deletion",
+      "recover a snapshot marked for deletion",
+      "stop the delayed delete"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Cancels a delayed snapshot delete before it takes effect.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-immutability.ts",
+        "symbol": "commands.backup.undelete.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1228",
+      "at": "2026-12-28",
+      "sourceHash": "2c28fafd8a6889ed34588956ac8426bbff9032b059bb8ed2e6137cce8bace19c"
+    }
+  },
+  "backup usage": {
+    "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
+    "for": ["how much backup space is in use", "show the backup quota"],
+    "notFor": [],
+    "questions": [
+      "how much backup space is in use",
+      "show the backup quota",
+      "backup storage usage per repo",
+      "is the backup limit near",
+      "how big are the backups"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows backup storage quota, stored bytes and the usage of each repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.usage.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
+    }
+  },
+  "backup verify": {
+    "purpose": "Verifies a repository's backup anchor against the backup store.",
+    "for": ["verify the backups", "is the backup intact"],
+    "notFor": [],
+    "questions": [
+      "verify the backups",
+      "is the backup intact",
+      "check the anchor against the store",
+      "is all backup data present",
+      "validate backup integrity"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Verifies a repository's backup anchor against the backup store.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.verify.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "3a44038f647ac6a6cd53256285e769be0f388244bd818f0c78310f4483ebb129"
+    }
+  }
+}

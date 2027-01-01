@@ -1,0 +1,80 @@
+{
+  "command": "cluster scale",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "provision-members",
+      "titleKey": "console.animations.cmd.cluster-scale.steps.provision-members.title",
+      "detailKey": "console.animations.cmd.cluster-scale.steps.provision-members.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "join-or-drain",
+      "titleKey": "console.animations.cmd.cluster-scale.steps.join-or-drain.title",
+      "detailKey": "console.animations.cmd.cluster-scale.steps.join-or-drain.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "record-pool-count",
+      "titleKey": "console.animations.cmd.cluster-scale.steps.record-pool-count.title",
+      "detailKey": "console.animations.cmd.cluster-scale.steps.record-pool-count.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "pool": {
+      "from": "args",
+      "path": "pool",
+      "required": true
+    },
+    "count": {
+      "from": "args",
+      "path": "count",
+      "required": true
+    },
+    "currentCount": {
+      "from": "config",
+      "path": "clusters.<cluster>.pools[].count"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-scale.end.succeeded",
+      "next": "cluster status {cluster}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-scale.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the verb is a client-side chain of renet jobs, and no renet cluster function (kube.go, ceph.go, datastore.go) uses the StepTimer.",
+    "Scale-up provisions KVM members locally then dispatches kube_join per node; scale-down dispatches kube_prep_fork and kube_node_remove per node. Cloud scale-up is refused (cluster-provision.ts:88).",
+    "Only k8s-agent pools scale; ceph and other roles throw (cluster-provision.ts:441-448).",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103).",
+    "plans-machine.ts lists steps (updateClusterRecord, removeClusterMembers, recordClusterAudit) for this verb that scaleCluster never plans."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-provision.ts:427",
+      "packages/cli/src/services/cluster/cluster-provision.ts:461",
+      "packages/cli/src/services/cluster/cluster-provision.ts:463",
+      "packages/cli/src/services/cluster/cluster-kube.ts:428",
+      "packages/cli/src/services/cluster/cluster-kube.ts:446",
+      "packages/cli/src/services/cluster/cluster-provision.ts:474"
+    ]
+  }
+}

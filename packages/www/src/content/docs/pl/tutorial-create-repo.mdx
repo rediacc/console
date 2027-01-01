@@ -1,0 +1,52 @@
+---
+title: "Tworzenie pierwszego repozytorium"
+description: "Utwórz zaszyfrowane repozytorium na swoim serwerze i otwórz je w VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: pl
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: tworzenie pierwszego repozytorium](/assets/tutorials/tutorial-create-repo.cast)
+
+# Tworzenie pierwszego repozytorium
+
+Repozytorium Rediacc to jeden zaszyfrowany plik na twoim serwerze. Zamontuj go, a dostaniesz folder z własnym demonem Docker i własnymi danymi aplikacji, odcięty od wszystkiego innego na maszynie.
+
+Pomyśl o nim jak o pendrivie dla produkcji: w spoczynku plik, w działaniu serwer.
+
+## Plik na dysku, środowisko po zamontowaniu
+
+![Zaszyfrowany plik montuje się jako izolowany folder](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Na dysku jest zaszyfrowany własnym kluczem. Po zamontowaniu dostajesz:
+
+- Osobnego demona Docker (oddzielnego od demona hosta)
+- Dane aplikacji wewnątrz zaszyfrowanego woluminu
+- Własne adresy IP, które z niczym innym na maszynie nie kolidują
+
+Repozytoria dają się przenosić. Skopiuj je między maszynami, zrób kopię zapasową lub utwórz fork (forki powstają niemal natychmiast i w stałym czasie, fork repozytorium 100 GB powstaje tak samo szybko jak fork repozytorium 1 GB). Każde repozytorium jest odcięte od wszystkich innych na tym samym serwerze. O tę izolację właśnie chodzi.
+
+## Utwórz repozytorium
+
+<TutorialStep number={1} />
+
+To polecenie tworzy zaszyfrowane repozytorium o rozmiarze 2 GB i je montuje. Sprawdź:
+
+<TutorialStep number={2} />
+
+## Otwórz w VS Code
+
+<TutorialStep number={3} />
+
+VS Code otwiera się wewnątrz repozytorium przez SSH. Obszar roboczy jest na początku celowo pusty. Wszystko, co tu utworzysz, znajduje się w zaszyfrowanym woluminie i jest niewidoczne dla pozostałych repozytoriów na maszynie.
+
+---
+
+Dalej: [Wdróż pierwszą aplikację](/pl/docs/tutorial-deploy-app).

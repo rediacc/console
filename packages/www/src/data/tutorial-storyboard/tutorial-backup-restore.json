@@ -68,7 +68,7 @@
       "narrationRole": "step",
       "card": {
         "command": "rdc backup restore",
-        "commandFull": "rdc backup restore my-app@machine-12 --as my-app-restored --machine machine-12 --yes"
+        "commandFull": "rdc backup restore my-app@machine-12 --as my-app-restored --machine machine-12 --lineage original --yes"
       }
     },
     {

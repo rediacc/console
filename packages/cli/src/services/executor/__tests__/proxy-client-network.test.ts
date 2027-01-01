@@ -11,7 +11,7 @@ import { ProxyClient } from '../proxy-client.js';
 
 function client(fetchImpl: typeof fetch, timeoutMs = 50): ProxyClient {
   return new ProxyClient({
-    baseUrl: 'http://executor.test:8080',
+    baseUrl: 'https://executor.test:8080',
     getToken: () => Promise.resolve('rdt_x'),
     contractVersion: 'y',
     fetchImpl,

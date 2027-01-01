@@ -1,0 +1,61 @@
+{
+  "deleted": [
+    {
+      "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "shop",
+      "datastore": "/mnt/rediacc",
+      "size": 44023414784,
+      "deletedAt": "2026-12-25T20:15:00Z",
+      "until": "2027-01-01T20:15:00Z",
+      "earliestEnd": "2027-01-03T09:15:00Z",
+      "runs": 12,
+      "runsNeeded": 168,
+      "step": "aside",
+      "reason": "approval-7f3a",
+      "movedTo": null,
+      "move": null,
+      "endless": false,
+      "livesHere": false,
+      "livesHereText": null,
+      "lastWriteHere": null,
+      "lastWriteAside": null,
+      "problem": null,
+      "problemText": null,
+      "reservedPorts": [
+        {
+          "port": 25,
+          "protocol": "tcp"
+        }
+      ],
+      "reservedPortsText": "Reserved for shop while it can be brought back, ports of this machine: 25/tcp. Another app that wants one of them is served at a different port, and its next start names the command that gives it this one"
+    },
+    {
+      "guid": "22222222-2222-4222-8222-222222222222",
+      "name": null,
+      "datastore": "/mnt/rediacc-ds/tier1",
+      "size": 1073741824,
+      "deletedAt": null,
+      "until": null,
+      "earliestEnd": null,
+      "runs": null,
+      "runsNeeded": null,
+      "step": null,
+      "reason": null,
+      "movedTo": null,
+      "move": null,
+      "endless": false,
+      "livesHere": false,
+      "livesHereText": null,
+      "lastWriteHere": null,
+      "lastWriteAside": null,
+      "problem": "note_unreadable",
+      "problemText": "Its note cannot be read, so it stays until a person ends it.",
+      "reservedPorts": [],
+      "reservedPortsText": null
+    }
+  ],
+  "arriving": [],
+  "stopped": [],
+  "error": null,
+  "lives": null
+}

@@ -20,6 +20,7 @@ import _hookpath
 
 from rediacc_hooks import commit_policy as CP
 from rediacc_hooks.guards import _backup_push as BP
+from rediacc_hooks.guards import _harness
 
 HERE = pathlib.Path(__file__).resolve().parent
 DISPATCH = str(HERE.parent / "dispatch.py")
@@ -340,7 +341,7 @@ def run(command, root, gh, broken=False, pair=None):
         ]
     else:
         argv = [sys.executable, DISPATCH, STEM]
-    proc = subprocess.run(argv, input=payload, capture_output=True, text=True, check=False, env=env)
+    proc = _harness.run(argv, input=payload, capture_output=True, text=True, check=False, env=env)
     if broken and proc.returncode not in (0, 2):
         raise SystemExit("broken-copy runner crashed: %s" % proc.stderr[-800:])
     return proc.returncode != 0, proc.stderr
@@ -568,7 +569,7 @@ for name, deleted, want in GIT_CASES:
         print("    stderr: %s" % err.strip().splitlines()[:3])
 
 
-# A forced MOVE of an existing branch is not a creation. Git hands `reference-transaction` an all-zero old value for `git branch -f <existing> <sha>` exactly as for a new branch (measured, git 2.53, 2026-10-20), and on 2026-10-20 /branch-rebase's `git branch -f 1020-1 <sha>` from a detached HEAD was refused as "creating branch `1020-1` from `(detached)`". The creation arm stays: a NEW branch cut from a detached HEAD is still refused, with the from-`main` message.
+# A forced MOVE of an existing branch is not a creation. Git hands `reference-transaction` an all-zero old value for `git branch -f <existing> <sha>` exactly as for a new branch (measured, git 2.53, 2026-10-20), and on 2026-10-20 /r-rebase's `git branch -f 1020-1 <sha>` from a detached HEAD was refused as "creating branch `1020-1` from `(detached)`". The creation arm stays: a NEW branch cut from a detached HEAD is still refused, with the from-`main` message.
 def detached_world(existing):
     repo = make_repo("main", extra=(NEXT,) if existing else ())
     git(repo, "commit", "-q", "--allow-empty", "-m", "second")

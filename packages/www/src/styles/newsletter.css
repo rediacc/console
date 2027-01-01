@@ -109,6 +109,9 @@
 
 .newsletter-inline .newsletter-heading {
   font-size: var(--font-size-lg);
+  /* Under a blog post the box sits inside the article, whose h2 has a line under it. */
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 /* ─── Variant: Page ──────────────────────────────────────────────── */

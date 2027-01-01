@@ -1,25 +1,6 @@
 /**
- * CLI i18n module
- *
- * Provides internationalization support for the CLI.
- * Language preference is stored in context config (platform config dir).
- *
- * Usage:
- *   import { t, initI18n, changeLanguage } from './i18n/index.js';
- *
- *   // Initialize on startup
- *   await initI18n('en');
- *
- *   // Use translations
- *   outputService.success(t('auth.loginSuccess', { context: 'default' }));
- *
- *   // Change language
- *   await changeLanguage('de');
+ * The texts of rdc. They are English: `t('auth.loginSuccess')` reads locales/en/cli.json.
+ * The texts by which a person agrees to something are translated and come from `consentText` in consent.ts.
  */
 
-export {
-  changeLanguage,
-  initI18n,
-  SUPPORTED_LANGUAGES,
-  t,
-} from './config.js';
+export { t } from './config.js';

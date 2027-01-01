@@ -45,6 +45,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import {
   baselineAdditions,
   renderRefusal,
@@ -261,14 +262,7 @@ export function inlineStyleBlocks(source: string): { css: string; line: number }
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
   const scan = (css: string, file = 'f.css') =>
     declarationBlocks(css).flatMap((b) => judgeBlock(b, file));
 
@@ -383,11 +377,7 @@ function selftest(): boolean {
   // THE SHRINK-ONLY COMPOSITION RULE, shared with every other baselined gate here.
   for (const c of sharedSelftestCases()) check(c.name, c.ok, c.detail ?? '');
 
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return controlsPass(cases);
 }
 
 function main(): void {

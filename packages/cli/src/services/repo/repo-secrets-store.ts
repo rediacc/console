@@ -11,6 +11,7 @@
  * just touch the in-memory map and persist via setRepositories.
  */
 
+import { type SecretForkPolicy, secretForkPolicy } from '@rediacc/shared/config-schema';
 import type { RepositoryConfig, SecretEntry, SecretMode } from '../../types/index.js';
 
 interface ResourceStateLike {
@@ -26,13 +27,17 @@ export function readRepositorySecret(
   return repo?.secrets?.[key];
 }
 
-/** Return secret keys + modes (never values), sorted alphabetically. */
+/** Return secret keys, modes and fork policies (never values), sorted alphabetically. */
 export function listRepositorySecretKeyModes(
   repo: RepositoryConfig | undefined
-): { key: string; mode: SecretMode }[] {
+): { key: string; mode: SecretMode; fork: SecretForkPolicy }[] {
   if (!repo?.secrets) return [];
   return Object.entries(repo.secrets)
-    .map(([key, entry]) => ({ key, mode: entry.mode }))
+    .map(([key, entry]) => ({
+      key,
+      mode: entry.mode,
+      fork: secretForkPolicy(entry),
+    }))
     .sort((a, b) => a.key.localeCompare(b.key));
 }
 

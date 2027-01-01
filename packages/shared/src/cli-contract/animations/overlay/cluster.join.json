@@ -1,0 +1,78 @@
+{
+  "command": "cluster join",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "join-node",
+      "titleKey": "console.animations.cmd.cluster-join.steps.join-node.title",
+      "detailKey": "console.animations.cmd.cluster-join.steps.join-node.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "record-membership",
+      "titleKey": "console.animations.cmd.cluster-join.steps.record-membership.title",
+      "emits": [],
+      "internal": ["updateMachineCluster"]
+    },
+    {
+      "id": "record-audit",
+      "titleKey": "console.animations.cmd.cluster-join.steps.record-audit.title",
+      "emits": [],
+      "internal": ["recordClusterAudit"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "controlNode": {
+      "from": "config",
+      "path": "clusters.<cluster>.pools"
+    },
+    "networkId": {
+      "from": "config",
+      "path": "machines.<machine>.networkId"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-join.end.succeeded",
+      "next": "cluster status {cluster}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-join.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "cluster evict {machine}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.cluster-join.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "The cluster_join job (renet cluster_join.go) emits no step events; only the two CLI ticket steps are real keys.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-membership.ts:112",
+      "packages/cli/src/services/cluster/cluster-membership.ts:129",
+      "packages/cli/src/services/cluster/cluster-membership.ts:134",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:331",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:362",
+      "private/renet/pkg/functions/commands/cluster_join.go:22"
+    ]
+  }
+}

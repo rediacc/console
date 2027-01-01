@@ -1,7 +1,7 @@
 /**
  * The job attributes of the command span (PLAN-detached-jobs Design 13).
  *
- * One call per job writes `rediacc.job.id`, `rediacc.job.function` and
+ * One call per job writes `rediacc.job.function` and
  * `rediacc.job.follow`, and adds `rediacc.job.outcome` once the run's result is
  * known, and `rediacc.job.start_latency_ms` (from the start of the call, which
  * includes the connection, to the first event). `rediacc.job.polls` is written
@@ -27,7 +27,6 @@ export interface JobSpanInput {
 /** The span attributes for one job, with every unknown left out. */
 export function jobSpanAttributes(input: JobSpanInput): Record<string, string | number> {
   return {
-    ...(input.jobId ? { 'rediacc.job.id': input.jobId } : {}),
     ...(input.function ? { 'rediacc.job.function': input.function } : {}),
     'rediacc.job.follow': input.follow,
     ...(input.outcome ? { 'rediacc.job.outcome': input.outcome } : {}),

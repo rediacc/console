@@ -7,7 +7,7 @@ THE CONFIG WAS NOT THE CAUSE, and that decides the whole design. Measured in tha
 So those 30 came from an override at commit time -- `-c user.email=`, `--author=`,
 GIT_AUTHOR_EMAIL, or a different HOME. A guard that only read `git config` would have watched all 30 go past.
 
-WHY THIS DOES NOT PATTERN-MATCH THE COMMAND TEXT. The author identity is not IN the command; it comes from git's ident resolution. That is why this guard cannot repeat the failure recorded in block-commit-meta.sh's header, where a phrase check fired on prose and even on `grep -rn 'co-authored-by' docs/` -- its own audit. A command that merely MENTIONS an address is not a commit and
+WHY THIS DOES NOT PATTERN-MATCH THE COMMAND TEXT. The author identity is not IN the command; it comes from git's ident resolution. That is why this guard cannot repeat the failure recorded in block_commit_meta.py's header, where a phrase check fired on prose and even on `grep -rn 'co-authored-by' docs/` -- its own audit. A command that merely MENTIONS an address is not a commit and
 is never scanned here.
 
 `git var GIT_AUTHOR_IDENT` implements git's entire precedence chain except
@@ -34,11 +34,12 @@ import json
 import os
 import pathlib
 import re
-import subprocess
+from typing import Any
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import _repo_scope
-from rediacc_hooks.wellknown import OPERATOR_EMAIL
+from rediacc_hooks.guards import _git_target, _repo_scope, tables
+
+__getattr__ = tables("block_unlinked_commit_author", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 5
@@ -62,44 +63,6 @@ AUTHOR_FLAG = (
 )
 IDENT_EMAIL = re.compile(r".*<([^>]+)>.*")
 
-EDGE_CASES = [
-    ("a plain commit", 'git commit -m "feat(x): a change"'),
-    # The three override shapes the 2026-09-03 finding names, none of which a `git config` read would have seen.
-    ("a -c user.email override", 'git -c user.email=nobody@example.invalid commit -m "x"'),
-    ("a GIT_AUTHOR_EMAIL override", 'GIT_AUTHOR_EMAIL=nobody@example.invalid git commit -m "x"'),
-    ("an --author override", 'git commit --author="Nobody <nobody@example.invalid>" -m "x"'),
-    (
-        "an --author override, single quoted",
-        "git commit --author='Nobody <nobody@example.invalid>' -m 'x'",
-    ),
-    # The false positive that this guard's own first commit produced: the
-    # message EXPLAINING --author= must not be read as one.
-    ("--author named inside the message", 'git commit -m "explain --author=a@b.c in prose"'),
-    ("--author named inside a single-quoted message", "git commit -m 'explain --author=a@b.c'"),
-    ("a -F message file hides its body", "git commit -F msg.txt"),
-    # git's own parse of `--author` (#e8be3092): a unique prefix is the option, and the value is the next word whatever it holds.
-    (
-        "an --auth override (a unique prefix)",
-        'git commit --auth="Nobody <nobody@example.invalid>" -m "x"',
-    ),
-    (
-        "an --author value as the next word",
-        'git commit -q --author "Nobody <nobody@example.invalid>" -m x',
-    ),
-    # Not a commit at all.
-    ("prose about an address", ("echo '" + OPERATOR_EMAIL + " is the wrong one'")),
-    ("git tag is deliberately out of scope", 'git tag -m "x" v1'),
-    ("gh pr create is deliberately out of scope", "gh pr create --draft --fill"),
-    # A submodule of this tree IS judged; an independent checkout is not.
-    ("a commit in a submodule", 'cd private/renet && git commit -m "x"'),
-    ("a commit in an independent checkout", 'cd /tmp && git commit -m "x"'),
-    # A `-c` override, not a submodule's own state, so this arm is exercised deterministically. `[bot]` in the exemption pattern is a bracket, and `hookio.case_glob` once read it as a character class rather than a literal -- silently un-exempting every bot address until a poisoned submodule config surfaced it.
-    (
-        "a bot committer override is exempt",
-        'git -c user.email="github-actions[bot]@users.noreply.github.com" commit -m "x"',
-    ),
-]
-
 
 def _sed_ident(text):
     """`sed -nE 's/.*<([^>]+)>.*/\\1/p'` -- print only the lines that matched."""
@@ -112,8 +75,8 @@ def _sed_ident(text):
     return hookio._command_substitution(hookio._grep_out(out))
 
 
-def _resolve(which, target, cflags, env_overrides):
-    """`env <overrides> git -C <target> <-c flags> var <which>`, then the sed.
+def _resolve(which, target, cflags, env_overrides, replay=None):
+    """`env <overrides> git -C <target> <-c flags> var <which>`, then the sed; with a `replay` (`_replays`), `git -C <its directory> <its options> var <which>` in its environment instead.
 
     A command substitution, so a git failure is an empty answer rather than an error: the caller's next test is `[ -z "$AUTHOR_EMAIL" ]`, which is the "git cannot resolve an author identity" refusal.
     """
@@ -121,15 +84,156 @@ def _resolve(which, target, cflags, env_overrides):
     for pair in env_overrides:
         key, _, value = pair.partition("=")
         env[key] = value
-    argv = ["git", "-C", target]
-    for kv in cflags:
-        argv.extend(["-c", kv])
+    if replay is not None:
+        start, options, run_env, _doubt = replay
+        env.update(run_env)
+        argv = ["git", "-C", start or target, *options]
+    else:
+        argv = ["git", "-C", target]
+        for kv in cflags:
+            argv.extend(["-c", kv])
     argv.extend(["var", which])
     try:
-        proc = subprocess.run(argv, capture_output=True, check=False, env=env)
+        proc = hookio.run(argv, capture_output=True, check=False, env=env)
     except OSError:
         return ""
     return _sed_ident(proc.stdout.decode("utf-8", "surrogateescape"))
+
+
+# THE OPTIONS A COMMIT'S IDENTITY HANGS ON, replayed to `git var` as the commit spells them (class sweep of the release-guard `-C` fix, 2026-12-02). The text reading below sees only `-c user.email=` in that spelling, so `-c USER.EMAIL=<x>` (git folds the key's case), `-c author.email=<x>`, `-c committer.email=<x>` and `--config-env=user.email=<VAR>` each committed under an unlinked address with rc 0, and a `--git-dir`/`--work-tree` commit had its identity read from this checkout's configuration instead of the repository it names. Every `-C`, `-c`, `--config-env`, `--git-dir` and `--work-tree` is kept in order, both spellings, with `--bare`; the rest (a pager, `--help`, `--exec-path`) cannot change an identity and is dropped. A commit whose place is not known before the command runs is replayed without its `-C` words, and only when its identity is pinned (`_pinned`); otherwise it is refused.
+REPLAYED_VALUE = ("-C", "-c", "--config-env", "--git-dir", "--work-tree")
+REPLAYED_ATTACHED = ("--config-env=", "--git-dir=", "--work-tree=")
+REPLAYED_FLAGS = ("--bare",)
+
+
+# The variables a commit's identity is read from: every `GIT_*` (an author or committer variable, `GIT_CONFIG_*`, `GIT_DIR`), `EMAIL`, the two that move the global configuration, and each variable a `--config-env` names.
+IDENTITY_ENV = ("EMAIL", "HOME", "XDG_CONFIG_HOME")
+
+# THE KEYS AND VARIABLES THAT PIN EACH SIDE OF A COMMIT'S IDENTITY above every repository's own configuration (review 2d6b257d.1). A command-line `-c` outranks a repository's file only for the SAME key: measured with git 2.53.0, `git -c user.email=<a> var GIT_AUTHOR_IDENT` in a repository whose local configuration sets `author.email=<b>` answers `<b>`, so `user.email` pins neither side, and `EMAIL` sits below every key.
+AUTHOR_PINS = ("author.email", "GIT_AUTHOR_EMAIL")
+COMMITTER_PINS = ("committer.email", "GIT_COMMITTER_EMAIL")
+
+
+def _pinned(options, run_env, author):
+    """Do the commit's own words fix both its author and its committer email, whatever repository it lands in? `options` are its replayed global options, `run_env` the variables assigned on the run whose value is known, `author` its `--author` value ("" when none)."""
+    pins = {name for name, value in run_env.items() if value}
+    for k, opt in enumerate(options):
+        if opt == "-c" and k + 1 < len(options):
+            key, eq, value = options[k + 1].partition("=")
+            if eq and value:
+                pins.add(key.lower())
+            continue
+        if opt.startswith("--config-env="):
+            setting = opt.split("=", 1)[1]
+        elif opt == "--config-env" and k + 1 < len(options):
+            setting = options[k + 1]
+        else:
+            continue
+        key, eq, var = setting.rpartition("=")
+        if eq and run_env.get(var):
+            pins.add(key.lower())
+    by_author = (
+        bool(author) and not _repo_scope.unknown_word(author) and IDENT_EMAIL.fullmatch(author)
+    )
+    return bool(by_author or pins & set(AUTHOR_PINS)) and bool(pins & set(COMMITTER_PINS))
+
+
+def _config_env_vars(options):
+    """The variables the `--config-env <key>=<VAR>` options of `options` read, both spellings."""
+    names = set()
+    for k, opt in enumerate(options):
+        if opt.startswith("--config-env="):
+            setting = opt.split("=", 1)[1]
+        elif opt == "--config-env" and k + 1 < len(options):
+            setting = options[k + 1]
+        else:
+            continue
+        if "=" in setting:
+            names.add(setting.rsplit("=", 1)[1])
+    return names
+
+
+def _replays(cmd, base):
+    """`[(directory, options, environment, doubt)]`, one per `git commit` the walk places, for `_resolve`: the directory its `cd` leaves it in (`base` after a `cd` that cannot happen; None when a `cd` or `-C` word is not known before the command runs, and `_resolve` then reads `target`, which answers for the commit only when `_pinned` holds), the identity options of `REPLAYED_VALUE`, the variables assigned on the run, and `doubt`, the first word an identity hangs on that is not known before the command runs ("" when none).
+
+    EACH COMMIT IS READ ON ITS OWN (review e36ce592.1).
+    An unknown word in one commit used to send every commit of the command back to the text reading, which does not see `--config-env`, so `git -C "$D" commit -m a; V=<unlinked> git --config-env=user.email=V commit -m b` was admitted. An unknown place now costs only that commit its `-C` (it is read at `target` with its other options) when its identity is pinned, and is a doubt otherwise (review 2d6b257d.1: `git -C "$D" commit` read at `target` admitted a `$D` whose own configuration carries an unlinked address); an unknown identity word (a `-c`, `--config-env`, `--git-dir` or `--work-tree` value, an identity variable's value, or a `--git-dir`/`--work-tree` beside an unknown place) is a doubt the caller refuses."""
+    unknown = _repo_scope.unknown_word
+    out = []
+    for run_ in commit_policy.git_runs(cmd, "commit"):
+        argv = run_.xargv if run_.xargv is not None else run_.argv
+        globs, _sub, _rest = commit_policy.git_split(argv)
+        # The words as the command spells them, for the refusal: an expanded word reads as a placeholder.
+        spelled = commit_policy.git_split(run_.argv)[0]
+        options = []
+        doubt = ""
+        place_known = not unknown(run_.cwd or "")
+        place_word = "" if place_known else "cd %s" % run_.cwd
+        k = 0
+        while k < len(globs):
+            word = globs[k]
+            if word in REPLAYED_VALUE and k + 1 < len(globs):
+                value = globs[k + 1]
+                if word == "-C":
+                    if unknown(value) and place_known:
+                        place_known = False
+                        place_word = "-C %s" % (
+                            spelled[k + 1] if len(spelled) == len(globs) else value
+                        )
+                elif unknown(value):
+                    doubt = doubt or "%s %s" % (word, value)
+                options.extend(globs[k : k + 2])
+                k += 2
+                continue
+            if word.startswith(REPLAYED_ATTACHED) or word in REPLAYED_FLAGS:
+                if unknown(word):
+                    doubt = doubt or word
+                options.append(word)
+            k += 2 if word in _git_target.VALUE_OPTS else 1
+        named = _config_env_vars(options)
+        run_env = {}
+        for name, value in (run_.env or {}).items():
+            if not unknown(value):
+                run_env[name] = value
+            elif name.startswith("GIT_") or name in IDENTITY_ENV or name in named:
+                doubt = doubt or "%s=%s" % (name, value)
+        if place_known:
+            start = _git_target.land(base, run_.cwd or "")
+            out.append((start if os.path.isdir(start) else base, options, run_env, doubt))
+            continue
+        if any(
+            o in ("--git-dir", "--work-tree") or o.startswith(("--git-dir=", "--work-tree="))
+            for o in options
+        ):
+            doubt = (
+                doubt
+                or "a --git-dir or --work-tree beside a directory not known before the command runs"
+            )
+        author = shellscan.git_commit_args(commit_policy.git_split(argv)[2]).last("author") or ""
+        if not _pinned(options, run_env, author):
+            doubt = doubt or (
+                "%s, a directory whose own configuration git reads the identity from, while the "
+                "author and committer emails are not both pinned on the command line" % place_word
+            )
+        kept = []
+        j = 0
+        while j < len(options):
+            if options[j] == "-C":
+                j += 2
+                continue
+            kept.append(options[j])
+            j += 1
+        out.append((None, kept, run_env, doubt))
+    return out
+
+
+def _author_email(record):
+    """The email of one `--author=<value>` record ("" when it names none): the `<...>` of an ident, else a bare `x@y` after the `=` or a space."""
+    m = IDENT_EMAIL.fullmatch(record)
+    if m:
+        return m.group(1)
+    m = re.fullmatch(r".*[= ]+([^ \"'<]+@[^ \"'>]+)$", record)
+    return m.group(1) if m else ""
 
 
 def _allowed(email, identity):
@@ -187,11 +291,23 @@ def run(ev):
         ev.warn("this command is harmless.")
         return hookio.DENY
 
-    # WHICH REPO IS JUDGED, and this deliberately DIFFERS from block-untagged-commit.sh. That guard exits on ANY foreign root because epics are console's business alone. Three submodules carried this exact defect, so a commit into one of them IS in scope here; only a repository outside this tree is somebody else's identity policy (`_elsewhere`, #381462dc). Past that test the commit is judged here, so a
+    # WHICH REPO IS JUDGED, and this deliberately DIFFERS from block_untagged_commit.py. That guard exits on ANY foreign root because epics are console's business alone. Three submodules carried this exact defect, so a commit into one of them IS in scope here; only a repository outside this tree is somebody else's identity policy (`_elsewhere`, #381462dc). Past that test the commit is judged here, so a
     # target outside the root is no longer let through by its path alone: `GIT_DIR=<this checkout>/.git git -C <scratch> commit` was (measured 2026-11-11, rc 0), and `_elsewhere` reads that `GIT_DIR` as a doubt.
     if _elsewhere(ev, cmd, scan, root):
         return hookio.ALLOW
-    target = shellscan.target_root(scan, root, verb="commit", cmd=cmd) or root
+    # The directory the identity is read in when a commit's own place is unknown, and the one the refusal's origins come from: each commit's `cd` and `-C` composed onto the tool call's `cwd` (`_repo_scope.placed_top`). Resolved from the root instead, `cd ../.. && git commit` typed in `<root>/packages/cli` read the root's grandparent, which names no repository, so the refusal named no origin for the address (class sweep of 2026-12-02).
+    _cwd = ev.field("cwd")
+    expected = _repo_scope.text_matches(COMMIT_AT_COMMAND_POS, scan)
+    target = (
+        _repo_scope.placed_top(
+            cmd,
+            _cwd if _cwd and os.path.isabs(_cwd) else root,
+            _repo_scope.verb_is("commit"),
+            expected,
+            root,
+        )
+        or root
+    )
 
     identity_file = ev.env("COMMIT_IDENTITY_FILE") or "%s/.ci/config/commit-identity.json" % root
     if not os.access(identity_file, os.R_OK):
@@ -215,9 +331,19 @@ def run(ev):
     cflags = [kv for kv in cflags if kv != ""]
     env_overrides = [kv for kv in hookio.grep_o(ENV_FLAG, pre) if kv != ""]
 
-    author_email = _resolve("GIT_AUTHOR_IDENT", target, cflags, env_overrides)
-    committer_email = _resolve("GIT_COMMITTER_IDENT", target, cflags, env_overrides)
-
+    # One identity pair per walked commit, each asked of git as that commit runs (`_replays`); the text reading answers when the walk places none.
+    replays = _replays(cmd, ev.field("cwd") or root) or [None]
+    doubts = [replay[3] for replay in replays if replay is not None and replay[3]]
+    if doubts:
+        ev.warn(
+            "BLOCKED: a commit's author identity cannot be read before the command runs: `%s`."
+            % doubts[0]
+        )
+        ev.warn("")
+        ev.warn("git resolves the identity from that word at run time, so this guard cannot")
+        ev.warn("check it against a linked address. Spell the value out on the command line,")
+        ev.warn("or pin both sides: -c author.email=<linked> -c committer.email=<linked>.")
+        return hookio.DENY
     # --author= wins for the author field, and getting at it took two corrections.
     #
     # It must be read from the RAW command, not the scan: git's form is
@@ -227,40 +353,32 @@ def run(ev):
     #
     # But reading the raw command whole was ALSO wrong, and this file's own first commit
     # proved it: the message explaining `--author=` contained the string, so the guard
-    # refused the commit that introduced it. That is precisely the failure recorded in block-commit-meta.sh's header, where a phrase check blocked its own audit -- and "accept the false positive, it is loud" was the wrong call. A guard that cannot be described in a commit message is a guard people route around.
+    # refused the commit that introduced it. That is precisely the failure recorded in block_commit_meta.py's header, where a phrase check blocked its own audit -- and "accept the false positive, it is loud" was the wrong call. A guard that cannot be described in a commit message is a guard people route around.
     #
     # So the MESSAGE VALUE is removed first, then `--author` is looked for in what is left. git takes the message as the argument to -m/--message, so a mention inside it is prose by construction, while a real `--author` sits outside it.
     deauthored = cmd
     deauthored = hookio.sed_sub(r'(-m|--message)[= ]+"[^"]*"', r"\1 MSG", deauthored)
     deauthored = hookio.sed_sub(r"(-m|--message)[= ]+'[^']*'", r"\1 MSG", deauthored)
     deauthored = hookio.sed_sub(hookio.rx(r"(-F|--file)[= ]+[^{S}]+"), r"\1 FILE", deauthored)
-    override = ""
     # Each walked commit's own `--author`, read by git's parse-options (`shellscan.git_commit_args`, #e8be3092): `--auth=<ident>` is `--author` by unique prefix (git 2.53.0 committed with it), and a `-m` value is never an option, so the prose case above needs no stripping here. The text match stays for a command whose walk places no commit.
+    # ONE OVERRIDE PER COMMIT (2026-12-09). The first commit's `--author` used to stand in for every commit's author, so `git commit --author=<linked> -m a && git -C <repo> -c committer.email=<linked> commit -m b` admitted b's unlinked author from <repo>'s configuration. `_replays` yields one entry per walked commit, in the order `git_runs` walks them, so the two lists pair up by position. A commit carrying its own `--author` asks git for its committer only: the author answer would be discarded unread.
     commits = commit_policy.git_runs(cmd, "commit")
-    # Spelled `--author=<value>`, the shape the reading below was written for.
-    authors = [
-        "--author=" + a
-        for r in commits
-        for a in [shellscan.git_commit_args(commit_policy.git_split(r.argv)[2]).last("author")]
-        if a
-    ]
-    first = authors[:1] if commits else hookio.grep_o(AUTHOR_FLAG, deauthored)[:1]
-    if first:
-        printed = []
-        for record in first:
-            line = record
-            m = IDENT_EMAIL.fullmatch(line)
-            if m:
-                printed.append(m.group(1))
-                line = m.group(1)
-            m2 = re.fullmatch(r".*[= ]+([^ \"'<]+@[^ \"'>]+)$", line)
-            if m2:
-                printed.append(m2.group(1))
-        override = printed[0] if printed else ""
-    if override:
-        author_email = override
+    if commits:
+        args = [shellscan.git_commit_args(commit_policy.git_split(r.argv)[2]) for r in commits]
+        overrides = [_author_email("--author=%s" % (a.last("author") or "")) for a in args]
+    else:
+        # No walked commit: `replays` is `[None]`, one text-read commit.
+        overrides = [_author_email(r) for r in hookio.grep_o(AUTHOR_FLAG, deauthored)[:1]] or [""]
+    pairs: list[list[Any]] = []
+    for replay, override in zip(replays, overrides, strict=True):
+        committer = _resolve("GIT_COMMITTER_IDENT", target, cflags, env_overrides, replay)
+        if override:
+            pairs.append([override, committer, True])
+            continue
+        author = _resolve("GIT_AUTHOR_IDENT", target, cflags, env_overrides, replay)
+        pairs.append([author, committer, False])
 
-    if author_email == "":
+    if any(pair[0] == "" for pair in pairs):
         ev.warn("BLOCKED: git cannot resolve an author identity for this commit.")
         ev.warn("")
         ev.warn("It would be attributed to a guessed user@hostname, which is the same defect")
@@ -275,7 +393,9 @@ def run(ev):
         # `jq -e ... >/dev/null 2>&1` on an unreadable or malformed file exits non-zero, which the bash reads as "not allowed".
         identity = None
 
-    for field, email in (("author", author_email), ("committer", committer_email)):
+    for field, email in (
+        (field, pair[k]) for pair in pairs for k, field in enumerate(("author", "committer"))
+    ):
         if email == "":
             continue
         # Bot addresses attribute on GitHub and are never this guard's business. NOT hookio.case_glob: its `_glob_to_re` reads a bracketed literal like `[bot]` as a character class, so `*[bot]@users.noreply.github.com` never matches the literal string it names. The oracle avoids this because a quoted `case` pattern has no bracket semantics -- `*'[bot]@users.noreply.github.com'`
@@ -304,7 +424,7 @@ def run(ev):
             ev.warn("    -c on your command line: %s" % " ".join("-c %s" % kv for kv in cflags))
         if env_overrides:
             ev.warn("    environment: %s" % " ".join(env_overrides))
-        if override:
+        if any(pair[2] for pair in pairs):
             ev.warn("    --author= on your command line")
         ev.warn("")
         ev.warn("Allowed (from %s):" % identity_file)

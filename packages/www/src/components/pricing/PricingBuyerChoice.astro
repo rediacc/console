@@ -1,0 +1,136 @@
+---
+/**
+ * "Business (without VAT)" or "Private (with VAT)", and the country of a private buyer (buyer.ts), which is the location
+ * of the visitor on the whole website. Every copy on the page shows the same choice. Without script the page shows the prices for businesses, and the line under the choice says so.
+ */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { countryName, REGION_COUNTRIES } from '../../utils/availability';
+
+interface Props {
+  lang: Language;
+  /** Tells the copies of one page apart. */
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const { t } = createTranslator(lang);
+const B = 'pages.pricing.ui.buyer';
+const regions = Object.entries(REGION_COUNTRIES).map(([region, codes]) => ({
+  name: t(`pages.availability.regions.${region}`),
+  countries: codes
+    .map((code) => ({ code, name: countryName(lang, code) }))
+    .sort((a, b) => a.name.localeCompare(b.name, lang)),
+}));
+---
+
+<div class="buyer-choice" data-buyer-choice>
+  <fieldset class="buyer-options">
+    <legend>{t(`${B}.legend`)}</legend>
+    <label>
+      <input type="radio" name={`buyer-${id}`} value="business" checked />
+      <span>{t(`${B}.business`)}</span>
+    </label>
+    <label>
+      <input type="radio" name={`buyer-${id}`} value="consumer" />
+      <span>{t(`${B}.consumer`)}</span>
+    </label>
+  </fieldset>
+  <label class="buyer-country" data-buyer-country hidden>
+    <span>{t(`${B}.country`)}</span>
+    <select data-buyer-select>
+      <option value="">{t(`${B}.chooseCountry`)}</option>
+      {
+        regions.map(({ name, countries }) => (
+          <optgroup label={name}>
+            {countries.map((country) => (
+              <option value={country.code}>{country.name}</option>
+            ))}
+          </optgroup>
+        ))
+      }
+    </select>
+  </label>
+</div>
+
+<script>
+  import { type Buyer, buyerStore } from './buyer';
+
+  document.querySelectorAll<HTMLElement>('[data-buyer-choice]').forEach((root) => {
+    const store = buyerStore();
+    const radios = root.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    const countryField = root.querySelector<HTMLElement>('[data-buyer-country]')!;
+    const select = root.querySelector<HTMLSelectElement>('[data-buyer-select]')!;
+    const show = () => {
+      const { buyer, country } = store.choice();
+      radios.forEach((radio) => {
+        radio.checked = radio.value === buyer;
+      });
+      countryField.hidden = buyer !== 'consumer';
+      select.value = country ?? '';
+      // An address can name a code that is no country of the list.
+      if (select.selectedIndex < 0) select.value = '';
+    };
+    radios.forEach((radio) =>
+      radio.addEventListener('change', () => void store.choose({ buyer: radio.value as Buyer }))
+    );
+    select.addEventListener('change', () => void store.choose({ country: select.value || null }));
+    store.subscribe(show);
+    show();
+  });
+</script>
+
+<style>
+  .buyer-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    padding-inline: 0.75rem;
+  }
+  :global(.pc-result) .buyer-choice {
+    justify-content: flex-start;
+    padding-inline: 0;
+  }
+  .buyer-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .buyer-options legend {
+    float: inline-start;
+    padding: 0;
+    font-weight: 600;
+  }
+  .buyer-options label {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    cursor: pointer;
+  }
+  .buyer-country {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .buyer-country[hidden] {
+    display: none;
+  }
+  .buyer-country select {
+    /* As wide as the chosen name, not as the longest of the list. */
+    field-sizing: content;
+    max-width: min(100%, 20rem);
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+</style>

@@ -83,10 +83,19 @@ SCOPED_GROUPS = {
     "cf-notifications": ("Notifications Write",),
     # T3: `wrangler r2 bucket lifecycle add|list`.
     "r2-lifecycle": ("Workers R2 Storage Write",),
+    # `backup_d1`: `wrangler d1 export --remote` of the account databases.
+    "backup-d1": ("D1 Write",),
+    # The sealed exports have no row here: their two tokens reach the d1-exports-* buckets alone, as S3 key pairs (`cf-job-d1-export-write` and `-read` in private/account/scripts/rotation/cf-job-tokens.json), and a token minted here would reach every bucket of the account.
+    # `cf_ai_gateway`: create, read and update the AI gateways, nothing else (the dashboard calls it AI Gateway Edit).
+    "ai-gateway": ("AI Gateway Write",),
     # T4: POST .../workers/observability/telemetry/query names Workers Observability Write.
     "observability-volume": ("Workers Observability Write",),
     # T6: the GraphQL Analytics datasets (R2, D1, Workers invocations) take Account Analytics Read; the telemetry query fallback takes Workers Observability Write.
-    "cf-usage-report": ("Account Analytics Read", "Workers Observability Write"),
+    "cf-usage-report": (
+        "Account Analytics Read",
+        "Workers Observability Write",
+        "Workers Containers Read",
+    ),
     # `mirror_config_store`: `wrangler d1 execute|time-travel info` on both account databases, `wrangler r2 object get|put` on the config buckets, and the Workers secrets list (names only) for the CONFIG_SERVER_KEY presence check.
     "mirror-config-store": ("D1 Write", "Workers R2 Storage Write", "Workers Scripts Read"),
 }
@@ -108,12 +117,26 @@ class CfAuthError(Exception):
     """A credential could not be resolved; the message is what the operator sees."""
 
 
+BREAK_GLASS_VALUE = "1"
+
+
+def _require_break_glass(what: str) -> None:
+    """The Global API Key fallbacks run only under `CF_BREAK_GLASS=1` (PLAN-cf-token-hardening C); anything else, `true` included, refuses. Mirrors `credentials.ts`."""
+    if os.environ.get("CF_BREAK_GLASS") != BREAK_GLASS_VALUE:
+        raise CfAuthError(
+            "%s needs the Global API Key, which is break-glass only: bind CF_JOB_TOKEN (the cf-job slug for this purpose) or CF_MANAGEMENT_TOKEN, or set CF_BREAK_GLASS=1 for one deliberate run"
+            % what
+        )
+
+
 @dataclasses.dataclass
 class Auth:
     """The resolved Cloudflare credential. `token` is always a scoped bearer token once `resolve` returns."""
 
     token: str
     created: bool = False
+    # True for a long-lived token read from `CF_JOB_TOKEN`: `self_destruct` never deletes it.
+    stored: bool = False
     destroyed: bool = False
     # The policies a token minted here carries; `await_propagation` chooses its probes from them.
     policies: list[dict] = dataclasses.field(default_factory=list)
@@ -330,10 +353,46 @@ def create_scoped_token(
     return Auth(token=str(value), created=True, policies=policies, probes=probes)
 
 
+def create_long_lived_token(
+    global_key: str,
+    email: str,
+    name: str,
+    group_names: typing.Iterable[str],
+    account_id: str = DEFAULT_ACCOUNT_ID,
+) -> tuple[str, str]:
+    """Mint a token a Worker keeps (PLAN-console-ai-credits.md AC13): account-owned (`/accounts/<id>/tokens`, so it outlives any one user, like the AI Gateway logs token of 2026-11-26), exactly `group_names` on `account_id` and nothing else, so no user-scoped API Tokens pair and no self-destruct. Return (token id, value); CfAuthError naming the failing step. The caller records the id and passes the value on stdin only."""
+    names = tuple(group_names)
+    if not names:
+        raise CfAuthError("the %s token needs at least one permission group" % name)
+    headers = _global_headers(global_key, email)
+    policies = [
+        {
+            "effect": "allow",
+            "resources": {"%s.%s" % (ACCOUNT_SCOPE, account_id): "*"},
+            "permission_groups": [
+                {"id": g} for g in permission_group_ids(headers, names, ACCOUNT_SCOPE)
+            ],
+        }
+    ]
+    payload = {"name": name, "policies": policies}
+    created = curl_json(
+        "POST", "%s/accounts/%s/tokens" % (CF_API_BASE, account_id), headers, json.dumps(payload)
+    )
+    result = created.get("result")
+    token_id = result.get("id") if isinstance(result, dict) else None
+    value = result.get("value") if isinstance(result, dict) else None
+    if not (token_id and value):
+        raise CfAuthError("creating the %s token failed: %s" % (name, _errors(created)))
+    return str(token_id), str(value)
+
+
 def resolve_scoped(
     purpose: str, account_id: str = DEFAULT_ACCOUNT_ID, zone_id: str | None = None
 ) -> Auth:
-    """A token for one spend-guard caller: `CF_MANAGEMENT_TOKEN` as supplied, else one minted from `CF_GLOBAL_API_KEY` + `CF_EMAIL` with `SCOPED_GROUPS[purpose]` only. Never prompts: these run unattended."""
+    """A token for one spend-guard caller: the stored `CF_JOB_TOKEN` or `CF_MANAGEMENT_TOKEN` as supplied, else one minted from `CF_GLOBAL_API_KEY` + `CF_EMAIL` with `SCOPED_GROUPS[purpose]` only. Never prompts: these run unattended."""
+    job = os.environ.get("CF_JOB_TOKEN")
+    if job:
+        return Auth(token=job, created=False, stored=True)
     token = os.environ.get("CF_MANAGEMENT_TOKEN")
     if token:
         return Auth(token=token)
@@ -343,6 +402,7 @@ def resolve_scoped(
         raise CfAuthError(
             "Cloudflare authentication credentials are required: set CF_MANAGEMENT_TOKEN or CF_GLOBAL_API_KEY + CF_EMAIL"
         )
+    _require_break_glass("the %s token mint" % purpose)
     log.step("Creating a %s token from the Global API Key..." % purpose)
     auth = create_scoped_token(global_key, email, purpose, account_id, zone_id)
     log.info("%s token created (will self-destruct after run)" % purpose)
@@ -350,6 +410,7 @@ def resolve_scoped(
 
 
 def _mint(global_key: str, email: str, account_id: str) -> Auth:
+    _require_break_glass("the management token mint")
     log.step("Creating scoped management token from Global API Key...")
     token, policies = create_management_token(global_key, email, account_id)
     log.info("Management token created (will self-destruct after run)")
@@ -357,7 +418,10 @@ def _mint(global_key: str, email: str, account_id: str) -> Auth:
 
 
 def resolve(account_id: str = DEFAULT_ACCOUNT_ID) -> Auth:
-    """Resolve Cloudflare authentication from the environment, prompting when neither credential is set."""
+    """Resolve Cloudflare authentication from the environment, prompting when no credential is set. A stored `CF_JOB_TOKEN` wins and is never deleted by `self_destruct`."""
+    job = os.environ.get("CF_JOB_TOKEN")
+    if job:
+        return Auth(token=job, created=False, stored=True)
     token = os.environ.get("CF_MANAGEMENT_TOKEN")
     global_key = os.environ.get("CF_GLOBAL_API_KEY")
     email = os.environ.get("CF_EMAIL")
@@ -489,7 +553,7 @@ def require_self_destruct_capable(auth: Auth | None) -> None:
 
 
 def self_destruct(auth: Auth | None, delete_aws: bool = False) -> None:
-    """Delete the credentials this run used. Never raises: a failure is a warning, the run's exit status stands."""
+    """Delete the credentials this run used, except a stored job token (`Auth.stored`), which is never deleted. Never raises: a failure is a warning, the run's exit status stands."""
     if auth is not None and auth.destroyed:
         return
     log.step("=== Self-destruct: destroying credentials used for this run ===")
@@ -514,7 +578,7 @@ def self_destruct(auth: Auth | None, delete_aws: bool = False) -> None:
             )
         else:
             log.info("AWS admin key deleted")
-    if auth is None or not auth.token:
+    if auth is None or not auth.token or auth.stored:
         return
     auth.destroyed = True
     log.step("Deleting CF management token...")
@@ -543,6 +607,8 @@ def wrangler_env(auth: Auth, account_id: str, scrub_global_key: bool = False) ->
     env = dict(os.environ)
     env["CLOUDFLARE_API_TOKEN"] = auth.token
     env["CLOUDFLARE_ACCOUNT_ID"] = account_id
+    # The break-glass switch is for this process's mint only; a child never inherits it.
+    env.pop("CF_BREAK_GLASS", None)
     if scrub_global_key:
         for name in ("CF_GLOBAL_API_KEY", "CF_API_KEY", "CF_EMAIL"):
             env.pop(name, None)

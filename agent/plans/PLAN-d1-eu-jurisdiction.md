@@ -55,10 +55,12 @@ Worklist: #14adbaec, PR-TASK 5eb69cff
   r2-backup-tokens.json and rotate.ts add `jurisdiction: "eu"` to the bench buckets behind a flag B4 flips; the stale secret-supply `rediacc-*-bench` text; new `rediacc_ci.ops.region_smoke` and its bws profile.
   Accept: `npm run check:ci-region-consistency` rc 0, plus pytest `-k "region_consistency or backup_d1 or test_d1_migrations or deploy_www or deploy_bench or reset_bench or bench_preflight or control_db or deploy_signer or cf_leftovers or region_smoke"` rc 0, plus `cd private/account && npx vitest run tests/integration/rotation-r2-backup-scopes.test.ts` rc 0
     (ticked) 2026-11-14T05:00:20Z by d778be9d: commit:4f1397c0bb landed 2026-11-13, ci:quick run k exit 0 on tree 2c9e57a0. DEPS-WAIVED: code box; the plan has no unfinished prerequisite for writer code
-- [ ] W4 [live] Ship W1 to bench (`deploy_bench`) and production eu (`release:local --channel edge --workers-only --regions eu --branch-release`) before any freeze. Accept: `d1_relocate plan --from account-eu --to account-eu-j --jurisdiction eu` prints `fence table: present, empty` for account-eu and account-bench
+- [x] W4 [live] Ship W1 to bench (`deploy_bench`) and production eu (`release:local --channel edge --workers-only --regions eu --branch-release`) before any freeze. Accept: `d1_relocate plan --from account-eu --to account-eu-j --jurisdiction eu` prints `fence table: present, empty` for account-eu and account-bench
+    (ticked) 2026-12-08T12:38:05Z by d778be9d: W1 already live in production: eu, us and asia account Workers run branch release d1b604d8 containing the fence commit; read-only d1_relocate plan rc=0 shows the fence table present and empty on account-eu and account-bench; evidence /tmp/writers-now/1121-1-20261208T1155Z-evidence-prod.md
 
 ### Wave 2: bench rehearsal
-- [ ] B0 [live] Read-only inventory of `account-bench`, `control-bench-{eu,us}`, `configs-bench`, `backups-bench`: jurisdictions, sizes, bucket settings. Accept: `d1_relocate plan --from account-bench --to account-bench-j --jurisdiction eu --config workers/account/wrangler.bench.toml` rc 0, plus `r2_bucket_copy --inventory --bucket configs-bench --bucket backups-bench` rc 0
+- [x] B0 [live] Read-only inventory of `account-bench`, `control-bench-{eu,us}`, `configs-bench`, `backups-bench`: jurisdictions, sizes, bucket settings. Accept: `d1_relocate plan --from account-bench --to account-bench-j --jurisdiction eu --config workers/account/wrangler.bench.toml` rc 0, plus `r2_bucket_copy --inventory --bucket configs-bench --bucket backups-bench` rc 0
+    (ticked) 2026-11-23T09:15:47Z by ace763dd: B0 bench read-only inventory: d1_relocate plan rc 0 (account-bench, control-bench-eu, control-bench-us) and r2_bucket_copy --inventory rc 0, jurisdiction none everywhere, fence table present empty on account-bench; /tmp/bench-live4/b0-plan.log b0-inv.log
 - [ ] B1 [live] `create` the three `-j` D1s and the two eu buckets, copy bucket settings. Accept: `d1_relocate create ... --write` rc 0 for each, and `region_consistency_live` lists `configs-bench` and `backups-bench` under jurisdiction eu
   (corrected ASKED:2026-11-15T18:23Z) The bench targets carry the region (PLAN-multi-region-bench ruling of that minute): `account-bench-eu-j`, and the buckets `configs-bench-eu` and `backups-bench-eu` instead of re-creating them under their old names; B4 rotates the renamed slug `cf-r2-backup-bench-eu`.
 - [ ] B2 [live] Fence, drain, bookmark, copy, verify `account-bench` and both control databases (bench signers stopped for the copy). Accept: `d1_relocate verify --from account-bench --to account-bench-j` rc 0, and the same for both control databases
@@ -68,11 +70,14 @@ Worklist: #14adbaec, PR-TASK 5eb69cff
   (corrected ASKED:2026-11-15T18:23Z) The slug is `cf-r2-backup-bench-eu` (renamed by PLAN-multi-region-bench R1, 9be3963c), scoped to `backups-bench-eu`; the `CLOUDFLARE_R2_*` bench scope moves to `configs-bench-eu`.
 - [ ] B5 [live] Repoint wrangler.bench.toml (`database_name`, `database_id`, `jurisdiction = "eu"` on both buckets; the "No EU jurisdiction lock" comments at :8 and :81-82 deleted with their reasoning), then `deploy_bench` and the bench signers. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench` rc 0
 - [ ] B6 [live] Bench smoke and rollback drill: `region_smoke --region bench`; fence the new database, `reverse`, repoint back, redeploy, smoke; forward again; record the timings. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.region_smoke --region bench` rc 0 after the second forward cutover, and `npm run check:ci-region-consistency` rc 0
-- [ ] LP-bench [live] Fresh bench receipt after B6.
+- [x] LP-bench [live] Fresh bench receipt after B6.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:11:50Z by d778be9d: tick-proven: live-proof lp-d16178e58c16 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ### Wave 3: production eu (after B6; no fixed window per the operator ruling)
-- [ ] P0 [live] Read-only `d1_relocate plan` for account-eu, sized against B6; the R2 jurisdiction audit of production eu buckets (with and without `--jurisdiction eu`); the API rename probe. Accept: `d1_relocate plan --from account-eu --to account-eu-j --jurisdiction eu` rc 0, plus `r2_bucket_copy --inventory --jurisdiction eu` rc 0 and `r2_bucket_copy --inventory` rc 0
+- [x] P0 [live] Read-only `d1_relocate plan` for account-eu, sized against B6; the R2 jurisdiction audit of production eu buckets (with and without `--jurisdiction eu`); the API rename probe. Accept: `d1_relocate plan --from account-eu --to account-eu-j --jurisdiction eu` rc 0, plus `r2_bucket_copy --inventory --jurisdiction eu` rc 0 and `r2_bucket_copy --inventory` rc 0
+    (ticked) 2026-11-23T08:32:08Z by ace763dd: commit:dfc082a5f3 fileline:.ci/rediacc_ci/ops/d1_relocate.py:1 -- production live run 2026-11-23: d1_relocate plan rc 0 (account-eu 97 tables, region EEUR, no jurisdiction; account-eu-j absent; fence table present and empty; no live leases); r2_bucket_copy --inventory rc 0 with and without --jurisdiction eu
+    (corrected 2026-11-27T04:55Z, e322cc68.1) `dfc082a5f3` is the writers-now tick commit (subject: chore(plan): tick 6 PRESENT boxes from the writers-now survey), not the code. The commit that added `.ci/rediacc_ci/ops/d1_relocate.py` is `fb92c36932` (found with a `--diff-filter=A` history of that path).
 - [ ] P1 [live] `create account-eu-j --jurisdiction eu`; the API must show jurisdiction eu. Accept: `d1_relocate create --from account-eu --to account-eu-j --jurisdiction eu --write` rc 0
 - [ ] P2 [live] `region_smoke --region eu --record-baseline`, `fence --on account-eu`, drain, `bookmark`, `copy`. Accept: `d1_relocate verify --from account-eu --to account-eu-j` rc 0, and `.ci/state/d1-relocate/account-eu.json` carries the bookmark
 - [ ] P3 [writer] The repoint commit on the pushed branch: wrangler.eu.toml `database_name`/`database_id`, regions.json `eu.d1.name`. Accept: `npm run check:ci-region-consistency` rc 0
@@ -85,7 +90,7 @@ Worklist: #14adbaec, PR-TASK 5eb69cff
 
 ### Wave 4: retention and docs
 - [ ] R1 [live] At cutover + 30 days: final `backup_d1` export of the old D1s, drop them from PROTECTED_DATABASES, `d1_relocate retire --yes-delete <name>` each, delete the old default-jurisdiction bench buckets after `--verify --deep`. Accept: `d1_relocate retire --from account-eu --to account-eu-j --write --yes-delete account-eu` rc 0
-- [ ] D1 [docs] data-regions.md and legal-data-sovereignty.md in every locale: the EU database row and bullet say "EU jurisdiction (guaranteed)" once P5 passes; private/account/docs for the D1 name. Accept: `npm run check:i18n` rc 0
+- [ ] D1 [docs] data-regions.md and legal-data-sovereignty.md in every locale: the EU database row and bullet say "EU jurisdiction (guaranteed)" once P5 passes; private/account/docs for the D1 name. Accept: `npm run check:ci-i18n-www-translation-freshness` rc 0 and `npm run check:ci-i18n-docs-untranslated` rc 0
 
 ## Risks
 - A freeze longer than about 25 minutes risks replicate messages reaching the DLQ; B6 timings size it and the hourly sweep re-kicks.

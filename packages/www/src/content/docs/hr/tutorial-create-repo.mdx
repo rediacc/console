@@ -1,0 +1,52 @@
+---
+title: "Stvaranje prvog repozitorija"
+description: "Stvorite šifrirani repozitorij na svom poslužitelju i otvorite ga u alatu VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: hr
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: stvaranje prvog repozitorija](/assets/tutorials/tutorial-create-repo.cast)
+
+# Stvaranje prvog repozitorija
+
+Rediacc repozitorij jedna je šifrirana datoteka na vašem poslužitelju. Kada ga montirate, dobivate mapu s vlastitim Docker daemonom i vlastitim aplikacijskim podacima, odvojenu od svega ostaloga na stroju.
+
+Zamislite ga kao USB disk za produkciju: datoteka dok miruje, poslužitelj dok radi.
+
+## Datoteka na disku, okruženje kada je montiran
+
+![Šifrirana datoteka montira se kao izolirana mapa](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Na disku je šifriran vlastitim ključem. Kada se montira, dobivate:
+
+- Zaseban Docker daemon (odvojen od daemona poslužitelja)
+- Aplikacijske podatke unutar šifriranog volumena
+- Vlastite IP adrese koje se ne sudaraju ni s čim drugim na stroju
+
+Repozitoriji se mogu premještati. Možete ih kopirati s jednog stroja na drugi, napraviti im sigurnosnu kopiju ili fork (fork je gotovo trenutačan i traje jednako dugo bez obzira na veličinu, repozitorij od 100 GB forka se jednako brzo kao onaj od 1 GB). Svaki je repozitorij odvojen od svakog drugog na istom poslužitelju. Upravo je ta izolacija smisao svega.
+
+## Stvorite ga
+
+<TutorialStep number={1} />
+
+Ovim se stvara i montira šifrirani repozitorij od 2 GB. Provjerite:
+
+<TutorialStep number={2} />
+
+## Otvorite ga u alatu VS Code
+
+<TutorialStep number={3} />
+
+VS Code otvara se unutar repozitorija putem SSH-a. Radni prostor namjerno je na početku prazan. Sve što ovdje stvorite nalazi se unutar šifriranog volumena i nevidljivo je svakom drugom repozitoriju na stroju.
+
+---
+
+Dalje: [Postavljanje prve aplikacije](/hr/docs/tutorial-deploy-app).

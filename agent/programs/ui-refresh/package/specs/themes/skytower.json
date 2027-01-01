@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "skytower",
+  "label": "Skytower",
+  "mode": "light",
+  "monochrome": false,
+  "font": "sans",
+  "radius": "0.125rem",
+  "palette": {
+    "background": "#f3f6f8",
+    "card": "#ffffff",
+    "muted": "#e9eef2",
+    "foreground": "#17242d",
+    "mutedForeground": "#5b6b77",
+    "primary": "#1f6f9e",
+    "primaryForeground": "#ffffff",
+    "border": "#cfd8df",
+    "destructive": "#c2362b",
+    "success": "#2f7d4f",
+    "warning": "#a86b00",
+    "info": "#1f6f9e"
+  },
+  "run": {
+    "original": "#0f766e",
+    "fork": "#7e22ce",
+    "partial": "#b45309",
+    "failed": "#c2362b",
+    "cancelled": "#6b7280"
+  },
+  "effects": "Dot-grid background; uppercase headings."
+}

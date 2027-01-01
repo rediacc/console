@@ -25,6 +25,8 @@ import posixpath
 import re
 from typing import TYPE_CHECKING
 
+from rediacc_ci import record_dirs
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
@@ -438,6 +440,9 @@ class Analyzer:
             ]
         )
         for c in cands:
+            # A record directory holds no script a gate runs, and a fixture string such as `agent/s1/tracked.sh` is not a file to look for: the stat of a miss is a read the path trace records, which cites agent/ and makes the gate whole-tree.
+            if not c.startswith("/") and record_dirs.under(c):
+                continue
             p = pathlib.Path(c) if c.startswith("/") else self.root / c
             try:
                 if p.is_file():
@@ -739,6 +744,8 @@ class Walker:
                 self.unit = "<main>"
                 self.statement(st, self.m.top, [], [])
                 self.unit = "<top>"
+            elif self.top_table(st):
+                pass
             else:
                 self.statement(st, self.m.top, [], [])
         for scope, name, b in self.pending:
@@ -755,6 +762,45 @@ class Walker:
             )
             for fn in targets:
                 fn.ref_guards.append((guard, fn_path))
+
+    def top_table(self, st: ast.stmt) -> bool:
+        """`VERBS = {"x": lambda rest: f(rest), "y": g}` at module level: a unit named after the binding.
+
+        Building the table calls nothing, so the lambda bodies and the bare function references in it are live only when live code references `VERBS`, never at import. Until 2026-12-02 they were refs of `<top>`, so importing `rediacc_ci.core.local_common` for `check_node_version` made every writer in its `_BOOL_VERBS` CLI table live in `check:ci-config-parity`. Anything else in the value (a call, a comprehension, an operator) is still evaluated as `<top>` code.
+        """
+        if isinstance(st, ast.Assign) and len(st.targets) == 1:
+            tg, value = st.targets[0], st.value
+        elif isinstance(st, ast.AnnAssign) and st.value is not None:
+            tg, value = st.target, st.value
+        else:
+            return False
+        if not isinstance(tg, ast.Name) or not isinstance(
+            value, (ast.Dict, ast.List, ast.Tuple, ast.Set, ast.Lambda)
+        ):
+            return False
+        self.target(tg, self.m.top, value, [], [])
+        self.m.units.setdefault(tg.id, set())
+        self.table_value(value, tg.id)
+        return True
+
+    def table_value(self, e: ast.expr, unit: str) -> None:
+        if isinstance(e, ast.Dict):
+            for k in e.keys:
+                if k is not None:
+                    self.table_value(k, unit)
+            for v in e.values:
+                self.table_value(v, unit)
+            return
+        if isinstance(e, (ast.List, ast.Tuple, ast.Set)):
+            for elt in e.elts:
+                self.table_value(elt.value if isinstance(elt, ast.Starred) else elt, unit)
+            return
+        if isinstance(e, (ast.Lambda, ast.Name, ast.Attribute)):
+            self.unit = unit
+            self.expr(e, self.m.top, [], [])
+            self.unit = "<top>"
+            return
+        self.expr(e, self.m.top, [], [])
 
     @staticmethod
     def is_main_guard(st: ast.stmt) -> bool:
@@ -1398,6 +1444,9 @@ class Evaluator:
             base = self.ev(dflt, dscope) if dflt is not None and dscope is not None else NONE
             return combine(UNRES, base)
         tree = [v for v in vals if final_origin(v) == "TREE" and v.o != "NONE"]
+        # Relative literals stay REL over many calls, as over one: neutral inside a join, TREE only as the whole target (`final_origin`). Until 2026-12-02 two different literals collapsed to TREE, the TS twin's check-terms-version false positive.
+        if tree and all(v.o == "REL" for v in tree):
+            return combine_all(tree)
         if tree:
             return tree[0] if len(tree) == 1 else Val("TREE")
         out = combine_all(vals)
@@ -1565,6 +1614,9 @@ class Evaluator:
                 )
             return TEMP
         if ("runtmp." in canon and last in RUNTMP_FNS) or canon in RUNTMP_FNS:
+            return TEMP
+        # `seams.system_temp_base()` is the system temp directory computed without the environment (rediacc_ci.quality.seams), the base every gate fixture directory is created under.
+        if canon == "rediacc_ci.quality.seams.system_temp_base":
             return TEMP
         if canon in ("os.environ.get", "os.getenv"):
             seed = ENV_SEEDS.get(_const_str(args[0] if args else None) or "")

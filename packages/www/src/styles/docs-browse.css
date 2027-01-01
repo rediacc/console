@@ -295,7 +295,7 @@
 }
 
 .docs-browse-group[data-category='Guides'] {
-  --docs-hue: 220;
+  --docs-hue: 125;
 }
 
 .docs-browse-group[data-category='Concepts'] {

@@ -1,0 +1,57 @@
+# The www marketing Worker for the bench environment (bench-eu.rediacc.cloud, workers/account/wrangler.bench-eu.toml).
+# Hand-written beside wrangler.toml, which it mirrors for the build output and Worker code; deploy it with
+# `python3 -m rediacc_ci.deploy.deploy_www --target bench`. It serves marketing and static assets only, as the
+# production Worker does, and binds the bench account Worker so a bench form never reaches production data.
+name = "www-bench"
+main = "src/index.ts"
+compatibility_date = "2026-01-20"
+compatibility_flags = ["nodejs_compat"]
+upload_source_maps = true
+
+# A host of its own under the bench zone: the account Worker owns the apex bench-eu.rediacc.cloud, the proxy
+# Worker proxy.bench-eu.rediacc.cloud and the MCP Worker mcp.bench-eu.rediacc.cloud, and a custom domain can be
+# held by one Worker only.
+routes = [
+  { pattern = "www.bench-eu.rediacc.cloud", custom_domain = true }
+]
+
+[vars]
+ENVIRONMENT = "bench"
+
+# Operator ruling 2026-10-23: Cloudflare keeps no copy of Workers logs or traces. No OTLP destination yet.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+persist = false
+
+[observability.traces]
+enabled = false
+persist = false
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+html_handling = "drop-trailing-slash"
+run_worker_first = ["/*"]
+
+# The contact and newsletter routes post through this binding. The bench account Worker, never account-eu.
+[[services]]
+binding = "ACCOUNT"
+service = "account-bench"
+
+# The enterprise company lookup. No id: wrangler provisions an empty namespace for the bench Worker on its first
+# deploy, so bench never reads or writes the production lookup records. deploy_www pushes it a fresh random
+# ENTERPRISE_LOOKUP_PEPPER, never the production value.
+[[kv_namespaces]]
+binding = "ENTERPRISE_LOOKUP"
+
+# Per-client cap on POST /api/enterprise-lookup. namespace_id 1302 is unused by every other Worker's
+# [[ratelimits]] (production www: 1301, account: 1101-1104 and 1201-1204).
+[[ratelimits]]
+name = "LOOKUP_RATE_LIMIT"
+namespace_id = "1302"
+simple = { limit = 10, period = 60 }

@@ -12,6 +12,7 @@
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { resolveControlNode } from '../config/config-cluster-ops.js';
+import { configService } from '../config/config-resources.js';
 import { controlDatastoreMount, NAMED_DS_BASE } from './cluster-kube.js';
 
 /**
@@ -40,14 +41,6 @@ export interface ExecutionTarget {
 }
 
 /**
- * Remote mount path of a cluster's k3s image on its control node, the
- * `--mount-path` the `renet kube namespace/pv` verbs consume (they cannot rely
- * on the injected KUBECONFIG env because the bridge runs them under `sudo`,
- * which strips it, so the mount path travels as an explicit param). The
- * single-node cluster's state lives under mounts/<cluster>, matching the
- * router's kubeconfig glob (mounts/&#42;/.rediacc/k3s/kubeconfig.yaml).
- */
-/**
  * Remote path of a cluster's kubeconfig on its control node. Under the
  * datastore-centric model the control-plane data-dir lives INSIDE the anchor
  * control datastore (`ds-control-<cluster>`), so the k3s distro backend writes
@@ -68,14 +61,23 @@ export function clusterKubeconfigRemotePath(cluster: string): string {
 }
 
 /**
+ * The namespace of an app in a cluster. The engine calls it by the GUID of the app, as the folder of the app on its datastore. An
+ * app that this config does not know is refused: its name could be the namespace of something else.
+ */
+export async function namespaceOfApp(repoKey: string): Promise<string> {
+  const guid = (await configService.getRepository(repoKey))?.repositoryGuid;
+  if (!guid) throw new ValidationError(t('errors.cluster.noNamespace', { repository: repoKey }));
+  return guid;
+}
+
+/**
  * Attach a cluster's interactive-session context to a resolved SSH connection
  * (design D14, decision 10). This is the k8s analog of the docker-repo
  * DOCKER_HOST + working-directory injection: it exports the control node's
  * remote KUBECONFIG path (same path the repo-verb funnel threads via
  * local-executor's buildRenetEnvPrefix) so `kubectl` is ready in the session,
  * and, when a repo is given, records the namespace to pin the kubectl
- * current-context to. A k8s repo IS namespace `<repo>` (kube_namespace_create),
- * so the `-r` value maps 1:1 to the namespace. v1 is the control-node view; a
+ * current-context to. `namespace` is the answer of `namespaceOfApp`. v1 is the control-node view; a
  * `--node` selector is a documented later follow-up.
  *
  * Mutates `details` in place so both `term connect` and `vscode connect` share
@@ -85,14 +87,14 @@ export function clusterKubeconfigRemotePath(cluster: string): string {
 export function applyClusterConnectionContext(
   details: { environment?: Record<string, string>; kubeNamespace?: string },
   cluster: string,
-  repository?: string
+  namespace?: string
 ): void {
   details.environment = {
     ...(details.environment ?? {}),
     KUBECONFIG: clusterKubeconfigRemotePath(cluster),
   };
-  if (repository) {
-    details.kubeNamespace = repository;
+  if (namespace) {
+    details.kubeNamespace = namespace;
   }
 }
 

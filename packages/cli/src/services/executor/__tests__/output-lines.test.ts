@@ -38,11 +38,33 @@ describe('isLogrusLine', () => {
   it('does not flag ordinary output that merely mentions a level', () => {
     expect(isLogrusLine('log level is high')).toBe(false);
   });
+
+  it.each([
+    [
+      'a relayed line of the engine',
+      '[container_exec] time="2026-07-18T19:09:33Z" level=info msg="x"',
+      true,
+    ],
+    [
+      'an answer with a log line in a string',
+      '{"error":"exit status 1: time=\\"t\\" level=error msg=x"}',
+      false,
+    ],
+    ['the same, relayed', '[runtime] {"error":"level=info msg=x"}', false],
+    ['a line of an app that has a level of its own', 'web-1  | ts=1 level=info msg=ready', false],
+  ])('goes by how the line begins: %s', (_, line, is) => {
+    expect(isLogrusLine(line)).toBe(is);
+  });
 });
 
 describe('cleanRelayLine', () => {
   it('returns the inner bytes for relayed program output', () => {
     expect(cleanRelayLine('[container_logs] app started')).toBe('app started');
+  });
+
+  it('keeps an answer that has a log line inside a string', () => {
+    const answer = '{"error":"exit status 1: level=error msg=x"}';
+    expect(cleanRelayLine(`[container_exec] ${answer}`)).toBe(answer);
   });
 
   it('drops logrus noise', () => {

@@ -1,6 +1,6 @@
 ---
 title: "Installation"
-description: "Installez la CLI Rediacc sur Linux, macOS ou Windows à l'aide du script d'installation."
+description: "Installez, mettez à jour et restaurez la CLI rdc sous Linux, macOS et Windows."
 category: "Guides"
 tags:
   - getting-started
@@ -8,43 +8,37 @@ tags:
 subcategory: setup
 order: 1
 language: fr
-sourceHash: "dee69e89a962aa32"
-sourceCommit: "9900c15aaef286077bf72464af2a52f248a555c5"
+sourceHash: "9f70969f6bd1600f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Installation
 
-Installez la CLI `rdc` sur votre poste de travail. C'est le seul outil que vous devez installer manuellement -- tout le reste est géré automatiquement lors de la configuration des machines distantes.
+`rdc` est le seul outil installé à la main, et il s'exécute sur le poste de travail. L'agent Rediacc sur le serveur est installé par `rdc machine setup`. Choisissez une méthode d'installation ci-dessous, puis vérifiez-la avec `rdc --version`.
 
-## Installation rapide
+## Script d'installation
 
-### Linux et macOS
+Linux et macOS :
 
 ```bash
 curl -fsSL https://www.rediacc.com/install.sh | bash
 ```
 
-Cette commande télécharge le binaire `rdc` dans `$HOME/.local/bin/`. Assurez-vous que ce répertoire est dans votre PATH :
+Le binaire est placé dans `$HOME/.local/bin`. Ajoutez ce répertoire au `PATH` dans le profil du shell s'il manque.
 
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Ajoutez cette ligne à votre profil shell (`~/.bashrc`, `~/.zshrc`, etc.) pour la rendre permanente.
-
-### Windows
-
-Exécutez dans PowerShell :
+PowerShell sous Windows :
 
 ```powershell
 irm https://www.rediacc.com/install.ps1 | iex
 ```
 
-Cette commande télécharge `rdc.exe` dans `%LOCALAPPDATA%\rediacc\bin\`. L'installateur vous proposera de l'ajouter à votre PATH si nécessaire.
+Le binaire est placé dans `%LOCALAPPDATA%\rediacc\bin`, et l'installateur propose de l'ajouter au `PATH`.
 
 ## Gestionnaires de paquets
 
-### APT (Debian / Ubuntu)
+Tous les dépôts se trouvent sous `releases.rediacc.com/<format>/<channel>/`. Remplacez `stable` par `edge` pour le canal edge.
+
+**APT (Debian, Ubuntu)**
 
 ```bash
 curl -fsSL https://releases.rediacc.com/apt/stable/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/rediacc.gpg
@@ -52,16 +46,14 @@ echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.c
 sudo apt-get update && sudo apt-get install rediacc-cli
 ```
 
-### DNF (Fedora / compatible RHEL)
+**DNF (Fedora, compatibles RHEL)**
 
 ```bash
 sudo curl -fsSL https://releases.rediacc.com/rpm/stable/rediacc.repo -o /etc/yum.repos.d/rediacc.repo
 sudo dnf install rediacc-cli
 ```
 
-Oracle Linux, AlmaLinux et Rocky Linux utilisent tous le même flux DNF ; toute distribution compatible RHEL disposant de `dnf` peut récupérer le dépôt ci-dessus. Remarque : **Oracle Linux 10 est la seule distribution de la famille RHEL officiellement prise en charge comme cible de serveur Rediacc** (voir [Prérequis](/en/docs/requirements)). Rocky/Alma 10 ne disposent pas du module noyau btrfs nécessaire au plan de données renet, bien que la CLI `rdc` s'y installe correctement.
-
-### Zypper (openSUSE Leap)
+**Zypper (openSUSE Leap 16.0+)**
 
 ```bash
 sudo zypper addrepo https://releases.rediacc.com/rpm/stable/rediacc.repo
@@ -69,160 +61,111 @@ sudo zypper --gpg-auto-import-keys refresh
 sudo zypper install rediacc-cli
 ```
 
-Testé sur openSUSE Leap 16.0+.
-
-### APK (Alpine Linux)
+**APK (Alpine)**
 
 ```bash
 echo "https://releases.rediacc.com/apk/stable" | sudo tee -a /etc/apk/repositories
-sudo apk update
-sudo apk add --allow-untrusted rediacc-cli
+sudo apk update && sudo apk add --allow-untrusted rediacc-cli
 ```
 
-Remarque : Le paquet `gcompat` (couche de compatibilité glibc) est installé automatiquement en tant que dépendance.
-
-### Pacman (Arch Linux)
+**Pacman (Arch)**
 
 ```bash
 echo "[rediacc]
 SigLevel = Optional TrustAll
 Server = https://releases.rediacc.com/archlinux/stable/\$arch" | sudo tee -a /etc/pacman.conf
-
 sudo pacman -Sy rediacc-cli
 ```
 
-### npm (Node.js)
+**npm** exige Node.js 24.15 ou plus récent :
 
 ```bash
 npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-latest.tgz
 ```
 
-Nécessite Node.js 22 ou une version ultérieure. Pour installer une version spécifique :
-
-```bash
-npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-0.8.5.tgz
-```
+Ces gestionnaires de paquets n'installent que la CLI. Les systèmes d'exploitation serveur sont listés dans [Prérequis](/fr/docs/requirements) ; Rocky et Alma 10 exécutent la CLI mais pas comme serveurs.
 
 ## Docker
 
-Téléchargez et exécutez la CLI en tant que conteneur :
-
 ```bash
-docker pull ghcr.io/rediacc/rdc:stable
-
 docker run --rm ghcr.io/rediacc/rdc:stable --version
-```
-
-Créez un alias pour plus de commodité :
-
-```bash
 alias rdc='docker run --rm -it -v $(pwd):/workspace ghcr.io/rediacc/rdc:stable'
 ```
 
-Tags Docker disponibles :
+Tags : `:stable` (aussi `:latest`), `:edge`, et `:<version>` pour une version figée et immuable.
 
-| Tag | Description |
-|-----|-------------|
-| `:stable` | Dernière version stable (recommandée) |
-| `:edge` | Dernière version edge |
-| `:0.8.4` | Version épinglée (immuable) |
-| `:latest` | Alias pour `:stable` |
+## Mettre à jour et revenir en arrière
 
-## Vérifier l'installation
-
-```bash
-rdc --version
-```
-
-## Mise à jour
-
-Mettre à jour vers la dernière version :
-
-```bash
-rdc update
-```
-
-Vérifier les mises à jour sans installer :
-
-```bash
-rdc update --check-only
-```
-
-Afficher l'état actuel des mises à jour :
-
-```bash
-rdc update --status
-```
-
-Revenir à la version précédente :
-
-```bash
-rdc update --rollback
-```
+| Tâche | Commande |
+|------|---------|
+| Mettre à jour | `rdc update` |
+| Vérifier sans installer | `rdc update --check-only` |
+| Afficher la version, le canal et l'état | `rdc update --status` |
+| Revenir à la version précédente | `rdc update --rollback` |
 
 ## Canaux de publication
 
-Rediacc utilise un système de publication basé sur des canaux. Le canal détermine quelle version vous recevez pour les mises à jour CLI, les installations via gestionnaire de paquets et les téléchargements Docker.
+`stable` reçoit une version après sept jours sur `edge` ; `edge` reçoit chaque fusion dans main. Les builds de prévisualisation utilisent un canal `pr-N`. Le canal s'applique de la même façon aux scripts d'installation, aux dépôts de paquets, aux tags Docker et à `rdc update`. Voir [Canaux de publication](/fr/docs/release-channels) pour les compromis.
 
-| Canal | Description | Quand mis à jour |
-|-------|-------------|------------------|
-| `stable` | Versions prêtes pour la production | Promues depuis edge après 7 jours de test |
-| `edge` | Dernières fonctionnalités et corrections | À chaque merge dans main |
-| `pr-N` | Builds de prévisualisation PR | Automatiquement par pull request |
-
-### Changer de canal
+Les scripts d'installation utilisent `edge` par défaut, ou le canal déjà enregistré dans une configuration existante. Choisissez un autre canal en définissant la variable sur le shell qui exécute le script :
 
 ```bash
-rdc update --channel edge      # Passer au canal edge
-rdc update --channel stable    # Revenir au canal stable
+curl -fsSL https://www.rediacc.com/install.sh | REDIACC_CHANNEL=stable bash
+rdc update --channel stable
 ```
 
-Les installateurs en une ligne de www.rediacc.com installent le canal edge. Pour installer le canal stable, définissez `REDIACC_CHANNEL` :
+Une CLI installée depuis un site de prévisualisation de pull request est configurée automatiquement pour cette prévisualisation : les mises à jour et les commandes de compte suivent le canal et le serveur `pr-N`.
 
-```bash
-REDIACC_CHANNEL=stable curl -fsSL https://www.rediacc.com/install.sh | bash
-```
+## Mises à jour du binaire distant
 
-Pour les gestionnaires de paquets, remplacez `stable` par `edge` dans l'URL du dépôt :
+Les commandes qui modifient une machine, comme les déploiements, les sauvegardes et `rdc machine setup`, y installent d'abord l'agent Rediacc correspondant. La mise à jour n'interrompt pas le trafic : les routes continuent de servir avec leur dernière configuration, les connexions existantes ne sont pas affectées et les conteneurs applicatifs ne sont pas touchés. Les commandes en lecture seule ne remplacent jamais l'agent et affichent un avertissement lorsque les versions diffèrent.
 
-```bash
-# APT edge
-echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.com/apt/edge stable main" | sudo tee /etc/apt/sources.list.d/rediacc.list
+Évitez l'actualisation des routes du proxy après une mise à jour avec `--skip-router-restart` ou `REDIACC_SKIP_ROUTER_RESTART=1`.
 
-# Docker edge
-docker pull ghcr.io/rediacc/rdc:edge
-```
+## Données d'utilisation
 
-### Comment fonctionnent les canaux
+`rdc` n'envoie des données d'utilisation, par exemple la commande exécutée, sa durée et son éventuel échec, qu'après l'accord d'une personne. La question est posée une fois dans un terminal, pendant `rdc auth login` ou `rdc config init`. La [Politique de télémétrie](/fr/telemetry-policy) énumère tout. La réponse peut être changée à tout moment :
 
-Le canal s'applique uniformément à toutes les méthodes de distribution :
+| Tâche | Commande |
+|------|---------|
+| Dire non | `rdc telemetry off` |
+| Revoir la question et y répondre | `rdc telemetry on` |
+| Afficher l'état et sa raison | `rdc telemetry status` |
 
-- **Scripts d'installation** : les installateurs en une ligne de www utilisent `edge` par défaut ; la variable d'environnement `REDIACC_CHANNEL` sélectionne un autre canal
-- **Dépôts de paquets** : `releases.rediacc.com/{format}/{canal}/`
-- **Tags Docker** : `ghcr.io/rediacc/rdc:{canal}`
-- **Mises à jour CLI** : `rdc update` vérifie le canal configuré lors de l'installation
+La réponse vaut pour chaque configuration et chaque commande `rdc` du même compte utilisateur. Elle est enregistrée uniquement sur l'appareil et n'est jamais synchronisée. Une absence de réponse, ou une réponse illisible, compte comme un non : `rdc` n'ouvre alors aucune connexion pour les données d'utilisation. Un script, une tâche CI ou un agent IA n'est jamais interrogé, et `rdc telemetry on` les refuse. Les variables d'environnement `REDIACC_TELEMETRY_DISABLED=1` et `CI` maintiennent les données d'utilisation désactivées même après un oui.
 
-### Configuration automatique de prévisualisation PR
+L'agent Rediacc d'un serveur n'envoie des données d'utilisation que si le propriétaire de l'organisation l'a autorisé dans les paramètres de l'organisation du portail. Lorsque `rdc` démarre l'agent, la réponse sur l'appareil doit aussi être oui. La même page désactive les données d'utilisation de tous les ordinateurs de l'organisation et les statistiques de la console hébergée.
 
-Lorsque vous installez depuis un déploiement de prévisualisation PR (par exemple, `pr-420.rediacc.workers.dev`), le canal et le serveur de compte sont configurés automatiquement :
+L'interrupteur d'un appareil n'agit pas sur :
 
-- Le binaire CLI est téléchargé depuis le canal `pr-420`
-- `rdc update` vérifie le canal `pr-420` pour les mises à jour
-- Toutes les commandes compte/abonnement se connectent au serveur de prévisualisation PR
-- Les commandes Docker sur le site de prévisualisation affichent `cli:pr-420`
+- Les autres personnes, les autres comptes utilisateur et les autres appareils. Chacun a sa propre réponse.
+- Les commandes exécutées dans la console hébergée ou par un proxy. La Politique de télémétrie indique ce qui y est enregistré.
+- Le travail déjà en cours. Une tâche sur une machine garde le réglage avec lequel elle a démarré, et une commande en cours peut encore envoyer son dernier profil de performance.
 
-Aucune configuration manuelle nécessaire. Le script d'installation détecte le contexte de déploiement à partir de l'URL.
+Les sauvegardes planifiées et les autres minuteries d'une machine fonctionnent sans `rdc` et n'envoient aucune donnée d'utilisation.
 
-## Mises à jour de binaires distants
+## Pays fermés
 
-Les commandes qui modifient une machine, comme les déploiements, les sauvegardes ou `rdc machine setup`, provisionnent automatiquement le binaire `renet` correspondant. Si le binaire est mis à jour, le serveur de routes (`rediacc-router`) redémarre automatiquement pour prendre en charge la nouvelle version. Les commandes en lecture seule, comme `rdc machine status` et `rdc repo list`, ne remplacent jamais le binaire : elles utilisent la version déjà présente sur la machine et affichent un avertissement si elle diffère de celle de la CLI.
+Le droit de l'Union européenne ferme la Russie, la Biélorussie et la Corée du Nord à ce logiciel. Le contrôle porte sur le pays de l'adresse réseau à ce moment-là. Personne n'est interrogé sur sa nationalité et aucun VPN ni Tor n'est recherché.
 
-Le redémarrage est transparent et ne cause **aucune interruption** :
+| Territoire | Téléchargement et mises à jour | Nouveau compte | Licence gratuite | Commande payante |
+|------|------|------|------|------|
+| Russie, Biélorussie, Corée du Nord | Non | Non | Non | Non |
+| Iran, Syrie, Cuba, parties occupées de l'Ukraine | Oui | Oui | Oui | Non |
 
-- Le serveur de routes redémarre en ~1-2 secondes.
-- Pendant cette fenêtre, Traefik continue de servir le trafic en utilisant sa dernière configuration de routage connue. Aucune route n'est perdue.
-- Traefik récupère la nouvelle configuration lors de son prochain cycle de sondage (dans les 5 secondes).
-- **Les connexions client existantes (HTTP, TCP, UDP) ne sont pas affectées.** Le serveur de routes est un fournisseur de configuration -- il n'est pas dans le chemin de données. Traefik gère tout le trafic directement.
-- Vos conteneurs d'application ne sont pas touchés -- seul le processus du serveur de routes au niveau système est redémarré.
+Un accès fermé répond avec le statut HTTP 451 et un court texte. La documentation et le code source public restent ouverts partout.
 
-Pour ignorer le redémarrage automatique, passez `--skip-router-restart` à une commande qui provisionne renet, ou définissez la variable d'environnement `REDIACC_SKIP_ROUTER_RESTART=1`.
+Pour un client qui voyage en Russie, en Biélorussie ou en Corée du Nord :
+
+- Les applications en cours continuent. Les licences installées restent valables jusqu'à leur propre date de fin, et les serveurs situés dans d'autres pays renouvellent les leurs comme d'habitude.
+- La connexion à un compte existant fonctionne.
+- `rdc update` et une licence nouvelle ou renouvelée sont refusés avec un message qui en donne la raison.
+
+Après un refus par erreur, par exemple à cause d'une adresse réseau incorrecte, écrivez à contact@rediacc.com.
+
+## Voir aussi
+
+- [Prérequis](/fr/docs/requirements)
+- [Démarrage rapide](/fr/docs/quick-start)
+- [Canaux de publication](/fr/docs/release-channels)
+- [Outils](/fr/docs/tools)

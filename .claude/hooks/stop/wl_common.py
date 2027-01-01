@@ -12,16 +12,35 @@ check:ci-shape-duplication's advisory profile reported the copies as shapes (age
 Stdlib only, so it imports when every other sibling is broken, and no module gains a dependency heavier than the copy it replaces.
 """
 
+import contextlib
+import fcntl
 import json
 import os
 import subprocess
+import sys
+
+_NAMED_FAILURES: set = set()
+
+
+def name_failure(site, exc, subject=""):
+    """Say on stderr that `site` fell back to its default because `exc` broke a read, once per (site, subject) per process. The caller keeps its verdict (a stop is never taken down by a read); only the silence ends, so a check gone blind is not read as quiet. A closed stderr cannot carry the line and must not wedge the stop."""
+    key = (site, str(subject))
+    if key in _NAMED_FAILURES:
+        return
+    _NAMED_FAILURES.add(key)
+    where = "%s %s" % (site, subject) if subject else site
+    # swallowed-failure-ok: stderr is the only channel and it is gone
+    with contextlib.suppress(OSError, AttributeError, ValueError):
+        sys.stderr.write(
+            "%s: read failed (%s: %s); its default stands\n" % (where, type(exc).__name__, exc)
+        )
 
 
 class Checker:
     """`check(label, cond, detail="")` prints one control line and counts the failures.
 
     style "arrow"   FAIL lines end `  <- <detail>` (wl_admit, wl_ci, wl_planfid, wl_roundlog).
-    style "indent"  a failing control's detail goes on its own line, indented, and only when non-empty (wl_profile, wl_resprofile, wl_ressample).
+    style "indent"  a failing control's detail goes on its own line, indented, and only when non-empty (wl_ressample).
     """
 
     def __init__(self, style="arrow"):
@@ -46,6 +65,24 @@ class Checker:
         """Print the closing line every arrow-style selftest printed, and return its exit code."""
         print("  %s" % ("all %s controls passed" % name if self.ok else "*** FAILURES ***"))
         return 0 if self.ok else 1
+
+
+def take_lock(path, doc, holder, guard):
+    """Write `doc` as the lock file `path` unless a live process holds it. Returns None when taken, else what `holder()` said of the live one.
+
+    `holder` reads the lock as it stands and answers something true only for a live one; a dead or unreadable lock is replaced. Reading and writing run under a flock on `guard`, so of many starts on one dead lock exactly one takes it. The text arrives by a rename, so nobody ever reads an empty lock and takes it for a dead one, and no hard links are needed. The guard file stays: a flock belongs to the file and not to its name, so removing it would let two starts each hold a guard of their own."""
+    with open(guard, "a", encoding="utf-8") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        live = holder()
+        if live:
+            return live
+        draft = path.with_name("%s.%d.new.tmp" % (path.name, os.getpid()))
+        try:
+            draft.write_text(json.dumps(doc), encoding="utf-8")
+            os.replace(draft, path)
+        finally:
+            draft.unlink(missing_ok=True)
+    return None
 
 
 def run_quiet(argv, cwd=None, timeout=10):

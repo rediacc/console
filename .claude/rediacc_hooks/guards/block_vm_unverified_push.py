@@ -1,6 +1,6 @@
 """Refuse a `git push` whose range touches the VM trigger paths (the CLI remote paths, the deployed renet binary's inputs in private/renet, the served code in private/account) unless a VERIFIED `npm run vm:check` receipt covers the pushed tree and every side it touches, or the operator answered for it.
 
-THE ORDER (operator /ask ASKED:2026-10-14T17:19Z, option (c) "Script plus a push guard"; box VC4 of agent/plans/PLAN-vm-check.md). No CI suite drives `rdc` against a VM for the repo shell, sync, SFTP, repo-key shells or VS Code, so a change there is proven on the ops VMs by `npm run vm:check` before it leaves this machine. The account side was added by operator /ask #c5305ed9 ("Account drills via one runner"; box AV5 of agent/plans/PLAN-account-vm-check.md): a private/account change is proven against a live dev gateway and the ops VMs by the same runner and the same receipt.
+THE ORDER (operator /r-ask ASKED:2026-10-14T17:19Z, option (c) "Script plus a push guard"; box VC4 of agent/plans/PLAN-vm-check.md). No CI suite drives `rdc` against a VM for the repo shell, sync, SFTP, repo-key shells or VS Code, so a change there is proven on the ops VMs by `npm run vm:check` before it leaves this machine. The account side was added by operator /r-ask #c5305ed9 ("Account drills via one runner"; box AV5 of agent/plans/PLAN-account-vm-check.md): a private/account change is proven against a live dev gateway and the ops VMs by the same runner and the same receipt.
 
 WHAT IS TOUCHED is never decided here. `rediacc_ci.proof.surfaces.changed_paths(root, base, "push", tip)` is the only definition of the trigger, shared with the script, and is imported through `syspath.import_from_ci` (`.ci` on sys.path only for the import). The base is `push_base` (`@{push}`, `origin/<branch>`, `@{upstream}`, then `origin/main`, merged with the pushed tip). Both submodules are diffed: a private/renet or private/account gitlink move is diffed inside that submodule, and each side counts on its own. `Changed.sides` names the sides the hits reach (renet, account, or both), and the receipt must have run the phase of every one. A submodule range that cannot be computed (an old gitlink commit missing from the local checkout) is UNKNOWN, listed as `(unknown) <submodule> <sha>: <why>`, adds that submodule's side and counts as touched: it is never dropped. A push base that cannot be resolved is unknown in the same way and charges both sides.
 
@@ -10,9 +10,11 @@ EVERY PUSHED COMMIT IS JUDGED ON ITS OWN. A command can send several commits: tw
 
 `--mirror` IS REFUSED OUTRIGHT, touched or not. It sends every ref, deletes each remote ref missing here and forces each diverged one, so no receipt for one tree can speak for it. Only the escape admits it, and only as `not-runtime` or `deadline`: `vm-unavailable` names a NOT_VERIFIED attempt for one tree, which a push of every ref has none of. An unenumerable ref set is judged the same way.
 
-THE RECEIPT is judged by `rediacc_ci.proof.vm_tier.admit(root, tree, inputs(root, tree), sides, chain_for(root, commit))`: the pushed tree's archive, then `receipt.json`, then the newest archives. VERIFIED with the same tree or the same trigger digest, a renet build equal to the pointer and not modified, and the phase of every touched side run (`phase-missing` otherwise: a renet-only receipt does not admit an account range), admits. `receipt.identity_refusal` then judges the surfaces of the touched sides: a clean console tree (`dirty-tree`), each needed submodule checked out at its pointer (`checkout-mismatch`) and unmodified (`modified-checkout`). The digest (version 3) covers the pointer of each submodule a VM surface lives in. A later commit outside the trigger keeps the digest, so it costs no new VM run. Receipts of an earlier schema are a clean break: the receipt module reads only schema 3, so one admits nothing and backs no escape (`no-receipt`).
+THE RECEIPT is judged by `rediacc_ci.proof.vm_tier.admit(root, tree, inputs(root, tree), sides, chain_for(root, commit), inputs_by=inputs_by(root, tree))`: the pushed tree's archive, then `receipt.json`, then the newest archives. VERIFIED with the same tree, the same trigger digest, or (agent/plans/PLAN-proof-tree.md D2) a recorded `inputsBy` equal to the pushed tree's per-phase digest on every side the push range touches, so a renet-only push still rides a renet receipt after an account-only commit landed beneath it, while a range touching the account side needs the account digest too; a receipt without `inputsBy` is judged whole-tier; a renet build equal to the pointer and not modified, and the phase of every touched side run (`phase-missing` otherwise: a renet-only receipt does not admit an account range), admits. `receipt.identity_refusal` then judges the surfaces of the touched sides: a clean console tree (`dirty-tree`), each needed submodule checked out at its pointer (`checkout-mismatch`) and unmodified (`modified-checkout`). The digest (version 3) covers the pointer of each submodule a VM surface lives in. A later commit outside the trigger keeps the digest, so it costs no new VM run. Receipts of an earlier schema are a clean break: the receipt module reads only schema 3, so one admits nothing and backs no escape (`no-receipt`).
 
 TWO WAYS A RECEIPT IS BUILT UP, both in agent/plans/PLAN-vmcheck-incremental.md, and neither widens what admits. A FAILED receipt repaired by `vm:check --only` runs of its failed steps is a VERIFIED receipt like any other once vm_check has re-judged the merged ledger; `vm_tier.validate` holds each `merged` entry to that receipt's tree, inputs, submodules and renet build, so a receipt whose merge does not fit reads as no receipt at all. A `--changed` run that diffed against an earlier VERIFIED commit records it as `trigger.verifiedBase` and may not have run a side the push touches: that side admits only when it is unchanged from that commit to the pushed one (`changed_paths` in push mode, recomputed here, never read from the receipt) and the base tree's own receipt admits it, link by link (`chain-touched`, `chain-broken`, `chain-loop`, `chain-too-long` otherwise).
+
+THE DRAFT PUSH (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). A push whose every destination is the development branch carried by an open DRAFT console PR, sent to the console's GitHub remote, needs no vm:check receipt: `block_unverified_push` still demands the ci:quick receipt, GitHub CI runs on the draft after the push, and one stderr line says the receipt is deferred. The VERIFIED receipt is paid at `gh pr ready` and `gh pr merge`, through `_vm_receipt.pr_vm_refusal` and this guard's own `judge_commit` (that module's docstring). A destination this guard cannot name (`--all`, `--mirror`, a glob, a ref outside `refs/heads/`), `main`, the landing record's branch, a PR that is ready or absent, and a gh that cannot answer each keep today's requirement.
 
 THE ESCAPE is an environment assignment on the push itself, read from the shared lexer's walk (`run.env`) exactly as `TURBO_PUSH_REASON` is, so a prefix, an earlier `export` and `env NAME=value` count, and prose naming it does not:
 
@@ -26,26 +28,46 @@ THE ESCAPE is an environment assignment on the push itself, read from the shared
 
 THE LEDGER. Each admitted escape appends one JSON line per judged push to agent/ledgers/vm-check-push-reasons.jsonl in the tree the push was typed in (ts, branch, head (the pushed commit, not the checkout's HEAD), tree, renet, account (the two gitlinks of that tree), sides, kind, why, asked, hits[:10], receipt), written only once every push of the command is admitted. ORDER 63 puts it behind every refusing guard but `block_backup_unverified_push` at 64, `block_unasked_release` at 62 included, so those have already admitted the command when the line is written. A push a VERIFIED receipt admits writes nothing: the receipt is its record.
 
-SCOPE, as `block_unverified_push` draws it: a command-position `git push` in this checkout or in another linked tree of its repository, such as the landing tree beside it that holds the PR branch; each push is judged in its own tree, against that tree's HEAD, range and receipts (`_push_tree`, PLAN-two-track-merge-dev LT6). NOT judged: a `--dry-run` push (a `--mirror` or `--all` one too, since it publishes nothing); a delete push (`--delete`, `:<ref>`); a push whose source is exactly `origin/main` (the GitLab mirror push of /pr-merge step 6b, `block_unverified_push.pushes_only_origin_main`), which a `--mirror` push never is; a submodule push (the console pointer push carries the range); another repository, by `-C`, `cd` or the payload's `cwd`.
+SCOPE, as `block_unverified_push` draws it: a command-position `git push` in this checkout or in another linked tree of its repository, such as the landing tree beside it that holds the PR branch; each push is judged in its own tree, against that tree's HEAD, range and receipts (`_push_tree`, PLAN-two-track-merge-dev LT6). NOT judged: a `--dry-run` push (a `--mirror` or `--all` one too, since it publishes nothing); a delete push (`--delete`, `:<ref>`); a push whose source is exactly `origin/main` (the GitLab mirror push of /r-land step 6b, `block_unverified_push.pushes_only_origin_main`), which a `--mirror` push never is; a submodule push (the console pointer push carries the range); another repository, by `-C`, `cd` or the payload's `cwd`.
 
 THE OPERATOR. There is no override beyond the ASKED escape: the operator's own `!` command never reaches PreToolUse.
 
 FAILS OPEN, LOUDLY, on a broken environment (no root, the trigger or receipt module will not import, git cannot name the pushed tree): a note on stderr and the push allowed, like the sibling push guards. A verdict is never failed open.
 """
 
-import datetime
-import json
+import dataclasses
 import pathlib
-import re
 
 from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan, syspath
-from rediacc_hooks.guards import _backup_push
+from rediacc_hooks.guards import _backup_push, _push_receipts, tables
+from rediacc_hooks.guards import _vm_receipt as RECEIPT
 from rediacc_hooks.guards import block_unverified_push as PUSH
+
+__getattr__ = tables(
+    "block_vm_unverified_push",
+    "EDGE_CASES",
+    "ENVS",
+    "FIXTURES",
+    "TIP_BRANCH",
+    "_ASK",
+    "_DEADLINE",
+    "_FILES",
+    "_PUSH",
+    "_UNAVAIL",
+    "_advanced",
+    "_chained",
+    "_other_pointer",
+    "_reverted",
+    "_stale_not_verified",
+    "_with_receipt",
+    "plant_receipt",
+    "plant_retired",
+)
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
-# The second-last pre-bash slot: the ledger line is the admission record, so it is written only after every other guard but block_backup_unverified_push (64) has let the command through.
-ORDER = 63
+# The second-last pre-bash slot: the ledger line is the admission record, so it is written only after every other guard but block_backup_unverified_push (63) has let the command through.
+ORDER = 62
 
 # The touched test, inverted: planted, every push reads as untouched and passes without a receipt.
 DEFECT = ("if not hits:", "if True:")
@@ -58,8 +80,8 @@ MUTANTS = {
     ),
     # The judge stops passing the touched sides, so a receipt that skipped a phase admits.
     "phases-ignored": (
-        "verdict = receipt_mod.admit(root_path, tree, digest, sides, chain)",
-        "verdict = receipt_mod.admit(root_path, tree, digest, (), chain)",
+        "verdict = receipt_mod.admit(root_path, tree, digest, sides, chain, inputs_by=inputs_by)",
+        "verdict = receipt_mod.admit(root_path, tree, digest, (), chain, inputs_by=inputs_by)",
     ),
     # The chain stops asking what changed since a receipt's VERIFIED base, so a side changed after that base and never run rides the base anyway.
     "chain-touched-ignored": (
@@ -79,17 +101,28 @@ MUTANTS = {
         "return bool(wl_checks._asked_in_transcript(reason, transcript))",
         "return True",
     ),
+    # The draft deferral stops reading `isDraft`, so a push of a branch whose open PR is already ready rides the deferral.
+    "draft-state-ignored": (
+        'if row is None or row.get("isDraft") is not True:',
+        "if row is None:",
+    ),
+    # The draft deferral forgets the landing record, so the landing PR's branch is deferred while its PR is still a draft.
+    "landing-deferred": (
+        'if dst in ("main", landing):',
+        'if dst == "main":',
+    ),
 }
 
-REASON_ENV = "VM_CHECK_PUSH_REASON"
-KINDS = ("vm-unavailable", "not-runtime", "deadline")
-MIN_WHY = 40
-LEDGER_REL = "agent/ledgers/vm-check-push-reasons.jsonl"
+# This guard's row of the push-receipt table (`_push_receipts`, box CR6): the escape, its kinds and the ledger are declared there and read back here.
+ROW = _push_receipts.row("vm:check")
+REASON_ENV = ROW.escape
+KINDS = ROW.kinds
+MIN_WHY = _push_receipts.MIN_WHY
+LEDGER_REL = ROW.ledger
 HITS_SHOWN = 10
-REASON_RE = re.compile(r"^\s*([A-Za-z-]+)\s*:\s*(.*?)\s*$", re.DOTALL)
-ASKED_TOKEN_RE = re.compile(r"\s*\bASKED:\S*")
-# The minute the escape must spell; `wl_checks.ASKED_RE` is the same shape, and matching it here lets a malformed token be named before the transcript is read.
-ASKED_STRICT_RE = re.compile(r"\bASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z")
+REASON_RE = _push_receipts.REASON_RE
+ASKED_TOKEN_RE = _push_receipts.ASKED_TOKEN_RE
+ASKED_STRICT_RE = _push_receipts.ASKED_STRICT_RE
 TRIGGER_MOD = "rediacc_ci.proof.surfaces"
 RECEIPT_MOD = "rediacc_ci.proof.vm_tier"
 
@@ -99,7 +132,6 @@ UNEXAMINED = "block-vm-unverified-push: %s; this push passed UNEXAMINED."
 def _git(path, *argv):
     # Fixture builders only; the imports stay inside the function that builds them.
     import os
-    import subprocess
 
     env = dict(
         os.environ,
@@ -112,7 +144,7 @@ def _git(path, *argv):
         GIT_CONFIG_GLOBAL="/dev/null",
         GIT_CONFIG_SYSTEM="/dev/null",
     )
-    out = subprocess.run(
+    out = hookio.run(
         ["git", *argv], cwd=str(path), check=True, capture_output=True, text=True, env=env
     )
     return out.stdout.strip()
@@ -213,295 +245,6 @@ def world(
     return root
 
 
-def plant_receipt(
-    root,
-    status="VERIFIED",
-    tree=None,
-    inputs=None,
-    pointer=None,
-    built=None,
-    ran=("renet",),
-    reason_class=None,
-    account_checkout=None,
-    account_modified=False,
-    verified_base=None,
-):
-    """Write a schema 3 receipt into `root`'s cache through the receipt module's own `write`, keyed on `tree` (HEAD's by default) with the trigger digest the guard will compute for it unless `inputs` overrides it.
-
-    `ran` names the phases a VERIFIED receipt ran (each also required); a FAILED or NOT_VERIFIED one ran none and required both. `reason_class` overrides the NOT_VERIFIED or FAILED class, `account_checkout` the account checkout (the pointer by default) and `account_modified` its modified flag. `verified_base`, a (commit, tree) pair, is recorded as `trigger.verifiedBase`, the base a `--changed` run diffed against.
-    """
-    trigger = syspath.import_from_ci(TRIGGER_MOD)
-    receipt_mod = syspath.import_from_ci(RECEIPT_MOD)
-    root = pathlib.Path(root)
-    tree = tree or _git(root, "rev-parse", "HEAD^{tree}")
-    head = _git(root, "rev-parse", "HEAD")
-    if not head:
-        raise RuntimeError("fixture has no HEAD commit to key the receipt on")
-    if pointer is None:
-        pointer = _git(root, "rev-parse", "%s:%s" % (tree, RENET))
-    account_pointer = _git(root, "rev-parse", "%s:%s" % (tree, ACCOUNT))
-    if not account_pointer:
-        raise RuntimeError("fixture has no account pointer to key the receipt on")
-    reason = None
-    steps = [{"id": "V1.1", "desc": "deploy renet", "rc": 0, "verdict": "PASS", "ms": 1}]
-    if status == "NOT_VERIFIED":
-        reason = {
-            "class": reason_class or "fleet-unavailable",
-            "detail": "ops up --basic exited 1",
-        }
-        steps = []
-    elif status == "FAILED":
-        reason = {"class": reason_class or "step-failed", "detail": "V1.3 sftp put"}
-        steps.append(
-            {
-                "id": "V1.3",
-                "desc": "sftp put into the repo",
-                "rc": 1,
-                "verdict": "FAIL",
-                "ms": 1,
-                "evidence": "permission denied",
-            }
-        )
-    verified = status == "VERIFIED"
-    phases = {
-        side: {"required": side in ran if verified else True, "ran": verified and side in ran}
-        for side in receipt_mod.SIDES
-    }
-    surfaces = sorted(
-        set().union(*(trigger.MAP.phases[side] for side, ph in phases.items() if ph["required"]))
-    )
-    receipt = {
-        "tier": "vm",
-        "schema": receipt_mod.SCHEMA,
-        "status": status,
-        "reason": reason,
-        "tree": tree,
-        "head": head,
-        "dirty": False,
-        "inputs": inputs if inputs is not None else trigger.inputs(root, tree),
-        "surfaces": surfaces,
-        "submodules": {
-            RENET: {"pointer": pointer, "checkout": pointer, "modified": False},
-            ACCOUNT: {
-                "pointer": account_pointer,
-                "checkout": account_pointer if account_checkout is None else account_checkout,
-                "modified": account_modified,
-            },
-        },
-        "renet": {
-            "built": pointer if built is None else built,
-            "modified": False,
-            "sha256": "0" * 64,
-            "deployed": True,
-        },
-        "trigger": {
-            "base": "origin/main",
-            "via": "origin/main",
-            "hits": [],
-            "sides": sorted(side for side, phase in phases.items() if phase["required"]),
-        },
-        "fleet": {"mode": "reused", "os": "ubuntu-24.04", "ips": [], "landlock": {}},
-        "phases": phases,
-        "gateway": {"mode": "reused", "port": 8787, "started": 1767225600},
-        "forks": [],
-        "steps": steps,
-        "teardown": {"ok": True, "leftovers": []},
-        "runId": "fixture-run",
-        "startedAt": "2026-01-01T00:00:00Z",
-        "finishedAt": "2026-01-01T00:01:00Z",
-        "wallMs": 60000,
-    }
-    if verified_base is not None:
-        receipt["trigger"]["verifiedBase"] = {"head": verified_base[0], "tree": verified_base[1]}
-        receipt["runId"] = "fixture-run-chained"
-    receipt_mod.write(root, receipt)
-    return root
-
-
-def plant_retired(root, schema):
-    """A VERIFIED receipt in a retired schema shape (1 or 2) for HEAD's tree, written raw (the receipt module's `write` refuses it): the guard must read it as no receipt at all."""
-    trigger = syspath.import_from_ci(TRIGGER_MOD)
-    receipt_mod = syspath.import_from_ci(RECEIPT_MOD)
-    root = pathlib.Path(root)
-    tree = _git(root, "rev-parse", "HEAD^{tree}")
-    pointer = _git(root, "rev-parse", "%s:%s" % (tree, RENET))
-    receipt = {
-        "schema": schema,
-        "status": "VERIFIED",
-        "reason": None,
-        "tree": tree,
-        "head": _git(root, "rev-parse", "HEAD"),
-        "inputs": trigger.inputs(root, tree),
-        "renet": {
-            "pointer": pointer,
-            "checkout": pointer,
-            "built": pointer,
-            "modified": False,
-            "deployed": True,
-        },
-        "trigger": {"base": "origin/main", "via": "origin/main", "hits": []},
-        "fleet": {"mode": "reused", "os": "ubuntu-24.04", "ips": [], "landlock": {}},
-        "forks": [],
-        "steps": [{"id": "V1.1", "desc": "deploy renet", "rc": 0, "verdict": "PASS", "ms": 1}],
-        "teardown": {"ok": True, "leftovers": []},
-        "runId": "fixture-run-schema-%d" % schema,
-        "startedAt": "2026-01-01T00:00:00Z",
-        "finishedAt": "2026-01-01T00:01:00Z",
-        "wallMs": 60000,
-    }
-    if schema == 2:
-        receipt["trigger"]["sides"] = ["renet"]
-        receipt["phases"] = {
-            "renet": {"required": True, "ran": True},
-            "account": {"required": False, "ran": False},
-        }
-        receipt["account"] = {
-            "pointer": _git(root, "rev-parse", "%s:%s" % (tree, ACCOUNT)),
-            "checkout": _git(root, "rev-parse", "%s:%s" % (tree, ACCOUNT)),
-            "modified": False,
-            "gateway": {},
-        }
-    folder = receipt_mod.receipt_dir(root)
-    folder.mkdir(parents=True, exist_ok=True)
-    data = json.dumps(receipt, indent=2, sort_keys=True) + "\n"
-    for name in ("%s.json" % tree, receipt_mod.LATEST):
-        (folder / name).write_text(data, encoding="utf-8")
-    return root
-
-
-def _with_receipt(path, status, **kw):
-    root = world(path, cli=True)
-    return plant_receipt(root, status, **kw)
-
-
-def _advanced(path):
-    """VERIFIED at the CLI commit, then one more docs-only commit: the digest carries over."""
-    root = world(path, cli=True)
-    plant_receipt(root)
-    _put(root, "docs/later.md", "later\n")
-    _commit(root, "docs after the run")
-    return root
-
-
-def _other_pointer(path):
-    """A VERIFIED receipt taken at renet A, while the pushed tree points at renet B."""
-    root = world(path, renet_files=("cmd/renet/sandbox_exec.go",))
-    seed_tree = _git(root, "rev-parse", "origin/main^{tree}")
-    if not seed_tree:
-        raise RuntimeError("fixture has no origin/main tree to seed the receipt from")
-    return plant_receipt(root, tree=seed_tree)
-
-
-def _stale_not_verified(path):
-    """The CLI touched; the only NOT_VERIFIED receipt is for the seed's tree and inputs."""
-    root = world(path, cli=True)
-    seed_tree = _git(root, "rev-parse", "origin/main^{tree}")
-    if not seed_tree:
-        raise RuntimeError("fixture has no origin/main tree to seed the receipt from")
-    return plant_receipt(root, "NOT_VERIFIED", tree=seed_tree)
-
-
-def _chained(path, base="VERIFIED", account_after=False):
-    """The V2 chain: an account commit with a both-phase receipt of status `base` (none when `base` is None), then a CLI commit whose renet-only VERIFIED receipt names the account commit as its `verifiedBase`. `account_after` also moves the account gitlink in the CLI commit, so the account side changed after the base and the chained receipt did not run it."""
-    root = world(path, account_files=(ACCOUNT_SRC,))
-    base_head = _git(root, "rev-parse", "HEAD")
-    base_tree = _git(root, "rev-parse", "HEAD^{tree}")
-    if not base_head or not base_tree:
-        raise RuntimeError("fixture has no HEAD commit or tree to chain the receipt from")
-    if base is not None:
-        plant_receipt(root, base, ran=("renet", "account"))
-    if account_after:
-        _put(root / ACCOUNT, ACCOUNT_SRC, "export const licenses = 3;\n")
-        _commit(root / ACCOUNT, "account C")
-    _put(root, CLI_FILE, "export const sftp = 3;\n")
-    _commit(root, "the CLI after the VERIFIED run")
-    return plant_receipt(root, ran=("renet",), verified_base=(base_head, base_tree))
-
-
-TIP_BRANCH = "vm-tip"
-
-
-def _reverted(path):
-    """`TIP_BRANCH` holds the CLI commit; HEAD reverts the CLI file on top, so HEAD's range touches nothing while the branch's does."""
-    root = world(path, cli=True)
-    _git(root, "branch", TIP_BRANCH)
-    _put(root, CLI_FILE, "export const sftp = 1;\n")
-    _commit(root, "revert the CLI change")
-    return root
-
-
-FIXTURES = {
-    "vmc-docs-only": world,
-    "vmc-cli-none": lambda p: world(p, cli=True),
-    "vmc-cli-verified": lambda p: _with_receipt(p, "VERIFIED"),
-    "vmc-cli-not-verified": lambda p: _with_receipt(p, "NOT_VERIFIED"),
-    "vmc-cli-failed": lambda p: _with_receipt(p, "FAILED"),
-    "vmc-renet-sandbox": lambda p: world(p, renet_files=("cmd/renet/sandbox_exec.go",)),
-    "vmc-renet-tests-only": lambda p: world(p, renet_files=("pkg/sandbox/sandbox_test.go",)),
-    "vmc-other-pointer": _other_pointer,
-    "vmc-advanced": _advanced,
-    "vmc-missing-old": lambda p: world(p, missing_old=True),
-    "vmc-stale-not-verified": _stale_not_verified,
-    "vmc-reverted": _reverted,
-    "vmc-account-src": lambda p: world(p, account_files=(ACCOUNT_SRC,)),
-    "vmc-account-tests-only": lambda p: world(p, account_files=(ACCOUNT_TEST,)),
-    "vmc-account-renet-receipt": lambda p: plant_receipt(world(p, account_files=(ACCOUNT_SRC,))),
-    "vmc-account-verified": lambda p: plant_receipt(
-        world(p, account_files=(ACCOUNT_SRC,)), ran=("account",)
-    ),
-    "vmc-account-missing-old": lambda p: world(p, account_missing_old=True),
-    "vmc-renet-wide": lambda p: world(p, renet_files=("pkg/license/x.go",)),
-    "vmc-renet-gomod": lambda p: world(p, renet_files=("go.mod",)),
-    "vmc-chain-ok": _chained,
-    "vmc-chain-account-after": lambda p: _chained(p, account_after=True),
-    "vmc-chain-no-base": lambda p: _chained(p, base=None),
-    "vmc-chain-base-not-verified": lambda p: _chained(p, base="NOT_VERIFIED"),
-    "vmc-schema-1": lambda p: plant_retired(world(p, cli=True), 1),
-    "vmc-schema-2": lambda p: plant_retired(world(p, cli=True), 2),
-}
-
-ENVS: list[tuple[str, dict[str, str], dict[str, str]]] = [
-    (name[len("vmc-") :], {"CLAUDE_PROJECT_DIR": "{FIXTURE:%s}" % name}, {}) for name in FIXTURES
-]
-
-_ASK = " ASKED:2026-01-01T00:00Z"
-_FILES = "only packages/cli/src/remote/sftp.ts comments changed, no runtime code"
-_DEADLINE = "the 03:00Z CD promote carries the broken stable SFTP path otherwise"
-_UNAVAIL = "the ops fleet is down, ops up --basic exits 1 on vm11 and vm12"
-_PUSH = "git push origin 1008-1"
-EDGE_CASES = [
-    ("a bare push", "git push -u origin 1008-1"),
-    ("an implicit push", "git push"),
-    ("a -C push", "git -C . push origin 1008-1"),
-    ("vm-unavailable", "%s='vm-unavailable: %s%s' %s" % (REASON_ENV, _UNAVAIL, _ASK, _PUSH)),
-    ("not-runtime", "%s='not-runtime: %s%s' %s" % (REASON_ENV, _FILES, _ASK, _PUSH)),
-    ("deadline", "%s='deadline: %s%s' %s" % (REASON_ENV, _DEADLINE, _ASK, _PUSH)),
-    (
-        "an exported reason",
-        "export %s='not-runtime: %s%s'; %s" % (REASON_ENV, _FILES, _ASK, _PUSH),
-    ),
-    ("an unknown kind", "%s='because: %s%s' %s" % (REASON_ENV, _FILES, _ASK, _PUSH)),
-    ("a short why", "%s='deadline: soon%s' %s" % (REASON_ENV, _ASK, _PUSH)),
-    ("no ASKED", "%s='not-runtime: %s' %s" % (REASON_ENV, _FILES, _PUSH)),
-    ("a malformed ASKED", "%s='not-runtime: %s ASKED:today' %s" % (REASON_ENV, _FILES, _PUSH)),
-    ("a dry run", "git push --dry-run origin 1008-1"),
-    ("a delete push", "git push origin --delete 1007-1"),
-    ("the mirror push of main", "git push gitlab origin/main:refs/heads/main --follow-tags"),
-    ("a submodule push", "git -C private/renet push origin 1008-1"),
-    ("prose naming a push", "echo 'git push origin 1008-1'"),
-    ("a scratch repo", "git -C /tmp push origin x"),
-    ("two pushes of two commits", "git push origin %s:refs/heads/x && %s" % (TIP_BRANCH, _PUSH)),
-    ("two refspecs in one push", "git push origin 1008-1:1008-1 %s:refs/heads/x" % TIP_BRANCH),
-    ("every branch", "git push --all origin"),
-    ("a glob refspec", "git push origin 'refs/heads/*:refs/heads/*'"),
-    ("a mirror push", "git push --mirror origin"),
-    (
-        "a mirror push, escaped",
-        "%s='deadline: %s%s' git push --mirror origin" % (REASON_ENV, _DEADLINE, _ASK),
-    ),
-]
-
-
 # --------------------------------------------------------------------------- what the command pushes
 
 
@@ -545,7 +288,13 @@ def _push_tree(run, base, root, created, cmd):
         store = commit_policy.common_dir(root)
         if top and store and commit_policy.common_dir(top) == store:
             return root if pathlib.Path(top).resolve() == pathlib.Path(root).resolve() else top
-    repo = commit_policy.scoped_repo(run, base, root, created, cmd) or root
+    # The bound trees are passed (box LT11), as commit_policy._creation_repo does: without them a push in a submodule of the landing tree resolved to this checkout and was judged against this checkout's receipt (2026-11-21, `git -C <landing>/private/renet push origin 1104-1` refused while the landing tree's own receipt was VERIFIED for the pushed tree).
+    repo = (
+        commit_policy.scoped_repo(
+            run, base, root, created, cmd, trees=commit_policy.bound_trees(root)
+        )
+        or root
+    )
     if pathlib.Path(repo).resolve() != pathlib.Path(root).resolve():
         # A submodule (its pointer push carries the range) or another repository.
         return ""
@@ -692,22 +441,82 @@ def _tips(root, pushes):
     return tips, unresolved, blind
 
 
-def _hits(trigger, root, tip):
-    """(base, hits, sides): the touched trigger paths plus every unknown range, each spelled so the refusal can name it (an unknown submodule range as `(unknown) <submodule> <sha>: <why>`), and the sides they reach. A base that cannot be resolved charges every side."""
+def _hits(trigger, root, tip, base_ref=""):
+    """(base, hits, sides): the touched trigger paths plus every unknown range, each spelled so the refusal can name it (an unknown submodule range as `(unknown) <submodule> <sha>: <why>`), and the sides they reach. A base that cannot be resolved charges every side.
+
+    The range starts at the merge base of `tip` and `base_ref` when one is given (a PR's base, `origin/main`, for the ready flip and the merge), else at the push base (`push_base`).
+    """
     git = trigger.make_git(root)
-    branch = commit_policy.current_branch(str(root))
-    resolved = trigger.push_base(git, branch or None)
     every = frozenset(trigger.SIDES)
-    if not resolved.ref:
-        return "", ["(unknown) no push base: tried %s" % ", ".join(resolved.tried)], every
-    base = git(["merge-base", tip, resolved.ref])
+    if base_ref:
+        ref, via_name = base_ref, base_ref
+        if not git(["rev-parse", "--verify", "--quiet", "%s^{commit}" % base_ref]):
+            return "", ["(unknown) the base `%s` does not resolve" % base_ref], every
+    else:
+        branch = commit_policy.current_branch(str(root))
+        resolved = trigger.push_base(git, branch or None)
+        if not resolved.ref:
+            return "", ["(unknown) no push base: tried %s" % ", ".join(resolved.tried)], every
+        ref, via_name = resolved.ref, resolved.via or resolved.ref
+    base = git(["merge-base", tip, ref])
     if not base:
-        unknown = "(unknown) no merge base of %s and %s" % (tip, resolved.ref)
-        return resolved.ref, [unknown], every
+        unknown = "(unknown) no merge base of %s and %s" % (tip, ref)
+        return ref, [unknown], every
     changed = trigger.changed_paths(root, base, "push", tip)
     found = list(changed.hits) + ["(unknown) %s" % u for u in changed.unknown]
-    via = "%s via %s" % (base[:12], resolved.via or resolved.ref)
+    via = "%s via %s" % (base[:12], via_name)
     return via, found, frozenset(changed.sides)
+
+
+@dataclasses.dataclass(frozen=True)
+class Judgement:
+    """What the receipt reader found for one commit: its tree ("" when git cannot name it), the range base as shown, the touched hits and sides, the trigger digest, and the receipt verdict (None when the range touches nothing, so no receipt is needed)."""
+
+    tree: str
+    base: str
+    hits: list
+    sides: frozenset
+    digest: str
+    verdict: object
+
+
+def judge_commit(trigger, receipt_mod, root, commit, base_ref=""):
+    """THE ONE RECEIPT READER: the push guard judges each pushed commit with it, and `pr_vm_refusal` (the ready flip and the merge) judges a PR head with it. The range runs from `base_ref` when given, else from the push base (`_hits`)."""
+    root_path = pathlib.Path(root)
+    tree = commit_policy.git(["rev-parse", "%s^{tree}" % commit], cwd=str(root)) or ""
+    if not tree:
+        return Judgement("", "", [], frozenset(), "", None)
+    base_name, hits, sides = _hits(trigger, root_path, commit, base_ref)
+    if not hits:
+        return Judgement(tree, base_name, hits, sides, "", None)
+    digest = trigger.inputs(root_path, tree)
+    inputs_by = trigger.inputs_by(root_path, tree)
+    chain = receipt_mod.chain_for(root_path, commit)
+    verdict = receipt_mod.admit(root_path, tree, digest, sides, chain, inputs_by=inputs_by)
+    return Judgement(tree, base_name, hits, sides, digest, verdict)
+
+
+# --------------------------------------------------------------------------- the draft push (`_vm_receipt` holds the reads)
+
+
+def draft_deferral(root, args):
+    """The draft PR number when one push only updates the development branch carried by an open DRAFT console PR, else "". Never the landing record's branch and never `main`: those keep the receipt."""
+    dests = RECEIPT.push_destinations(root, args)
+    if not dests or not RECEIPT.console_remote(
+        root, args, _remote(root, shellscan.git_push_args(args))
+    ):
+        return ""
+    record = commit_policy.landing_record(str(root))
+    landing = record["branch"] if record else ""
+    numbers = set()
+    for dst in dests:
+        if dst in ("main", landing):
+            return ""
+        row = RECEIPT.open_pr(dst)
+        if row is None or row.get("isDraft") is not True:
+            return ""
+        numbers.add(str(row.get("number")))
+    return ", ".join(sorted(numbers))
 
 
 # --------------------------------------------------------------------------- the escape
@@ -717,14 +526,9 @@ def _for_these_inputs(receipt, tree, digest):
     return receipt.get("tree") == tree or (bool(digest) and receipt.get("inputs") == digest)
 
 
-def _not_verified_attempt(receipt_mod, root, tree, digest):
-    """The NOT_VERIFIED receipt taken for these inputs, or None."""
-    for receipt in (receipt_mod.read_archive(root, tree), receipt_mod.read_latest(root)):
-        if receipt is None or receipt.get("status") != receipt_mod.NOT_VERIFIED:
-            continue
-        if _for_these_inputs(receipt, tree, digest):
-            return receipt
-    return None
+def _not_verified_attempt(root, tree, digest):
+    """The NOT_VERIFIED receipt taken for these inputs, or None (the table's reader, judged by `_for_these_inputs`)."""
+    return _push_receipts.not_verified_attempt(ROW.id, root, tree, digest, _for_these_inputs)
 
 
 def _operator_answered(ev, reason):
@@ -744,35 +548,11 @@ def _operator_answered(ev, reason):
     return bool(wl_checks._asked_in_transcript(reason, transcript))
 
 
-def _judge_reason(ev, reason, receipt_mod, root, tree, digest):
-    """(kind, why, receipt-or-None) when the escape is admitted, else (None, the refusal line, None)."""
-    if reason is None:
-        return None, "escape-missing: no `%s=` on it" % REASON_ENV, None
-    m = REASON_RE.match(reason)
-    kind, rest = (m.group(1).lower(), m.group(2)) if m else ("", reason)
-    if kind not in KINDS:
-        return (
-            None,
-            "escape-kind: `%s=%r`: the kind must be one of %s"
-            % (REASON_ENV, reason, ", ".join(KINDS)),
-            None,
-        )
-    why = ASKED_TOKEN_RE.sub("", rest).strip()
-    if len(why) < MIN_WHY:
-        return (
-            None,
-            "escape-why: `%s`: the why is %d characters; at least %d name the files or the deadline"
-            % (reason, len(why), MIN_WHY),
-            None,
-        )
-    if not ASKED_STRICT_RE.search(reason):
-        return None, "escape-asked: `%s` carries no ASKED:<YYYY-MM-DDTHH:MM>Z" % reason, None
-    if not _operator_answered(ev, reason):
-        unproven = (
-            "escape-unproven: its ASKED: minute matches no AskUserQuestion answer in this session's transcript "
-            "(within 300 s)"
-        )
-        return None, unproven, None
+def _judge_reason(ev, reason, root, tree, digest):
+    """(kind, why, receipt-or-None) when the escape is admitted, else (None, the refusal line, None). The checks every escape shares are the table's (`_push_receipts.judge_escape`); the NOT_VERIFIED attempt is this row's own."""
+    kind, why = _push_receipts.judge_escape(ev, ROW.id, reason, _operator_answered)
+    if kind is None:
+        return None, why, None
     attempt = None
     if kind == "vm-unavailable" and tree is None:
         blind = (
@@ -781,7 +561,7 @@ def _judge_reason(ev, reason, receipt_mod, root, tree, digest):
         )
         return None, blind, None
     if kind == "vm-unavailable":
-        attempt = _not_verified_attempt(receipt_mod, root, tree, digest)
+        attempt = _not_verified_attempt(root, tree, digest)
         if attempt is None:
             missing = (
                 "escape-no-attempt: `vm-unavailable`, but no NOT_VERIFIED receipt exists for these inputs; "
@@ -799,7 +579,6 @@ def _pointer(root, tree, sub):
 
 
 def _row(root, commit, tree, kind, why, reason, hits, attempt, sides=()):
-    asked = ASKED_STRICT_RE.search(reason or "")
     receipt = None
     if attempt is not None:
         receipt = {
@@ -807,7 +586,7 @@ def _row(root, commit, tree, kind, why, reason, hits, attempt, sides=()):
             "class": (attempt.get("reason") or {}).get("class"),
         }
     return {
-        "ts": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "ts": _push_receipts.now_stamp(),
         "branch": commit_policy.current_branch(root),
         "head": commit,
         "tree": tree,
@@ -816,23 +595,14 @@ def _row(root, commit, tree, kind, why, reason, hits, attempt, sides=()):
         "sides": sorted(sides),
         "kind": kind,
         "why": why,
-        "asked": asked.group(0)[len("ASKED:") :] if asked else "",
+        "asked": _push_receipts.asked_minute(reason),
         "hits": hits[:HITS_SHOWN],
         "receipt": receipt,
     }
 
 
 def _record(ev, root, rows):
-    path = pathlib.Path(root) / LEDGER_REL
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "a", encoding="utf-8") as fh:
-            fh.writelines(json.dumps(row, sort_keys=True) + "\n" for row in rows)
-    except OSError as exc:
-        ev.warn(
-            "block-vm-unverified-push: the admission was NOT recorded in %s (%s)."
-            % (LEDGER_REL, exc)
-        )
+    _push_receipts.record(ev, ROW.id, root, rows)
 
 
 # What each phase costs, as the refusal shows it (agent/plans/PLAN-account-vm-check.md *Cost*; AV7 measures it live).
@@ -930,7 +700,7 @@ def _judge_tree(ev, root, pushes, trigger, receipt_mod, blocks):
         refusals = []
         for index in sending:
             line, reason, _args = pushes[index]
-            kind, why, _attempt = _judge_reason(ev, reason, receipt_mod, root_path, None, "")
+            kind, why, _attempt = _judge_reason(ev, reason, root_path, None, "")
             if kind is None:
                 refusals.append("  %s\n    escape refused: %s\n" % (line, why))
                 continue
@@ -947,23 +717,33 @@ def _judge_tree(ev, root, pushes, trigger, receipt_mod, blocks):
                     "ledger": LEDGER_REL,
                 }
             )
+    deferred: dict[int, str] = {}
     for commit, (src, sending) in tips.items():
-        tree = commit_policy.git(["rev-parse", "%s^{tree}" % commit], cwd=root)
+        judged = judge_commit(trigger, receipt_mod, root, commit)
+        tree, base_name, hits, sides = judged.tree, judged.base, judged.hits, judged.sides
+        digest, verdict = judged.digest, judged.verdict
         if not tree:
             ev.warn(UNEXAMINED % ("git could not name the pushed tree of %s" % src))
             continue
-        base_name, hits, sides = _hits(trigger, root_path, commit)
-        if not hits:
-            continue
-        digest = trigger.inputs(root_path, tree)
-        chain = receipt_mod.chain_for(root_path, commit)
-        verdict = receipt_mod.admit(root_path, tree, digest, sides, chain)
-        if verdict.ok:
+        if verdict is None or verdict.ok:
             continue
         refusals = []
         for index in sending:
-            line, reason, _args = pushes[index]
-            kind, why, attempt = _judge_reason(ev, reason, receipt_mod, root_path, tree, digest)
+            line, reason, args = pushes[index]
+            if index not in deferred:
+                deferred[index] = draft_deferral(root, args)
+                if deferred[index]:
+                    ev.warn(
+                        RECEIPT.DRAFT_NOTE
+                        % (
+                            line,
+                            ", ".join(RECEIPT.push_destinations(root, args) or ()),
+                            deferred[index],
+                        )
+                    )
+            if deferred[index]:
+                continue
+            kind, why, attempt = _judge_reason(ev, reason, root_path, tree, digest)
             if kind is None:
                 refusals.append("  %s\n    escape refused: %s\n" % (line, why))
                 continue

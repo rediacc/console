@@ -1,0 +1,43 @@
+name: Guide Links
+
+# Weekly: every official link of the public guide "How to start as a small business"
+# (packages/www/src/data/business-guide/countries) and the age of every page
+# (rediacc_ci.ops.guide_links). It reports in the job log and the job summary and changes
+# nothing: an official page has to be read again by somebody before a fact or its date moves.
+# Red names the country, the link and what is wrong: a link that is gone (404, 410), a page
+# that nobody read for six months, or more than a tenth of all sites silent at once. A site
+# that gives no answer is a warning in the summary. It is not in the pull request lane,
+# because a government site that is down must not stop a merge.
+#
+# TESTING NOTE: `schedule` runs the file from the default branch, so that trigger first runs
+# after merge; workflow_dispatch from a branch is the pre-merge check.
+
+on:
+  schedule:
+    - cron: '20 4 * * 2' # Tuesdays 04:20 UTC, clear of the other scheduled runs
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: guide-links
+  cancel-in-progress: false
+
+jobs:
+  links:
+    name: Guide Links
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-latest
+
+      - name: Ask every official link once and read the age of every page
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.ops.guide_links

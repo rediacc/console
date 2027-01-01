@@ -17,11 +17,17 @@
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { RepositoryConfig } from '../../types/index.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
+import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
+import { reasonWithinLimits } from '../core/outside-names.js';
 import { isRenetFlagUnsupported, renetOlderThanCliMessage } from '../executor/job-client.js';
 import { parseCapturedJson } from '../executor/renet-output.js';
+import { convergeWithinLimits } from '../machine/listing-within-limits.js';
+import { beginningOf } from '../redact/shortened.js';
+import { endingOfPass, endingUnknown, inOneText } from './converge-ending.js';
 
 /** The renet function that runs `renet runtime converge`. */
 export const CONVERGE_FUNCTION = 'machine_converge_runtime';
@@ -80,7 +86,7 @@ interface ConvergeDenial {
 }
 
 /** One repository's outcome in `renet runtime converge --json`. */
-interface ConvergeResultRow {
+export interface ConvergeResultRow {
   guid: string;
   name?: string;
   status: string;
@@ -198,7 +204,7 @@ function isRuntimeStatus(value: unknown): value is RuntimeStatus {
 function parseRuntimeStatus(stdout: string): RuntimeStatus {
   const parsed = parseCapturedJson<unknown>(stdout);
   if (!isRuntimeStatus(parsed)) {
-    throw new Error(`unexpected runtime status payload: ${stdout.slice(0, 160)}`);
+    throw new Error(`unexpected runtime status payload: ${beginningOf(stdout, 160)}`);
   }
   return parsed;
 }
@@ -289,14 +295,15 @@ function isConvergeReport(value: unknown): value is ConvergeReport {
   return Array.isArray(v.results) && typeof v.summary === 'object' && v.summary !== null;
 }
 
-/** The converge report in a captured function stdout, or null when there is none. */
+/** The converge report in a captured function stdout, as this request may hear it, or null when there is none. */
 export function parseConvergeReport(stdout: string | undefined): ConvergeReport | null {
+  let parsed: unknown;
   try {
-    const parsed = parseCapturedJson<unknown>(stdout);
-    return isConvergeReport(parsed) ? parsed : null;
+    parsed = parseCapturedJson<unknown>(stdout);
   } catch {
     return null;
   }
+  return isConvergeReport(parsed) ? convergeWithinLimits(parsed) : null;
 }
 
 export function convergeResumeCommand(machineName: string): string {
@@ -311,11 +318,14 @@ function denialText(d: ConvergeDenial): string {
     : t('commands.machine.converge.denialLine', { service, field: d.field, message: d.message });
 }
 
+const sayWarning = (text: string): void => notify({ level: 'warn', text });
+
 /**
  * Print the plan line, one line per repository (a skipped repo with its
  * reason and each preflight denial), the error that stopped the pass early,
  * and a summary counted from the results: a real pass reports `converged`, a
- * dry run `would converge`, never one under the other's name.
+ * dry run `would converge`, never one under the other's name. An app that may
+ * not run now is for the caller to say (converge-ending.ts), since it decides how the command ends.
  */
 export function renderConvergeReport(report: ConvergeReport, machineName: string): void {
   const stale = report.plan.filter((e) => (e.stale_reasons ?? []).length > 0).length;
@@ -331,19 +341,19 @@ export function renderConvergeReport(report: ConvergeReport, machineName: string
     let detail = r.status;
     if (r.reason) detail += ` (${r.reason})`;
     if (r.error) detail += `: ${r.error}`;
-    outputService.info(
-      t('commands.machine.converge.repoLine', {
-        index: i + 1,
-        count: report.results.length,
-        name: r.name ?? r.guid,
-        networkId: r.network_id,
-        detail,
-      })
-    );
+    const text = t('commands.machine.converge.repoLine', {
+      index: i + 1,
+      count: report.results.length,
+      name: r.name ?? r.guid,
+      networkId: r.network_id,
+      detail,
+    });
+    if (r.status === 'failed') notify({ level: 'info', text });
+    else outputService.info(text);
     for (const d of r.denials ?? []) outputService.info(denialText(d));
   });
   if (report.error) {
-    outputService.warn(t('commands.machine.converge.passError', { error: report.error }));
+    sayWarning(t('commands.machine.converge.passError', { error: report.error }));
   }
   const c = countConvergeResults(report);
   const counts = { skipped: c.skipped, failed: c.failed, pending: c.pending };
@@ -354,8 +364,9 @@ export function renderConvergeReport(report: ConvergeReport, machineName: string
   );
   // A manual-only stale_unhandled pass (hub, immutable) has nothing a resume could fix.
   const resumable = c.staleUnhandled > c.manual && !report.dry_run;
-  if (report.aborted || report.error || c.failed > 0 || resumable) {
-    outputService.warn(
+  const isLeft = report.aborted || !!report.error || c.failed > 0 || resumable;
+  if (isLeft && !isAiAsking()) {
+    sayWarning(
       t('commands.machine.converge.resume', { command: convergeResumeCommand(machineName) })
     );
   }
@@ -406,8 +417,8 @@ export interface AutoConvergeDeps {
   buildBaseVault: (params: Record<string, unknown>) => string;
   /** Runs the converge vault on the machine with output captured. */
   run: (vault: string, params: Record<string, unknown>) => Promise<ConvergeRunResult>;
-  /** Refreshes the router; returns whether it restarted. */
-  refreshRouter: () => Promise<boolean>;
+  /** Refreshes the router, or with `onlyIfOlder` one on an older engine; returns whether it restarted. */
+  refreshRouter: (onlyIfOlder: boolean) => Promise<boolean>;
   debug?: boolean;
 }
 
@@ -441,14 +452,21 @@ export async function convergeIfStale(
   });
   let routerRefreshed = false;
   if (refresh) {
-    routerRefreshed = await deps.refreshRouter();
+    // Repos that moved need the router's unit rendered anew; a refresh that is only owed can be done by now.
+    routerRefreshed = await deps.refreshRouter((report?.summary.converged ?? 0) === 0);
     if (routerRefreshed) {
-      outputService.info(
-        t('commands.machine.converge.routerRefreshed', { machine: deps.machineName })
-      );
+      const text = t('commands.machine.converge.routerRefreshed', { machine: deps.machineName });
+      notify({ level: 'info', text });
     }
   }
   return { converged: ran, report, routerRefreshed };
+}
+
+/** The report of a pass beside another command: an app that is not back is a warning, and that command keeps its own end. */
+async function sayReport(report: ConvergeReport, machineName: string): Promise<void> {
+  renderConvergeReport(report, machineName);
+  const ending = await endingOfPass(machineName, report);
+  if (ending) sayWarning(inOneText(ending));
 }
 
 async function runStalePass(
@@ -464,10 +482,10 @@ async function runStalePass(
       deps.machineName
     );
   } catch (error) {
-    outputService.warn(
+    sayWarning(
       t('commands.machine.converge.statusUnreadable', {
         machine: deps.machineName,
-        error: error instanceof Error ? error.message : String(error),
+        error: reasonWithinLimits(error instanceof Error ? error.message : String(error)),
       })
     );
     return { report: null, ran: false };
@@ -492,16 +510,10 @@ async function runStalePass(
   const vault = await prepareConvergeVault(deps.buildBaseVault(params), status);
   const result = await deps.run(vault, params);
   const report = parseConvergeReport(result.stdout);
-  if (report) renderConvergeReport(report, deps.machineName);
-  // A report already named each failed repo and the resume command.
+  if (report) await sayReport(report, deps.machineName);
+  // A report already named each failed repo and what goes on.
   if (!result.success && !report) {
-    outputService.warn(
-      t('commands.machine.converge.autoFailed', {
-        machine: deps.machineName,
-        error: result.error ?? '',
-        command: convergeResumeCommand(deps.machineName),
-      })
-    );
+    sayWarning(inOneText(endingUnknown(deps.machineName, result.error)));
   }
   return { report, ran: true };
 }

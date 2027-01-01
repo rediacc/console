@@ -1,27 +1,74 @@
 /**
- * Language detection and normalization utilities.
- * Extracted from ContextServiceBase to keep file under max-lines.
+ * The language of the consent texts: the few texts by which a person agrees to something. Every other text of rdc is
+ * English. The languages offered are the ones the consent texts are written in.
  */
 
-import { SITE_LOCALES } from '@rediacc/locales';
+import { matchLanguage } from '@rediacc/shared/i18n/types';
+import { CLI_CONSENT_TEXTS } from '@rediacc/shared/legal';
+import { type CommandRequestContext, currentRequestContext } from './request-context.js';
 
-const SUPPORTED_LANGUAGES = SITE_LOCALES;
+export type ConsentLanguage = keyof typeof CLI_CONSENT_TEXTS;
 
-export function normalizeLanguage(lang: string): string {
-  const base = lang.split('-')[0].split('_')[0].toLowerCase();
-  return (SUPPORTED_LANGUAGES as readonly string[]).includes(base) ? base : 'en';
+const ENGLISH: ConsentLanguage = 'en';
+
+/** `de` of `de-AT`, `de_DE.UTF-8` or `de@euro`, when the consent texts are written in it; `zh-Hant` is never `zh`. */
+function knownLanguage(value: string | undefined): ConsentLanguage | undefined {
+  return matchLanguage(value, Object.keys(CLI_CONSENT_TEXTS) as ConsentLanguage[]);
 }
 
-export function detectSystemLanguage(): string {
-  const sysLang = process.env.LANG ?? process.env.LC_ALL ?? '';
-  return normalizeLanguage(sysLang);
+function normalizeLanguage(lang: string): ConsentLanguage {
+  return knownLanguage(lang) ?? ENGLISH;
 }
 
-export function isLanguageSupported(lang: string): boolean {
-  const base = lang.split('-')[0].split('_')[0].toLowerCase();
-  return (SUPPORTED_LANGUAGES as readonly string[]).includes(base);
+/** The system language in the order POSIX reads it; an empty variable counts as unset. */
+function detectSystemLanguage(): ConsentLanguage {
+  const { LC_ALL, LC_MESSAGES, LANG } = process.env;
+  return normalizeLanguage([LC_ALL, LC_MESSAGES, LANG].find(Boolean) ?? '');
 }
 
-export function getSupportedLanguages(): string[] {
-  return [...SUPPORTED_LANGUAGES];
+/**
+ * The one order the consent language is chosen in: `--lang`, REDIACC_LANG, the saved setting, the system language.
+ * The first one that is given decides; a value the texts are not written in means English and is never an error.
+ */
+export function chooseConsentLanguage(given: { flag?: string; saved?: string }): ConsentLanguage {
+  const chosen = [given.flag, process.env.REDIACC_LANG, given.saved].find(Boolean);
+  return chosen === undefined ? detectSystemLanguage() : normalizeLanguage(chosen);
+}
+
+let processLanguage: ConsentLanguage | undefined;
+const requestLanguages = new WeakMap<CommandRequestContext, ConsentLanguage>();
+
+/**
+ * Set the consent language of this run. It also travels as RDC_CONSENT_LANG, the way `--accept-terms` travels as
+ * RDC_ACCEPT_TERMS: the licence pre-flight of `repo create` runs in the executor daemon, which sees only the
+ * environment it was spawned under, and a client with another RDC_* value reaches a daemon of its own. A command
+ * dispatched for one executor request sets the language of that request alone.
+ */
+export function setConsentLanguage(language: ConsentLanguage): void {
+  const request = currentRequestContext();
+  if (request) {
+    requestLanguages.set(request, language);
+    return;
+  }
+  processLanguage = language;
+  process.env.RDC_CONSENT_LANG = language;
+}
+
+/** The language a client handed to the daemon it spawned; undefined when there is none. Only the daemon asks. */
+export function handedOverConsentLanguage(
+  env: NodeJS.ProcessEnv = process.env
+): ConsentLanguage | undefined {
+  return knownLanguage(env.RDC_CONSENT_LANG);
+}
+
+/** The consent language in force: of this request, else of this process. */
+export function consentLanguage(): ConsentLanguage {
+  const request = currentRequestContext();
+  return (request && requestLanguages.get(request)) ?? processLanguage ?? chooseConsentLanguage({});
+}
+
+/** Test seam: forget the language of the process and what it hands over. */
+export function resetConsentLanguageForTests(): void {
+  processLanguage = undefined;
+  delete process.env.RDC_CONSENT_LANG;
 }

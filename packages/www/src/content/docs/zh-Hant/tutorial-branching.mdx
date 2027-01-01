@@ -1,0 +1,76 @@
+---
+title: "分支：提交與回復"
+description: "將儲存庫狀態凍結為不可變的提交，用分支為它們命名，並將任何提交簽出為可寫入的分叉。"
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: zh-Hant
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：分支、提交與回復](/assets/tutorials/tutorial-branching.cast)
+
+# 分支：提交與回復
+
+像管理程式碼一樣為儲存庫做版本控制。**提交**將分叉凍結為不可變的映像檔；**分支**為它命名；**簽出**將任何提交再轉回全新的可寫入分叉。在本教學中，我們提交一個確認正常的狀態，刪掉一個真實的 PostgreSQL 資料表，並在幾秒內取回每一列資料。
+
+## 模型
+
+![提交、分支、簽出](/img/tutorials/tutorial-branching/slide-1.svg)
+
+提交永遠不會改變，甚至無法掛載。分叉不需要等待：簽出幾乎是即時的，因為新分叉與來源共用未變更的資料。完整的概念說明在[類 Git 分支管理](/zh-Hant/docs/repo-branching)中。
+
+## 建立檢查點
+
+標記檔讓版本看得見，真實的資料庫讓回復更有意義：`customers` 資料表中有三列資料。
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+提交會擷取一切：檔案*以及* PostgreSQL 資料目錄。`stable` 分支現在指向這個凍結的狀態。
+
+## 繼續工作
+
+<TutorialStep number={5} />
+
+## 災難
+
+一項有風險的變更刪掉了資料表。接著用查詢確認資料表真的不見了。
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`。三列資料，不見了。在現實中，這是讓人心頭一沉的時刻；在這裡，這只是在為後面的還原做準備。
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+歷史紀錄忠實記下實際發生的事，包括損壞的狀態：上面是 `v2 risky change`，下面是 `v1 baseline`。
+
+## 幾秒內回復
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+回復用的分叉讀取 `v1`，`customers` 資料表連同三列資料全部回來了。回復還原的是資料庫，不只是檔案。沒有任何東西被覆寫：工作中的分叉仍然是第二版，影片在 VS Code 中開啟兩者加以證明。
+
+---
+
+下一篇：[即時遷移](/zh-Hant/docs/tutorial-live-migration)。

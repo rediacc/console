@@ -82,6 +82,8 @@ export interface ReconcileOptions {
   dryRun?: boolean;
   force?: boolean;
   resetFailed?: boolean;
+  /** Re-point the deployed units at this config's account server; without it a mismatch refuses the push. */
+  adoptOrigin?: boolean;
 }
 
 // --------------------------------------------------------------------------- Parsing helpers ---------------------------------------------------------------------------
@@ -149,7 +151,8 @@ async function captureStdout(
 
 // --------------------------------------------------------------------------- Phase A, Read remote state ---------------------------------------------------------------------------
 
-async function listRemoteUnitPaths(sftp: SFTPClient): Promise<string[]> {
+/** The paths of every backup unit, timer and env file on the machine. */
+export async function listRemoteUnitPaths(sftp: SFTPClient): Promise<string[]> {
   const cmd =
     `sudo sh -c "find /etc/systemd/system -maxdepth 1 ` +
     `\\( -name 'rediacc-backup-*.service' -o -name 'rediacc-backup-*.timer' \\) -printf '%p\\n' 2>/dev/null; ` +
@@ -305,7 +308,7 @@ export async function accountServerForRenet(
   });
   if (exitCode !== 0) {
     throw new Error(
-      `Could not ask renet at ${remoteRenetPath} whether it takes ${EXPECT_ACCOUNT_SERVER_FLAG} (backup snapshot --help exit ${exitCode}, output "${out.trim()}"); the unit is not written without the licence check.`
+      `Could not ask renet at ${remoteRenetPath} whether it takes ${EXPECT_ACCOUNT_SERVER_FLAG} (backup snapshot --help exit ${exitCode}, output "${out.trim()}"); the unit is not written without the license check.`
     );
   }
   if (out.includes(EXPECT_ACCOUNT_SERVER_FLAG)) return accountServer;

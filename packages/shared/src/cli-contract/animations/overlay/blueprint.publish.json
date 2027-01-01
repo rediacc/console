@@ -1,0 +1,75 @@
+{
+  "command": "blueprint publish",
+  "family": "traffic",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "services",
+      "titleKey": "console.animations.steps.composeUp.title",
+      "emits": ["compose_up"],
+      "internal": []
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.steps.report.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "address": {
+      "from": "output",
+      "path": "address"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "next": "repo status {repo}"
+    },
+    "failed": {
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "The order of the certificate, the wait for health and the end of the hold are no events yet; only the start of the app reports steps."
+  ],
+  "source": {
+    "files": [
+      "private/renet/pkg/orchestration/up_down_workflows.go:260",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:370",
+      "packages/cli/src/services/executor/local-executor.ts:496",
+      "packages/cli/src/services/executor/local-executor-provision.ts:66",
+      "packages/cli/src/services/executor/local-executor-provision.ts:82",
+      "private/renet/pkg/orchestration/workflows.go:93",
+      "private/renet/pkg/orchestration/workflows.go:201",
+      "private/renet/pkg/orchestration/up_down_workflows.go:240",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "packages/cli/src/commands/repo.ts:143",
+      "private/renet/pkg/orchestration/up_down_workflows.go:146",
+      "packages/cli/src/services/blueprint/publish.ts:92",
+      "packages/cli/src/commands/blueprint.ts:170"
+    ]
+  }
+}

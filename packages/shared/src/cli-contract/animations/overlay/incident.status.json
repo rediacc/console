@@ -1,0 +1,48 @@
+{
+  "command": "incident status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "fetch-incidents",
+      "titleKey": "console.animations.cmd.incident-status.steps.fetch-incidents.title",
+      "detailKey": "console.animations.cmd.incident-status.steps.fetch-incidents.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "id": {
+      "from": "args",
+      "path": "id"
+    },
+    "incidents": {
+      "from": "output",
+      "path": "incidents"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.incident-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.incident-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: one account request (GET /incidents or the investigation scope) and a local deadline-clock computation.",
+    "An ambiguous id prefix fails with AMBIGUOUS from the client, not as a step."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/incident.ts:34",
+      "packages/cli/src/services/forensics/client.ts:290",
+      "packages/cli/src/services/forensics/client.ts:299"
+    ]
+  }
+}

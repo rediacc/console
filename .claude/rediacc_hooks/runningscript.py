@@ -26,7 +26,7 @@ META = r"([.\[\\*^$()+?{}|])"
 def pattern_for(base):
     """`(^|[/[:space:]])[<first>]<escaped rest>`, built exactly as the bash twins did.
 
-    BRACKET CLASS ON THE FIRST CHARACTER, and it is not decoration: without it this pgrep matches the shell running this very hook, whose command line contains the path it was handed. That is the self-matching trap block-self-matching-pgrep.sh exists for.
+    BRACKET CLASS ON THE FIRST CHARACTER, and it is not decoration: without it this pgrep matches the shell running this very hook, whose command line contains the path it was handed. That is the self-matching trap block_self_matching_pgrep.py exists for.
 
     ANCHOR TO A PATH BOUNDARY. A bare basename matches any process whose command line merely CONTAINS it as a substring (`ver.sh` inside a running `wslServer.sh`). The basename must start at the beginning, after a `/`, or after whitespace.
 

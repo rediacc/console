@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { EXTERNAL_LINKS } from '../config/constants';
-import { useLanguage } from '../hooks/useLanguage';
+import { EXTERNAL_LINKS } from '../config/links';
 import { useTranslation } from '../i18n/react';
 import NewsletterSignup from './NewsletterSignup';
 import Overlay from './Overlay';
@@ -54,29 +53,17 @@ function trackPopup(event: string): void {
 }
 
 interface NewsletterReturnPopupProps {
-  /** Locale from BaseLayout; authoritative on the server. See the note above. */
-  lang?: Language;
+  lang: Language;
 }
 
-/**
- * `lang` is passed by BaseLayout and is AUTHORITATIVE on the server.
- *
- * `useLanguage()` reads `window.location.pathname`, and there is no `window` during SSR,
- * so it returns 'en' for every locale. That made this island server-render English on all
- * twelve non-English locales: crawlers and no-JS visitors saw an English nav, and everyone
- * else got a flash of English until hydration corrected it. Astro knows the locale, so it
- * hands it down; the hook stays as the fallback for any mount that does not.
- */
 const NewsletterReturnPopup: React.FC<NewsletterReturnPopupProps> = ({ lang }) => {
   const [open, setOpen] = useState(false);
   const hiddenAtRef = useRef<number | null>(null);
   const shownOnceRef = useRef(false);
-  const detectedLang = useLanguage();
-  const currentLang = lang ?? detectedLang;
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   useEffect(() => {
-    if (currentLang !== 'en') return;
+    if (lang !== 'en') return;
 
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
@@ -95,7 +82,7 @@ const NewsletterReturnPopup: React.FC<NewsletterReturnPopupProps> = ({ lang }) =
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [currentLang, open]);
+  }, [lang, open]);
 
   /* Dismissal is the same three lines whether it came from Escape, the
      backdrop or the close button, so it is written once. It used to be
@@ -107,7 +94,7 @@ const NewsletterReturnPopup: React.FC<NewsletterReturnPopupProps> = ({ lang }) =
     if (fromCloseButton) trackPopup('newsletter_return_popup_dismissed');
   };
 
-  if (currentLang !== 'en') return null;
+  if (lang !== 'en') return null;
 
   return (
     <Overlay
@@ -121,6 +108,7 @@ const NewsletterReturnPopup: React.FC<NewsletterReturnPopupProps> = ({ lang }) =
     >
       <div className="overlay-body newsletter-return-popup">
         <NewsletterSignup
+          lang={lang}
           variant="modal"
           source="tab-return-popup"
           title={t('newsletter.returnPopup.title')}

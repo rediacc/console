@@ -17,13 +17,18 @@
       "kind": "history"
     },
     {
+      "id": "check:ci-plan-groups",
+      "reason": "Judges plan groups between the merge base with origin/main and HEAD, reading both commits through git objects (cat-file, ls-tree, diff) and each submodule's wiring files at the gitlink commit those trees record, so its verdict moves with origin/main and with submodule history, not with the worktree's tracked content alone.",
+      "kind": "history"
+    },
+    {
       "id": "check:ci-runner-selftest",
       "reason": "Selftest of the runner drives quick-select and merge-base resolution against origin/main, reads .ci/cache state and the clock, so its verdict depends on history and untracked cache files that no tracked-input hash covers.",
       "kind": "history"
     },
     {
-      "id": "check:ci-gate-manifest",
-      "reason": "Judges slow/fast gate classification from the local untracked .ci/cache/gate-durations.json (measured timings), so the verdict changes when the cache changes even though every tracked file is identical.",
+      "id": "check:ci-gen-gates",
+      "reason": "Its manifest-rules leg (scripts/gates/check-gate-manifest.ts) judges slow/fast gate classification from the local untracked .ci/cache/gate-durations.json (measured timings), so the verdict changes when the cache changes even though every tracked file is identical.",
       "kind": "cache"
     },
     {
@@ -38,7 +43,8 @@
     },
     {
       "id": "check:ci-setup-idempotency",
-      "reason": "Runs ./run.sh setup --check against the live host (docker, node, port block) and diffs git status over the whole working tree, so its verdict tracks machine state, not declared inputs."
+      "reason": "Runs ./run.sh setup --check against the live host (docker, node, port block) and diffs git status over the whole working tree, so its verdict tracks machine state, not declared inputs.",
+      "kind": "cache"
     },
     {
       "id": "check:ci-guard-mention-anchoring",
@@ -48,16 +54,24 @@
     {
       "id": "check:ci-account-portal",
       "reason": "Runs npm ci, tsc, biome and vite build in the private/account submodule against untracked node_modules and the live npm registry, so the verdict is not a function of tracked inputs.",
+      "kind": "network",
+      "landing": "keep"
+    },
+    {
+      "id": "check:ci-account-backup",
+      "reason": "Traced 2026-12-07 (path-trace.ts, lease d778be9d-979): the backup integration suite resolves eu.rediacc.cloud and us.rediacc.cloud through the system resolver (127.0.0.53:53, then 104.21.23.253 and 172.67.214.190), so its verdict can move with DNS while every tracked input stays byte-identical.",
       "kind": "network"
     },
     {
       "id": "check:ci-paths-origin",
-      "reason": "Checks every gate's globs against git ls-files over the whole tracked tree and runs derived: commands, so adding or deleting an unrelated file can flip it with its own inputs unchanged."
+      "reason": "Checks every gate's globs against git ls-files over the whole tracked tree and runs derived: commands, so adding or deleting an unrelated file can flip it with its own inputs unchanged.",
+      "kind": "history"
     },
     {
       "id": "check:ci-renet",
       "reason": "Delegates to private/renet/.ci/ci.sh quality, which runs Go with GOTOOLCHAIN=auto and can fetch toolchains and modules, so the result can move without any tracked input changing.",
-      "kind": "network"
+      "kind": "network",
+      "landing": "keep"
     },
     {
       "id": "check:ci-pr-condition-ledger",
@@ -80,13 +94,13 @@
       "kind": "clock"
     },
     {
-      "id": "check:deps",
-      "reason": "Asks the npm registry (npm outdated and registry.npmjs.org packuments, check-deps.ts:753) for every dependency, so its verdict moves when a package is published with no tracked input changed.",
-      "kind": "network"
+      "id": "check:ci-windows-image-expiry",
+      "reason": "Counts the days left before the recorded Windows evaluation image's expires_at against the clock (gate_clock.now in windows_image_expiry.py), so it turns red inside the warn_days window as the calendar advances at an identical tree.",
+      "kind": "clock"
     },
     {
-      "id": "check:ci-devcontainer-pins",
-      "reason": "Asks api.github.com for the releases of each devcontainer pin source (check-devcontainer-pin-freshness.ts:61), so a new upstream release turns it red at an identical tree.",
+      "id": "check:deps",
+      "reason": "Asks the npm registry (npm outdated and registry.npmjs.org packuments, check-deps.ts:753) for every dependency, so its verdict moves when a package is published with no tracked input changed.",
       "kind": "network"
     },
     {
@@ -95,29 +109,24 @@
       "kind": "network"
     },
     {
-      "id": "check:ci-pr-epic-block",
-      "reason": "Reads the PR body through gh pr view (check-pr-epic-block.ts:288), so an edit to the PR description flips the verdict with the tree byte-identical.",
-      "kind": "network"
+      "id": "check:ci-advisory-watch",
+      "reason": "Judges how long ago somebody last looked at the public lists of security holes, from the server's record and the clock (quality/advisory_watch.py judge), so it flips from silent to red with no tracked input changed.",
+      "kind": "clock"
     },
     {
       "id": "check:ci-docker-image-freshness",
-      "reason": "Asks hub.docker.com for each pinned image's tags and push times (through scripts/lib/docker-hub.ts:233 createHubReader) and judges them against Date.now() (check-docker-image-freshness.ts:952), so a new upstream push or the calendar flips it at an identical tree.",
-      "kind": "network"
+      "reason": "Asks hub.docker.com for each pinned image's tags and push times (through scripts/lib/docker-hub.ts:233 createHubReader) and judges them against Date.now() (check-docker-image-freshness.ts:952), and it reads each submodule's history (git submodule--helper status, git describe, traced 2026-11-24), so a new upstream push, the calendar or a submodule's history flips it at an identical tree.",
+      "kind": "history"
     },
     {
       "id": "check:ci-i18n-www-translation-freshness",
-      "reason": "Diffs each translation's English source against the blob at the sourceCommit named in its frontmatter (validate-translation-freshness.js:149, getFileAtCommit), so the verdict depends on which commits the checkout holds, not on tracked file bytes alone.",
-      "kind": "history"
+      "reason": "Fetches origin main (git fetch --no-tags origin +refs/heads/main, traced 2026-11-24 connecting to github.com:443) and diffs each translation's English source against the blob at the sourceCommit named in its frontmatter (validate-translation-freshness.js:149, getFileAtCommit), so the verdict depends on what the remote serves and which commits the checkout holds, not on tracked file bytes alone.",
+      "kind": "network"
     },
     {
       "id": "check:ci-renet-types",
       "reason": "Stamps the generated types with `git describe --tags --always` (renet_types.py:124), so tags and history reach the verdict beyond the hashed files.",
       "kind": "history"
-    },
-    {
-      "id": "check:ci-resprofile",
-      "reason": "Fails past a sunset 30 days after seeding (check_resprofile.py:62,196, time.time) and judges the previous run's untracked captures, so its verdict moves with the calendar at an identical tree.",
-      "kind": "clock"
     },
     {
       "id": "check:ci-go-deps",
@@ -178,6 +187,141 @@
       "id": "check:ci-review-resolutions",
       "reason": "Walks merge-base(origin/base, HEAD)..HEAD and reads the current branch name to find the review files that apply, so the verdict depends on repository history and branch state rather than on tracked file content alone.",
       "kind": "history"
+    },
+    {
+      "id": "check:ci-aws-resolver",
+      "reason": "Reads untracked cache state under .ci/cache (traced 2026-11-18 by path-trace, trace-ledger.ts), so its verdict can move with no tracked input moving.",
+      "kind": "cache"
+    },
+    {
+      "id": "check:ci-dkim-notify",
+      "reason": "Resolves each region's DKIM TXT and bounce MX records against the public resolvers 1.1.1.1 and 8.8.8.8 (check-dkim-notify.ts, node:dns/promises Resolver; traced 2026-11-24 connecting to 1.1.1.1:53), so a DNS change flips the verdict at an identical tree.",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-tofu-schema",
+      "reason": "Runs tofu init, validate and providers schema for every pinned provider (check-tofu-schema.ts; traced 2026-12-10 connecting to registry.opentofu.org and the provider release hosts), so a registry that stops serving a pinned version, or a provider package replaced at the same version, turns it red with nothing in the tree moving.",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-pin-freshness",
+      "reason": "Compares every registry leaf with its upstream source (check-pin-freshness.ts; traced 2026-11-24 connecting to 48 registry and release hosts), and an upstream that moved or did not answer turns it red, so the verdict moves with nothing in the tree moving.",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-tutorial-caption-sync",
+      "reason": "Fetches each tutorial's words.json from the media CDN (check-tutorial-caption-sync.ts:204; traced 2026-11-24 connecting to the media CDN host on port 443) and compares it with the tracked captions, so a publish to the CDN flips the verdict at an identical tree.",
+      "kind": "network"
+    },
+    {
+      "id": "check:test:tutorial-player",
+      "reason": "Carries a PUBLIC_VIDEO_CDN_BASE_URL env entry and drives the tutorial player against media served from that CDN, so a publish to the CDN can flip its verdict at an identical tree (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-budget-freshness",
+      "reason": "Carries a GH_TOKEN env entry and reads CI run timings from the GitHub API to judge budget freshness, so a new workflow run moves its verdict with nothing in the tree moving (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-plan-boxes",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-implementation",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-decision-ids",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-reggate-debt",
+      "reason": "Carries GITHUB_HEAD_REF and GITHUB_BASE_REF env entries: its debt ledger is judged per branch against the target branch, so it depends on git history and the branch name rather than tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-commit-citations",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-citations",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-record",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-live-proof",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-ops-health",
+      "reason": "Carries an OPS_HEALTH_READ_TOKEN env entry and reads the live ops-health endpoint, so its verdict moves with the deployed service while every tracked input stays byte-identical (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-cf-inventory",
+      "reason": "Lists the live production Cloudflare account and the control databases' companies, so a Worker, bucket or queue created or deleted in the dashboard flips its verdict while every tracked input stays byte-identical.",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-cf-inventory-readonly",
+      "reason": "The pull-request variant of check:ci-cf-inventory: the same live listing of the production account and the control databases' companies, so a dashboard change flips its verdict while every tracked input stays byte-identical.",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-deploy-inventory",
+      "reason": "Lists the companies of the production and bench control databases, so a company added or removed by enterprise add flips its verdict (a new company's cells go red) while every tracked input stays byte-identical.",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-external-links",
+      "reason": "Carries a GITHUB_TOKEN env entry and fetches external link targets over the network, so a target that moves or dies flips its verdict at an identical tree (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-release-note-trailers",
+      "reason": "Carries PR_BASE_REF, PR_HEAD_REF and PR_HEAD_SHA env entries and reads the trailers of the commits between them, so its verdict depends on git history rather than tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-gate-paths-honest",
+      "reason": "Selects the gates to re-trace from the change set between HEAD and its push base (the merge-base with origin/main or the upstream, quick-select.ts resolvePushBase), so its verdict moves as the base advances while every tracked input it reads stays byte-identical.",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-i18n-media",
+      "reason": "validate-tutorial-audio.js asserts that every narration .mp3 a timeline references exists under packages/www/public/assets/tutorials/audio, a gitignored cache restored from R2 in quality-i18n and partial in dev trees; no manifest node builds it, so the verdict moves with R2 and local cache contents while every tracked input stays byte-identical (trace-honest 2026-11-29: 13 undeclared reads with the dev cache planted in a clean lease, none without).",
+      "kind": "cache"
+    },
+    {
+      "id": "check:ci-guard-mutations-hooks",
+      "reason": "Its hook arm runs the guard suites against the real repository, and the guards read git history no named ref pins (git status --porcelain --ignored, symbolic-ref HEAD, rev-parse HEAD, for-each-ref refs/remotes/; 4,163 unpinned history reads under trace-honest 2026-11-29), so the verdict can move with refs and commits while its declared paths stay byte-identical.",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-i18n-english-only",
+      "reason": "Compares every translated text with the merge base of origin/main and HEAD, and the texts of private/account with the commit that this merge base records for it (cat-file, ls-tree, show), so its verdict moves with origin/main and with which commits the clone of the submodule holds, not with tracked file content alone.",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-legal-translations",
+      "reason": "Compares each legal text with the commits its translations name and with the merge base of origin/main and HEAD, in the console and in private/account (merge-base, show; more than 300 history reads that no named ref pins under trace-honest 2026-12-26), so its verdict moves with origin/main and with the commits a clone holds, not with tracked file content alone.",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-account-server",
+      "reason": "Holds tests/integration/route-latency-budget.test.ts, which measures how long every GET route takes against a budget, so the verdict of the suite moves with the load of the machine and not with tracked file content alone. A trace of its 18,236 tests takes longer than the 1,800 s one trace may take (exit 124 twice on 2026-12-26), so no judge could vouch for its declared inputs either.",
+      "kind": "clock"
     }
   ]
 }

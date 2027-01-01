@@ -2,6 +2,7 @@
 import { resolveSolutionIllustration } from '../../utils/solution-illustration';
 import { resolveDisclosureThumb } from '../../utils/disclosure-thumb';
 import { getIcon } from './icons';
+import { keepUnits } from './units';
 
 interface StatCallout {
   number: string;
@@ -36,9 +37,17 @@ interface Props {
   };
   referenceItems?: ReferenceItem[];
   slug?: string;
+  /**
+   * `disclosure`: only the timeline's trigger and its popover, with the problem's title, description and cited
+   * numbers moved inside it, for a row of disclosures (the solution page template, SolutionTemplate.astro).
+   * Default `section`: the section as before.
+   */
+  variant?: 'section' | 'disclosure';
 }
 
-const { problem, referenceItems = [], slug, timelineLabel } = Astro.props;
+const { problem, referenceItems = [], slug, timelineLabel, variant = 'section' } = Astro.props;
+const bare = variant === 'disclosure';
+const Outer = bare ? 'div' : 'section';
 
 // The drawings are textless and decorative (the meaning lives in the copy
 // around them), so one file serves every locale and viewport, inlined so it
@@ -72,7 +81,8 @@ function calloutGlyph(value: string): string | null {
 }
 ---
 
-<section class="sp-problem" id="problem">
+{(!bare || problem.timeline) && (
+<Outer class={bare ? 'sp-detail' : 'sp-problem'} id={bare ? undefined : 'problem'}>
   {/*
     Two-column on desktop, one column below 900px. The container only becomes a
     grid when there IS an illustration to put in the second column; with no
@@ -95,14 +105,16 @@ function calloutGlyph(value: string): string | null {
     horizontal band by design (a row of connected steps, capped at 700px) and
     squeezing it into a half-width column would break its own layout.
   */}
-  <div class:list={['sp-problem-inner', illustrationSvg && 'sp-problem-split']}>
+  <div class:list={bare ? ['sp-detail-inner'] : ['sp-problem-inner', illustrationSvg && 'sp-problem-split']}>
+    {!bare && (
     <div class="sp-problem-text">
       <h2>{problem.title}</h2>
       <p>{problem.description}</p>
 
     </div>
+    )}
 
-    {problem.statCallouts && problem.statCallouts.length > 0 && (
+    {!bare && problem.statCallouts && problem.statCallouts.length > 0 && (
       <div class="sp-stat-callouts">
         {problem.statCallouts.map((callout, idx) => {
           /*
@@ -110,9 +122,7 @@ function calloutGlyph(value: string): string | null {
             line. What replaces it is a marker into SPSources, and it is rendered ONLY when
             the `ref` actually resolves to an item.
 
-            That guard is the whole point rather than defensive habit. `statCallout.ref` is
-            unvalidated: `scripts/validate-comparison-refs.js` iterates `comparison.features`
-            and nothing else, so no gate has ever read these indices. And the case is live,
+            That guard is the whole point rather than defensive habit. The case is live,
             not hypothetical -- `pages.personaPages.*` carries `ref` numbers but has never
             carried a `references` branch in any locale, so `PersonaPage.astro` passes no
             `referenceItems` and every persona callout lands here unresolved. An
@@ -129,7 +139,7 @@ function calloutGlyph(value: string): string | null {
               {glyph && (
                 <span class="sp-stat-callout-glyph" aria-hidden="true" set:html={glyph} />
               )}
-              <span class="sp-stat-callout-number">{callout.number}</span>
+              <span class="sp-stat-callout-number"><bdi>{callout.number}</bdi></span>
               {callout.text}
               {cited && (
                 <a
@@ -166,7 +176,7 @@ function calloutGlyph(value: string): string | null {
       </div>
     )}
 
-    {illustrationSvg && (
+    {!bare && illustrationSvg && (
       <div class="sp-problem-illustration" set:html={illustrationSvg} />
     )}
 
@@ -192,13 +202,39 @@ function calloutGlyph(value: string): string | null {
         aria-labelledby={`${timelinePopId}-title`}
       >
         <h3 class="sp-disclosure-pop-title" id={`${timelinePopId}-title`}>{timelineLabel}</h3>
+        {bare && (
+          <div class="sp-detail-problem">
+            <p class="sp-detail-problem-title">{problem.title}</p>
+            <p class="sp-disclosure-pop-lead">{problem.description}</p>
+            {problem.statCallouts && problem.statCallouts.length > 0 && (
+              <ul class="sp-detail-stats" role="list">
+                {problem.statCallouts.map((callout) => {
+                  const cited = callout.ref && callout.ref > 0 ? referenceItems[callout.ref - 1] : undefined;
+                  return (
+                    <li class="sp-detail-stat">
+                      <span class="sp-detail-stat-number"><bdi>{callout.number}</bdi></span>
+                      <span>{keepUnits(callout.text)}</span>
+                      {cited ? (
+                        <a class="sp-detail-stat-source" href={cited.url} target="_blank" rel="noopener noreferrer">
+                          {callout.source}
+                        </a>
+                      ) : (
+                        callout.source && <span class="sp-detail-stat-source">{callout.source}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
       <div class="sp-timeline-contrast">
         <div class="sp-timeline-label old">{problem.timeline.oldLabel}</div>
         <div class="sp-timeline-old">
           {problem.timeline.oldSteps.map((step) => (
             <div class="sp-timeline-old-step">
               <span class="sp-timeline-old-day">{step.day}</span>
-              {step.text}
+              {keepUnits(step.text)}
             </div>
           ))}
         </div>
@@ -206,7 +242,7 @@ function calloutGlyph(value: string): string | null {
         <div class="sp-timeline-label new">{problem.timeline.newLabel}</div>
         <div class="sp-timeline-new">
           {problem.timeline.newSteps.map((step) => (
-            <div class="sp-timeline-new-step">{step}</div>
+            <div class="sp-timeline-new-step">{keepUnits(step)}</div>
           ))}
         </div>
       </div>
@@ -214,4 +250,5 @@ function calloutGlyph(value: string): string | null {
       </Fragment>
     )}
   </div>
-</section>
+</Outer>
+)}

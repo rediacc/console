@@ -1,0 +1,52 @@
+---
+title: "Izolacija forkova na djelu"
+description: "Napravite fork produkcijske aplikacije PostgreSQL + pgAdmin i uređujte ga usporedno s izvornikom: vizualni dokaz da su forkovi neovisni."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: hr
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: izolacija forkova na djelu](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Izolacija forkova na djelu
+
+Vodič [Fork repozitorija](/hr/docs/tutorial-forking) prikazao je naredbe. Ovaj pokazuje što one znače: produkcijska aplikacija s bazom podataka kopira se u nekoliko sekundi i slobodno uređuje u pregledniku, a izvornik to uopće ne primijeti.
+
+## Polazno stanje
+
+![Produkcijska baza podataka i njezin blizanac](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Pravi PostgreSQL sa sučeljem pgAdmin, u radu na poslužitelju. Fork je trenutačni blizanac svega toga: isti podaci pri nastanku, potpuno odvojeni životi nakon toga.
+
+## 1. korak: produkcijska aplikacija
+
+<TutorialStep number={1} />
+
+## 2. korak: napravite fork
+
+<TutorialStep number={2} />
+
+Video otvara oba pgAdmina u pregledniku. Izvornik traži prijavu jer produkcija ostaje zaštićena. Fork se otvara izravno u radnom prostoru: forkovi su jednokratni sandboxovi, pa prijava nije potrebna (to odlučuje sam repozitorij, prema tome je li fork).
+
+## 3. korak: dva svijeta, jedan poslužitelj
+
+<TutorialStep number={3} />
+
+U forku uređujte, brišite i kvarite što god želite. Izvornik i dalje radi. U trenutku forka tablice su iste, a nakon toga zauvijek neovisne.
+
+## 4. korak: bacite ga
+
+<TutorialStep number={4} />
+
+Nekoliko sekundi za stvaranje, nekoliko sekundi za bacanje. Upravo zato „klonirajte produkciju, ništa ne pokvarite” postaje svakodnevna navika umjesto posebnog događaja.
+
+---
+
+Dalje: [Upravljanje tajnama](/hr/docs/tutorial-managing-secrets).

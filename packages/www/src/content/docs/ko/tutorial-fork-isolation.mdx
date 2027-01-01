@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 9
 language: ko
-sourceHash: "8627faa242fae554"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3d9e0c6fc14cf243"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -24,7 +24,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 ![A live database and its twin](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
 
-pgAdmin 인터페이스를 갖춘 실제 PostgreSQL이 서버에서 실행 중입니다. 포크는 이 전체의 즉각적인 copy-on-write 복사본입니다. 생성 시점에는 동일한 데이터를 공유하지만, 이후의 삶은 완전히 분리됩니다.
+pgAdmin 인터페이스를 갖춘 실제 PostgreSQL이 서버에서 실행 중입니다. 포크는 이 전체의 즉각적인 쌍둥이입니다. 생성 시점에는 동일한 데이터를 공유하지만, 이후의 삶은 완전히 분리됩니다.
 
 ## 1단계: 라이브 앱
 
@@ -34,7 +34,7 @@ pgAdmin 인터페이스를 갖춘 실제 PostgreSQL이 서버에서 실행 중�
 
 <TutorialStep number={2} />
 
-영상에서 두 pgAdmin을 브라우저에서 나란히 엽니다. 원본은 로그인을 요구합니다. 프로덕션은 보호된 상태를 유지합니다. 포크는 바로 워크벤치로 들어갑니다. 포크는 일회용 샌드박스이므로 게이트가 비켜섭니다(저장소 자체가 포크 여부에 따라 이를 결정합니다).
+영상에서 두 pgAdmin을 브라우저에서 나란히 엽니다. 원본은 로그인을 요구합니다. 프로덕션은 보호된 상태를 유지합니다. 포크는 바로 워크벤치로 들어갑니다. 포크는 일회용 샌드박스이므로 게이트가 비켜섭니다(리포지터리 자체가 포크 여부에 따라 이를 결정합니다).
 
 ## 3단계: 두 세계, 하나의 서버
 

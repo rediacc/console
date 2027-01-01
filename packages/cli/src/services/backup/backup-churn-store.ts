@@ -23,6 +23,7 @@ import {
 } from '@rediacc/shared/subscription/constants';
 import { t } from '../../i18n/index.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
+import { currentRequestConfig } from '../core/request-context.js';
 import type { RpoDeps, RpoEstimateReport, RpoTargetAsk } from './backup-rpo-plan.js';
 
 /** One repository's last measurement. */
@@ -43,6 +44,8 @@ function storePath(): string {
 }
 
 async function readStore(): Promise<Store> {
+  // A served command's measurements are the caller's, on the caller's host; the executor's sidecar belongs to its own config, so a request scope reads none.
+  if (currentRequestConfig()) return {};
   try {
     return JSON.parse(await fs.readFile(storePath(), 'utf8')) as Store;
   } catch {
@@ -53,7 +56,7 @@ async function readStore(): Promise<Store> {
 
 /** Keep a repository's measurement. A summary with no measured sample is not stored: it says nothing about churn. */
 export async function recordChurn(repoKey: string, summary: ChurnSummary): Promise<void> {
-  if (summary.samples === 0) return;
+  if (summary.samples === 0 || currentRequestConfig()) return;
   try {
     const store = await readStore();
     store[repoKey] = { measuredAt: new Date().toISOString(), summary };

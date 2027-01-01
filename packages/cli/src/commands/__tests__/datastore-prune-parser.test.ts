@@ -54,6 +54,17 @@ describe('parseDatastorePruneOutput', () => {
     expect(obj.stale_snapshots).toEqual(['.snapshot-A', '.snapshot-B']);
   });
 
+  it('leaves out a log line without a time, and keeps one that stands in a text of the answer', () => {
+    const reason = 'up failed: time="t" level=error msg="no such image"';
+    const relayed = [
+      '[repository_prune] {',
+      '[repository_prune] level=info msg="a }"',
+      `"reason": ${JSON.stringify(reason)}`,
+      '}',
+    ];
+    expect(parseDatastorePruneOutput(relayed.join('\n'))).toEqual({ reason });
+  });
+
   it('throws when no JSON object is present', () => {
     expect(() => parseDatastorePruneOutput('no json here')).toThrow();
   });
@@ -68,6 +79,21 @@ describe('buildPrunePreviewRows', () => {
       { type: 'iptables-chain', resource: 'REDIACC_WILDCARD_64 (network 64)' },
       { type: 'authorized-key', resource: '/home/x/.ssh/authorized_keys:3 (foo)' },
     ]);
+  });
+
+  it('lists what gone apps left of their backup listings, and unfinished copies of a cluster', () => {
+    expect(
+      buildPrunePreviewRows({
+        stale_kube_copies: ['guid-1'],
+        orphan_listing_keys: ['guid-2'],
+        orphan_exact_browse: ['guid-3'],
+      })
+    ).toEqual([
+      { type: 'unfinished-cluster-copy', resource: 'guid-1' },
+      { type: 'orphan-listing-key', resource: 'guid-2' },
+      { type: 'orphan-exact-browse', resource: 'guid-3' },
+    ]);
+    expect(countPrunedResources({ listing_keys_pruned: 1, exact_browse_pruned: 2 })).toBe(3);
   });
 
   it('treats null/absent categories as empty', () => {
@@ -94,7 +120,7 @@ const RENET_PRUNE_GO = path.resolve(
   '../../../../../private/renet/pkg/prune/datastore.go'
 );
 
-/** Every `json:"…"` tag on renet's `DatastorePrunableResources`. */
+/** The `json:"…"` tag of every list on renet's `DatastorePrunableResources`, one that is left out when empty included. */
 function renetPruneResourceTags(): string[] {
   const src = readFileSync(RENET_PRUNE_GO, 'utf8');
   const start = src.indexOf('type DatastorePrunableResources struct {');
@@ -102,7 +128,7 @@ function renetPruneResourceTags(): string[] {
     throw new Error(`DatastorePrunableResources not found in ${RENET_PRUNE_GO}`);
   }
   const body = src.slice(start, src.indexOf('\n}', start));
-  return [...body.matchAll(/json:"([a-z_]+)"/g)].map((m) => m[1]);
+  return [...body.matchAll(/\s\[\]\S+\s+`json:"([a-z_]+)[,"]/g)].map((m) => m[1]);
 }
 
 /** One representative item per kind, shaped as renet marshals it. */
@@ -115,9 +141,13 @@ const KIND_FIXTURES: Record<string, unknown[]> = {
   stale_snapshots: ['.snapshot-f'],
   stale_restore_staging: ['.restore-guid-h'],
   stale_backup_pull_staging: ['.guid-m'],
+  stale_merge_scratch: ['.merge-ours-guid-n'],
+  stale_kube_copies: ['guid-o'],
   stale_churn_probe_bases: ['.churn-probe-i'],
   stale_backup_anchors: ['.chunk-anchors/guid-k'],
   stale_backup_journals: ['default-guid-l.json'],
+  orphan_listing_keys: ['guid-p'],
+  orphan_exact_browse: ['guid-q'],
   orphan_sandboxes: ['sandbox-j'],
   iptables_chains: [{ name: 'REDIACC_WILDCARD_64', table: 'filter', network_id: 64 }],
   auth_keys: [

@@ -7,6 +7,8 @@
  * top-level object that parses. Field names match the Go `json:` tags.
  */
 
+import { cleanRelayLine } from '../services/executor/output-lines.js';
+
 interface IptablesChain {
   name: string;
   table: string;
@@ -35,9 +37,16 @@ export interface DatastorePrunableResources {
   stale_restore_staging?: string[] | null;
   // Staging a killed `backup pull` strands (repositories/.<guid>).
   stale_backup_pull_staging?: string[] | null;
+  // Working copies a killed `repo merge` strands (<guid>.merge-tmp, .merge-<role>-<guid>).
+  stale_merge_scratch?: string[] | null;
+  // Copies of a cluster's apps that were never finished.
+  stale_kube_copies?: string[] | null;
   stale_churn_probe_bases?: string[] | null;
   stale_backup_anchors?: string[] | null;
   stale_backup_journals?: string[] | null;
+  // What an app that is gone has left of reading its backup listings: the public key, and the yes to exact ones.
+  orphan_listing_keys?: string[] | null;
+  orphan_exact_browse?: string[] | null;
   orphan_sandboxes?: string[] | null;
   iptables_chains?: IptablesChain[] | null;
   auth_keys?: AuthKey[] | null;
@@ -59,12 +68,12 @@ export interface PrunePreviewRow {
 export function parseDatastorePruneOutput(stdout: string): Record<string, unknown> {
   const cleaned = stdout
     .split('\n')
-    .map((line) => line.replace(/^\s*\[[^\]]+\]\s?/, ''))
-    // Drop logrus text lines. The renet relay merges the sub-command's stderr
+    // Without the relay prefix and without logrus lines. The renet relay merges the sub-command's stderr
     // into stdout, so under load a `time="…" level=info msg="…"` line can land
     // BETWEEN the pretty-printed JSON's lines, inside the brace span, and break the parse (observed intermittently on `repo trim` right after
     // heavy I/O; rediacc/console#424 sequence run).
-    .filter((line) => !/^time="[^"]*" level=\w+/.test(line))
+    .map(cleanRelayLine)
+    .filter((line) => line !== undefined)
     .join('\n')
     .trim();
 
@@ -80,6 +89,9 @@ export function parseDatastorePruneOutput(stdout: string): Record<string, unknow
   throw new Error(`Failed to parse datastore prune JSON from output: ${cleaned.slice(0, 200)}`);
 }
 
+/** renet lists what a push has sent whole beside the pieces that a killed one has left: `.<guid>.sent`. */
+const isWholeCopy = (name: string): boolean => name.endsWith('.sent');
+
 /** Flatten a dry-run resources object into uniform `{ type, resource }` rows. */
 export function buildPrunePreviewRows(resources: DatastorePrunableResources): PrunePreviewRow[] {
   const rows: PrunePreviewRow[] = [];
@@ -88,7 +100,14 @@ export function buildPrunePreviewRows(resources: DatastorePrunableResources): Pr
   };
   add('stale-snapshot', resources.stale_snapshots);
   add('restore-staging', resources.stale_restore_staging);
-  add('pull-staging', resources.stale_backup_pull_staging);
+  const staging = resources.stale_backup_pull_staging ?? [];
+  add(
+    'pull-staging',
+    staging.filter((name) => !isWholeCopy(name))
+  );
+  add('whole-app-copy', staging.filter(isWholeCopy));
+  add('merge-working-copy', resources.stale_merge_scratch);
+  add('unfinished-cluster-copy', resources.stale_kube_copies);
   add('churn-probe-base', resources.stale_churn_probe_bases);
   add('backup-anchor', resources.stale_backup_anchors);
   add('backup-journal', resources.stale_backup_journals);
@@ -97,6 +116,8 @@ export function buildPrunePreviewRows(resources: DatastorePrunableResources): Pr
   add('orphan-state-mirror', resources.orphan_state_mirrors);
   add('orphan-legacy-interim', resources.orphan_legacy_interim);
   add('stale-lock', resources.stale_locks);
+  add('orphan-listing-key', resources.orphan_listing_keys);
+  add('orphan-exact-browse', resources.orphan_exact_browse);
   add('orphan-sandbox', resources.orphan_sandboxes);
   for (const c of resources.iptables_chains ?? []) {
     rows.push({ type: 'iptables-chain', resource: `${c.name} (network ${c.network_id})` });

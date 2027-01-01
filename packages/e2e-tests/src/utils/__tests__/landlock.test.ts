@@ -5,8 +5,8 @@ import {
   LANDLOCK_INACTIVE_VM_IMAGES,
   landlockGrepInvert,
 } from '../landlockSelection';
-import type { RenetFunctionsTestRunner } from '../renet-functions/RenetFunctionsTestRunner';
 import { TestHelpers } from '../renet-functions/helpers/TestHelpers';
+import type { RenetFunctionsTestRunner } from '../renet-functions/RenetFunctionsTestRunner';
 
 // The real runner hands the parser the LOWERCASED output (TestHelpers.getCombinedOutput), which is why the parser looks
 // for `id=` and `version_id=`; driving it through the same helper keeps this test honest about that contract.

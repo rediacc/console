@@ -1,23 +1,21 @@
 ---
+/**
+ * A video that YouTube serves only after a click. Until then the page holds a plain box of the same
+ * size and asks no Google server for anything, a preview picture included.
+ */
+import { DEFAULT_LANGUAGE } from '../i18n/language-utils';
+import type { Language } from '../i18n/types';
+import { createTranslator } from '../i18n/utils';
+
 interface Props {
   videoId: string;
   title: string;
   class?: string;
-  thumbnailQuality?: 'default' | 'hqdefault' | 'sddefault' | 'maxresdefault';
-  playLabel?: string;
-  lang?: string;
 }
 
-const {
-  videoId,
-  title,
-  class: className,
-  thumbnailQuality = 'maxresdefault',
-  playLabel = 'Play video',
-  lang,
-} = Astro.props;
-
-const thumbUrl = `https://i.ytimg.com/vi/${videoId}/${thumbnailQuality}.jpg`;
+const { videoId, title, class: className } = Astro.props;
+const lang = (Astro.params.lang ?? DEFAULT_LANGUAGE) as Language;
+const { t } = createTranslator(lang);
 ---
 
 <div
@@ -26,20 +24,14 @@ const thumbUrl = `https://i.ytimg.com/vi/${videoId}/${thumbnailQuality}.jpg`;
   data-yt-title={title}
   data-yt-lang={lang}
 >
-  <button type="button" class="yt-facade" aria-label={playLabel}>
-    <img
-      src={thumbUrl}
-      alt={title}
-      class="yt-poster"
-      loading="lazy"
-      decoding="async"
-    />
+  <button type="button" class="yt-facade" aria-label={`${t('video.playVideo')}: ${title}`}>
     <span class="yt-play-overlay">
       <svg class="yt-play-icon" viewBox="0 0 68 48" aria-hidden="true">
         <path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e11d48"/>
         <path d="M45 24 27 14v20z" fill="#fff"/>
       </svg>
     </span>
+    <span class="yt-notice">{t('video.youtubeNotice')}</span>
   </button>
 </div>
 
@@ -96,12 +88,15 @@ const thumbUrl = `https://i.ytimg.com/vi/${videoId}/${thumbnailQuality}.jpg`;
     height: 100%;
   }
 
-  .yt-poster {
+  .yt-notice {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.5rem 0.75rem;
+    color: #fff;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
   }
 
   .yt-play-overlay {

@@ -5,7 +5,6 @@ Only facts that cannot change for their key are stored:
   patch    {sha: patch-id}            a commit's diff never changes
   date_c   {sha40: committer date}    likewise its dates
   date_a   {sha40: author date}
-  follow   {"rel@last-touch": [names]} `git log --follow` behind the last commit that touched rel
 
 Reachability from HEAD or origin/main is NEVER stored: a rebase moves it, so it is asked fresh every run (the REBASE control). The file is keyed on a closure hash, the sha256 of the source of every module that computes these facts, so a change to any of them starts the cache empty (the STALE control). A missing, unreadable or foreign file is an empty cache, and the cache is never a verdict source: every answer it holds is one the per-call path would compute (the DIFFERENTIAL control).
 """
@@ -24,7 +23,7 @@ if TYPE_CHECKING:
 
 CACHE_REL = ".ci/cache/plan-implementation/facts-v1.json"
 SCHEMA = 1
-KINDS = ("patch", "date_c", "date_a", "follow")
+KINDS = ("patch", "date_c", "date_a")
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -122,21 +121,6 @@ class Facts:
             got = compute(sha)
             self.put(kind, sha, got)
         return got
-
-    def follow(
-        self, rel: str, last_touch: str, compute: Callable[[str], tuple[str, ...]]
-    ) -> tuple[str, ...]:
-        """`git log --follow` names of rel, keyed on the last commit that touched it; no last-touch sha (a path git does not know) is asked fresh."""
-        if not SHA40.match(last_touch or ""):
-            return compute(rel)
-        key = "%s@%s" % (rel, last_touch)
-        got = self.get("follow", key)
-        if not (isinstance(got, list) and all(isinstance(n, str) for n in got)):
-            got = None  # absent, or a damaged value (a string would read as one name per character, review fdd241b3.2): a miss
-            got = list(compute(rel))
-            self.data["follow"][key] = got
-            self.dirty = True
-        return tuple(got)
 
     def patch_ids(
         self,

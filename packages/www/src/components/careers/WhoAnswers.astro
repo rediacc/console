@@ -1,0 +1,41 @@
+---
+/** The contact on the company, careers and design partner pages, with photo and name (operator, 2026-12-28). */
+import Sentences from '../Sentences.astro';
+import { FOUNDER } from '../../config/careers';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import './careers.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+---
+
+<section class="cw-section cw-section--tint">
+  <div class="container">
+    <div class="cw-person">
+      <img
+        src={FOUNDER.photo}
+        alt={t('pages.designPartners.person.photo', { name: FOUNDER.name })}
+        width="140"
+        height="140"
+        loading="lazy"
+        decoding="async"
+      />
+      <div>
+        <h2 class="eyebrow">{t('pages.designPartners.person.title')}</h2>
+        <blockquote class="cw-quote">
+          <p><Sentences text={t('pages.designPartners.person.quote')} lang={lang} /></p>
+        </blockquote>
+        <h3>{FOUNDER.name}</h3>
+        <p class="cw-person-role">{t('pages.designPartners.person.role')}</p>
+        <a href={FOUNDER.profile} target="_blank" rel="noopener noreferrer">
+          {t('pages.designPartners.person.link')}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

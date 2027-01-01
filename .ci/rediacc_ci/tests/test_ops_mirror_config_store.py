@@ -269,7 +269,6 @@ def seed_stable(conn: sqlite3.Connection, **store_extra: object) -> None:
             id="ident-000" + n,
             config_store_id=STORE,
             user_id=uid,
-            x25519_public_key="X25519-PUB-" + n,
             storage_key_id="SK-" + n,
             passkey_credential_id="CRED-" + n,
             passkey_public_key="PKPUB-" + n,
@@ -770,7 +769,6 @@ def _assert_mirrored(src: sqlite3.Connection, dst: sqlite3.Connection, bench_use
             assert r[col] == slots_s[r["id"]][col]
     (ident,) = rows(dst, "SELECT * FROM config_user_identities")
     assert ident["user_id"] == bench_user
-    assert ident["x25519_public_key"] == "X25519-PUB-1"
     assert ident["storage_key_id"] == "SK-1"
     for col in (
         "passkey_credential_id",
@@ -1374,7 +1372,7 @@ def test_cf_auth_group_and_secret_supply_consumer_are_wired() -> None:
     )
     spec = json.loads((ROOT / ".ci" / "config" / "secret-supply.json").read_text(encoding="utf-8"))
     consumer = spec["consumers"]["mirror-config-store"]
-    assert consumer["required"] == ["CF_GLOBAL_API_KEY", "CF_EMAIL"]
+    assert consumer["required"] == ["CLOUDFLARE_JOB_MIRROR_CONFIG_STORE_TOKEN > CF_JOB_TOKEN"]
     # Review 6247005b.2: a csk1 row makes check_server_key read the target's own key.
     assert (
         "ACCOUNT_CONFIG_SERVER_KEY_BENCH_EU > ACCOUNT_CONFIG_SERVER_KEY_BENCH"
@@ -1393,7 +1391,9 @@ def test_read_source_resolves_the_listed_prefix(dbs) -> None:
 
 def test_an_ambiguous_prefix_refuses(dbs) -> None:
     src = dbs[0]
-    ins(src, "config_stores", id=mod.prefix(STORE) + "-second-store", org_id=ORG, sdk_master="m",
+    # One store per org is a unique index, so the second store with this prefix belongs to another org.
+    bench_org(src, "org-other", "cus_other")
+    ins(src, "config_stores", id=mod.prefix(STORE) + "-second-store", org_id="org-other", sdk_master="m",
         server_secret="s", encrypted_org_passphrase="e", created_at=NOW, updated_at=NOW)  # fmt: skip
     with pytest.raises(mod.RefusedError, match="matches 2 stores on the source"):
         mod.read_source(Sqlite(src), mod.prefix(STORE), NOW)
@@ -1949,3 +1949,16 @@ def test_the_real_reseal_script_round_trips_under_the_workers_crypto(tmp_path, m
         mod.reseal_server_key(ROOT, SRC, DST, STORE, forged)
     for secret in (SRC_KEY_VALUE, DST_KEY_VALUE, forged):
         assert secret not in str(info.value)
+
+
+def test_reexec_is_skipped_when_a_per_job_token_is_bound(monkeypatch) -> None:
+    for name in ("CF_MANAGEMENT_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL", "CF_JOB_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(mod.target_mod, "profile_bound", lambda _p: False)
+
+    def no_reexec(*_args, **_kwargs):
+        raise AssertionError("re-exec")
+
+    monkeypatch.setattr(mod.subprocess, "run", no_reexec)
+    monkeypatch.setenv("CF_JOB_TOKEN", "j")
+    assert mod._reexec(["--dry-run"]) is None

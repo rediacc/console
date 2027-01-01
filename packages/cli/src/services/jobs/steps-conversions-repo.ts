@@ -1,5 +1,6 @@
 /** Client-side steps of the conversion boxes J16 and J17: repo and backup verbs (see steps.ts). */
 
+import { guidOf } from './step-guard-kit.js';
 import {
   type ConfigServiceType,
   jsonParam,
@@ -36,7 +37,10 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     on: 'success',
     params: ['repo', 'commit', 'message', 'author', 'parent'],
     load: async () => {
-      const { configService } = await import('../config/config-resources.js');
+      const [{ configService }, { newRepoKey }] = await Promise.all([
+        import('../config/config-resources.js'),
+        import('../repo/repo-key.js'),
+      ]);
       return async (ctx) => {
         const repo = str(ctx.params, 'repo');
         const commit = str(ctx.params, 'commit');
@@ -44,6 +48,7 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
         if (!cfg) throw new Error(`Repository "${repo}" is not in the config`);
         await configService.addRepository(commit, {
           repositoryGuid: commit,
+          ...newRepoKey(),
           networkId: cfg.networkId,
           credential: cfg.credential,
           grandGuid: cfg.grandGuid ?? cfg.repositoryGuid,
@@ -52,7 +57,11 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
           commitMessage: optStr(ctx.params, 'message'),
           commitAuthor: optStr(ctx.params, 'author'),
           commitParent: optStr(ctx.params, 'parent'),
+          // The commit object is a family of its own, on the datastore of the fork it froze: without a placement `repo checkout` refuses it until a reconcile.
+          ...(cfg.placement ? { placement: cfg.placement } : {}),
         });
+        // The commit is recorded in any case. The fork's tip moves only from the commit's own parent: another commit, merge or checkout since is the newer one.
+        if ((cfg.headCommit ?? '') !== (optStr(ctx.params, 'parent') ?? '')) return;
         const key = (await configService.getRepositoryKey(repo)) ?? repo;
         await configService.addRepository(key, { ...cfg, headCommit: commit });
       };
@@ -62,9 +71,12 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     // `repo delete`: SSH-config cleanup, config-entry settlement, schedule reconcile, cloud backups and license (handleDeleteSuccess).
     name: 'settleRepoDelete',
     on: 'success',
-    params: ['repo', 'machine', 'originalRef', 'archiveConfig', 'purgeBackups'],
+    // The answer of an original names the end of its week; without it nothing is settled.
+    needsOutput: true,
+    needsLog: true,
+    params: ['repo', 'machine', 'originalRef', 'archiveConfig', 'purgeBackups', 'keeps', 'now'],
     load: async () => {
-      const [{ handleDeleteSuccess }, { configService }] = await Promise.all([
+      const [{ settleDelete }, { configService }] = await Promise.all([
         import('../../commands/repo-create-delete.js'),
         import('../config/config-resources.js'),
       ]);
@@ -72,15 +84,22 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
         const repo = str(ctx.params, 'repo');
         const cfg = await configService.getRepository(repo);
         if (!cfg) throw new Error(`Repository "${repo}" is not in the config`);
-        await handleDeleteSuccess(
-          repo,
-          optStr(ctx.params, 'machine') ?? ctx.machine,
-          cfg,
-          ctx.params.archiveConfig === true,
-          { success: true, stdout: '', stderr: '', exitCode: 0, durationMs: 0 },
-          optStr(ctx.params, 'originalRef'),
-          ctx.params.purgeBackups === true
-        );
+        // The one the guard has checked, not whoever has the name by now.
+        const meant = optStr(ctx.params, 'meant');
+        if (meant !== undefined && guidOf(meant) !== cfg.repositoryGuid) {
+          throw new Error(`"${repo}" in the config is another repository now`);
+        }
+        await settleDelete({
+          name: repo,
+          machineName: optStr(ctx.params, 'machine') ?? ctx.machine,
+          repoConfig: cfg,
+          archiveConfig: ctx.params.archiveConfig === true,
+          originalRef: optStr(ctx.params, 'originalRef'),
+          purgeBackups: ctx.params.purgeBackups === true,
+          keeps: ctx.params.keeps === true,
+          now: ctx.params.now === true,
+          output: ctx.output,
+        });
       };
     },
   },
@@ -135,6 +154,19 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     true
   ),
   privateStep(
+    'warnWhatStaysDown',
+    'success',
+    ['machine', 'guid', 'datastore'],
+    () => import('../../commands/repo-autostart-stays-down.js')
+  ),
+  privateStep(
+    'renderExactBrowse',
+    'success',
+    ['action', 'target'],
+    () => import('../../commands/repo-exact-browse.js'),
+    true
+  ),
+  privateStep(
     'reportRepoFsck',
     'success',
     ['machine', 'datastores'],
@@ -154,8 +186,21 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     ['set', 'canary'],
     () => import('../../commands/repo-canary.js')
   ),
-  privateStep('forgetCanary', 'success', ['set'], () => import('../../commands/repo-canary.js')),
+  privateStep(
+    'forgetCanary',
+    'success',
+    ['set'],
+    () => import('../../commands/repo-canary.js'),
+    true
+  ),
   privateStep('printRepoCat', 'success', [], () => import('../../commands/repo-cat.js'), true),
+  privateStep(
+    'printVscodeExpose',
+    'success',
+    ['host'],
+    () => import('../../commands/vscode-expose.js'),
+    true
+  ),
   privateStep(
     'printRepoHealth',
     'success',
@@ -168,6 +213,28 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     'success',
     ['mode', 'format', 'path'],
     () => import('../../commands/repo-diff.js'),
+    true
+  ),
+  // PLAN-ai-security-fixes-mobile RV3, RV4: the freeze record, the thaw report and the route switch report are each the job's step.
+  privateStep(
+    'renderFreezeResult',
+    'success',
+    [],
+    () => import('../../commands/repo-freeze.js'),
+    true
+  ),
+  privateStep(
+    'renderThawResult',
+    'success',
+    [],
+    () => import('../../commands/repo-freeze.js'),
+    true
+  ),
+  privateStep(
+    'renderRouteResult',
+    'success',
+    [],
+    () => import('../../commands/repo-freeze.js'),
     true
   ),
   privateStep(
@@ -208,7 +275,7 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'renderPolicyResult',
     'success',
-    ['merge'],
+    ['merge', 'lineage', 'name', 'repo'],
     () => import('../../commands/repo-policy.js'),
     true
   ),
@@ -230,8 +297,24 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'settlePromote',
     'success',
-    ['fork', 'grand', 'machine', 'backup'],
-    () => import('../../commands/repo-promote.js')
+    ['fork', 'forkGuid', 'grand', 'grandGuid', 'machine', 'backup', 'operation', 'datastore'],
+    () => import('../../commands/repo-promote.js'),
+    true
+  ),
+  // After a merge, a promote, a pull or a push: `guid` is the app of an answer about one app, `target` the machine of a push.
+  privateStep(
+    'renewOutdatedLicence',
+    'success',
+    ['guid', 'target'],
+    () => import('../../commands/repo-licence-outdated.js'),
+    true
+  ),
+  privateStep(
+    'promoteStart',
+    'success',
+    ['repo', 'fork', 'forkGuid', 'operation', 'datastore', 'debug', 'skipRouterRestart'],
+    () => import('../../commands/repo-promote-start.js'),
+    true
   ),
   privateStep(
     'renderRepoTrim',
@@ -242,6 +325,15 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
   ),
 
   // J17: backup verbs.
+  {
+    name: 'reportBackupExpectations',
+    on: 'success',
+    params: [],
+    load: async () => {
+      const { reportExpectations } = await import('../backup/backup-schedule-expectation.js');
+      return ({ machine }) => reportExpectations(machine);
+    },
+  },
   {
     name: 'warnIfConfigStorageUnenrolled',
     on: 'success',
@@ -274,7 +366,8 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'renderBackupStatus',
     'success',
-    ['machine', 'expected'],
+    // `targets` carries the per-store columns (newest snapshot, verify, copy lag); planStep drops an undeclared key, which left them `-` on every row (hostinger 2026-11-27).
+    ['machine', 'expected', 'targets'],
     () => import('../../commands/backup-ops.js'),
     true
   ),

@@ -1,5 +1,6 @@
 ---
 import { resolveDisclosureThumb } from '../../utils/disclosure-thumb';
+import { keepUnits } from './units';
 
 interface Feature {
   name: string;
@@ -22,12 +23,38 @@ interface Props {
     description: string;
     capabilityLabel: string;
     features: Feature[];
+    /** One line under the table: what a tick for Rediacc leaves open. */
+    note?: string;
   };
   competitors: string[];
   referenceItems?: ReferenceItem[];
+  /**
+   * `disclosure`: only the trigger and its popover, the description moved inside it, for a row of disclosures
+   * (the solution page template, SolutionTemplate.astro). Default `section`: the section as before.
+   */
+  variant?: 'section' | 'disclosure';
+  /**
+   * `stack` (the sector pages, round 2 review fix 1): Rediacc in the last column, after the rivals, and on a phone
+   * each row becomes its own block, the capability over one line per product (its name, then its cell), so a table
+   * of long text cells reads at 390 px with nothing cut off. Default `scroll`: Rediacc right after the capability,
+   * and on a phone the row scrolls sideways under a sticky capability column (the solution and persona pages,
+   * whose cells are mostly ticks).
+   */
+  layout?: 'scroll' | 'stack';
 }
 
-const { comparison, competitors, referenceItems = [], triggerLabel, popId } = Astro.props;
+const {
+  comparison,
+  competitors,
+  referenceItems = [],
+  triggerLabel,
+  popId,
+  variant = 'section',
+  layout = 'scroll',
+} = Astro.props;
+const stacked = layout === 'stack';
+const bare = variant === 'disclosure';
+const Outer = bare ? 'div' : 'section';
 const cmpTitleId = `${popId}-title`;
 const thumb = resolveDisclosureThumb('trigger-comparison');
 
@@ -61,14 +88,33 @@ function renderValue(val: string, ref?: number) {
   // Text values like "Minutes", "<60s"
   if (val.startsWith('<'))
     return cite(`<span class="sp-comparison-rediacc">${attr(val)}</span>`, val);
-  return cite(attr(val), val);
+  return cite(attr(keepUnits(val)), val);
+}
+
+/**
+ * A row's cells in the order drawn: Rediacc's (the last value in the catalog) right after the capability, then
+ * the competitors' (pages review r2: on a phone the Rediacc column sat off-screen at the end of a scrolling row).
+ * A stacked table keeps the catalog's order, Rediacc last, since its phone layout leaves no column off-screen.
+ * Each cell carries its product's name for the stacked phone layout's per-line label.
+ */
+function columnsOf(feature: Feature) {
+  const cells = feature.values.map((val, i) => ({
+    val,
+    ref: feature.refs?.[i],
+    ours: false,
+    name: competitors[i] ?? '',
+  }));
+  const ours = cells.pop();
+  if (!ours) return cells;
+  const rediacc = { ...ours, ours: true, name: 'Rediacc' };
+  return stacked ? [...cells, rediacc] : [rediacc, ...cells];
 }
 ---
 
-<section class="sp-comparison-section">
-  <div class="sp-comparison-section-inner">
-    <h2>{comparison.title}</h2>
-    <p>{comparison.description}</p>
+<Outer class={bare ? 'sp-detail' : 'sp-comparison-section'}>
+  <div class={bare ? 'sp-detail-inner' : 'sp-comparison-section-inner'}>
+    {!bare && <h2>{comparison.title}</h2>}
+    {!bare && <p>{comparison.description}</p>}
 
     {/* A real block wrapper owns the horizontal scroll. It used to be
         `display: block; overflow-x: auto` on the <table> itself, which does
@@ -91,29 +137,31 @@ function renderValue(val: string, ref?: number) {
 
     <div class="sp-disclosure-pop" id={popId} popover="auto" role="dialog" aria-labelledby={cmpTitleId}>
       <h3 class="sp-disclosure-pop-title" id={cmpTitleId}>{comparison.title}</h3>
+      {bare && <p class="sp-disclosure-pop-lead">{comparison.description}</p>}
     <div
       class="sp-comparison-scroll"
       tabindex="0"
       role="region"
       aria-label={comparison.title}
     >
-    <table class="sp-comparison-table">
+    <table class:list={['sp-comparison-table', { 'sp-comparison-table--stack': stacked }]}>
       <thead>
         <tr>
           <th>{comparison.capabilityLabel}</th>
+          {!stacked && <th class="sp-comparison-ours">Rediacc</th>}
           {competitors.map((name) => (
             <th>{name}</th>
           ))}
-          <th>Rediacc</th>
+          {stacked && <th class="sp-comparison-ours">Rediacc</th>}
         </tr>
       </thead>
       <tbody>
         {comparison.features.map((feature) => (
           <tr>
             <td>{feature.name}</td>
-            {feature.values.map((val, i) => (
-              <td>
-                <Fragment set:html={renderValue(val, feature.refs?.[i])} />
+            {columnsOf(feature).map(({ val, ref, ours, name }) => (
+              <td class={ours ? 'sp-comparison-ours' : undefined} data-label={stacked ? name : undefined}>
+                <Fragment set:html={renderValue(val, ref)} />
               </td>
             ))}
           </tr>
@@ -121,6 +169,7 @@ function renderValue(val: string, ref?: number) {
       </tbody>
     </table>
     </div>
+      {comparison.note && <p class="sp-disclosure-pop-lead sp-comparison-note">{comparison.note}</p>}
     </div>
   </div>
-</section>
+</Outer>

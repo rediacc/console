@@ -1,0 +1,91 @@
+{
+  "code": "FI",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Finnish Tax Administration",
+      "url": "https://www.vero.fi/en/businesses-and-corporations/business-operations/setting-up-a-business/start-up-notification/"
+    },
+    {
+      "name": "Finnish Patent and Registration Office (PRH)",
+      "url": "https://www.prh.fi/en/companiesandorganisations/yrityksen_perustaminen/privatetrader.html"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You become a private trader (toiminimi) with a start-up notification, and you get a Business ID.",
+        "Most private traders who live in the European Economic Area do not have to join the Trade Register.",
+        "With an invoicing service (kevytyrittäjä) you may work without your own Business ID."
+      ],
+      "links": [
+        {
+          "name": "Becoming a private entrepreneur",
+          "url": "https://www.suomi.fi/company/starting-a-business/forms-of-enterprise/guide/private-entrepreneurs/becoming-a-private-entrepreneur"
+        },
+        {
+          "name": "Part-time entrepreneurship and light entrepreneurship",
+          "url": "https://www.suomi.fi/citizen/work-unemployment-and-finances/starting-a-business/guide/simpler-ways-of-becoming-entrepreneur/part-time-entrepreneurship-and-light-entrepreneurship"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You send the notification online in MyTax, the service of the tax office, or on paper.",
+        "Online you get the Business ID at once.",
+        "For the Trade Register you use the service at ytj.fi."
+      ],
+      "links": [
+        {
+          "name": "The start-up notification and official registrations",
+          "url": "https://www.vero.fi/en/businesses-and-corporations/business-operations/setting-up-a-business/start-up-notification/"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["In 2026 the start-up notification to the Trade Register costs 75 euros."],
+      "links": [
+        {
+          "name": "Fees for start-up notifications submitted to the Finnish Trade Register",
+          "url": "https://www.prh.fi/en/price-lists/hinnasto_1/kasittelymaksut/startup.html"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "You pay tax in advance, or ask for a higher tax rate on your personal tax card.",
+        "You must register for VAT when your turnover goes above 20,000 euros in a calendar year.",
+        "Below this limit you must still register if you sell services to EU businesses abroad that owe the VAT themselves."
+      ],
+      "links": [
+        {
+          "name": "What business activities require or allow VAT registration?",
+          "url": "https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/how-to-register-for-vat/what-business-operations-require-or-allow-vat-registration/"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "From age 18 you need pension insurance (YEL), also beside a job, if two conditions are met.",
+        "The work lasts four months, and your work income is at least 9,423.09 euros a year (2026).",
+        "If you work full-time for the state or a municipality, you must always tell your employer.",
+        "If you are unemployed, an official checks after four months whether your business is only part-time."
+      ],
+      "links": [
+        {
+          "name": "When do I need insurance?",
+          "url": "https://www.tyoelake.fi/en/pensions-for-the-self-employed/when-do-i-need-insurance/"
+        },
+        {
+          "name": "Unemployment security for entrepreneurs and self-employed persons",
+          "url": "https://tyomarkkinatori.fi/en/personal-customers/information-about-working-life/unemployment-security/unemployment-security-for-entrepreneurs-and-self-employed-persons"
+        }
+      ]
+    }
+  }
+}

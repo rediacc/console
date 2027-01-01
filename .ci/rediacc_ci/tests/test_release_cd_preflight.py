@@ -541,6 +541,21 @@ def test_homebrew_the_real_rewrite_places_each_checksum() -> None:
     assert cp.formula_findings(FORMULA, rewritten, "1.4.21", swapped), "the oracle missed a swap"
 
 
+def test_homebrew_the_licence_line_is_the_one_the_release_step_writes() -> None:
+    """The step replaces "MIT" on purpose. Any other licence, a lost line or a second one is still a finding, and so is any other changed line."""
+    sums = cp.synthetic_checksums()
+    rewritten = cp.rewrite_formula(FORMULA, "1.4.21", sums)[1]
+    line = "  license :cannot_represent\n"
+    assert rewritten.count(line) == 1
+    for wrong in ('  license "MIT"\n', '  license "Apache-2.0"\n', "\n", line * 2):
+        assert cp.formula_findings(FORMULA, rewritten.replace(line, wrong), "1.4.21", sums), wrong
+    other = rewritten.replace('  desc "Rediacc CLI', '  desc "Another CLI', 1)
+    assert other != rewritten
+    found = cp.formula_findings(FORMULA, other, "1.4.21", sums)
+    assert len(found) == 1, found
+    assert "Another CLI" in found[0]
+
+
 def test_homebrew_checksums_from_a_directory(root: pathlib.Path, tmp_path: pathlib.Path) -> None:
     sums = tmp_path / "sums"
     sums.mkdir()

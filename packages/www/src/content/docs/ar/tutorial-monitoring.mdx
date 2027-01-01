@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 14
 language: ar
-sourceHash: "7c50de2cdb61c8df"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "836439802a3ccefd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -46,11 +46,11 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-أمر `query` بدون مرشحات يعطيك الصورة الكاملة: معلومات النظام والمستودعات والحاويات. أضف `--system` أو `--containers` أو `--repositories` أو `--services` أو `--network` أو `--block-devices` لتضييق النتائج إلى ذلك القسم فقط.
+أمر `rdc machine status` بدون خيارات يعطيك الصورة الكاملة: معلومات النظام والمستودعات والحاويات. أضف `--system` أو `--containers` أو `--repositories` أو `--services` أو `--network` أو `--block-devices` لتضييق النتائج إلى ذلك القسم فقط.
 
 ## فحص محلي سريع
 
-يفحص `rdc doctor` إعدادك المحلي (Node ومفتاح SSH و`renet` وDocker)، بصرف النظر عن أي خادم محدد:
+يفحص `rdc doctor` إعدادك المحلي (Node ومفتاح SSH ووكيل Rediacc وDocker)، بصرف النظر عن أي خادم محدد:
 
 <TutorialStep number={5} />
 

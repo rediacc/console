@@ -1,0 +1,79 @@
+{
+  "regime": "nis2",
+  "name": "NIS2 Directive (EU) 2022/2555 Art. 23(4)",
+  "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+  "retrievedAt": "2026-11-25",
+  "fields": {
+    "header.incidentId": {
+      "ref": "Art. 23(4)",
+      "label": "Incident reference"
+    },
+    "header.orgId": {
+      "ref": "Art. 23(4)",
+      "label": "Entity identification"
+    },
+    "header.generatedAt": {
+      "ref": "Art. 23(4)",
+      "label": "Date and time of the notification"
+    },
+    "header.awareAt": {
+      "ref": "Art. 23(4)(a)",
+      "label": "Time the entity became aware of the incident"
+    },
+    "header.windowFrom": {
+      "ref": "Art. 23(4)(d)",
+      "label": "Start of the incident"
+    },
+    "header.windowTo": {
+      "ref": "Art. 23(4)(d)",
+      "label": "End of the observation window"
+    },
+    "header.contactPoint": {
+      "ref": "Art. 23(4)",
+      "label": "Contact point"
+    },
+    "header.disclaimers": {
+      "notApplicable": "the disclaimers state the limits of the evidence and are not a template field"
+    },
+    "timeline": {
+      "ref": "Art. 23(4)(d)",
+      "label": "Chronology of the incident"
+    },
+    "iocs": {
+      "ref": "Art. 23(4)(d)",
+      "label": "Indicators of compromise"
+    },
+    "suspectedMalicious": {
+      "ref": "Art. 23(4)(a)",
+      "label": "Suspected unlawful or malicious action"
+    },
+    "crossBorderImpact": {
+      "ref": "Art. 23(4)(a)",
+      "label": "Possible cross-border impact"
+    },
+    "assessment": {
+      "ref": "Art. 23(4)(b)",
+      "label": "Initial assessment of the incident, severity and impact"
+    },
+    "dataImpact.categories": {
+      "ref": "Art. 23(4)(b)",
+      "label": "Impact on services and data"
+    },
+    "dataImpact.memberStates": {
+      "ref": "Art. 23(4)(b)",
+      "label": "Member States affected"
+    },
+    "techniques": {
+      "ref": "Art. 23(4)(d)",
+      "label": "Type of threat or root cause likely to have triggered the incident"
+    },
+    "rootCause": {
+      "ref": "Art. 23(4)(d)",
+      "label": "Root cause"
+    },
+    "mitigation": {
+      "ref": "Art. 23(4)(d)",
+      "label": "Applied and ongoing mitigation measures"
+    }
+  }
+}

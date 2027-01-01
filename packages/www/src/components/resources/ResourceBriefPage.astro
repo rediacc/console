@@ -17,11 +17,13 @@
  * The footer offers the same short-form direct download (-exec variant)
  * as the solution-page SPDownloadShort.
  */
+import { type CompanionHero, companionSentence } from './companion-hero';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { SOLUTION_PAGES, type SolutionCategory } from '../../config/solution-pages';
 import { categoryToPdfPair, magnetNameFor } from '../solution-pages/category-pdf-map';
+import LeadMagnetModal from '../LeadMagnetModal';
 import LeadMagnetButton from '../solution-pages/LeadMagnetButton.tsx';
 // PDF-CTA styles live in solution-pages.css (inline card) and
 // lead-magnet-modal.css (button + modal). Both are imported here so the
@@ -37,7 +39,7 @@ interface Props {
 }
 
 const { lang, category, deckKey } = Astro.props;
-const { t, ta } = createTranslator(lang);
+const { t, ta, to } = createTranslator(lang);
 const ns = `pages.resourcesBrief.${deckKey}`;
 
 const pair = categoryToPdfPair[category];
@@ -49,12 +51,15 @@ const source = `resource-${pair.resourceSlug}`;
 // the current resource page itself.
 const companions = Object.entries(SOLUTION_PAGES)
   .filter(([, cfg]) => cfg.category === category)
-  .map(([slug, cfg]) => ({
-    slug,
-    href: `/${lang}/solutions/${slug}`,
-    title: t(`pages.solutionPages.${cfg.contentKey}.hero.title`),
-    subtitle: t(`pages.solutionPages.${cfg.contentKey}.hero.subtitle`),
-  }));
+  .map(([slug, cfg]) => {
+    const hero = to(`pages.solutionPages.${cfg.contentKey}.hero` as never) as unknown as CompanionHero;
+    return {
+      slug,
+      href: `/${lang}/solutions/${slug}`,
+      title: hero.title,
+      subtitle: companionSentence(hero),
+    };
+  });
 
 const toc = ta(`${ns}.toc.items`) as string[];
 const faqs = ta(`${ns}.faq.items`) as unknown as Array<{ q: string; a: string }>;
@@ -77,6 +82,7 @@ const faqs = ta(`${ns}.faq.items`) as unknown as Array<{ q: string; a: string }>
         <div class="resource-brief-form-slot">
           <LeadMagnetButton
             client:idle
+            lang={lang}
             magnetName={fullMagnetName}
             source={source}
           />
@@ -146,12 +152,15 @@ const faqs = ta(`${ns}.faq.items`) as unknown as Array<{ q: string; a: string }>
       </div>
     </section>
   </article>
+  {/* The button of this page is the only one that opens it. */}
+  <LeadMagnetModal lang={lang} client:idle />
 </BaseLayout>
 
 <style>
-  .resource-brief-page { --rb-accent: #4a7c3f; }
+  /* Every use of the accent sits on a .section-dark band, which is dark in both themes. */
+  .resource-brief-page { --rb-accent: var(--color-brand-on-dark); }
 
-  .resource-brief-hero { padding: 80px 0 64px; text-align: center; }
+  .resource-brief-hero { padding: calc(var(--nav-top-offset) + var(--space-6)) 0 64px; text-align: center; }
   .resource-brief-hero .container { max-width: 760px; margin: 0 auto; padding: 0 20px; }
   .resource-brief-eyebrow {
     display: inline-block;
@@ -173,7 +182,7 @@ const faqs = ta(`${ns}.faq.items`) as unknown as Array<{ q: string; a: string }>
   .resource-brief-toc-list {
     columns: 2;
     column-gap: 32px;
-    padding-left: 24px;
+    padding-inline-start: 24px;
     margin: 0;
     font-size: var(--font-size-sm);
     line-height: 1.8;

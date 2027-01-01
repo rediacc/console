@@ -31,6 +31,7 @@ vi.mock('../../config/config-resources.js', () => ({
     getRepository: () => Promise.resolve({ repositoryGuid: 'guid-1', networkId: 2816 }),
   },
 }));
+vi.mock('../../repo/networks-on.js', () => ({ networksOf: () => Promise.resolve([2816]) }));
 vi.mock('../../../utils/repo-executor.js', () => ({
   recordedDatastoreMount: () => Promise.resolve(undefined),
 }));

@@ -1,0 +1,31 @@
+{
+  "EDGE_CASES": [
+    [
+      "a heredoc writing a d1 create into a drill file",
+      "cat > .ci/rediacc_ci/drills/diffprobe.py <<'EOF'\nrun(\"npx wrangler d1 create diffprobe-db\")\nEOF"
+    ],
+    [
+      "an appended queues create in a workflow",
+      "printf 'npx wrangler queues create diffprobe-q' >> .github/workflows/diffprobe-lab.yml"
+    ],
+    {
+      "//": "Reads, the helper, tests, prose and a command that only runs a create are not writes of a create outside the helper."
+    },
+    [
+      "cat of a drill file",
+      "cat .ci/rediacc_ci/drills/diffprobe.py"
+    ],
+    [
+      "a heredoc writing the create into the helper",
+      "cat > .ci/rediacc_ci/housekeeping/cf_inventory.py <<'EOF'\nrun(\"npx wrangler d1 create diffprobe-db\")\nEOF"
+    ],
+    [
+      "a redirect writing the create into notes",
+      "echo 'wrangler d1 create x' > tools/diffprobe-notes.md"
+    ],
+    [
+      "running a create without writing it",
+      "npx wrangler d1 create diffprobe-run-only"
+    ]
+  ]
+}

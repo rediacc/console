@@ -1,4 +1,159 @@
 {
-  "version": 1,
-  "fingerprints": []
+  "version": 2,
+  "fingerprints": [
+    {
+      "id": "0445aa604932",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "10001acaad7c",
+      "status": "rejected",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "34ada9000455",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "373903b2c9af",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "3c8b8315b8e5",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "40f93302077b",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "4129367a0416",
+      "status": "rejected",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "4b44544b0823",
+      "status": "rejected",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "52fa0323b3cf",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "5f011ca44805",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "635ef198721b",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "79c31a65ae6e",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "9e5c8141d373",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-27"
+    },
+    {
+      "id": "cc62cc13b6d0",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "cd65162f10c2",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "cf23e61f8894",
+      "status": "rejected",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "d8f110b5cddd",
+      "status": "rejected",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "e15c519c9453",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "e2e3adcd6677",
+      "status": "rejected",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "f78aa68473f5",
+      "status": "screening",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "f8f6dd1a8bb0",
+      "status": "rejected",
+      "fixed_in": null,
+      "source": "cli",
+      "first_seen": "2026-11-23"
+    },
+    {
+      "id": "fbd7bb1d568c",
+      "status": "quarantined",
+      "fixed_in": null,
+      "source": "console",
+      "first_seen": "2026-12-02"
+    }
+  ]
 }

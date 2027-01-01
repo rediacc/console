@@ -20,6 +20,11 @@ import subprocess
 import sys
 import tempfile
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+from rediacc_hooks.guards import block_vm_unverified_push as VMG
+
 HERE = pathlib.Path(__file__).resolve()
 DISPATCH = str(HERE.parents[1] / "dispatch.py")
 GUARD_ARGV = [sys.executable, DISPATCH, "block_admin_merge"]
@@ -52,15 +57,13 @@ PLAN_DONE = "agent/plans/PLAN-fx-done.md"
 PLAN_OPEN = "agent/plans/PLAN-fx-open.md"
 PLAN_DONE2 = "agent/plans/PLAN-fx-done2.md"
 QUEUE_REL = "agent/plans/QUEUE.md"
-# The turbo switch (agent/plans/PLAN-stop-hook-turbo.md T6): `turbo: on` is committed at the PR head and `turbo: off` sits in the working tree, so a guard that read the working tree would refuse what the head admits.
-QUEUE_TURBO = (
-    "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: high\nturbo: %s\n```\n\n## Promoted\n\n"
-)
+# A queue at the PR head and a different one in the working tree: no QUEUE.md setting admits a second plan, so neither copy changes the plan gate's answer (agent/plans/PLAN-simple-two-tree-loop.md ruling 4).
+QUEUE_TEXT = "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: %s\n```\n\n## Promoted\n\n"
 PLANS = {
     PLAN_DONE: "# PLAN-fx-done\nStatus: approved\n\n## Boxes\n- [x] A the first box is finished and ticked\n- [x] B the second box is finished and ticked\n",
     PLAN_OPEN: "# PLAN-fx-open\nStatus: approved\n\n## Boxes\n- [x] A the first box is finished and ticked\n- [ ] B the second box is still open on this branch\n",
     PLAN_DONE2: "# PLAN-fx-done2\nStatus: approved\n\n## Boxes\n- [x] A the first box is finished and ticked\n",
-    QUEUE_REL: QUEUE_TURBO % "on",
+    QUEUE_REL: QUEUE_TEXT % "high",
 }
 
 _ENV = dict(
@@ -83,22 +86,71 @@ def _git(repo, *args):
     return proc.stdout.strip()
 
 
-def _make_checkout():
-    """A checkout on BRANCH whose plans are committed and published as `origin/<BRANCH>`; the open plan is ticked in the working tree only, which the gate must not count."""
+# The plan gate is the plan-group verdict (merge groups R2), judged between `origin/main` and the PR head and switched by `.ci/config/plan-groups.json` `mode`: advisory prints the rows and refuses nothing, block refuses a lit group with an open box the PR touches.
+GROUPS_CONFIG = ".ci/config/plan-groups.json"
+
+
+def groups_config(mode):
+    return json.dumps({"mode": mode, "wiring": ["packages/cli/src/cli.ts"]})
+
+
+def commit_groups_config(root, mode="advisory"):
+    """The mode file committed at HEAD of a world built elsewhere (the VM and two-tree worlds), returning the new HEAD. The gate reads the file at `origin/main` and at the judged head, never the working tree, so a world that only wrote it would fail closed on its absence; with no plan in the world the verdict cannot run, which advisory mode admits."""
+    path = pathlib.Path(root) / GROUPS_CONFIG
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(groups_config(mode), encoding="utf-8")
+    _git(root, "add", "--", GROUPS_CONFIG)
+    _git(root, "commit", "-q", "-m", "chore(ci): the plan-group mode")
+    return _git(root, "rev-parse", "HEAD")
+
+
+def _make_checkout(mode="advisory", plans=None):
+    """A checkout on BRANCH: `origin/main` is a seed commit holding the mode file, and the plans are committed on top and published as `origin/<BRANCH>`, so every plan group is new in the PR. The open plan is ticked in the working tree only, which the gate must not count."""
+    plans = PLANS if plans is None else plans
     d = pathlib.Path(tempfile.mkdtemp(prefix="checkout-", dir=RUN_TMP))
     _git(d, "init", "-q", "--initial-branch=%s" % BRANCH)
-    for rel, text in PLANS.items():
+    (d / GROUPS_CONFIG).parent.mkdir(parents=True, exist_ok=True)
+    (d / GROUPS_CONFIG).write_text(groups_config(mode), encoding="utf-8")
+    _git(d, "add", "--", GROUPS_CONFIG)
+    _git(d, "commit", "-q", "-m", "seed")
+    _git(d, "update-ref", "refs/remotes/origin/main", "HEAD")
+    for rel, text in plans.items():
         (d / rel).parent.mkdir(parents=True, exist_ok=True)
         (d / rel).write_text(text, encoding="utf-8")
-    _git(d, "add", "--", *PLANS)
+    _git(d, "add", "--", *plans)
     _git(d, "commit", "-q", "-m", "plans")
     _git(d, "update-ref", "refs/remotes/origin/%s" % BRANCH, "HEAD")
-    (d / PLAN_OPEN).write_text(PLANS[PLAN_OPEN].replace("- [ ]", "- [x]"), encoding="utf-8")
-    (d / QUEUE_REL).write_text(QUEUE_TURBO % "off", encoding="utf-8")
+    if PLAN_OPEN in plans:
+        (d / PLAN_OPEN).write_text(PLANS[PLAN_OPEN].replace("- [ ]", "- [x]"), encoding="utf-8")
+    (d / QUEUE_REL).write_text(QUEUE_TEXT % "low", encoding="utf-8")
     return d
 
 
 CHECKOUT = _make_checkout()
+# Block mode with PLAN_OPEN's group lit (no wire box) and its open box new in the PR: refused whatever the body says.
+BLOCK_OPEN = _make_checkout("block")
+# Block mode with every plan ticked: nothing to refuse.
+BLOCK_DONE = _make_checkout("block", {k: v for k, v in PLANS.items() if k != PLAN_OPEN})
+# BLOCK_OPEN with a row of the operational-reason ledger giving PR #7 its reason (review f4b0e9f3.1): the label admits the lit group only beside it.
+REASON_LEDGER = "agent/ledgers/operational-reasons.jsonl"
+REASON_ROW = json.dumps({"pr": 7, "reason": "fixture: the open box settles after the merge"}) + "\n"
+BLOCK_OPEN_REASON = _make_checkout("block", {**PLANS, REASON_LEDGER: REASON_ROW})
+# The same row only in the working tree, never pushed: the gate reads the PR head, so it admits nothing (review 74d24f08.1).
+BLOCK_OPEN_LOCAL_ROW = _make_checkout("block")
+(BLOCK_OPEN_LOCAL_ROW / REASON_LEDGER).parent.mkdir(parents=True, exist_ok=True)
+(BLOCK_OPEN_LOCAL_ROW / REASON_LEDGER).write_text(REASON_ROW, encoding="utf-8")
+
+
+def _with_worktree_mode(root, mode):
+    """`root` with the mode file rewritten in the working tree only: the judged revisions keep their committed mode, which is the one the gate must read (review d88036e1.1)."""
+    (root / GROUPS_CONFIG).write_text(groups_config(mode), encoding="utf-8")
+    return root
+
+
+# Block committed at both judged refs, advisory only in the working tree: still refused.
+BLOCK_OPEN_WT_ADVISORY = _with_worktree_mode(_make_checkout("block"), "advisory")
+# Advisory committed at both judged refs, block only in the working tree: the lit open group is not refused.
+ADVISORY_WT_BLOCK = _with_worktree_mode(_make_checkout("advisory"), "block")
 
 GH_STUB = r"""#!/usr/bin/env python3
 import json, os, sys
@@ -109,11 +161,17 @@ if a[:2] == ["pr", "view"]:
         "statusCheckRollup": [{"name": "CI Complete", "conclusion": "SUCCESS"}],
         "headRefName": os.environ["FX_HEAD_REF"],
         "body": os.environ.get("FX_BODY", ""),
+        "labels": [{"name": n} for n in os.environ.get("FX_LABELS", "").split(",") if n],
     }
+    smoke = os.environ.get("FX_SMOKE", "SUCCESS")
+    if smoke != "ABSENT":
+        pr["statusCheckRollup"].append({"name": "Smoke Test Preview", "conclusion": smoke})
     if os.environ.get("FX_HEAD_OID"):
         pr["headRefOid"] = os.environ["FX_HEAD_OID"]
     if os.environ.get("FX_GH") == "nobody":
         del pr["body"]
+    if os.environ.get("FX_GH") == "nolabels":
+        del pr["labels"]
     print(json.dumps(pr))
     sys.exit(0)
 if a[:2] == ["api", "graphql"]:
@@ -128,56 +186,99 @@ STUB_DIR = pathlib.Path(tempfile.mkdtemp(prefix="stub-", dir=RUN_TMP))
 MERGE = "gh pr merge 7 --repo %s --rebase --auto" % GH_REPO
 
 CASES = [
-    # (name, command, FX_BODY or None for an unreadable body, expected verdict)
-    ("open boxes and no Operational-Reason", MERGE, "Plan: %s" % PLAN_OPEN, "plan"),
+    # (name, command, FX_BODY or None for an unreadable body, expected verdict, checkout[, FX_LABELS comma list or None for unreadable labels])
+    # Advisory mode: the rows print and nothing is refused, whatever the body names or omits.
+    ("advisory: an open plan named", MERGE, "Plan: %s" % PLAN_OPEN, "past", CHECKOUT),
+    ("advisory: no Plan line", MERGE, "Prose only.", "past", CHECKOUT),
+    ("advisory: an empty body", MERGE, "", "past", CHECKOUT),
+    ("advisory: the body cannot be read", MERGE, None, "past", CHECKOUT),
+    ("advisory: two plans", MERGE, "Plan: %s, %s" % (PLAN_DONE, PLAN_OPEN), "past", CHECKOUT),
+    # Block mode: PLAN_OPEN's group is lit with an open box the PR adds, so the merge is refused; the working-tree tick does not count.
+    ("block: a lit group with an open box", MERGE, "Plan: %s" % PLAN_OPEN, "plan", BLOCK_OPEN),
     (
-        "open boxes with an Operational-Reason",
+        "block: the body naming another plan changes nothing",
         MERGE,
-        "Plan: %s\nOperational-Reason: the last box is a live run after merge" % PLAN_OPEN,
-        "past",
-    ),
-    ("every box ticked", MERGE, "Prose first.\n\n**Plan:** `%s`" % PLAN_DONE, "past"),
-    ("no Plan line and no Operational-Reason", MERGE, "Prose only.", "plan"),
-    ("an empty body", MERGE, "", "plan"),
-    ("the body cannot be read", MERGE, None, "plan"),
-    (
-        "two plans and no Operational-Reason",
-        MERGE,
-        "Plan: %s\nPlan: %s" % (PLAN_DONE, PLAN_OPEN),
+        "Plan: %s" % PLAN_DONE,
         "plan",
+        BLOCK_OPEN,
     ),
+    # Merge groups R7: no body line admits a merge.
     (
-        "two plans with an Operational-Reason",
+        "block: an Operational-Reason line admits nothing",
         MERGE,
-        "Plan: %s, %s\nOperational-Reason: #591 finishes as-is" % (PLAN_DONE, PLAN_OPEN),
-        "past",
-    ),
-    (
-        "turbo on at the head admits two ticked plans",
-        MERGE,
-        "Plan: %s, %s" % (PLAN_DONE, PLAN_DONE2),
-        "past",
-    ),
-    (
-        "turbo on at the head still refuses a plan open at the head",
-        MERGE,
-        "Plan: %s, %s" % (PLAN_DONE2, PLAN_OPEN),
+        "Plan: %s\nOperational-Reason: GitHub cannot rebase this PR" % PLAN_OPEN,
         "plan",
+        BLOCK_OPEN,
     ),
-    ("a Plan line naming no plan path", MERGE, "Plan: the one about merges", "plan"),
-    ("a plan that does not exist", MERGE, "Plan: agent/plans/PLAN-fx-missing.md", "plan"),
+    ("block: an unreadable body is refused on the groups", MERGE, None, "plan", BLOCK_OPEN),
+    # The open-box escape is the `operational-reason` PR label (ruling ASKED:2026-12-09T11:13Z); each label row has its no-label twin above or below.
     (
-        "an immediate merge is judged too",
+        "block: the operational-reason label admits the lit group",
+        MERGE,
+        "",
+        "past",
+        BLOCK_OPEN_REASON,
+        "operational-reason",
+    ),
+    (
+        "block: the label with no ledger row for the PR refuses",
+        MERGE,
+        "",
+        "plan",
+        BLOCK_OPEN,
+        "operational-reason",
+    ),
+    (
+        "block: the label with an unpushed ledger row refuses",
+        MERGE,
+        "",
+        "plan",
+        BLOCK_OPEN_LOCAL_ROW,
+        "operational-reason",
+    ),
+    ("block: another label admits nothing", MERGE, "", "plan", BLOCK_OPEN, "bug,release"),
+    ("block: unreadable labels refuse the lit group", MERGE, "", "plan", BLOCK_OPEN, None),
+    (
+        "block: an immediate merge with the label is admitted on the groups",
+        "gh pr merge 7 --repo %s --rebase" % GH_REPO,
+        "",
+        "past",
+        BLOCK_OPEN_REASON,
+        "operational-reason",
+    ),
+    ("block: every box ticked, unreadable labels", MERGE, "", "past", BLOCK_DONE, None),
+    (
+        "block: an immediate merge is judged too",
         "gh pr merge 7 --repo %s --rebase" % GH_REPO,
         "Plan: %s" % PLAN_OPEN,
         "plan",
+        BLOCK_OPEN,
     ),
-    # A submodule PR names no plan; the gate is the console PR's.
+    # Control: block mode with every group complete admits.
+    ("block: every box ticked", MERGE, "Plan: %s" % PLAN_DONE, "past", BLOCK_DONE),
+    ("block: every box ticked, no Plan line", MERGE, "Prose only.", "past", BLOCK_DONE),
+    # The mode is the judged revisions', never the working tree's: each pair differs only in the working-tree file, and each verdict follows the commits.
+    (
+        "mode: committed block, working-tree advisory",
+        MERGE,
+        "Plan: %s" % PLAN_OPEN,
+        "plan",
+        BLOCK_OPEN_WT_ADVISORY,
+    ),
+    (
+        "mode: committed advisory, working-tree block",
+        MERGE,
+        "Plan: %s" % PLAN_OPEN,
+        "past",
+        ADVISORY_WT_BLOCK,
+    ),
+    # A submodule PR is not plan-gated, even in block mode.
     (
         "a submodule PR is not plan-gated",
         "gh pr merge 7 --repo %s --rebase --auto" % RENET_REPO,
         "",
         "past",
+        BLOCK_OPEN,
     ),
 ]
 
@@ -209,7 +310,7 @@ ADMIN_CASES = [
 ]
 
 
-def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None):
+def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None, smoke="SUCCESS", labels=""):
     env = dict(
         os.environ,
         PATH="%s:%s" % (STUB_DIR, os.environ["PATH"]),
@@ -218,14 +319,20 @@ def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None):
         # The reviewer's sidecars (TMPDIR/claude-worklist) land in the suite's own run directory, which runtmp removes.
         TMPDIR=tempfile.mkdtemp(prefix="tmp-", dir=RUN_TMP),
     )
+    env["FX_SMOKE"] = smoke
     env.pop("FX_HEAD_OID", None)
     if oid:
         env["FX_HEAD_OID"] = oid
+    env.pop("FX_GH", None)
     if body is None:
         env["FX_GH"] = "nobody"
     else:
         env["FX_BODY"] = body
-    proc = subprocess.run(
+    if labels is None:
+        env["FX_GH"] = "nolabels"
+    else:
+        env["FX_LABELS"] = labels
+    proc = _harness.run(
         argv or GUARD_ARGV,
         input=json.dumps(
             {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(root)}
@@ -240,8 +347,8 @@ def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None):
 
 fails = 0
 verdicts = set()
-for name, command, body, want in CASES:
-    rc, err = run(command, body)
+for name, command, body, want, root, *rest in CASES:
+    rc, err = run(command, body, root=root, labels=rest[0] if rest else "")
     got = "plan" if (rc != 0 and PLAN_MARK in err) else "past"
     verdicts.add(got)
     ok = got == want
@@ -261,11 +368,131 @@ for name, command, want in ADMIN_CASES:
     if not ok:
         print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
 
+# ---- the preview smoke (box M1 of agent/plans/PLAN-preprod-simulation.md, D-merge) ----------
+# Each row runs a green, plan-ticked console PR whose only variable is the head's Smoke Test Preview job (`smoke`) and the receipts in its tree. `refused` means the refusal carries PREVIEW_MARK; `passes` means it does not (the merge is still refused further down in this fixture, which is not this suite's subject).
+PREVIEW_MARK = "has no green preview smoke"
+_syspath_stop = importlib.util.spec_from_file_location(
+    "_pv_syspath", HERE.parents[1] / "syspath.py"
+)
+if _syspath_stop is None or _syspath_stop.loader is None:
+    raise SystemExit("%s: syspath.py is missing" % __file__)
+_pv_sys = importlib.util.module_from_spec(_syspath_stop)
+_syspath_stop.loader.exec_module(_pv_sys)
+_pv_sys.on_sys_path(_pv_sys.STOP_DIR)
+wps = importlib.import_module("wl_previewsmoke")
+
+
+def _preview_world(receipt):
+    """A fresh checkout and its head sha; `receipt` is None, `match` (a receipt for the head) or `other` (a receipt for another sha)."""
+    d = _make_checkout()
+    sha = _git(d, "rev-parse", "HEAD")
+    if receipt == "match":
+        wps.write_receipt(d, sha)
+    elif receipt == "other":
+        (d / wps.RECEIPT_DIR).mkdir(parents=True)
+        (d / wps.receipt_path(d, "0" * 40).relative_to(d)).write_text(
+            json.dumps({"head_sha": "0" * 40, "tree": "x"}), encoding="utf-8"
+        )
+    elif receipt == "stale-tree":
+        wps.write_receipt(d, sha)
+        doc = json.loads(wps.receipt_path(d, sha).read_text(encoding="utf-8"))
+        doc["tree"] = "0" * 40
+        wps.receipt_path(d, sha).write_text(json.dumps(doc), encoding="utf-8")
+    return d, sha
+
+
+PREVIEW_CASES = [
+    # (name, smoke job conclusion or ABSENT, receipt, expected)
+    ("a success job admits", "SUCCESS", None, "passes"),
+    ("a skipped job is refused", "SKIPPED", None, "refused"),
+    ("a cancelled job is refused", "CANCELLED", None, "refused"),
+    ("a failed job is refused", "FAILURE", None, "refused"),
+    ("no job and no receipt is refused", "ABSENT", None, "refused"),
+    ("no job and a receipt for another sha is refused", "ABSENT", "other", "refused"),
+    ("no job and a receipt with another tree is refused", "ABSENT", "stale-tree", "refused"),
+    ("no job and a matching receipt admits", "ABSENT", "match", "passes"),
+    ("a skipped job and a matching receipt admits", "SKIPPED", "match", "passes"),
+]
+preview_verdicts = set()
+for name, smoke, receipt, want in PREVIEW_CASES:
+    world, head_sha = _preview_world(receipt)
+    rc, err = run(MERGE, _TICKED, root=world, oid=head_sha, smoke=smoke)
+    got = "refused" if (rc != 0 and PREVIEW_MARK in err) else "passes"
+    preview_verdicts.add(got)
+    ok = got == want
+    fails += not ok
+    print(
+        "%-60s want=%-7s got=%-7s %s"
+        % ("preview: " + name, want, got, "ok" if ok else "*** FAIL ***")
+    )
+    if not ok:
+        print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
+
+# ---- the VM receipt (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)) ------------
+# A green, preview-smoked console PR in a world whose plan-group mode is advisory, so the plan gate and the preview admit it and the VM arm is the first that can refuse. The head is the push guard's own console-shaped `world()` with a CLI change; `refused` means the refusal carries VM_MARK, `passes` that it does not (the merge is still refused further down by the review arm, which is not this block's subject).
+VM_MARK = "needs a VERIFIED vm:check receipt covering the PR head"
+# The arm after the VM one: a head the VM arm admits is refused here, so this line is positive proof the VM arm was passed rather than something else refusing first.
+NEXT_ARM_MARK = "fails the per-commit review precondition"
+
+
+def vm_verdict(rc, err):
+    """refused: the VM arm's own refusal; passes: the VM arm admitted and the next arm spoke; other: any refusal or crash that is neither, which no case wants."""
+    if rc != 0 and VM_MARK in err:
+        return "refused"
+    if rc != 0 and NEXT_ARM_MARK in err:
+        return "passes"
+    return "other"
+
+
+# Control: a refusal for some other reason must not read as a pass (the old reading counted anything lacking VM_MARK).
+if (
+    vm_verdict(2, "BLOCKED: something else broke") != "other"
+    or vm_verdict(1, "Traceback") != "other"
+):
+    raise SystemExit("%s: vm_verdict reads a foreign refusal as a verdict" % __file__)
+
+
+def _vm_world(cli, receipt):
+    root = VMG.world(pathlib.Path(tempfile.mkdtemp(prefix="vm-", dir=RUN_TMP)) / "repo", cli=cli)
+    # On the branch, after the world's own work commit: the head carries the mode file and the VM arm still judges the work commit's paths (the config is no VM trigger path).
+    commit_groups_config(root)
+    if receipt:
+        VMG.plant_receipt(root)
+    return root, VMG._git(root, "rev-parse", "HEAD")
+
+
+VM_CASES = [
+    # (name, CLI touched, receipt planted, head sha sent, expected)
+    ("a CLI head with no receipt is refused", True, False, True, "refused"),
+    ("a CLI head with a VERIFIED receipt passes", True, True, True, "passes"),
+    ("a docs-only head with no receipt passes", False, False, True, "passes"),
+    ("an unknown head sha is refused", True, True, False, "refused"),
+]
+vm_verdicts = set()
+for name, cli, has_receipt, sent, want in VM_CASES:
+    vm_root, vm_sha = _vm_world(cli, has_receipt)
+    rc, err = run(
+        MERGE,
+        "A VM fixture names no plan.",
+        root=vm_root,
+        head="1008-1",
+        oid=vm_sha if sent else "",
+    )
+    got = vm_verdict(rc, err)
+    vm_verdicts.add(got)
+    ok = got == want
+    fails += not ok
+    print(
+        "%-60s want=%-7s got=%-7s %s" % ("vm: " + name, want, got, "ok" if ok else "*** FAIL ***")
+    )
+    if not ok:
+        print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
+
 # ---- two trees (box LT12 of agent/plans/PLAN-two-track-merge-dev.md) ----------------------
 # A main checkout on DEV and a linked worktree on LANDING, each branch one reviewed commit past `origin/main` with its review committed in its OWN tree, and the landing record in the common git dir. With the record the review precondition reads the tree that holds the PR's head; a guard reading the session root finds no record of the other tree's commits and refuses. The no-record world keeps the root's reading.
 LANDING, DEV = "1120-1", "1121-1"
 REVIEWS_MARK = "fails the per-commit review precondition"
-REASON_BODY = "Operational-Reason: a two-tree fixture names no plan"
+REASON_BODY = "A two-tree fixture names no plan."
 _SYSPATH_SPEC = importlib.util.spec_from_file_location(
     "_admin_merge_syspath", HERE.parents[1] / "syspath.py"
 )
@@ -304,7 +531,8 @@ def two_trees(record=True):
     main, landing = base / "main", base / "landing"
     main.mkdir()
     _git(main, "init", "-q", "--initial-branch=main")
-    _git(main, "commit", "-q", "--allow-empty", "-m", "seed")
+    # The mode file rides the seed, so `origin/main` and both published branch tips carry it and each branch's only commits past main stay the reviewed ones.
+    commit_groups_config(main)
     _git(main, "update-ref", "refs/remotes/origin/main", "HEAD")
     _git(main, "branch", LANDING)
     _git(main, "checkout", "-q", "-b", DEV)
@@ -400,6 +628,8 @@ for label, seen in (
     ("plan-gate", verdicts),
     ("admin-ban", admin_verdicts),
     ("two-tree", two_tree_verdicts),
+    ("preview-smoke", preview_verdicts),
+    ("vm-receipt", vm_verdicts),
 ):
     if len(seen) < 2:
         print(
@@ -407,6 +637,9 @@ for label, seen in (
             % (label, seen)
         )
         fails += 1
-print("%d case(s)" % (len(CASES) + len(ADMIN_CASES) + len(TWO_TREE_CASES)))
+print(
+    "%d case(s)"
+    % (len(CASES) + len(ADMIN_CASES) + len(PREVIEW_CASES) + len(VM_CASES) + len(TWO_TREE_CASES))
+)
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

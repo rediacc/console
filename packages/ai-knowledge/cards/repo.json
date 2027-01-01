@@ -1,0 +1,1615 @@
+{
+  "repo admin autostart disable": {
+    "purpose": "Disables autostart for a repository, or for all of them when no name is given.",
+    "for": ["disable autostart", "stop a repo starting at boot"],
+    "notFor": [],
+    "questions": [
+      "disable autostart",
+      "stop a repo starting at boot",
+      "turn off autostart for everything",
+      "do not start this repo on reboot",
+      "remove autostart"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Disables autostart for a repository, or for all of them when no name is given.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.admin.autostart.disable.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo admin autostart enable": {
+    "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
+    "for": ["enable autostart", "start a repo at boot"],
+    "notFor": [],
+    "questions": [
+      "enable autostart",
+      "start a repo at boot",
+      "make repos come back after reboot",
+      "turn on autostart for all",
+      "autostart the repository"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Enables autostart for a repository, or for all of them when no name is given.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.admin.autostart.enable.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo admin autostart list": {
+    "purpose": "Lists the repositories that have autostart enabled.",
+    "for": ["which repos autostart", "list autostart repos"],
+    "notFor": [],
+    "questions": [
+      "which repos autostart",
+      "list autostart repos",
+      "what starts at boot",
+      "show autostart repositories",
+      "autostart status"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the repositories that have autostart enabled.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.admin.autostart.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo admin fsck": {
+    "purpose": "Checks the config references against the objects on the machine. Exits 1 when this config names no app although the machine holds some.",
+    "for": ["check config references", "fsck the repos"],
+    "notFor": [],
+    "questions": [
+      "check config references",
+      "fsck the repos",
+      "find dangling config refs",
+      "does the config match the machine",
+      "verify config against objects"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Checks the config references against the objects on the machine. Fails if the config names no app to compare with.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-maintenance.ts",
+        "symbol": "commands.repo.admin.fsck.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "d484d07eeb0f25197bf0c865960db47c182f5f65124280e7747112a9836091ca"
+    }
+  },
+  "repo admin ownership": {
+    "purpose": "Changes the ownership UID of a repository directory.",
+    "for": ["change repo ownership", "fix file ownership of a repo"],
+    "notFor": [],
+    "questions": [
+      "change repo ownership",
+      "fix file ownership of a repo",
+      "set the repository uid",
+      "files are owned by the wrong user",
+      "chown the repository"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Changes the ownership UID of a repository directory.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.admin.ownership.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo admin template apply": {
+    "purpose": "Applies a template to a repository.",
+    "for": ["apply a template", "use a template on a repo"],
+    "notFor": [],
+    "questions": [
+      "apply a template",
+      "use a template on a repo",
+      "set a repo up from a template",
+      "initialize a repo from a template",
+      "apply template files"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Applies a template to a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.admin.template.apply.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo admin validate": {
+    "purpose": "Validates the integrity of a repository.",
+    "for": ["validate a repository", "check repo integrity"],
+    "notFor": [],
+    "questions": [
+      "validate a repository",
+      "check repo integrity",
+      "is the repo intact",
+      "run integrity checks on a repo",
+      "verify repository structure"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Validates the integrity of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.admin.validate.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo canary create": {
+    "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
+    "for": ["start a canary", "try a new image on some traffic"],
+    "notFor": [],
+    "questions": [
+      "start a canary",
+      "try a new image on some traffic",
+      "canary release",
+      "roll out gradually",
+      "test a new version on a percent of users"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Starts a canary: runs a new image on a share of the live traffic.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-canary.ts",
+        "symbol": "commands.repo.canary.create.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
+    }
+  },
+  "repo canary remove": {
+    "purpose": "Tears down every canary of a repository.",
+    "for": ["remove a canary", "stop the canary"],
+    "notFor": [],
+    "questions": [
+      "remove a canary",
+      "stop the canary",
+      "end a canary release",
+      "delete the canary",
+      "tear down the canary"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Tears down every canary of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-canary.ts",
+        "symbol": "commands.repo.canary.remove.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
+    }
+  },
+  "repo canary status": {
+    "purpose": "Shows the managed canary sets, or every one of a repository.",
+    "for": ["canary status", "show the canaries"],
+    "notFor": [],
+    "questions": [
+      "canary status",
+      "show the canaries",
+      "what canaries are running",
+      "list canary sets",
+      "how much traffic goes to the canary"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the managed canary sets, or every one of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-canary.ts",
+        "symbol": "commands.repo.canary.status.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
+    }
+  },
+  "repo canary weight": {
+    "purpose": "Changes the traffic percentage of a canary.",
+    "for": ["change canary weight", "increase canary traffic"],
+    "notFor": [],
+    "questions": [
+      "change canary weight",
+      "increase canary traffic",
+      "send more traffic to the canary",
+      "lower the canary percentage",
+      "set the canary share"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Changes the traffic percentage of a canary.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-canary.ts",
+        "symbol": "commands.repo.canary.weight.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
+    }
+  },
+  "repo cat": {
+    "purpose": "Reads a bounded window of a file in a repository and prints it.",
+    "for": ["read a file in a repo", "show a file from a repository"],
+    "notFor": [],
+    "questions": [
+      "read a file in a repo",
+      "show a file from a repository",
+      "cat a file in the repo",
+      "print part of a file",
+      "look at a file inside the repo"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Reads a bounded window of a file in a repository and prints it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-cat.ts",
+        "symbol": "commands.repo.cat.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "781fc9b1962ee0ca37ae9cdbac338b80c16dd8d5779759536c99e7a2107e7601"
+    }
+  },
+  "repo checkout": {
+    "purpose": "Instantly clones a commit or branch into a writable working fork.",
+    "for": ["check out a commit", "get a working copy of a commit"],
+    "notFor": [],
+    "questions": [
+      "check out a commit",
+      "get a working copy of a commit",
+      "make a writable fork from a commit",
+      "switch a fork to a commit",
+      "open a commit for editing"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Instantly clones a commit or branch into a writable working fork.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-branching.ts",
+        "symbol": "commands.repo.checkout.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
+    }
+  },
+  "repo commit": {
+    "purpose": "Freezes a working fork into a new immutable commit.",
+    "for": ["commit a fork", "freeze the changes as a commit"],
+    "notFor": [],
+    "questions": [
+      "commit a fork",
+      "freeze the changes as a commit",
+      "save the working fork as a commit",
+      "make an immutable commit",
+      "record the fork state"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Freezes a working fork into a new immutable commit.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-branching.ts",
+        "symbol": "commands.repo.commit.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
+    }
+  },
+  "repo create": {
+    "purpose": "Creates a new repository. Refused on another machine than the one that its forks are on, since an app and its forks have one place.",
+    "for": ["create a repository", "make a new repo"],
+    "notFor": [],
+    "questions": [
+      "create a repository",
+      "make a new repo",
+      "set up a new app repository",
+      "add a repo on a machine",
+      "new repository"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Creates a new repository. An app and its forks have one place, so it is refused where its forks are not.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-create-delete.ts",
+        "symbol": "commands.repo.create.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "db4c587f54056d2960c02c2b20b85718ea849c455643aa50c206a88ea91af9f1"
+    }
+  },
+  "repo delete": {
+    "purpose": "Deletes a repository. An original is stopped and stays on its machine at least seven days, and repo undelete brings it back; a fork goes at once. --now deletes an original at once. --purge-backups also deletes the cloud backups after a delay, those of forks and other apps among them too; refused for a fork and for an original kept for its week. Both are for a person only. Name a fork as name:tag.",
+    "for": ["delete a repository", "remove a repo and its data"],
+    "notFor": [],
+    "questions": [
+      "delete a repository",
+      "remove a repo and its data",
+      "destroy a repo",
+      "get rid of this repository",
+      "wipe a repo"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Deletes a repository. An original stays on its machine for at least seven days and repo undelete brings it back; a fork, named name:tag, is gone at once. Only a person may delete an original at once.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-create-delete.ts",
+        "symbol": "commands.repo.delete.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "db4c587f54056d2960c02c2b20b85718ea849c455643aa50c206a88ea91af9f1"
+    }
+  },
+  "repo deleted list": {
+    "purpose": "Lists the deleted repositories that machines still keep, with the machine, the size and the earliest time of their end. --machine asks one machine. Exits 1 when a machine could not answer. repo undelete brings one of them back.",
+    "for": ["what deleted repos can come back", "until when is a deleted app kept"],
+    "notFor": [],
+    "questions": [
+      "which deleted repositories can come back",
+      "list deleted apps",
+      "until when is a deleted app kept",
+      "what is still kept after a delete",
+      "how much space do deleted repos take"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the deleted repositories that machines still keep, with size and the earliest time each is gone for good. Exits 1 if a machine could not answer.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-deleted.ts",
+        "symbol": "commands.repo.deleted.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "d7a825a0aa98bc8da9a1e1a47388fd128e14b5dfc255a531607d338a3be00485"
+    }
+  },
+  "repo diff": {
+    "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
+    "for": ["diff two repos", "what changed between forks"],
+    "notFor": [],
+    "questions": [
+      "diff two repos",
+      "what changed between forks",
+      "compare a fork with its parent",
+      "file differences between repositories",
+      "show added and modified files"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-diff.ts",
+        "symbol": "commands.repo.diff.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "a3ff32de56e983c4c4ec174c6aafd2f2b8a5cdea286f57778d192354ce6d361e"
+    }
+  },
+  "repo down": {
+    "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. With autostart on, the machine starts it again within minutes. --all with --machine stops every repository there, forks as well.",
+    "for": ["stop a repository", "bring a repo down"],
+    "notFor": [],
+    "questions": [
+      "stop a repository",
+      "bring a repo down",
+      "shut down the app",
+      "stop the containers",
+      "turn the repo off",
+      "unmount and lock a repository"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given. With autostart on, the machine starts it again within minutes: disable autostart to keep it stopped.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo.ts",
+        "symbol": "commands.repo.down.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
+    }
+  },
+  "repo exact-browse disable": {
+    "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
+    "for": ["turn exact browse off", "remove the disk key from kernel memory"],
+    "notFor": [],
+    "questions": [
+      "turn exact browse off",
+      "remove the disk key from kernel memory",
+      "stop exact backup file lists",
+      "turn exact browse off on the whole machine",
+      "go back to the normal backup file list"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-exact-browse.ts",
+        "symbol": "commands.repo.exactBrowse.disable.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-24",
+      "sourceHash": "eb099bc2c8ff66a2442d7b9adcf13b0ef71fa72473ada16a13ca8b41e3bf8c76"
+    }
+  },
+  "repo exact-browse enable": {
+    "purpose": "Makes the file list of a repository's backups exact from the next mount on; keeps an extra disk key in kernel memory.",
+    "for": ["turn exact browse on", "make the backup file list exact"],
+    "notFor": [
+      {
+        "use": "backup browse",
+        "when": "the files of a backup should be listed now"
+      }
+    ],
+    "questions": [
+      "turn exact browse on",
+      "make the backup file list exact",
+      "the backup listing does not match the restored files",
+      "list exactly what a backup contains",
+      "exact file list for snapshots"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Makes the file list of a repository's backups exact from the next mount on; keeps an extra disk key in kernel memory.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-exact-browse.ts",
+        "symbol": "commands.repo.exactBrowse.enable.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-24",
+      "sourceHash": "eb099bc2c8ff66a2442d7b9adcf13b0ef71fa72473ada16a13ca8b41e3bf8c76"
+    }
+  },
+  "repo exact-browse status": {
+    "purpose": "Shows whether exact browse is on, whether its key is in kernel memory and where the next backup's file list comes from.",
+    "for": ["is exact browse on", "is the disk key still in memory"],
+    "notFor": [],
+    "questions": [
+      "is exact browse on",
+      "is the disk key still in memory",
+      "which repositories have exact browse on",
+      "where does the backup file list come from",
+      "exact browse status"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows whether exact browse is on, whether its key is in kernel memory and where the next backup's file list comes from.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-exact-browse.ts",
+        "symbol": "commands.repo.exactBrowse.status.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-24",
+      "sourceHash": "eb099bc2c8ff66a2442d7b9adcf13b0ef71fa72473ada16a13ca8b41e3bf8c76"
+    }
+  },
+  "repo exec": {
+    "purpose": "Runs a command inside a container of a repository.",
+    "for": ["run a command in a container", "exec in the repo"],
+    "notFor": [],
+    "questions": [
+      "run a command in a container",
+      "exec in the repo",
+      "open a shell in the container",
+      "execute something inside the app",
+      "run a command in the repository"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Runs a command inside a container of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-container.ts",
+        "symbol": "commands.repo.exec.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "e51286cea64da175b75bf1ff41c937130d7a1172df63525bdd97a6ed526cc723"
+    }
+  },
+  "repo expand": {
+    "purpose": "Expands a mounted repository online with zero downtime. It can only grow.",
+    "for": ["grow a repo without downtime", "expand a mounted repository"],
+    "notFor": [],
+    "questions": [
+      "grow a repo without downtime",
+      "expand a mounted repository",
+      "make the repo bigger online",
+      "add space to a running repo",
+      "online grow of a repository"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Expands a mounted repository online with zero downtime. It can only grow.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.expand.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo flows": {
+    "purpose": "Lists the network flows recorded for a repository.",
+    "for": ["show network flows", "what connections did the repo make"],
+    "notFor": [],
+    "questions": [
+      "show network flows",
+      "what connections did the repo make",
+      "recorded network traffic",
+      "list repo flows",
+      "who is the repo talking to"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the network flows recorded for a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-flows.ts",
+        "symbol": "commands.repo.flows.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "6d5d383510a098c4ff1d4ff555355bf5df4176d8b268d735d074c3a9fc74662e"
+    }
+  },
+  "repo fork": {
+    "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity. Scheduled backups leave a fork out unless a strategy asks for it.",
+    "for": ["fork a repository", "make a copy of the repo to test"],
+    "notFor": [],
+    "questions": [
+      "fork a repository",
+      "make a copy of the repo to test",
+      "clone a repo quickly",
+      "copy a repo with its data",
+      "create a test fork"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Forks a repository near instantly with copy on write, giving the fork a new identity. Scheduled backups leave a fork out unless a strategy asks for it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-fork.ts",
+        "symbol": "commands.repo.fork.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "d034eda7a4175941242f4a20126d621e443735618f34d40a334a8f97b57e5f82"
+    }
+  },
+  "repo freeze": {
+    "purpose": "Freezes the writes of a repository behind a 503 maintenance answer.",
+    "for": ["freeze a repo", "put a repo in maintenance"],
+    "notFor": [],
+    "questions": [
+      "freeze a repo",
+      "put a repo in maintenance",
+      "stop writes to a repository",
+      "serve a maintenance page",
+      "pause writes"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Freezes the writes of a repository behind a 503 maintenance answer.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-freeze.ts",
+        "symbol": "commands.repo.freeze.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "e299405075186d5d844e00c5a287f76e40b2a25b17b619daa1b22491aa2e9f71"
+    }
+  },
+  "repo gc": {
+    "purpose": "Garbage collects the unreachable immutable commits on a machine. Exits 1 when a datastore there gave no list, and when this config names no app although the machine holds some.",
+    "for": ["garbage collect commits", "clean up unreachable commits"],
+    "notFor": [],
+    "questions": [
+      "garbage collect commits",
+      "clean up unreachable commits",
+      "free space from old commits",
+      "gc the repositories",
+      "remove unreferenced commits"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Garbage collects the unreachable immutable commits on a machine. Exits 1 if a datastore there gave no list, or if the config names no app to compare with.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-maintenance.ts",
+        "symbol": "commands.repo.gc.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "d484d07eeb0f25197bf0c865960db47c182f5f65124280e7747112a9836091ca"
+    }
+  },
+  "repo gpu grant": {
+    "purpose": "Grants a CDI device to a repository. A person confirms it with a passkey.",
+    "for": ["give a repo a gpu", "grant a gpu"],
+    "notFor": [],
+    "questions": [
+      "give a repo a gpu",
+      "grant a gpu",
+      "allow the repo to use the gpu",
+      "attach a CDI device",
+      "enable gpu for an app"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Grants a CDI device to a repository. A person confirms it with a passkey.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-gpu.ts",
+        "symbol": "commands.repo.gpu.grant.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "e2c9cd87b18c5a612443e1ee1d3b554373c9ab9267a051520c165dce73b6ade9"
+    }
+  },
+  "repo gpu revoke": {
+    "purpose": "Revokes a CDI device from a repository.",
+    "for": ["take the gpu away from a repo", "revoke a gpu"],
+    "notFor": [],
+    "questions": [
+      "take the gpu away from a repo",
+      "revoke a gpu",
+      "remove gpu access",
+      "detach the CDI device",
+      "stop the repo using the gpu"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Revokes a CDI device from a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-gpu.ts",
+        "symbol": "commands.repo.gpu.revoke.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "e2c9cd87b18c5a612443e1ee1d3b554373c9ab9267a051520c165dce73b6ade9"
+    }
+  },
+  "repo health": {
+    "purpose": "Runs the health checks of a repository and exits 0 for ok, 1 for warning or 2 for error.",
+    "for": ["is the repo healthy", "run repo health checks"],
+    "notFor": [],
+    "questions": [
+      "is the repo healthy",
+      "run repo health checks",
+      "health of a repository",
+      "check the app health",
+      "did the repo pass its checks"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Runs the health checks of a repository and exits 0 for ok, 1 for warning or 2 for error.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-health.ts",
+        "symbol": "commands.repo.health.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "5bdc3fe77be8f05d503b657e8aa0fcf1a549c113cb8b5012a9d5310e1265a57d"
+    }
+  },
+  "repo list": {
+    "purpose": "Lists the repositories on a machine (--machine) or in a datastore (--datastore).",
+    "for": ["list repositories", "what repos exist"],
+    "notFor": [],
+    "questions": [
+      "list repositories",
+      "what repos exist",
+      "show the repos",
+      "which repositories are on this machine",
+      "list apps"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the repositories on a machine or in a datastore.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo.ts",
+        "symbol": "commands.repo.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
+    }
+  },
+  "repo log": {
+    "purpose": "Walks the commit history of a fork or a commit.",
+    "for": ["show commit history", "repo log"],
+    "notFor": [],
+    "questions": [
+      "show commit history",
+      "repo log",
+      "what commits led here",
+      "history of a fork",
+      "walk the commits"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Walks the commit history of a fork or a commit.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-branching.ts",
+        "symbol": "commands.repo.log.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
+    }
+  },
+  "repo logs": {
+    "purpose": "Shows the container logs of a repository.",
+    "for": ["show repo logs", "container logs"],
+    "notFor": [],
+    "questions": [
+      "show repo logs",
+      "container logs",
+      "what is the app printing",
+      "why is the app failing, show logs",
+      "tail the logs"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the container logs of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-container.ts",
+        "symbol": "commands.repo.logs.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "e51286cea64da175b75bf1ff41c937130d7a1172df63525bdd97a6ed526cc723"
+    }
+  },
+  "repo merge": {
+    "purpose": "Merges a commit or fork into a working fork, safe for the lifecycle.",
+    "for": ["merge a fork", "merge a commit into a working fork"],
+    "notFor": [],
+    "questions": [
+      "merge a fork",
+      "merge a commit into a working fork",
+      "combine two forks",
+      "bring changes into the fork",
+      "merge changes from a commit"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Merges a commit or fork into a working fork, safe for the lifecycle.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-branching.ts",
+        "symbol": "commands.repo.merge.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "c2721074b0d387d819a71057bd83fabe97791b57c59882f787d996131c3a86c1"
+    }
+  },
+  "repo migrate": {
+    "purpose": "Moves a repository and its forks to another machine with a short stop. Nothing is deleted: the old machine keeps each old disk for at least seven days, and with --keep-source until a person deletes it. The same command goes on with a move that broke off; --abandon gives one up before the app has left its machine. A fork cannot be moved alone.",
+    "for": ["migrate a repo", "move a repository to another machine"],
+    "notFor": [],
+    "questions": [
+      "migrate a repo",
+      "move a repository to another machine",
+      "move the app to a new machine",
+      "relocate a repo to a new server",
+      "transfer a repo with a short stop"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Moves a repository and its forks to another machine with a short stop. The old machine keeps the old disks for at least seven days. Run it again to finish a move that broke off. No fork moves alone.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-migrate.ts",
+        "symbol": "commands.repo.migrate.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "b2e9888ad08da2146a08f9dfb32e815b5f7926a93e0dbb245729cdf95a4b947b"
+    }
+  },
+  "repo opens": {
+    "purpose": "Lists the file opens recorded for a repository.",
+    "for": ["show file opens", "which files did the repo open"],
+    "notFor": [],
+    "questions": [
+      "show file opens",
+      "which files did the repo open",
+      "recorded file access",
+      "list opened files",
+      "what files were touched"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the file opens recorded for a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-flows.ts",
+        "symbol": "commands.repo.opens.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "6d5d383510a098c4ff1d4ff555355bf5df4176d8b268d735d074c3a9fc74662e"
+    }
+  },
+  "repo own-port": {
+    "purpose": "Gives an app its own number for a TCP port, or with --udp a UDP port, once that number is free. Nothing is stopped; clients of the port it had until then have to change. A number kept for a deleted app is a person's to give away. Refused for a fork.",
+    "for": ["give an app its own port", "an app is served at another port"],
+    "notFor": [],
+    "questions": [
+      "give the app its own port number",
+      "why is an app on another port",
+      "move the app back to its real port",
+      "use the port from the label",
+      "the database is served at the wrong port"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Gives an app its own number for a TCP or UDP port once that is free. Nothing stops, but clients of the port it had have to change. Refused for a fork; a deleted app's number only a person gives away.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-own-port.ts",
+        "symbol": "commands.repo.ownPort.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6a540c045b2723953734b0e4529b13f43acf49e1c1209f48f3137b2f9e7c96ca"
+    }
+  },
+  "repo policy get": {
+    "purpose": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
+    "for": ["show the size policy", "what is the repo size policy"],
+    "notFor": [],
+    "questions": [
+      "show the size policy",
+      "what is the repo size policy",
+      "get the effective policy",
+      "how large may a repo grow",
+      "display policy"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-policy.ts",
+        "symbol": "commands.repo.policy.get.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1230",
+      "at": "2026-12-30",
+      "sourceHash": "d4c132a06f583cc091991baf407524d056c4432c12c2c1cc478584d7da2f16f1"
+    }
+  },
+  "repo policy set": {
+    "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. More network for a fork needs the passkey of a person. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
+    "for": ["set the size policy", "change the repo size limit"],
+    "notFor": [],
+    "questions": [
+      "set the size policy",
+      "change the repo size limit",
+      "update policy defaults",
+      "override policy for one repo",
+      "configure repo sizing"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Sets the size policy of the machine or one repo, and a fork's network; more network needs a passkey. Only a person lets its mailers and workers run, or says whether a repo is a fork or an original.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-policy.ts",
+        "symbol": "commands.repo.policy.set.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1230",
+      "at": "2026-12-30",
+      "sourceHash": "d4c132a06f583cc091991baf407524d056c4432c12c2c1cc478584d7da2f16f1"
+    }
+  },
+  "repo privilege grant": {
+    "purpose": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
+    "for": ["grant a privilege to a repo", "let the repo access a path"],
+    "notFor": [],
+    "questions": [
+      "grant a privilege to a repo",
+      "let the repo access a path",
+      "give lifecycle more access",
+      "allow root for up and down",
+      "add a privilege grant"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-permission.ts",
+        "symbol": "commands.repo.privilege.grant.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
+    }
+  },
+  "repo privilege revoke": {
+    "purpose": "Withdraws a path or root grant from a repository.",
+    "for": ["revoke a privilege", "remove a grant from a repo"],
+    "notFor": [],
+    "questions": [
+      "revoke a privilege",
+      "remove a grant from a repo",
+      "take away root access",
+      "withdraw a path grant",
+      "stop the extra reach"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Withdraws a path or root grant from a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-permission.ts",
+        "symbol": "commands.repo.privilege.revoke.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
+    }
+  },
+  "repo privilege show": {
+    "purpose": "Shows the lifecycle grant of a repository.",
+    "for": ["show privileges", "what grants does the repo have"],
+    "notFor": [],
+    "questions": [
+      "show privileges",
+      "what grants does the repo have",
+      "display the lifecycle grant",
+      "what can up and down reach",
+      "list repo privileges"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the lifecycle grant of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-permission.ts",
+        "symbol": "commands.repo.privilege.show.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
+    }
+  },
+  "repo promote": {
+    "purpose": "Makes a validated fork the production repository under its parent name. The old production data stays as a backup fork. The parent is started afterwards when it or the fork ran before. Both must be on one machine.",
+    "for": ["promote a fork", "make the fork production"],
+    "notFor": [],
+    "questions": [
+      "promote a fork",
+      "make the fork production",
+      "replace the parent with this fork",
+      "go live with the fork",
+      "swap the fork in as production"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Makes a validated fork the production repository under its parent name and keeps the old data as a backup fork. Starts it if it or the fork ran before. Both must be on one machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-promote.ts",
+        "symbol": "commands.repo.promote.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "87bf02f9ec7ecb805e198a7510c06e93cbfc8714849d687b2f41bb8b33a0fe03"
+    }
+  },
+  "repo prune": {
+    "purpose": "Reports and reclaims the Docker storage of a repository.",
+    "for": ["prune a repo", "reclaim docker space"],
+    "notFor": [],
+    "questions": [
+      "prune a repo",
+      "reclaim docker space",
+      "free docker storage",
+      "clean unused images in a repo",
+      "how much docker space can be freed"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Reports and reclaims the Docker storage of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-prune.ts",
+        "symbol": "commands.repo.prune.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "04ea38c1c8ef5ac10b9d017b1f01b5e2907748b5387e8ed419f01177212ed606"
+    }
+  },
+  "repo pull": {
+    "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull; without it, what arrived stays stopped until it is started by its name.",
+    "for": ["pull a repo", "fetch a repository from another machine"],
+    "notFor": [
+      {
+        "use": "backup restore",
+        "when": "a point in time should be restored from a backup"
+      }
+    ],
+    "questions": [
+      "pull a repo",
+      "fetch a repository from another machine",
+      "copy a repo here",
+      "get a repo from a remote machine",
+      "download a repository"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull; without up it stays stopped until repo up.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-backup.ts",
+        "symbol": "commands.repo.pull.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "608008b9d053b56a2a96313ccebfdb08849442d10d4f989a1cd377360f9c7bfe"
+    }
+  },
+  "repo push": {
+    "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
+    "for": ["push a repo", "send a repository to another machine"],
+    "notFor": [
+      {
+        "use": "repo migrate",
+        "when": "the repository should move to the other machine"
+      },
+      {
+        "use": "repo fork",
+        "when": "an independent copy with a new identity is needed"
+      }
+    ],
+    "questions": [
+      "push a repo",
+      "send a repository to another machine",
+      "copy a repo to a server",
+      "upload a repository to a machine",
+      "replicate a repo elsewhere"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Sends a repository to another machine under the same identity, so it is not a fork. backup restore starts it there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-backup.ts",
+        "symbol": "commands.repo.push.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "608008b9d053b56a2a96313ccebfdb08849442d10d4f989a1cd377360f9c7bfe"
+    }
+  },
+  "repo repair": {
+    "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",
+    "for": ["repair a repo", "fix repository problems"],
+    "notFor": [],
+    "questions": [
+      "repair a repo",
+      "fix repository problems",
+      "run the repair function",
+      "auto fix the app",
+      "health failed, repair the repo"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Runs the allowed repair functions of a repository, then checks its health again.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-repair.ts",
+        "symbol": "commands.repo.repair.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "953045c6c92bfe147f36ecebf6eddb0156deb335dd0f420ec78d9117df2082bd"
+    }
+  },
+  "repo replicate refresh": {
+    "purpose": "Rolls the replicas onto a fresh snapshot.",
+    "for": ["refresh replicas", "update the replica set"],
+    "notFor": [],
+    "questions": [
+      "refresh replicas",
+      "update the replica set",
+      "roll replicas to a new snapshot",
+      "resync replicas",
+      "replace replicas with the latest"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Rolls the replicas onto a fresh snapshot.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-replicate.ts",
+        "symbol": "commands.repo.replicate.refresh.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
+    }
+  },
+  "repo replicate remove": {
+    "purpose": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
+    "for": ["remove replicas", "delete a replica set"],
+    "notFor": [],
+    "questions": [
+      "remove replicas",
+      "delete a replica set",
+      "stop replicating a repo",
+      "tear down replication",
+      "drop the replicas"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-replicate.ts",
+        "symbol": "commands.repo.replicate.remove.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
+    }
+  },
+  "repo replicate status": {
+    "purpose": "Shows the managed replica sets, or every one of a repository.",
+    "for": ["replica status", "show replicas"],
+    "notFor": [],
+    "questions": [
+      "replica status",
+      "show replicas",
+      "which replica sets exist",
+      "are replicas current",
+      "list replication"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the managed replica sets, or every one of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-replicate.ts",
+        "symbol": "commands.repo.replicate.status.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1227",
+      "at": "2026-12-27",
+      "sourceHash": "6638df8bc56fcef670776553e2ba091c2673727af2922e23e845bdd9ac584838"
+    }
+  },
+  "repo resize": {
+    "purpose": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
+    "for": ["resize a repo", "shrink a repository"],
+    "notFor": [],
+    "questions": [
+      "resize a repo",
+      "shrink a repository",
+      "change repo size offline",
+      "make a repo smaller",
+      "resize the disk image"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-extended.ts",
+        "symbol": "commands.repo.resize.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "4917783ac4d482a98ff3ed533755c756e612042d230c246cd597de96d94d49f5"
+    }
+  },
+  "repo route reset": {
+    "purpose": "Points the routes of a grand repository back at its own containers.",
+    "for": ["reset routes", "point routes back to the parent"],
+    "notFor": [],
+    "questions": [
+      "reset routes",
+      "point routes back to the parent",
+      "undo a route switch",
+      "send traffic to the original repo",
+      "restore the original route"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Points the routes of a grand repository back at its own containers.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-freeze.ts",
+        "symbol": "commands.repo.route.reset.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "e299405075186d5d844e00c5a287f76e40b2a25b17b619daa1b22491aa2e9f71"
+    }
+  },
+  "repo route switch": {
+    "purpose": "Points the routes of a grand repository at one of its forks.",
+    "for": ["switch routes to a fork", "send traffic to a fork"],
+    "notFor": [],
+    "questions": [
+      "switch routes to a fork",
+      "send traffic to a fork",
+      "route the domain to a fork",
+      "cut over to the fork",
+      "switch the live route"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Points the routes of a grand repository at one of its forks.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-freeze.ts",
+        "symbol": "commands.repo.route.switch.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "e299405075186d5d844e00c5a287f76e40b2a25b17b619daa1b22491aa2e9f71"
+    }
+  },
+  "repo secret get": {
+    "purpose": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
+    "for": ["check a secret", "is a secret set"],
+    "notFor": [],
+    "questions": [
+      "check a secret",
+      "is a secret set",
+      "which mode is the secret in",
+      "show the secret mode",
+      "verify a repo secret exists"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-secret.ts",
+        "symbol": "commands.repo.secret.get.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "c3626f3210722cb89ac1c585219562eb96eebcddf09965feada5a900d5942dce"
+    }
+  },
+  "repo secret list": {
+    "purpose": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
+    "for": ["list secrets", "which secrets does the repo have"],
+    "notFor": [],
+    "questions": [
+      "list secrets",
+      "which secrets does the repo have",
+      "show secret keys",
+      "what secrets are set",
+      "repo secret names"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-secret.ts",
+        "symbol": "commands.repo.secret.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "c3626f3210722cb89ac1c585219562eb96eebcddf09965feada5a900d5942dce"
+    }
+  },
+  "repo status": {
+    "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
+    "for": ["repo status", "is the repo running"],
+    "notFor": [],
+    "questions": [
+      "repo status",
+      "is the repo running",
+      "show repository state",
+      "how many containers are up",
+      "how much disk does the repo use"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo.ts",
+        "symbol": "commands.repo.status.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
+    }
+  },
+  "repo thaw": {
+    "purpose": "Thaws a frozen repository so it accepts writes again.",
+    "for": ["thaw a repo", "unfreeze a repository"],
+    "notFor": [],
+    "questions": [
+      "thaw a repo",
+      "unfreeze a repository",
+      "end the maintenance mode",
+      "resume writes",
+      "lift the freeze"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Thaws a frozen repository so it accepts writes again.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-freeze.ts",
+        "symbol": "commands.repo.thaw.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "e299405075186d5d844e00c5a287f76e40b2a25b17b619daa1b22491aa2e9f71"
+    }
+  },
+  "repo trim": {
+    "purpose": "Reclaims free space from repositories back to the pool.",
+    "for": ["trim repositories", "return free space to the pool"],
+    "notFor": [],
+    "questions": [
+      "trim repositories",
+      "return free space to the pool",
+      "reclaim unused space",
+      "shrink repo images",
+      "release free blocks"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Reclaims free space from repositories back to the pool.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-trim.ts",
+        "symbol": "commands.repo.trim.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "c168b2f6a5c5531155582dc359b2add7b07fb86ed6f2b07b8f1ee065669ac502"
+    }
+  },
+  "repo undelete": {
+    "purpose": "Brings back a deleted repository that its machine still keeps, by name or GUID, with @machine when more than one keeps it. It comes back stopped, with its data, settings and secrets. --as gives it another name when its old one is taken.",
+    "for": ["undo a repository delete", "bring back a deleted app"],
+    "notFor": [
+      {
+        "use": "backup restore",
+        "when": "the machine does not keep it any more, or an earlier point in time is wanted"
+      }
+    ],
+    "questions": [
+      "bring back a deleted repository",
+      "undo a repository delete",
+      "the wrong app was deleted",
+      "recover a repo that was removed yesterday",
+      "undelete an app",
+      "get the deleted app back"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Brings back a deleted repository that its machine still keeps, with its data, settings and secrets. It comes back stopped: start it with repo up. as gives another name if the old one is taken.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo-undelete.ts",
+        "symbol": "commands.repo.undelete.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1230",
+      "at": "2026-12-30",
+      "sourceHash": "1eb7eccfd89762c5cda94e49d90c0d0de4f17948f3e767f15105b13228521ce3"
+    }
+  },
+  "repo up": {
+    "purpose": "Deploys or updates a repository and starts its services. --no-start only mounts it. --all with --machine does every repository there, forks only with --include-forks.",
+    "for": ["start a repository", "deploy the app"],
+    "notFor": [],
+    "questions": [
+      "start a repository",
+      "deploy the app",
+      "bring a repo up",
+      "update and restart the repo",
+      "run the application",
+      "mount a repository without starting it"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Deploys or updates a repository and starts its services. no_start only mounts it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/repo.ts",
+        "symbol": "commands.repo.up.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
+    }
+  }
+}

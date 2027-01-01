@@ -1,0 +1,58 @@
+---
+title: "Installation"
+description: "Installer rdc-CLI'en på din bærbare med én kommando, og kontrollér den med rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: da
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Installation](/assets/tutorials/tutorial-installation.cast)
+
+# Installation
+
+At installere `rdc` kræver tre trin: åbn installationssiden, vælg dit styresystem, og indsæt kommandoen i din terminal. Det hele er som regel færdigt på et minut eller to.
+
+## De tre trin
+
+![Oversigt over de tre trin](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Åbn [installationssiden](/da/install).
+2. Vælg dit styresystem.
+3. Kopiér installationskommandoen, og indsæt den i din terminal.
+
+## Trin 1: Installer CLI'en
+
+<TutorialStep number={1} />
+
+Installationssiden danner den rigtige kommando til dig. På Windows (PowerShell) er den tilsvarende kommando på én linje:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Trin 2: Kontrollér installationen
+
+<TutorialStep number={2} />
+
+Kør `rdc doctor` for at kontrollere Node, SSH og resten af de ting, `rdc` afhænger af, og få vist eventuelle mangler.
+
+## Hvorfor `rdc` ligger på din bærbare
+
+![rdc på din bærbare, Rediacc-agenten på serveren](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` er CLI'en på din bærbare. Serveren kører Rediacc-agenten, som `rdc` installerer og styrer over SSH. Du behøver aldrig selv logge ind på en server med SSH. Det gør `rdc` for dig. Det er modellen: ét værktøj på din maskine, intet at administrere direkte på serveren.
+
+Vi gennemgår opsætningen af serveren i de næste to tutorials. Den er mere omfattende end installationen af CLI'en, men du gør det kun én gang pr. maskine.
+
+Hver tutorial står for sig selv: den sætter de maskiner, konfigurationer og repositories op, den selv bruger, og intet, en tutorial efterlader, føres med over i den næste.
+
+---
+
+Næste: [Konfiguration af SSH-nøgler](/da/docs/tutorial-ssh-keys).

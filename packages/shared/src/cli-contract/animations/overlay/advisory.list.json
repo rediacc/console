@@ -1,0 +1,53 @@
+{
+  "command": "advisory list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "load-advisories",
+      "titleKey": "console.animations.cmd.advisory-list.steps.load-advisories.title",
+      "detailKey": "console.animations.cmd.advisory-list.steps.load-advisories.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "advisories": {
+      "from": "output",
+      "path": "advisories",
+      "required": true
+    },
+    "refused": {
+      "from": "output",
+      "path": "refused"
+    },
+    "feedError": {
+      "from": "output",
+      "path": "feedError"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.advisory-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.advisory-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the feed fetch (GET /account/api/v1/advisories/feed) and the local store read are not reported as steps.",
+    "A feed failure is a warning on stderr with exit 0, so end state failed is only a thrown error."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/advisory.ts:55",
+      "packages/cli/src/services/advisory/source.ts:130",
+      "packages/cli/src/services/advisory/source.ts:20"
+    ]
+  }
+}

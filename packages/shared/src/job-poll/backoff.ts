@@ -60,8 +60,7 @@ export interface TransportErrorState {
 }
 
 export type TransportStep =
-  | { giveUp: false; delayMs: number; state: TransportErrorState }
-  | { giveUp: true };
+  { giveUp: false; delayMs: number; state: TransportErrorState } | { giveUp: true };
 
 /** Starts a failure run at the first transport error. */
 export function startTransportErrors(nowMs: number): TransportErrorState {

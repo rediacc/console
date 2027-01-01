@@ -1,1 +1,3 @@
 enterprise.*.toml
+# Rendered by .ci/rediacc_ci/deploy/deploy_ai_costs.py.
+.generated/

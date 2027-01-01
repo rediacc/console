@@ -8,6 +8,12 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// What comes back is the app itself. Whether it is one has tests of its own (backup-restore-lineage.test.ts).
+vi.mock('../backup-restore-lineage.js', async (actual) => ({
+  ...(await actual<typeof import('../backup-restore-lineage.js')>()),
+  isRestoredCopy: () => Promise.resolve(false),
+}));
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -37,7 +43,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
 
 const mockExecute = vi.hoisted(() => vi.fn());
 vi.mock('../../services/executor/executor-factory.js', () => ({
-  getExecutor: () => ({ execute: mockExecute }),
+  // A machine that uses no network number says so with an empty list.
+  getExecutor: () => ({
+    execute: (call: { functionName: string }) =>
+      call.functionName === 'network_used'
+        ? Promise.resolve({ success: true, stdout: '[]' })
+        : mockExecute(call),
+  }),
 }));
 const mockFetch = vi.hoisted(() => vi.fn());
 // These verbs read the hosted backup plane, which needs a login (PLAN-free-license R13); a logged-in operator is the case under test.
@@ -88,11 +100,8 @@ vi.mock('../../services/executor/repo-license-context.js', () => ({
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));

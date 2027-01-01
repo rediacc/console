@@ -1,0 +1,61 @@
+---
+title: "VS Code v prohlížeči"
+description: "Otevřete plnohodnotný VS Code nad kterýmkoli repozitářem z libovolného prohlížeče, bez místní instalace, a podívejte se, jak ho sandbox v jádře drží uvnitř repozitáře."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: cs
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: VS Code v prohlížeči](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code v prohlížeči
+
+Máte raději editor než terminál? Jeden příkaz zpřístupní plnohodnotný VS Code zevnitř sandboxu vašeho repozitáře, dostupný z libovolného prohlížeče: Linux, macOS, Windows, dokonce i tablet. Místně nemusíte nic instalovat.
+
+## Jak to funguje
+
+![Editor běží v sandboxu](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Editor neběží na vašem notebooku. Běží **uvnitř sandboxu repozitáře** na serveru a váš prohlížeč se k němu dostane tunelem SSH. Strom souborů, integrovaný terminál a cokoli, co z něj spustíte, vidí přesně to, co vidí repozitář, a nic jiného.
+
+## Krok 1: Připojení
+
+<TutorialStep number={1} />
+
+První připojení nainstaluje na stroj open-source server editoru (s ověřeným kontrolním součtem, sdílený jen pro čtení). Další připojení už využívají běžící server.
+
+Spravovat ho můžete kdykoli:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Krok 2: Práce v prohlížeči
+
+Vytvářejte složky a soubory, upravujte a ukládejte. Všechno se ukládá přímo do repozitáře. Integrovaný terminál funguje také a řídí se stejným sandboxem jako `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Krok 3: Stěny jsou skutečné
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Přístup odmítá jádro, ne konfigurace. Cokoli běží uvnitř sandboxu (editory, terminály, sestavovací nástroje, AI agenti), končí na stěnách repozitáře.
+
+> **Místní VS Code?** `rdc vscode connect my-app` (bez `--browser`) otevře stejný repozitář ve vašem nainstalovaném VS Code přes Remote-SSH.
+
+---
+
+Dále: [Fork repozitáře](/cs/docs/tutorial-forking).

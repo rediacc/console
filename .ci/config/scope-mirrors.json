@@ -1,8 +1,8 @@
 {
   "canonical": "CLAUDE.md",
   "floors": {
-    "clauses": 10,
-    "mirror_checks": 31
+    "clauses": 13,
+    "mirror_checks": 25
   },
   "quote_sources": [
     {
@@ -37,50 +37,6 @@
         }
       ]
     },
-    "pr.turbo-batch-end": {
-      "sha": "7c100d0d55bf",
-      "atoms": [
-        "`turbo: on`",
-        "`turbo_push: batch-end`",
-        "`backup_push_h`",
-        "`TURBO_PUSH_REASON"
-      ],
-      "sentinels": [
-        "turbo_push: batch-end` (the default)"
-      ],
-      "oracle": {
-        "path": ".claude/rediacc_hooks/guards/block_turbo_early_push.py",
-        "const": "KINDS",
-        "rule": "all-in-span"
-      },
-      "mirrors": [
-        {
-          "path": ".claude/output-styles/standing-orders.md",
-          "mode": "verbatim"
-        },
-        {
-          "path": ".claude/skills/pr-epics/trailers.md",
-          "mode": "verbatim"
-        },
-        {
-          "path": ".claude/commands/pr-merge.md",
-          "mode": "terms"
-        },
-        {
-          "path": ".claude/agents/pr-babysitter.md",
-          "mode": "terms"
-        },
-        {
-          "path": ".claude/rediacc_hooks/guards/block_settled_questions.py",
-          "mode": "terms",
-          "where": "py:MESSAGE"
-        },
-        {
-          "path": "agent/plans/QUEUE.md",
-          "mode": "terms"
-        }
-      ]
-    },
     "pr.one-branch-one-pr": {
       "sha": "d79a6d841ac2",
       "atoms": [
@@ -96,23 +52,19 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/pr-babysit.md",
-          "mode": "terms"
-        },
-        {
           "path": ".claude/agents/pr-babysitter.md",
           "mode": "terms"
         }
       ]
     },
     "pr.merge-condition": {
-      "sha": "c69665588abc",
+      "sha": "d3da7c41cd81",
       "atoms": [
         "--rebase --auto",
         "CI Complete",
         "`wl_review.py --check`",
         "Review Complete",
-        "`Operational-Reason:`"
+        "`operational-reason` label"
       ],
       "sentinels": [],
       "mirrors": [
@@ -121,7 +73,7 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/pr-merge.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
@@ -131,11 +83,11 @@
       ]
     },
     "pr.ff-fallback": {
-      "sha": "57f855cd6b80",
+      "sha": "04868a23cd4c",
       "atoms": [
         ":main`",
         "CI Complete",
-        "`Operational-Reason:`"
+        "`operational-reason` label"
       ],
       "sentinels": [
         "one direct push"
@@ -146,50 +98,16 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/pr-merge.md",
-          "mode": "terms"
-        }
-      ]
-    },
-    "pr.one-plan-per-pr": {
-      "sha": "15d3a891ac1e",
-      "atoms": [
-        "one plan per PR",
-        "`turbo: on`"
-      ],
-      "sentinels": [
-        "works one plan per PR",
-        "one plan per PR, or"
-      ],
-      "mirrors": [
-        {
-          "path": ".claude/commands/pr-babysit.md",
-          "mode": "terms"
-        },
-        {
-          "path": ".claude/commands/pr-merge.md",
-          "mode": "terms"
-        },
-        {
-          "path": ".claude/agents/pr-babysitter.md",
-          "mode": "terms",
-          "where": "frontmatter:description"
-        },
-        {
-          "path": ".claude/agents/pr-babysitter.md",
-          "mode": "terms"
-        },
-        {
-          "path": "agent/plans/QUEUE.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         }
       ]
     },
     "pr.plan-set": {
-      "sha": "c0d8ebae2d30",
+      "sha": "6c8e3ac55c51",
       "atoms": [
         "`Plan:`",
-        "`Operational-Reason:`",
+        "`## Promoted`",
         "unfinished prerequisites"
       ],
       "sentinels": [
@@ -201,40 +119,45 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/pr-babysit.md",
-          "mode": "terms"
-        },
-        {
-          "path": ".claude/commands/pr-merge.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
           "path": ".claude/agents/pr-babysitter.md",
+          "mode": "terms"
+        },
+        {
+          "path": "agent/plans/QUEUE.md",
           "mode": "terms"
         }
       ]
     },
     "pr.queued-plan-start": {
-      "sha": "151b9e20c538",
+      "sha": "87423b36ba9d",
       "atoms": [
-        "starts only when the hook names it"
+        "plan outside `## Promoted`",
+        "starts once it is promoted there"
       ],
       "sentinels": [
-        "starts only when the hook names it"
+        "starts once it is promoted there"
       ],
       "mirrors": [
         {
-          "path": ".claude/commands/pr-merge.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
           "path": ".claude/agents/pr-babysitter.md",
           "mode": "terms"
+        },
+        {
+          "path": "agent/plans/QUEUE.md",
+          "mode": "terms"
         }
       ]
     },
     "pr.epic-carries-plan": {
-      "sha": "45804a0a0bd3",
+      "sha": "e1a24f4e1d38",
       "atoms": [
         "`--epic <me> new --plan"
       ],
@@ -247,7 +170,7 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/pr-merge.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
@@ -257,7 +180,7 @@
       ]
     },
     "pr.queue-switches": {
-      "sha": "9e3d56a0d422",
+      "sha": "9e305afd40f9",
       "atoms": [],
       "sentinels": [],
       "oracle": {
@@ -266,6 +189,93 @@
         "rule": "equal-backticked"
       },
       "mirrors": []
+    },
+    "pr.sibling-repos": {
+      "canonical": ".claude/agents/pr-babysitter.md",
+      "sha": "c2505d83418e",
+      "atoms": [
+        "sibling repos under private/ that are not submodules",
+        "discovered every run, never hardcoded"
+      ],
+      "sentinels": [
+        "discovered every run, never hardcoded"
+      ],
+      "mirrors": [
+        {
+          "path": ".claude/commands/r-land.md",
+          "mode": "ref"
+        }
+      ]
+    },
+    "pr.consumed-names": {
+      "canonical": ".claude/agents/pr-babysitter.md",
+      "sha": "4e059ce9e043",
+      "atoms": [
+        "MAX+1 over the names already consumed by PR heads",
+        "git fetch origin --prune"
+      ],
+      "sentinels": [
+        "MAX+1 over the names already consumed by PR heads"
+      ],
+      "mirrors": [
+        {
+          "path": ".claude/commands/r-land.md",
+          "mode": "ref"
+        }
+      ]
+    },
+    "pr.submodule-branch-name": {
+      "canonical": ".claude/agents/pr-babysitter.md",
+      "sha": "b6dbc317c240",
+      "atoms": [
+        "named exactly like the console branch",
+        "Submodule Branches"
+      ],
+      "sentinels": [
+        "named exactly like the console branch"
+      ],
+      "mirrors": [
+        {
+          "path": ".claude/commands/r-land.md",
+          "mode": "ref"
+        }
+      ]
+    },
+    "pr.finish-sequence": {
+      "canonical": ".claude/agents/pr-babysitter.md",
+      "sha": "4d406c62567e",
+      "atoms": [
+        "The finish sequence, in order",
+        "gh pr ready",
+        "wl_review.py --check"
+      ],
+      "sentinels": [
+        "The finish sequence, in order"
+      ],
+      "mirrors": [
+        {
+          "path": ".claude/commands/r-land.md",
+          "mode": "ref"
+        }
+      ]
+    },
+    "pr.review-answer": {
+      "canonical": ".claude/commands/r-land.md",
+      "sha": "8dda3d47e460",
+      "atoms": [
+        "The PR review is waited on, then answered",
+        "wl_prreview.py --wait",
+        "Review Complete"
+      ],
+      "sentinels": [
+        "The PR review is waited on, then answered"
+      ],
+      "mirrors": [
+        {
+          "path": ".claude/agents/pr-babysitter.md",
+          "mode": "ref"
+        }
+      ]
     }
   }
 }

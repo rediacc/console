@@ -211,6 +211,34 @@ describe('getSSHConnectionDetails', () => {
     expect(result.environment?.REDIACC_SECRET_DB_URL).toBe('postgres://h/d');
   });
 
+  it('says whether the key is the one of the repository, and leaves that one out when asked to', async () => {
+    mockGetConnectionVaults.mockResolvedValue({
+      machineVault: baseMachineVault,
+      teamVault: baseTeamVault,
+      repositoryVault: baseRepoVault,
+    });
+    const { configService } = await import('../config/config-resources.js');
+    const details = (options?: { withMachineKey: boolean }) =>
+      getSSHConnectionDetails('team1', 'server-1', 'my-app', options);
+
+    const without = await details();
+    expect(without.ownKey).toBe(false);
+
+    vi.mocked(configService.getRepository).mockResolvedValue({
+      repositoryGuid: 'guid-1234',
+      sshPrivateKey: 'OWN',
+    } as never);
+    try {
+      expect(await details()).toMatchObject({ ownKey: true, privateKey: 'OWN' });
+      expect(await details({ withMachineKey: true })).toMatchObject({
+        ownKey: false,
+        privateKey: without.privateKey,
+      });
+    } finally {
+      vi.mocked(configService.getRepository).mockResolvedValue(undefined);
+    }
+  });
+
   it('file-mode secretFiles do NOT propagate into the SSH session env', async () => {
     // secretFiles ride the vault stdin to renet (Step 6) so they reach a tmpfs file via Docker compose secrets, they must NEVER leak into the interactive shell, where they would be visible to docker exec, ps, and accidental shell logging.
     mockGetConnectionVaults.mockResolvedValue({

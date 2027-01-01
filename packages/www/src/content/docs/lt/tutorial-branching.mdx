@@ -1,0 +1,76 @@
+---
+title: "Šakojimas: commit ir grįžimas"
+description: "Užfiksuokite saugyklos būsenas nekeičiamais įrašais (commit), pavadinkite juos šakomis ir bet kurį įrašą vėl atverkite kaip rašomą atšaką."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: lt
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: šakojimas, commit ir grįžimas](/assets/tutorials/tutorial-branching.cast)
+
+# Šakojimas: commit ir grįžimas
+
+Tvarkykite saugyklų versijas kaip programos kodą. **Commit** užfiksuoja atšaką nekeičiamu atvaizdu, **šaka** (branch) jį pavadina, o **checkout** bet kurį įrašą vėl paverčia nauja rašoma atšaka. Šioje pamokoje užfiksuosime gerą būseną, ištrinsime tikrą PostgreSQL lentelę ir per kelias sekundes atgausime visas eilutes.
+
+## Modelis
+
+![Įrašai, šakos, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Įrašai niekada nesikeičia: jų net negalima prijungti. Atšakų laukti nereikia: checkout įvyksta beveik akimirksniu, nes nauja atšaka dalijasi nepakeistais duomenimis su šaltiniu. Visas modelis paaiškintas [šakojimo vadove](/lt/docs/repo-branching).
+
+## Padarykite atskaitos tašką
+
+Žymos failas parodo versiją, o tikra duomenų bazė suteikia grįžimui prasmę: lentelėje `customers` yra trys eilutės.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commit užfiksuoja viską: failus *ir* PostgreSQL duomenų katalogą. Šaka `stable` dabar žymi šią užfiksuotą būseną.
+
+## Dirbkite toliau
+
+<TutorialStep number={5} />
+
+## Avarija
+
+Rizikingas pakeitimas ištrina lentelę. Tada užklausa patvirtina, kad žala tikra.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Trijų eilučių nebėra. Tikrame gyvenime šią akimirką nusmelkia šaltis, o čia tai įžanga į geriausią dalį.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Istorijoje užfiksuota tai, kas iš tikrųjų įvyko, įskaitant sugadintą būseną: viršuje `v2 risky change`, po juo `v1 baseline`.
+
+## Grįžkite per kelias sekundes
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Grįžimo atšaka nuskaito `v1`, ir lentelė `customers` vėl yra su visomis trimis eilutėmis. Grįžimas atkūrė ne tik failus, bet ir duomenų bazę. Niekas nebuvo perrašyta: darbinėje atšakoje tebėra antroji versija, ir vaizdo įraše abi atveriamos VS Code, kad tai įrodytų.
+
+---
+
+Toliau: [Perkėlimas veikiant](/lt/docs/tutorial-live-migration).

@@ -1,0 +1,98 @@
+---
+title: "Biztonsági mentés és visszaállítás"
+description: "Másoljon egy futó adattárat egy második gépre, kapcsolja le az elsőt, és hozza vissza az adatokat."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: hu
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: Biztonsági mentés és visszaállítás](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Biztonsági mentés és visszaállítás
+
+Az alkalmazása élesben fut. Készítsen róla biztonsági mentést. Az `rdc` a teljes adattárat, vagyis az alkalmazást, az adatbázisát, a fájljait és a konfigurációját lemásolja egy második gépre, és visszahozza, amikor az első már nincs meg.
+
+Ez az oktatóanyag nem csak leírja ezt, hanem meg is csinálja, két valódi gépen, és a végén visszaolvassa az adatokat.
+
+## Három lépés
+
+![Másolás, visszaállítás, bizonyítás](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Másolja** az adattárat egy Ön által felügyelt gépre.
+2. **Állítsa vissza** ezt a másolatot egy önálló adattárba.
+3. **Bizonyítsa be**, hogy sikerült: olvassa vissza az adatait.
+
+## 1. lépés: Az adat, amelynek meg kell maradnia
+
+<TutorialStep number={1} />
+
+Az alábbiakban minden ezen az egy soron múlik. A 7. lépésnél újra ezt keresse.
+
+## 2. lépés: Az adattár másolása egy második gépre
+
+<TutorialStep number={2} />
+
+A [Delta-átvitel](/hu/docs/tutorial-delta-transfer) oktatóanyag ennek a növekményes részét mutatja be élőben.
+
+Az artefaktum nem futó adattár, pontosan ezért van az 5. lépés.
+
+## 3. lépés: A mentési gépen megvan
+
+<TutorialStep number={3} />
+
+## 4. lépés: Katasztrófa
+
+<TutorialStep number={4} />
+
+## 5. lépés: Az artefaktum adattárrá alakítása
+
+<TutorialStep number={5} />
+
+Ezt gépenként egyszer végezze el, mielőtt szüksége lenne rá. Amíg egy gépről nem próbálta ki a visszaállítást is, addig nincs valódi biztonsági mentése, bármilyen rendben lévőnek tűnnek is a feltöltések. Az új néven végzett visszaállítás forgalmat kiszolgáló gépen is biztonságos.
+
+## 6. lépés: Csatolás
+
+<TutorialStep number={6} />
+
+## 7. lépés: Az adat megmaradt
+
+<TutorialStep number={7} />
+
+Tegye egymás mellé a kettőt. Az 1. lépés, az eredeti adattárból az elsődleges gépen:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+A 7. lépés egy adattárból, amely két paranccsal korábban még nem létezett, más hardveren:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Ennyi az oktatóanyag. Nem egy jelentés arról, hogy a mentés sikerült, hanem maga a sor, visszaolvasva egy másik gépről.
+
+## 8. lépés: Biztonsági mentések, amelyekkel visszaléphet
+
+<TutorialStep number={8} />
+
+A saját telepítésén, fiókkal a teljes folyamat a következő:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+A [Biztonsági mentés és visszaállítás útmutató](/hu/docs/backup-restore) részletesen tárgyalja a pillanatképeket, a megőrzést és az ellenőrzést.
+
+---
+
+Következő: [Hálózatkezelés és domainek](/hu/docs/tutorial-networking).

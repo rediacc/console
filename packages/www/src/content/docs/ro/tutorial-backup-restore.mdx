@@ -1,0 +1,98 @@
+---
+title: "Backup și restaurare"
+description: "Copiați un depozit în funcțiune pe un al doilea sistem, opriți primul sistem și readuceți datele."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: ro
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: backup și restaurare](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Backup și restaurare
+
+Aplicația dumneavoastră este în producție. Faceți-i backup. `rdc` copiază un depozit întreg, cu aplicația, baza de date, fișierele și configurația, pe un al doilea sistem și îl readuce când primul nu mai există.
+
+Acest tutorial nu se oprește la descriere. Face totul pe două sisteme reale, iar la sfârșit citește datele înapoi.
+
+## Trei pași
+
+![Copiere, restaurare, dovadă](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Copiați** depozitul pe un sistem pe care îl controlați.
+2. **Restaurați** copia într-un depozit propriu.
+3. **Dovediți** că a mers, citind datele înapoi.
+
+## Pasul 1: datele care trebuie să supraviețuiască
+
+<TutorialStep number={1} />
+
+Tot ce urmează se judecă după acest singur rând. Urmăriți-l din nou la pasul 7.
+
+## Pasul 2: copiați depozitul pe un al doilea sistem
+
+<TutorialStep number={2} />
+
+[Tutorialul despre transferul delta](/ro/docs/tutorial-delta-transfer) arată în direct partea incrementală.
+
+Un artefact nu este un depozit în funcțiune, și tocmai de aceea există pasul 5.
+
+## Pasul 3: sistemul de backup îl are
+
+<TutorialStep number={3} />
+
+## Pasul 4: dezastrul
+
+<TutorialStep number={4} />
+
+## Pasul 5: transformați artefactul într-un depozit
+
+<TutorialStep number={5} />
+
+Faceți acest lucru o dată pe fiecare sistem înainte să aveți nevoie de el. Un sistem pe care nu s-a încercat niciodată copierea și restaurarea nu are backup, oricât de bine ar arăta trimiterile lui, iar restaurarea sub un nume nou este sigură și pe un sistem care deservește trafic.
+
+## Pasul 6: montați-l
+
+<TutorialStep number={6} />
+
+## Pasul 7: datele au supraviețuit
+
+<TutorialStep number={7} />
+
+Comparați cele două rezultate. Pasul 1, din depozitul original de pe sistemul principal:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Pasul 7, dintr-un depozit care nu exista cu două comenzi în urmă, pe alt hardware:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Acesta este tutorialul. Nu un raport că backupul a reușit, ci rândul însuși, citit de pe alt sistem.
+
+## Pasul 8: backupuri prin care puteți reveni în timp
+
+<TutorialStep number={8} />
+
+Pe propria instalare, cu un cont, secvența completă este:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+[Ghidul de backup și restaurare](/ro/docs/backup-restore) descrie pe larg instantaneele, păstrarea și verificarea.
+
+---
+
+Mai departe: [Rețea și domenii](/ro/docs/tutorial-networking).

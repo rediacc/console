@@ -495,6 +495,11 @@ def _smoke_tests(binary: str, expected_version: str) -> None:
     raise RefusalError(1)
 
 
+# doctor answers within seconds; the job around it would be cut without a word about what hung.
+DOCTOR_LIMIT_S = 150
+MAC_SMOKE_STORE = "file"
+
+
 def _doctor(binary: str) -> tuple[str, int]:
     """`:259`. `$(... 2>/dev/null) || DOCTOR_EXIT=$?`, with stderr thrown away.
 
@@ -505,6 +510,9 @@ def _doctor(binary: str) -> tuple[str, int]:
     env = {name: value for name, value in os.environ.items() if name not in SMOKE_UNSET}
     with tempfile.TemporaryDirectory() as smoke_home:
         env.update(HOME=smoke_home, APPDATA=smoke_home, LOCALAPPDATA=smoke_home)
+        if sys.platform == "darwin":
+            # An empty home has no Keychain, and macOS then asks in a window that nobody answers.
+            env["REDIACC_SECRET_STORE"] = MAC_SMOKE_STORE
         try:
             proc = subprocess.run(
                 [binary, "doctor", "--output", "json"],
@@ -512,7 +520,12 @@ def _doctor(binary: str) -> tuple[str, int]:
                 stderr=subprocess.DEVNULL,
                 env=env,
                 check=False,
+                timeout=DOCTOR_LIMIT_S,
             )
+        except subprocess.TimeoutExpired as exc:
+            raise RefusalError(
+                1, "Doctor did not answer within %d s: it hangs" % DOCTOR_LIMIT_S
+            ) from exc
         except OSError:
             message, code = _exec_failure(binary, 259)
             print(message, file=sys.stderr, flush=True)

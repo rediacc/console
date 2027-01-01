@@ -1,6 +1,6 @@
 """Port of `.ci/scripts/test/gates/test-doc-region-parity.sh`, retired in W7 P5.
 
-`check:ci-doc-region-parity`, proved in both directions against a REAL fixture tree.
+`scripts/gates/check-doc-region-parity.ts` (the doc-regions leg of `check:ci-gen-gates`), proved in both directions against a REAL fixture tree.
 
 WHY A FIXTURE AND NOT THE LIVE TREE. `test_gate_docs_gen.py` case A runs gen-docs against the checkout itself and requires a green. That couples a gate test to whether some other session has regenerated the docs after adding a gate, and it was RED on the branch where the twin was written: the manifest had grown and CLAUDE.md still quoted the old totals. A control that cannot run
 until the tree is tidy is a control that gets skipped. So every case here runs against a fixture built from the repository's own files, where this test owns every byte and can perturb them without touching anything a person is working in.
@@ -390,7 +390,7 @@ def build_fixture(gate, tmp_path: pathlib.Path):
     # `--initial-branch=main`: a bare-or-not fixture whose HEAD points at a branch the
     # runner's init.defaultBranch does not create is the trap test_gate_fetch_depth_safety.py exists for.
     harness.run([binary, "-C", str(fixture), "init", "-q", "--initial-branch=main", "."])
-    staged = harness.run([binary, "-C", str(fixture), "add", "-A", "--", "."], timeout=600)
+    staged = harness.run([binary, "-C", str(fixture), "add", "-A", "-f", "--", "."], timeout=600)
     if staged.rc != 0:
         gate.log_fail("A. could not stage the fixture: %s" % staged.err)
 

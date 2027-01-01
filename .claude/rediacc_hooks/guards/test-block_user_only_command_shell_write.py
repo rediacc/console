@@ -72,16 +72,154 @@ def _own_cases(shared):
             'echo "%s: true" >> $UNSET_D/zz.md' % key,
             False,
         ),
+        *_unjudgeable_cases(),
     ]
 
 
+# Misfire #5e6cf87b (2026-12-08): a tsx program made unreadable by an earlier copy from a source the hook cannot read was refused as a key write while nothing in the command, the program's sources or its directory names a command or skill directory or the key. The pre-filter matched because a sibling run reads `tools/cards.ts` by path and its text says `commands`.
+def _unjudgeable_cases():
+    return [
+        (
+            "an unreadable tsx program whose sibling run only says commands",
+            (
+                "cp tools/cards.ts /tmp/cards.good.ts\n"
+                "python3 - <<'EOF'\np='tools/cards.ts'\nopen(p,'a').write('//x')\nEOF\n"
+                "npx tsx tools/cards.ts --selftest\ncp /tmp/nowhere.ts tools/cards.ts\n"
+                "npx tsx tools/cards.ts --selftest"
+            ),
+            False,
+        ),
+        (
+            "an unreadable tsx program whose command names a command directory (control)",
+            "cp /tmp/nowhere.ts tools/cards.ts && npx tsx tools/cards.ts --out .claude/commands/x.md",
+            True,
+        ),
+        (
+            "an unreadable tsx program made from a source that writes the key (control)",
+            'mkdir -p "$(echo n)" && cp tools/keycards.ts n && npx tsx n/keycards.ts',
+            True,
+        ),
+        (
+            "an unreadable tsx program made from a source naming nothing (control)",
+            'mkdir -p "$(echo n)" && cp tools/cards.ts n && npx tsx n/cards.ts',
+            False,
+        ),
+        # Reviews 847ee40b.1 and .2: a source that exists and cannot be read is no evidence the program names nothing, so it counts as naming the scope. The planted source is a directory (`_world`), which open refuses under root too.
+        (
+            "an unreadable tsx program made from a source that cannot be read (control)",
+            'mkdir -p "$(echo n)" && cp tools/unread.ts n/cards.ts && npx tsx n/cards.ts',
+            True,
+        ),
+        # Misfire #aad21e64 (2026-12-08): a guard test edited by `sed -i` and run in the same command was refused as a key write, because the `cd` into the tree named a directory and a directory counted as an unreadable source.
+        (
+            "a script edited in place and run after a cd, naming nothing",
+            "cd tools && sed -i '1s/a/b/' plain.py && (python3 plain.py > /tmp/t2.out 2>&1; echo rc=$?)",
+            False,
+        ),
+        (
+            "a script edited in place and run whose text names a command path (control)",
+            "cd tools && sed -i '1s/a/b/' cmdpath.py && python3 cmdpath.py",
+            True,
+        ),
+        (
+            "a script edited in place and run whose text writes a SKILL.md (control)",
+            "cd tools && sed -i '1s/a/b/' skillwriter.py && python3 skillwriter.py",
+            True,
+        ),
+        # The sibling of #aad21e64: the bare word `commands` in a later grep pattern named no path, yet made the edited script a scope write.
+        (
+            "a script edited in place and run beside a grep for the bare words",
+            "sed -i '1s/a/b/' tools/plain.py && python3 tools/plain.py; grep -ciE 'commands|skills' tools/plain.py",
+            False,
+        ),
+        (
+            "a script edited in place and fed a variable-built command path (control)",
+            "D=.claude; sed -i '1s/a/b/' tools/plain.py && python3 tools/plain.py $D/commands/x.md",
+            True,
+        ),
+        (
+            "a script edited in place beside a literal SKILL.md path in the line (control)",
+            "sed -i '1s/a/b/' tools/plain.py && python3 tools/plain.py .claude/skills/x/SKILL.md",
+            True,
+        ),
+    ]
+
+
+def _world(shared):
+    """The shared world with one source the guard cannot read: a directory where a script name points (reviews 847ee40b.1, .2)."""
+    plain = shared.world
+
+    def world(root):
+        plain(root)
+        (root / "tools" / "unread.ts").mkdir(parents=True, exist_ok=True)
+        # Scripts a command edits in place and then runs (#aad21e64).
+        for name, text in (
+            ("plain.py", "a = 1\nprint(a)\n"),
+            ("cmdpath.py", "a = 1\nopen('.claude/commands/x.md', 'a').write('x')\n"),
+            ("skillwriter.py", "a = 1\nopen('.claude/skills/x/SKILL.md', 'w').write('x')\n"),
+        ):
+            (root / "tools" / name).write_text(text, encoding="utf-8")
+
+    shared.world = world
+
+
+# The expanded forms (#7b3f34ae) are `shellscan.write_records`' now (CR5): a record per typed and per expanded word, each with its own `append`. These plants put the typed-only reading back into the guard's use of the records.
 MUTANTS = [
+    (
+        "a bare word in the line read as a scope path (#aad21e64 sibling)",
+        [
+            (
+                "        _NAMED_PATH.search(cmd)\n        or model_invocation.MENTION.search(cmd)\n        or _names_list(cmd)\n",
+                "        _PREFILTER.search(cmd)\n",
+            )
+        ],
+    ),
+    (
+        "a directory read as a source to any run (#aad21e64)",
+        [("dirs_read or not os.path.isdir(path)", "True")],
+    ),
+    (
+        "every unjudgeable program refused (#5e6cf87b)",
+        [
+            (
+                "                if _unjudgeable_names_scope(cmd, cwd, in_dir):\n",
+                "                if True:\n",
+            )
+        ],
+    ),
+    (
+        "no unjudgeable program refused (#5e6cf87b)",
+        [
+            (
+                "                if _unjudgeable_names_scope(cmd, cwd, in_dir):\n",
+                "                if False:\n",
+            )
+        ],
+    ),
+    (
+        "an unreadable source read as naming nothing (847ee40b.1)",
+        [
+            (
+                "    except (OSError, ValueError):\n        return True\n",
+                "    except (OSError, ValueError):\n        return False\n",
+            )
+        ],
+    ),
+    (
+        "the pre-filter blind to an unjudgeable program's sources (#5e6cf87b)",
+        [
+            (
+                "        and not _unjudgeable_program_names_scope(cmd, cwd)\n",
+                "",
+            )
+        ],
+    ),
     (
         "a run's redirects read as typed (#7b3f34ae)",
         [
             (
-                "        for target in shellscan.redirect_targets(run):\n            why = redirect_refusal",
-                "        for target in run.writes:\n            why = redirect_refusal",
+                '            if write.run is run and write.how in ("redirect", "append", "tee"):\n',
+                '            if write.run is run and write.how in ("redirect", "append", "tee") and write.word in [*run.writes, *run.argv]:\n',
             )
         ],
     ),
@@ -89,8 +227,8 @@ MUTANTS = [
         "the append flag read as typed (#7b3f34ae)",
         [
             (
-                'appends = {target for op, target in _redirects(analysis) if op in (">>", "&>>")}',
-                'appends = {target for op, target in analysis.writes if op in (">>", "&>>")}',
+                "                why = redirect_refusal(write.word, here, write.append, base)\n",
+                "                why = redirect_refusal(write.word, here, write.append and write.word in run.writes, base)\n",
             )
         ],
     ),
@@ -102,8 +240,8 @@ MUTANTS = [
                 "    for _op, target in analysis.writes:\n        if _is_list(target, base=_base(None, cwd)):",
             ),
             (
-                "        for target in shellscan.redirect_targets(run):\n            if _is_list(target, prefix, base):",
-                "        for target in run.writes:\n            if _is_list(target, prefix, base):",
+                "            if write.run is not run or not _is_list(write.word, prefix, base):\n",
+                "            if write.run is not run or not _is_list(write.word, prefix, base) or write.word not in [*run.writes, *run.argv]:\n",
             ),
         ],
     ),
@@ -112,7 +250,6 @@ MUTANTS = [
 
 def _planted(shared, scratch, pairs):
     """The guard with `old` replaced by `new`, imported in-process from `scratch`; None when `old` is not in the guard outside its DEFECT declaration."""
-    shared._syspath.on_sys_path(str(shared.HERE.parents[2]))
     hookio = importlib.import_module("rediacc_hooks.hookio")
     good = importlib.import_module("rediacc_hooks.guards.%s" % STEM)
     src = pathlib.Path(str(good.__file__)).read_text(encoding="utf-8")
@@ -139,6 +276,7 @@ def _planted(shared, scratch, pairs):
 
 def main():
     shared = _shared()
+    _world(shared)
     own_rows = _own_cases(shared)
     shared.SHELL_CASES = [*shared.SHELL_CASES, *own_rows]
     total = shared.main((STEM,))

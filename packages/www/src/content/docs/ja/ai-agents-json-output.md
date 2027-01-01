@@ -1,229 +1,132 @@
 ---
-title: JSON出力リファレンス
-description: rdc CLIのJSON出力形式、エンベロープスキーマ、エラー処理、エージェント検出コマンドの完全なリファレンス。
-category: Reference
+title: "JSON出力リファレンス"
+description: "rdcのJSON出力エンベロープ、エラーフィールド、次のアクションのヒント、ドライラン出力のリファレンス。"
+category: "Reference"
 tags:
   - ai-agents
   - cli
 subcategory: ai-agents
 order: 51
 language: ja
-sourceHash: "fa5406e6f4dcdd08"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
-すべての `rdc` コマンドは構造化されたJSONを出力します。スクリプトにパイプするか、エージェントに直接渡してください。
+`rdc`のすべてのコマンドは、結果を1つのJSONエンベロープとして出力できます。スクリプトやAIエージェントは、テキストではなく決まった形式を解析できます。`rdc`がターミナルなしで実行されると（パイプ、サブシェル、エージェントからの起動など）、出力は自動的にJSONに切り替わります。強制するには、`--output json`（または`-o json`）を付けます。
 
-## JSON出力の有効化
-
-### 明示的なフラグ
-
-```bash
-rdc machine status prod-1 --output json
-rdc machine status prod-1 -o json
-```
-
-### 自動検出
-
-`rdc` が非TTY環境（パイプ、サブシェル、AIエージェントからの起動）で実行されると、出力は自動的にJSONに切り替わります。フラグは不要です。
-
-```bash
-# Produces JSON automatically
-result=$(rdc machine status prod-1)
-```
-
-## JSONエンベロープ
-
-すべてのJSONレスポンスは一貫したエンベロープを使用します:
+## エンベロープ
 
 ```json
 {
   "success": true,
-  "command": "machine query",
-  "data": {
-    "name": "prod-1",
-    "status": "running",
-    "repositories": []
-  },
+  "command": "machine status",
+  "data": { "name": "prod-1" },
   "errors": null,
   "warnings": [],
-  "metrics": {
-    "duration_ms": 142
-  }
+  "metrics": { "duration_ms": 142 }
 }
 ```
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| `success` | `boolean` | コマンドが正常に完了したかどうか |
-| `command` | `string` | 完全なコマンドパス（例: `"machine query"`、`"repo up"`） |
-| `data` | `object \| array \| null` | 成功時のコマンド固有ペイロード、エラー時は `null` |
-| `errors` | `array \| null` | 失敗時のエラーオブジェクト、成功時は `null` |
-| `warnings` | `string[]` | 実行中に収集された非致命的な警告 |
-| `metrics` | `object` | 実行メタデータ |
+| `success` | boolean | コマンドが完了したかどうか |
+| `command` | string | `repo up`のような、コマンドパス全体 |
+| `data` | object、array、またはnull | 成功時のペイロード。エラー時は`null` |
+| `errors` | array、またはnull | 失敗時のエラーオブジェクト。成功時は`null` |
+| `warnings` | string[] | 致命的ではない警告 |
+| `metrics` | object | `duration_ms`などの実行メタデータ |
 
-## エラーレスポンス
+トークンの使用量を減らすには、`--fields`でペイロードを必要なキーだけに絞り込みます。
 
-失敗したコマンドは、復旧ヒント付きの構造化エラーを返します:
-
-```json
-{
-  "success": false,
-  "command": "machine query",
-  "data": null,
-  "errors": [
-    {
-      "code": "NOT_FOUND",
-      "message": "Machine \"prod-2\" not found",
-      "retryable": false,
-      "guidance": "Verify the resource name with \"rdc machine status\" or \"rdc repo list\""
-    }
-  ],
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 12
-  }
-}
+```bash
+rdc machine status prod-1 --containers -o json --fields name,status,repository
 ```
 
-### エラーフィールド
+## エラー
+
+失敗したコマンドは、`success: false`、`data: null`、1つ以上のエラーオブジェクトを返します。
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
-| `code` | `string` | 機械可読なエラーコード（正規のリストは `ERROR_CODES` 定数を参照） |
-| `message` | `string` | 人間が読める説明 |
-| `retryable` | `boolean` | 同じコマンドの再試行で成功する可能性があるかどうか |
-| `guidance` | `string` | 自由形式のヒント（旧仕様。構造化アクションデータには `next` を推奨） |
-| `next` | `object?` | 構造化された次アクションのヒント（存在する場合）。以下を参照 |
+| `code` | string | `NOT_FOUND`のような、安定した機械可読のコード |
+| `message` | string | 人が読める説明 |
+| `retryable` | boolean | 同じコマンドを再試行して成功する可能性があるかどうか |
+| `guidance` | string | 自由記述のヒント（旧形式。`next`を優先） |
+| `next` | object | 構造化された次のアクションのヒント。復旧手順が定義されているエラーにだけ含まれます |
 
-### 構造化された `next` アクションヒント
+再試行できるのは、`NETWORK_ERROR`、`RATE_LIMITED`、`API_ERROR`と、ホスト型MCPサーバーの`REDIACC_RATE_LIMITED`（メッセージに示された秒数の経過後）だけです。認証、未検出、引数が無効なエラーは、先に原因の修正が必要です。
 
-`PRECONDITION_MISMATCH` などの重要なエラーコードでは、エラーオブジェクトにユーザーへ提示すべき正確なコマンドが含まれた `next` フィールドが付加されます。すべてのエラーコードにこのフィールドがあるわけではなく、回復パスが定義されているものにのみ存在します。**エージェントは `next.options[].run` をそのままユーザーに伝えるべきであり、自分でコマンドを合成すべきではありません。**これにより、エージェントが存在しないコマンドを作り出してしまう障害モードを防げます。思いのほか頻繁に起こる問題です。
+### MCPツール呼び出しのエラーコード
+
+MCPツールの結果は、同じエラーコードを`structuredContent.code`に含みます。CLIの契約にあるコードに加えて、MCP層が独自のコードを5つ返し、ホスト型サーバーは`REDIACC_RATE_LIMITED`を追加します。
+
+| コード | 意味 |
+|------|------|
+| `REDIACC_GRANT_EXPIRED` | グラントの有効期限が切れました。結果には、新しいグラントを取得するための`reauthUrl`が含まれます。 |
+| `REDIACC_GRANT_REVOKED` | グラントがアカウントで取り消されました。 |
+| `REDIACC_KEY_ROTATED` | グラントの作成後にconfigのキーがローテーションされたため、グラントの再認可が必要です。 |
+| `POLICY_DENIED` | オプトイン設定、または組織のポリシー上限が、このツールを許可していません。 |
+| `NEEDS_CONFIRMATION` | 呼び出しの実行前に、ユーザーの確認が必要です。 |
+| `REDIACC_RATE_LIMITED` | 1つのグラントで、1分あたり60回を超える呼び出し、または5件を超える同時呼び出しがありました。メッセージには待つべき秒数が示されます。 |
+
+configを変更するコマンドを実行したエグゼキューターは、`CONFIG_WRITE_UNAVAILABLE`、`CONFIG_WRITE_FAILED`、`AUDIT_UNAVAILABLE`を返すこともあり、エグゼキューターが失ったセッションには`EXECUTOR_SESSION_UNKNOWN`が返ります。[プロキシとエグゼキューター](/ja/docs/proxy-and-executor)を参照してください。
+
+### 構造化された次のアクションのヒント
+
+`PRECONDITION_MISMATCH`などのエラーでは、`next`にユーザーへ提示するコマンドが正確に列挙されます。エージェントは`next.options[].run`をそのまま伝え、独自のコマンドを作ってはいけません。
 
 ```json
 {
   "errors": [{
     "code": "PRECONDITION_MISMATCH",
-    "message": "--current digest mismatch (expected 3264f8ee…, got 611dfd8a…)",
+    "message": "--current digest mismatch",
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        {
-          "description": "Re-read current digest, then retry with --current",
-          "run": "rdc repo secret get mail --key STRIPE_KEY"
-        },
-        {
-          "description": "Skip the precondition (rotation, audited)",
-          "run": "rdc repo secret set mail --key STRIPE_KEY --value <new> --mode file --rotate-secret"
-        }
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
+          "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }
   }]
 }
 ```
 
-スキーマ:
+`next.summary`は1行の判断を示し、`next.options[]`は選択肢を保持します。各選択肢には、`description`と`run`コマンドがあります。
 
-| フィールド | 型 | 説明 |
-|-------|------|-------------|
-| `next.summary` | `string` | ユーザーが判断すべき内容を一行で説明 |
-| `next.options[]` | `array` | 具体的なアクション。各要素はユーザーが選択できる選択肢 |
-| `next.options[].description` | `string` | この選択肢の人間向け説明 |
-| `next.options[].run` | `string` | 正確なCLIコマンド。そのままユーザーに伝えること |
+### 失敗時のヒントとフィードバック
 
-### 失敗時のヒントとフィードバックの選択肢
+コマンドが失敗した後（使い方のエラーを除く、終了コードが0以外のすべての場合）、`rdc`は`Unexpected? rdc feedback report --last`をstderrに出力します。JSON出力では、同じ案内が`next.options[]`に加わります。使い方のエラーと、失敗した`rdc feedback`コマンドでは、このヒントは表示されません。`REDIACC_FEEDBACK_HINT=0`を設定すると、無効にできます。
 
-コマンドが失敗した後(使い方のエラーを除く、0 以外の終了コードすべて)、`rdc` は stderr に `Unexpected? rdc feedback report --last` を表示します。JSON 出力では、同じ案内が `rdc feedback report --last` を実行する選択肢として `next.options[]` に追加されます。`next` を持たないエラーには `next` が付き、その失敗が想定外かどうかを尋ねる要約が入ります。このヒントは、使い方のエラー、失敗した `rdc feedback` コマンド、`rdc serve` が処理するリクエストには付きません。`REDIACC_FEEDBACK_HINT=0` で無効にできます。
+`rdc feedback report`は、送信される内容をそのまま出力します。`--yes`を渡すか、人が確認するまで、何も送信されません。
 
-report コマンドは、送信される内容をそのまま表示します。`--yes` がない場合、エージェントにはそのプレビューと送信用のコマンドが返り、`--yes` が渡されるか人が確認するまで何も送信されません。
+## ドライラン
 
-### リトライ可能なエラー
-
-以下のエラータイプは `retryable: true` としてマークされます:
-
-- **NETWORK_ERROR**, SSH接続またはネットワーク障害
-- **RATE_LIMITED**, リクエスト過多、待機してからリトライ
-- **API_ERROR**, 一時的なバックエンド障害
-
-リトライ不可能なエラー（認証、未検出、無効な引数）は、リトライ前に修正アクションが必要です。
-
-## 出力のフィルタリング
-
-`--fields` を使用して出力を特定のキーに限定し、トークン使用量を削減できます:
-
-```bash
-rdc machine status prod-1 --containers -o json --fields name,status,repository
-```
-
-## ドライラン出力
-
-破壊的なコマンドは `--dry-run` をサポートし、実行前にプレビューできます:
+次のコマンドは`--dry-run`を受け付け、実行された場合の結果を`data`内の`"dryRun": true`とともに報告します：`repo up`、`repo down`、`repo delete`、`repo sync upload`、`repo sync download`。このオプションを受け付けるそのほかのコマンドは、`rdc <command> --help`で確認できます。
 
 ```bash
 rdc repo delete mail@prod-1 --dry-run -o json
 ```
 
-```json
-{
-  "success": true,
-  "command": "repo delete",
-  "data": {
-    "dryRun": true,
-    "repository": "mail",
-    "machine": "prod-1",
-    "guid": "a1b2c3d4-..."
-  },
-  "errors": null,
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 8
-  }
-}
-```
-
-`--dry-run` をサポートするコマンド: `repo up`、`repo down`、`repo delete`、`snapshot delete`、`sync upload`、`sync download`。
-
-## パースの例
-
-### Shell (jq)
+## エンベロープを解析する
 
 ```bash
-status=$(rdc machine status prod-1 -o json | jq -r '.data.status')
+status=$(rdc machine status prod-1 -o json | jq -r '.data.name')
 ```
-
-### Python
 
 ```python
 import subprocess, json
 
-result = subprocess.run(
-    ["rdc", "machine", "query", "--name", "prod-1", "-o", "json"],
-    capture_output=True, text=True
-)
-envelope = json.loads(result.stdout)
-
-if envelope["success"]:
-    print(envelope["data"]["status"])
-else:
+out = subprocess.run(["rdc", "machine", "status", "prod-1", "-o", "json"],
+                     capture_output=True, text=True).stdout
+envelope = json.loads(out)
+if not envelope["success"]:
     error = envelope["errors"][0]
-    if error["retryable"]:
-        # retry logic
-        pass
-    else:
-        print(f"Error: {error['message']}")
-        print(f"Fix: {error['guidance']}")
+    print(error["message"], error["retryable"])
 ```
 
-### Node.js
+## 関連ページ
 
-```javascript
-import { execFileSync } from 'child_process';
-
-const raw = execFileSync('rdc', ['machine', 'query', '--name', 'prod-1', '-o', 'json'], { encoding: 'utf-8' });
-const { success, data, errors } = JSON.parse(raw);
-
-if (!success) {
-  const { message, retryable, guidance } = errors[0];
-  throw new Error(`${message} (retryable: ${retryable}, fix: ${guidance})`);
-}
-```
+- [AIエージェントの安全性](/ja/docs/ai-agents-safety)
+- [AGENTS.mdテンプレート](/ja/docs/agents-md-template)
+- [MCPサーバーのセットアップ](/ja/docs/ai-agents-mcp)
+- [リモートMCPサーバー](/ja/docs/ai-agents-mcp-remote)

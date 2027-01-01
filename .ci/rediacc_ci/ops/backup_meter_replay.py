@@ -49,7 +49,7 @@ from typing import Any, Protocol, TextIO
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import set_account_worker_secrets
-from rediacc_ci.drills import backup_window, wire
+from rediacc_ci.drills import backup_window, lib, wire
 from rediacc_ci.ops import backup_bucket_scope_probe as scope
 from rediacc_ci.ops import push_backup_credentials as pbc
 
@@ -414,7 +414,9 @@ def window_guard(rdc: Rdc, machine: str, run_s: int, *, check_running: bool, rep
     """Refuse inside a backup timer's window (finding #5ec68285); `run_s=0` is the re-check a moment before the kill."""
 
     def on_machine(command: str) -> tuple[int, str]:
-        rc, stdout, _ = rdc.run("term", "connect", machine, "-c", command)
+        # The timer schedule is the point of the read and no rdc command reports it, so it names itself to the CLI's dedicated-wrapper guard.
+        argv = [*lib.raw_read_argv(command), *rdc.argv("term", "connect", machine, "-c", command)]
+        rc, stdout, _ = rdc.deps.runner(argv, RDC_TIMEOUT_S)
         return rc, stdout
 
     clear, why = backup_window.machine_verdict(

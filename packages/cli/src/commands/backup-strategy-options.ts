@@ -5,13 +5,19 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { t } from '../i18n/index.js';
 import { parseRetentionSpec, RetentionSpecError } from '../services/backup/backup-retention.js';
+import type { ScheduledStrategy } from '../services/backup/backup-schedule-targets.js';
 import {
   bandwidthToBytesPerSecond,
   destinationTarget,
+  isReplicateDestination,
   parseCpuLimitPercent,
   readCapBytesPerSecond,
+  replicationReason,
+  sameStoreReason,
+  uploadDestinations,
 } from '../services/backup/backup-strategy-validate.js';
 import { configService } from '../services/config/config-resources.js';
+import { outputService } from '../services/core/output.js';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../types/index.js';
 import { BackupDestinationSchema, parseConfig } from '../utils/config-schema.js';
 import { ValidationError } from '../utils/errors.js';
@@ -94,6 +100,53 @@ export async function assertReplicaIsNotSelfCopy(
   }
 }
 
+/**
+ * One store holds one destination of a strategy, so a destination that would take the store of another one is refused where it is typed.
+ * A disabled destination takes no store: two of them change places when one is disabled first. A pair that shares a store already is not
+ * the doing of this command, so another option of it can still be changed.
+ */
+export async function assertStoreIsFree(
+  o: Pick<UpsertDestOpts, 'strategyName' | 'destinationName' | 'target' | 'enabled'>
+): Promise<void> {
+  const destinations = (await configService.getBackupStrategy(o.strategyName))?.destinations ?? [];
+  const stored = destinations.find((d) => d.name === o.destinationName);
+  if ((o.enabled ?? stored?.enabled) === false) return;
+  const target = destinationTarget({ target: o.target ?? stored?.target });
+  if (stored && stored.enabled !== false && destinationTarget(stored) === target) return;
+  const other = destinations.find(
+    (d) => d.name !== o.destinationName && d.enabled !== false && destinationTarget(d) === target
+  );
+  if (!other) return;
+  throw new ValidationError(
+    `${sameStoreReason(other.name, o.destinationName, target)} Nothing was changed.`
+  );
+}
+
+/** Stands in a printed command for a store that the person picks. */
+const ANY_STORE = '<storeId>';
+
+/**
+ * A replica and the destination that it copies from come and go in commands of their own, so the state in between is saved. It cannot be
+ * scheduled, and this says so with the command that comes next.
+ */
+export async function sayReplicaWithoutSource(strategyName: string): Promise<void> {
+  const strategy = await configService.getBackupStrategy(strategyName);
+  const enabled = (strategy?.destinations ?? []).filter((d) => d.enabled !== false);
+  const reason = replicationReason(enabled);
+  if (!reason) return;
+  const replicas = enabled.filter(isReplicateDestination);
+  const copied = new Set(replicas.map(destinationTarget));
+  const chained = replicas.find((d) => d.from !== undefined && copied.has(d.from));
+  const uploaded = new Set(uploadDestinations(enabled).map(destinationTarget));
+  const from = replicas.find((d) => d.from !== undefined && !uploaded.has(d.from))?.from;
+  const next = chained
+    ? `--destination ${chained.name} --replicate-from ${ANY_STORE}`
+    : `--destination <name> --target ${from ?? ANY_STORE}`;
+  outputService.warn(
+    `Strategy "${strategyName}" is saved and cannot be scheduled as it is now. ${reason} Next: rdc backup strategy set ${strategyName} ${next}`
+  );
+}
+
 export async function upsertBackupDestination(o: UpsertDestOpts): Promise<void> {
   await configService.addBackupDestination(o.strategyName, buildDestination(o));
 }
@@ -108,7 +161,9 @@ export function parseRepoFilter(raw: string): string[] | undefined {
     .split(',')
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  return list.length > 0 ? list : undefined;
+  // `name:*` is stored behind its bare name, because the retention and replication pushes match a family by that name.
+  const stored = list.flatMap((ref) => (ref.endsWith(':*') ? [ref.slice(0, -2), ref] : [ref]));
+  return stored.length > 0 ? [...new Set(stored)] : undefined;
 }
 
 /** `--retention` to the stored policy; `none` or an empty value clears it. */
@@ -123,7 +178,7 @@ export function parseRetentionOption(raw: string): BackupStrategyConfig['retenti
   }
 }
 
-type StrategyUpdate = Partial<BackupStrategyConfig>;
+type StrategyUpdate = Partial<ScheduledStrategy>;
 
 /** The upload, read and CPU caps. All validated here, at set time: an unparseable value stored now would only surface later as an unschedulable strategy. */
 function applyCapOptions(
@@ -184,6 +239,7 @@ export function buildStrategyUpdate(
     cpuLimit?: string;
     include?: string;
     exclude?: string;
+    includeForks?: boolean;
     retention?: string;
   },
   enabled: boolean | undefined
@@ -199,5 +255,7 @@ export function buildStrategyUpdate(
   if (enabled !== undefined) u.enabled = enabled;
   applyCapOptions(u, opts);
   applyRepoFilters(u, opts);
+  // Off is the default, so it is stored as an absent key.
+  if (opts.includeForks !== undefined) u.includeForks = opts.includeForks || undefined;
   return u;
 }

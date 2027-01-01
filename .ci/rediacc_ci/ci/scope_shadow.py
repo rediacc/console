@@ -8,7 +8,7 @@ plan rather than the merge-base classify. None of that is restated here.
 THIS FILE IS WHAT CI RUNS, since W7P4-b on 2026-09-20. `.github/workflows/ci.yml`'s `Scope engine` step reads `run: OUTPUT_FILE="$GITHUB_OUTPUT" PYTHONPATH=.ci python3 -m rediacc_ci.ci.scope_shadow`, inside the `initialize` job every other job depends on, and the step below it still uploads
 `.ci/cache/scope-shadow/{scope-classify,scope-baseline,plan}.json`. The twin stays on disk, unregistered: it is the SUBJECT of `test_ci_scope_shadow.py`, whose every case drives it side by side with this file.
 
-The licence for the cutover is `.ci/shadow/w7p4b-scope-shadow.observations.jsonl` -- twelve rows, twelve distinct clean trees, twelve distinct finding sets, `shadow-gate --assert --k 5` holding -- recorded with a PASS-THROUGH `node` stub so the argv of all seven child invocations is inside the compared set, plus the emitted `$GITHUB_OUTPUT` and the written `plan.json`. See
+The licence for the cutover is the ledger (deleted in commit:936280cd35) -- twelve rows, twelve distinct clean trees, twelve distinct finding sets, `shadow gate --assert --k 5` holding -- recorded with a PASS-THROUGH `node` stub so the argv of all seven child invocations is inside the compared set, plus the emitted `$GITHUB_OUTPUT` and the written `plan.json`. See
 `test_w7p4b_ledgers.py` for what those rows are allowed to be read as saying.
 
 -----------------------------------------------------------------------------
@@ -80,11 +80,12 @@ ONE ORDERING DIFFERENCE THAT IS ARGUED, NOT ASSUMED
 `bounded node -e '<conditions>' plan.json | tee -a "$SUMMARY"` (:563-573) is the only place a node process's stdout is STREAMED through `tee` rather than redirected to a file first. `_conditions_block` collects that stdout and then writes it, so if node were to interleave a slow stdout with its own inherited stderr the two sides could order those bytes differently. It cannot here:
 the program is a single `process.stdout.write` of one JSON blob at the end, with no stderr on the success path. Stated because the general claim would be false.
 
-K=5 LEDGER: `.ci/shadow/w7p6-scope-shadow.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
 
+import contextlib
 import os
 import pathlib
 import re
@@ -117,6 +118,9 @@ APPLY_JS = '\nconst fs = require("fs");\nconst planPath = process.argv[1];\ncons
 
 # The pre-existing-conditions summary (:563-573).
 CONDITIONS_JS = '\nconst p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));\nconst exempt = Object.entries(p.jobs || {})\n  .filter(([, v]) => v && v.preexisting_skip)\n  .map(([k, v]) => `${k}:${v.preexisting_skip}`);\nprocess.stdout.write(JSON.stringify({\n  conditions: p.conditions,\n  exempt_keys: exempt,\n  planned_keys: Object.keys(p.jobs || {}).length,\n}, null, 2) + "\\n");\n'
+
+# The bound of the one-shot git reads, the value `rediacc_ci.dev.git_bounded` gives them; this module runs standalone in its fixture, so it does not import that one.
+GIT_TIMEOUT_S = 120.0
 
 # `SCOPE_TIMEOUT="${SCOPE_SHADOW_TIMEOUT:-120}"` (:115).
 DEFAULT_SCOPE_TIMEOUT = "120"
@@ -307,13 +311,17 @@ def main(argv: list[str]) -> int:
 
     def _git(args: list[str], *, quiet: bool) -> tuple[int, str]:
         """`$(git ... 2>/dev/null)` -- ALL trailing newlines stripped, as `$()` does."""
-        proc = subprocess.run(
-            ["git", *args],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL if quiet else None,
-            text=True,
-            check=False,
-        )
+        try:
+            proc = subprocess.run(
+                ["git", *args],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL if quiet else None,
+                text=True,
+                check=False,
+                timeout=GIT_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            return 124, ""
         return proc.returncode, proc.stdout.rstrip("\n")
 
     # --- base/head/shallow (:134-148) --------------------------------------
@@ -519,12 +527,14 @@ def main(argv: list[str]) -> int:
     classify_json = out_dir / "scope-classify.json"
     if base and head:
         changed_raw = out_dir / "changed.raw"
-        with open(changed_raw, "wb") as outfh:
+        # A git that hangs leaves `changed.raw` short, which the classifier then reads as no change.
+        with open(changed_raw, "wb") as outfh, contextlib.suppress(subprocess.TimeoutExpired):
             subprocess.run(
                 ["git", "diff-tree", "-r", "--raw", "--no-commit-id", base, head],
                 stdout=outfh,
                 stderr=subprocess.DEVNULL,
                 check=False,
+                timeout=GIT_TIMEOUT_S,
             )
         with open(classify_json, "wb") as outfh:
             bounded(

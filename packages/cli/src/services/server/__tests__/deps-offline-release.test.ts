@@ -4,7 +4,8 @@
  * replaces the whole ReleaseHost. Also pins `--with-cli`'s refusal of an empty value.
  */
 
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -121,5 +122,44 @@ describe('parseCliPlatforms', () => {
 
   it('control: a named platform parses and a repeat collapses', () => {
     expect(parseCliPlatforms('linux-x64, linux-x64,mac-arm64')).toEqual(['linux-x64', 'mac-arm64']);
+  });
+});
+
+describe('release host, resumed downloads', () => {
+  const body = 'the-complete-model-bytes';
+  const sum = createHash('sha256').update(body).digest('hex');
+
+  it('removes a full-length partial with the wrong hash before asking for a range, so no 416 sticks', async () => {
+    const dest = join(dir, 'obj');
+    writeFileSync(dest, 'x'.repeat(body.length));
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      const range = (init?.headers as Record<string, string> | undefined)?.Range;
+      return Promise.resolve(range ? new Response('no', { status: 416 }) : new Response(body));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(release.downloadResume(URL, dest, sum, body.length)).resolves.toBe(sum);
+    expect(readFileSync(dest, 'utf8')).toBe(body);
+    expect(fetchMock.mock.calls.some(([, init]) => init?.headers !== undefined)).toBe(false);
+  });
+
+  it('continues a shorter partial with a range request (control)', async () => {
+    const dest = join(dir, 'obj');
+    writeFileSync(dest, body.slice(0, 6));
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      const range = (init?.headers as Record<string, string> | undefined)?.Range;
+      return Promise.resolve(
+        range ? new Response(body.slice(6), { status: 206 }) : new Response(body)
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(release.downloadResume(URL, dest, sum, body.length)).resolves.toBe(sum);
+    expect(readFileSync(dest, 'utf8')).toBe(body);
+  });
+
+  it('writes a plain download with the mode it is given', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('text')));
+    const dest = join(dir, 'licence');
+    await release.download(URL, dest, 0o644);
+    expect(statSync(dest).mode & 0o777).toBe(0o644);
   });
 });

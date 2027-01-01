@@ -1,0 +1,20 @@
+# An alert's tap (runner: seed a pending fix approval, then an explicit VIEW intent with /account/approve/<id>)
+# opens the one-tap approval page; Approve runs a challenge-bound passkey assertion through the test provider.
+appId: com.rediacc.app
+name: alert-opened approval
+---
+- extendedWaitUntil:
+    visible: "Approve a fix plan"
+    timeout: 120000
+- extendedWaitUntil:
+    visible: "Approve"
+    timeout: 60000
+- assertVisible: "Decline"
+- tapOn: "Approve"
+- extendedWaitUntil:
+    visible: "Use your saved passkey for Rediacc"
+    timeout: 30000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Approved by .* \\(passkey\\)\\."
+    timeout: 60000

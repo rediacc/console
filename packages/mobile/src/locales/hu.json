@@ -1,0 +1,21 @@
+{
+  "title": "Válasszon kiszolgálót",
+  "explain": "Válassza ki azt a Rediacc-kiszolgálót, amelyen ez a fiók található. Példa: a Rediaccot saját maga üzemeltető cég ezt adja meg: https://rediacc.example.com.",
+  "cloudHeading": "Rediacc-felhő",
+  "savedHeading": "Mentett kiszolgálók",
+  "customHeading": "Másik kiszolgáló",
+  "customLabel": "Kiszolgáló címe",
+  "connect": "Csatlakozás",
+  "checking": "A kiszolgáló ellenőrzése…",
+  "remove": "Eltávolítás",
+  "errEmpty": "Adja meg a kiszolgáló címét.",
+  "errInvalid": "Ez nem érvényes webcím.",
+  "errInsecure": "A kiszolgálónak https-t kell használnia.",
+  "errUnreachable": "A kiszolgáló nem érhető el. Ellenőrizze a címet és a hálózatot.",
+  "errNotRediacc": "Ezen a címen nem válaszolt Rediacc-kiszolgáló.",
+  "errApiVersion": "A kiszolgálón olyan verzió fut, amelyet az alkalmazás nem támogat. Frissítse az alkalmazást vagy a kiszolgálót.",
+  "offlineTitle": "Nincs kapcsolat",
+  "offlineBody": "A kiszolgálót nem sikerült betölteni. Ellenőrizze a hálózatot, és próbálja újra.",
+  "retry": "Újra",
+  "changeServer": "Másik kiszolgáló választása"
+}

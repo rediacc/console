@@ -42,9 +42,9 @@
  */
 
 import fs from 'node:fs';
-import { COMMAND_TREE_PATH } from '../lib/paths.js';
 import { FREEFORM_ARG_COMMAND_PATHS as SHARED_FREEFORM } from '../lib/cli-exempt-lists.js';
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { COMMAND_TREE_PATH } from '../lib/paths.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 // Commander usage placeholders. A line like `rdc repo [options]` is printing usage, not teaching positional syntax, so it must not be reported.
 const USAGE_PLACEHOLDER_RES = [

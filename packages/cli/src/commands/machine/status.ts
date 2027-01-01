@@ -20,6 +20,7 @@ import {
 import { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import type { RuntimeRepoLicenseStatus } from '../../services/account/license.js';
+import { countedCoverage } from '../../services/backup/backup-coverage-counted.js';
 import {
   type FailedVerifyRepo,
   failedVerifyRepos,
@@ -34,6 +35,7 @@ import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { InfraConfig, MachineConfig } from '../../types/index.js';
 import { ambiguous, notFound } from '../../utils/cli-exit-error.js';
+import { oneOf, rulesOn } from '../../utils/command-rules.js';
 import { extractAutoRoute, extractCustomDomain } from '../../utils/domain-helpers.js';
 import { getOutputFormat, handleError } from '../../utils/errors.js';
 import {
@@ -57,7 +59,11 @@ type RepoNameResolver = (
   serverRepoName?: string
 ) => { name: string; source: RepoNameSource };
 
+import { sayHealthDrift } from '../../services/core/found-problems.js';
 import { setExitCode, writeStderr, writeStdout } from '../../services/core/request-context.js';
+import { lineageFacts, reportLineage, reportStartProblems } from '../lost-fork-marks.js';
+import { reportRunsElsewhere } from '../runs-elsewhere.js';
+import { renderAttention, renderBlockedBackupAlerts } from './status-attention.js';
 
 /** Parse size strings like "71.9G", "180.3G" into GB numbers. */
 function parseSizeToGb(size: string | undefined): number {
@@ -222,6 +228,9 @@ function getSections(
             docker: repo.docker_running ? 'Yes' : 'No',
             running: repo.containers_running ? 'Yes' : 'No',
             autostart: repo.autostart ? 'Yes' : 'No',
+            // A fork's network policy, and whether its mailers, schedulers and workers are held back.
+            network: repo.egress ? `${repo.egress}${repo.egress_default ? ' (default)' : ''}` : '-',
+            heldBack: repo.parked ? 'Yes' : 'No',
             containers: repo.container_count,
             disk: repo.disk_space?.use_percent ?? '-',
             ...repoResourceCells(repo.resources),
@@ -354,36 +363,12 @@ function getSections(
  * renewal is failing but not why, and the why is what decides the next move: a
  * lapsed subscription is a billing problem, a revoked delegation cert is an
  * on-prem problem. The server's `code` is the stable identifier for that, so it
- * rides in the cell; the prose stays in `subscription status -m <machine>`.
+ * rides in the cell; the prose stays in `plan status -m <machine>`.
  */
 function formatRenewalOutcome(renewal: RuntimeRepoLicenseStatus['lastRenewal']): string {
   if (!renewal) return '-';
   if (!renewal.code) return renewal.outcome;
   return `${renewal.outcome}: ${renewal.code}`;
-}
-
-/**
- * Blocked-backup markers, printed under the table as errors.
- *
- * A column alone is not enough for this one. The marker is the only signal that
- * a machine's scheduled backups have silently stopped copying data, and a
- * single cell in a wide table on a machine with thirty repos is exactly where
- * that gets missed.
- */
-function renderBlockedBackupAlerts(licenseDetail: LicenseDetail): void {
-  if (!licenseDetail) return;
-  for (const entry of licenseDetail.values()) {
-    const marker = entry.blockedBackup;
-    if (!marker) continue;
-    outputService.error(
-      t('commands.machine.status.licenseBackupBlocked', {
-        repositoryGuid: entry.repositoryGuid,
-        at: marker.at,
-        reason: marker.reason,
-        message: marker.message,
-      })
-    );
-  }
 }
 
 function getMachineMatch(
@@ -441,6 +426,7 @@ function flattenInfra(infra: InfraConfig): Record<string, unknown> {
     baseDomain: infra.baseDomain ?? '-',
     publicIPv4: infra.publicIPv4 ?? '-',
     publicIPv6: infra.publicIPv6 ?? '-',
+    privateAddress: infra.privateAddress ?? '-',
     tcpPorts: infra.tcpPorts?.join(', ') ?? DEFAULTS.CLOUD.DISPLAY_PLACEHOLDER,
     udpPorts: infra.udpPorts?.join(', ') ?? DEFAULTS.CLOUD.DISPLAY_PLACEHOLDER,
   };
@@ -494,12 +480,19 @@ export function deriveStorageSummary(sys: SystemInfo | undefined): StorageSummar
   const diskFreeGb = parseSizeToGb(sys.disk.available);
   const dsFreeGb = parseSizeToGb(sys.datastore.available);
   const effectiveFreeGb = Math.min(diskFreeGb, dsFreeGb);
+  const limitedBy = dsFreeGb <= diskFreeGb ? 'datastore' : 'disk';
+  const datastorePath = sys.datastore.path ?? NETWORK_DEFAULTS.DATASTORE_PATH;
+  // `rdc datastore` handles additional datastores only, so the way out for the machine's own one is renet on the machine.
+  const remedy =
+    limitedBy === 'datastore'
+      ? `Expand on the machine with: sudo renet datastore expand --path ${datastorePath} --size <size>`
+      : 'The disk itself is nearly full.';
   return {
     effectiveFree: `${effectiveFreeGb.toFixed(1)}G`,
-    limitedBy: dsFreeGb <= diskFreeGb ? 'datastore' : 'disk',
+    limitedBy,
     datastorePool: sys.datastore.total,
-    datastorePath: sys.datastore.path ?? NETWORK_DEFAULTS.DATASTORE_PATH,
-    recommendation: effectiveFreeGb < 10 ? 'Low storage. Expand with: rdc datastore resize' : null,
+    datastorePath,
+    recommendation: effectiveFreeGb < 10 ? `Low storage. ${remedy}` : null,
   };
 }
 
@@ -601,6 +594,12 @@ function renderTableMode(
   printStorageSummary(listResult.system);
 }
 
+/** Every service of an app, as the routes have it (extractAutoRoute): the one of a fork is `*-fork-<tag>.<app>`. */
+function wildcardHost(name: string, isFork: boolean): string {
+  const [app, tag] = name.split(':');
+  return isFork && tag ? `*-fork-${tag}.${app}` : `*.${app}`;
+}
+
 export function buildEnrichedJson(
   listResult: ListResult,
   machineConfig: MachineConfig | undefined,
@@ -623,7 +622,7 @@ export function buildEnrichedJson(
         name_source: source,
         url:
           baseDomain && machineName
-            ? `https://*.${name}.${machineName}.${baseDomain}`
+            ? `https://${wildcardHost(name, repo.is_fork === true)}.${machineName}.${baseDomain}`
             : DEFAULTS.CLOUD.DISPLAY_PLACEHOLDER,
       };
     }),
@@ -677,7 +676,8 @@ async function resolveStatusMachine(name: string | undefined): Promise<string> {
 /**
  * The sections a `machine status` job asks `list-all` for. The licence detail and the stale-binary probe ride
  * the same job as the rest (its `licenses` and `stale-processes` sections), so a filtered run asks for both next
- * to what it was asked for. Undefined is the full listing.
+ * to what it was asked for. Undefined is the full listing, which renet answers with every section except
+ * `storage-health` (about 10 s); `--storage-health` names it, so the hint printed without the flag stays true.
  */
 function requestedSections(sections: string[]): string[] | undefined {
   return sections.length > 0
@@ -725,7 +725,9 @@ async function gatherStatus(
     staleBinary: staleBinariesOf(listResult),
     staleBackups: await fetchStaleBackups(machineName, listResult),
     missedTargets: await fetchMissedTargets(machineName, listResult),
-    failedVerifies: failedVerifyRepos(listResult.backup_coverage),
+    failedVerifies: failedVerifyRepos(
+      await countedCoverage(machineName, listResult.backup_coverage)
+    ),
   };
 }
 
@@ -994,6 +996,12 @@ function statusStepParams(
   };
 }
 
+/** The names that the machine has for its repositories, by GUID. They stand where the config has none. */
+const namesOnMachine = (listResult: ListResult): Record<string, string> =>
+  Object.fromEntries(
+    getRepositories(listResult).flatMap(({ name, repo_name: said }) => (said ? [[name, said]] : []))
+  );
+
 /** The `renderMachineStatus` step: render the listing the `list-all` job produced, as tables or as data. */
 async function renderStatusFromJob(
   machineName: string,
@@ -1002,6 +1010,7 @@ async function renderStatusFromJob(
   options: StatusRenderOptions
 ): Promise<void> {
   const { parseMachineStatus } = await import('../../services/machine/machine-status.js');
+  const { listingWithinLimits } = await import('../../services/machine/listing-within-limits.js');
   const {
     listResult,
     guidMap,
@@ -1011,11 +1020,11 @@ async function renderStatusFromJob(
     staleBackups,
     missedTargets,
     failedVerifies,
-  } = await gatherStatus(machineName, sections, parseMachineStatus(output));
+  } = await gatherStatus(machineName, sections, listingWithinLimits(parseMachineStatus(output)));
 
   const infra = machineConfig?.infra;
   const format = getOutputFormat();
-  const resolve = createGuidResolver(guidMap);
+  const resolve = createGuidResolver({ ...namesOnMachine(listResult), ...guidMap });
   const repoName = createRepoNameResolver(guidMap);
 
   // Folded-in section refinements (06 §6.1): --health-check / --stability-check
@@ -1036,6 +1045,19 @@ async function renderStatusFromJob(
     );
   }
 
+  await reportLineage(getRepositories(listResult).map((r) => lineageFacts(r)));
+
+  reportStartProblems(
+    getRepositories(listResult),
+    (guid, serverName) => repoName(guid, serverName).name
+  );
+  await reportRunsElsewhere(machineName, getRepositories(listResult));
+
+  // --strict: exit non-zero when any container has crossed the health-drift threshold. Lets CI scripts gate deploys on post-deploy convergence without hand-parsing the JSON.
+  // Exit code 2 matches the precedent in machine/health.ts (0 = clean, 1 = warn, 2 = error). Set before the document prints, so its JSON envelope says success:false.
+  const strictDrift = options.strict ? (listResult.health_drift?.entries.length ?? 0) : 0;
+  sayHealthDrift(strictDrift);
+
   if (format === 'table') {
     renderTableMode(
       listResult,
@@ -1046,7 +1068,8 @@ async function renderStatusFromJob(
       licenseDetail,
       machineName
     );
-    renderBlockedBackupAlerts(licenseDetail);
+    renderBlockedBackupAlerts(licenseDetail, resolve);
+    renderAttention(listResult, guidMap, machineName);
     renderStaleness(staleBinary, staleBackups, resolve, failedVerifies, missedTargets);
     renderRunningJobs(listResult.jobs, resolve);
   } else {
@@ -1078,13 +1101,8 @@ async function renderStatusFromJob(
     writeStderr(`\n${t('commands.machine.status.storageHealthHint')}\n`);
   }
 
-  // --strict: exit non-zero when any container has crossed the health-drift threshold. Lets CI scripts gate deploys on post-deploy convergence without hand-parsing the JSON.
-  // Exit code 2 matches the precedent in machine/health.ts (0 = clean,
-  // 1 = warn, 2 = error).
-  if (options.strict && (listResult.health_drift?.entries.length ?? 0) > 0) {
-    const count = listResult.health_drift?.entries.length ?? 0;
-    writeStderr(`\n${t('commands.machine.status.strictDriftDetected', { count })}\n`);
-    setExitCode(2);
+  if (strictDrift > 0) {
+    writeStderr(`\n${t('commands.machine.status.strictDriftDetected', { count: strictDrift })}\n`);
   }
 
   if (options.syncCerts) {
@@ -1167,9 +1185,12 @@ export function registerStatusCommand(machine: Command): void {
         handleError(error);
       }
     });
+
+  // Each of the three decides alone how the call ends.
+  rulesOn(machine, 'status', [oneOf(['health-check', 'stability-check', 'strict'])]);
 }
 
-// Opt-in cert-cache sync after `rdc machine query --sync-certs`. Opt-in because this is a read-only query command today and a network-touching side effect would surprise operators who don't expect it.
+// Opt-in cert-cache sync after `rdc machine status --sync-certs`. Opt-in because this is a read-only query command today and a network-touching side effect would surprise operators who don't expect it.
 async function runOptInCertSync(machineName: string): Promise<void> {
   try {
     const { downloadCertCache } = await import('../../services/account/cert-cache.js');

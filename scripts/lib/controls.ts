@@ -110,6 +110,71 @@ export function summarizeControls(cases: ControlCase[], opts: RunControlsOptions
 }
 
 /**
+ * The case list and the `check(name, ok, detail?)` closure that every hand-written selftest builds its controls with. Returns both so the caller ends in `controlsPass(cases)`. The same four lines opened the selftests of eight gates until check:ci-shape-duplication counted the fourth copy (2026-12-15).
+ */
+export function controlRecorder(): {
+  cases: ControlCase[];
+  check: (name: string, ok: boolean, detail?: string) => void;
+} {
+  const cases: ControlCase[] = [];
+  return {
+    cases,
+    check: (name, ok, detail = '') => {
+      cases.push({ name, ok, detail: detail || undefined });
+    },
+  };
+}
+
+/** Like `controlRecorder`, for a control stated as `check(name, actual, expected)`: it passes when the two JSON-serialize alike and prints both on a FAIL. */
+export function equalityRecorder(): {
+  cases: ControlCase[];
+  check: (name: string, actual: unknown, expected: unknown) => void;
+} {
+  const cases: ControlCase[] = [];
+  return {
+    cases,
+    check: (name, actual, expected) => {
+      cases.push({
+        name,
+        ok: JSON.stringify(actual) === JSON.stringify(expected),
+        detail: `expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`,
+      });
+    },
+  };
+}
+
+/** Run and summarize the cases, and say whether every one passed. */
+export function controlsPass(cases: ControlCase[]): boolean {
+  return summarizeControls(cases) === 0;
+}
+
+/**
+ * Controls that compare a rendered string with the expected one: `[name, got, want]` each, the detail naming both. Three gates
+ * (check-account-i18n-casing, check-account-style-tokens, check-visual-kit) mapped their table this way until
+ * check:ci-shape-duplication counted the third copy (2026-12-16).
+ */
+export function stringCases(cases: readonly (readonly [string, string, string])[]): ControlCase[] {
+  return cases.map(([name, got, want]) => ({
+    name,
+    ok: got === want,
+    detail: `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`,
+  }));
+}
+
+/**
+ * Print the gate's controls heading, run and summarize the cases, and exit 1 when any failed: the step every gate takes before it trusts its own verdict. The three account gates (i18n-key-usage, page-reachability, raw-keys) carried these five lines verbatim until check:ci-shape-duplication counted the third copy (2026-11-29).
+ */
+export function requireControls(
+  heading: string,
+  cases: ControlCase[] | (() => ControlCase[])
+): void {
+  console.log(heading);
+  // A thunk is built after the heading is printed, as the pre-helper code did, so a case list that throws or logs while it is built still follows its heading (review 451831fe.2).
+  if (summarizeControls(typeof cases === 'function' ? cases() : cases) !== 0)
+    refuse('controls failed; the gate cannot be trusted');
+}
+
+/**
  * Refuse: print a diagnostic to stderr and exit 1, never returning.
  *
  * WHY THIS EXISTS. `check:ci-shape-duplication` found the same ~5-line span in three
@@ -219,4 +284,29 @@ export function dispatchSelftest(gate: string, selftest: () => void, detail = ''
   selftest();
   console.log(`${gate}: selftest ok${detail}`);
   return true;
+}
+
+/**
+ * The head of a gate's main() when it has controls and a `--selftest` flag: under the flag, run the controls once and print the ok line (return true so the caller returns before the real scan); otherwise run the controls before the real verdict (return false). The same eight lines sat at the top of check-account-live-state-leases, check-account-no-raw-fetch and check-scenario-replay-coverage until check:ci-shape-duplication counted the third copy (2026-12-07).
+ */
+export function selftestThenControls(
+  gate: string,
+  heading: string,
+  cases: ControlCase[] | (() => ControlCase[])
+): boolean {
+  if (dispatchSelftest(gate, () => requireControls(heading, cases))) return true;
+  requireControls(heading, cases);
+  return false;
+}
+
+/**
+ * The tail of a check or a selftest: print the failure line to stderr and return 1 when `failed` is above zero, otherwise print the ok line and return 0. The same five-line `if (failed) { console.error; return 1 } console.log; return 0` ended check-ai-command-cards, check-package-key-budget and check-shard-manifest-coverage until check:ci-shape-duplication counted the third copy (2026-12-07); the lines differ, the act (say which, then return the exit code) is one.
+ */
+export function verdictRc(failed: number, failLine: string, okLine: string): number {
+  if (failed > 0) {
+    console.error(failLine);
+    return 1;
+  }
+  console.log(okLine);
+  return 0;
 }

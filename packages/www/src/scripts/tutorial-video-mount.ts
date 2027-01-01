@@ -14,9 +14,11 @@
  */
 
 import { createElement } from 'react';
-import { createRoot } from 'react-dom/client';
-import { ensurePlayerStyles } from './tutorial-video-styles';
+import { createRoot, type Root } from 'react-dom/client';
 import type { TutorialSourceSet } from '../components/TutorialVideoPlayer';
+import type { CaptionKit } from '../components/tutorial-video/captions';
+import type { PipMode } from '../utils/picture-in-picture';
+import { ensurePlayerStyles } from './tutorial-video-styles';
 
 /** Resolve once React has actually rendered the <video>, or null if it never does.
  *
@@ -59,6 +61,21 @@ function parseSources(raw: string | undefined): Record<string, SourceSet> | unde
   }
 }
 
+/**
+ * `data-pip`, set only by the video dialogs (the theater, the solution map's modal), to 'off' in Firefox:
+ * utils/picture-in-picture.ts `dialogPipMode`. Anything else, including absent on every inline mount, is 'on'.
+ */
+function pipModeOf(raw: string | undefined): PipMode {
+  return raw === 'off' ? 'off' : 'on';
+}
+
+let captions: CaptionKit | undefined;
+
+/** The help pages hand in what paints the words of their videos (tutorial-video-captions.ts). */
+export function holdCaptions(kit: CaptionKit): void {
+  captions = kit;
+}
+
 export async function mountPlayers(els: HTMLElement[]) {
   const containers = els;
   if (containers.length === 0) return;
@@ -70,6 +87,19 @@ export async function mountPlayers(els: HTMLElement[]) {
   ]);
   for (const el of containers) mountPlayer(el, TutorialVideoPlayer);
 }
+
+const roots = new WeakMap<HTMLElement, Root>();
+
+/** Takes the player down, so that the element can carry another video (the theater's stage on a page with two). */
+export function unmountPlayer(el: HTMLElement): void {
+  roots.get(el)?.unmount();
+  roots.delete(el);
+  delete el.dataset.hydrated;
+}
+
+/** `data-captions`, which only the films carry (utils/film-video.ts). */
+const subtitleStartOf = (value: string | undefined) =>
+  value === 'off' || value === 'below' ? value : 'on';
 
 function mountPlayer(
   el: HTMLElement,
@@ -90,8 +120,10 @@ function mountPlayer(
   // One JSON attribute holding <locale> -> {mp4, poster, vtt, chapters, words}, written
   // by remark-tutorial-embed.ts at build time. A malformed or absent attribute leaves `sources` undefined, and the player then renders without a language picker on the five URLs above -- exactly the behaviour it had before the picker existed.
   const sources = parseSources(el.dataset.sources);
+  const pictureInPicture = pipModeOf(el.dataset.pip);
 
   const root = createRoot(el);
+  roots.set(el, root);
   root.render(
     createElement(TutorialVideoPlayer, {
       src,
@@ -99,10 +131,13 @@ function mountPlayer(
       subtitlesSrc,
       chaptersSrc,
       wordsSrc,
+      captions,
       verticalSrc,
+      subtitles: subtitleStartOf(el.dataset.captions),
       title,
       lang,
       sources,
+      pictureInPicture,
     })
   );
 }

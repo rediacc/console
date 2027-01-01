@@ -1,0 +1,69 @@
+---
+title: "Omrežje in domene"
+description: "Naredite svojo aplikacijo dostopno na internetu z domeno, samodejnim TLS in povratnim posredniškim strežnikom Traefik."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: sl
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: omrežje in domene](/assets/tutorials/tutorial-networking.cast)
+
+# Omrežje in domene
+
+Vaša aplikacija teče, a je še nihče ne doseže. Ta vadnica vam priskrbi pravo domeno, samodejni TLS prek Let's Encrypt in posredniški strežnik Traefik, ki sam odkriva vaše vsebnike. Potrebujete domeno pri Cloudflare in žeton API.
+
+## Štirje koraki
+
+![Žeton, nastavitev, prenos, uvedba](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Pridobite** žeton API za Cloudflare.
+2. **Nastavite** infrastrukturo v `rdc`.
+3. **Prenesite** jo na svoj strežnik.
+4. **Uvedite** posredniški strežnik.
+
+## 1. korak: žeton API za Cloudflare
+
+V nadzorni plošči Cloudflare pojdite na **My Profile → API Tokens** in ustvarite žeton z dovoljenjem **Zone DNS Edit**. Kopirajte vrednost žetona. Videli jo boste samo enkrat.
+
+## 2. korak: nastavite infrastrukturo
+
+Sporočite `rdc` svoj javni IP, osnovno domeno, e-poštni naslov za potrdila in žeton. `--cert-email` in `--cf-dns-token` si delijo vsi vaši stroji, zato ju nastavite samo enkrat.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## 3. korak: prenesite na strežnik
+
+<TutorialStep number={3} />
+
+S tem se zapisi DNS v Cloudflare ustvarijo samodejno, na strežniku pa se pripravi konfiguracija posredniškega strežnika.
+
+## 4. korak: uvedite posredniški strežnik
+
+Sam posredniški strežnik še ne teče. Uvedite ga iz vgrajene predloge `proxy` v majhnem repozitoriju z imenom `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+To je vse. Traefik zdaj teče. Vaša aplikacija je dostopna na:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik vaše vsebnike odkriva vsakih 5 sekund. Potrdila TLS samodejno prihajajo iz Let's Encrypt. Ročna nastavitev posredniškega strežnika ni potrebna.
+
+---
+
+Naprej: [Produkcijski način](/sl/docs/tutorial-production-mode).

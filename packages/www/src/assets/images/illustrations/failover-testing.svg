@@ -17,17 +17,17 @@
     <line x1="586" y1="114" x2="544" y2="156"/>
   </g>
   <!-- Failover path, alive -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="5">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="5">
     <path d="M270 250 Q380 330 452 302"/>
     <path d="M428 288 L460 298 L442 324"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <rect x="490" y="240" width="150" height="110" rx="12"/>
     <line x1="518" y1="275" x2="612" y2="275"/>
     <line x1="518" y1="310" x2="612" y2="310"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="660" cy="240" r="28" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="660" cy="240" r="28" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M647 240 L657 250 L675 230" stroke-width="4"/>
   </g>
 </svg>

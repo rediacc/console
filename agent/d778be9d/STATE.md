@@ -1,19 +1,23 @@
-## SESSION d778be9d 2026-11-21T01:49:24Z
+## SESSION d778be9d 2026-12-25T16:57:37Z
 
-# STATE d778be9d (2026-11-21 ~02:10Z, operator AWAY)
+Branch 1121-1, draft PR #607. PUSHED tip 2700fb48f7d7 (07:14Z); about 200 commits unpushed. OPERATOR AWAY since 25 Dec 15:54Z: no questions, decide or park (list B/for-the-operator-2.md, 16 points; it is the first reply on their return); Chrome allowed for tests. B/ = .ci/cache/pause/d778be9d. Details in the last blocks of B/resume.md.
 
 ## Next action
-1. #4889018a ci:quick is running on HEAD (log /tmp/m/ciquick-$(cat /tmp/m/cq-head).log, under `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile dockerhub-read -- npm run ci:quick`). vm:check VERIFIED (tree 0a53db708ac6, no trigger change since). If green (only carried ops-health): commit STATE.md, then push submodules first (`git -C private/renet push origin 1104-1`, `git -C private/account push origin 1104-1`), then the console, each with TURBO_PUSH_REASON='red-fix: PR 605 second batch ...'. Then watch CI (`.ci/scripts/ci/ci-trace.py --wait --ref 1104-1`, background). CI on bc15e97ef was red on lane durations (fixed 30ef78966), external dependency freshness and Go: check after the push.
-2. After the push: hostinger machine setup for the new renet (#3fb926f3; `./rdc.sh --config eu-bench machine setup hostinger`, never schedule/bind via eu-bench), then `./rdc.sh --config eu-bench job dismiss j18e9d571387a5f57-f357bb66 j18e9870c5f4555b7-f0eb4666 j18e97c60b9f0bdc0-595bd8d1`, fork check (H2 item #c21c78d4 text), re-up erpnext:cve-test fork (#d10eb861).
-3. Open follow-ups: #7001e5e1 CI Docker Hub username; #afe591e3 submodule review trigger; #f0ec2956 real-provider flake; #fd9bd5d1 release refused line; #38dd34cf template image upgrades (22 held to 2026-12-18, operator may veto); LT9 switch-over and LT10 live proof (PLAN-two-track-merge-dev).
+1. READ B/ciquick-62.log (full check of 8046304986, began 17:05Z; never trust the exit code of the start script), map and repair every red, repeat if code changed; only check:ci-ops-health may stay.
+2. Then drills with --commit (template /tmp/gp/new/after59.tpl) and `bash /tmp/gp/new/push.sh <tested sha>`.
+3. Tell partners the minute the check ends (site-build slot) and "still tip" after green; tell ai the sha after the bench eu deploy (account, portal, command service, MCP; tree must stand still) and make a small bench machine for its live proof; NO reapply of acme.
+4. Pick account 222aa739f (reader yes), run its suite.
+5. After the push: GitHub-keys series (35 commits + follow-ups), needs the operator's one-time Cloudflare key.
+
+## Running elsewhere
+cyber: VM trial of the network cure; seven repairs of seal and takeover, then push over a newer copy, last binary, long proof (CONFIDENTIAL). ai: step one of the vault key repair (CONFIDENTIAL, B/security-vault-seal.md), then deleting over MCP (S2), first config in the portal, cheaper first question. partners: 31 languages, Terms clause, texts without internal names, migrations 0245-0332. Writer a4b78fb5a8ddcbf21: release images by digest.
+
+## Decided by the operator today
+Same paid Anthropic key in production; pull-request check reads the preview account; Terms 13 clause; prose without internal names before the release, `renet compose` stays; release waits for approvals over MCP.
 
 ## Big pieces
-- PR #605 (1104-1): first batch pushed bc15e97ef and released us/asia edge (record release-records/v3.0.1/edge/run-20261120T235244Z-f40975a9.json); second batch (~70 commits: renet fork labels/auto-grow/policy flag, 62 account review fixes, H2/H3 CLI, J1/J3b templates and pins, Java4Shell commits of session 98cec5a6, pin bumps, Docker Hub cache) waits on this ci:quick.
-
-## Overnight
-- Landed: LT1-LT8, LT11-LT19 (ticked 199aa53cd), H1-H4, J1, J3b, RF-A/C/G/P, RV, GR, Docker Hub cache bd4330ba7.
-- Decided (rule 2): 22 outdated template images held to 2026-12-18 (veto: delete those lines in .ci/policy/.pins-upgrade-blocklist); auto-grow stays opt-in; bench us/asia redeployed to apply root grants.
-- Parked [?]: none.
+- Rehearsal of migrations 0123..tip on copies of the three production databases, then 5.0.0 with the operator's go, before 2027-01-23 (#e5ec8801). AI pause FIRST, ai-costs clean-up green, command service before account server.
+- hostinger: always REDIACC_NO_PROVISION=1; no resize, merge, migrate, up --all, no push of an original over a copy. vmcheck-base must be rebuilt before vm:check. Never neutralise a guard outside a cage.
 
 ## Owed ticks
-- 4a4bd934.2 review mark (#review-mark verb gap tracked); LT9/LT10.
+5fa4dd31, 703efdd4, a262967d, 08e91b2d, 4056d10b; boxes MO1-MO4 of PLAN-mcp-outside-ai.md after the check; reopen K-L1 K-L2 (#00990c25), LP-bench (#4b166680).

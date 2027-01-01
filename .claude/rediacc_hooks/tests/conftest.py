@@ -4,6 +4,8 @@ A fixture imported into a module and then taken as a parameter of the same name 
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from rediacc_hooks.tests.test_wl_report_inbox import Scratch
@@ -40,3 +42,22 @@ def _no_ambient_git_config(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(empty))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.delenv("GIT_CONFIG_COUNT", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _no_ambient_away_flag(tmp_path_factory, monkeypatch):
+    """The `/r-afk` flag the suite reads is an absent scratch file, never the live one.
+
+    `block_away_questions` refuses every question while the checkout's away flag stands, so an operator who ran `/r-afk` turned `test_hooks_boundary`'s pre-ask witnesses red (2026-11-26: "chain pre-ask: no static case or neutral payload passes the chain"). The guard's own cases pin `WL_AWAY_STATE` in their worlds and still override this."""
+    monkeypatch.setenv(
+        "WL_AWAY_STATE", str(tmp_path_factory.getbasetemp() / "away-flag-absent.json")
+    )
+
+
+@pytest.fixture(autouse=True)
+def _fresh_stop_budget():
+    """The stop budget starts with the first segment of a process, one stop each. A test worker lives longer than that budget, and a segment past it is skipped without a word, so every test gets a budget of its own."""
+    registry = sys.modules.get("wl_stopregistry")
+    if registry is not None:
+        registry._BUDGET["t0"] = None
+        registry.UNFINISHED.clear()

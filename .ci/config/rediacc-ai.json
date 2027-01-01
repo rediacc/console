@@ -1,0 +1,37 @@
+{
+  "$comment": [
+    "The switch of Rediacc AI (the AI that Rediacc provides and meters in credits) on every production server: the three shared account Workers and each Enterprise company's own. Benches and bench companies are always on.",
+    "`production` is what their configs carry as the var REDIACC_AI, `off` or `on`; workers/account/wrangler.{eu,us,asia}.toml must say the same, and a company's config is generated with it. The credit ledger refuses every call while the var is anything but `on` (packages/shared/src/ai-credits/switch.ts).",
+    "`contracts_in_place` must say, before `production` may be `on`, that the data contracts with the model companies are confirmed: the date, who confirmed it and which contracts, as `YYYY-MM-DD <who>: <which contracts>`. Empty means they are not. rediacc_ci.deploy.proxy_configs refuses the config otherwise, and also while the consent text is not the final one.",
+    "`log_cleanup_seen` must say, before `production` may be `on`, that the nightly deletion of old entries in the AI gateways' logs (a cron of the ai-costs Workers) was seen green in every region, as `YYYY-MM-DD <who>: seen green in eu, us and asia`, in exactly these words. Empty means it was not. ops-health cannot say it: it judges a source from its first report on. `production_since` is the day `production` went from off to on, as `YYYY-MM-DD`; the clean-up must have been seen within the 7 days before it. Neither line ages afterwards. Whoever switches off and on again writes both anew.",
+    "`stopped_calls` says how far the nightly cost check trusts the gateway's log for a call whose reader left before the provider's final counts: `trust` lowers the booking to the log's cost, `floor` lets it stand (private/account/src/services/ai-reconcile.service.ts `StoppedCalls`). Every production config carries it as the var AI_STOPPED_CALLS. Empty means nobody has decided, and `production` may not be `on` then: the decision waits for the measurement on the bench, whose configs always say `trust`.",
+    "`consent_texts` lists each version of the consent text (AI_CONSENT_VERSION in packages/shared/src/ai-credits/consent.ts) with the sha256 of all its languages, which the test beside that file computes, and `final`: empty until the operator has called it final, else the date, who confirmed that this is the final text and what, as `YYYY-MM-DD <who>: <what>`. A changed text is a new version: add an entry, never edit one."
+  ],
+  "production": "off",
+  "production_since": "",
+  "contracts_in_place": "2026-12-25 operator: Anthropic Commercial Terms section C with the DPA, Cloudflare Self-Serve Agreement 6.1 with the DPA, in force by their terms",
+  "log_cleanup_seen": "",
+  "stopped_calls": "",
+  "consent_texts": {
+    "1": {
+      "sha256": "7dc18525cbadaccfc21a1416529d78030ecf4503de615d0744da2522aae25dfc",
+      "final": ""
+    },
+    "2": {
+      "sha256": "e8fc84cebd600f6cd4490141e6825a08eae74561ead1d7a0be4bf3a288bb2645",
+      "final": ""
+    },
+    "3": {
+      "sha256": "9cbb6d3e0ca65397a380cb992d47ce256fd903fc84ec6c095cef7bc689fe8333",
+      "final": "2026-12-25 operator: consent text version 3 is the final text"
+    },
+    "4": {
+      "sha256": "8617631236538e9c55c52d90269fd1ac61e5364eb4f1fe20d1c9af8c4e2f4090",
+      "final": "2026-12-25 operator: consent text version 4 is the final text"
+    },
+    "5": {
+      "sha256": "d594ce03fd0953770eb9c2b7dc60da6ae4a7b730f6a02df286ab45b5fe74d9fe",
+      "final": "2026-12-26 operator: consent text version 5 is the final text"
+    }
+  }
+}

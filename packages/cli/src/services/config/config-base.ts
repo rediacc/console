@@ -1,16 +1,55 @@
-import type { Placement } from '@rediacc/shared/config-schema';
+import { type Placement, usesKeyring } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
+import type { SealKdf } from '../../adapters/config-seal-key.js';
 import type { RemoteConfigAdapter } from '../../adapters/remote-config-adapter.js';
-import type { RdcConfig } from '../../types/index.js';
+import type { RdcConfig, RepositoryConfig } from '../../types/index.js';
 import { hasRemoteConfig } from '../../types/index.js';
-import {
-  detectSystemLanguage,
-  getSupportedLanguages as getSupportedLanguagesList,
-  isLanguageSupported as isLanguageSupportedCheck,
-  normalizeLanguage,
-} from '../core/context-language.js';
-import { getEffectiveConfigName, setConfigNameOverride } from './config-name.js';
+import { newPasswordRecord, rememberMasterPassword } from '../core/master-password.js';
+import { getEffectiveConfigName, rdcCommand, setConfigNameOverride } from './config-name.js';
 import type { ResourceState } from './resource-state.js';
+import { rememberFamilies } from './short-name.js';
+
+/**
+ * `config` with its master password set to `record` (a kdf and a v2 verifier) or removed
+ * (`undefined`); a keyring key, when the config has one, stays part of the seal.
+ */
+function withMasterPassword(
+  config: RdcConfig,
+  record: { kdf: SealKdf; verifier: string } | undefined
+): RdcConfig {
+  const keyring = usesKeyring(config.encryption?.mode);
+  const credentials = { ...(config.credentials ?? {}) };
+  if (record) {
+    credentials.masterPasswordVerifier = record.verifier;
+    return {
+      ...config,
+      credentials,
+      encryption: {
+        ...config.encryption,
+        mode: keyring ? 'keyring+master-password' : 'master-password',
+        kdf: record.kdf,
+      },
+    };
+  }
+  delete credentials.masterPasswordVerifier;
+  const encryption = { ...config.encryption };
+  delete encryption.kdf;
+  return {
+    ...config,
+    credentials,
+    encryption: { ...encryption, mode: keyring ? 'keyring' : 'plaintext' },
+  };
+}
+
+type MovedFrom = RepositoryConfig['movedFrom'];
+
+/** What a member keeps of `from` with its new place. A move that goes on has begun when the first attempt did. */
+function movedFromNow(had: MovedFrom, placement: Placement, from: string | undefined): MovedFrom {
+  if (from !== undefined && had?.machine !== from) {
+    return { machine: from, at: new Date().toISOString() };
+  }
+  return 'machine' in placement && placement.machine === had?.machine ? undefined : had;
+}
 
 /**
  * Service for managing CLI config files.
@@ -99,21 +138,37 @@ export class ConfigServiceBase {
    * config is active.
    *
    * Writes `placement` onto EVERY flat `family:*` record: the flat-view
-   * decompose is first-wins (resource-state.ts groupFlatRepos), so editing only
+   * decompose is first-wins (flat-repositories.ts groupFlatRepos), so editing only
    * one record would be order-dependent and could silently drop the change.
+   *
+   * `from` is the machine that a move takes the family away from. Each member keeps it until its own move is confirmed
+   * ({@link forgetMovedFrom}). A family that is placed on that machine again has come back.
    */
-  async setRepositoryPlacement(family: string, placement: Placement): Promise<void> {
+  async setRepositoryPlacement(family: string, placement: Placement, from?: string): Promise<void> {
     const state = await this.getResourceState();
     const repos = state.getRepositories();
     let matched = false;
     for (const [key, cfg] of Object.entries(repos)) {
       const colon = key.indexOf(':');
       if ((colon === -1 ? key : key.slice(0, colon)) === family) {
-        repos[key] = { ...cfg, placement };
+        repos[key] = { ...cfg, placement, movedFrom: movedFromNow(cfg.movedFrom, placement, from) };
         matched = true;
       }
     }
     if (!matched) throw new Error(`Repository "${family}" not found`);
+    await state.setRepositories(repos);
+  }
+
+  /** The move of these repositories, by their GUIDs, is confirmed: nothing is left to ask the old machine. */
+  async forgetMovedFrom(guids: readonly string[]): Promise<void> {
+    const state = await this.getResourceState();
+    const repos = state.getRepositories();
+    const wanted = new Set(guids.map((guid) => guid.toLowerCase()));
+    const done = Object.entries(repos).filter(
+      ([, { movedFrom, repositoryGuid }]) => movedFrom && wanted.has(repositoryGuid.toLowerCase())
+    );
+    if (done.length === 0) return;
+    for (const [key, cfg] of done) repos[key] = { ...cfg, movedFrom: undefined };
     await state.setRepositories(repos);
   }
 
@@ -141,6 +196,12 @@ export class ConfigServiceBase {
    * When a remote pointer is present, transparently fetches from the server.
    */
   async getCurrent(): Promise<RdcConfig | null> {
+    const config = await this.readCurrent();
+    rememberFamilies(config?.resources?.repositories);
+    return config;
+  }
+
+  private async readCurrent(): Promise<RdcConfig | null> {
     // Return cached remote config if already loaded this session
     if (this._remoteConfig) return this._remoteConfig;
 
@@ -188,9 +249,8 @@ export class ConfigServiceBase {
   private async loadRemote(localConfig: RdcConfig, configName: string): Promise<RdcConfig> {
     const adapter = await this.getRemoteAdapter(localConfig, configName);
     const { RemoteUnreachableError } = await import('../../adapters/remote-config-adapter.js');
-    const { formatStaleCacheWarning, pullOrPurge, writeRemoteCache } = await import(
-      './remote-cache.js'
-    );
+    const { formatStaleCacheWarning, isUnusableOldCopy, pullOrPurge, writeRemoteCache } =
+      await import('./remote-cache.js');
     const { outputService } = await import('../core/output.js');
     const { t } = await import('../../i18n/index.js');
 
@@ -206,12 +266,16 @@ export class ConfigServiceBase {
       const cached = await configFileStorage.loadDecrypted(configName);
       const cachedRemote = cached.remote;
       if (cachedRemote?.cachedVersion === undefined) {
-        // Pre-cache bare pointer: nothing safe to serve.
+        // A bare pointer, or a copy whose version is not known: nothing safe to serve.
+        const named = {
+          server: error.apiUrl,
+          config: configName,
+          cmd: rdcCommand('vault refresh', configName),
+        };
         throw new Error(
-          t('commands.config.remote.offlineNoCache', {
-            server: error.apiUrl,
-            config: configName,
-          }),
+          isUnusableOldCopy(cachedRemote)
+            ? t('commands.vault.offlineOldCopy', named)
+            : t('commands.vault.offlineNoCache', named),
           { cause: error }
         );
       }
@@ -249,7 +313,7 @@ export class ConfigServiceBase {
 
   /**
    * The adapter every read and write of the active config goes through, for a command that talks
-   * to its store directly (`config remote versions`, `config remote restore`). Null when the
+   * to its store directly (`vault versions`, `vault restore`). Null when the
    * active config is not a remote config.
    */
   async getActiveRemoteAdapter(): Promise<RemoteConfigAdapter | null> {
@@ -303,19 +367,34 @@ export class ConfigServiceBase {
   // Credential Helpers
   // ============================================================================
 
-  async getMasterPassword(): Promise<string | null> {
-    const config = await this.getCurrent();
-    return config?.credentials?.masterPasswordVerifier ?? null;
+  /** The device-local master-password verifier of config `name` (the active one by default), or null. */
+  async getMasterPasswordVerifier(name = this.getEffectiveConfigName()): Promise<string | null> {
+    if (!(await configFileStorage.exists(name))) return null;
+    const config = await configFileStorage.load(name);
+    return config.credentials?.masterPasswordVerifier ?? null;
   }
 
-  async setMasterPassword(password: string): Promise<void> {
-    const name = this.getEffectiveConfigName();
-    const exists = await configFileStorage.exists(name);
-    if (!exists) return;
-    await configFileStorage.update(name, (cfg) => ({
-      ...cfg,
-      credentials: { ...(cfg.credentials ?? {}), masterPasswordVerifier: password },
-    }));
+  /**
+   * Set or change (`password` given) or remove (`null`) the master password of config `name`, in
+   * one locked write that re-seals every field (PLAN-config-sealed-local.md D8). A new password gets
+   * a fresh 600k kdf salt and a v2 verifier, and is remembered for that verifier so the write seals
+   * under it; the old password, when there is one, opens the current fields first. Modes:
+   * `plaintext` <-> `master-password`, `keyring` <-> `keyring+master-password`. Returns the written
+   * at-rest config, or undefined when there is no such config file. Refusals (local remove without
+   * confirmation, a set over an existing password) belong to the command.
+   */
+  async setMasterPassword(
+    password: string | null,
+    name = this.getEffectiveConfigName()
+  ): Promise<RdcConfig | undefined> {
+    if (!(await configFileStorage.exists(name))) return undefined;
+    let record: { kdf: SealKdf; verifier: string } | undefined;
+    if (password !== null) {
+      const { id } = await configFileStorage.load(name);
+      record = await newPasswordRecord(id, password);
+      rememberMasterPassword(id, record.verifier, password);
+    }
+    return configFileStorage.update(name, (cfg) => withMasterPassword(cfg, record));
   }
 
   async getUserEmail(): Promise<string | null> {
@@ -325,7 +404,7 @@ export class ConfigServiceBase {
 
   /**
    * The active config's LOCAL file, never a pull; undefined when it is missing or unreadable. For the
-   * account/preference reads the startup hook, telemetry context and `subscription login` make before
+   * account/preference reads the startup hook, telemetry context and `auth login` make before
    * any command runs: a pull there made a remote config whose token needed renewing fail every command,
    * the login that renews it included (2026-09-26). The cache carries the last pulled values.
    */
@@ -440,27 +519,13 @@ export class ConfigServiceBase {
 
   // --- Language Settings ---
 
-  async getLanguage(): Promise<string> {
-    if (process.env.REDIACC_LANG) return normalizeLanguage(process.env.REDIACC_LANG);
-    // The local file, never a pull (see readLocalFile): the preAction hook calls this before every command.
-    const local = await this.readLocalFile();
-    if (local?.defaults?.language) return local.defaults.language;
-    return detectSystemLanguage();
-  }
-
-  async setLanguage(language: string): Promise<void> {
-    await this.updateSyncedSection((cfg) => ({
-      ...cfg,
-      defaults: { ...(cfg.defaults ?? {}), language: normalizeLanguage(language) },
-    }));
-  }
-
-  isLanguageSupported(lang: string): boolean {
-    return isLanguageSupportedCheck(lang);
-  }
-
-  getSupportedLanguages(): string[] {
-    return getSupportedLanguagesList();
+  /**
+   * The saved language as it was typed, undefined when none is saved. It chooses only the language of the consent texts,
+   * and chooseConsentLanguage (../core/context-language.ts) holds the order it is asked in.
+   * The local file, never a pull (see readLocalFile): the preAction hook calls this before every command.
+   */
+  async getLanguage(): Promise<string | undefined> {
+    return (await this.readLocalFile())?.defaults?.language;
   }
 
   async applyDefaults<T extends object>(

@@ -9,8 +9,9 @@ import {
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 
-export function registerCreditsCommand(program: Command): void {
-  program
+/** `rdc legal credits`: the third-party components bundled with the CLI. */
+export function registerCreditsCommand(legal: Command, program: Command): void {
+  legal
     .command('credits')
     .summary(t('commands.credits.descriptionShort'))
     .description(t('commands.credits.description'))

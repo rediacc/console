@@ -1,0 +1,11 @@
+// PLAN-settings-ui-gates.md SU8b, ruling R1 (agent/programs/settings-ui/02-decisions.md): a native `<input type="checkbox">` in the account portal outside components/ui/** is a duplicated primitive. Matches the `type` attribute whose value CONTAINS a checkbox literal in any quote or brace form, on ANY element, deliberately wider than `<input>`: a conditional such as `<input type={multi ? 'checkbox' : 'radio'}>` renders a native checkbox, and a wrapper such as `<Input type="checkbox">` does too, so both are refused. Measured 2026-12-11 over the 805 .tsx files under private/account/web/src: all 35 such attributes sit on `<input>` (34 literal, 1 conditional in components/ai/chat/QuestionCard.tsx), so the width costs no false positive today; a non-checkbox `type` (`radio`, `button`) is silent. .ci/scripts/quality/lint-rule-liveness.mjs pins each case. The attribute value text the plugin sees starts at `=`, hence the leading `.*`. Scoped in biome.json to private/account/web/src/** minus components/ui/** and tests; the still-unmigrated files are listed there as exclusions with their BLOCKER: reason in docs/agent-reference/suppressions.md, and the settings-ui migration batches drain that list.
+language js
+
+jsx_attribute($name, $value) where {
+    $name <: r"^type$",
+    $value <: r".*[\"'`]checkbox[\"'`].*",
+    register_diagnostic(
+        span = $value,
+        message = "Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting."
+    )
+}

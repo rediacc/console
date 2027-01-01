@@ -158,7 +158,7 @@
 }
 
 .sidebar-base .sidebar-link.active:hover {
-  background-color: var(--color-text);
+  background-color: var(--link-active-bg);
   text-decoration: none;
 }
 

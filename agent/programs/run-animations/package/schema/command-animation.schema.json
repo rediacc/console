@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "command-animation.schema.json",
+  "title": "Per-command run animation spec",
+  "type": "object",
+  "required": ["command", "status", "family", "priority", "destructive"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "command": { "type": "string", "minLength": 1 },
+    "aliases": { "type": "array", "items": { "type": "string" } },
+    "status": { "enum": ["predicted", "verified", "implemented", "excluded"] },
+    "reason": { "type": "string", "description": "Required when status is excluded" },
+    "family": { "enum": ["cow-clone", "transfer", "history", "lifecycle", "traffic", "storage", "backup-vault", "machine-lifecycle", "health-check", "access", "destructive", "inspect"] },
+    "priority": { "enum": ["P1", "P2", "P3"] },
+    "destructive": { "type": "boolean" },
+    "preview": { "enum": ["none", "destructive", "cross-machine"] },
+    "cancel": { "enum": ["none", "backend-abort"] },
+    "retry": { "enum": ["whole-command", "resume", "none"] },
+    "summary": { "type": "string" },
+    "animationIdea": { "type": "string" },
+    "docs": { "type": "string" },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "internal"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "internal": { "type": "array", "items": { "type": "string" } },
+          "beats": { "type": "array", "items": { "type": "string" } },
+          "progress": { "enum": ["none", "bytes", "items"] }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["from"],
+        "properties": {
+          "from": { "enum": ["args", "output", "event", "machine-state", "config"] },
+          "path": { "type": "string" },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "endStates": {
+      "type": "object",
+      "properties": {
+        "succeeded": { "type": ["object", "null"] },
+        "failed": { "type": ["object", "null"] },
+        "cancelled": { "type": ["object", "null"] }
+      }
+    },
+    "task": { "type": "object" },
+    "decisions": { "type": "array", "items": { "type": "object", "required": ["id", "choice", "why"], "properties": { "id": { "type": "string" }, "choice": { "type": "string" }, "why": { "type": "string" } } } },
+    "backendGaps": { "type": "array", "items": { "type": "string" } },
+    "source": { "type": "object", "properties": { "files": { "type": "array", "items": { "type": "string" } } } },
+    "tests": { "type": "object", "properties": { "fixtures": { "type": "array", "items": { "type": "string" } }, "snapshots": { "type": "array", "items": { "type": "string" } } } },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

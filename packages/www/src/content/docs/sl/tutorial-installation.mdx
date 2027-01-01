@@ -1,0 +1,58 @@
+---
+title: "Namestitev"
+description: "Z enim ukazom namestite CLI rdc na svoj prenosnik in ga preverite z rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: sl
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: namestitev](/assets/tutorials/tutorial-installation.cast)
+
+# Namestitev
+
+Namestitev `rdc` ima tri korake: odprite stran za namestitev, izberite svoj operacijski sistem in ukaz prilepite v terminal. Vse skupaj običajno traja minuto ali dve.
+
+## Trije koraki
+
+![Pregled treh korakov](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Odprite [stran za namestitev](/sl/install).
+2. Izberite svoj operacijski sistem.
+3. Kopirajte ukaz za namestitev in ga prilepite v terminal.
+
+## 1. korak: namestite CLI
+
+<TutorialStep number={1} />
+
+Stran za namestitev vam pripravi pravi ukaz. V sistemu Windows (PowerShell) je ustrezni ukaz v eni vrstici:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## 2. korak: preverite namestitev
+
+<TutorialStep number={2} />
+
+Zaženite `rdc doctor`, ki preveri Node, SSH in preostale odvisnosti `rdc` ter poroča o morebitnih pomanjkljivostih.
+
+## Zakaj `rdc` teče na vašem prenosniku
+
+![rdc na vašem prenosniku, agent Rediacc na strežniku](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` je CLI na vašem prenosniku. Na strežniku teče agent Rediacc, ki ga `rdc` namesti in upravlja prek SSH. Na strežnik se vam nikoli ni treba ročno prijaviti prek SSH. To opravi `rdc`. Tak je model: eno orodje na vašem računalniku, na strežniku pa vam ni treba ničesar neposredno upravljati.
+
+Pripravo strežnika obravnavamo v naslednjih dveh vadnicah. Je zahtevnejša od namestitve CLI, a jo opravite samo enkrat za vsak stroj.
+
+Vsaka vadnica je samostojna: pripravi stroj, konfiguracijo in repozitorije, ki jih uporablja, in nič, kar pusti ena vadnica, se ne prenese v naslednjo.
+
+---
+
+Naprej: [Nastavitev ključa SSH](/sl/docs/tutorial-ssh-keys).

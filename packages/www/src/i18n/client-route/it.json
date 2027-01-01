@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Disdire i contratti qui",
+        "intro": "Qui può disdire un piano a pagamento senza accedere. Il piano resta attivo fino alla fine del periodo già pagato. Riceve subito un’e-mail con data e ora.",
+        "button": "Disdire ora",
+        "declaration": "Disdico il contratto indicato di seguito.",
+        "doneTitle": "La sua disdetta è arrivata",
+        "otherAsk": "Ha ordinato come privato negli ultimi 14 giorni?"
+      },
+      "withdraw": {
+        "title": "Recedere dal contratto",
+        "intro": "Se ha ordinato come privato, può recedere entro 14 giorni senza indicare un motivo. Se l’ultimo giorno cade nel fine settimana o in un giorno festivo, vale il giorno lavorativo successivo. Riceve subito un’e-mail con data e ora.",
+        "button": "Confermare il recesso",
+        "declaration": "Recedo dal contratto indicato di seguito.",
+        "doneTitle": "Il suo recesso è arrivato",
+        "otherAsk": "Vuole terminare un piano attivo da più tempo?"
+      },
+      "fields": {
+        "name": "Nome",
+        "accountEmail": "Indirizzo e-mail del suo account",
+        "contractRef": "Numero di fattura o di contratto (facoltativo)",
+        "cause": "Tipo di disdetta",
+        "reason": "Motivo",
+        "when": "Fine del contratto",
+        "day": "Giorno",
+        "receiptEmail": "Altro indirizzo e-mail per la conferma (facoltativo)"
+      },
+      "hints": {
+        "accountEmail": "Ci serve per trovare il suo contratto.",
+        "contractRef": "È sulla fattura. Troviamo il contratto anche senza.",
+        "receiptEmail": "Altrimenti la conferma va all’indirizzo del suo account."
+      },
+      "cause": {
+        "ordinary": "Disdetta ordinaria",
+        "forCause": "Disdetta per giusta causa"
+      },
+      "when": {
+        "earliest": "Il prima possibile",
+        "day": "In un giorno preciso"
+      },
+      "sending": "Invio in corso...",
+      "errors": {
+        "required": "Inserisca il suo nome e l’indirizzo e-mail del suo account.",
+        "day": "Scelga il giorno.",
+        "failed": "Non è arrivata. Riprovi oppure ci scriva un’e-mail."
+      },
+      "done": {
+        "mail": "Le abbiamo inviato una conferma via e-mail. Può anche salvarla qui.",
+        "noMail": "L’abbiamo ricevuta, ma l’e-mail non è ancora partita. Salvi la conferma qui.",
+        "save": "Salva la conferma",
+        "received": "Ricevuta il",
+        "reference": "Riferimento",
+        "next": "Il proprietario dell’account riceve anche un’e-mail con un pulsante che esegue subito la richiesta. Se il pulsante non viene usato, se ne occupa uno di noi. In entrambi i casi la sua dichiarazione vale dall’ora indicata sopra."
+      },
+      "byMail": "Può anche scriverci:"
+    },
     "downloads": {
       "meta": {
         "title": "Scarica Rediacc CLI per tutte le piattaforme | Rediacc",
@@ -49,11 +105,30 @@
         "title": "Istruzioni di installazione",
         "cli": "CLI: scarica il file per il tuo sistema. Su Linux/macOS, apri un terminale ed esegui 'chmod +x filename' per renderlo eseguibile. Poi spostalo in /usr/local/bin."
       },
+      "closedPlaces": "Questo software contiene crittografia. Il diritto dell'Unione Europea ne vieta la fornitura a Russia, Bielorussia e Corea del Nord e l'uso in quei Paesi. Lì non vengono rilasciate licenze.",
       "requirements": {
         "title": "Requisiti di sistema",
         "windows": "Windows 10 o successivo (64 bit)",
         "macos": "macOS 11 (Big Sur) o successivo",
         "linux": "Distribuzione Linux moderna con glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Build di test non firmate",
+        "description": "Build di test dell'app mobile Rediacc, generate dall'ultimo ramo main. Non sono firmate e non sono ancora su App Store o Google Play, quindi è bene confrontare il checksum SHA-256 prima di installarle.",
+        "checksum": "Checksum SHA-256",
+        "pending": "Non ancora pubblicato",
+        "androidApk": {
+          "name": "APK di debug per Android",
+          "note": "Si installa direttamente su uno smartphone Android o su un emulatore."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (non firmato)",
+          "note": "Il formato richiesto da Google Play. Per i test si usa con bundletool."
+        },
+        "iosSimulator": {
+          "name": "Build per il simulatore iOS",
+          "note": "Un file .app compresso per il simulatore di Xcode. Non funziona su iPhone."
+        }
       }
     },
     "install": {

@@ -158,7 +158,7 @@ Readings: the documented "1 per second" limit binds concurrent writers (47% 429s
 |---|---|---|---|---|---|
 | 1 | Delete expired pins and config tokens by hand | 29.6 MB in `account-db-eu` today | done, bookmarks above | none / S | done already |
 | 2 | Fix `sweepExpired`: one `DELETE ... WHERE expires_at < ?` with `returning`, for pins, leases and sessions | keeps pins at 24 h (prevents unbounded growth) | ordinary deploy; regression test must count bound parameters, since local SQLite allows 32,766 | low / S | done, 523fe43 |
-| 3 | Nightly sweep of expired `config_tokens`, `refresh_tokens`, `magic_links`, `elevated_sessions`, `two_factor_challenges`, `passkey_challenges`, `reauth_tokens`, `password_resets`, `config_cek_handoffs` in `runRetentionSweeps` | config_tokens otherwise unbounded; ~111 KB/tenant cap | ordinary deploy | low / S | PLAN-d1-scaling T1 (the sweep), W1 (cron wiring) |
+| 3 | Nightly sweep of expired `config_tokens`, `refresh_tokens`, `magic_links`, `elevated_sessions`, `two_factor_challenges`, `passkey_challenges`, `reauth_tokens`, `password_resets` in `runRetentionSweeps` | config_tokens otherwise unbounded; ~111 KB/tenant cap | ordinary deploy | low / S | PLAN-d1-scaling T1 (the sweep), W1 (cron wiring) |
 | 4 | Trim Stripe `invoice.*` / `checkout.*` event data to ids and amounts | ~4.5 KB per event | new events only; old rows age out | low / S | PLAN-d1-scaling K1 |
 | 5 | Wire `logWithinBudget` or a rate-limit binding on audit ingest and config requests | bounds the misconfigured tenant (105k writes/day) | flag, then enforce | medium / M | PLAN-d1-scaling G1 (Q6 ruled) |
 | 6 | Move telemetry types out of `event_log`; shorten audit window | 14 MB to ~0.3 MB per tenant; 1.4 TB to ~30 GB | dual-write one release, switch portal reads, stop D1 writes, let the purge drain | medium / M | PLAN-d1-scaling A1, W2, A2, A3 (Q2 ruled) |
@@ -203,6 +203,82 @@ Even at ~200 KB/tenant a regional D1 holds ~50,000 tenants. Options, not designe
 ## Operator rulings
 
 The Phase C questions were answered, and PLAN-d1-scaling carries the work. Q1: no pins, the reap protects a lineage while a lease or session is in use. Q2: telemetry types move to Analytics Engine. Q3: the nightly sweep only, with no config-token predecessor delete. Q4: config envelopes go to R2 per version, keeping 9 months and at least 100 versions. Q5: compact `backup_waiting_chunks` rows. Q6: a rate-limit binding caps per-tenant writes. Q7: one D1 per region until the size report alerts. Q8: 10,000 new tenants a month.
+
+## Review entries
+
+Each entry reviews one change against the per-tenant budget in `private/account/CLAUDE.md` (*Schema: per-tenant budget*): 100 KB and 500 writes a day for a typical tenant, 1 MB and 5,000 for a heavy one.
+
+### Review: list-page indexes (2026-11-30, migration 0138)
+
+What changed: `private/account/drizzle/0138_list_page_indexes.sql` gives every list route an index on (owner, sort column, id), so `WHERE <owner> = ? ORDER BY <sort> DESC, id DESC LIMIT n` walks one index from the first matching row and stops at the page. Before it, each list read every row of the tenant through the single-column owner index and sorted them in a temporary B-tree, and D1 bills each of those rows read: the 2,000-token API tokens page read 2,000 rows to show 25. The admin lists get (sort column, id), so their page read stops at LIMIT too; their `total` is still a `COUNT` over the table, which stays root-only and global.
+
+Write cost per tenant, by table:
+
+| Table | Indexes before / after | Extra index rows per insert | Write rate per tenant | Extra writes a day, typical / heavy |
+|---|---|---|---|---|
+| `event_log` | 7 / 7: customer, user and timestamp indexes replaced by (customer, timestamp, id), (user, timestamp, id), (timestamp, id) | 0 | 60 / 230 | 0 / 0 |
+| `api_tokens`, `invoices`, `org_invitations`, `delegation_certs`, `config_machine_secrets`, `account_notices`, `partner_applications`, `partner_invitations`, `partner_customers` | unchanged count: the owner index replaced by the composite that starts with it | 0 | | 0 / 0 |
+| `config_agent_grants` | 4 / 5: (store, user) widened to (store, user, created, id), (store, created, id) added | 1 | < 1 grant a day | < 1 / < 5 |
+| `team_memberships`, `partner_members`, `partner_offers`, `partner_eval_licenses`, `partner_certificates`, `deal_registrations` | one (owner, sort, id) added each; deal registrations, eval licences and certificates also get the admin (sort, id) | 1 to 2 | < 1 row a day each | < 2 / < 10 |
+| `subscriptions` | 3 / 5: (org_id) and (created_at, id) | 2 | check-in updates do not touch either column | 0 / 0 after insert |
+| admin-only tables (`partner_profiles`, `offer_quotes`, `exam_questions`, `catalog_versions`, `name_change_requests`, `newsletter_subscribers`, `lead_magnet_downloads`, `security_incidents`) | one (created or issued, id) added each | 1 | global, not per tenant | n/a |
+
+SQLite writes an index row on INSERT and on an UPDATE that changes an indexed column. None of the sort columns changes after insert except `account_notices.updated_at`, whose index already carried it, so the replaced indexes cost nothing and the added ones cost one row per insert on tables that grow by under one row a day per tenant. Storage: a composite entry of two 36-character ids and a 24-character ISO stamp is about 100 B; at the findings-table row counts that is under 5 KB per typical tenant, inside the 100 KB budget.
+
+Read effect: rows read for a default list page drop from every row of the owner to `limit + 1`, because the plan walks the composite index in order and stops at the limit (EXPLAIN QUERY PLAN on the planted 2,000-row tables shows the index SEARCH and no sort step; it reports the access path, not a row count). `tests/integration/list-pagination.test.ts` and `tests/integration/admin-list-pagination.test.ts` assert each list's default page plan: no SCAN of any table, no SEARCH by an automatic index, no temporary B-tree for ORDER BY; before the migration the same assertion failed on all 11 customer routes and on 25 admin and partner routes. Two plans are admitted with a reason: the customer eval-licence list sorts the org's own trial rows after an indexed SEARCH (its filter is the subscription's org, a column of the joined table), and the admin feedback groups sort by an aggregate.
+
+Not covered: a sort the client picks other than the default (for example API tokens by name) still sorts the owner's rows in a temporary B-tree; an index per sortable column would multiply write cost for a rarely used order.
+
+### Review: the last unbounded list reads (2026-11-30, migration 0139)
+
+What changed: four portal reads that returned every row of the tenant now read one page or an aggregate.
+
+- `GET /portal/security/sessions` reads at most 100 refresh-token rows and 100 CLI logins of the user, newest first, through `refresh_tokens(user_id, created_at, token_hash)` (replacing the `user_id` index) and the new `api_tokens(created_by_user_id, created_at, id)`, and answers `total` from two `COUNT`s.
+- `GET /portal/org/members` is a keyset page through the new `org_memberships(org_id, joined_at, id)`.
+- `GET /portal/backup-storage` sums the lineage rows per store in one `GROUP BY` and returns no lineage row; `GET /portal/backup-storage/lineages` pages them through the new `backup_lineage_usage(subscription_id, updated_at, id)`. The GUID filter binds one JSON parameter however many GUIDs it names, so the 100-parameter limit never applies.
+- `GET /portal/subscription` computes the licence summary once instead of twice, cuts its list to 100 entries (the ones that need action first) with the counts still over every repository, and reads only licence events through `event_log(subscription_id, type, timestamp, id)` (replacing the `subscription_id` index).
+
+Write cost: `api_tokens` gains one index row per insert, about 32 inserts a day for a heavy tenant once executor tokens count, so under 40 index writes a day. `org_memberships` gains one per member added, under one a day. `backup_lineage_usage` gains one per insert and one per update, because `updated_at` moves on each backup and GC pass: 5 to 10 updates a day per lineage, 50 a day for the typical tenant's five lineages and about 120 for the heavy tenant's twelve. The two replaced indexes cost nothing extra. Total: under 100 extra writes a day typical and under 200 heavy, inside the 500 and 5,000 budgets. Storage: about 100 B per index entry, under 10 KB per typical tenant.
+
+Read effect: the sessions dialog of a user with 2,000 CLI logins read 2,000 token rows; it now reads at most 100 of each kind plus two index counts. The summary still reads every licence event of the subscription to find each repository's newest state; making it proportional to the repository count needs a per-repository state row maintained on issue, renewal and retirement, which is a design change of its own.
+
+### Review: the sealed arguments column of `console_runs` (2026-12-03, migration 0198)
+
+What changed: `console_runs` gains `args_sealed` (text) and `args_cek_generation` (integer). The first event of a run (`seq` 0) stores the run's masked arguments sealed under the run's tail key, and no later event rewrites them (`private/account/src/services/console-run.service.ts`). The 30-day `console_runs` purge removes them with the row, so growth has the same ceiling as before.
+
+Write cost: none added. The arguments ride the insert the first event already makes, so a run writes the same number of rows (one insert, then one update per later event) and the same three index entries (`console_runs` primary key, `idx_console_runs_org_started`, `idx_console_runs_started`); neither index covers the new columns.
+
+Storage per run: the plaintext object is at most `RUN_ARGS_MAX_BYTES` (1 KiB), and a larger one is stored truncated. The sealed form adds the `rra1.` marker, a 12 B iv and a 16 B tag under base64, so at most `RUN_ARGS_MAX_SEALED_CHARS` (1,409) characters, plus an integer for the generation: about 1.4 KiB a run, and 0 for a run without arguments.
+
+Per-row figure: a maximal row (every text column at its bound, a 12 KiB sealed tail, a 1.4 KiB arguments seal, 64 steps of 80-character names with every optional field set) measures 33,923 B as stored, and this review states 36 KiB as the per-row ceiling. `tests/integration/console-runs-row-budget.test.ts` stores that row and fails above the ceiling. The arguments are 4% of it; the steps and the tail dominate.
+
+Against the budgets, with the ceiling as the worst case for every run:
+
+| Tenant | Budget | Runs a day, 30 days kept | Rows stored | Arguments alone | Maximal rows (ceiling) |
+|---|---|---|---|---|---|
+| Typical | 100 KB, 500 writes a day | 5 | 150 | 150 x 1.4 KiB = 210 KiB | 5.3 MiB, over the budget |
+| Heavy | 1 MB, 5,000 writes a day | 50 | 1,500 | 1,500 x 1.4 KiB = 2.1 MiB | 53 MiB, over the budget |
+
+Readings: the run rates (5 and 50 a day) are assumptions of this review, not measured figures. At the full 1 KiB cap on every run the arguments alone exceed both storage budgets (210 KiB against 100 KB, 2.1 MiB against 1 MB). The arguments of a real run are a few names and masked values, about 0.4 KiB sealed as an estimate, which puts them at about 60 KiB for the typical tenant and 0.6 MiB for the heavy one, inside both budgets. The steps and the tail, not the arguments, are what push a table of maximal rows past either budget; that was already so before this column. The first lever, if the size report alerts, is the retention window (30 days to 14), then fewer steps kept per run.
+
+### Review: the team check lease and the change-only findings batch (2026-12-01, migration 0149)
+
+What changed: `private/account/drizzle/0149_agentic_ops.sql` adds `team_check_settings` and `team_check_leases` (one row per team each) and `ops_findings`, and `private/account/src/services/babysit/babysit.service.ts` writes them. One browser tab per team holds the lease and runs the deterministic checks at the team's interval (`off`, `15m`, `30m`, `1h` or `4h`), posting each run's findings as codes, severities and subject hashes.
+
+Write cost per team, by path:
+
+| Path | When it writes | Rows written per write | Writes a day per team, worst case |
+|---|---|---|---|
+| Lease renewal (`claim`) | the holding tab polls every `LEASE_RENEW_EVERY_S` (60 s) and writes only once less than `LEASE_RENEW_BELOW_MS` (5 of the 10 minutes) remain; a tab that does not hold the lease matches no row and writes nothing | 1 (the only index, `org_id`, never changes) | at most 288 (one per 5 minutes) per open holding tab, 0 with no tab open or the interval off |
+| Run stamp (`recordBatch`) | once per run, `last_run_at` on the lease row | 1 | 96 at `15m`, 48 at `30m`, 24 at `1h`, 6 at `4h` |
+| Findings (`recordBatch`) | only a changed finding: opened, severity changed, resolved or reopened; an unchanged finding writes nothing and keeps its `last_seen_at` | 4 on insert (row, `uq_ops_findings_subject`, `idx_ops_findings_team_state`, `idx_ops_findings_resolved`), 2 to 3 on an update that moves `state` or `resolved_at` | proportional to change, not to run count: a stable estate writes 0 |
+| Settings (`setInterval`) | an admin changing the interval; an unchanged interval, a first `off` included, writes nothing | 1 to 2 | < 1 |
+
+A team checked every 15 minutes with a tab open all day and no change in its estate writes at most 288 + 96 = 384 rows a day. That fits the typical tenant's 500-write budget with one such team, but leaves little room beside the tenant's other writes, and a heavy tenant with ten teams on `15m` and a tab open on each spends about 3,840 of its 5,000. The lease renewal is the larger term and does not depend on the interval, so writing the renewal later (for example only below 2 of the 10 minutes) is the first lever if a tenant nears the budget, at the cost of fewer missed polls before the lease lapses.
+
+Storage: one settings row and one lease row per team, under 300 B each. `ops_findings` keeps one row per (team, source, code, subject hash), reopened in place, at about 300 B plus three index entries of about 100 B each; a run carries at most `MAX_BATCH_FINDINGS` (200) findings, so the live set is bounded, but resolved rows of subjects that never return (removed containers) are never deleted, so the table grows with estate churn. A retention sweep of rows resolved longer than `RESOLVED_VISIBLE_MS` (7 days) ago is the open item.
+
+Read effect: a run reads the live rows of the sources it checked plus any row of an incoming subject; the Automated list reads every unresolved row of the team and at most `LIST_LIMIT` (100) resolved ones, both through `idx_ops_findings_team_state` and the subject index.
 
 ## Phase C: questions
 

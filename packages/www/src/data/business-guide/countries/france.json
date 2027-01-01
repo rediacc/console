@@ -1,0 +1,105 @@
+{
+  "code": "FR",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Guichet unique des formalités des entreprises",
+      "url": "https://formalites.entreprises.gouv.fr/"
+    },
+    {
+      "name": "impots.gouv.fr",
+      "url": "https://www.impots.gouv.fr/accueil"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You must register your business (immatriculation), also if you run it next to a job.",
+        "The simplified form for one person is the micro-business (micro-entreprise)."
+      ],
+      "links": [
+        {
+          "name": "Comment devenir micro-entrepreneur ?",
+          "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23961"
+        },
+        {
+          "name": "Urssaf : L'essentiel du statut",
+          "url": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/lessentiel-du-statut.html"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register online at the one-stop portal for business formalities (Guichet unique).",
+        "You need an identity document, proof of address and a signed statement about criminal convictions."
+      ],
+      "links": [
+        {
+          "name": "Comment devenir micro-entrepreneur ?",
+          "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23961"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "Registering a micro-business is free (December 2026).",
+        "Only commercial agents (agents commerciaux) pay a fee, which is 23.21 euros."
+      ],
+      "links": [
+        {
+          "name": "Comment devenir micro-entrepreneur ?",
+          "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23961"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "The micro-business tax rules apply to services up to a yearly turnover of 83,600 euros (2026).",
+        "The tax office deducts a fixed share for costs, and you pay income tax on the rest.",
+        "You charge no VAT on services if your turnover last year was not above 37,500 euros.",
+        "Even then, you need a VAT number for business with companies in other EU countries."
+      ],
+      "links": [
+        {
+          "name": "Taxation of a micro-entrepreneur",
+          "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F36244?lang=en"
+        },
+        {
+          "name": "VAT applicable to trade in services within the European Union",
+          "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F37527?lang=en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You must be an adult, and special conditions apply to citizens of non-EU countries.",
+        "A full-time work contract can forbid a second activity.",
+        "Public officials need permission from their superior before they start.",
+        "Unemployment benefit can continue in part under certain conditions."
+      ],
+      "links": [
+        {
+          "name": "Urssaf : L'essentiel du statut",
+          "url": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/lessentiel-du-statut.html"
+        },
+        {
+          "name": "How to combine employee and micro-entrepreneur status?",
+          "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264?lang=en"
+        },
+        {
+          "name": "How to combine the status of public official and micro-entrepreneur?",
+          "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F36610?lang=en"
+        },
+        {
+          "name": "Urssaf : Questions fréquentes",
+          "url": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/une-question/questions-frequentes.html"
+        }
+      ]
+    }
+  }
+}

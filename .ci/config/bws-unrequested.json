@@ -36,6 +36,10 @@
     "entry reds instead of sitting there looking considered."
   ],
   "exemptions": {
+    "MODEL_ED25519_PRIVATE_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The detector model signing key (private/renet/cmd/modelsign), read only through the `model-signing` profile of secret-supply.json by an operator or the future bundle upload job. No workflow requests it and no GitHub secret of that name exists."
+    },
     "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_EDGE": {
       "kind": "no-github-twin",
       "reason": "The retired edge backup pair (token cf-r2-backup-edge, agent/plans/PLAN-product-domain-rename.md). Since the rename one shared Worker set per region takes the _STABLE pair, so no workflow or profile requests it, and check:ci-backup-credential-isolation refuses one that does. It stays mapped until the token is revoked and the vault entry deleted (rename L11)."
@@ -108,13 +112,13 @@
       "kind": "no-github-twin",
       "reason": "The local DEV keypair and session secrets, seeded 2026-09-24 from the retired account env file with read-back MATCH (agent/plans/PLAN-account-env-to-bws.md T11, Q1). Bound by `bws_env exec --profile account-dev|backup-plane|deploy-bench-eu` (.ci/config/secret-supply.json consumers); no workflow requests it, because CI's drills leg mints throwaway keys instead."
     },
-    "AWS_IAM_ADMIN_ACCESS_KEY_ID": {
+    "AWS_OPS_ACCESS_KEY_ID": {
       "kind": "no-github-twin",
-      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in ci-shared (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
+      "reason": "Least-privilege IAM user rediacc-ops-automation, minted 2026-11-24 to replace the account root keys (finding #5455c28d). Bound by bws_env exec --profile rotation|deploy-bench-<region>|enterprise-mint; no workflow requests it."
     },
-    "AWS_IAM_ADMIN_SECRET_ACCESS_KEY": {
+    "AWS_OPS_SECRET_ACCESS_KEY": {
       "kind": "no-github-twin",
-      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in ci-shared (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
+      "reason": "Least-privilege IAM user rediacc-ops-automation, minted 2026-11-24 to replace the account root keys (finding #5455c28d). Bound by bws_env exec --profile rotation|deploy-bench-<region>|enterprise-mint; no workflow requests it."
     },
     "AWS_SES_ACCESS_KEY_ID_BENCH": {
       "kind": "no-github-twin",
@@ -138,11 +142,11 @@
     },
     "CF_EMAIL": {
       "kind": "no-github-twin",
-      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in ci-shared (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
+      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in the store now named `release` (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
     },
     "CF_GLOBAL_API_KEY": {
       "kind": "no-github-twin",
-      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in ci-shared (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
+      "reason": "Admin credential seeded 2026-09-24 on the operator's choice to keep it in the store now named `release` (agent/plans/PLAN-account-env-to-bws.md Q2). Read only by the local secret-rotation tool, never by a workflow."
     },
     "CLOUDFLARE_R2_MIGRATION_ACCESS_KEY_ID": {
       "kind": "no-github-twin",
@@ -163,6 +167,78 @@
     "GITHUB_APP_CLIENT_SECRET": {
       "kind": "no-github-twin",
       "reason": "no OAuth or web flow exists in console, account, renet or elite; CI authenticates as the App with its private key. Stored so the App's credential set lives in one place."
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
     },
     "OBS_OTLP_CREDENTIALS": {
       "kind": "no-github-twin",
@@ -192,21 +268,17 @@
       "kind": "no-github-twin",
       "reason": "Observability reader, stored 2026-10-13 on the operator's ruling that `rotation check` always compares against the live host and that the machine's existing key is reused. The `user@host[:port]` the reader connects to; not a credential. Bound by `bws_env exec --profile rotation|deploy-bench-eu` for the local `./run.sh rotation check` (private/account/scripts/rotation/lib/observability-reader.ts); no workflow runs that check."
     },
-    "OPS_ALERT_EMAILS": {
-      "kind": "no-github-twin",
-      "reason": "The ops-health alerter's recipients (PLAN-health-checks-local), bound only by `bws_env exec --profile ops-health` for the local rediacc_ci.ops.deploy_ops_health, which pushes it to the ops-health Worker as a secret. No workflow sends mail with it."
-    },
     "OTEL_ENDPOINT": {
       "kind": "no-github-twin",
       "reason": "A constant endpoint (the OTLP collector URL), seeded 2026-09-24 from private/account/.env for PLAN-env-to-bitwarden-v2 box 27 so local .env hydration reads the vault; no workflow sends telemetry through it, so no call site requests it."
     },
     "R2_PUBLIC_DATA_ACCESS_KEY_ID": {
       "kind": "no-github-twin",
-      "reason": "The bucket-scoped rediacc-public-data upload key (PLAN-health-checks-local O2), bound only by `bws_env exec --profile public-data` for the one-off archive upload and verification from hostinger. No workflow uploads public data."
+      "reason": "The bucket-scoped public-data bucket upload key (PLAN-health-checks-local O2), bound only by `bws_env exec --profile public-data` for the one-off archive upload and verification from hostinger. No workflow uploads public data."
     },
     "R2_PUBLIC_DATA_SECRET_ACCESS_KEY": {
       "kind": "no-github-twin",
-      "reason": "The secret half of the rediacc-public-data upload key (PLAN-health-checks-local O2), bound only by `bws_env exec --profile public-data`. No workflow uploads public data."
+      "reason": "The secret half of the public-data bucket upload key (PLAN-health-checks-local O2), bound only by `bws_env exec --profile public-data`. No workflow uploads public data."
     },
     "RELEASE_GPG_REVOCATION_CERT": {
       "kind": "no-github-twin",
@@ -234,23 +306,23 @@
     },
     "STRIPE_PUBLISHABLE_KEY": {
       "kind": "no-github-twin",
-      "reason": "public by design and there is no client-side Stripe integration at all -- payment is server-created hosted Checkout, so no publishable key ever reaches a browser."
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
     },
     "STRIPE_SANDBOX_PUBLISHABLE_KEY": {
       "kind": "no-github-twin",
-      "reason": "public by design; same reasoning as the live publishable key."
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
     },
     "STRIPE_SANDBOX_WEBHOOK_SECRET_ID": {
       "kind": "no-github-twin",
-      "reason": "an endpoint identifier, and a useless one: setup-sandbox.ts:76-125 destroys and re-mints the preview endpoint on every run."
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
     },
     "STRIPE_WEBHOOK_SECRET": {
       "kind": "no-github-twin",
-      "reason": "unsuffixed leftover holding the EU endpoint's value; deploys use the regional entries. The name is a homograph across three namespaces -- never find-and-replace across it."
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
     },
     "STRIPE_WEBHOOK_SECRET_ID": {
       "kind": "no-github-twin",
-      "reason": "an endpoint identifier, not a credential."
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
     },
     "ROOT_API_TOKEN_EU": {
       "kind": "no-github-twin",
@@ -308,13 +380,13 @@
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) run only locally through `bws_env exec --profile live-console`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
-    "LIVE_CONSOLE_STORE_PASSWORD": {
+    "LIVE_CONSOLE_RECOVERY_CODE": {
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) run only locally through `bws_env exec --profile live-console`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
     "LIVE_CONSOLE_PROBE_SSH_KEY": {
       "kind": "no-github-twin",
-      "reason": "The SSH probe key for the live console machine, kept in the vault for rotation and revocation only. No profile binds it and no workflow or probe reads it, so no GitHub secret of that name exists to shadow."
+      "reason": "The SSH probe key for the live console machine, read only by rediacc_ci.ops.live_console_store through `bws_env exec --profile live-console-seed`, which writes it into the encrypted configs of the two bench test organizations (their copy was lost in a repair of 2026-12-20, worklist #5f544542). It stays on the machine by the operator rulings ASKED:2026-10-28T11:31Z and 2026-11-07. No workflow and no probe reads it, so no GitHub secret of that name exists to shadow."
     },
     "LIVE_CONSOLE_EDGE_EU_D1_DATABASE": {
       "kind": "no-github-twin",
@@ -344,7 +416,7 @@
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) against edge-eu run only locally through `bws_env exec --profile live-console-edge-eu`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
-    "LIVE_CONSOLE_EDGE_EU_STORE_PASSWORD": {
+    "LIVE_CONSOLE_EDGE_EU_RECOVERY_CODE": {
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) against edge-eu run only locally through `bws_env exec --profile live-console-edge-eu`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
@@ -376,7 +448,7 @@
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) against edge-us run only locally through `bws_env exec --profile live-console-edge-us`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
-    "LIVE_CONSOLE_EDGE_US_STORE_PASSWORD": {
+    "LIVE_CONSOLE_EDGE_US_RECOVERY_CODE": {
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) against edge-us run only locally through `bws_env exec --profile live-console-edge-us`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
@@ -408,17 +480,13 @@
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) against edge-asia run only locally through `bws_env exec --profile live-console-edge-asia`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
-    "LIVE_CONSOLE_EDGE_ASIA_STORE_PASSWORD": {
+    "LIVE_CONSOLE_EDGE_ASIA_RECOVERY_CODE": {
       "kind": "no-github-twin",
       "reason": "The live console probes (private/account/e2e/tests/27-console/27-91-live-two-orgs.test.ts, 27-90-live-executor.test.ts) against edge-asia run only locally through `bws_env exec --profile live-console-edge-asia`; no workflow runs them yet, so no GitHub secret of that name exists to shadow."
     },
     "BENCH_ROOT_TOTP_SEED_EU": {
       "kind": "no-github-twin",
       "reason": "The base32 TOTP seed of the bench root account, read only by rediacc_ci.ops.login_bench under `bws_env exec --profile bench-login-eu`, which derives the six-digit code in memory (rediacc_ci.ops.totp). Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow."
-    },
-    "BENCH_STORE_MASTER_PASSWORD_EU": {
-      "kind": "no-github-twin",
-      "reason": "The master password of the bench remote config store, read only by rediacc_ci.ops.login_bench under `bws_env exec --profile bench-login-eu` for `config remote enable --master-password`. Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow."
     },
     "LIVE_CONSOLE_EDGE_US_ORG_C_EMAIL": {
       "kind": "no-github-twin",
@@ -442,7 +510,7 @@
     },
     "HOSTINGER_REPO_CREDENTIALS_ESCROW": {
       "kind": "no-github-twin",
-      "reason": "The escrow of hostinger's repository credentials outside bench (agent/plans/PLAN-hostinger-to-bench.md Design 6): one JSON object, repository name to {repositoryGuid, credential} per tag. Bound only by `bws_env exec --profile hostinger-escrow` (.ci/config/secret-supply.json) from an operator workstation, written from eu-bench's hostinger tags and read back for a restore; no workflow requests it."
+      "reason": "The escrow of hostinger's repository credentials outside bench (agent/plans/PLAN-hostinger-to-bench.md Design 6): one JSON object, `<repository>:<tag>` to {repositoryGuid, credential}. Bound only by the `hostinger-escrow` profile (.ci/config/secret-supply.json) from an operator workstation, written and compared by rediacc_ci.ops.repo_credential_escrow, which refuses an agent, and read back for a restore; no workflow requests it."
     },
     "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_BENCH_US": {
       "kind": "no-github-twin",
@@ -492,13 +560,261 @@
       "kind": "no-github-twin",
       "reason": "The base32 TOTP seed of the bench root account, read only by rediacc_ci.ops.login_bench under `bws_env exec --profile bench-login-asia`, which derives the six-digit code in memory (rediacc_ci.ops.totp). Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow. This is the asia region's own copy (PLAN-multi-region-bench), bound by that region's bench profile."
     },
-    "BENCH_STORE_MASTER_PASSWORD_US": {
+    "STRIPE_SANDBOX_SECRET_KEY": {
       "kind": "no-github-twin",
-      "reason": "The master password of the bench remote config store, read only by rediacc_ci.ops.login_bench under `bws_env exec --profile bench-login-us` for `config remote enable --master-password`. Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow. This is the us region's own copy (PLAN-multi-region-bench), bound by that region's bench profile."
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
     },
-    "BENCH_STORE_MASTER_PASSWORD_ASIA": {
+    "STRIPE_SANDBOX_WEBHOOK_SECRET": {
       "kind": "no-github-twin",
-      "reason": "The master password of the bench remote config store, read only by rediacc_ci.ops.login_bench under `bws_env exec --profile bench-login-asia` for `config remote enable --master-password`. Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow. This is the asia region's own copy (PLAN-multi-region-bench), bound by that region's bench profile."
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
+    },
+    "STRIPE_SECRET_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
+    },
+    "STRIPE_WEBHOOK_SECRET_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
+    },
+    "STRIPE_WEBHOOK_SECRET_EU": {
+      "kind": "no-github-twin",
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
+    },
+    "STRIPE_WEBHOOK_SECRET_US": {
+      "kind": "no-github-twin",
+      "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
+    },
+    "BENCH_GRANT_MEMBER_EMAIL_EU": {
+      "kind": "no-github-twin",
+      "reason": "The email of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_EMAIL; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "BENCH_GRANT_MEMBER_PASSWORD_EU": {
+      "kind": "no-github-twin",
+      "reason": "The password of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_PASSWORD; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "BENCH_GRANT_MEMBER_TOTP_SEED_EU": {
+      "kind": "no-github-twin",
+      "reason": "The two-factor seed of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_TOTP_SEED; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "BENCH_GRANT_MEMBER_RECOVERY_CODE_EU": {
+      "kind": "no-github-twin",
+      "reason": "The config store recovery code of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_RECOVERY_CODE; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_EMAIL": {
+      "kind": "no-github-twin",
+      "reason": "The email of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_PASSWORD": {
+      "kind": "no-github-twin",
+      "reason": "The password of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_TOTP_SECRET": {
+      "kind": "no-github-twin",
+      "reason": "The two-factor secret of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_RECOVERY_CODE": {
+      "kind": "no-github-twin",
+      "reason": "The config store recovery code of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_EMAIL": {
+      "kind": "no-github-twin",
+      "reason": "The email of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_PASSWORD": {
+      "kind": "no-github-twin",
+      "reason": "The password of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_TOTP_SECRET": {
+      "kind": "no-github-twin",
+      "reason": "The two-factor secret of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_RECOVERY_CODE": {
+      "kind": "no-github-twin",
+      "reason": "The config store recovery code of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "BENCH_STORE_RECOVERY_CODE_EU": {
+      "kind": "no-github-twin",
+      "reason": "The eu bench config store's recovery code, read by agents through the bench-login-eu profile (secret-supply.json binds it as BENCH_STORE_RECOVERY_CODE); no workflow fetches it."
+    },
+    "REDIACC_MACHINE_SECRET": {
+      "kind": "no-github-twin",
+      "reason": "The one `RM1-` machine secret every agent config-store enrollment uses (operator ruling ASKED:2026-11-24T13:43Z: one shared machine secret for every config), read by rediacc_ci.ops.login_bench and rediacc_ci.ops.region_smoke through the bench-login-<region> and region-smoke-bench-eu profiles and handed to `rdc vault enable --machine-secret <id>` only in the child environment. Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow."
+    },
+    "REDIACC_MACHINE_SECRET_ID_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "The id the eu bench account server gave its mint of the shared machine secret (operator ruling ASKED:2026-11-24T13:43Z: one shared machine secret for every config), scoped to the eu-bench config; bound as REDIACC_MACHINE_SECRET_ID by bench-login-eu and as REDIACC_SMOKE_MACHINE_SECRET_ID by region-smoke-bench-eu. No workflow fetches it."
+    },
+    "REDIACC_MACHINE_SECRET_ID_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "The id the us bench account server gave its mint of the shared machine secret (operator ruling ASKED:2026-11-24T13:43Z: one shared machine secret for every config), scoped to the us-bench config; bound as REDIACC_MACHINE_SECRET_ID by bench-login-us. No workflow fetches it."
+    },
+    "REDIACC_MACHINE_SECRET_ID_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "The id the asia bench account server gave its mint of the shared machine secret (operator ruling ASKED:2026-11-24T13:43Z: one shared machine secret for every config), scoped to the asia-bench config; bound as REDIACC_MACHINE_SECRET_ID by bench-login-asia. No workflow fetches it."
+    },
+    "BENCH_STORE_RECOVERY_CODE_US": {
+      "kind": "no-github-twin",
+      "reason": "The us bench config store's recovery code (the slot added 2026-11-24 before migration 0095 deleted the password slot), read by agents through the bench-login-us profile (secret-supply.json binds it as BENCH_STORE_RECOVERY_CODE) to mint a machine secret; no workflow fetches it."
+    },
+    "BENCH_STORE_RECOVERY_CODE_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "The asia bench config store's recovery code (the slot added 2026-11-24 before migration 0095 deleted the password slot), read by agents through the bench-login-asia profile (secret-supply.json binds it as BENCH_STORE_RECOVERY_CODE) to mint a machine secret; no workflow fetches it."
+    },
+    "ANTHROPIC_API_KEY_BENCH": {
+      "kind": "no-github-twin",
+      "reason": "The bench orgs' Anthropic API key (operator order 2026-11-29), read by agents through the optional binding of the three bench-login-<region> profiles in secret-supply.json, where rediacc_ci.ops.bench_ai_provider seeds it into the bench config's AI provider, and through deploy-proxy-bench-eu, where rediacc_ci.deploy.deploy_proxy uploads it to the bench proxy Worker. No workflow fetches it and no GitHub secret of that name exists."
+    },
+    "BENCH_WIPE_R2_ACCESS_KEY_ID": {
+      "kind": "no-github-twin",
+      "reason": "The wipe-only R2 key id (rotation slug cf-r2-bench-wipe) that rediacc_ci.ops.reset_bench signs the bench bucket listing and deletes with, read through the reset-bench-eu profile of secret-supply.json; no workflow fetches it."
+    },
+    "BENCH_WIPE_R2_SECRET_ACCESS_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The secret half of the wipe-only R2 pair (rotation slug cf-r2-bench-wipe), read by rediacc_ci.ops.reset_bench through the reset-bench-eu profile of secret-supply.json; no workflow fetches it."
+    },
+    "MAIL_ALERTS_PASSWORD": {
+      "kind": "no-github-twin",
+      "reason": "The alerts mailbox password written by the mailbox setup (agent/plans/PLAN-email-sender-separation.md H1) for the operator's mail client; no workflow, profile or script reads it."
+    },
+    "MAIL_CONTACT_PASSWORD": {
+      "kind": "no-github-twin",
+      "reason": "The contact mailbox password written by the mailbox setup (agent/plans/PLAN-email-sender-separation.md H1) for the operator's mail client; no workflow, profile or script reads it."
+    },
+    "EXECUTOR_CERT_ROOT_EU": {
+      "kind": "no-github-twin",
+      "reason": "The regional executor-certificate root of the signer Worker (docs/DESIGN-EXECUTOR-SIGNER.md): a signing key that certifies every company executor key, bound only by `bws_env exec --profile deploy-signer` for the local rediacc_ci.deploy.deploy_signer, which pushes it to the signer Worker as a secret (deploy_signer.py reads EXECUTOR_CERT_ROOT_<TARGET>). No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_CERT_ROOT_US": {
+      "kind": "no-github-twin",
+      "reason": "The regional executor-certificate root of the signer Worker (docs/DESIGN-EXECUTOR-SIGNER.md): a signing key that certifies every company executor key, bound only by `bws_env exec --profile deploy-signer` for the local rediacc_ci.deploy.deploy_signer, which pushes it to the signer Worker as a secret (deploy_signer.py reads EXECUTOR_CERT_ROOT_<TARGET>). No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_CERT_ROOT_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "The regional executor-certificate root of the signer Worker (docs/DESIGN-EXECUTOR-SIGNER.md): a signing key that certifies every company executor key, bound only by `bws_env exec --profile deploy-signer` for the local rediacc_ci.deploy.deploy_signer, which pushes it to the signer Worker as a secret (deploy_signer.py reads EXECUTOR_CERT_ROOT_<TARGET>). No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_CERT_ROOT_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "The regional executor-certificate root of the signer Worker (docs/DESIGN-EXECUTOR-SIGNER.md): a signing key that certifies every company executor key, bound only by `bws_env exec --profile deploy-signer` for the local rediacc_ci.deploy.deploy_signer, which pushes it to the signer Worker as a secret (deploy_signer.py reads EXECUTOR_CERT_ROOT_<TARGET>). No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_CERT_ROOT_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "The regional executor-certificate root of the signer Worker (docs/DESIGN-EXECUTOR-SIGNER.md): a signing key that certifies every company executor key, bound only by `bws_env exec --profile deploy-signer` for the local rediacc_ci.deploy.deploy_signer, which pushes it to the signer Worker as a secret (deploy_signer.py reads EXECUTOR_CERT_ROOT_<TARGET>). No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_CERT_ROOT_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "The regional executor-certificate root of the signer Worker (docs/DESIGN-EXECUTOR-SIGNER.md): a signing key that certifies every company executor key, bound only by `bws_env exec --profile deploy-signer` for the local rediacc_ci.deploy.deploy_signer, which pushes it to the signer Worker as a secret (deploy_signer.py reads EXECUTOR_CERT_ROOT_<TARGET>). No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_IDENTITY_KEY_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "The executor identity key pinned for one target in packages/shared/src/config-crypto/executor-identity-keys.ts, bound only by `bws_env exec --profile deploy-proxy` (or deploy-proxy-bench-eu for the bench targets) for the local rediacc_ci.deploy.deploy_proxy, which pushes it to the proxy Worker as EXECUTOR_IDENTITY_KEY. No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_IDENTITY_KEY_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "The executor identity key pinned for one target in packages/shared/src/config-crypto/executor-identity-keys.ts, bound only by `bws_env exec --profile deploy-proxy` (or deploy-proxy-bench-eu for the bench targets) for the local rediacc_ci.deploy.deploy_proxy, which pushes it to the proxy Worker as EXECUTOR_IDENTITY_KEY. No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "EXECUTOR_IDENTITY_KEY_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "The executor identity key pinned for one target in packages/shared/src/config-crypto/executor-identity-keys.ts, bound only by `bws_env exec --profile deploy-proxy` (or deploy-proxy-bench-eu for the bench targets) for the local rediacc_ci.deploy.deploy_proxy, which pushes it to the proxy Worker as EXECUTOR_IDENTITY_KEY. No workflow requests it and no GitHub secret of that name exists, and bws-pr-path.json classes it release-only."
+    },
+    "CLOUDFLARE_JOB_AI_GATEWAY_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile ai-gateway` for the local rediacc_ci.ops.cf_ai_gateway, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_BACKUP_D1_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile backup-d1` for the local rediacc_ci.ops.backup_d1, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_BENCH_ACCESS_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile bench-access` for the local rediacc_ci.ops.bench_access, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_DEPLOY_BENCH_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile deploy-bench-eu|deploy-bench-us|deploy-bench-asia` for the local rediacc_ci.ops.deploy_bench, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_MIRROR_CONFIG_STORE_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile mirror-config-store` for the local rediacc_ci.ops.mirror_config_store, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_NOTIFICATIONS_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile cf-notifications` for the local rediacc_ci.ops.cf_notifications, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_OPS_HEALTH_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile ops-health` for the local rediacc_ci.ops.deploy_ops_health, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_R2_LIFECYCLE_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile r2-lifecycle` for the local rediacc_ci.ops.r2_lifecycle, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_RESET_BENCH_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile reset-bench-eu` for the local rediacc_ci.ops.reset_bench, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "ACCOUNT_ED25519_PRIVATE_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The account signing key, held only by the signer Workers and read through the `deploy-signer`, `release-local`, `account-dev` and `backup-plane` profiles of secret-supply.json by an operator or the local release. No workflow requests it since the www Worker stopped taking it (c2aa93d3a1: only the signers hold it), and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_ACCOUNT_ID_PR_PREVIEW": {
+      "kind": "no-github-twin",
+      "reason": "The preview deploys' Cloudflare credential for the separate preview account, stored in the release project by bws_env put (bfd204bd70). No workflow or profile requests it: the preview jobs in ci.yml and ops-cleanup-preview.yml still fetch CLOUDFLARE_API_TOKEN_PREVIEW, and bws-pr-path.json classes this name release-only so a future pull-request fetch of it is a finding. No GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_API_TOKEN_PR_PREVIEW": {
+      "kind": "no-github-twin",
+      "reason": "The preview deploys' Cloudflare credential for the separate preview account, stored in the release project by bws_env put (bfd204bd70). No workflow or profile requests it: the preview jobs in ci.yml and ops-cleanup-preview.yml still fetch CLOUDFLARE_API_TOKEN_PREVIEW, and bws-pr-path.json classes this name release-only so a future pull-request fetch of it is a finding. No GitHub secret of that name exists."
+    },
+    "REPORT_ED25519_PRIVATE_KEY_BENCH": {
+      "kind": "no-github-twin",
+      "reason": "The bench report signing key (FR12, bfd204bd70), read only through the deploy-bench-eu, deploy-bench-us and deploy-bench-asia profiles of secret-supply.json, which bind it to the generic REPORT_ED25519 name for the account Worker deploy. Bench is not a region, so no SUFFIX expansion builds it, no workflow requests it and no GitHub secret of that name exists."
+    },
+    "REPORT_ED25519_PUBLIC_KEY_BENCH": {
+      "kind": "no-github-twin",
+      "reason": "The bench report signing public key (FR12, bfd204bd70), read only through the deploy-bench-eu, deploy-bench-us and deploy-bench-asia profiles of secret-supply.json, which bind it to the generic REPORT_ED25519 name for the account Worker deploy. Bench is not a region, so no SUFFIX expansion builds it, no workflow requests it and no GitHub secret of that name exists."
+    },
+    "SELLER_BANK_NAME": {
+      "kind": "no-github-twin",
+      "reason": "An invoice bank or footer value of the seller, pushed to the account Workers by the local deploy consumers of secret-supply.json (`release-local`, `account-secrets-*`, `deploy-bench-*`). No workflow requests it and no GitHub secret of that name exists."
+    },
+    "SELLER_BIC": {
+      "kind": "no-github-twin",
+      "reason": "An invoice bank or footer value of the seller, pushed to the account Workers by the local deploy consumers of secret-supply.json (`release-local`, `account-secrets-*`, `deploy-bench-*`). No workflow requests it and no GitHub secret of that name exists."
+    },
+    "SELLER_IBAN": {
+      "kind": "no-github-twin",
+      "reason": "An invoice bank or footer value of the seller, pushed to the account Workers by the local deploy consumers of secret-supply.json (`release-local`, `account-secrets-*`, `deploy-bench-*`). No workflow requests it and no GitHub secret of that name exists."
+    },
+    "SELLER_INVOICE_FOOTER": {
+      "kind": "no-github-twin",
+      "reason": "An invoice bank or footer value of the seller, pushed to the account Workers by the local deploy consumers of secret-supply.json (`release-local`, `account-secrets-*`, `deploy-bench-*`). No workflow requests it and no GitHub secret of that name exists."
+    },
+    "SELLER_PAYEE_NAME": {
+      "kind": "no-github-twin",
+      "reason": "An invoice bank or footer value of the seller, pushed to the account Workers by the local deploy consumers of secret-supply.json (`release-local`, `account-secrets-*`, `deploy-bench-*`). No workflow requests it and no GitHub secret of that name exists."
+    },
+    "ROOT_API_TOKEN_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A root API token of the bench account server, minted and read by rediacc_ci.ops.root_login, which builds the name from the region. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.backup_d1, which uploads sealed exports of the production databases, bound only by `bws_env exec --profile deploy-workers`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_READ_ACCESS_KEY_ID": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.d1_recover, which reads sealed exports of the production databases, bound only by `bws_env exec --profile d1-recover`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "AI_LOG_CLEANUP_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of the ai-costs Workers' nightly clean-up, which can also change the AI gateways and their budgets, bound only by `bws_env exec --profile deploy-ai-costs`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.backup_d1, which uploads sealed exports of the production databases, bound only by `bws_env exec --profile deploy-workers`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_READ_SECRET_ACCESS_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.d1_recover, which reads sealed exports of the production databases, bound only by `bws_env exec --profile d1-recover`. No workflow requests it and no GitHub secret of that name exists."
     }
   },
   "no_fetch_jobs": {}

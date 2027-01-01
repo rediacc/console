@@ -1,0 +1,10 @@
+{
+  "_comment": "The org that owns each bench region's rdc config store (read only; incident 84b38ccf). A user in several orgs is bound to the org of their newest session and the headless CLI login cannot name one, so rediacc_ci.ops.login_bench pins REDIACC_LOGIN_ORG to the org below and refuses to run `vault enable` when api-token-<config>.json records another. A region with no entry pins nothing. Each entry: {org_id (UUID), store_id (the config store prefix), subscription_id}.",
+  "stores": {
+    "eu": {
+      "org_id": "35eb74dc-f9b7-baed-363f-ab09c20f9c71",
+      "store_id": "c7b1e776",
+      "subscription_id": "63284afd-1ede-5011-afc9-1c47f201c6b3"
+    }
+  }
+}

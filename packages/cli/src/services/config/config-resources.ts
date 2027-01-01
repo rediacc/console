@@ -4,11 +4,8 @@
  * All resource access goes through ResourceState, eliminating mode-specific branches.
  */
 
-import { promises as fs } from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
-import type { AccessConfig, RdcState } from '@rediacc/shared/config-schema';
+import type { AccessConfig, Placement, RdcState } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
 import {
@@ -17,8 +14,6 @@ import {
 } from '../../remote/vscode/index.js';
 import type {
   ArchivedRepository,
-  BackupStrategyConfig,
-  BackupStrategyDestination,
   CloudProviderConfig,
   ClusterConfig,
   InfraConfig,
@@ -26,14 +21,11 @@ import type {
   RdcConfig,
   RepositoryConfig,
 } from '../../types/index.js';
+import { notFound } from '../../utils/cli-exit-error.js';
 import { outputService } from '../core/output.js';
-import { currentRequestConfig } from '../core/request-context.js';
-import {
-  applyDestinationRemoval,
-  applyDestinationUpsert,
-  applyStrategyUpdate,
-} from './backup-strategy-edits.js';
-import { ConfigAccessService, dropAccessBindings, hasAccessBindings } from './config-access.js';
+import { currentRequestConfig, writeStderr } from '../core/request-context.js';
+import { dropAccessBindings, hasAccessBindings } from './config-access.js';
+import { ConfigBackupStrategyService } from './config-backup-strategies.js';
 import {
   assertClusterMembersUnique,
   assertUniqueName,
@@ -46,11 +38,21 @@ import {
   writeClusterToStore,
 } from './config-cluster-logic.js';
 import { allocateNetworkIdInStore } from './config-network-id.js';
-import { boundArchive, takeArchivedRepository } from './config-resources-archive.js';
+import {
+  type AsideFields,
+  type AsideNews,
+  archiveKeyOf,
+  boundArchive,
+  expiredRecords,
+  takeArchivedRepository,
+  untakeArchivedRepository,
+  withAsides,
+} from './config-resources-archive.js';
 import {
   assertNoCredentialCollision,
   buildArchivedRecord,
   buildGuidMap,
+  type CommandFor,
   grandTagsOf,
   resolveDestructiveTargetFromRepos,
   resolveLiveGrandKey,
@@ -58,8 +60,14 @@ import {
   withGpuDevices,
   withLifecycleGrant,
 } from './config-resources-resolve.js';
+import { assertFamilyPlace } from './family-place.js';
+import { noteBasesOf } from './left-push-bases.js';
+import { machineNotFoundError, noMachinesError } from './machine-lookup.js';
 import type { ResourceState } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
+
+/** Configs whose fallback from a failed SSH pass to the local default key was already reported in this process. */
+const warnedPassFallback = new Set<string>();
 
 /**
  * Reject a name the config schema would refuse as a record key, BEFORE the write.
@@ -70,7 +78,6 @@ async function assertValidResourceName(name: string): Promise<void> {
   assertResourceName(name);
 }
 
-export { dropAccessBindings } from './config-access.js';
 export { AmbiguousRepoTargetError } from './config-resources-resolve.js';
 
 /** removeMachine of a name the config does not hold; a caller tolerating an already-missing machine tests for this class. */
@@ -81,7 +88,7 @@ export class MachineNotFoundError extends Error {
   }
 }
 
-class ConfigService extends ConfigAccessService {
+class ConfigService extends ConfigBackupStrategyService {
   /**
    * The current config. Inside a request-scoped dispatch (the container tier)
    * it is the config decrypted for the session, never a file and never the
@@ -132,9 +139,10 @@ class ConfigService extends ConfigAccessService {
     ssh: { privateKeyPath: string; publicKeyPath?: string };
     sshPrivateKey?: string;
     sshPublicKey?: string;
+    /** The member pass certificate for `sshPrivateKey`, when the key is the member pass. */
+    sshCertificate?: string;
     renetPath: string;
     cfDnsApiToken?: string;
-    cfDnsZoneId?: string;
     certEmail?: string;
     datastoreSize?: string;
   }> {
@@ -146,52 +154,56 @@ class ConfigService extends ConfigAccessService {
     const configName = this.getEffectiveConfigName();
 
     if (Object.keys(machines).length === 0) {
-      throw new Error(`Config "${configName}" has no machines configured`);
+      throw await noMachinesError(configName);
     }
 
-    const sshContent = state.getSSH();
-    let sshPrivateKey = sshContent?.privateKey;
-    let sshPublicKey = sshContent?.publicKey;
-    // Fall back to the standard local SSH key when none is configured (e.g. a config auto-created without `rdc config init --ssh-key`). Keeps the common case zero-config: if ~/.ssh/id_rsa (or id_ed25519) exists, use it.
-    if (!sshPrivateKey) {
-      const sshDir = path.join(os.homedir(), '.ssh');
-      for (const name of ['id_rsa', 'id_ed25519']) {
-        const keyPath = path.join(sshDir, name);
-        try {
-          sshPrivateKey = await fs.readFile(keyPath, 'utf-8');
-          sshPublicKey = await fs.readFile(`${keyPath}.pub`, 'utf-8').catch(() => undefined);
-          break;
-        } catch {
-          // try the next default key
-        }
-      }
-    }
-    if (!sshPrivateKey) {
+    // Stored key (until box F7), else the member pass, else the local default key: services/account/ssh-pass.ts. Loaded lazily, so the account client is not imported at module load.
+    const { readDefaultSshKey, resolveSshIdentity } = await import('../account/ssh-pass.js');
+    const identity = await resolveSshIdentity({
+      configName,
+      stored: state.getSSH() ?? undefined,
+      defaultKey: readDefaultSshKey,
+    });
+    if (!identity.privateKey) {
       throw new Error(
-        `Config "${configName}" has no SSH key configured and no default key found at ~/.ssh/id_rsa or ~/.ssh/id_ed25519`
+        `Config "${configName}" has no SSH key configured and no default key found at ~/.ssh/id_rsa or ~/.ssh/id_ed25519` +
+          (identity.passFailure ? `; no SSH pass either: ${identity.passFailure}` : '')
       );
     }
+    if (identity.passFailure && !warnedPassFallback.has(configName)) {
+      warnedPassFallback.add(configName);
+      writeStderr(
+        `Warning: no SSH pass (${identity.passFailure}); using the local default SSH key.\n`
+      );
+    }
+    const {
+      privateKey: sshPrivateKey,
+      publicKey: sshPublicKey,
+      certificate: sshCertificate,
+    } = identity;
 
     return {
       machines,
       ssh: { privateKeyPath: '' },
       sshPrivateKey,
       sshPublicKey,
+      sshCertificate,
       renetPath: config.renetPath ?? DEFAULTS.CONTEXT.RENET_BINARY,
       cfDnsApiToken: decrypted.credentials?.cfDnsApiToken,
-      cfDnsZoneId: config.infra?.cfDnsZoneId,
       certEmail: config.infra?.certEmail,
       datastoreSize: config.defaults?.datastoreSize,
     };
   }
 
+  /** The entry of one machine. It needs no SSH key: only what connects asks for one (getLocalConfig). */
   async getLocalMachine(machineName: string): Promise<MachineConfig> {
-    const localConfig = await this.getLocalConfig();
-    const machine = localConfig.machines[machineName];
-    if (!machine) {
-      const available = Object.keys(localConfig.machines).join(', ');
-      throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+    await this.requireSelfHosted();
+    const machines = (await this.getResourceState()).getMachines();
+    if (Object.keys(machines).length === 0) {
+      throw await noMachinesError(this.getEffectiveConfigName());
     }
+    const machine = machines[machineName];
+    if (!machine) throw await machineNotFoundError(machineName, machines);
     return machine;
   }
 
@@ -330,11 +342,7 @@ class ConfigService extends ConfigAccessService {
     }));
   }
 
-  async updateConfigFields(updates: {
-    cfDnsApiToken?: string;
-    cfDnsZoneId?: string;
-    certEmail?: string;
-  }): Promise<void> {
+  async updateConfigFields(updates: { cfDnsApiToken?: string; certEmail?: string }): Promise<void> {
     const name = this.getEffectiveConfigName();
     await this.requireSelfHosted(name);
     await updateSyncedConfig(name, (cfg) => ({
@@ -345,7 +353,6 @@ class ConfigService extends ConfigAccessService {
           : cfg.credentials,
       infra: {
         ...(cfg.infra ?? {}),
-        ...('cfDnsZoneId' in updates ? { cfDnsZoneId: updates.cfDnsZoneId } : {}),
         ...('certEmail' in updates ? { certEmail: updates.certEmail } : {}),
       },
     }));
@@ -362,8 +369,24 @@ class ConfigService extends ConfigAccessService {
     const state = await this.getResourceState();
     const repos = state.getRepositories();
     assertNoCredentialCollision(repos, repoName, config);
+    await this.placeFamily(repos, repoName, config.placement);
     repos[repoName] = config;
     await state.setRepositories(repos);
+  }
+
+  /** Refuse an entry whose family is elsewhere. Where the family's place is not in the config any more, all of it gets the new one. Mutates `repos`. */
+  private async placeFamily(
+    repos: Record<string, RepositoryConfig>,
+    key: string,
+    place: Placement | undefined,
+    command?: (name: string) => string
+  ): Promise<void> {
+    const config = (await this.getCurrent()) ?? {};
+    if (!assertFamilyPlace(config, repos, { key, place }, command)) return;
+    const [family] = key.split(':');
+    for (const [name, record] of Object.entries(repos)) {
+      if (name.split(':')[0] === family) repos[name] = { ...record, placement: place };
+    }
   }
 
   /** Self-hosted guard, then the ref's config key, the state and the repo map for a mutation that edits one repo in place; throws when the ref names no repo. */
@@ -377,6 +400,7 @@ class ConfigService extends ConfigAccessService {
 
   async removeRepository(repoRef: string): Promise<void> {
     const { key, state, repos } = await this.loadRepositoryForWrite(repoRef);
+    await noteBasesOf(this.getEffectiveConfigName(), [[key, repos[key]]]);
     delete repos[key];
     await state.setRepositories(repos);
   }
@@ -450,14 +474,16 @@ class ConfigService extends ConfigAccessService {
    *   destroy a fork registered in the grand slot by mistake.
    */
   async resolveDestructiveTarget(
-    repoRef: string
+    repoRef: string,
+    again?: CommandFor
   ): Promise<{ key: string; config: RepositoryConfig }> {
     const config = await this.getCurrent();
-    if (!config) throw new Error(`Repository "${repoRef}" not found in context`);
+    if (!config) throw notFound(`Repository "${repoRef}" not found in context`);
     return resolveDestructiveTargetFromRepos(
       (await this.getResourceState()).getRepositories(),
       repoRef,
-      grandTagsOf(config.resources?.repositories)
+      grandTagsOf(config.resources?.repositories),
+      again
     );
   }
 
@@ -465,142 +491,106 @@ class ConfigService extends ConfigAccessService {
   // Repository Archive (credential preservation on delete)
   // ============================================================================
 
-  async archiveRepository(repoName: string): Promise<void> {
-    await this.requireSelfHosted();
-    const state = await this.getResourceState();
-    const repos = state.getRepositories();
-    if (!(repoName in repos)) throw new Error(`Repository "${repoName}" not found`);
-
-    const deletedRepos = state.getDeletedRepositories();
-    deletedRepos.push(buildArchivedRecord(repoName, repos[repoName]));
-    await state.setDeletedRepositories(boundArchive(deletedRepos));
-
-    delete repos[repoName];
-    await state.setRepositories(repos);
+  /** `aside`: the machine keeps the disk of it, there and until then. */
+  async archiveRepository(repoName: string, aside?: AsideFields): Promise<void> {
+    const [archived] = await this.archiveRepositories([repoName], aside);
+    if (archived === undefined) throw new Error(`Repository "${repoName}" not found`);
   }
 
   /**
-   * Archive several repository entries in one write per bucket (a deprovisioned machine's repos):
+   * Archive several repository entries in one write (a deprovisioned machine's repos):
    * each keeps its GUID and credential in the archive, restorable with `config repository restore`.
    * Keys not in the config are skipped; the archived keys are returned.
    */
-  async archiveRepositories(repoKeys: string[]): Promise<string[]> {
+  async archiveRepositories(repoKeys: string[], aside?: AsideFields): Promise<string[]> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
     const repos = state.getRepositories();
-    const archived = repoKeys.filter((key) => key in repos);
+    const grands = grandTagsOf((await this.getCurrent())?.resources?.repositories);
+    // The store has every entry under its tag. A bare name is the original, and never a fork that is left alone in the family.
+    const archived = repoKeys.flatMap(
+      (key) => (key in repos ? key : resolveLiveGrandKey(repos, key, grands)) ?? []
+    );
     if (archived.length === 0) return [];
 
+    await noteBasesOf(
+      this.getEffectiveConfigName(),
+      archived.map((key) => [key, repos[key]])
+    );
     const deletedRepos = state.getDeletedRepositories();
-    for (const key of archived) deletedRepos.push(buildArchivedRecord(key, repos[key]));
-    await state.setDeletedRepositories(boundArchive(deletedRepos));
-
-    for (const key of archived) delete repos[key];
-    await state.setRepositories(repos);
+    for (const key of archived) {
+      deletedRepos.push(buildArchivedRecord(key, repos[key], { aside }));
+      delete repos[key];
+    }
+    await state.setRepositoriesAndArchive(repos, boundArchive(deletedRepos, Object.values(repos)));
     return archived;
   }
 
-  async restoreArchivedRepository(guid: string, name?: string): Promise<string> {
+  /**
+   * `at`: the time of the delete, which tells two records of one GUID apart. `apart`: the caller has said that others of the family
+   * live elsewhere, and settles it (`repo undelete`); anyone else is refused then.
+   */
+  async restoreArchivedRepository(
+    guid: string,
+    name?: string,
+    at?: string,
+    apart = false
+  ): Promise<string> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
     const deletedRepos = state.getDeletedRepositories();
     const repos = state.getRepositories();
-    const restoredName = takeArchivedRepository(repos, deletedRepos, guid, name);
-    await state.setRepositories(repos);
-    await state.setDeletedRepositories(deletedRepos);
+    const restoredName = takeArchivedRepository(repos, deletedRepos, guid, name, at);
+    if (!apart) {
+      await this.placeFamily(
+        repos,
+        restoredName,
+        repos[restoredName].placement,
+        (other) => `rdc repo admin archive restore ${guid} --new-name ${other}`
+      );
+    }
+    await state.setRepositoriesAndArchive(repos, deletedRepos);
     return restoredName;
+  }
+
+  /** Take back a {@link restoreArchivedRepository}: `record` as it was before. */
+  async undoRestore(record: ArchivedRepository): Promise<void> {
+    await this.requireSelfHosted();
+    const state = await this.getResourceState();
+    const [repos, deletedRepos] = [state.getRepositories(), state.getDeletedRepositories()];
+    untakeArchivedRepository(repos, deletedRepos, record);
+    await state.setRepositoriesAndArchive(repos, deletedRepos);
   }
 
   async listArchivedRepositories(): Promise<ArchivedRepository[]> {
     await this.requireSelfHosted();
-    const state = await this.getResourceState();
-    return state.getDeletedRepositories();
+    return (await this.getResourceState()).getDeletedRepositories();
   }
 
-  async purgeArchivedRepositories(): Promise<number> {
+  /** Write into the archive what machines say of deleted repositories (`withAsides`). */
+  async setArchivedAside(news: readonly AsideNews[]): Promise<void> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
-    const count = state.getDeletedRepositories().length;
-    await state.setDeletedRepositories([]);
-    return count;
-  }
-
-  async purgeExpiredArchives(graceDays: number): Promise<ArchivedRepository[]> {
-    await this.requireSelfHosted();
-    const state = await this.getResourceState();
-    const cutoff = Date.now() - graceDays * 86400000;
     const all = state.getDeletedRepositories();
-    const isExpired = (r: ArchivedRepository) => new Date(r.deletedAt).getTime() < cutoff;
-    const expired = all.filter(isExpired);
-    if (expired.length > 0) await state.setDeletedRepositories(all.filter((r) => !isExpired(r)));
-    return expired;
+    const next = withAsides(all, news, state.getRepositories());
+    if (JSON.stringify(next) !== JSON.stringify(all)) await state.setDeletedRepositories(next);
   }
 
-  // ============================================================================
-  // Backup Strategy
-  // ============================================================================
-
-  async getBackupStrategy(strategyName: string): Promise<BackupStrategyConfig | undefined> {
-    const config = await this.requireSelfHosted();
-    return config.resources?.backupStrategies?.[strategyName];
+  /** Delete exactly these archived records, disk keys included; returns how many went. */
+  async purgeArchivedRepositories(records: readonly ArchivedRepository[]): Promise<number> {
+    await this.requireSelfHosted();
+    const state = await this.getResourceState();
+    const all = state.getDeletedRepositories();
+    const wanted = new Set(records.map(archiveKeyOf));
+    const kept = all.filter((r) => !wanted.has(archiveKeyOf(r)));
+    if (kept.length < all.length) await state.setDeletedRepositories(kept);
+    return all.length - kept.length;
   }
 
-  async listBackupStrategies(): Promise<Record<string, BackupStrategyConfig>> {
-    const config = await this.requireSelfHosted();
-    return config.resources?.backupStrategies ?? {};
-  }
-
-  async setBackupStrategy(
-    strategyName: string,
-    update: Partial<BackupStrategyConfig>
-  ): Promise<void> {
-    await this.editBackupStrategies((strategies) =>
-      applyStrategyUpdate(strategies, strategyName, update)
-    );
-  }
-
-  async removeBackupStrategy(strategyName: string): Promise<void> {
-    await this.editBackupStrategies((strategies) => {
-      delete strategies[strategyName];
-    });
-  }
-
-  async addBackupDestination(strategyName: string, dest: BackupStrategyDestination): Promise<void> {
-    const current = await this.requireSelfHosted();
-    // Checked up front for the teaching error; the edit below re-checks against the document it is given.
-    if (!Object.hasOwn(current.resources?.backupStrategies ?? {}, strategyName)) {
-      throw new Error(
-        `Backup strategy "${strategyName}" not found. Create it first with: rdc backup strategy set ${strategyName} --cron "..."`
-      );
-    }
-    await this.editBackupStrategies((strategies) =>
-      applyDestinationUpsert(strategies, strategyName, dest)
-    );
-  }
-
-  async removeBackupDestination(strategyName: string, destName: string): Promise<void> {
-    await this.editBackupStrategies((strategies) =>
-      applyDestinationRemoval(strategies, strategyName, destName)
-    );
-  }
-
-  /**
-   * Edit `resources.backupStrategies` of the active config through the synced write path. `edit`
-   * mutates a copy taken from the document being written, so a push that replays after a version
-   * conflict applies it to the fresh server copy.
-   */
-  private async editBackupStrategies(
-    edit: (strategies: Record<string, BackupStrategyConfig>) => void
-  ): Promise<void> {
-    const configName = this.getEffectiveConfigName();
-    await this.requireSelfHosted(configName);
-    await updateSyncedConfig(configName, (cfg) => {
-      const strategies: Record<string, BackupStrategyConfig> = {
-        ...(cfg.resources?.backupStrategies ?? {}),
-      };
-      edit(strategies);
-      return { ...cfg, resources: { ...(cfg.resources ?? {}), backupStrategies: strategies } };
-    });
+  /** What age would drop of the archive, and the last holders of a disk key, which stay. Nothing is written. */
+  async expiredArchives(): Promise<ReturnType<typeof expiredRecords>> {
+    const all = await this.listArchivedRepositories();
+    return expiredRecords(all, Object.values((await this.getResourceState()).getRepositories()));
   }
 
   // ============================================================================

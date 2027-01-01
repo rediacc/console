@@ -1,0 +1,61 @@
+---
+title: "Produkčný režim"
+description: "Spustite aplikáciu nezávisle od svojho notebooku a nechajte ju po reštarte servera spustiť automaticky."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: sk
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Produkčný režim](/assets/tutorials/tutorial-production-mode.cast)
+
+# Produkčný režim
+
+Doteraz ste aplikáciu spúšťali priamo v repozitári cez `renet dev up`, čo je príkaz agenta Rediacc na serveri. To je výborné pri vývoji. V produkcii riadite všetko zo svojho notebooku cez `rdc`. Notebook zatvoríte a aplikácia beží ďalej.
+
+## Vývoj a produkcia
+
+Rozdiel je jednoduchý:
+
+- `renet dev up` beží **v repozitári**. Musíte byť pripojení.
+- `rdc repo up` sa spúšťa **z vášho notebooku**. Potom už pripojenie netreba.
+
+Od vývoja k produkcii vedú tri akcie:
+
+![Zastavenie, spustenie, automatické spúšťanie](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Ak vám v repozitári ešte beží relácia `renet dev up`, najprv ju ukončite: pripojte sa cez `rdc vscode connect my-app` a spustite `renet dev down`. Odtiaľ už všetko riadite iba z notebooku.
+
+## Krok 1: Spustenie v produkčnom režime
+
+<TutorialStep number={1} />
+
+`rdc repo up` volá tú istú funkciu `up` ako `renet dev up`. Ten istý `Rediaccfile`, iný spôsob spustenia, len aplikácia teraz beží ďalej aj po odpojení.
+
+## Krok 2: Zapnutie automatického spúšťania
+
+<TutorialStep number={2} />
+
+Keď sa server reštartuje, tento repozitár sa automaticky spustí znova.
+
+## Krok 3: Zoznam repozitárov s automatickým spúšťaním
+
+<TutorialStep number={3} />
+
+Rýchla kontrola, že vaša aplikácia je v zozname spúšťaných pri štarte.
+
+## Krok 4: Zastavenie z notebooku
+
+<TutorialStep number={4} />
+
+Jeden príkaz na spustenie, jeden na zastavenie. Všetko z vášho notebooku.
+
+---
+
+Ďalej: [Monitorovanie](/sk/docs/tutorial-monitoring).

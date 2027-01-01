@@ -29,7 +29,6 @@ The key sections to include:
 - CLI tool name (`rdc`) and installation
 - Common commands with `--output json` flag
 - Architecture overview (repository isolation, Docker daemons)
-- Terminology rules (adapters, not modes)
 
 ## Terminal Integration
 

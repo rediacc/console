@@ -1,0 +1,48 @@
+{
+  "command": "provider add",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "update-config",
+      "titleKey": "console.animations.cmd.provider-add.steps.update-config.title",
+      "detailKey": "console.animations.cmd.provider-add.steps.update-config.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "name": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "tokenEnv": {
+      "from": "args",
+      "path": "--token-env",
+      "required": true
+    },
+    "provider": {
+      "from": "args",
+      "path": "--provider"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.provider-add.badge.added",
+      "summaryKey": "console.animations.cmd.provider-add.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.provider-add.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": ["local config write only: no job, no step events at all"],
+  "source": {
+    "files": ["packages/cli/src/commands/machine/provider.ts:72"]
+  }
+}

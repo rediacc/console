@@ -1,0 +1,34 @@
+# Key slots (opened by the runner): unlock with the seeded recovery code, then add a passkey. Credential Manager
+# shows the test provider's create sheet and then its sign-in sheet for the PRF probe; the portal stores the
+# passkey as an unlock key only when the PRF output came back.
+appId: com.rediacc.app
+name: passkey enrollment
+---
+- extendedWaitUntil:
+    visible: "Unlock with recovery code"
+    timeout: 120000
+- tapOn:
+    id: "config-unlock-recovery-field"
+- inputText: ${RECOVERY}
+- hideKeyboard
+- tapOn: "Unlock with recovery code"
+- tapOn:
+    text: "Keep this code"
+    optional: true
+- extendedWaitUntil:
+    visible: "Add passkey"
+    timeout: 60000
+- tapOn: "Add passkey"
+- extendedWaitUntil:
+    visible: "Create passkey to sign in to Rediacc?"
+    timeout: 30000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Use your saved passkey for Rediacc"
+    timeout: 30000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Passkey added. You can now unlock with it."
+    timeout: 60000
+- assertVisible: "Unlock key: this passkey unlocks config storage and approves actions."
+- tapOn: "Continue"

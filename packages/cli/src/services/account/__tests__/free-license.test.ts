@@ -40,6 +40,7 @@ const m = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('@rediacc/shared/legal', () => ({ PLACE_STATEMENT: { version: '2026-12-23' } }));
 vi.mock('@rediacc/shared/subscription', () => ({ PLAN_LIMITS: { COMMUNITY: m.community } }));
 
 vi.mock('../../../i18n/index.js', () => ({
@@ -67,9 +68,6 @@ vi.mock('../license-machine.js', () => ({
   readRemoteMachineId: vi.fn().mockResolvedValue('a'.repeat(64)),
   writeRepoLicense: m.writeRepoLicense,
 }));
-vi.mock('../client-machine-id.js', () => ({
-  readLocalMachineId: vi.fn().mockResolvedValue('b'.repeat(64)),
-}));
 vi.mock('../../machine/machine-connection.js', () => ({
   sftpConfigForMachine: () => ({}),
   withSharedOrPooledSftp: (sftp: unknown, _cfg: unknown, fn: (s: unknown) => unknown) => fn(sftp),
@@ -85,6 +83,7 @@ import {
   renewInstalledLicenses,
   resetFreeLicenseStateForTests,
   resolveLicenseAuthority,
+  setFreeLicenseRegion,
 } from '../free-license.js';
 
 const MACHINE = { ip: '10.0.0.1', user: 'root' } as never;
@@ -119,7 +118,6 @@ beforeEach(() => {
   m.promptRegion.mockResolvedValue({ region: {}, domain: EU_DOMAIN });
   m.community.maxRepositorySizeGb = 10;
   m.community.maxRepoLicenseIssuancesPerMonth = 100;
-  m.community.storageQuotaBytes = 10 * 1024 ** 3;
 });
 
 afterEach(() => {
@@ -238,12 +236,12 @@ describe('issueFreeRepoLicense', () => {
       serverUrl: 'https://acct.example',
       body: {
         machineId: 'a'.repeat(64),
-        clientMachineId: 'b'.repeat(64),
         repositoryGuid: GUID,
         kind: 'grand',
         requestedSizeGb: 2,
         datastoreId: 'ds-1',
         termsAcceptance: ACCEPTANCE,
+        placeStatement: '2026-12-23',
       },
     });
     expect(m.writeRepoLicense).toHaveBeenCalledWith('m1', GUID, BLOB, 'ds-1');
@@ -369,6 +367,63 @@ describe('free licence region pick', () => {
     expect(m.info).not.toHaveBeenCalled();
   });
 
+  it('RDC_LICENSE_REGION picks the region like --license-region, for a daemon that inherits only the environment (bug #1a0062f1)', async () => {
+    m.isAgent.mockReturnValue(true);
+    process.env.RDC_LICENSE_REGION = 'us';
+    try {
+      await resolveLicenseAuthority(vi.fn());
+    } finally {
+      delete process.env.RDC_LICENSE_REGION;
+    }
+    expect(m.promptRegion).not.toHaveBeenCalled();
+    expect(m.update.mock.calls[0][2]({}).account.accountServer).toBe(US_ORIGIN);
+  });
+
+  it('setFreeLicenseRegion also sets RDC_LICENSE_REGION', () => {
+    setFreeLicenseRegion('us');
+    try {
+      expect(process.env.RDC_LICENSE_REGION).toBe('us');
+    } finally {
+      delete process.env.RDC_LICENSE_REGION;
+    }
+  });
+
+  it('the reset seam removes the region the flag wrote into the environment (review f1d61f2a.1)', () => {
+    setFreeLicenseRegion('us');
+    resetFreeLicenseStateForTests();
+    expect(process.env.RDC_LICENSE_REGION).toBeUndefined();
+  });
+
+  it('clearing the flag in-process removes the region it wrote (review f1d61f2a.2)', () => {
+    setFreeLicenseRegion('us');
+    setFreeLicenseRegion(undefined);
+    try {
+      expect(process.env.RDC_LICENSE_REGION).toBeUndefined();
+    } finally {
+      resetFreeLicenseStateForTests();
+    }
+  });
+
+  it('a region the process was launched with is put back after a reset or a cleared flag (review aca240b3.1)', async () => {
+    const launched = process.env.RDC_LICENSE_REGION;
+    process.env.RDC_LICENSE_REGION = 'eu';
+    vi.resetModules();
+    try {
+      const fresh = await import('../free-license.js');
+      fresh.setFreeLicenseRegion('us');
+      expect(process.env.RDC_LICENSE_REGION).toBe('us');
+      fresh.setFreeLicenseRegion(undefined);
+      expect(process.env.RDC_LICENSE_REGION).toBe('eu');
+      fresh.setFreeLicenseRegion('us');
+      fresh.resetFreeLicenseStateForTests();
+      expect(process.env.RDC_LICENSE_REGION).toBe('eu');
+    } finally {
+      if (launched === undefined) delete process.env.RDC_LICENSE_REGION;
+      else process.env.RDC_LICENSE_REGION = launched;
+      vi.resetModules();
+    }
+  });
+
   it('--region us uses us without asking, and a configured server wins over it', async () => {
     m.isAgent.mockReturnValue(true);
     await resolveLicenseAuthority(vi.fn(), { region: 'us' });
@@ -444,20 +499,17 @@ describe('registration hint on a free licence', () => {
     expect(hints()).toHaveLength(1);
     expect(hints()[0]).toContain('"repoGb":10');
     expect(hints()[0]).toContain('"issuances":100');
-    expect(hints()[0]).toContain('"backupGb":10');
     expect(hints()[0]).toContain('/account/login');
   });
 
   it('the numbers are read from PLAN_LIMITS, not typed', async () => {
     m.community.maxRepositorySizeGb = 77;
     m.community.maxRepoLicenseIssuancesPerMonth = 555;
-    m.community.storageQuotaBytes = 33 * 1024 ** 3;
     setTty(true);
     m.fetch.mockResolvedValue({ license: BLOB });
     await issueFreeRepoLicense('m', MACHINE, 'key', { repositoryGuid: GUID, kind: 'grand' });
     expect(hints()[0]).toContain('"repoGb":77');
     expect(hints()[0]).toContain('"issuances":555');
-    expect(hints()[0]).toContain('"backupGb":33');
     expect(hints()[0]).not.toContain('"repoGb":10');
   });
 
@@ -480,15 +532,24 @@ describe('registration hint on a free licence', () => {
   });
 });
 
-describe('autoTaken locale text', () => {
-  it('names the Community numbers through placeholders in every locale', async () => {
+describe('autoTaken text', () => {
+  it('names the Community numbers through placeholders', async () => {
     const en = (await import('../../../i18n/locales/en/cli.json')).default as {
       errors: { freeLicense: Record<string, string> };
     };
     for (const key of ['autoTaken', 'registerHint']) {
-      for (const v of ['{{repoGb}}', '{{issuances}}', '{{backupGb}}', '{{url}}']) {
+      for (const v of ['{{repoGb}}', '{{issuances}}', '{{url}}']) {
         expect(en.errors.freeLicense[key]).toContain(v);
       }
+    }
+    // The Free plan has no hosted backup storage, so no text offers it; the mock above would hide that.
+    const { PLAN_LIMITS } = await vi.importActual<typeof import('@rediacc/shared/subscription')>(
+      '@rediacc/shared/subscription'
+    );
+    expect(PLAN_LIMITS.COMMUNITY.storageQuotaBytes).toBe(0);
+    for (const key of ['autoTaken', 'registerHint', 'noHostedBackup']) {
+      expect(en.errors.freeLicense[key]).not.toContain('{{backupGb}}');
+      expect(en.errors.freeLicense[key]).toContain('your own S3 storage');
     }
   });
 });

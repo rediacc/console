@@ -31,8 +31,13 @@
     // dodge the diagnostic (the same file's `await import(".../command-tree-lib.js")`
     // raises nothing). That is silencing by restructure, and it would hide the fact that
     // these tests legitimately reach outside src.
-    "rootDir": "."
+    //
+    // `../..` (the repo root) rather than `.`: schema.test.ts imports the root
+    // `scripts/gates/check-tofu-schema.ts` verdict functions, which in turn reach
+    // `scripts/lib/*`. rootDir only bounds which files may be reached; the files
+    // actually compiled are the import closure of the test files.
+    "rootDir": "../.."
   },
-  "include": ["src/**/*.ts", "src/types/*.d.ts", "vitest.config.ts"],
+  "include": ["src/**/*.ts", "src/types/*.d.ts", "vitest.config.ts", "vitest.windows.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

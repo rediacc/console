@@ -37,8 +37,7 @@
  *   npx tsx scripts/gates/check-account-i18n-key-usage.ts [--selftest]
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Account i18n key usage
  * needs: node, submodules
  * id: check:ci-i18n-account-key-usage
  * lane: quality-i18n
@@ -48,10 +47,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
-import { globSync } from 'glob';
+import { accountWebFiles } from '../lib/account-web-files.js';
 import { GREEN, NC, RED } from '../lib/console.js';
+import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { refuseFindings } from '../lib/findings-report.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 import { stripComments } from './check-translation-key-usage.js';
@@ -421,11 +420,7 @@ export function isUiVacuous(checked: number): boolean {
 }
 
 async function main(): Promise<void> {
-  console.log('account-i18n-key-usage controls');
-  if (summarizeControls(controls()) !== 0) {
-    console.error('controls failed; the gate cannot be trusted');
-    process.exit(1);
-  }
+  requireControls('account-i18n-key-usage controls', controls);
   if (process.argv.includes('--selftest')) process.exit(0);
 
   const webSrc = submodulePath('private/account/web/src');
@@ -433,11 +428,12 @@ async function main(): Promise<void> {
   if (!requireSubmodule('account portal translation key usage', [enDir])) process.exit(0);
 
   const catalogs = loadCatalogs(enDir);
-  const files = globSync('**/*.{ts,tsx}', {
-    cwd: webSrc,
-    absolute: true,
-    ignore: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', '**/*.d.ts'],
-  });
+  const files = accountWebFiles('**/*.{ts,tsx}', webSrc, [
+    '**/__tests__/**',
+    '**/*.test.ts',
+    '**/*.test.tsx',
+    '**/*.d.ts',
+  ]);
   const result: ScanResult = { findings: [], checked: 0, unresolvable: 0 };
   const uiResult: UiResult = { findings: [], checked: 0 };
   const uiKnown = await loadUiKeys(enDir);
@@ -471,7 +467,7 @@ async function main(): Promise<void> {
       limit: 60,
       remedy: [
         `\n${coverage}`,
-        'A t() key: add it to the English namespace file and the 12 locales. A ui() key: add it to catalog.uiText (src/pricing/catalog.default.ts), or to en/offerUi.json and the 12 locales. Or fix the call.',
+        'A t() key: add it to the English namespace file and the other locales. A ui() key: add it to catalog.uiText (src/pricing/catalog.default.ts), or to en/offerUi.json and the other locales. Or fix the call.',
       ],
     });
   }

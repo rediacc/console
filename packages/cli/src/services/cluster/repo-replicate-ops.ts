@@ -16,16 +16,14 @@
  * retried issuance before it spends a slot. A refresh records the snapshot it is
  * rolling to, so a rerun resumes on that snapshot instead of minting another.
  *
- * ALL of it keys off the REPO REF: one managed replica set per repo (spec §4.4),
- * so the set name, its snapshot and its fork tags are all DERIVED from the repo
- * rather than named independently.
+ * A new set takes its name, its snapshot and its fork tags from the REPO REF (spec
+ * §4.4). A recorded set keeps the name it has and is found by the id of its repo
+ * (sets-of-app.ts), since one repo can be typed in two ways.
  */
 
 import type { ReplicaSet } from '@rediacc/shared/config-schema';
-import {
-  assertMachineSlotsAvailable,
-  partialPlacementGuidance,
-} from '../account/license-preflight.js';
+import { t } from '../../i18n/index.js';
+import { reworded } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
@@ -33,15 +31,20 @@ import { jsonParam } from '../jobs/steps-support.js';
 import { ClusterPhasePendingError, type ClusterPhaseResult } from './cluster-job.js';
 import { controlDatastoreMount } from './cluster-kube.js';
 import { resolveExecutionTarget } from './cluster-target.js';
+import { assertManifestValues } from './manifest-values.js';
+import { assertOnlyOwnVolumes } from './replica-set-volumes.js';
 import {
   forgetReplicaSet,
   getReplicaSet,
+  labelOfApp,
+  namespaceOfSet,
   planReplicas,
   type ReplicaNode,
   recordReplicaSet,
   renderReplicaSet,
   replicaPlacement,
   replicaSetNameFor,
+  replicaSetsOf,
   replicaSnapshotName,
 } from './repo-replicate.js';
 import {
@@ -100,16 +103,35 @@ interface CreatePlan {
   debug?: boolean;
 }
 
+/**
+ * What is left when a placement across machines stops part-way, and what to run next. It is not rolled back: undoing the
+ * placed machines would destroy working deployments. Running the command again finishes the rest.
+ */
+function partialPlacementGuidance(input: {
+  placed: string[];
+  remaining: string[];
+  command: string;
+}): string {
+  return t('errors.license.partialPlacement', {
+    placed: input.placed.length,
+    placedNames: input.placed.join(', ') || '-',
+    remaining: input.remaining.length,
+    remainingNames: input.remaining.join(', ') || '-',
+    command: input.command,
+  });
+}
+
 function placementFailure(error: unknown, set: ReplicaSet, placed: string[]): unknown {
   if (error instanceof ClusterPhasePendingError) return error;
   const machines = [...new Set(set.replicas.map((r) => r.node))];
-  return new Error(
-    `${error instanceof Error ? error.message : String(error)}\n\n${partialPlacementGuidance({
-      placed,
-      remaining: machines.filter((m) => !placed.includes(m)),
-      command: `rdc repo replicate ${set.repo} --replicas ${set.replicas.length}`,
-    })}`,
-    { cause: error }
+  const guidance = partialPlacementGuidance({
+    placed,
+    remaining: machines.filter((m) => !placed.includes(m)),
+    command: `rdc repo replicate ${set.repo} --replicas ${set.replicas.length}`,
+  });
+  return reworded(
+    error,
+    `${error instanceof Error ? error.message : String(error)}\n\n${guidance}`
   );
 }
 
@@ -120,9 +142,13 @@ function placementFailure(error: unknown, set: ReplicaSet, placed: string[]): un
  * Re-running a set still `placing` resumes it.
  */
 export async function replicateRepo(options: ReplicateOptions): Promise<void> {
-  const setName = replicaSetNameFor(options.repo);
-  const existing = await getReplicaSet(setName);
+  assertManifestValues(options);
+  const own = await replicaSetsOf(options.repo);
+  // A set that is ready says no, also beside another one that is still being placed.
+  const [setName, existing] = own.find(([, set]) => set.phase !== 'placing') ??
+    own.find(() => true) ?? [replicaSetNameFor(options.repo), undefined];
   assertCreatable(options, setName, existing);
+  if (!existing) await assertNameIsFree(options.repo, setName);
   const { machineName: control } = await resolveExecutionTarget({ cluster: options.cluster });
   const nodes = await resolveReplicaNodes(options.cluster);
   if (nodes.length === 0) {
@@ -131,10 +157,6 @@ export async function replicateRepo(options: ReplicateOptions): Promise<void> {
     );
   }
   const set = await placingRecord(options, setName, nodes, existing);
-  // Replicas land round-robin, so the machines this touches are the distinct nodes the rotation reaches, fewer than `replicas` when replicas outnumber nodes. Asked before anything is recorded or started, because everything after it is placement.
-  await assertMachineSlotsAvailable({
-    machineCount: new Set(set.replicas.map((r) => r.node)).size,
-  });
   await recordReplicaSet(setName, set);
 
   outputService.info(
@@ -145,7 +167,7 @@ export async function replicateRepo(options: ReplicateOptions): Promise<void> {
     image: options.image,
     port: options.port,
     pvc: options.pvc ?? DEFAULT_PVC_NAME,
-    primaryApp: options.primaryApp ?? options.repo,
+    primaryApp: options.primaryApp ?? set.repo,
     headless: options.headless ?? false,
     control,
     controlMount: controlDatastoreMount(options.cluster),
@@ -178,6 +200,12 @@ function assertCreatable(
         `replicate, or remove it first ("rdc repo replicate remove ${options.repo}").`
     );
   }
+  if (existing && existing.label === undefined) {
+    throw new Error(
+      `Replica set "${setName}" was started by an earlier version of rdc and cannot be finished by this one. ` +
+        `Remove it first ("rdc repo replicate remove ${options.repo}"), then create it again.`
+    );
+  }
   if (!Number.isInteger(options.replicas) || options.replicas < 1) {
     throw new Error(`--replicas must be a positive integer, got "${options.replicas}".`);
   }
@@ -189,6 +217,16 @@ function assertCreatable(
   }
 }
 
+/** The set of another app can have this name, since a bare name can come to mean another app. It is never written over. */
+async function assertNameIsFree(repoKey: string, setName: string): Promise<void> {
+  const other = await getReplicaSet(setName);
+  if (!other) return;
+  throw new Error(
+    `The replica set "${setName}" belongs to another repository (${other.repoGuid ?? other.repo}). Nothing was changed. ` +
+      `Name "${repoKey}" with its tag, as "rdc repo list" shows it.`
+  );
+}
+
 /** The record written before the first job. A rerun keeps the plan it finds. */
 async function placingRecord(
   options: ReplicateOptions,
@@ -196,7 +234,7 @@ async function placingRecord(
   nodes: ReplicaNode[],
   existing: ReplicaSet | undefined
 ): Promise<ReplicaSet> {
-  // The repo's STORAGE identity (#93): the folder on the datastore, and on every byte-clone fork, is `repos/<guid>` (#83), so the datastore-plane verbs and the generated PV paths speak GUID while every k8s object keeps the name. A cluster repo without a config record cannot be replicated: the GUID is the only address its storage answers to.
+  // The repo's STORAGE identity (#93): the folder on the datastore, and on every byte-clone fork, is `repos/<guid>` (#83), and its namespace in the cluster has the same name; only the Services and the set are called by the name of the app. A cluster repo without a config record cannot be replicated: the GUID is the only address its storage answers to.
   const repoGuid = (await configService.getRepository(options.repo))?.repositoryGuid;
   if (!repoGuid) {
     throw new Error(
@@ -206,8 +244,10 @@ async function placingRecord(
   }
   const datastore = options.datastore;
   return {
-    repo: options.repo,
+    // The name that the Services placed already have.
+    repo: existing?.repo ?? options.repo,
     repoGuid,
+    label: labelOfApp(repoGuid),
     datastore,
     cluster: options.cluster,
     replicas:
@@ -283,6 +323,7 @@ async function publishSet(plan: CreatePlan, set: ReplicaSet): Promise<ClusterPha
     repo: set.repo,
     repoGuid: set.repoGuid ?? set.repo,
     setName: plan.setName,
+    label: set.label ?? plan.setName,
     datastore: set.datastore,
     primaryApp: plan.primaryApp,
     image: plan.image,
@@ -303,7 +344,7 @@ async function publishSet(plan: CreatePlan, set: ReplicaSet): Promise<ClusterPha
       mount_path: plan.controlMount,
       labels: labels.join(','),
       ...forgetParam(set.replicas, plan.control),
-      namespace: set.repo,
+      namespace: namespaceOfSet(set),
       manifest,
       name: `replicate-${plan.setName}.yaml`,
       cluster: set.cluster,
@@ -328,7 +369,7 @@ interface RemovePlan {
 }
 
 /**
- * Remove a repo's replica set (spec §5.4: converge-to-absent). The teardown is
+ * Remove one replica set of a repo by its recorded name (spec §5.4: converge-to-absent). The teardown is
  * ORDERED and its holder-releasing steps are HARD (bug #95, found live by the B1
  * window):
  *
@@ -344,35 +385,61 @@ interface RemovePlan {
  * survivor remains. Removing a repo that has no set stays a no-op, and a set still
  * `placing` is removable: it also discards the control copies its forks left.
  */
-export async function removeReplicaSet(repoKey: string, debug?: boolean): Promise<void> {
-  const setName = replicaSetNameFor(repoKey);
-  const set = await getReplicaSet(setName);
-  if (!set) {
-    outputService.success(`Repository "${repoKey}" has no replica set; nothing to remove.`);
-    return;
-  }
+async function removeOne(
+  repoKey: string,
+  setName: string,
+  set: ReplicaSet,
+  debug: boolean | undefined
+): Promise<'removed' | 'pending'> {
   const { machineName: control } = await resolveExecutionTarget({ cluster: set.cluster });
   const controlMount = controlDatastoreMount(set.cluster);
   const plan: RemovePlan = { setName, repoKey, ...(debug ? { debug: true } : {}) };
+
+  // The label of an earlier rdc is the name of the set, and the delete takes the volumes of the whole cluster that have it.
+  if (set.label === undefined) await assertOnlyOwnVolumes(setName, set, control);
 
   // 1. Delete the whole overlay by set label. HARD, and captured: `kubectl delete` default-waits for the pods to terminate, so a delete that fires is ALSO the pod-termination wait that lets the fork discard win. The output reaches a later failure message, because bug #95 mechanism (b) was a silent no-op that left the StatefulSet (and so the pods) running.
   const deleted = await phase(
     VERB_REMOVE,
     'kube_delete',
     control,
-    { mount_path: controlMount, namespace: set.repo, replica_set: setName },
+    {
+      mount_path: controlMount,
+      namespace: namespaceOfSet(set),
+      replica_set: set.label ?? setName,
+    },
     {
       debug,
       capture: true,
       steps: [planStep('removeTail', { plan: JSON.stringify(plan) })],
     }
   );
-  if (deleted.pending) return;
+  if (deleted.pending) return 'pending';
   if (deleted.unfinished.length > 0) {
     throw new Error(
       `Replica set "${setName}" NOT removed: the teardown did not finish. State was PRESERVED. ` +
         `Re-run "rdc repo replicate remove ${repoKey}".`
     );
+  }
+  return 'removed';
+}
+
+/** Remove every replica set of a repo, one after the other: one that goes on in the background comes before the next. */
+export async function removeReplicaSet(repoKey: string, debug?: boolean): Promise<void> {
+  const own = await replicaSetsOf(repoKey);
+  if (own.length === 0) {
+    outputService.success(`Repository "${repoKey}" has no replica set; nothing to remove.`);
+    return;
+  }
+  for (const [at, [name, set]] of own.entries()) {
+    if ((await removeOne(repoKey, name, set, debug)) === 'removed') continue;
+    const left = own.slice(at + 1).map(([other]) => other);
+    if (left.length > 0) {
+      outputService.warn(
+        t('commands.repo.replicate.remove.left', { sets: left.join(', '), repository: repoKey })
+      );
+    }
+    return;
   }
 }
 

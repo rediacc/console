@@ -3,7 +3,7 @@ Status: mostly-done -- 6 of 7 boxes verified done 2026-09-22 (commits 1ea0c7340,
 Depends-On: no-dep -- PLAN-tooling-transformation.md#W1P6 is ticked (agent/plans/_done/PLAN-tooling-transformation.md, commit 8b12ce5ec, 2026-10-08); the one open box S6 waits on its own retention clock (sweeper half, NOT-BEFORE 2026-10-31) and on 228 shadow ledgers' docstring citations (drop half)
 First-Seen: 2026-09-21
 Owner: d778be9d
-Priority: P1 -- seed: Status mostly-done, 1 open box(es), a recent operator order
+Priority: P3 -- every box is ticked on this branch (S6 closed 2026-12-19); it waits only for its close after the merge
 Concurrency: parallel -- the 2026-09-26 run-alone ruling (limited token budget) is lifted: operator 2026-10-04 asked for parallel turbo with writer_cap 10; Owns: decides overlaps
 Owns: agent/plans, agent/INDEX.md, agent/archive, .ci/scripts/quality/*.py, .ci/config/plan-boxes.json, .ci/config/plan-lifecycle.json, .ci/rediacc_ci/quality/*.py, .claude/hooks/stop/*.py, .ci/policy/tree-shape.json, .ci/rediacc_ci/policy_paths.py, scripts/lib/policy-paths.ts, .ci/config/tree-shape-baseline.json, .claude/hooks, .ci/rediacc_ci, .ci/rediacc_ci/review/standing_orders_brief.py, .ci/rediacc_ci/private/run_account.py, agent/census-plan-record.jsonl, agent/ledgers, agent/worklist, agent/reggate, .claude/hooks/stop/.events.jsonl, agent/README.md, .ci/rediacc_ci/tests/test_quality_plan_lifecycle.py, agent/ledgers/census-plan-record.jsonl, agent/archive/REPORT-licensing-bigbang-2026-08-04.md
 
@@ -66,7 +66,10 @@ Each step is one commit, and none may land while another writer edits the same f
     (ticked) 2026-09-22T19:53:55Z by d778be9d: commit fce51e202: 103 plans moved into agent/plans/, census ledger and reports follow. agent/plans/ now holds 114 files, 0 flat agent/PLAN-*.md remain at commit time
 - [x] S5 Flip the gate so the old location is fatal; move `census-plan-record.jsonl` to `agent/ledgers/`; move `agent/REPORT-*.md` under `agent/archive/`; regenerate.
     (ticked) 2026-09-22T19:53:55Z by d778be9d: .ci/scripts/quality/check_plan_folders.py:20 confirms F1 fatal since migration landed; agent/ledgers/census-plan-record.jsonl exists; agent/archive/REPORT-licensing-bigbang-2026-08-04.md exists, 0 agent/REPORT-*.md remain at root
-- [ ] S6 The sweeper's first run (`--sweep --write`) once a plan has aged, and the shadow-ledger drops after W1P6.
+- [x] S6 The sweeper's first run (`--sweep --write`) once a plan has aged, and the shadow-ledger drops after W1P6.
+  Note (2026-12-12): still open. The sweeper half waits on its retention clock (NOT-BEFORE 2026-10-31 has passed, so the first `--sweep --write` run is due and runs from a lease), and the shadow-ledger drop half waits on the 228 ledgers' docstring citations.
+    (corrected 2026-12-19, lead d778be9d, PLAN-agent-tree-lifecycle.md#a97dd3b2 S6) the shadow-ledger half is void: .ci/shadow was deleted whole by commit 99a4de363d (CR1, 2026-11-23), so no ledger remains to drop. The sweeper half is due and has nothing to delete: the dry run `check_plan_folders.py --sweep` of 2026-12-19 (rc 0) listed 31 terminal plans past the 40-day terminal_days, every one kept by an outside citer, and no backlog plan past 90 days.
+    (ticked) 2026-12-19T13:51:30Z by d778be9d: check_plan_folders.py --sweep --write ran rc 0 on 2026-12-19 and deleted 0 plans (31 aged terminal plans all still cited from outside agent/); the shadow-ledger half is void because .ci/shadow was removed whole in commit:99a4de363d; correction line recorded under S6.
 
 ## Risks and first tests
 1. The move resets every `%cI` clock (git log does not follow renames), silently disarming plan-housekeeping for 33 days and the 90-day sweeper for 90. Test first; the mitigation is `First-Seen:` and reading the older date.

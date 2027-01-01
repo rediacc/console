@@ -5,6 +5,7 @@
  */
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setCurrentOutputFormat } from '../../services/core/output-format.js';
 
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
@@ -78,7 +79,7 @@ vi.mock('../../services/machine/machine-connection.js', () => ({
 }));
 
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn() },
+  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), print: vi.fn() },
 }));
 vi.mock('../../utils/errors.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
@@ -92,6 +93,9 @@ vi.mock('../../services/jobs/command-job.js', () => ({
   pendingExitCode: vi.fn(),
 }));
 
+const { createOutputState, createRequestConfigScope, runInRequestContext } = await import(
+  '../../services/core/request-context.js'
+);
 const { registerBackupOpsCommands } = await import('../backup-ops.js');
 
 async function rdcBackup(...argv: string[]): Promise<void> {
@@ -143,6 +147,29 @@ describe('backup cancel', () => {
   });
 });
 
+describe('backup cancel -o json', () => {
+  it.each([
+    [
+      'cancelled rediacc-backup-nightly.service\n',
+      { cancelled: ['rediacc-backup-nightly.service'], notRunning: [], changed: true },
+    ],
+    ['', { cancelled: [], notRunning: ['nightly'], changed: false }],
+  ])('is one document (%j)', async (stdout, answer) => {
+    const { outputService } = await import('../../services/core/output.js');
+    vi.mocked(outputService.print).mockClear();
+    jobs.runCommandJob.mockResolvedValue({ kind: 'finished', result: { success: true, stdout } });
+    setCurrentOutputFormat('json');
+    try {
+      await rdcBackup('cancel', 'nightly', '-m', 'm1');
+    } finally {
+      setCurrentOutputFormat('table');
+    }
+    expect(vi.mocked(outputService.print).mock.calls).toEqual([
+      [{ machine: 'm1', ...answer }, 'json'],
+    ]);
+  });
+});
+
 describe('backup status', () => {
   it('reads the units through one backup-status job and touches the machine by no other route', async () => {
     await rdcBackup('status', '-m', 'm1');
@@ -150,5 +177,16 @@ describe('backup status', () => {
     expect(schedule.expectedStatusUnits).toHaveBeenCalledWith('m1', undefined);
     expect(jobs.runCommandJob).toHaveBeenCalledTimes(1);
     expect(machine.commands).toEqual([]);
+  });
+  it('says so when the run holds no app whose backups it could look at', async () => {
+    const { outputService } = await import('../../services/core/output.js');
+    const context = {
+      ...{ output: createOutputState(), stdout: [], stderr: [] },
+      config: createRequestConfigScope({ resources: {} } as never),
+    };
+    await runInRequestContext(context, () => rdcBackup('status', '-m', 'm1'));
+    expect(outputService.warn).toHaveBeenCalledWith(
+      expect.stringContaining('withoutApps.backupStatus')
+    );
   });
 });

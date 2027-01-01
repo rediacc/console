@@ -1,6 +1,6 @@
 ---
 title: "Varukoopia allalaadimine"
-description: "Repositooriumi krüpteeritud tõmmise kopeerimine kohalikku kataloogi või välisele kettale, selle uuendamine kohapeal järgmistel käivitustel või taastamine otse varukoopiasalvest ilma ühegi masinata."
+description: "Kopeeri hoidla krüptitud tõmmis kohalikku kataloogi või välisele kettale, hoia iga hetktõmmise jaoks oma faili või ehita see varukoopiahoidlast uuesti ilma masinata."
 category: "Guides"
 tags:
   - backup
@@ -8,14 +8,13 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "c52e6a0471befc30"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Varukoopia allalaadimine
 
-`rdc backup download` hoiab repositooriumi krüpteeritud tõmmise koopiat kohalikus kataloogis või välisel kettal. Koopia on sama šifreeritud tekst, mis asub masinas, mistõttu ei dekrüpteerita teel midagi. Seda avav mandaat jääb konfiguratsiooni, seega on [config storage](/et/docs/config-storage) registreerimine viis selle turvaliselt hoidmiseks. Ilma mandaadita ei saa tõmmist avada.
-
-Allikaid on kaks. Vaikimisi on selleks töötav masin. Teine on varukoopiasalv, mis valitakse lipuga `--store`.
+`rdc backup download` hoiab hoidla krüptitud tõmmise koopiat kohalikus kataloogis või välisel kettal. Koopia on sama šifriteskt, mis masinas asub, ja seda avav kettavõti jääb konfiguratsiooni, seega on [konfiguratsioonisalve](/et/docs/config-storage) registreerimine viis selle kaitsmiseks. Ilma kettavõtmeta ei saa tõmmist avada.
 
 ## Allalaadimine masinast
 
@@ -23,82 +22,57 @@ Allikaid on kaks. Vaikimisi on selleks töötav masin. Teine on varukoopiasalv, 
 rdc backup download mail@prod --to /mnt/usb
 ```
 
-`--to` nimetab olemasoleva kirjutatava kataloogi. Seda ei looda kunagi, seega tuleb ketas enne ühendada. Tõmmis satub asukohta `<machine>/<name>.<tag>.img` ning selle kõrvale tekib fail `.state.json`.
+1. Haagi ketas. `--to` peab olema olemasolev kirjutatav kataloog ning seda ei looda kunagi.
+2. Käivita käsk. Iga käivitus teeb hoidlast ajutise hetktõmmise, saadab erinevused rsync'iga ja võrdleb sha256 masina hetktõmmisega.
+3. Leia tõmmis aadressilt `<machine>/<name>.<tag>.<time>.img`, selle kõrval fail `.state.json`.
 
-Iga käivitus teeb repositooriumist värske hetktõmmise, mida hoitakse ainult ülekande kestel, saadab erinevused rsynciga ja võrdleb tulemuse sha256 masina hetktõmmisega.
+Iga käivitus kirjutab omaette faili, seega jäävad varasemad koopiad alles. Edastuse ja ruumi säästmiseks lisa `--update`: siis muudab käivitus uusima varasema koopia rsync'i deltaga uueks hetktõmmiseks ja sihtkoht vajab ruumi ühe koopia, mitte kahe jaoks. Vanemat koopiat pärast enam ei ole ja väljund nimetab mõlemat hetktõmmist. `--update <file>` valib teise koopia. Vaba ruumi kontrollitakse esmalt.
 
-| Lipp | Mõju |
-|------|--------|
-| `--all -m <machine>` | Kopeeri iga masinasse paigutatud grand-repositoorium |
-| `--include-forks` | Koos lipuga `--all` kopeeri ka forkid |
-| `--bwlimit <rate>` | Piira võrgu ribalaiust, näiteks `100Mbps` või `12.5M` |
-| `--checkpoint` | Tee repositooriumile enne hetktõmmist checkpoint ja külmuta see (kuum varukoopia) |
-| `--retries <n>` | Käivituse-sisesed korduskatsed pärast võrguviga (vaikimisi 3) |
-| `--skip-verify` | Jäta sha256 võrdlus vahele; rsynci enda kontrollsumma jookseb endiselt |
-| `--skip-space-check` | Hoiata keeldumise asemel, kui sihtkohas võib vaba ruumi puududa |
+Kasulikud lipud: `--all -m <machine>` kopeerib iga masina grand-hoidla (`--include-forks` lisab hargnemised), `--bwlimit <rate>` piirab ribalaiust (`100Mbps`, `12.5M`), `--retries <n>` seab kordused pärast võrgutõrget (vaikimisi 3), `--skip-verify` jätab sha256 võrdluse vahele ja `--skip-space-check` hoiatab keeldumise asemel, kui vaba ruumi võib vähe olla.
 
-### Koopia uuendamine
+### Katkenud käivitused
 
-Teine käivitus uuendab olemasolevat tõmmist kohapeal rsynci delta abil. Iganädalane käivitus saadab ainult muutunu ning sihtkoht vajab ruumi ühe tõmmisekoopia, mitte kahe jaoks. Enne käivituse algust kontrollitakse vaba ruumi tõmmise suuruse suhtes ning `--skip-space-check` muudab keeldumise hoiatuseks.
+Olekufail salvestab `status`, mis jääb `incomplete` (mittekasutatav), kuni käivitus on kontrollitud. Pärast katkestust käivita sama käsk uuesti. Saadetakse ainult erinevused ja see väljub koodiga 0, kui olek on `complete`.
 
-### Katkenud käivitused ja jätkamine
+### Nõuded ja kettad
 
-Olekufail salvestab välja `status`. See on `incomplete` ajast enne esimese baidi kirjutamist kuni käivituse kontrollimiseni ning `incomplete` tõmmis ei ole kasutatav. Ctrl-C, katkenud ühendus või jõuga lõpetatud protsess jätavad selle sellesse olekusse. Sama käsu uuesti käivitamine jätkab ning saadetakse ainult erinevused. Käsk lõpeb väljumiskoodiga 0, kui olek on `complete`.
+Ülekanne vajab kohalikult rsync'i 3.1.3 või uuemat, SFTP varuvariandita. macOS-is käivita `brew install rsync`, sest kaasasolev openrsync ei saa seda käivitada. Windowsis paigalda MSYS2 koos rsync'iga või kasuta töölauarakendust. FAT32 ei mahuta üle 4 GiB faili ja käivitusest keeldutakse. exFAT ilma hõredate failide toeta salvestab täieliku näilise suuruse.
 
-### Nõuded
-
-Ülekanne vajab sellel arvutil rsynci versiooni 3.1.3 või uuemat ning SFTP-varuvarianti pole. Linuxi distributsioonid toovad selle kaasa. macOS-is asendab `brew install rsync` kaasasoleva openrsynci, mis ei suuda ülekannet teha. Windowsis paigaldatakse MSYS2 koos rsynci paketiga või kasutatakse töölauarakendust.
-
-### Välised kettad
-
-Mahtuvuse määrab sihtkoha failisüsteem.
-
-- **FAT32** ei mahuta üle 4 GiB suurust faili ning käsk keeldub käivitamast.
-- **exFAT** ilma hõredate failide toeta salvestab tõmmise selle täieliku näiva suurusega, mistõttu vaba ruumi kontroll arvestab just seda suurust.
-- Sihtkohast kohapeal tehtud **copy-on-write-hetktõmmis** (btrfs, ZFS, APFS) säilitab tõmmise varasemad versioonid. Iga kohapealne uuendus maksab siis vanade plokkide kõrval ka muutunud plokid.
-
-## Allalaadimine varukoopiasalvest
+## Allalaadimine varukoopiahoidlast
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup download mail --store --to /mnt/usb
-```
-
-`--store` ehitab tõmmise otse tükisalvest uuesti üles, ilma ühegi masinata. Muutujas `REDIACC_TOKEN` olev tunnus vajab skoope `backup:read` ja `backup:restore`. CLI sisselogimine ei kanna kunagi skoopi `backup:restore`, seega luuakse tunnus portaali lehel API Tokens. See peab kuuluma tiimile ning selle peab olema loonud organisatsiooni praegune omanik või administraator.
-
-`--store` võtab täpselt ühe repositooriumi nime. See ei võta lippe `-m`, `--checkpoint`, `--all`, `--include-forks`, `--bwlimit`, `--retries`, `--skip-verify` ega `--skip-space-check`: salvest toomisel on oma jätkamine ja see kontrollib iga tüki.
-
-Tõmmis kirjutatakse asukohta `<dir>/<name>.<tag>.img`. Katkenud toomine säilitab osalise koopia ning sama käsk jätkab sellest.
-
-### Hetktõmmise valimine lipuga `--at`
-
-Vaikimisi tuuakse uusim hetktõmmis. `--at <time|snapshot>` valib mõne muu, kas ISO 8601 ajana või hetktõmmise id-na. See kehtib ainult koos lipuga `--store`.
-
-```bash
 rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ```
 
-Muul platvormil kui Linux on toodud tõmmis krüpteeritud ning seda ei saa kohapeal avada. See saadetakse Linuxi masinasse käsuga `rdc backup upload`.
+`--store` ehitab tõmmise tükihoidlast uuesti ilma masinata. See võtab täpselt ühe hoidla nime ja mitte ühtki ülaltoodud masina allalaadimise lippu, sest varukoopiahoidlast toomine kontrollib iga tükki ja jätkub ise.
+
+- **Token.** `REDIACC_TOKEN` vajab ulatusi `backup:read` ja `backup:restore`. CLI sisselogimine ei kanna kunagi `backup:restore`, seega loo token portaali lehel API Tokens, meeskonnas, organisatsiooni omaniku või administraatorina.
+- **Hetktõmmis.** Tuuakse nimetatud hoidla uusim. Hargnemisel on oma hetktõmmised, seega nimeta see kujul `name:tag`. `--at <time|snapshot>` valib teise ja `--from <storeId>` loeb ühte nimetatud [varukoopiahoidlat](/et/docs/backup-destinations).
+- **Skript.** Kui hoidla varukoopiad pärinevad kahest masinast ja `rdc` ei saa aru, kumba mõeldakse, lükatakse skript tagasi. Nimeta masin üks kord kujul `mail@<machine>` ja sama käsk töötab igal ööl. Masina puhul, mida konfiguratsioonis pole, kuvab keeldumisteade koodi, mida kasutada selle nime asemel.
+- **Jätkamine.** Katkenud toomine säilitab osalise koopia ja sama käsk jätkab.
+
+Tõmmis kirjutatakse aadressile `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` on hetktõmmise UTC-aeg ja lühike ID, seega jääb igal hetktõmmisel oma fail alles ja üks allalaadimine ei muuda kunagi teist. Väljaspool Linuxit jääb see krüptituks ega ole kohalikult avatav, seega saada see Linuxi masinasse käsuga `rdc backup upload`.
+
+Edastuse ja ruumi säästmiseks muudab `--update <file>` sama kataloogi vanema tõmmise toodud hetktõmmiseks. Vanemat tõmmist pärast enam ei ole ja väljund nimetab mõlemat hetktõmmist.
 
 ## Koopia üleslaadimine tagasi
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` saadab alla laaditud tõmmise masinasse ja registreerib selle uue repositooriumina. Ülekanne jätkub pärast katkestust ning masin kontrollib sha256 ja LUKS-päist enne tõmmise paigutamist. Tõmmise kõrval olev olekufail annab mandaadi. Kui see fail on kadunud, nimetab `--from-repo <name>` repositooriumi, mis selle annab.
+`rdc backup upload` saadab allalaaditud tõmmise masinasse ja registreerib selle uue hoidlana. Ülekanne jätkub pärast katkestust ning masin kontrollib enne tõmmise paigutamist sha256 ja veendub, et tõmmis on kehtiv krüpteeritud hoidla. Olekufail tõmmise kõrval annab kettavõtme või `--from-repo <name>` nimetab hoidla, mis seda teeb, kui fail on kadunud. Muud lipud: `--as <name>` nimetab hoidla, `--datastore <name>` valib andmehoidla, `--up` käivitab selle, `--bwlimit` ja `--retries` vastavad allalaadimisele ning `--skip-verify` jätab sha256 võrdluse vahele.
 
-| Lipp | Mõju |
-|------|--------|
-| `--as <name>` | Uue repositooriumi nimi (vaikimisi tõmmise nimi) |
-| `--datastore <name>` | Paiguta tõmmis nimetatud datastore'i |
-| `--from-repo <name>` | Anna mandaat ja põlvnemine, kui olekufail pole kasutatav |
-| `--bwlimit <rate>`, `--retries <n>` | Sama mis allalaadimisel |
-| `--up` | Käivita repositoorium pärast registreerimist |
-| `--skip-verify` | Jäta vahele võrdlus allalaadimisel salvestatud sha256-ga |
+Üles laaditud tõmmis toob tagasi kliendi enda andmed. Selle esimene litsents ei oota kunagi masinate arvu tõttu, isegi kui hoidla käivitub päevi hiljem või teisest sama konfiguratsiooniga arvutist. Kui konto ei tunne hoidlat, millest tõmmis kopeeriti, loetakse litsents uueks tööks ja `rdc` ütleb seda enne ülekannet. Vanem `rdc`, mis muudab konfiguratsiooni enne seda esimest litsentsi, kaotab päritolu ja litsents loetakse siis uueks tööks: kõigepealt tuleb uuendada iga `rdc`, mis seda konfiguratsiooni kasutab.
 
 ## Aegunud ülekande hetktõmmised
 
-Jõuga lõpetatud ülekanne võib jätta oma hetktõmmise masinasse. `rdc machine status` loeb aegunud ülekande hetktõmmised kokku pooli kokkuvõttes ning `rdc machine prune <machine> --dry-run` loetleb need. Käsk `rdc machine prune <machine>` eemaldab need.
+Jõuga tapetud ülekanne võib oma hetktõmmise maha jätta. `rdc machine prune <machine>` eemaldab selle (`--dry-run` loetleb esmalt).
 
-Hetktõmmiste kohta tükisalvestusse vt [Varundamine ja taastamine](/et/docs/backup-restore).
+## Seotud
+
+- [Varundamine ja taastamine](/et/docs/backup-restore)
+- [Masinatevahelised koopiad](/et/docs/backup-restore-machine-copy)
+- [Kärpimine](/et/docs/pruning)

@@ -4,7 +4,7 @@ THE THING BEING TESTED IS ITSELF A TEST HARNESS, so the usual asymmetry applies
 with force: a harness that reported PASS unconditionally would satisfy every
 "this passes" assertion in a suite written carelessly. Every case below is therefore paired against its opposite, and the FAILURE direction is asserted first wherever the two are written together.
 
-THE OUTPUT STRINGS ARE PART OF THE CONTRACT, not incidental formatting. `.claude/hooks/test-hooks.sh` runs these programs and reads what they print, and the five files being migrated all print the same four shapes today. A migration that changed a message would be a silent behaviour change in the harness, so the exact bytes are asserted here rather than left to review.
+THE OUTPUT STRINGS ARE PART OF THE CONTRACT, not incidental formatting. `.claude/rediacc_hooks/tests/test_hooks_delegates.py` runs these programs and reads what they print, and the five files being migrated all print the same four shapes today. A migration that changed a message would be a silent behaviour change in the harness, so the exact bytes are asserted here rather than left to review.
 
 WHY THE FLOOR GETS THE MOST CASES. Three of the five files carry no floor at all, and the floor is the only thing that catches a suite whose controls stopped executing -- a `sys.exit` slipped into the middle, an exception swallowed by an outer try, a fixture that stopped producing rows. All of those end with a small count, zero failures, and exit 0, which reads as green everywhere
 it is reported.

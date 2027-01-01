@@ -1,80 +1,83 @@
 import { PLAN_ORDER, PLAN_PRICING, type PlanCode } from '@rediacc/shared/subscription';
-import type { Language } from '../i18n/types';
-import { createTranslator } from '../i18n/utils';
+import {
+  type ListCurrency,
+  priceInList,
+  priceListOn,
+} from '@rediacc/shared/subscription/price-lists';
+
+/** What one license of a plan costs a business in a list, in cents without VAT. The page itself is written in dollars. */
+export function planPriceCents(
+  code: PlanCode,
+  term: 'monthly' | 'annual',
+  currency: ListCurrency = 'usd'
+): number {
+  const { monthlyPriceCents, annualPriceCents } = PLAN_PRICING[code];
+  const usdCents = term === 'annual' ? annualPriceCents : monthlyPriceCents;
+  return priceInList(usdCents, priceListOn(currency, new Date().toISOString()));
+}
+
+/** A dollar price of the page in a list, in whole units of its currency. */
+export const usdInList = (usd: number, currency: ListCurrency): number =>
+  priceInList(Math.round(usd * 100), priceListOn(currency, new Date().toISOString())) / 100;
 
 export interface PricingPlan {
   id: string;
   monthly: number;
   annual: number;
+  /** Sold by an offer, never bought on the page (Enterprise). Its list price per license is public all the same. */
   contactOnly: boolean;
-}
-
-export interface PlanMetric {
-  label: string;
-  tooltip?: string;
-  value: string;
+  /** A zero-priced plan (the Free license and the Free plan): no billing period. */
+  free: boolean;
 }
 
 /**
- * The plans the grid SELLS. Community is deliberately absent: it is the post-cancellation
- * fallback state an account is reverted to when payment lapses, not something anyone can buy.
- * Free is absent too: it is the no-account licence a machine takes from the CLI
- * (agent/plans/PLAN-free-license.md), with its own `#free-license` section. It joined
- * PLAN_ORDER on 2026-10-31 and the old filter named only Community, so a fourth card
- * appeared with a $0 price, a dead "Start trial" button and the raw text
- * `pages.pricing.plans.free.name` as its title in all 13 locales. A fifth code added to
- * PLAN_ORDER stays off the grid until someone gives it copy on purpose.
+ * The plans the table prices, in column order: the no-account Free license (FREE,
+ * agent/plans/PLAN-free-license.md), the Free plan of a registered account (COMMUNITY),
+ * Professional, Business and Enterprise. A code added to PLAN_ORDER stays off the table until
+ * someone gives it copy on purpose: FREE once joined PLAN_ORDER and drew a card with a dead
+ * "Start trial" button and the raw text `pages.pricing.plans.free.name` as its title in all
+ * 13 locales.
  */
-const GRID_PLANS: ReadonlySet<PlanCode> = new Set(['PROFESSIONAL', 'BUSINESS', 'ENTERPRISE']);
+const GRID_PLANS: ReadonlySet<PlanCode> = new Set([
+  'FREE',
+  'COMMUNITY',
+  'PROFESSIONAL',
+  'BUSINESS',
+  'ENTERPRISE',
+]);
 
 /**
- * The self-serve plan grid, built from GRID_PLANS and shared by the pricing page and the
- * homepage preview.
+ * The prices of the pricing page's plan table, read from PLAN_PRICING so no price is typed
+ * on the page (PLAN-pricing-public-calculator.md PC5). `monthly` and `annual` are USD per
+ * floating licence per billing period.
  *
- * Annual prices come from the shared constants (an explicit 15%-off value, not
- * a 10x-monthly shortcut).
+ * Both come from the shared constants: a year costs ten months (YEAR_COSTS_MONTHS).
  *
- * No card is badged or outlined as the popular one. "Most popular" was a claim
- * about other customers, and there are none to count yet; the same reason the
- * comparison table no longer tints a column.
+ * No column is badged or outlined as the popular one. "Most popular" was a claim
+ * about other customers, and there are none to count yet.
  */
 export function buildPlans(): PricingPlan[] {
   return PLAN_ORDER.filter((code) => GRID_PLANS.has(code)).map((code) => {
     const id = code.toLowerCase();
     return {
       id,
-      monthly: PLAN_PRICING[code].monthlyPriceCents / 100,
-      annual: PLAN_PRICING[code].annualPriceCents / 100,
-      // Enterprise is quoted, never priced on the page.
+      monthly: planPriceCents(code, 'monthly') / 100,
+      annual: planPriceCents(code, 'annual') / 100,
       contactOnly: id === 'enterprise',
+      free: PLAN_PRICING[code].monthlyPriceCents === 0,
     };
   });
 }
 
 /**
- * The five card rows, read from the plan-limit table in the catalog.
- *
- * The two key paths are spelled out rather than built from a namespace
- * parameter: check-dead-translation-keys resolves a literal and cannot resolve
- * a parameter, so a namespace argument here reported all 21 technicalSummary
- * keys as unreachable. The disaster-recovery page builds its own metrics from
- * its own literal namespace.
+ * The plans with a list price per license, which the structured data names. Enterprise is one of them: that its price is
+ * public without asking us is a condition for selling encryption software outside the EU without a permit.
  */
-export function buildMetricsFor(lang: Language) {
-  const { t, ta } = createTranslator(lang);
-  // `ta()` is typed `string[]`; this branch holds objects. Double cast, the
-  // same shape ResourceBriefPage.astro:60 uses. Without it `tsc --noEmit` fails TS2352 on this file, and it is the only .ts (not .astro) `ta()` call site
-  // with an object array, so it is the only one tsc sees.
-  const metrics = ta('pages.pricing.technicalSummary.metrics') as unknown as {
-    key: string;
-    label: string;
-    tooltip?: string;
-  }[];
-  // Each value goes through t(), not a default dash: the default drew a dash in every row of a card whose plan had no values, which reads as "not included" rather than as missing copy, and a production build now fails on the miss instead (translator.ts strictByDefault).
-  return (planId: string): PlanMetric[] =>
-    metrics.map((metric) => ({
-      label: metric.label,
-      tooltip: metric.tooltip,
-      value: t(`pages.pricing.technicalSummary.values.${planId}.${metric.key}`),
-    }));
+export function listedPlans(plans: PricingPlan[]): PricingPlan[] {
+  return plans.filter((plan) => !plan.free);
+}
+
+/** The plans the page sells by itself: a price a month and a price a year. */
+export function pricedPlans(plans: PricingPlan[]): PricingPlan[] {
+  return plans.filter((plan) => !plan.contactOnly && !plan.free);
 }

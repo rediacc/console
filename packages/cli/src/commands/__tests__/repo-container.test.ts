@@ -29,7 +29,7 @@ vi.mock('../../utils/repo-target.js', () => ({
     Promise.resolve({ repoKey: ref, machineName: 'm1', kubeCluster: undefined }),
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn(() => Promise.resolve()),
+  enforceResolvedTarget: vi.fn(() => Promise.resolve()),
   CMD: { REPO_EXEC: 'repo exec' },
 }));
 vi.mock('../../services/core/output.js', () => ({
@@ -180,5 +180,48 @@ describe('repo exec unknown container', () => {
     });
     await run(['exec', 'obs', '-c', 'abc', '--', 'echo', 'ok']);
     expect(execute.mock.calls.some((c) => c[0].functionName === 'container_exec')).toBe(false);
+  });
+});
+
+describe('the container a verb acts on', () => {
+  const listed = (...names: string[]) =>
+    execute.mockResolvedValueOnce({
+      success: true,
+      exitCode: 0,
+      allSteps: [],
+      stdout: names.map((name, i) => JSON.stringify({ ID: `${i}abc`, Names: name })).join('\n'),
+    });
+
+  it('is the only one there is, crashed or not, when none is named', async () => {
+    for (const argv of [
+      ['logs', 'shop'],
+      ['logs', 'shop', '-c', ''],
+      ['exec', 'shop', '--', 'whoami'],
+    ]) {
+      listed('g1-app-1');
+      await run(argv);
+      expect(execute.mock.calls.at(-2)?.[0].params).toMatchObject({ all: true });
+      expect(lastParams().container).toBe('g1-app-1');
+    }
+    expect(handleError).not.toHaveBeenCalled();
+  });
+
+  it('is asked for when there are several, and nothing is dispatched', async () => {
+    listed('g1-app-1', 'g1-db-1');
+    await run(['logs', 'shop']);
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(String(handleError.mock.calls[0]?.[0])).toContain('g1-app-1, g1-db-1');
+  });
+
+  it('is found by the name of its service', async () => {
+    listed('g1-app-1', 'g1-my-db-1');
+    await run(['logs', 'shop', '-c', 'app']);
+    expect(lastParams().container).toBe('g1-app-1');
+  });
+
+  it('is left to the machine when the listing cannot be read', async () => {
+    execute.mockResolvedValueOnce({ success: false, exitCode: 1, allSteps: [] });
+    await run(['logs', 'shop', '-c', 'web']);
+    expect(lastParams().container).toBe('web');
   });
 });

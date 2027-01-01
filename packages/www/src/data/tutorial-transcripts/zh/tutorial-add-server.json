@@ -19,7 +19,7 @@
       "text": "现在让我们从命令行注册服务器，提供其名称、IP 地址和 SSH 用户名。主机密钥会自动扫描以建立信任连接。",
       "afterText": "服务器已注册。主机密钥已自动扫描。",
       "cardLabel": "配置机器",
-      "prose": "配置服务器。此操作将安装 renet 并创建加密数据存储。"
+      "prose": "配置服务器。此操作将安装 Rediacc 代理并创建加密数据存储。"
     },
     {
       "id": "tutorial-add-server-03",
@@ -50,7 +50,7 @@
     "intro": "添加第一台服务器",
     "two-tool-architecture": "Rediacc 如何连接到您的服务器",
     "cast-step-0": "第一步：注册服务器",
-    "cast-step-1": "第二步：配置 renet",
+    "cast-step-1": "第二步：安装 Rediacc 代理",
     "cast-step-2": "第三步：查看配置文件",
     "outro": "下一步：创建您的第一个 repository"
   }

@@ -1,0 +1,52 @@
+---
+title: "Isolerade forkar i praktiken"
+description: "Forka en skarp app med PostgreSQL och pgAdmin och redigera den sida vid sida med originalet: det synliga beviset på att forkar är oberoende."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: sv
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: isolerade forkar i praktiken](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Isolerade forkar i praktiken
+
+[Handledningen om forkning](/sv/docs/tutorial-forking) visade kommandona. Den här visar vad de innebär: en skarp databasapp som kopieras på några sekunder och redigeras fritt i webbläsaren, medan originalet aldrig märker något.
+
+## Utgångsläget
+
+![En skarp databas och dess tvilling](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+En riktig PostgreSQL med ett pgAdmin-gränssnitt, i drift på servern. En fork är en omedelbar tvilling av alltihop: samma data från början, helt skilda liv därefter.
+
+## Steg 1: Den skarpa appen
+
+<TutorialStep number={1} />
+
+## Steg 2: Forka den
+
+<TutorialStep number={2} />
+
+Videon öppnar båda pgAdmin i webbläsaren. Originalet ber om inloggning, eftersom produktionen förblir skyddad. Forken öppnas direkt i arbetsytan: forkar är sandlådor att slänga, så inloggningen behövs inte där (repositoryt avgör detta självt, utifrån om det är en fork).
+
+## Steg 3: Två världar, en server
+
+<TutorialStep number={3} />
+
+Redigera, ta bort och ha sönder vad som helst i forken. Originalet fortsätter att svara. Samma tabeller i forkningsögonblicket, helt oberoende därefter.
+
+## Steg 4: Släng den
+
+<TutorialStep number={4} />
+
+Sekunder att skapa, sekunder att slänga. Det är det som gör ”klona produktionen, förstör ingenting” till en daglig vana i stället för en särskild händelse.
+
+---
+
+Nästa: [Hantera hemligheter](/sv/docs/tutorial-managing-secrets).

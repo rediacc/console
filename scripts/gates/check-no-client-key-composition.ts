@@ -47,7 +47,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
@@ -117,7 +117,12 @@ function scan(root: string, globs: string[]): { findings: Finding[]; files: numb
   const findings: Finding[] = [];
   let files = 0;
   for (const pattern of globs) {
-    for (const rel of globSync(pattern, { cwd: root, absolute: false })) {
+    for (const rel of trackedGlob(pattern, {
+      root,
+      cwd: root,
+      absolute: false,
+      fixture: root !== ROOT,
+    })) {
       // Tests legitimately spell server-shaped keys to assert on them.
       if (rel.endsWith('_test.go')) continue;
       files++;

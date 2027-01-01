@@ -1,0 +1,61 @@
+---
+title: "Produktionstilstand"
+description: "Kør din app uafhængigt af din bærbare, og overlev genstart af serveren med autostart."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: da
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Produktionstilstand](/assets/tutorials/tutorial-production-mode.cast)
+
+# Produktionstilstand
+
+Indtil nu har du kørt appen inde fra repoet med `renet dev up`, en kommando i Rediacc-agenten på serveren. Det er fint til udvikling. I produktion styrer du alt fra din bærbare med `rdc`. Luk din bærbare, og appen bliver ved med at køre.
+
+## Udvikling og produktion
+
+Forskellen er enkel:
+
+- `renet dev up` kører **inde i repoet**. Du skal være forbundet.
+- `rdc repo up` kører **fra din bærbare**. Der kræves ingen forbindelse bagefter.
+
+Tre handlinger fører dig fra udvikling til produktion:
+
+![Stop, start, autostart](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Hvis du stadig har en `renet dev up`-session kørende inde i repoet, så stop den først med `rdc vscode connect my-app` efterfulgt af `renet dev down`. Derefter styrer du det hele fra din bærbare.
+
+## Trin 1: Start i produktionstilstand
+
+<TutorialStep number={1} />
+
+`rdc repo up` kalder den samme `up`-funktion, som `renet dev up` gjorde. Det er samme `Rediaccfile`, bare kaldt på en anden måde. Forskellen er, at appen nu bliver ved med at køre, når du afbryder forbindelsen.
+
+## Trin 2: Aktivér autostart
+
+<TutorialStep number={2} />
+
+Hvis serveren genstarter, kommer dette repo automatisk op igen.
+
+## Trin 3: Vis repos med autostart
+
+<TutorialStep number={3} />
+
+Et hurtigt tjek af, at din app står på opstartslisten.
+
+## Trin 4: Stop fra din bærbare
+
+<TutorialStep number={4} />
+
+Én kommando op, én kommando ned. Alt sammen fra din bærbare.
+
+---
+
+Næste: [Overvågning](/da/docs/tutorial-monitoring).

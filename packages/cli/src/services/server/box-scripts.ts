@@ -7,6 +7,11 @@
  * `rdc server backup` and the one-time recovery print run on purpose.
  */
 
+import {
+  repoDockerHost,
+  repoDockerSocketFallbackShell,
+  repoDockerSocketPath,
+} from '@rediacc/shared/config/runtime-paths';
 import { shellQuote } from '../../utils/shell-quote.js';
 
 /** What a value written into `secrets.env` may carry: neither compose's env reader nor `source` reads any of it specially. */
@@ -18,9 +23,24 @@ export const BUNDLE_KEYS = [
   'ACCOUNT_ED25519_PRIVATE_KEY',
   'ACCOUNT_ED25519_PUBLIC_KEY',
   'ACCOUNT_CONFIG_SERVER_KEY',
+  'ACCOUNT_BACKUP_STORE_KEK',
   'RUSTFS_ACCESS_KEY',
   'RUSTFS_SECRET_KEY',
 ] as const;
+
+/**
+ * Bundle keys a box may lack without being broken: a server installed before the key existed runs,
+ * and refuses only a store of the customer's own. `rdc server upgrade` makes the key.
+ */
+const LATER_KEYS: ReadonlySet<string> = new Set(['ACCOUNT_BACKUP_STORE_KEK']);
+
+/** The keys that must be on the box and are not there. */
+export function missingKeys(
+  keys: readonly string[],
+  values: Partial<Record<string, string>>
+): string[] {
+  return keys.filter((k) => !values[k] && !LATER_KEYS.has(k));
+}
 
 /** The public facts `status` and `upgrade` read back from the box. */
 export const PUBLIC_KEYS = [
@@ -54,6 +74,18 @@ for p in 80 443; do
 done
 `;
 
+/** `have KEY` and `put KEY value` over the env file `$f`. */
+const ENV_FNS = `
+have() { grep -q "^$1=..*" "$f"; }
+put() { { grep -v "^$1=" "$f" || true; } > "$f.tmp"; printf '%s=%s\\n' "$1" "$2" >> "$f.tmp"; mv "$f.tmp" "$f"; chmod 600 "$f"; }
+`;
+
+/**
+ * The key that seals the access keys of a customer's own backup store: 32 random bytes in base64.
+ * One that is there is never replaced, because a new one makes every sealed row unreadable.
+ */
+const PUT_STORE_KEY = `if ! have ACCOUNT_BACKUP_STORE_KEK; then k=$(openssl rand -base64 32); put ACCOUNT_BACKUP_STORE_KEK "$k"; state=created; fi`;
+
 /**
  * Generate every secret the stack needs, on the box, into `$1/secrets.env`; a key already present is
  * kept, so a rerun converges. Prints only the Ed25519 public key, which the delegation cert names.
@@ -64,9 +96,7 @@ f="$1/secrets.env"
 umask 077
 [ -f "$f" ] || : > "$f"
 chmod 600 "$f"
-have() { grep -q "^$1=..*" "$f"; }
-put() { { grep -v "^$1=" "$f" || true; } > "$f.tmp"; printf '%s=%s\\n' "$1" "$2" >> "$f.tmp"; mv "$f.tmp" "$f"; chmod 600 "$f"; }
-rnd() { openssl rand -base64 48 | tr -d '/+=\\n' | cut -c1-64; }
+${ENV_FNS}rnd() { openssl rand -base64 48 | tr -d '/+=\\n' | cut -c1-64; }
 pair() {
   k=$(openssl genpkey -algorithm "$1" -outform DER | base64 | tr -d '\\n')
   p=$(printf '%s' "$k" | base64 -d | openssl pkey -inform DER -pubout -outform DER | base64 | tr -d '\\n')
@@ -76,7 +106,23 @@ if ! have ACCOUNT_X25519_PRIVATE_KEY; then pair x25519; put ACCOUNT_X25519_PRIVA
 for v in ACCOUNT_SERVER_API_KEY ACCOUNT_JWT_SECRET RUSTFS_SECRET_KEY; do have "$v" || put "$v" "$(rnd)"; done
 have RUSTFS_ACCESS_KEY || put RUSTFS_ACCESS_KEY "$(rnd | cut -c1-20)"
 have ACCOUNT_CONFIG_SERVER_KEY || put ACCOUNT_CONFIG_SERVER_KEY "$(openssl rand -base64 32 | tr -d '\\n')"
+${PUT_STORE_KEY}
 echo "ACCOUNT_ED25519_PUBLIC_KEY=$(grep '^ACCOUNT_ED25519_PUBLIC_KEY=' "$f" | cut -d= -f2-)"
+`;
+
+/**
+ * Give a server installed before the store key existed one of its own (`rdc server upgrade`), in
+ * `$1/secrets.env`. Prints `store_key=created` or `store_key=kept`, never the key.
+ */
+export const ENSURE_STORE_KEY = `
+set -eu
+f="$1/secrets.env"
+[ -f "$f" ] || { echo "secrets.env is missing" >&2; exit 3; }
+umask 077
+${ENV_FNS}
+state=kept
+${PUT_STORE_KEY}
+echo "store_key=$state"
 `;
 
 /** Set each `KEY=value` line read from stdin in `$1/secrets.env`, replacing an earlier line of that key. */
@@ -221,11 +267,21 @@ fi
 echo "migrate=$state"
 `;
 
-/** `docker pull` inside the repo's own daemon. `$1` is the daemon socket, `$2` the image ref. */
-export const PULL_IMAGE = `
+/** `docker pull` inside the daemon of a network, at the socket that it serves. `$1` is the image ref. */
+export function pullImageScript(networkId: number): string {
+  const DOCKER_HOST = repoDockerHost(networkId);
+  const fallback = repoDockerSocketFallbackShell({
+    REDIACC_NETWORK_ID: String(networkId),
+    DOCKER_SOCKET: repoDockerSocketPath(networkId),
+    DOCKER_HOST,
+  });
+  return `
 set -eu
-DOCKER_HOST="unix://$1" docker pull "$2"
+export DOCKER_HOST='${DOCKER_HOST}'
+${fallback}
+docker pull "$1"
 `;
+}
 
 /** `KEY=value` lines into a map; later lines win, other lines are ignored. */
 export function parseEnvLines(text: string): Partial<Record<string, string>> {

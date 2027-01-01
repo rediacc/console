@@ -200,7 +200,7 @@ describe('recovery decision for a detached exit-10 result (bug #33)', () => {
 });
 
 /** One `job start --attach` stream: the handle, the events, the status trailer. */
-function attachStream(events: string, state: string, exitCode: number): string {
+function attachStream(events: string, state: string, exitCode: number, error?: string): string {
   return (
     `${JSON.stringify({ type: 'job_handle', job_id: JOB_ID, unit: 'u', log_path: 'p' })}\n` +
     events +
@@ -210,6 +210,7 @@ function attachStream(events: string, state: string, exitCode: number): string {
       function: 'backup_push',
       state,
       exit_code: exitCode,
+      error,
       started_at: '2026-07-12T16:58:10.000Z',
       finished_at: '2026-07-12T16:58:11.000Z',
     })}\n`
@@ -350,6 +351,49 @@ describe('job license recovery (bug #33)', () => {
     expect(ids).toEqual(['inv:hostinger:1', 'inv:hostinger:1:r']);
     expect(result.success).toBe(true);
     expect(result.exitCode).toBe(0);
+  });
+
+  // What renet leaves of a refusal in the process of the job itself: no line of its own, only the error in the status.
+  describe.each(['repository_up', 'repository_autostart_enable', 'repository_policy_set'])(
+    '%s without a license on the machine, refused before any command of it ran',
+    (functionName) => {
+      const refused = () =>
+        attachStream('', 'failed', 10, 'LICENSE_REQUIRED: missing: no license data');
+      const call = () =>
+        localExecutorService.execute({ functionName, machineName: 'hostinger', params: {} });
+
+      it('fetches one and runs, once', async () => {
+        mockExecStreaming
+          .mockImplementationOnce(stream(refused()))
+          .mockImplementationOnce(stream(attachStream('', 'succeeded', 0)));
+        const result = await call();
+        expect(mockRefreshRepoLicensesBatch).toHaveBeenCalledTimes(1);
+        expect(mockExecStreaming).toHaveBeenCalledTimes(2);
+        expect(result.success).toBe(true);
+      });
+
+      it('names the reason and the command when none can be fetched', async () => {
+        mockExecStreaming.mockImplementationOnce(stream(refused()));
+        mockRefreshRepoLicensesBatch.mockRejectedValue(new Error('the plan is full'));
+        const result = await call();
+        expect(mockExecStreaming).toHaveBeenCalledTimes(1);
+        expect(result).toMatchObject({ success: false, licenseFailureReason: 'missing' });
+        expect(result.error).toContain('the plan is full');
+        expect(result.error).toContain('rdc plan refresh -m hostinger');
+      });
+    }
+  );
+
+  it('a program that ends with 10 is no refusal, whatever it prints', async () => {
+    const line = 'LICENSE_REQUIRED: missing: no license data';
+    mockExecStreaming.mockImplementationOnce(
+      stream(attachStream(eventLine({ type: 'output', msg: line }), 'failed', 10, 'exit status 10'))
+    );
+    await localExecutorService.execute({
+      functionName: 'repository_exec',
+      machineName: 'hostinger',
+    });
+    expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
   });
 
   it('returns immediately with a zero attach window, carrying the job id (--background)', async () => {

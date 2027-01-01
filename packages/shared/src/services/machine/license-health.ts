@@ -14,8 +14,18 @@ export interface LicenseHealthDetails {
   valid: number;
   expired: number;
   machineMismatch: number;
+  /** Without a license although in use here, or not known to be out of use. */
   missing: number;
   invalidSignature: number;
+  /** Repos on the machine that the config does not track; they are noted, never judged. */
+  untracked: number;
+  /** Tracked, not mounted and without a license, as a copy that was pushed here and never started; noted, never judged. */
+  notStarted: number;
+}
+
+/** Which repos a config tracks. Absent, every repo on the machine is judged. */
+export interface LicenseHealthOptions {
+  trackedRepoGuids?: ReadonlySet<string>;
 }
 
 /**
@@ -32,13 +42,65 @@ function isPastRefreshWindow(refreshRecommendedAt: string | undefined): boolean 
   return due <= Date.now();
 }
 
+/** A config judges the repos it tracks: another config's repos on the same machine are not its to license, so they never reach the red checks. */
+function judgedStatuses<T extends { repositoryGuid: string }>(
+  all: T[],
+  options: LicenseHealthOptions
+): T[] {
+  const tracked = options.trackedRepoGuids;
+  return tracked ? all.filter((s) => tracked.has(s.repositoryGuid)) : all;
+}
+
+/** The informational note (exit 0) for repos on the machine that the config does not track. */
+function noteUntracked(count: number, ctx: HealthCheckContext): void {
+  if (count === 0) return;
+  issue(ctx, 0, `${count} repo(s) on this machine are not tracked by this config`, {
+    subject: 'licenses',
+    code: 'license.untracked',
+  });
+}
+
+/**
+ * Leaves out the repos that hold no license because nobody started them here. A repository that is not mounted needs no
+ * license until it is started, and starting it asks for one. Only what the listing says is unmounted counts as such, and
+ * an autostart repository is meant to run.
+ */
+function withoutNotStarted<T extends { repositoryGuid: string; status: string }>(
+  statuses: T[],
+  listResult: ListResult
+): T[] {
+  const idle = new Set(
+    listResult.repositories.filter((r) => !r.mounted && !r.autostart).map((r) => r.name)
+  );
+  return statuses.filter((s) => s.status !== 'missing' || !idle.has(s.repositoryGuid));
+}
+
+/** The informational note (exit 0) for the repos `withoutNotStarted` leaves out. */
+function noteNotStarted(count: number, ctx: HealthCheckContext): void {
+  if (count === 0) return;
+  issue(
+    ctx,
+    0,
+    `${count} repo(s) are not started here and have no license; starting one asks for it`,
+    {
+      subject: 'licenses',
+      code: 'license.not-started',
+    }
+  );
+}
+
 /** Check license statuses */
 export function checkLicenses(
   listResult: ListResult,
-  ctx: HealthCheckContext
+  ctx: HealthCheckContext,
+  options: LicenseHealthOptions = {}
 ): LicenseHealthDetails {
-  const statuses = getLicenseStatuses(listResult);
-  const details = {
+  const all = getLicenseStatuses(listResult);
+  const tracked = judgedStatuses(all, options);
+  const statuses = withoutNotStarted(tracked, listResult);
+  const details: LicenseHealthDetails = {
+    untracked: all.length - tracked.length,
+    notStarted: tracked.length - statuses.length,
     total: statuses.length,
     valid: 0,
     expired: 0,
@@ -109,6 +171,9 @@ export function checkLicenses(
       code: 'license.missing',
     });
   }
+
+  noteNotStarted(details.notStarted, ctx);
+  noteUntracked(details.untracked, ctx);
 
   return details;
 }

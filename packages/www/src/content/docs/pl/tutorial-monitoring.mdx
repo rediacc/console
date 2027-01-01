@@ -1,0 +1,64 @@
+---
+title: "Monitorowanie"
+description: "Śledź na żywo z laptopa stan serwerów i repozytoriów za pomocą poleceń rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: pl
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: monitorowanie](/assets/tutorials/tutorial-monitoring.cast)
+
+# Monitorowanie
+
+Aplikacja jest wdrożona i ma kopię zapasową. Teraz zadbaj, by działała sprawnie. Właśnie to robi `rdc`. `rdc` pokazuje na twoim laptopie pełny obraz dowolnego serwera (stan, kontenery, repozytoria).
+
+## Trzy rzeczy do sprawdzenia
+
+![Stan, kontenery, repozytoria](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Stan: informacje o systemie
+
+<TutorialStep number={1} />
+
+Zobaczysz czas działania systemu, użycie dysku i stan pamięci masowej. Jeśli coś jest nie tak, od razu to zauważysz.
+
+## Kontenery
+
+<TutorialStep number={2} />
+
+Dla każdego kontenera dostajesz nazwę, status, wynik kontroli stanu, użycie procesora i pamięci oraz informację, do którego repozytorium należy.
+
+## Repozytoria
+
+<TutorialStep number={3} />
+
+Widzisz każde repozytorium: jego rozmiar, stan montowania, stan Dockera i użycie dysku.
+
+## Wszystko za jednym razem
+
+<TutorialStep number={4} />
+
+`rdc machine status` bez dodatkowych opcji daje pełny obraz: informacje o systemie, repozytoria i kontenery. Dodaj `--system`, `--containers`, `--repositories`, `--services`, `--network` lub `--block-devices`, aby zawęzić wynik do tej sekcji.
+
+## Szybki test lokalny
+
+`rdc doctor` sprawdza lokalną konfigurację (Node, klucz SSH, agenta Rediacc, Dockera), niezależnie od konkretnego serwera:
+
+<TutorialStep number={5} />
+
+## Podstawy masz za sobą
+
+Umiesz już instalować, konfigurować, wdrażać, forkować, uruchamiać produkcyjnie, włączać autostart, tworzyć kopie zapasowe i monitorować: wszystko z terminala, na własnych serwerach.
+
+Następna jest ścieżka zaawansowana: wersjonuj repozytoria jak kod.
+
+---
+
+Dalej: [Gałęzie: commit i cofanie zmian](/pl/docs/tutorial-branching).

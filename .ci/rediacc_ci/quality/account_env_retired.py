@@ -1,6 +1,6 @@
 r"""check:ci-account-env-retired -- `private/account/.env` and `.env.bench` stay retired.
 
-WHAT RETIRED THEM. `agent/plans/PLAN-account-env-to-bws.md`: Bitwarden (project `ci-shared`) is the single source of truth. Every local secret reaches a process through `python3 -m rediacc_ci.core.bws_env exec --profile P` (profiles under `consumers` in `.ci/config/secret-supply.json`), the non-secret constants are the committed `private/account/dev.defaults.env`, and the one credential the store cannot hold, the machine-account token, lives in its own 0600 file outside the repository (`bws_env.token_path()`). This gate keeps the file from coming back through any of the doors it used to be opened by.
+WHAT RETIRED THEM. `agent/plans/PLAN-account-env-to-bws.md`: Bitwarden (project `release`) is the single source of truth. Every local secret reaches a process through `python3 -m rediacc_ci.core.bws_env exec --profile P` (profiles under `consumers` in `.ci/config/secret-supply.json`), the non-secret constants are the committed `private/account/dev.defaults.env`, and the one credential the store cannot hold, the machine-account token, lives in its own 0600 file outside the repository (`bws_env.token_path()`). This gate keeps the file from coming back through any of the doors it used to be opened by.
 
 THE CLAUSES.
 
@@ -20,7 +20,9 @@ THE CLAUSES.
   3. THE DOTENV TABLE ONLY SHRINKS. `dotenv.names` in secret-supply.json may hold
      no more names than the baseline's `dotenv_names`. At zero (the terminal
      state, T18) the table must be empty and `bootstrap_names` exactly
-     `["BWS_ACCESS_TOKEN"]`.
+     `BOOTSTRAP_NAMES` (BAO_PR_TOKEN, BWS_ACCESS_TOKEN, BWS_RELEASE_ACCESS_TOKEN),
+     compared as a SET of names: order is meaningless, a duplicate or a missing
+     or extra name reds (the sorted lists then differ in length or content).
   4. THE TOKEN IS OUTSIDE THE REPOSITORY. `bws_env.token_path()` for this
      process must not resolve under the repository root, where one `git add -A`
      would publish the credential that opens every other one.
@@ -28,6 +30,16 @@ THE CLAUSES.
 ANTI-VACUITY. Zero tracked files is a REFUSAL (the instrument lost the tree). An EMPTY baseline beside an empty scan is the terminal state and passes, printing zero; no typed floor, because a floor on a number that is supposed to fall reds on success.
 
 Exit 1 on a finding or refusal, 2 on a failed control.
+
+---- gate ----
+step: Account env files retired
+lane: quality-security
+needs: submodules
+selftest: true
+why: private/account/.env is retired in favour of Bitwarden profiles, so no tracked file
+     may start reading or recommending it again, the dotenv table only shrinks, and the
+     bootstrap token path must stay outside the repository.
+---- end gate ----
 """
 
 from __future__ import annotations
@@ -57,7 +69,6 @@ MENTION_RE = re.compile(
 # Paths never scanned, each with its reason. Re-derived by clause 2.
 EXCLUDED = {
     "agent/": "plans, ledgers and worklists: the record of the migration itself",
-    ".ci/shadow/": "shadow-gate observation ledgers: recorded history, never edited",
     ".ci/rediacc_ci/tests/goldens/": "recorded bytes of deleted twins, compared, never edited",
     "packages/www/public/search-index": "generated from the docs corpus at build time",
     ".ci/rediacc_ci/quality/account_env_retired.py": "this gate: asserting a file has not come back requires naming it",
@@ -172,10 +183,10 @@ def evaluate_supply(spec: dict, ceiling: int) -> list[str]:
     if ceiling == 0:
         if names:
             findings.append("DOTENV NOT EMPTY: the terminal state routes no name at all.")
-        if spec.get("bootstrap_names") != ["BWS_ACCESS_TOKEN"]:
+        if sorted(spec.get("bootstrap_names") or []) != BOOTSTRAP_NAMES:
             findings.append(
-                'BOOTSTRAP RULING: `bootstrap_names` must be exactly ["BWS_ACCESS_TOKEN"] in the '
-                "terminal state, and it is %r." % (spec.get("bootstrap_names"),)
+                "BOOTSTRAP RULING: `bootstrap_names` must be exactly %r in the "
+                "terminal state, and it is %r." % (BOOTSTRAP_NAMES, spec.get("bootstrap_names"))
             )
     return findings
 
@@ -296,7 +307,9 @@ def main(argv=None) -> int:
 
 # --------------------------------------------------------------------------- controls ---------------------------------------------------------------------------
 
-_SUPPLY = {"bootstrap_names": ["BWS_ACCESS_TOKEN"], "dotenv": {"names": {}}}
+BOOTSTRAP_NAMES = ["BAO_PR_TOKEN", "BWS_ACCESS_TOKEN", "BWS_RELEASE_ACCESS_TOKEN"]
+
+_SUPPLY = {"bootstrap_names": list(BOOTSTRAP_NAMES), "dotenv": {"names": {}}}
 
 
 def _fixture(tmp, files: dict[str, str], baseline: dict | None = None, supply: dict | None = None):
@@ -349,8 +362,8 @@ def selftest() -> bool:
         )
     with tempfile.TemporaryDirectory() as tmp:
         grown = {
-            "bootstrap_names": ["BWS_ACCESS_TOKEN"],
-            "dotenv": {"names": {"ROOT_EMAIL": "ci-shared"}},
+            "bootstrap_names": list(BOOTSTRAP_NAMES),
+            "dotenv": {"names": {"ROOT_EMAIL": "release"}},
         }
         root = _fixture(tmp, {}, supply=grown)
         check(
@@ -359,7 +372,10 @@ def selftest() -> bool:
         )
     with tempfile.TemporaryDirectory() as tmp:
         root = _fixture(tmp, {})
-        inside = {"HOME": "/x", "BWS_ACCESS_TOKEN_FILE": str(root / "private" / "bws-access-token")}
+        inside = {
+            "HOME": "/x",
+            "BWS_RELEASE_TOKEN_FILE": str(root / "private" / "bws-release-token"),
+        }
         check(
             "PLANT: a token path moved under the repository reds",
             any(f.startswith("TOKEN INSIDE") for f in _findings(root, inside)),
@@ -407,8 +423,45 @@ def selftest() -> bool:
             for f in evaluate_supply({"bootstrap_names": ["A", "B"], "dotenv": {"names": {}}}, 0)
         ),
     )
+    check(
+        "CONTROL: a fourth bootstrap name still reds, and the three ruled names are clean",
+        any(
+            f.startswith("BOOTSTRAP RULING")
+            for f in evaluate_supply(
+                {"bootstrap_names": [*BOOTSTRAP_NAMES, "EXTRA_TOKEN"], "dotenv": {"names": {}}}, 0
+            )
+        )
+        and not any(
+            f.startswith("BOOTSTRAP RULING")
+            for f in evaluate_supply(
+                {"bootstrap_names": list(BOOTSTRAP_NAMES), "dotenv": {"names": {}}}, 0
+            )
+        ),
+    )
+
+    def _ruling(names: list[str]) -> bool:
+        return any(
+            f.startswith("BOOTSTRAP RULING")
+            for f in evaluate_supply({"bootstrap_names": names, "dotenv": {"names": {}}}, 0)
+        )
+
+    check(
+        "CONTROL: a reordered bootstrap list passes, order being meaningless",
+        not _ruling(list(reversed(BOOTSTRAP_NAMES))),
+    )
+    check(
+        "CONTROL: a duplicated or a missing bootstrap name reds",
+        _ruling([*BOOTSTRAP_NAMES, BOOTSTRAP_NAMES[0]])
+        and _ruling([BOOTSTRAP_NAMES[0], BOOTSTRAP_NAMES[0], BOOTSTRAP_NAMES[2]])
+        and _ruling(BOOTSTRAP_NAMES[:2]),
+    )
     return not check.ok
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse(
+        "check_account_env_retired.py", sys.argv[1:], switches=("--selftest", "--write-baseline")
+    )
     raise SystemExit(main(sys.argv[1:]))

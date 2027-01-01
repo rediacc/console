@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "macrodata",
+  "label": "Macrodata",
+  "mode": "dark",
+  "monochrome": false,
+  "font": "mono",
+  "radius": "0.75rem",
+  "palette": {
+    "background": "#071826",
+    "card": "#0b2233",
+    "muted": "#10304a",
+    "foreground": "#c6f3f7",
+    "mutedForeground": "#7fb6c2",
+    "primary": "#8fe3ec",
+    "primaryForeground": "#062030",
+    "border": "#1d4a63",
+    "destructive": "#ef5a4f",
+    "success": "#4fa36f",
+    "warning": "#e2c55a",
+    "info": "#8fe3ec"
+  },
+  "run": {
+    "original": "#5eead4",
+    "fork": "#c4a5ff",
+    "partial": "#e2c55a",
+    "failed": "#ef5a4f",
+    "cancelled": "#8aa4b0"
+  },
+  "effects": "Tabular numbers; soft inner glow on cards."
+}

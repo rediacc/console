@@ -1,0 +1,21 @@
+{
+  "title": "서버 선택",
+  "explain": "이 계정이 있는 Rediacc 서버를 선택하세요. 예: Rediacc를 직접 운영하는 회사라면 https://rediacc.example.com처럼 입력합니다.",
+  "cloudHeading": "Rediacc 클라우드",
+  "savedHeading": "저장된 서버",
+  "customHeading": "다른 서버",
+  "customLabel": "서버 주소",
+  "connect": "연결",
+  "checking": "서버를 확인하는 중…",
+  "remove": "삭제",
+  "errEmpty": "서버 주소를 입력하세요.",
+  "errInvalid": "올바른 웹 주소가 아닙니다.",
+  "errInsecure": "서버는 https를 사용해야 합니다.",
+  "errUnreachable": "서버에 연결할 수 없습니다. 주소와 네트워크를 확인하세요.",
+  "errNotRediacc": "이 주소에서 응답하는 Rediacc 서버가 없습니다.",
+  "errApiVersion": "이 서버의 버전은 앱에서 지원하지 않습니다. 앱이나 서버를 업데이트하세요.",
+  "offlineTitle": "연결 없음",
+  "offlineBody": "서버를 불러오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요.",
+  "retry": "다시 시도",
+  "changeServer": "다른 서버 선택"
+}

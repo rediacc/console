@@ -111,14 +111,14 @@
 
   <!-- Bracket / sum line under deduplicated blocks -->
   <line x1="480" y1="185" x2="700" y2="185" stroke="#e0e0e0" stroke-width="1"/>
-  <text x="590" y="210" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#556b2f">~3 TB / Month</text>
+  <text x="590" y="210" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#556b2f">10 TB + ~3 TB / Month</text>
 
   <!-- ==================== Connecting visual: arrow from traditional to dedup ==================== -->
   <path d="M 280 230 L 280 255 Q 280 265 290 265 L 540 265 Q 550 265 550 255 L 550 230" stroke="#e0e0e0" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
 
   <!-- ==================== Bottom Result Badge ==================== -->
   <rect x="250" y="275" width="300" height="36" rx="18" fill="rgba(85,107,47,0.15)" stroke="#556b2f" stroke-width="1.5"/>
-  <text x="400" y="298" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">99% Storage Cost Reduction</text>
+  <text x="400" y="298" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">99% Less Data To Copy Each Day</text>
 
   <!-- ==================== Decorative circles at bottom ==================== -->
   <circle cx="60" cy="370" r="18" fill="#556b2f" opacity="0.06"/>

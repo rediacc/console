@@ -1,0 +1,42 @@
+---
+/** The one amount the public site may show: a single example, with the rest shown after a free sign-up. */
+import Sentences from '../Sentences.astro';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+---
+
+<section class="cw-section cw-section--alt">
+  <div class="container cw-center">
+    <span class="eyebrow">{t(`${ns}.roles.referral.example.eyebrow`)}</span>
+    <h2>{t(`${ns}.roles.referral.example.title`)}</h2>
+    <div class="card card--raised cw-example">
+      <dl class="cw-example-pair">
+        <div>
+          <dt>{t(`${ns}.roles.referral.example.orderLabel`)}</dt>
+          <dd>{t(`${ns}.roles.referral.example.order`)}</dd>
+        </div>
+        <div>
+          <dt>{t(`${ns}.roles.referral.example.feeLabel`)}</dt>
+          <dd class="cw-example-fee">{t(`${ns}.roles.referral.example.fee`)}</dd>
+        </div>
+      </dl>
+      <p class="cw-example-note">
+        <Sentences text={t(`${ns}.roles.referral.example.note`)} lang={lang} />
+      </p>
+      <p class="cw-example-note cw-example-warning">
+        <Sentences text={t(`${ns}.roles.referral.example.warning`)} lang={lang} />
+      </p>
+    </div>
+    <p class="cw-example-table">
+      <Sentences text={t(`${ns}.roles.referral.example.table`)} lang={lang} />
+    </p>
+  </div>
+</section>

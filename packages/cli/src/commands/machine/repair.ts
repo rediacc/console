@@ -24,8 +24,8 @@ import {
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { configService } from '../../services/config/config-resources.js';
+import { sayMachineRepair } from '../../services/core/found-problems.js';
 import { outputService } from '../../services/core/output.js';
-import { setExitCode } from '../../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
 import { machineConnections } from '../../services/machine/machine-connection.js';
@@ -33,10 +33,13 @@ import { fetchMachineStatus } from '../../services/machine/machine-status.js';
 import type { OutputFormat } from '../../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { loadGuidMap } from '../../utils/guid-resolver.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
 import { recordedDatastoreMount } from '../../utils/repo-executor.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { assertMachineExists } from '../_validate.js';
 import { composeMachineHealth } from './health.js';
+import { inMaintenanceWindow, parseMaintenanceWindow } from './maintenance-window.js';
+import { goesByRecord, whyLeft } from './repair-its-place.js';
 
 /** How one finding's fix ended in a repair run. */
 type RepairResult =
@@ -83,6 +86,8 @@ export interface RepairDeps {
   readHealth: () => Promise<MachineHealthResult>;
   runFix: (finding: HealthFinding, ctx: FixContext) => Promise<{ ok: boolean; detail?: string }>;
   snapshot: (finding: HealthFinding) => Promise<{ ok: boolean; detail?: string }>;
+  /** Why the repository of a finding is left as it is on this machine; undefined when the fix may run. */
+  whyLeft: (finding: HealthFinding) => Promise<string | undefined>;
   journal: (machine: string, action: RepairAction) => Promise<void>;
   now: () => Date;
 }
@@ -95,28 +100,6 @@ export interface RepairOutcome {
   actions: RepairAction[];
   findings: HealthFinding[];
   exitCode: number;
-}
-
-const WINDOW_RE = /^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/;
-
-/** A `HH:MM-HH:MM` window as start and end minutes of the UTC day, or null when it does not parse. */
-export function parseMaintenanceWindow(spec: string): { start: number; end: number } | null {
-  const m = WINDOW_RE.exec(spec.trim());
-  if (!m) return null;
-  const start = Number(m[1]) * 60 + Number(m[2]);
-  const end = Number(m[3]) * 60 + Number(m[4]);
-  return start === end ? null : { start, end };
-}
-
-/** Whether `now` falls inside the window (which may wrap midnight); never true without a window. */
-export function inMaintenanceWindow(spec: string | undefined, now: Date): boolean {
-  if (!spec) return false;
-  const w = parseMaintenanceWindow(spec);
-  if (!w) return false;
-  const minute = now.getUTCHours() * 60 + now.getUTCMinutes();
-  return w.start < w.end
-    ? minute >= w.start && minute < w.end
-    : minute >= w.start || minute < w.end;
 }
 
 const findingKey = (f: Pick<HealthFinding, 'code' | 'subject'>): string =>
@@ -240,6 +223,9 @@ async function record(state: RunState, action: RepairAction, journal = false): P
 async function processFinding(state: RunState, f: HealthFinding, windowSpec: string | undefined) {
   const row = baseAction(f);
   const decided = gate(f, state.machine, state.opts, windowSpec, state.windowOk);
+  if (decided && decided.result !== 'planned') return record(state, { ...row, ...decided });
+  const reason = await state.deps.whyLeft(f);
+  if (reason) return record(state, { ...row, result: 'skipped', reason });
   if (decided) return record(state, { ...row, ...decided });
   const key = fixKey(f);
   if (state.done.has(key)) return record(state, { ...row, result: 'covered' });
@@ -322,7 +308,8 @@ interface RenetRepairReport {
 /** One renet call's result as a fix outcome. */
 function callOutcome(result: ExecuteResult): { ok: boolean; detail?: string } {
   if (result.success) return { ok: true };
-  return { ok: false, detail: result.error ?? result.stderr?.trim() ?? `exit ${result.exitCode}` };
+  const said = result.error ?? result.stderr?.trim() ?? `exit ${result.exitCode}`;
+  return { ok: false, detail: namesAtHand(said) };
 }
 
 /** The distinct network ids of the `rediacc-docker-N` units a renet.binary.replaced finding names, so a unit named twice is restarted once. */
@@ -471,6 +458,7 @@ export function realDeps(machine: string): RepairDeps {
     readHealth: async () =>
       (await composeMachineHealth(machine, await fetchMachineStatus(machine))).health,
     now: () => new Date(),
+    whyLeft: async (f) => (goesByRecord(f) ? whyLeft(await repoKeyOf(f), machine) : undefined),
     snapshot: async (f) => {
       const scope = await repoScope(f);
       if (!scope) return NO_REPOSITORY();
@@ -592,9 +580,14 @@ export function registerRepairCommand(machine: Command): void {
         const config = await configService.getLocalConfig();
         const windowSpec = (config.machines[name] as { maintenanceWindow?: string } | undefined)
           ?.maintenanceWindow;
+        const starts = options.dryRun
+          ? 'commands.machine.repair.startsDryRun'
+          : 'commands.machine.repair.starts';
+        outputService.info(t(starts, { name }));
         const outcome = await runMachineRepair(name, windowSpec, options, realDeps(name));
+        // Set before the print, so the JSON envelope of a failed repair says success:false.
+        sayMachineRepair(outcome.exitCode, outcome.actions, outcome.findings);
         renderRepairOutcome(outcome, getOutputFormat());
-        if (outcome.exitCode !== 0) setExitCode(outcome.exitCode);
       } catch (error) {
         handleError(error);
       }

@@ -1,40 +1,68 @@
 import { describe, expect, it, vi } from 'vitest';
-
-import { handleFetch, runCron } from '../index';
 import type { Env } from '../env';
-import { HOUR, harness, MIN, runtime, T0, YieldingStorage, fakeFetch, fakeSocket } from './helpers';
+import { handleFetch, runCron } from '../index';
+import { fakeFetch, fakeSocket, HOUR, harness, MIN, runtime, T0, YieldingStorage } from './helpers';
 
 const TARGETS = JSON.stringify({
   version: 1,
-  probes: [{ id: 'app', kind: 'https', host: 'app.example.test' }],
+  probes: [{ id: 'www-app', kind: 'https', host: 'app.example.test' }],
+});
+
+/** One emergency probe (`www*` is an emergency key) and two routine ones. */
+const MIXED_TARGETS = JSON.stringify({
+  version: 1,
+  probes: [
+    { id: 'www-app', kind: 'https', host: 'app.example.test' },
+    { id: 'routine-a', kind: 'https', host: 'routine-a.example.test' },
+    { id: 'routine-b', kind: 'https', host: 'routine-b.example.test' },
+  ],
 });
 
 interface World {
   appStatus: number;
+  routineStatus: number;
   sesStatus: number;
   sesBody: string;
-  mails: Array<{ subject: string; to: string[]; text: string }>;
+  /** Refuse only the [EMERGENCY] mail with a 400. */
+  sesFailEmergency?: boolean;
+  mails: Array<{ subject: string; to: string[]; text: string; from: string }>;
 }
 
 function world(): World {
-  return { appStatus: 200, sesStatus: 200, sesBody: '', mails: [] };
+  return {
+    appStatus: 200,
+    routineStatus: 200,
+    sesStatus: 200,
+    sesBody: '',
+    mails: [],
+  };
+}
+
+/** The SES answer for one mail send, recording the mail unless the world refuses it. */
+function sesAnswer(w: World, init: RequestInit | undefined, nextId: () => number): Response {
+  if (w.sesStatus !== 200) return new Response(w.sesBody, { status: w.sesStatus });
+  const payload = JSON.parse(String(init?.body));
+  const simple = payload.Content.Simple;
+  if (w.sesFailEmergency && simple.Subject.Data.startsWith('[EMERGENCY]')) {
+    return new Response('{"message":"emergency refused"}', { status: 400 });
+  }
+  const { ToAddresses: to } = payload.Destination;
+  w.mails.push({
+    subject: simple.Subject.Data,
+    to,
+    from: payload.FromEmailAddress,
+    text: simple.Body.Text.Data,
+  });
+  return Response.json({ MessageId: `msg-${nextId()}` });
 }
 
 function fetchFor(w: World) {
   let n = 0;
   return fakeFetch((url, init) => {
-    if (url.hostname.startsWith('email.')) {
-      if (w.sesStatus !== 200) return new Response(w.sesBody, { status: w.sesStatus });
-      const payload = JSON.parse(String(init?.body));
-      w.mails.push({
-        subject: payload.Content.Simple.Subject.Data,
-        to: payload.Destination.ToAddresses,
-        text: payload.Content.Simple.Body.Text.Data,
-      });
-      n += 1;
-      return Response.json({ MessageId: `msg-${n}` });
-    }
+    if (url.hostname.startsWith('email.')) return sesAnswer(w, init, () => ++n);
     if (url.hostname === 'app.example.test') return new Response('', { status: w.appStatus });
+    if (url.hostname.startsWith('routine-')) return new Response('', { status: w.routineStatus });
+    if (url.pathname === '/account/api/v1/portal/me') return new Response('', { status: 401 });
     return new Response('{}', { status: 200 });
   });
 }
@@ -53,6 +81,7 @@ interface StatusBody {
   ingest: { source: string; state: string }[];
   mail_log: { message_id: string; kind: string }[];
   last_mail_error: { detail: string } | null;
+  mail_errors?: Record<string, { detail: string }>;
   deploy: { code_sha: string | null; secret_digests: Record<string, string> };
 }
 
@@ -97,9 +126,9 @@ describe('D-mail dedupe through real cron runs', () => {
 
     await cron(env, w, T0 + 20 * MIN);
     expect(w.mails).toHaveLength(1); // the second consecutive red mails once
-    expect(w.mails[0].subject).toBe('[rediacc ops] 1 red, 0 recovered');
+    expect(w.mails[0].subject).toBe('[EMERGENCY] 1 red, 0 recovered');
     expect(w.mails[0].to).toEqual(['ops@example.test', 'second@example.test']);
-    expect(w.mails[0].text).toContain('app');
+    expect(w.mails[0].text).toContain('www-app');
 
     await cron(env, w, T0 + 30 * MIN);
     expect(w.mails).toHaveLength(1); // a third red mails nothing
@@ -113,7 +142,7 @@ describe('D-mail dedupe through real cron runs', () => {
     expect(w.mails).toHaveLength(2); // one green is not a recovery yet
     await cron(env, w, T0 + 25 * HOUR + 10 * MIN);
     expect(w.mails).toHaveLength(3);
-    expect(w.mails[2].subject).toBe('[rediacc ops] 0 red, 1 recovered');
+    expect(w.mails[2].subject).toBe('[rediacc ops] emergency recovered: 1');
 
     const s = await status(env, T0 + 25 * HOUR + 11 * MIN, 'read-token', '?mail=1');
     expect(s.body.mail_log.map((m: { message_id: string }) => m.message_id)).toEqual([
@@ -153,7 +182,12 @@ describe('bearer checks', () => {
       (
         await ingest(
           env,
-          { source: 'drift', state: 'red', detail: '', at: new Date(T0).toISOString() },
+          {
+            source: 'drift',
+            state: 'red',
+            detail: '',
+            at: new Date(T0).toISOString(),
+          },
           T0,
           'wrong'
         )
@@ -163,7 +197,12 @@ describe('bearer checks', () => {
       (
         await ingest(
           env,
-          { source: 'drift', state: 'red', detail: '', at: new Date(T0).toISOString() },
+          {
+            source: 'drift',
+            state: 'red',
+            detail: '',
+            at: new Date(T0).toISOString(),
+          },
           T0,
           'read-token'
         )
@@ -206,24 +245,34 @@ describe('ingest', () => {
     );
   });
 
-  it('transitions on first receipt and is mailed by the next cron run; a fresh red makes the verdict red', async () => {
+  it('transitions on first receipt and an emergency source is mailed by the next cron run; a fresh red makes the verdict red', async () => {
     const { env } = harness({ OPS_HEALTH_TARGETS: TARGETS });
     const w = world();
     const first = await ingest(
       env,
-      { source: 'drift', state: 'red', detail: 'pins stale', at: new Date(T0).toISOString() },
+      {
+        source: 'release-smoke',
+        state: 'red',
+        detail: 'pins stale',
+        at: new Date(T0).toISOString(),
+      },
       T0
     );
     expect(first.body).toEqual({ ok: true, transition: true });
     const again = await ingest(
       env,
-      { source: 'drift', state: 'red', detail: 'pins stale', at: new Date(T0).toISOString() },
+      {
+        source: 'release-smoke',
+        state: 'red',
+        detail: 'pins stale',
+        at: new Date(T0).toISOString(),
+      },
       T0
     );
     expect(again.body.transition).toBe(false);
     await cron(env, w, T0 + MIN);
     expect(w.mails).toHaveLength(1);
-    expect(w.mails[0].text).toContain('ingest drift: pins stale');
+    expect(w.mails[0].text).toContain('ingest release-smoke: pins stale');
     expect((await status(env, T0 + 2 * MIN)).body.verdict).toBe('red');
   });
 
@@ -278,7 +327,7 @@ describe('SES failure (W3)', () => {
     w.sesStatus = 200;
     await cron(env, w, T0 + 30 * MIN);
     expect(w.mails).toHaveLength(1);
-    expect(w.mails[0].subject).toBe('[rediacc ops] 1 red, 0 recovered');
+    expect(w.mails[0].subject).toBe('[EMERGENCY] 1 red, 0 recovered');
     errors.mockRestore();
   });
 });
@@ -389,5 +438,119 @@ describe('the Monday digest', () => {
     expect(w.mails).toHaveLength(1);
     const s = await status(env, monday0550 + 21 * MIN, 'read-token', '?mail=1');
     expect(s.body.mail_log[0].kind).toBe('digest');
+  });
+});
+
+describe('D-mail alert classes', () => {
+  it('mails an emergency red once across three runs, from the emergency sender, then one recovery mail', async () => {
+    const { env } = harness({
+      OPS_HEALTH_TARGETS: TARGETS,
+      OPS_MAIL_FROM_EMERGENCY: 'emergency@example.test',
+    } as Partial<Env>);
+    const w = world();
+    await cron(env, w, T0);
+    w.appStatus = 500;
+    await cron(env, w, T0 + 10 * MIN);
+    expect(w.mails).toHaveLength(0);
+    await cron(env, w, T0 + 20 * MIN);
+    await cron(env, w, T0 + 30 * MIN);
+    await cron(env, w, T0 + 40 * MIN);
+    expect(w.mails).toHaveLength(1);
+    expect(w.mails[0].subject).toBe('[EMERGENCY] 1 red, 0 recovered');
+    expect(w.mails[0].from).toBe('emergency@example.test');
+    w.appStatus = 200;
+    await cron(env, w, T0 + 50 * MIN);
+    await cron(env, w, T0 + 60 * MIN);
+    expect(w.mails).toHaveLength(2);
+    expect(w.mails[1].subject).toBe('[rediacc ops] emergency recovered: 1');
+    expect(w.mails[1].from).toBe('emergency@example.test');
+  });
+
+  it('falls back to OPS_MAIL_FROM while the emergency sender var is not deployed', async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: TARGETS });
+    const w = world();
+    w.appStatus = 500;
+    await cron(env, w, T0);
+    await cron(env, w, T0 + 10 * MIN);
+    expect(w.mails).toHaveLength(1);
+    expect(w.mails[0].from).toBe('alerts@example.test');
+  });
+
+  it('sends no immediate mail for a routine red and batches several routine transitions into one daily digest', async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: MIXED_TARGETS });
+    const w = world();
+    const day = Date.parse('2026-11-10T00:00:00.000Z'); // a Tuesday
+    await cron(env, w, day + HOUR);
+    w.routineStatus = 500;
+    await cron(env, w, day + 2 * HOUR);
+    await cron(env, w, day + 3 * HOUR);
+    await cron(env, w, day + 5 * HOUR);
+    expect(w.mails).toHaveLength(0); // two routine reds, no mail before the digest hour
+    await cron(env, w, day + 6 * HOUR);
+    expect(w.mails).toHaveLength(1);
+    expect(w.mails[0].subject).toBe('[rediacc ops] daily digest: 2 red, 0 recovered');
+    expect(w.mails[0].text).toContain('routine-a');
+    expect(w.mails[0].text).toContain('routine-b');
+    expect(w.mails[0].from).toBe('alerts@example.test');
+    await cron(env, w, day + 7 * HOUR);
+    await cron(env, w, day + 20 * HOUR);
+    expect(w.mails).toHaveLength(1); // the same day mails nothing more
+    const s = await status(env, day + 21 * HOUR, 'read-token', '?mail=1');
+    expect(s.body.mail_log.map((m: { kind: string }) => m.kind)).toEqual(['daily']);
+  });
+
+  it('control: an emergency red in the same run mails at once while the routine one waits', async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: MIXED_TARGETS });
+    const w = world();
+    const day = Date.parse('2026-11-10T00:00:00.000Z');
+    await cron(env, w, day + HOUR);
+    w.routineStatus = 500;
+    w.appStatus = 500;
+    await cron(env, w, day + 2 * HOUR);
+    await cron(env, w, day + 3 * HOUR);
+    expect(w.mails).toHaveLength(1);
+    expect(w.mails[0].subject).toBe('[EMERGENCY] 1 red, 0 recovered');
+    expect(w.mails[0].text).not.toContain('routine-a');
+  });
+
+  it("a failed emergency send is not erased by the same run's successful daily digest", async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: MIXED_TARGETS });
+    const w = world();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const day = Date.parse('2026-11-10T00:00:00.000Z');
+    await cron(env, w, day + HOUR);
+    w.routineStatus = 500;
+    w.appStatus = 500;
+    w.sesFailEmergency = true;
+    await cron(env, w, day + 2 * HOUR);
+    await cron(env, w, day + 3 * HOUR);
+    await cron(env, w, day + 6 * HOUR); // emergency refused, daily digest sent
+    expect(w.mails.map((m) => m.subject)).toEqual([
+      '[rediacc ops] daily digest: 2 red, 0 recovered',
+    ]);
+    const s = await status(env, day + 7 * HOUR, 'read-token', '?mail=1');
+    expect(s.body.mail_errors?.alert?.detail).toContain('emergency refused');
+    expect(s.body.mail_errors?.daily).toBeUndefined();
+    expect(s.body.last_mail_error?.detail).toContain('emergency refused');
+    w.sesFailEmergency = false;
+    await cron(env, w, day + 8 * HOUR); // the emergency send succeeds and clears only its own class
+    const ok = await status(env, day + 9 * HOUR, 'read-token', '?mail=1');
+    expect(ok.body.mail_errors?.alert).toBeUndefined();
+    expect(ok.body.last_mail_error).toBeNull();
+    errors.mockRestore();
+  });
+
+  it('a routine red after the day digest waited on no mail waits for the next day, not the next run', async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: MIXED_TARGETS });
+    const w = world();
+    const day = Date.parse('2026-11-10T00:00:00.000Z');
+    await cron(env, w, day + 6 * HOUR); // nothing due: the day is marked handled
+    w.routineStatus = 500;
+    await cron(env, w, day + 8 * HOUR);
+    await cron(env, w, day + 9 * HOUR);
+    expect(w.mails).toHaveLength(0);
+    await cron(env, w, day + 24 * HOUR + 6 * HOUR);
+    expect(w.mails).toHaveLength(1);
+    expect(w.mails[0].subject).toBe('[rediacc ops] daily digest: 2 red, 0 recovered');
   });
 });

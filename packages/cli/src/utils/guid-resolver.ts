@@ -1,4 +1,7 @@
 import { configService } from '../services/config/config-resources.js';
+import { shortName } from '../services/config/short-name.js';
+import { coverage } from '../services/core/outside-names.js';
+import { areNamesHidden } from '../services/core/request-context.js';
 
 /**
  * Build a resolver that maps repository GUIDs to friendly names.
@@ -8,7 +11,7 @@ export function createGuidResolver(guidMap: Record<string, string>): (guid: stri
   return (guid: string) => {
     const entry = guidMap[guid];
     if (!entry) return guid;
-    return entry.endsWith(':latest') ? entry.slice(0, -7) : entry;
+    return shortName(entry);
   };
 }
 
@@ -42,23 +45,29 @@ export type RepoNameSource = 'config' | 'server' | 'guid';
  * to the server-provided `repo_name` (from renet) when the local config has no
  * entry, and finally to the bare GUID. Precedence: config > server > guid.
  *
- * The `:latest` tag is stripped from config and server names for display.
+ * Config and server names are said as {@link shortName} says them.
  */
 export function createRepoNameResolver(
   guidMap: Record<string, string>
 ): (guid: string, serverRepoName?: string) => { name: string; source: RepoNameSource } {
-  const strip = (v: string) => (v.endsWith(':latest') ? v.slice(0, -7) : v);
   return (guid, serverRepoName) => {
     const entry = guidMap[guid];
-    if (entry) return { name: strip(entry), source: 'config' };
-    if (serverRepoName) return { name: strip(serverRepoName), source: 'server' };
+    if (entry) return { name: shortName(entry), source: 'config' };
+    if (serverRepoName) return { name: shortName(serverRepoName), source: 'server' };
     return { name: guid, source: 'guid' };
   };
 }
 
+/** The names by id that this request may hear. A connection with limits hears those of the apps that it covers. */
+function namesWithinLimits(names: Record<string, string>): Record<string, string> {
+  if (!areNamesHidden()) return names;
+  const isCovered = coverage();
+  return Object.fromEntries(Object.entries(names).filter(([id]) => isCovered(id)));
+}
+
 export async function loadGuidMap(): Promise<Record<string, string>> {
   try {
-    return await configService.getRepositoryGuidMap();
+    return namesWithinLimits(await configService.getRepositoryGuidMap());
   } catch {
     return {};
   }

@@ -1,0 +1,49 @@
+{
+  "command": "backup immutability show",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-window",
+      "titleKey": "console.animations.cmd.backup-immutability-show.steps.read-window.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "immutableDays": {
+      "from": "output",
+      "path": "immutableDays",
+      "required": true
+    },
+    "pendingDays": {
+      "from": "output",
+      "path": "pendingDays"
+    },
+    "shortenAfter": {
+      "from": "output",
+      "path": "shortenAfter"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-immutability-show.badge.window",
+      "summaryKey": "console.animations.cmd.backup-immutability-show.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-immutability-show.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "One GET to the account server; no step events at all.",
+    "A free or non-hosted account is refused by assertHostedBackupAccount before the request, with no error_code."
+  ],
+  "source": {
+    "files": ["packages/cli/src/commands/backup-immutability.ts:69"]
+  }
+}

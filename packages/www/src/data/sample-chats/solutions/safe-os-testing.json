@@ -1,0 +1,761 @@
+{
+  "id": "safe-os-testing",
+  "title": "Try the updates on a copy of website",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md. The updates are told in words: no rdc verb applies them. Cards v2 (2026-12-14): the card maps to strategies.ts S2 (in place with a snapshot), S3 (promote the tested copy, data loss certain) and a discard. The fork and the before-update snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14). S3 asks its own data-loss card at the promote (fix-questions.ts dataLossQuestion; alignment study, safe-os-testing). repo up and repo promote change the live website and wait for the passkey (planned flow, CL13); repo delete of the copy is destructive: on a fork it waits for one Approve click (GR8 approval table, operator 2026-12-18). repo promote keeps the old data as a backup fork (contract.json). Cards fix (2026-12-14): the cards in plain words (a saved copy, switch, pause), each claim after the check it rests on, and the discard reads the live website's health after the delete.",
+  "intent": {
+    "worry": "I want to try these updates before the live server",
+    "result": "Saved copy kept, then live website updated after one passkey.",
+    "alternates": [
+      "A database major version is due this week",
+      "A new base image may break the app"
+    ],
+    "alsoWhen": "A config change could take the service down"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Try the package updates on a copy of website before the live one gets them"
+    },
+    {
+      "role": "assistant",
+      "text": "A saved copy, website:before-update, comes first. Restarting the live website on the updated packages needs your passkey.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-os-c1",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork website@par-1 --tag patch-test --up",
+          "ok": true,
+          "summary": "forked website@par-1 -> website:patch-test, started (3 containers)"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-os-c2",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health website:patch-test@par-1",
+          "ok": true,
+          "summary": "website:patch-test@par-1  healthy, 3 containers running"
+        },
+        {
+          "toolCallId": "c3",
+          "runId": "run-os-c3",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork website@par-1 --immutable --tag before-update",
+          "ok": true,
+          "summary": "forked website@par-1 -> website:before-update (read-only saved copy)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "website@par-1",
+                "tag": "patch-test",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c1",
+              "output": "forked website@par-1 -> website:patch-test, started (3 containers)"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "website:patch-test@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c2",
+              "output": "website:patch-test@par-1  healthy, 3 containers running"
+            }
+          ]
+        },
+        {
+          "textChars": 50,
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "website@par-1",
+                "immutable": true,
+                "tag": "before-update"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c3",
+              "output": "forked website@par-1 -> website:before-update (read-only saved copy)"
+            }
+          ]
+        },
+        {
+          "textChars": 71,
+          "calls": [
+            {
+              "toolCallId": "c4",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "website@par-1"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo up",
+          "params": {},
+          "positionals": {
+            "ref": "website@par-1"
+          },
+          "commandLine": "rdc repo up website@par-1",
+          "label": "Start website on the updated packages"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "The live website runs the updates. The saved copy stays in case the update has to be undone.",
+      "runs": [
+        {
+          "toolCallId": "c4",
+          "runId": "run-os-c4",
+          "pathKey": "repo up",
+          "commandLine": "rdc repo up website@par-1",
+          "ok": true,
+          "summary": "website@par-1  started on the updated packages"
+        },
+        {
+          "toolCallId": "c5",
+          "runId": "run-os-c5",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health website@par-1",
+          "ok": true,
+          "summary": "website@par-1  healthy, 3 containers running"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c4",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "website@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c4",
+              "output": "website@par-1  started on the updated packages"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c5",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "website@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c5",
+              "output": "website@par-1  healthy, 3 containers running"
+            }
+          ]
+        },
+        {
+          "textChars": 92
+        }
+      ]
+    }
+  ],
+  "trunk": [
+    {
+      "role": "user",
+      "text": "Try the package updates on a copy of website before the live one gets them"
+    },
+    {
+      "role": "assistant",
+      "text": "website:patch-test runs on par-1 with its own Docker daemon, and the updates went on it there. It passed its health checks on the updated packages.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-os-c1",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork website@par-1 --tag patch-test --up",
+          "ok": true,
+          "summary": "forked website@par-1 -> website:patch-test, started (3 containers)"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-os-c2",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health website:patch-test@par-1",
+          "ok": true,
+          "summary": "website:patch-test@par-1  healthy, 3 containers running"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "website@par-1",
+                "tag": "patch-test",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c1",
+              "output": "forked website@par-1 -> website:patch-test, started (3 containers)"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "website:patch-test@par-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-os-c2",
+              "output": "website:patch-test@par-1  healthy, 3 containers running"
+            }
+          ]
+        },
+        {
+          "textChars": 147
+        }
+      ],
+      "question": {
+        "toolCallId": "q1",
+        "questions": [
+          {
+            "header": "Update",
+            "question": "The updated copy passed its checks. How should the live website get the update?",
+            "options": [
+              {
+                "label": "Update live website, saved copy first",
+                "description": "The live website is updated in place. Going back to the saved copy later loses changes made since.",
+                "recommended": true
+              },
+              {
+                "label": "Switch live website to the tested copy",
+                "description": "Fastest, but changes made on the live website after the copy was made stay only in the kept old copy."
+              },
+              {
+                "label": "Throw the copy away",
+                "description": "Nothing changes on the live website. Deleting the copy frees its disk."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "branches": {
+    "in-place": {
+      "result": "Saved copy kept, then live website updated after one passkey.",
+      "family": "health-check",
+      "fixture": "synthetic",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Update: Update live website, saved copy first",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Update",
+                "question": "The updated copy passed its checks. How should the live website get the update?",
+                "options": [
+                  {
+                    "label": "Update live website, saved copy first",
+                    "description": "The live website is updated in place. Going back to the saved copy later loses changes made since.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Switch live website to the tested copy",
+                    "description": "Fastest, but changes made on the live website after the copy was made stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Throw the copy away",
+                    "description": "Nothing changes on the live website. Deleting the copy frees its disk."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Update live website, saved copy first"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "A saved copy, website:before-update, comes first. Restarting the live website on the updated packages needs your passkey.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-os-c3",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork website@par-1 --immutable --tag before-update",
+              "ok": true,
+              "summary": "forked website@par-1 -> website:before-update (read-only saved copy)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 50,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "website@par-1",
+                    "immutable": true,
+                    "tag": "before-update"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c3",
+                  "output": "forked website@par-1 -> website:before-update (read-only saved copy)"
+                }
+              ]
+            },
+            {
+              "textChars": 71,
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "website@par-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo up",
+              "params": {},
+              "positionals": {
+                "ref": "website@par-1"
+              },
+              "commandLine": "rdc repo up website@par-1",
+              "label": "Start website on the updated packages"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The live website runs the updates. The saved copy stays in case the update has to be undone.",
+          "runs": [
+            {
+              "toolCallId": "c4",
+              "runId": "run-os-c4",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up website@par-1",
+              "ok": true,
+              "summary": "website@par-1  started on the updated packages"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-os-c5",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health website@par-1",
+              "ok": true,
+              "summary": "website@par-1  healthy, 3 containers running"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "website@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c4",
+                  "output": "website@par-1  started on the updated packages"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c5",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "website@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c5",
+                  "output": "website@par-1  healthy, 3 containers running"
+                }
+              ]
+            },
+            {
+              "textChars": 92
+            }
+          ]
+        }
+      ]
+    },
+    "swap": {
+      "result": "website runs the tested copy. Changes after 09:40 are only in the kept old copy.",
+      "family": "traffic",
+      "fixture": "repo-promote",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Update: Switch live website to the tested copy",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Update",
+                "question": "The updated copy passed its checks. How should the live website get the update?",
+                "options": [
+                  {
+                    "label": "Update live website, saved copy first",
+                    "description": "The live website is updated in place. Going back to the saved copy later loses changes made since.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Switch live website to the tested copy",
+                    "description": "Fastest, but changes made on the live website after the copy was made stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Throw the copy away",
+                    "description": "Nothing changes on the live website. Deleting the copy frees its disk."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Switch live website to the tested copy"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Switching to the copy leaves out changes made on the live website after 09:40.",
+          "steps": [
+            {
+              "textChars": 78
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "Switching to the copy leaves out changes made on the website after 09:40. Pause it first?",
+                "options": [
+                  {
+                    "label": "Switch now, accept the loss",
+                    "description": "Changes after 09:40 stay only in the kept old copy.",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Pause the website first",
+                    "description": "The website takes no new changes until the switch, so none are left out.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here",
+                    "description": "The live website is not changed."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Data loss: Switch now, accept the loss",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "Switching to the copy leaves out changes made on the website after 09:40. Pause it first?",
+                "options": [
+                  {
+                    "label": "Switch now, accept the loss",
+                    "description": "Changes after 09:40 stay only in the kept old copy.",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Pause the website first",
+                    "description": "The website takes no new changes until the switch, so none are left out.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here",
+                    "description": "The live website is not changed."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Switch now, accept the loss"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "A saved copy, website:before-switch, comes first. Switching the live website to the copy keeps the old data as a backup copy, so it needs your passkey.",
+          "steps": [
+            {
+              "textChars": 50,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "website@par-1",
+                    "tag": "before-switch"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c3",
+                  "output": "forked website@par-1 -> website:before-switch (saved copy)"
+                }
+              ]
+            },
+            {
+              "textChars": 101,
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "website:patch-test@par-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo promote",
+              "params": {},
+              "positionals": {
+                "fork-ref": "website:patch-test@par-1"
+              },
+              "commandLine": "rdc repo promote website:patch-test@par-1",
+              "label": "Switch the live website to the tested copy"
+            }
+          ],
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-os-c3",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork website@par-1 --tag before-switch",
+              "ok": true,
+              "summary": "forked website@par-1 -> website:before-switch (saved copy)"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The live website now runs the tested copy. Changes made after 09:40 stay only in the kept old copy.",
+          "runs": [
+            {
+              "toolCallId": "c4",
+              "runId": "run-os-c5",
+              "pathKey": "repo promote",
+              "commandLine": "rdc repo promote website:patch-test@par-1",
+              "ok": true,
+              "summary": "website:patch-test promoted to website@par-1; old data kept as a backup fork"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "website:patch-test@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c5",
+                  "output": "website:patch-test promoted to website@par-1; old data kept as a backup fork"
+                }
+              ]
+            },
+            {
+              "textChars": 99
+            }
+          ]
+        }
+      ]
+    },
+    "discard": {
+      "result": "Copy deleted after one approval. The live website was not changed.",
+      "family": "destructive",
+      "fixture": "frames",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Update: Throw the copy away",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Update",
+                "question": "The updated copy passed its checks. How should the live website get the update?",
+                "options": [
+                  {
+                    "label": "Update live website, saved copy first",
+                    "description": "The live website is updated in place. Going back to the saved copy later loses changes made since.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Switch live website to the tested copy",
+                    "description": "Fastest, but changes made on the live website after the copy was made stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Throw the copy away",
+                    "description": "Nothing changes on the live website. Deleting the copy frees its disk."
+                  }
+                ]
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Throw the copy away"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Deleting website:patch-test keeps no copy, so it needs your approval.",
+          "steps": [
+            {
+              "textChars": 69,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_delete",
+                  "input": {
+                    "ref": "website:patch-test@par-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your approval"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo delete",
+              "params": {},
+              "positionals": {
+                "ref": "website:patch-test@par-1"
+              },
+              "commandLine": "rdc repo delete website:patch-test@par-1",
+              "label": "Delete website:patch-test"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "website:patch-test is deleted and its disk is free. The live website was not changed and is healthy.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-os-c3",
+              "pathKey": "repo delete",
+              "commandLine": "rdc repo delete website:patch-test@par-1",
+              "ok": true,
+              "summary": "deleted website:patch-test@par-1 (stopped, unmounted, erased)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-os-c4",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health website@par-1",
+              "ok": true,
+              "summary": "website@par-1  healthy, 3 containers running"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_delete",
+                  "input": {
+                    "ref": "website:patch-test@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c3",
+                  "output": "deleted website:patch-test@par-1 (stopped, unmounted, erased)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "website@par-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c4",
+                  "output": "website@par-1  healthy, 3 containers running"
+                }
+              ]
+            },
+            {
+              "textChars": 100
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

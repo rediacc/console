@@ -46,6 +46,7 @@ export interface DebugCollector {
  * the precise shape is documented in tutorial-transcripts/<lang>/<tutorial>.json.
  */
 type TranscriptDoc = Record<string, unknown>;
+
 export type { TranscriptDoc };
 
 export interface SceneContext {

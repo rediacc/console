@@ -8,7 +8,7 @@ import { getEffectiveConfigName } from '../config/config-name.js';
 /**
  * Refuse to write account state or a token for a named config that does not exist. Named configs
  * are made only by `rdc config init <name>`; the default config is auto-created, so it never
- * refuses. Without this, `--config typo subscription login` prompted for a region that
+ * refuses. Without this, `--config typo auth login` prompted for a region that
  * patchActiveAccount then dropped, authorized against the default region, and left a token beside
  * a config that is not there. Call it before any prompt, network call or write.
  */

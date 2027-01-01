@@ -54,7 +54,7 @@ class FakeWorld:
 
     def __init__(self, targets: str):
         self.targets = targets
-        self.term_rc = 0
+        self.cat_rc = 0
         self.calls: list[dict] = []
         self.deployed: d.Deployed | None = None
         self.secrets: dict[str, str] = {}
@@ -71,9 +71,9 @@ class FakeWorld:
             }
         )
         if argv[0].endswith("rdc.sh"):
-            if "term" in argv:
+            if "cat" in argv:
                 return subprocess.CompletedProcess(
-                    argv, self.term_rc, self.targets if self.term_rc == 0 else "", "term failed"
+                    argv, self.cat_rc, self.targets if self.cat_rc == 0 else "", "cat failed"
                 )
             local = argv[argv.index("--local") + 1]
             name = pathlib.PurePosixPath(argv[argv.index("--remote-file") + 1]).name
@@ -116,6 +116,24 @@ def test_a_second_write_with_an_unchanged_file_reports_zero_changes(capsys):
     assert run_main(world, "--write") == 0
     assert len(world.wrangler_calls()) == first, "an unchanged input must run no wrangler step"
     assert "0 changes" in capsys.readouterr().out
+
+
+def test_a_failed_targets_read_reports_the_json_envelope_error_not_the_stderr_noise():
+    envelope = json.dumps(
+        {"success": False, "errors": [{"code": "AUTH", "message": "token is IP-bound"}]}
+    )
+
+    def run(argv, **_kw):
+        return subprocess.CompletedProcess(argv, 1, envelope, "rdc.sh: starting up")
+
+    with pytest.raises(d.ReadFailedError) as raised:
+        d.read_targets(pathlib.Path("/r"), "ops@h", "eu-bench", "ops-targets.json", run, {})
+    text = str(raised.value)
+    assert "AUTH: token is IP-bound" in text
+    assert "starting up" not in text.partition("sync download")[0]
+    # control: no JSON on stdout falls back to the stderr tail
+    plain = subprocess.CompletedProcess([], 1, "not json", "boom on stderr")
+    assert d.failure_reason(plain) == "boom on stderr"
 
 
 def test_an_invalid_target_file_exits_2_before_any_deploy(capsys):
@@ -172,13 +190,20 @@ def test_the_rdc_read_forces_no_provision_and_names_config_and_ref():
     assert run_main(world, env=env) == 0
     rdc = world.calls[0]
     assert rdc["env"]["REDIACC_NO_PROVISION"] == "1"
-    assert rdc["argv"][1:6] == ["--config", "cfg", "term", "connect", "ops@box"]
-    assert rdc["argv"][-1] == "cat -- 'targets.json'"
+    assert rdc["argv"][1:] == [
+        "--config",
+        "cfg",
+        "repo",
+        "cat",
+        "ops@box",
+        "--remote-file",
+        "targets.json",
+    ]
 
 
-def test_a_failed_term_read_falls_back_to_sync_download():
+def test_a_failed_cat_read_falls_back_to_sync_download():
     world = FakeWorld(json.dumps(GOOD))
-    world.term_rc = 1
+    world.cat_rc = 1
     assert run_main(world) == 0
     assert any("download" in c["argv"] for c in world.calls)
 

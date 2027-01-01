@@ -1,0 +1,58 @@
+---
+title: "Instalare"
+description: "Instalați CLI-ul rdc pe laptop cu o singură comandă și verificați instalarea cu rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: ro
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Instalare](/assets/tutorials/tutorial-installation.cast)
+
+# Instalare
+
+Instalarea `rdc` are trei pași: deschideți pagina de instalare, alegeți sistemul de operare și lipiți comanda în terminal. De obicei totul durează un minut sau două.
+
+## Cei trei pași
+
+![Prezentarea celor trei pași](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Deschideți [pagina de instalare](/ro/install).
+2. Alegeți sistemul de operare.
+3. Copiați comanda de instalare și lipiți-o în terminal.
+
+## Pasul 1: instalați CLI-ul
+
+<TutorialStep number={1} />
+
+Pagina de instalare generează comanda potrivită pentru dumneavoastră. Pe Windows (PowerShell), comanda echivalentă, pe un singur rând, este:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Pasul 2: verificați instalarea
+
+<TutorialStep number={2} />
+
+Rulați `rdc doctor` pentru a verifica Node, SSH și celelalte dependențe ale `rdc` și pentru a afla ce lipsește.
+
+## De ce `rdc` rulează pe laptop
+
+![rdc pe laptop, agentul Rediacc pe server](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` este CLI-ul de pe laptopul dumneavoastră. Pe server rulează agentul Rediacc, pe care `rdc` îl instalează și îl controlează prin SSH. Nu trebuie niciodată să vă conectați manual la server prin SSH. `rdc` se ocupă de asta. Acesta este modelul: un singur instrument pe sistemul dumneavoastră și nimic de administrat direct pe server.
+
+Configurarea serverului este prezentată în următoarele două tutoriale. Este mai complexă decât instalarea CLI-ului, dar se face o singură dată pentru fiecare sistem.
+
+Fiecare tutorial este independent: își configurează singur sistemul, configurația și depozitele pe care le folosește, iar ce rămâne după un tutorial nu trece în următorul.
+
+---
+
+Mai departe: [Configurarea cheii SSH](/ro/docs/tutorial-ssh-keys).

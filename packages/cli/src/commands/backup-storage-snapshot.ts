@@ -14,14 +14,18 @@ import {
   parseCpuLimitPercent,
   readCapBytesPerSecond,
 } from '../services/backup/backup-strategy-validate.js';
+import { shortName } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { planStep } from '../services/jobs/steps.js';
+import { stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { formatBytes } from '../utils/format.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
-import { parseVerifyVerdict } from './backup-storage-parser.js';
+import { assertNamesTheApp } from './backup-named.js';
+import { readSnapshotEnd, type SnapshotEnd } from './backup-storage-parser.js';
+import { asideByBackupLine } from './containers-aside.js';
 
 /**
  * The renet verb exits 16 when the server refuses on storage quota
@@ -103,13 +107,15 @@ export function snapshotUploadParams(options: {
 }
 
 /** The fields of renet's BackupSnapshotRecord that the summary reads. */
-interface SnapshotRecord {
-  status: string;
-  snapshotId?: string;
+interface SnapshotRecord extends SnapshotEnd {
   imageBytes?: number;
   rehashReason?: string;
   /** Why a run failed or was refused; a refused commit names the account's reason here. */
   reason?: string;
+  /** Why nothing was backed up: nothing to do, in use now, or a fault that somebody has to settle. */
+  skipKind?: 'healthy' | 'busy' | 'fault';
+  /** It was in use, and its interval has passed without a stored backup. */
+  overdue?: boolean;
   readCapBps?: number;
   hashWorkers?: number;
   cpuLimitPercent?: number;
@@ -117,6 +123,8 @@ interface SnapshotRecord {
   chunksUploaded?: number;
   bytesUploaded?: number;
   durationMs?: number;
+  /** What the start after a cold backup has put aside. */
+  containersAside?: unknown;
 }
 
 /**
@@ -124,20 +132,68 @@ interface SnapshotRecord {
  * `identity-changed` status, or the account's `licence-uuid-mismatch` refusal of the commit.
  */
 function isIdentityRefusal(result: { stdout?: string; stderr?: string; error?: string }): boolean {
-  const record = parseVerifyVerdict(result.stdout) as SnapshotRecord | undefined;
+  const record: SnapshotRecord | undefined = readSnapshotEnd(result.stdout);
   if (record?.status === 'identity-changed') return true;
   return [record?.reason, result.error, result.stderr].some((text) =>
     text?.includes('licence-uuid-mismatch')
   );
 }
 
-/** Print the record renet emitted: the object under json, a short summary in a table. A missing record prints nothing, so a successful run never turns into a crash. */
-function printSnapshotRecord(stdout: string | undefined): void {
-  const record = parseVerifyVerdict(stdout) as SnapshotRecord | undefined;
-  if (!record) return;
+/** A run that skipped the repository for a fault fails, and its record says why. */
+function wasSkipped(stdout: string | undefined): boolean {
+  const record: SnapshotRecord | undefined = readSnapshotEnd(stdout);
+  return record?.skipKind !== undefined;
+}
+
+/** Said whatever became of the backup: these containers do not run now. */
+function sayContainersAside(stdout: string | undefined, name: string): void {
+  const record: SnapshotRecord | undefined = readSnapshotEnd(stdout);
+  const line = asideByBackupLine(record?.containersAside, name);
+  if (line && getOutputFormat() === 'table') outputService.warn(line);
+}
+
+/** What a run that skipped the repository says of it; a summary of 0 B would read like a backup. */
+function skippedLine(record: SnapshotRecord, name: string): string | undefined {
+  const vars = { name, reason: record.reason ?? '-' };
+  switch (record.skipKind) {
+    case 'healthy':
+      return t('commands.backup.snapshot.skippedHealthy', vars);
+    case 'busy':
+      return record.overdue
+        ? t('commands.backup.snapshot.skippedOverdue', vars)
+        : t('commands.backup.snapshot.skippedBusy', vars);
+    case 'fault':
+      return t('commands.backup.snapshot.skippedFault', vars);
+    default:
+      return undefined;
+  }
+}
+
+/** Print the record renet emitted: the object under json, a short summary in a table. Without one nobody knows whether a backup was stored, and that is an error. */
+function printSnapshotRecord(stdout: string | undefined, name: string): void {
+  const record: SnapshotRecord | undefined = readSnapshotEnd(stdout);
+  if (!record) {
+    const app = shortName(name);
+    throw stateMismatch(t('commands.backup.snapshot.noAnswer', { app }), {
+      next: {
+        summary: t('commands.backup.snapshot.noAnswerNext'),
+        options: [
+          {
+            description: t('commands.backup.snapshot.noAnswerList'),
+            run: `rdc backup manifests ${app}`,
+          },
+        ],
+      },
+    });
+  }
   const format = getOutputFormat();
   if (format !== 'table') {
     outputService.print(record, format);
+    return;
+  }
+  const skipped = skippedLine(record, name);
+  if (skipped) {
+    outputService.warn(skipped);
     return;
   }
   outputService.info(
@@ -187,6 +243,7 @@ export function registerBackupSnapshot(backup: Command): void {
   backup
     .command('snapshot')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.snapshot.descriptionShort'))
     .description(t('commands.backup.snapshot.description'))
     .option('--reseed', t('commands.backup.snapshot.optionReseed'))
     .option('--dry-run', t('commands.backup.snapshot.optionDryRun'))
@@ -216,6 +273,7 @@ export function registerBackupSnapshot(backup: Command): void {
       ) => {
         try {
           const uploadParams = snapshotUploadParams(options);
+          await assertNamesTheApp(repoRef);
           const { repoKey, machineName } = await resolveRepoRef(repoRef);
           const result = await executeRepoFunction(
             'backup_snapshot',
@@ -241,11 +299,7 @@ export function registerBackupSnapshot(backup: Command): void {
                 steps: options.dryRun
                   ? []
                   : [
-                      planStep('recordBackupRun', {
-                        repo: repoKey,
-                        kind: 'snapshot',
-                        status: 'stored',
-                      }),
+                      planStep('recordSnapshotRun', { repo: repoKey }),
                       planStep('recordBackupRunFailed', {
                         repo: repoKey,
                         kind: 'snapshot',
@@ -262,7 +316,10 @@ export function registerBackupSnapshot(backup: Command): void {
           );
           if (result.state === 'running') return;
           const quotaRefused = result.exitCode === RENET_QUOTA_REFUSED_EXIT;
-          if (result.success) printSnapshotRecord(result.stdout);
+          if (result.success || wasSkipped(result.stdout)) {
+            printSnapshotRecord(result.stdout, repoKey);
+          }
+          sayContainersAside(result.stdout, repoKey);
           if (quotaRefused) {
             outputService.warn(t('commands.backup.snapshot.quotaRefused', { name: repoKey }));
             setExitCode(RENET_QUOTA_REFUSED_EXIT);

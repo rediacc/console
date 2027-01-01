@@ -32,6 +32,8 @@ export interface JobPlan {
   form: JobForm;
   /** The renet function or command kind the job runs, as overlap.go names it. */
   fn?: string;
+  /** The functions the job runs in place of `fn` when the case asks for it, with the same lock and timeout. */
+  orFn?: readonly string[];
   lock: LockClass;
   /** The class when the job names no repository (`-m`, the survey forms). */
   lockWithoutRepo?: LockClass;

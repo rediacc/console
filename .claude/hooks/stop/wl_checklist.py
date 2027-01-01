@@ -208,6 +208,19 @@ def _deliverable_rows(root, parsed):
     return rows, met, len(parsed["deliverables"])
 
 
+class _LinkedItems:
+    """The records of `fold` that can carry a linkage token at all. Every token starts with `cl:` or `cl-owner:`, and the search of 11,800 records for each of 278 tokens took 37 s of one stop; the few records holding either marker are the only ones a token can match."""
+
+    def __init__(self, fold):
+        self.items = [
+            rec
+            for rec in (getattr(fold, "items", None) or [])
+            if any(
+                mark in (rec.get("line") or rec.get("text") or "") for mark in ("cl:", "cl-owner:")
+            )
+        ]
+
+
 def _covering_items(fold, token):
     """Live store records whose text carries the linkage token.
 
@@ -301,9 +314,12 @@ def _adopt_hint(owner, projects_dir, rel):
     """The adoption sentence for a foreign checklist whose owner is dead, "" otherwise."""
     try:
         age = S.owner_age_hours(owner, projects_dir)
-    except Exception:
-        age = None
-    if age is None or age < float(os.environ.get("WORKLIST_DEAD_HOURS", "24")):
+    except Exception as exc:
+        return (
+            " Its owner's transcript age could not be read (%s: %s), so adoption is not suggested."
+            % (type(exc).__name__, exc)
+        )
+    if age is None or age < S.dead_hours():
         return ""
     return (
         " That session's transcript has been idle %dh, so the handoff is very "
@@ -332,7 +348,7 @@ def _ckey(prefix, slug):
 def _owner_question(fold, owner, slug, rel, worklist, projects_dir):
     """The `cl-owner:<slug>` violation for a foreign checklist whose owner is not live, or None.
 
-    LIVENESS IS wl_store.session_liveness, the ONE definition /migrate's refusal and the handoff block already share (live, idle, remote, unknown), never the transcript-age guess `_adopt_hint` makes. `unknown` counts as not live here, deliberately and unlike the wave arm's "UNKNOWN counts as alive": that rule protects a live owner from being BLOCKED on its own handoff, while this one only ASKS the operator, which is safe to do about an owner nothing on this machine can see. No worklist path (an older caller) keeps today's advisory.
+    LIVENESS IS wl_store.session_liveness, the ONE definition /r-migrate's refusal and the handoff block already share (live, idle, remote, unknown), never the transcript-age guess `_adopt_hint` makes. `unknown` counts as not live here, deliberately and unlike the wave arm's "UNKNOWN counts as alive": that rule protects a live owner from being BLOCKED on its own handoff, while this one only ASKS the operator, which is safe to do about an owner nothing on this machine can see. No worklist path (an older caller) keeps today's advisory.
     """
     if worklist is None or not owner:
         return None
@@ -497,6 +513,7 @@ def checklist_findings(root, fold, session_id, projects_dir, worklist=None):
     """
     violations, advisories = [], []
     try:
+        fold = _LinkedItems(fold)
         paths = checklist_paths(root)
     except Exception as exc:
         # UNSCOPED, and deliberately so: the glob itself failed, so there is no slug to scope by, and this path returns immediately -- at most one such finding can exist per stop, so it has nothing to collide with.
@@ -524,8 +541,11 @@ def checklists_block(root):
         rel = _rel(root, path)
         try:
             p = parse_checklist(root, path)
-        except Exception:
-            lines.append("  %s [UNREADABLE] the Stop hook will block on this one" % rel)
+        except Exception as exc:
+            lines.append(
+                "  %s [UNREADABLE: %s: %s] the Stop hook will block on this one"
+                % (rel, type(exc).__name__, str(exc)[:120])
+            )
             continue
         malformed = bool(p["errors"])
         if not malformed and p["status"] not in CL_LIVE:

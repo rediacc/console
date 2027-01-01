@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 196">
+  <rect class="area" x="0" y="0" width="504" height="196" rx="12"/>
+  <rect class="area-plain" x="520" y="0" width="160" height="196" rx="12"/>
+  <text class="soft" x="16" y="26">Commands of Rediacc check this</text>
+  <text class="soft" x="536" y="26">Your people check</text>
+
+  <rect class="box" x="16" y="48" width="140" height="112" rx="6"/>
+  <text class="strong middle" x="86" y="80">1. A copy exists</text>
+  <text class="soft middle" x="86" y="108">The backup job</text>
+  <text class="soft middle" x="86" y="126">has ended well</text>
+
+  <rect class="box" x="182" y="48" width="140" height="112" rx="6"/>
+  <text class="strong middle" x="252" y="80">2. It is whole</text>
+  <text class="soft middle" x="252" y="108">No stored piece</text>
+  <text class="soft middle" x="252" y="126">is lost or changed</text>
+
+  <rect class="box" x="348" y="48" width="140" height="112" rx="6"/>
+  <text class="strong middle" x="418" y="80">3. It comes back</text>
+  <text class="soft middle" x="418" y="108">It is restored, and</text>
+  <text class="soft middle" x="418" y="126">the key opens it</text>
+
+  <rect class="box" x="534" y="48" width="132" height="112" rx="6"/>
+  <text class="strong middle" x="600" y="80">4. It works</text>
+  <text class="soft middle" x="600" y="108">The application</text>
+  <text class="soft middle" x="600" y="126">does its job</text>
+
+  <path class="key" d="M159 104h19m-6-5 6 5-6 5M325 104h19m-6-5 6 5-6 5M491 104h39m-6-5 6 5-6 5"/>
+</svg>

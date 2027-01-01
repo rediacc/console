@@ -39,6 +39,14 @@
  *   0 - no new key enlarged the blind spot
  *   1 - a new key has no ledger fingerprint, or the base/ledger could not be read
  *   2 - usage error
+ *
+ * ---- gate ----
+ * step: i18n ledger growth
+ * needs: node
+ * id: check:ci-i18n-ledger-growth
+ * run: tsx scripts/gates/check-i18n-ledger-growth.ts --selftest
+ * lane: quality-i18n
+ * ---- end gate ----
  */
 
 import { execFileSync } from 'node:child_process';
@@ -46,7 +54,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { isKnownLocale, isSiteLocale } from '@rediacc/locales';
 import { refused } from '../lib/controls.js';
+import { leftToEnglish } from '../lib/english-for-now.js';
+import { rangeArgs, resolveBase } from '../lib/git-base.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -80,21 +91,6 @@ function gitShow(ref: string, rel: string): string | null {
   } catch {
     return null;
   }
-}
-
-function resolveBase(explicit: string | null): string | null {
-  for (const ref of explicit ? [explicit] : ['origin/main', 'HEAD']) {
-    try {
-      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
-        cwd: REPO,
-        stdio: 'ignore',
-      });
-      return ref;
-    } catch {
-      /* try the next candidate */
-    }
-  }
-  return null;
 }
 
 /**
@@ -203,19 +199,10 @@ function selftest(): number {
 }
 
 function main(argv: string[]): number {
-  let explicitBase: string | null = null;
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--base') explicitBase = argv[++i] ?? null;
-    else if (argv[i] === '--selftest') {
-      const rc = selftest();
-      if (rc !== 0) return rc;
-    } else {
-      process.stderr.write(`unknown argument: ${argv[i]}\n`);
-      return 2;
-    }
-  }
+  const args = rangeArgs(argv, selftest);
+  if (typeof args === 'number') return args;
 
-  const base = resolveBase(explicitBase);
+  const base = resolveBase(REPO, args.base);
   if (!base) {
     // Fail rather than skip. With no base every key looks new, or none does; either way
     // "measured nothing" must never be reported as "found nothing".
@@ -265,7 +252,9 @@ function main(argv: string[]): number {
   const locales = fs
     .readdirSync(path.join(REPO, DIR))
     .filter((f) => f.endsWith('.json') && !f.startsWith('.') && f !== 'en.json')
-    .map((f) => f.replace(/\.json$/, ''));
+    .map((f) => f.replace(/\.json$/, ''))
+    // A hidden language of the list may be half written.
+    .filter((lang) => isSiteLocale(lang) || !isKnownLocale(lang));
   if (locales.length < 10) {
     return refused(
       `check-i18n-ledger-growth: found ${locales.length} locale file(s), expected 12.`,
@@ -273,7 +262,13 @@ function main(argv: string[]): number {
     );
   }
 
-  const findings = unfingerprintedNewKeys({ enBase, enNow, locales, ledger });
+  // A legal text that a language does not have yet is shown in English, so there is no translation to stamp.
+  const english = new Map(locales.map((lang) => [lang, leftToEnglish(REPO, 'www', lang)]));
+  const findings = unfingerprintedNewKeys({ enBase, enNow, locales, ledger }).filter((finding) => {
+    const at = finding.indexOf(':');
+    const key = finding.slice(at + 1);
+    return !english.get(finding.slice(0, at))?.some((part) => key.startsWith(part));
+  });
   const freshKeys = new Set(findings.map((f) => f.slice(f.indexOf(':') + 1)));
 
   if (findings.length > 0) {

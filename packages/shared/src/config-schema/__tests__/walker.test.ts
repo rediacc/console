@@ -12,7 +12,9 @@ import {
   buildPointer,
   canonicalJson,
   getByPointer,
+  metaForPointer,
   pathsToCommit,
+  setByPointer,
   walkSensitive,
 } from '../walker.js';
 
@@ -145,5 +147,108 @@ describe('walker', () => {
     const paths = pathsToCommit(sampleConfig);
     expect(paths).toContain('/resources/repositories/app/tags/latest/secrets/STRIPE_KEY/value');
     expect(paths).not.toContain('/resources/repositories/app/tags/latest/secrets/STRIPE_KEY/mode');
+  });
+});
+
+describe('setByPointer', () => {
+  it('creates missing parent objects, as its contract says', () => {
+    const root = { credentials: {} };
+    expect(setByPointer(root, '/credentials/ssh/privateKey', 'k')).toEqual({
+      credentials: { ssh: { privateKey: 'k' } },
+    });
+    expect(setByPointer({}, '/a/b/c', 1)).toEqual({ a: { b: { c: 1 } } });
+    expect(root).toEqual({ credentials: {} });
+  });
+
+  it('removing a leaf under a missing parent creates nothing', () => {
+    expect(setByPointer({ credentials: {} }, '/credentials/ssh/privateKey', undefined)).toEqual({
+      credentials: {},
+    });
+  });
+
+  it('never replaces a primitive on the path, and never grows an array past its end', () => {
+    expect(setByPointer({ a: 'text' }, '/a/b', 1)).toEqual({ a: 'text' });
+    expect(setByPointer({ a: [] }, '/a/3/b', 1)).toEqual({ a: [] });
+    expect(setByPointer({ a: [{}] }, '/a/0/b', 1)).toEqual({ a: [{ b: 1 }] });
+  });
+
+  it('creates an array, not an object, for a missing parent that an index descends into', () => {
+    const out = setByPointer({}, '/list/0/secret', 's') as { list: unknown };
+    expect(Array.isArray(out.list)).toBe(true);
+    expect(out).toEqual({ list: [{ secret: 's' }] });
+    expect(setByPointer({ list: [{ a: 1 }] }, '/list/1/secret', 's')).toEqual({
+      list: [{ a: 1 }, { secret: 's' }],
+    });
+    expect(setByPointer({}, '/list/2/secret', 's')).toEqual({ list: [] });
+  });
+
+  it('a leaf index past the end of an array extends it, as documented', () => {
+    const out = setByPointer({ a: [] }, '/a/3', 1) as { a: unknown[] };
+    expect(out.a.length).toBe(4);
+    expect(out.a[3]).toBe(1);
+  });
+
+  it('never reaches Object.prototype through a __proto__ segment', () => {
+    setByPointer({}, '/a/__proto__/polluted', true);
+    setByPointer({ a: {} }, '/a/__proto__/polluted', true);
+    setByPointer({}, '/__proto__/polluted', true);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(getByPointer({ a: {} }, '/a/__proto__')).toBeUndefined();
+    expect(getByPointer({}, '/constructor')).toBeUndefined();
+  });
+});
+
+describe('the meta of a pointer', () => {
+  const partsOf = (pointer: string) => pointer.split('/').slice(1);
+
+  /** What the lookup has to answer: the pointer itself, else the first registered template that matches it. */
+  function byTryingAll(table: readonly (readonly [string, string[]])[], pointer: string) {
+    const segments = partsOf(pointer);
+    const fits = (parts: string[]) =>
+      parts.length === segments.length &&
+      parts.every((part, at) => part === '*' || part === segments[at]);
+    const found = SENSITIVITY_REGISTRY.has(pointer)
+      ? pointer
+      : table.find(([, parts]) => fits(parts))?.[0];
+    return found === undefined ? undefined : SENSITIVITY_REGISTRY.get(found);
+  }
+
+  /** A template with a name in each open place, and what stands close to it: longer, shorter, with another word in a place. */
+  function neighboursOf(parts: string[], wordsAt: readonly Set<string>[]): string[][] {
+    const filled = parts.map((part) => (part === '*' ? 'web~1x' : part));
+    const near = [filled, parts, [...filled, 'more'], filled.slice(0, -1), ['x', ...filled]];
+    return [
+      ...near,
+      ...filled.flatMap((_, at) => [...wordsAt[at]].map((word) => filled.with(at, word))),
+    ];
+  }
+
+  it('is the one that trying every template in turn finds, for each template and its neighbours', () => {
+    const table = listSensitivityTemplates().map((one) => [one, partsOf(one)] as const);
+    const wordsAt = Array.from(
+      { length: Math.max(...table.map(([, parts]) => parts.length)) },
+      (_, at) => new Set(table.flatMap(([, parts]) => parts.slice(at, at + 1)))
+    );
+    const open = table.filter(([one]) => one.includes('*'));
+    const near = table.flatMap(([, parts]) => neighboursOf(parts, wordsAt));
+    const pointers = [...new Set(['', '/', ...near.map((one) => `/${one.join('/')}`)])];
+    const wrong = pointers.filter((one) => metaForPointer(one) !== byTryingAll(open, one));
+    expect(wrong).toEqual([]);
+    expect(pointers.length).toBeGreaterThan(2000);
+    expect(pointers.filter((one) => metaForPointer(one)).length).toBeGreaterThan(400);
+  });
+
+  it('knows a template that was registered after the first lookup', () => {
+    const template = '/later/*/secret';
+    expect(metaForPointer('/later/x/secret')).toBeUndefined();
+    const meta = [...SENSITIVITY_REGISTRY.values()].find(({ kind }) => kind === 'secret');
+    if (!meta) throw new Error('no secret is registered');
+    SENSITIVITY_REGISTRY.set(template, meta);
+    try {
+      expect(metaForPointer('/later/x/secret')).toBe(meta);
+    } finally {
+      SENSITIVITY_REGISTRY.delete(template);
+    }
+    expect(metaForPointer('/later/x/secret')).toBeUndefined();
   });
 });

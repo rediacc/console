@@ -1,0 +1,64 @@
+---
+title: "Monitoring"
+description: "Sledujte ze svého notebooku stav serverů a repozitářů naživo pomocí příkazů rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: cs
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Monitoring](/assets/tutorials/tutorial-monitoring.cast)
+
+# Monitoring
+
+Aplikace je nasazená a zálohovaná. Teď je potřeba, aby běžela bez potíží. K tomu slouží rdc. `rdc` vám z vašeho notebooku ukáže celkový obraz kteréhokoli serveru (stav, kontejnery, repozitáře).
+
+## Tři věci, které můžete zkontrolovat
+
+![Stav, kontejnery, repozitáře](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Stav: informace o systému
+
+<TutorialStep number={1} />
+
+Uvidíte dobu běhu systému, využití disku a stav úložiště. Když je něco špatně, hned si toho všimnete.
+
+## Kontejnery
+
+<TutorialStep number={2} />
+
+U každého kontejneru dostanete název, stav, výsledek kontroly stavu, procesor a paměť a také repozitář, kterému patří.
+
+## Repozitáře
+
+<TutorialStep number={3} />
+
+Uvidíte každý repozitář: jeho velikost, stav připojení, stav démona Dockeru a využití disku.
+
+## Všechno najednou
+
+<TutorialStep number={4} />
+
+`rdc machine status` bez přepínačů vám dá úplný obraz: informace o systému, repozitáře a kontejnery. Přidáním `--system`, `--containers`, `--repositories`, `--services`, `--network` nebo `--block-devices` výstup zúžíte jen na danou část.
+
+## Místní kontrola
+
+`rdc doctor` zkontroluje vaše místní nastavení (Node, klíč SSH, agenta Rediacc, Docker), nezávisle na konkrétním serveru:
+
+<TutorialStep number={5} />
+
+## Základy máte za sebou
+
+Teď umíte instalovat, konfigurovat, nasazovat, vytvářet forky, spustit aplikaci do ostrého provozu, nastavit automatické spouštění, zálohovat a monitorovat: všechno z terminálu a všechno na vlastních serverech.
+
+Následuje pokročilá část: verzujte své repozitáře jako kód.
+
+---
+
+Dále: [Větvení: commit a návrat](/cs/docs/tutorial-branching).

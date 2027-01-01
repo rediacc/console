@@ -7,17 +7,17 @@
     <line x1="130" y1="260" x2="250" y2="260"/>
   </g>
   <!-- Copy arrow with clock -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="5">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="5">
     <line x1="330" y1="225" x2="452" y2="225"/>
     <path d="M430 203 L458 225 L430 247"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <circle cx="400" cy="110" r="34"/>
     <line x1="400" y1="110" x2="400" y2="90"/>
     <line x1="400" y1="110" x2="415" y2="118"/>
   </g>
   <!-- Exact copy -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <rect x="520" y="150" width="180" height="150" rx="12"/>
     <line x1="550" y1="190" x2="670" y2="190"/>
     <line x1="550" y1="225" x2="670" y2="225"/>

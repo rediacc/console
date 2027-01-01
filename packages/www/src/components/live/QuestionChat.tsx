@@ -1,0 +1,380 @@
+/**
+ * A sample chat with a question card, told as a story (PLAN-question-cards Step 3): LiveChatDemo.tsx's `LiveChat`
+ * playing one PATH of the chat at a time (question-path.ts), with the portal's card (@rediacc/account-ui
+ * QuestionCardView) docked above the chat bar while it asks. Loaded lazily (question-chat-lazy.ts): none of this
+ * is in the player's first JavaScript.
+ *
+ * The beats: the question types and the reply that asks grows as before; then the card docks above the bar (the
+ * bar, docked as under a conversation, reads the portal's "Or reply directly") at full contrast at once, with the
+ * cue that asks the visitor to pick an answer on it, and waits, with no "Running" state, for the reading time of the question
+ * and its options (at least 5 s). The VISITOR picks: a click on an option, or its number key, plays that answer's
+ * path to its end (and plays on if autoplay was paused by a step). Nobody picks: the cue says the demo answers
+ * ("Picking the recommended answer"), then the simulated pointer (the passkey moment's pointer and press, live.css
+ * .lv-moment) glides to the recommended option and clicks it, on every card. No countdown shows: the
+ * product has none, its "Recommended" mark is what shows. The card then leaves and the person's message shows as
+ * the portal's answered record, in the site's words (the AI's question, then the visitor's answer, at full contrast), and the answer's run plays, with
+ * its own captions, step dots, run pictures, summary card and "Result" line.
+ *
+ * Until the answer, the step control shows the steps so far and "Step 2" without a total (the path's length
+ * depends on the answer); from the answer on, the dots of the whole path and "Step 3 of 8".
+ *
+ * "Something else" is a picture of the field: on a chat with a typed order (the fix's skip with a reason) a click on
+ * it types that order ("Typing a different answer") and submits it; elsewhere it is disabled with a tooltip that
+ * says the demo plays the options shown. Skip and close are left out on the
+ * site (live.css): the demo has no path for them.
+ *
+ * A follow-up card of the answer (the fix's approval scope, the copy's network, a data-loss step) docks the same way
+ * for its reading time, with the answer the path plays marked and the cue "The demo answers with the marked option";
+ * a pick there changes nothing.
+ *
+ * Stepping back to the card's caption shows the card unanswered again, so the visitor can pick again; a new play,
+ * a recent or a chat switch starts unanswered. Under prefers-reduced-motion nothing moves: the chat opens on the
+ * card with the recommended option marked, and a pick shows that answer's end frame.
+ */
+import { ChatBarView } from '@rediacc/account-ui/chat/ChatBarView';
+import { QuestionCardView } from '@rediacc/account-ui/chat/QuestionCardView';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ChatRun } from './ChatRunReplay';
+import {
+  type ChatNotes,
+  type DockContext,
+  LiveChat,
+  type LiveChat as LiveChatData,
+  type LiveChatProps,
+} from './LiveChatDemo';
+import type { LivePlan } from './live-sequence';
+import { PickPointer } from './PasskeyMoment';
+import {
+  type AskFrame,
+  askAtOf,
+  askBeatOf,
+  askPlanOf,
+  defaultBranchOf,
+  IDLE_ACT,
+  optionAtKey,
+  optionBranchesOf,
+  type PickAct,
+  pathChatOf,
+  pathFramesOf,
+  pickedStateOf,
+  pickingMsOf,
+  pickScript,
+  recommendedIndexOf,
+  runScript,
+  typedBranch,
+  typesOrder,
+} from './question-path';
+import type { CardWords } from './step-captions';
+
+/** The path's notes under the chat's id: the chat's own (the check row's line) and the answer's summary card. */
+function pathNotesOf(
+  notes: LiveChatProps['notes'],
+  id: string | undefined,
+  branch: string | undefined
+): LiveChatProps['notes'] {
+  if (!notes || !id) return notes;
+  return { ...notes, [id]: { ...notes[id], ...notes[`${id}/${branch}`] } as ChatNotes };
+}
+
+/**
+ * The path's run pictures keyed by the row each plays under (`<chat id>/<call id>`, LiveChatDemo.tsx): the
+ * trunk's (key `<chat id>`) and the answer's (key `<chat id>/<branch id>`, player-chats.ts).
+ */
+function pathRunsOf(
+  runs: LiveChatProps['runs'],
+  id: string | undefined,
+  branch: string | undefined
+): Record<string, ChatRun> | undefined {
+  if (!runs || !id) return undefined;
+  const out: Record<string, ChatRun> = {};
+  for (const run of [runs[id], runs[`${id}/${branch}`]]) if (run?.at) out[`${id}/${run.at}`] = run;
+  return out;
+}
+
+export default function QuestionChat(props: LiveChatProps) {
+  const { chats: templates, captions, cues, notes, runs, placeholder, caption } = props;
+  const template = templates[0];
+  const [choice, setChoice] = useState<string | undefined>(undefined);
+  const branch = choice ?? (template ? defaultBranchOf(template) : undefined);
+  const chats = useMemo(() => templates.map((c) => pathChatOf(c, branch)), [templates, branch]);
+  const nav = branch ? template?.paths?.[branch] : undefined;
+  const pathCues = nav?.cues ?? cues;
+  // The count runs over the shown path from its first step: the default answer's until the visitor picks another
+  // ("Step 1 of 6" in the hero, pages review r2: "Step 1" alone read as a chat of one step).
+  const pathCaptions = useMemo(
+    () => (nav && captions ? { ...captions, items: nav.items } : captions),
+    [nav, captions]
+  );
+  const pathNotes = useMemo(
+    () => pathNotesOf(notes, template?.id, branch),
+    [notes, template, branch]
+  );
+  const pathRuns = useMemo(() => pathRunsOf(runs, template?.id, branch), [runs, template, branch]);
+  const pickingMs = template ? pickingMsOf(template, branch) : 0;
+  const decorate = useCallback((plan: LivePlan) => askPlanOf(plan, pickingMs), [pickingMs]);
+  const dock = (context: DockContext) =>
+    template && (
+      <QuestionDock
+        context={context}
+        chat={template}
+        branch={branch}
+        onChoose={setChoice}
+        placeholder={placeholder}
+        words={captions?.card}
+        otherTitle={captions?.card?.otherDemo ?? caption}
+      />
+    );
+  return (
+    <LiveChat
+      {...props}
+      chats={chats}
+      {...(pathCaptions ? { captions: pathCaptions } : {})}
+      {...(pathCues ? { cues: pathCues } : {})}
+      {...(pathNotes ? { notes: pathNotes } : {})}
+      {...(pathRuns ? { runs: pathRuns } : {})}
+      decorate={decorate}
+      dock={dock}
+    />
+  );
+}
+
+/** The simulated pointer's acts on the picking beat (question-path.ts pickScript); idle otherwise. */
+function usePickAct(picking: boolean, reduced: boolean, typed: boolean, chars: number): PickAct {
+  const [act, setAct] = useState<PickAct>(IDLE_ACT);
+  useEffect(() => {
+    setAct(IDLE_ACT);
+    if (!picking || reduced) return;
+    return runScript(pickScript(typed, chars), (step) => setAct((a) => ({ ...a, ...step })));
+  }, [picking, reduced, typed, chars]);
+  return act;
+}
+
+/** The option a key event picks: a number key, not typed into a field nor with a modifier. */
+function keyPickOf(event: KeyboardEvent, count: number): number | undefined {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return undefined;
+  const tag = (event.target as HTMLElement | null)?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return undefined;
+  return optionAtKey(event.key, count);
+}
+
+/**
+ * Number keys pick an option while the card shows and the focus is anywhere in its stage (the product stage, or the
+ * constellation's panel with its heading); the card's own keys come first.
+ */
+function useOptionKeys(
+  cardRef: RefObject<HTMLDivElement | null>,
+  shown: boolean,
+  count: number,
+  pick: (index: number) => void
+) {
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+  useEffect(() => {
+    const card = cardRef.current;
+    const root =
+      card?.closest<HTMLElement>('.cxp, [data-stage]') ??
+      card?.closest<HTMLElement>('[data-live-chat]');
+    if (!shown || !root) return;
+    const onKey = (event: KeyboardEvent) => {
+      const index = keyPickOf(event, count);
+      if (index === undefined) return;
+      event.preventDefault();
+      pickRef.current(index);
+    };
+    root.addEventListener('keydown', onKey);
+    return () => root.removeEventListener('keydown', onKey);
+  }, [cardRef, shown, count]);
+}
+
+/**
+ * Keeps the timeline where the card wants it: a new play starts unanswered; under reduced motion the chat opens
+ * on the card; on the picking beat the default answer is the one that plays.
+ */
+function useCardTimeline(
+  context: DockContext,
+  chat: LiveChatData,
+  onChoose: (branch: string | undefined) => void,
+  typing: boolean
+) {
+  const { plan, state, setState, reduced } = context;
+  const askAt = askAtOf(plan.frames[state.chat] ?? []);
+  const beat = askBeatOf(plan, state);
+  useEffect(() => {
+    if (state.phase !== 'typing') return;
+    if (state.n === 0) onChoose(undefined);
+    if (reduced && askAt >= 0) setState({ chat: state.chat, phase: 'reveal', n: askAt });
+  }, [state, reduced, askAt, setState, onChoose]);
+  const fallback = defaultBranchOf(chat);
+  // The visitor's own "Something else" order keeps its path; nobody's pick plays the recommended answer.
+  useEffect(() => {
+    if (beat === 'picking' && !typing) onChoose(fallback);
+  }, [beat, fallback, onChoose, typing]);
+  return { askAt, beat };
+}
+
+/**
+ * What the visitor's input does: a pick plays its answer (from the answer on, or its end frame under reduced
+ * motion) and plays on; "Something else" on a chat with a typed order starts the scripted order, and its Submit
+ * sends it.
+ */
+function useCardPicks(
+  context: DockContext,
+  chat: LiveChatData,
+  onChoose: (branch: string | undefined) => void,
+  { askAt, beat }: { askAt: number; beat: AskFrame['ask'] }
+) {
+  const { plan, state, setState, play, reduced } = context;
+  const order = typesOrder(chat) ? chat.typedOrder : undefined;
+  // A follow-up card shows the path's own answer: a pick there changes nothing.
+  const choose = (branch: string | undefined) => {
+    if (!branch || beat === 'follow') return;
+    onChoose(branch);
+    const end = pathFramesOf(chat, branch).length - 1;
+    setState(pickedStateOf(plan, state.chat, reduced, end));
+    play.resume();
+  };
+  const branches = optionBranchesOf(chat);
+  const startOrder = () => {
+    if (!order || beat !== 'asking') return;
+    if (reduced) return choose(order.branch);
+    onChoose(order.branch);
+    setState({ chat: state.chat, phase: 'reveal', n: askAt + 1 });
+    play.resume();
+  };
+  return {
+    pickOption: (index: number) => choose(branches[index]),
+    startOrder,
+    submitOrder: () => {
+      if (order && beat === 'picking') choose(order.branch);
+    },
+  };
+}
+
+/**
+ * The option the card shows picked: a follow-up card's own answer; else the recommended one under reduced motion, or
+ * once the pointer pressed it.
+ */
+function selectedOf(
+  reduced: boolean,
+  act: PickAct,
+  typed: boolean,
+  label: string | undefined,
+  answered: readonly string[] | undefined
+) {
+  if (answered) return answered;
+  const shown = reduced || (act.picked && !typed);
+  return shown && label ? [label] : [];
+}
+
+/**
+ * The cue on the waiting card: the visitor's turn while it asks; on the picking beat, that the demo itself answers
+ * (the pointer's click then never reads as the visitor's own). Decorative words over the card's own labels.
+ */
+function AskCue({
+  beat,
+  typed,
+  words,
+}: {
+  beat: AskFrame['ask'];
+  typed: boolean;
+  words: CardWords | undefined;
+}) {
+  if (!words) return null;
+  const demo = beat !== 'asking';
+  let text = typed ? words.typing : words.picking;
+  if (beat === 'follow') text = words.follow;
+  return (
+    <p className="lv-ask__cue" data-cue={demo ? 'demo' : 'visitor'}>
+      {demo ? text : words.yourTurn}
+    </p>
+  );
+}
+
+/** A follow-up card's marked answer: the path's answered record in the next frame. */
+function answerAfter(beat: AskFrame['ask'], frames: readonly AskFrame[] | undefined, n: number) {
+  if (beat !== 'follow') return undefined;
+  return frames?.[n + 1]?.messages.at(-1)?.questionAnswer?.answers[0]?.selected;
+}
+
+function QuestionDock({
+  context,
+  chat,
+  branch,
+  onChoose,
+  placeholder,
+  words,
+  otherTitle,
+}: {
+  context: DockContext;
+  chat: LiveChatData;
+  branch: string | undefined;
+  onChoose: (branch: string | undefined) => void;
+  placeholder: string;
+  words: CardWords | undefined;
+  otherTitle: string;
+}) {
+  const { t } = useTranslation('aiChat');
+  // The field takes a typed order when the chat has one; the picking beat types it only on that order's path.
+  const typing = typedBranch(chat, branch);
+  const { plan, state, view, reduced } = context;
+  const cardRef = useRef<HTMLDivElement>(null);
+  const timeline = useCardTimeline(context, chat, onChoose, typing);
+  const { beat } = timeline;
+  const { pickOption, startOrder, submitOrder } = useCardPicks(context, chat, onChoose, timeline);
+  // The card as drawn: the asking reply of the frame, its region names filled.
+  const frames = plan.frames[state.chat];
+  const question = beat && frames?.[state.n]?.messages.at(-1)?.question?.questions[0];
+  const answered = answerAfter(beat, frames, state.n);
+  const recommended = recommendedIndexOf(chat);
+  const typed = typesOrder(chat);
+  const text = chat.typedOrder?.text ?? '';
+  const act = usePickAct(beat === 'picking', reduced, typing, text.length);
+  useOptionKeys(cardRef, question !== undefined, question?.options.length ?? 0, pickOption);
+
+  return (
+    <>
+      {question && (
+        <div
+          ref={cardRef}
+          className="lv-ask"
+          data-ask={beat}
+          onPointerDownCapture={(event) => {
+            if ((event.target as HTMLElement).closest('[data-testid="ai-question-other"]'))
+              startOrder();
+          }}
+        >
+          <QuestionCardView
+            questions={[question]}
+            selected={selectedOf(
+              reduced,
+              act,
+              typing,
+              question.options[recommended]?.label,
+              answered
+            )}
+            other={typing && beat === 'picking' ? text.slice(0, act.chars) : ''}
+            otherDisabled={!typed}
+            {...(typed ? {} : { otherTitle })}
+            autoFocus={false}
+            onPick={(value) => pickOption(question.options.findIndex((o) => o.label === value))}
+            onOther={startOrder}
+            onSubmit={submitOrder}
+          />
+          <AskCue beat={beat} typed={typing} words={words} />
+          {beat === 'picking' && !reduced && (
+            <PickPointer cardRef={cardRef} act={act} option={recommended} />
+          )}
+        </div>
+      )}
+      <div className="lv-demo__bar" aria-hidden="true" inert>
+        <ChatBarView
+          value={view.value}
+          placeholder={question ? t('questionReplyDirectly') : placeholder}
+          running={view.running}
+          variant={question ? 'docked' : 'hero'}
+        />
+      </div>
+    </>
+  );
+}

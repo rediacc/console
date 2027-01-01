@@ -1,6 +1,6 @@
 """`rediacc_ci.core.bws_env` against the bytes `.ci/lib/bws-env.sh` printed.
 
-THE TWIN HAS BEEN DELETED. It had zero production sourcers, a fact re-measured three times and recorded in the port's own header; `.ci/shadow/w7p5b-bws-env.observations.jsonl` holds 5 rows of equivalence over 5 distinct trees, and the file was removed on the strength of them. `goldens/bws-env/` holds the helper's OWN recorded bytes, captured on its last day in the tree by
+THE TWIN HAS BEEN DELETED. It had zero production sourcers, a fact re-measured three times and recorded in the port's own header; the ledger (deleted in commit:936280cd35) holds 5 rows of equivalence over 5 distinct trees, and the file was removed on the strength of them. `goldens/bws-env/` holds the helper's OWN recorded bytes, captured on its last day in the tree by
 driving it through the same `_drive` shell function this file used to run live, over the same ten fixtures. Each golden's provenance header carries the blob sha, so `git cat-file -p <sha>` still yields the program that printed them.
 
 NO REAL STORE WAS EVER TOUCHED, AND STILL IS NOT. `bws` is faked on PATH, exactly as `.ci/rediacc_ci/tests/gates/test_gate_bws_env.py` fakes it and for the same reason its header gives: the fake is the point, not a limitation, because an empty stored value and a missing name cannot be produced on demand against a live store. The fake also REFUSES if the caller omits `--color no`,
@@ -23,6 +23,7 @@ import os
 import pathlib
 import shutil
 import stat
+import sys
 import textwrap
 
 import pytest
@@ -77,6 +78,7 @@ def fixture(root, listing: str, *, with_bws: bool = True, bws_body: str | None =
     (root / ".ci" / "config").mkdir(parents=True, exist_ok=True)
     (root / "listing.json").write_text(listing, encoding="utf-8")
     (root / ".ci" / "config" / "bws-secret-map.json").write_text(MAP, encoding="utf-8")
+    (root / bws_env.STORE_REL).write_text('{"store": "bitwarden"}', encoding="utf-8")
     if with_bws:
         body = bws_body or (
             "#!/bin/bash\n"
@@ -99,7 +101,7 @@ def env_for(root, with_token: bool = True) -> dict:
     overrides = {
         "PATH": "%s:/usr/local/bin:/usr/bin:/bin" % (root / "bin"),
         "BWS_ENV_ROOT": str(root),
-        # The token FILE resolves under the fixture, never the operator's real `~/.config/rediacc/bws-access-token`: without this the no-token cases would find the real credential and pass for the wrong reason.
+        # The token FILE resolves under the fixture, never the operator's real `~/.config/rediacc/bws-release-token`: without this the no-token cases would find the real credential and pass for the wrong reason.
         "XDG_CONFIG_HOME": str(root / "xdg"),
     }
     if with_token:
@@ -108,12 +110,17 @@ def env_for(root, with_token: bool = True) -> dict:
     return diff.env_for(**overrides)
 
 
+# The line `load` prints before it reads. The twin knew one store, so no recording has it; `test_core_bao_env.py` pins it.
+STORE_LINE = "rediacc_ci.core.bws_env: secrets come from bitwarden (.ci/config/secret-store.json)\n"
+
+
 def run_port(names: list[str], env: dict, root) -> tuple[int, str, str]:
-    """The port, over one fixture, with the fixture root masked out of both streams."""
+    """The port, over one fixture, with the fixture root masked out of both streams and the store line left out."""
     args = " ".join("'%s'" % n for n in names)
     code, out, err = diff.bash_streams(
         "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env names %s" % args, env=env
     )
+    err = err.replace(STORE_LINE, "")
     return code, frozen.mask_root(out, root), frozen.mask_root(err, root)
 
 
@@ -234,16 +241,16 @@ def test_no_access_token_is_the_third_deliberate_divergence(tmp_path) -> None:
     assert "private/account/.env" not in new[2], (
         "the port must not send a reader to the retired file"
     )
-    assert "rediacc/bws-access-token" in new[2]
+    assert "rediacc/bws-release-token" in new[2]
     assert new[2].splitlines() == bws_env.NO_TOKEN
 
 
 def test_the_token_file_is_read_when_the_variable_is_unset(tmp_path) -> None:
-    """T1: env, then BWS_ACCESS_TOKEN_FILE, then the XDG default. Both directions, and the mode refusal."""
+    """T1: env, then BWS_RELEASE_TOKEN_FILE, then the XDG default. Both directions, and the mode refusal."""
     root = fixture(tmp_path / "tokfile", BOTH)
     env = env_for(root, with_token=False)
     target = pathlib.Path(bws_env.token_path(env))
-    assert target == root / "xdg" / "rediacc" / "bws-access-token"
+    assert target == root / "xdg" / "rediacc" / "bws-release-token"
     assert bws_env.read_token(env) == "", "the control: no file, no token"
     target.parent.mkdir(parents=True, mode=0o700)
     target.write_text("from-the-file\n", encoding="utf-8")
@@ -386,7 +393,9 @@ def test_exec_refuses_an_unknown_profile_and_a_missing_required_name(tmp_path) -
     assert "required name(s) absent or empty in the store: NOPE" in err
     code, _out, err = _exec(env_for(root, with_token=False), "--profile p", "true")
     assert code == 1
-    assert err.splitlines() == bws_env.NO_TOKEN, "no token and a required name unset: refuse"
+    assert err.replace(STORE_LINE, "").splitlines() == bws_env.NO_TOKEN, (
+        "no token and a required name unset: refuse"
+    )
     code, _out, _err = _exec(
         {**env_for(root, with_token=False), "ALPHA_TOKEN": "x"}, "--profile p", "true"
     )
@@ -395,7 +404,7 @@ def test_exec_refuses_an_unknown_profile_and_a_missing_required_name(tmp_path) -
 
 def test_cache_to_refuses_the_retired_dev_alias_and_writes_nothing(tmp_path) -> None:
     """PLAN-production-key-only K1: the pair table maps each cacheable name to itself only, so the retired `_DEV` alias is refused before the store is read and no file appears. Control: the unaliased name is written 0644."""
-    spec = "ACCOUNT_ED25519_PUBLIC_KEY_DEV > ACCOUNT_ED25519_PUBLIC_KEY"
+    spec = "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV > ACCOUNT_ED25519_PUBLIC_KEY"
     refused = bws_env.cache_refusal([spec])
     assert refused
     assert "outside the pair table" in refused[0]
@@ -404,7 +413,7 @@ def test_cache_to_refuses_the_retired_dev_alias_and_writes_nothing(tmp_path) -> 
         tmp_path / "cache",
         json.dumps(
             [
-                {"key": "ACCOUNT_ED25519_PUBLIC_KEY_DEV", "value": "pub-dev"},
+                {"key": "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV", "value": "pub-dev"},
                 {"key": "ACCOUNT_ED25519_PUBLIC_KEY", "value": "pub-prod"},
             ]
         ),
@@ -808,9 +817,10 @@ def test_diagnostics_are_prefixed_with_the_module_name() -> None:
 
 def test_names_specs_expands_a_profile_to_its_required_specs() -> None:
     """`names --profile P` resolves the profile's REQUIRED specs, after any positional SPEC."""
-    specs = bws_env._names_specs(["EXTRA", "--profile", "grafana-smtp"])
+    specs, named = bws_env._names_specs(["EXTRA", "--profile", "grafana-smtp"])
     assert specs == ["EXTRA", "AWS_SES_ACCESS_KEY_ID_EU", "AWS_SES_SMTP_PASSWORD_EU"]
-    assert bws_env._names_specs(["--profile=grafana-smtp"]) == specs[1:]
+    assert named == ["grafana-smtp"]
+    assert bws_env._names_specs(["--profile=grafana-smtp"]) == (specs[1:], named)
 
 
 def test_names_specs_refuses_an_unknown_flag_instead_of_looking_it_up() -> None:
@@ -858,6 +868,7 @@ def test_real_load_of_an_empty_list_resolves_nothing_while_none_resolves_the_map
     monkeypatch, tmp_path
 ) -> None:
     """The real `load`, not a stub: `[]` must not be read as `None`, or `names --profile <optional-only>` lists the whole map."""
+    monkeypatch.setenv(bws_env.STORE_OVERRIDE_ENV, bws_env.BITWARDEN)
     mapfile = tmp_path / "map.json"
     mapfile.write_text("{}")
     fetched: list[str] = []
@@ -876,3 +887,200 @@ def test_real_load_of_an_empty_list_resolves_nothing_while_none_resolves_the_map
     assert fetched == []
     assert bws_env.load(None, stderr=io.StringIO())[0] == {"MAPPED": "v"}
     assert fetched == ["MAPPED"]
+
+
+# --- `put NAME --from-file PATH`: the value reaches the writer on stdin only. ---
+# The writer is a recording stand-in for `bws-write.ts` and `listing` is stubbed, so no store is touched. The marker is a made-up string, not a credential. The control proves the recorder would have caught the marker on argv.
+_PY = sys.executable
+
+MARKER = "put-marker-NOT-A-SECRET-7f3a91"
+PROJECT = "11111111-2222-3333-4444-555555555555"
+NEW_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+
+WRITER = """\
+import json, sys
+raw = sys.stdin.read()
+rec = {"argv": sys.argv, "stdin": raw}
+with open(%r, "a") as fh:
+    fh.write(json.dumps(rec) + "\\n")
+req = json.loads(raw)
+print(req["id"] if req["op"] == "edit" else %r)
+"""
+
+
+class Env:
+    def __init__(self, tmp: pathlib.Path, monkeypatch) -> None:
+        self.rows: list[dict] = []
+        self.record = tmp / "record.jsonl"
+        self.refreshed: list[str] = []
+        account = tmp / "private" / "account" / "scripts" / "rotation"
+        account.mkdir(parents=True)
+        (account / "bws-write.ts").write_text("")
+        (tmp / ".ci" / "config").mkdir(parents=True)
+        (tmp / ".ci" / "config" / "bws-secret-map.json").write_text(
+            json.dumps({"projects": {"release": PROJECT}})
+        )
+        script = tmp / "writer.py"
+        script.write_text(WRITER % (str(self.record), NEW_ID))
+        monkeypatch.setenv("BWS_ENV_ROOT", str(tmp))
+        monkeypatch.setattr(bws_env, "WRITER_ARGV", (_PY, str(script)))
+        monkeypatch.setattr(bws_env, "with_token", lambda _e=None: dict(os.environ))
+        monkeypatch.setattr(bws_env, "binary", lambda _e=None: "/bin/true")
+        monkeypatch.setattr(bws_env, "listing", self.listing)
+
+        def refresh(bws, _env) -> int:
+            self.refreshed.append(bws)
+            return 0
+
+        monkeypatch.setattr(bws_env, "refresh_map", refresh)
+
+    def listing(self, *_a, **_k) -> list[dict]:
+        """The store before a write, and the created entry after one."""
+        if self.written() and not self.rows:
+            return [{"key": "NEW_NAME", "id": NEW_ID, "projectId": PROJECT, "value": MARKER}]
+        if self.written():
+            return [{**r, "value": MARKER} for r in self.rows]
+        return list(self.rows)
+
+    def written(self) -> list[dict]:
+        if not self.record.exists():
+            return []
+        return [json.loads(x) for x in self.record.read_text().splitlines()]
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch) -> Env:
+    return Env(tmp_path, monkeypatch)
+
+
+def _value_file(tmp_path: pathlib.Path, mode: int = 0o600) -> pathlib.Path:
+    path = tmp_path / "value"
+    path.write_text(MARKER + "\n")
+    path.chmod(mode)
+    return path
+
+
+def _run(argv: list[str]) -> int:
+    return bws_env.main(["put", *argv])
+
+
+def test_create_sends_value_on_stdin_only_and_prints_no_value(env, tmp_path, capsys) -> None:
+    value_file = _value_file(tmp_path)
+    rc = _run(["NEW_NAME", "--from-file", str(value_file)])
+    out = capsys.readouterr()
+    assert rc == 0
+    assert out.out.split() == ["NEW_NAME", NEW_ID, PROJECT]
+    assert MARKER not in out.out + out.err
+    (rec,) = env.written()
+    assert not _marker_on_argv(env)
+    request = json.loads(rec["stdin"])
+    assert request["op"] == "create"
+    assert request["value"] == MARKER
+    assert request["projectIds"] == [PROJECT]
+    assert env.refreshed == ["/bin/true"]
+
+
+def _marker_on_argv(env: Env) -> bool:
+    """The check the stdin-only test makes: did any recorded writer call carry the marker on its argv."""
+    return any(MARKER in " ".join(rec["argv"]) for rec in env.written())
+
+
+def test_control_recorder_would_catch_a_value_on_argv(env, tmp_path, monkeypatch) -> None:
+    """The control (review 25b949b8.2): the real put path run with a writer whose argv carries the marker is caught by the same check."""
+    monkeypatch.setattr(bws_env, "WRITER_ARGV", (*bws_env.WRITER_ARGV, MARKER))
+    assert _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path))]) == 0
+    assert _marker_on_argv(env)
+
+
+def test_existing_name_refused_without_update_and_nothing_written(env, tmp_path, capsys) -> None:
+    env.rows = [{"key": "NEW_NAME", "id": NEW_ID, "projectId": PROJECT}]
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path))])
+    out = capsys.readouterr()
+    assert rc == 1
+    assert "refusing to overwrite" in out.err
+    assert MARKER not in out.out + out.err
+    assert env.written() == []
+
+
+def test_update_edits_in_place_keeping_note_and_project(env, tmp_path, capsys) -> None:
+    other = "99999999-8888-7777-6666-555555555555"
+    env.rows = [{"key": "NEW_NAME", "id": NEW_ID, "projectId": other, "note": "keep me"}]
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path)), "--update"])
+    out = capsys.readouterr()
+    assert rc == 0
+    assert MARKER not in out.out + out.err
+    (rec,) = env.written()
+    assert MARKER not in " ".join(rec["argv"])
+    request = json.loads(rec["stdin"])
+    assert (request["op"], request["id"], request["note"]) == ("edit", NEW_ID, "keep me")
+    assert request["projectIds"] == [other]
+
+
+def test_update_of_an_absent_name_is_refused(env, tmp_path, capsys) -> None:
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path)), "--update"])
+    assert rc == 1
+    assert "nothing to --update" in capsys.readouterr().err
+    assert env.written() == []
+
+
+@pytest.mark.parametrize("mode", [0o644, 0o640, 0o604])
+def test_loose_file_mode_is_refused_before_the_store_is_read(env, tmp_path, capsys, mode) -> None:
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path, mode))])
+    out = capsys.readouterr()
+    assert rc == 1
+    assert "0600" in out.err
+    assert MARKER not in out.out + out.err
+    assert env.written() == []
+
+
+def test_a_symlink_swapped_in_after_the_lstat_is_refused_at_read_time(
+    tmp_path, monkeypatch
+) -> None:
+    """Review 25b949b8.3: the lstat saw a regular 0600 file, the open meets a symlink."""
+    real = _value_file(tmp_path)
+    other = tmp_path / "other"
+    other.write_text("swapped\n")
+    other.chmod(0o600)
+    real_lstat = os.lstat
+
+    def lstat_then_swap(path, *a, **k):
+        info = real_lstat(path, *a, **k)
+        if str(path) == str(real):
+            os.unlink(path)
+            os.symlink(other, path)
+        return info
+
+    monkeypatch.setattr(bws_env.os, "lstat", lstat_then_swap)
+    value, why = bws_env._read_value_file(str(real))
+    assert value is None
+    assert "cannot read" in why or "changed" in why
+
+
+def test_symlink_and_empty_file_are_refused(env, tmp_path, capsys) -> None:
+    link = tmp_path / "link"
+    link.symlink_to(_value_file(tmp_path))
+    assert _run(["NEW_NAME", "--from-file", str(link)]) == 1
+    empty = tmp_path / "empty"
+    empty.write_text("\n")
+    empty.chmod(0o600)
+    assert _run(["NEW_NAME", "--from-file", str(empty)]) == 1
+    assert MARKER not in "".join(capsys.readouterr())
+    assert env.written() == []
+
+
+@pytest.mark.usefixtures("env")
+def test_usage_errors_exit_2(capsys) -> None:
+    assert _run(["NEW_NAME"]) == 2
+    assert _run(["--from-file", "x"]) == 2
+    assert _run(["A", "B", "--from-file", "x"]) == 2
+    capsys.readouterr()
+
+
+@pytest.mark.usefixtures("env")
+def test_writer_failure_is_reported_without_the_value(tmp_path, capsys, monkeypatch) -> None:
+    monkeypatch.setattr(bws_env, "WRITER_ARGV", (_PY, "-c", "import sys; sys.exit(3)"))
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path))])
+    out = capsys.readouterr()
+    assert rc == 1
+    assert "writing NEW_NAME failed" in out.err
+    assert MARKER not in out.out + out.err

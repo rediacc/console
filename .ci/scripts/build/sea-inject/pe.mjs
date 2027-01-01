@@ -45,8 +45,9 @@
  * summed with the CheckSum field itself treated as zero, then the file size is
  * added - the classic imagehlp CheckSumMappedFile algorithm.
  */
-import fs from 'node:fs';
+
 import { Buffer } from 'node:buffer';
+import fs from 'node:fs';
 import { alignUp, findSentinelFuse, readAt, streamBlob, writeAll, writeZeros } from './common.mjs';
 
 const RT_RCDATA = 10;

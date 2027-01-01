@@ -3,8 +3,15 @@
     "Hand-edited: the published versions of each legal document (agent/plans/PLAN-terms-acceptance.md Design 2).",
     "Per document: `page` (the www slug), `catalogKey` (the key under `pages.` of en.json) and `versions`, oldest first.",
     "A version is {version, effective, material, sha256}; both dates are UTC YYYY-MM-DD and increase. A typo fix is a new version with material false; a material change is a new version effective at least 30 days later.",
-    "Declare a version without `sha256`: `npx tsx scripts/gen/gen-legal.ts --write` archives its canonical text under packages/www/public/legal/archive/ and fills the hash. An archive is immutable, and check:ci-terms-version holds the text, this file, the archives and the generated modules in step."
+    "`releaseDay` is the day of the release that publishes the version. rediacc_ci.release.legal_dates writes it, never the author of a text. A material version without it is a draft: no server mails it, and rediacc_ci.release.legal_notice refuses to publish it. The versions of 2026-11-11 were public before the field existed and carry their own day.",
+    "The first version of `refund-policy` is the text the website showed since release v1.2.7 (2026-07-21) under the date February 1, 2025. It was rendered afterwards from the tag v4.0.1. It is not material, because its archive changed nothing for anybody.",
+    "Declare a version without `sha256`: `npx tsx scripts/gen/gen-legal.ts --write` archives its canonical text under packages/www/public/legal/archive/ and fills the hash. An archive is immutable, and check:ci-terms-version holds the text, this file, the archives and the generated modules in step.",
+    "`translations` holds the hashes of the archived translations of a version. The parts of the Terms (section 2) have the languages of the Terms, because the confirmation of an order carries them together, in the language that the law of the customer asks for.",
+    "`consent.usOptOut` (agent/plans/PLAN-terms-region-notice.md Design 1) switches the opt-out sentence of the US web notice: false renders {{OPT_OUT_SENTENCE}} empty, true renders a sentence break plus legal.consent.usOptOutSentence, which every locale must then carry. It is read at build time, so the stored notice and its sha256 always match a generated text."
   ],
+  "consent": {
+    "usOptOut": false
+  },
   "documents": {
     "terms-of-service": {
       "page": "terms-of-service",
@@ -14,13 +21,91 @@
           "version": "2026-03-15",
           "effective": "2026-03-15",
           "material": true,
+          "releaseDay": "2026-03-15",
           "sha256": "85b367874e7b706011dd2feed96d1e7841c050b50c319633a9b1e2173f0d932b"
         },
         {
           "version": "2026-11-11",
           "effective": "2026-11-11",
           "material": true,
+          "releaseDay": "2026-11-11",
           "sha256": "f4e7d87cb789c0b60443f2f96a5b1170b542cd8c6a57b0c1b6446c845e3a7502"
+        },
+        {
+          "version": "2026-11-30",
+          "effective": "2026-11-30",
+          "material": false,
+          "sha256": "6473d8edcf02931490087753799833430f3db10270ffa896535e1ba37093c0be"
+        },
+        {
+          "version": "2026-12-01",
+          "effective": "2026-12-31",
+          "material": true,
+          "sha256": "80923ba8351759791ed9feb6eca10770a9720cdd8686215ebf1c02ca59e97678"
+        },
+        {
+          "version": "2026-12-03",
+          "effective": "2027-01-02",
+          "material": true,
+          "sha256": "c1668bcda08656bbef6afc4fe0e72e2c526ef647cb5ed96821c1ee07f6a17d7f"
+        },
+        {
+          "version": "2026-12-04",
+          "effective": "2027-01-02",
+          "material": false,
+          "sha256": "55a1da2e3583e002881cf6556fbe44c4d092600cacdb2a4975ab63ca178da883"
+        },
+        {
+          "version": "2026-12-16",
+          "effective": "2027-01-02",
+          "material": false,
+          "sha256": "a5f9a7cceeee7fa4ffbb775cd9bd9fb22fa10ef1b61ab870effa6ecb71b3fecf"
+        },
+        {
+          "version": "2026-12-17",
+          "effective": "2027-01-16",
+          "material": true,
+          "sha256": "00d51c86d18dbf34fb12c868c219f91679f5469800b06bd9aa3a1e12e4f76195"
+        },
+        {
+          "version": "2026-12-18",
+          "effective": "2027-01-17",
+          "material": true,
+          "sha256": "b069524782147fe2148b1b8382819b4f05f30d419e0bfc82a6a9f264f39234d1"
+        },
+        {
+          "version": "2026-12-22",
+          "effective": "2027-01-17",
+          "material": false,
+          "sha256": "ce0e24ba12d8668f7261d2354d846e33b5379e39f2ec0a17642bcb2fd2ff43d1"
+        },
+        {
+          "version": "2026-12-24",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "797cf48612737062226d6c9e2721f9612d06148bfdbbd54c8b95bf0b251aa23e"
+        },
+        {
+          "version": "2026-12-25",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "af892a755e72f4d92d285e8c7a6092a81284c8dd7bdaacd2d83c7dc7ff7770df",
+          "translations": {
+            "ar": "99ff86f4b3b0b79bf415675c287837b9aae32a72bb8e9cb47763a9c0df34f44c",
+            "bg": "56f3954aef329ad5dd3f70de3931d4328dfe33da3d0304a461cb6046dbe5ba3f",
+            "el": "561b05a5c26fdb7746859c143d930d093c620fb7ca62ab1de1c5f56aaab9789d",
+            "es": "943b2dc6a41c7d4d1ac3332175c5e42e4f3e68e65f7eac2aab68173a61d4af9e",
+            "fr": "590c4be8ada9000caba21f61789b6291338048d518e36b7c8a429e3580ada772",
+            "id": "49e59344aa68ab23ce6a32a5386eed3b3c14ee633ed6b8a5f3dfbb37c2e155d4",
+            "lt": "2459341990b401e4292d62677e38e0407499a8691bc5244169e43cfc11c72efa",
+            "lv": "22ebf8810b718ba7a600e2a11ab2e0d9072f6dadd1fda5cf0f32f76b454be4f5",
+            "pl": "9d2cfb96f913c1966c107b12a87fccff040cc91b45c85867d626d3273018f932",
+            "pt": "f66cae28a0e4e9422ca03a64182f70cec437c21a4be1aff4d4edd7ec52d454a1",
+            "ro": "a9598e473db0988c68e26c22c8621518df3b45e37727076c5e21aba65dccbc01",
+            "sk": "12c8b70ecac37fbaffb72ce9c19968bc94241eef73ef7a4cabdbd1a32212df91",
+            "sl": "63e4cb1e90099e435fa718e0047517fc09b1f814d7ac14e527a3a5d766ea51c1",
+            "tr": "d50dad5fcf0a26d529bc8eef4e135c01f85fef1d41b9294bd5a2c48b9a3e6fc8"
+          }
         }
       ]
     },
@@ -32,7 +117,80 @@
           "version": "2026-11-11",
           "effective": "2026-11-11",
           "material": true,
+          "releaseDay": "2026-11-11",
           "sha256": "1354e308c761a5c7fa0006d98de124e7d0141d440d6331a11cae7ebd25c7fd57"
+        },
+        {
+          "version": "2026-11-24",
+          "effective": "2026-11-24",
+          "material": false,
+          "sha256": "068e820e3db21b955d9c6551df30dc231ca2c1302d171989edcdcb5ae18daf8c"
+        },
+        {
+          "version": "2026-11-26",
+          "effective": "2026-11-26",
+          "material": false,
+          "sha256": "508897a4c9be709583a833322618b81fe039abab5d0ac5307002e7ef435aa27f"
+        },
+        {
+          "version": "2026-12-02",
+          "effective": "2026-12-02",
+          "material": false,
+          "sha256": "ac268ee1301773dd74e7b3728719b66033f7af6bba44705bf2ce088d5bcf61d8"
+        },
+        {
+          "version": "2026-12-03",
+          "effective": "2027-01-02",
+          "material": true,
+          "sha256": "1283062482a1fd1db6d66c630a015f57e042fea3766038e2c92c0ebbbc43d411"
+        },
+        {
+          "version": "2026-12-04",
+          "effective": "2027-01-03",
+          "material": true,
+          "sha256": "f1fa74003ac1d15cbff60f87141ba10a49cee7dc526e8f080461b12706add835"
+        },
+        {
+          "version": "2026-12-16",
+          "effective": "2027-01-03",
+          "material": false,
+          "sha256": "9e20eafbc4de97e94f992da7e6ef10b303ddd42f5cebb139dd4f29a9981ce4c9"
+        },
+        {
+          "version": "2026-12-17",
+          "effective": "2027-01-16",
+          "material": true,
+          "sha256": "9b3ace663bd878f72e6f11df628b21362a78e512cf5aa64690760457b368ae35"
+        },
+        {
+          "version": "2026-12-18",
+          "effective": "2027-01-16",
+          "material": false,
+          "sha256": "5c532bec4ed05d771a0f7625e15c7b51a33d35e6fdbbff730c400cd4e79cd8d0"
+        },
+        {
+          "version": "2026-12-22",
+          "effective": "2027-01-21",
+          "material": false,
+          "sha256": "75adf8f9eb8652361d2d67a494b10ca12206d5a0d582d54a3ba3f1fe0c0747e2"
+        },
+        {
+          "version": "2026-12-23",
+          "effective": "2027-01-22",
+          "material": false,
+          "sha256": "55652251b1a3f8f645af196420cb8c1a539394ffab6a2a7bc53df7e94d1f3c8c"
+        },
+        {
+          "version": "2026-12-24",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "6e765c0bd76b68d72a2bf6e44a9f8a0809c34fd2412bf69915a034408054a3e9"
+        },
+        {
+          "version": "2026-12-25",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "d3b8319ca7fc1b5be938eecd3e6cbebe247f3d885bf3bb9979c6c4cdae530002"
         }
       ]
     },
@@ -44,7 +202,42 @@
           "version": "2026-11-11",
           "effective": "2026-11-11",
           "material": true,
+          "releaseDay": "2026-11-11",
           "sha256": "44d360ea596762f60a70e37ac33c06b9ff8e4265edcb04e935e578f379818a40"
+        },
+        {
+          "version": "2026-12-16",
+          "effective": "2026-12-16",
+          "material": false,
+          "sha256": "a9940f90dc97751ddc5a937bc6bf032236525cdbaebe6c83c2da2495f9b6f745"
+        },
+        {
+          "version": "2026-12-23",
+          "effective": "2027-01-17",
+          "material": false,
+          "sha256": "aec70c7d62e86975dda52c72e7388fe7498e26f8498fafcb4e6f7326574f2cc6"
+        },
+        {
+          "version": "2026-12-25",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "aa752ba915b1d33bcc5f6f48e5f048844082e72d38670cd89619453ed8076025",
+          "translations": {
+            "ar": "3e73cd890ad025aa513293db61eb15fc3bb694145e215f1fd071289c2c2ed928",
+            "bg": "d770a18976d9cd4e1d587c4d48fdbfc5e916c62a2b6f73a60eed6d0b3db8e398",
+            "el": "eb31bfca35fffc8a2eda0c9e9078ed3d15e3bc4834ceaf664e4f96460290be32",
+            "es": "f4fd942b4b631c9052743ebd8c7586a2308951e958b7fd682165fe637ff996df",
+            "fr": "4c6acf98d8ede98f387e0756a279c828cf8aa25ce74761aefd16595a67c8ea1e",
+            "id": "6f69fd2d489a3d500eb9e5812f7abc22086befc31881a73901adcf8bb6d071b2",
+            "lt": "80dbdcd2a3f7f16e71626be8ba28c61d795287c559f28db3cb904fc9a4fbae1c",
+            "lv": "4f4cc06f169a8dcec8b3fdbf390cbc94272eb544c5df6c20ef28680a31202252",
+            "pl": "8c01d93f7d9ce1ded59e51730e9c3c7ef86372b95862ff91ac0ca2ae9f00fa90",
+            "pt": "8cfe526fbefcea93ec35ff24e690a75b522467790b255bec8d7b4bd72eb36276",
+            "ro": "c3865829c1e07f19d564379afb913cda22ef4467d8ae45107c8ad204f87daad6",
+            "sk": "4e22e6cc757fde2b39077eca072e57150889dd2f8b4917570cb043e2d1239433",
+            "sl": "cee228229e3b0fd3b00f677dc67e72b7cbca0fad1860e716d18fba5e4db72bf7",
+            "tr": "01099ca4987ef568daf12c763358332b8cbcbe0f33055e1398d25e1af70b083a"
+          }
         }
       ]
     },
@@ -56,7 +249,60 @@
           "version": "2026-11-11",
           "effective": "2026-11-11",
           "material": true,
+          "releaseDay": "2026-11-11",
           "sha256": "644c3e8ddb8c7200d509d339c3f444e67960c84da314bdba7e8cf74fc4df31ff"
+        },
+        {
+          "version": "2026-11-24",
+          "effective": "2026-11-24",
+          "material": false,
+          "sha256": "fef0fbce8ac7d153913786b1c1c7f815720fe6db930fe25beb2c195b36972310"
+        },
+        {
+          "version": "2026-11-25",
+          "effective": "2026-11-25",
+          "material": false,
+          "sha256": "93e0837eaf9baa2567682cdf65c4c6a9650f43fdfcad48579d201e84aa75d312"
+        },
+        {
+          "version": "2026-11-26",
+          "effective": "2026-11-26",
+          "material": false,
+          "sha256": "c864bbe69f96a1ef0c4c772913d09e217647345bdfeac91576de01bdc1533798"
+        },
+        {
+          "version": "2026-12-16",
+          "effective": "2026-12-16",
+          "material": false,
+          "sha256": "5dde829e92046769f6bcd37b94971d1bae43399fca16bd12c8932dcc8d658a34"
+        },
+        {
+          "version": "2026-12-23",
+          "effective": "2027-01-17",
+          "material": false,
+          "sha256": "a29e88595d5e7f85f63ca2b775a06b3102488cda3a02081a5bf3a89977965dc1"
+        },
+        {
+          "version": "2026-12-25",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "ca8fa7629292b96836b1ad75331915b8aeb1d5905ca8358d9d438e866f2f5d7a",
+          "translations": {
+            "ar": "56a30d9e7b266ea610344140d4513e6f4328661714d054eec3d10951710cc620",
+            "bg": "5259755362f2bdcb4a119c21444dc6e0bcbfbc1bc4b38e9318b7e381ecf092fa",
+            "el": "236ffee16e22884b5980f7a5cd9a5dfae412d784ff11ac936f6a1c5425165d64",
+            "es": "60a3dec1b6fa29ec10874343737f08e30f2b194bfe1b763f1c914b459f49838b",
+            "fr": "973e66969daa217987334533b62cb4b06c4b651d96a4a36a8e7e18dd8d511a91",
+            "id": "164f8c5bebaf9b74b28a2862a24afd2279f6893d48c10657478f03c2e7747110",
+            "lt": "f5dbf04195159fe9e5fd9b259565ce0de111d93e7ba0e9a052fce604e1213a10",
+            "lv": "65adc636aa81db177ad426dc896478096d199bed14c2e3ea4c66dcfb1e58cf88",
+            "pl": "c2c2f04bba1575ff09ab7f4a0385f39cbad40fb15b97b773302dd01181e7dba3",
+            "pt": "8f839575e6433960b4d1d4453155e28afbd6ec69024b2520b85e4c0ea2fb44f8",
+            "ro": "d575cc1d34719234070166dd530a71c496612fe6252cd491405f6ec649c4d319",
+            "sk": "8de6fb6c49c256f28fe4877371cc9c427dd8a0904b112beef9b13e5eccd930dc",
+            "sl": "8014ab358631de507e24e7c60e494b10d1d340d4d57983d0adeb49407d7d3429",
+            "tr": "e164273f56c5c4b1ef5c987ac1768cc270ac5815fd55445c7bedd0efe950f1e6"
+          }
         }
       ]
     },
@@ -68,7 +314,42 @@
           "version": "2026-11-11",
           "effective": "2026-11-11",
           "material": true,
+          "releaseDay": "2026-11-11",
           "sha256": "a3a79790abb0a21af543dffa3080534c7de000093b2cf66252e4cf88c5935f34"
+        },
+        {
+          "version": "2026-12-16",
+          "effective": "2027-01-15",
+          "material": true,
+          "sha256": "94471594b061e89893733f1c097ab7ae54d5efc10a39e4b165563a21ff85bcd9"
+        },
+        {
+          "version": "2026-12-23",
+          "effective": "2027-01-17",
+          "material": false,
+          "sha256": "d81cb111bebc5f85a953a4fee43fced55eefc1c0890d43dd234398df8d28a021"
+        },
+        {
+          "version": "2026-12-25",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "cf4fcdd2da35466ffcf4e3582a6c160c49891746f0d05b0baa7080e31f1fb795",
+          "translations": {
+            "ar": "e737be6bda7384cf3cace49a1d49db1d78fef87cc2fdd736e1d30a80ed296aef",
+            "bg": "676402f55ac94436bdeff1c743daf981bd704956a0a44e57cb518cff05dcc4c6",
+            "el": "2f2c41245760d676d3d6bc07d52a4f2a50a44fc8b6cf00a374ec43d5ca70128f",
+            "es": "5bb4f579c7fdf14c5836e2f0c235d4e780e05eb4f1833697bb60fcd0ded337b4",
+            "fr": "3e0501f57bd4e6291b8ba705e20d25f2b81d6cd3b8438e668b2f1a88615e3a25",
+            "id": "96c38f60052f5ef31cbffb92f001719d05610afc8233f95a718883b91f557565",
+            "lt": "d33cc150551c0be6522078eebda4a72830d91e54172fe80131895bbadb8b4055",
+            "lv": "09511908a860f37002315eb40d2a2bf58b0af2c8080e2cee501fc2d85ab58e2d",
+            "pl": "9e4b5b33d727e036946792fb9f522dd5fe377f2f33e1322dd8461933c4a1d93b",
+            "pt": "8e3600e091e0f3fa8ebe154252fab332450c9989cea2b85bdd8193b0e078f490",
+            "ro": "0acc75591b77c2471c3c1cafe4a0b02f509f869afa801235551c938bd3efafc0",
+            "sk": "8936f4b4b0e417d2274663cbf198735bada38aab8788cf4b689096ddc703b143",
+            "sl": "a37b956c87590a34a53fbd90ca36be8e3b68f4925fb3973da4110d882ec8525c",
+            "tr": "88359654c3007f215485737ca71c04b929b60b40e6ce1164e6944bc53e6ff115"
+          }
         }
       ]
     },
@@ -80,7 +361,83 @@
           "version": "2026-11-11",
           "effective": "2026-11-11",
           "material": true,
+          "releaseDay": "2026-11-11",
           "sha256": "0369001beda63fab1b465efd5c702add693b1a5429fbbedea5d370ae948a6e0b"
+        },
+        {
+          "version": "2026-12-01",
+          "effective": "2026-12-31",
+          "material": true,
+          "sha256": "f1a920dbd55fa8b73b3dd65e2251e0b8a18c2fd3a02457acffe47e602798f6f5"
+        },
+        {
+          "version": "2026-12-16",
+          "effective": "2026-12-31",
+          "material": false,
+          "sha256": "27d1875fec9c259bb2410e81c68257591d7e444a1abb27e3e6a7ebeaa425a9cf"
+        },
+        {
+          "version": "2026-12-23",
+          "effective": "2027-01-17",
+          "material": false,
+          "sha256": "58c4b49b82b44a7c99e7312509b981ce6445a91d452797b63ffb2c16ff7b2a0d"
+        },
+        {
+          "version": "2026-12-25",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "d4ff0883c68d0940fb18128e9e5d19a99490c811c987420ad429191da80f4595",
+          "translations": {
+            "ar": "90c30fe4f956669eab2c9865eeeaf33146c5d49933f343e6f14f73613cbe2a84",
+            "bg": "5e29c7ed88b9074fd1af265d43741b6ee2ccac4ec0d19ac376a804617fcec435",
+            "el": "e6b1f5b818868bd27d6f6abc116c73d97eba10d2127f86e46fd96027550ac0bb",
+            "es": "df8dad42823f9d1a234564b10fe7d98a3e97c7070c039981fd7e1ecb1a08e451",
+            "fr": "de175bb3d34304b8092e9925d83e16c4ca65847bb976756c8bc2f9710934386f",
+            "id": "36431883a9a10f56bbd70dc301b548a8d7d566c970d1266a6999347f84d46aa4",
+            "lt": "a81701f78e07bf4ad061b4004de9c114f5ba7dd8c858688095d8c299047fb4bf",
+            "lv": "211501322fdc9450b3d292079e58d822a7bc447e9f463420f199e4389de310d1",
+            "pl": "117ddf1f352662a1781041447dc250367c823a81f2eceab3c014c9f288353282",
+            "pt": "eb2c9bfc714f0756a359d116d94b447a35b0408bfbff2198c89dcc16534e4323",
+            "ro": "c2e9d2d871d7a4b8f60e023cb52918f3458214b5ebc7fb7eef985b995a6dd9d1",
+            "sk": "b3e30c94fa11af2fc88de7e653fb2cd29c230fb47509a7d6d856cfc6311601ef",
+            "sl": "4a7c15a9aa295e2004b454ee1fc65d7d29ecdc7c281d4a5607987d5ced65e4f4",
+            "tr": "d2177d46e52ab305d8e8566fdcbdde181db01abb952e84234b0d88b9e4aa082d"
+          }
+        }
+      ]
+    },
+    "refund-policy": {
+      "page": "refund-policy",
+      "catalogKey": "refundPolicy",
+      "versions": [
+        {
+          "version": "2026-07-21",
+          "effective": "2025-02-01",
+          "material": false,
+          "releaseDay": "2026-07-21",
+          "sha256": "f1984582f999286f00ab8148a39533860cc4a95c1019d4b77c96864500e76e14"
+        },
+        {
+          "version": "2026-12-26",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "27646f3100116b0dd3680a18c080c0625ab30aa5c5fdcad2699090cbdc0afd0f",
+          "translations": {
+            "ar": "e42a49d2fe114b49ed918421742f5ce9724658e11d79886f97ba5e9bc335dbc5",
+            "bg": "788fb5ba03fd95f5b844758d6a0fa55519ddc75e2399b01a9559e6f5db43f154",
+            "el": "a22cacba5112e72246f090381b97aca7f323fba35fb1d08c00704352452a6a1f",
+            "es": "618b747edb24d5ead18baaed10663d84e11802e3d83d01cde5c874a47c66e4c5",
+            "fr": "0dd0a172d08e1023f3aa17b3cabb3c85a852715486204755c6c4c0bc3748c3ba",
+            "id": "df0687f4e9ec81403c301683927bc7f59c0e59a9be34d829d76f37535c1df555",
+            "lt": "fa35b21feff4eaa6f56afca07624b409b109e84d718647ff16bdd0e5dce99039",
+            "lv": "4d83de989cac7694f6b8e7715cc2da815a2b03f17b3674b3d413620e2839456d",
+            "pl": "28063963cd6d8dcaa13e379ffc4d2ab7d85a7b4f4f491142182c2a9c324bca1d",
+            "pt": "8ce169e54d62474b673696b9a6f053a566427e60539b380204bbbefecd3a807d",
+            "ro": "c60528b0c8a841f86059de878d16d9c50b77e5b600eb59a26fac8f5a6e5bfab6",
+            "sk": "90f6185a5c80aae1f5394c77472748639e8181b3aaabc6d79acc3c0450384ed8",
+            "sl": "b22ad63121e2e127e8caa3de4a249ef6d204f400aa938af3c94f96b331a4e350",
+            "tr": "2fcdd7be3dcf1fe556dcfadad4e52d90b479e9024e7c9d91e937161564cd906a"
+          }
         }
       ]
     }

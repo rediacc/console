@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import subprocess
+from typing import Any, cast
+
 import pytest
 
 from rediacc_ci.dev import worktree_spike as spike
@@ -66,3 +69,27 @@ def test_fixture_commits_with_no_global_git_config(monkeypatch, tmp_path):
     _isolate(monkeypatch, tmp_path)
     root = spike.build_fixture(tmp_path, plant=False).root
     assert spike.must(root, "rev-parse", "HEAD")
+
+
+def _hang(monkeypatch):
+    def boom(argv, **kwargs):
+        raise subprocess.TimeoutExpired(argv, cast("Any", kwargs.get("timeout")))
+
+    monkeypatch.setattr(subprocess, "run", boom)
+
+
+def test_must_refuses_a_hung_git_by_name(monkeypatch, tmp_path):
+    """A timed-out git raises the module's RuntimeError naming the command, not a TimeoutExpired traceback."""
+    _hang(monkeypatch)
+    with pytest.raises(RuntimeError, match=r"rev-parse HEAD.*timed out"):
+        spike.must(tmp_path, "rev-parse", "HEAD")
+
+
+def test_out_answers_empty_on_a_hung_git(monkeypatch, tmp_path):
+    _hang(monkeypatch)
+    assert spike.out(tmp_path, "rev-parse", "HEAD") == ""
+
+
+def test_normal_call_unchanged(tmp_path):
+    spike.must(tmp_path, "init", "-q")
+    assert spike.out(tmp_path, "rev-parse", "--is-inside-work-tree") == "true"

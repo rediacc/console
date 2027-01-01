@@ -33,7 +33,7 @@
       "holdSec": 0.8,
       "narrationRole": "step",
       "card": {
-        "commandFull": "rdc repo migrate pulse@<machine-name> --to <target-machine> --checkpoint --skip-dns"
+        "commandFull": "rdc repo migrate pulse@<machine-name> --to <target-machine> --skip-dns"
       }
     },
     {

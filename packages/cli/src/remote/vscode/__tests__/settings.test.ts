@@ -1,6 +1,45 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getServerInstallPath } from '../settings.js';
+import {
+  getServerInstallPath,
+  setHostRemotePlatform,
+  setHostServerInstallPath,
+  setHostServerPorts,
+} from '../settings.js';
+
+vi.mock('../../utils/platform.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/platform.js')>()),
+  getPlatform: () => 'linux',
+  isWSL: () => false,
+}));
+
+describe('the settings of one host', () => {
+  it('stand beside those of the others, and the ports go when the app has none', () => {
+    const home = mkdtempSync(join(tmpdir(), 'vscode-settings-'));
+    vi.stubEnv('HOME', home);
+    const settings = () =>
+      JSON.parse(readFileSync(join(home, '.config/Code/User/settings.json'), 'utf8'));
+    try {
+      setHostServerPorts('one', '61000-61009');
+      setHostServerPorts('two', '61010-61019');
+      setHostServerInstallPath('one', '/srv/one');
+      setHostRemotePlatform('one');
+      setHostServerPorts('two', undefined);
+      setHostServerPorts('three', undefined);
+      expect(settings()).toEqual({
+        'remote.SSH.serverPickPortsFromRange': { one: '61000-61009' },
+        'remote.SSH.serverInstallPath': { one: '/srv/one' },
+        'remote.SSH.remotePlatform': { one: 'linux' },
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
 
 describe('getServerInstallPath', () => {
   afterEach(() => {

@@ -26,12 +26,19 @@
  */
 
 import type { BackgroundEnvelope, JobOverlap } from '@rediacc/shared/cli-contract/wire';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { z } from 'zod';
 import { t } from '../../i18n/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
+import { machineTextForReader } from '../../utils/text-for-ai.js';
+import { programLines } from '../core/foreign-text.js';
+import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStdout } from '../core/request-context.js';
+import { beginningOf } from '../redact/shortened.js';
+import { codedAnswer } from './coded-answer.js';
 import { failedJobStderr, type JobOutputCollector } from './job-output-collector.js';
 import { type RenetEnv, type RenetLaunch, sudoRenet } from './renet-launch.js';
+import { createLineSplitter } from './stream-lines.js';
 import type { ExecuteResult, RenetEvent } from './types.js';
 
 const UNKNOWN_JOB_ID = '?';
@@ -62,9 +69,14 @@ export class InvalidJobIdError extends Error {
   }
 }
 
+/** Whether a string has the shape of a renet job id (a request id never does). */
+export function isJobId(id: string): boolean {
+  return JOB_ID_PATTERN.test(id);
+}
+
 /** Validate a job ID before it reaches a shell. Returns it for chaining. */
 export function assertJobId(jobId: string): string {
-  if (!JOB_ID_PATTERN.test(jobId)) {
+  if (!isJobId(jobId)) {
     throw new InvalidJobIdError(jobId);
   }
   return jobId;
@@ -241,6 +253,11 @@ export function isRenetFlagUnsupported(output: string): boolean {
   return /(?:^|[:\]]\s)\s*Error: unknown (shorthand )?flag\b/m.test(output);
 }
 
+/** Whether renet refused a function it does not have. It looks the function up before it builds or runs anything. */
+export function isRenetFunctionUnknown(output: string): boolean {
+  return /\bunknown function: \w+ \(no command builder registered\)/.test(output);
+}
+
 /** The answer to a renet that is older than the CLI talking to it. `machine` is the machine's name. */
 export function renetOlderThanCliMessage(machine: string): string {
   return `renet on ${machine} is older than this CLI; run machine setup directly, without --proxy, since an executor never uploads renet`;
@@ -288,25 +305,6 @@ export class JobStartFailedError extends Error {
     super(`Failed to start a detached job on '${machineName}': ${detail}`);
     this.name = 'JobStartFailedError';
   }
-}
-
-/**
- * The message shown when the operator interrupts a log tail (Ctrl-C).
- *
- * Interrupting the tail must NOT cancel the job. The whole point of a detached
- * job is that it outlives the connection watching it, and a user who hits
- * Ctrl-C on a scrolling log is stopping the log, not asking to destroy a
- * half-finished migration. So we say plainly that the job is still running and
- * hand back the commands to get back to it.
- */
-export function resumeHint(jobId: string, machineName: string): string {
-  return [
-    `Detached from job ${jobId}. It is STILL RUNNING on '${machineName}' and was NOT cancelled.`,
-    ``,
-    `  Follow it again:  rdc job logs ${jobId} -m ${machineName} --follow`,
-    `  Check the result: rdc job status ${jobId} -m ${machineName}`,
-    `  Stop it:          rdc job cancel ${jobId} -m ${machineName}`,
-  ].join('\n');
 }
 
 /**
@@ -386,7 +384,7 @@ function overlapSubject(overlap: JobOverlap): string {
 }
 
 /** "started by <user> via <client> (config <name>)", or the older-renet fallback. */
-function originLabel(origin: JobOverlap['origin']): string {
+export function originLabel(origin: JobOverlap['origin']): string {
   if (!origin) return t('errors.jobs.overlap.originUnknown');
   return t('errors.jobs.overlap.originStarted', {
     user: origin.sshUser ?? UNKNOWN_ORIGIN,
@@ -434,12 +432,7 @@ export function formatJobDuration(status: JobStatus, now: number = Date.now()): 
   const elapsed = jobDurationMs(status) ?? (isTerminalState(status.state) ? null : now - started);
   if (elapsed === null || elapsed < 0) return '-';
 
-  if (elapsed < 1000) return `${elapsed}ms`;
-  if (elapsed < 60_000) return `${(elapsed / 1000).toFixed(1)}s`;
-
-  const minutes = Math.floor(elapsed / 60_000);
-  const seconds = Math.round((elapsed % 60_000) / 1000);
-  return `${minutes}m${seconds}s`;
+  return formatElapsed(elapsed);
 }
 
 /** Whether a job has reached a final state. */
@@ -712,33 +705,36 @@ export function buildJobGcCommand(params: {
  * A fresh reader must be created per connection attempt: the buffered partial
  * line belongs to the attempt that died, and gluing it onto the first line of a
  * resumed stream would corrupt it.
+ *
+ * Lines go through createLineSplitter: no length cap, multi-byte characters
+ * decoded whole across chunk boundaries, linear in the record size.
  */
 export function createEventLineReader(
   onEvent: (event: RenetEvent, line?: number) => void,
   startLine = 0
 ): (chunk: Buffer) => void {
-  let buffered = '';
   let lineNumber = startLine;
 
-  return (chunk: Buffer) => {
-    buffered += chunk.toString();
-    const lines = buffered.split('\n');
-    buffered = lines.pop() ?? '';
+  const splitter = createLineSplitter((line: string): void => {
+    // Advance for EVERY complete line, blank or not, so the ordinal tracks the same newline count JobLogCursor does. The two must stay in lockstep for a resume to dedupe against the right line.
+    lineNumber += 1;
+    if (!line.trim()) return;
 
-    for (const line of lines) {
-      // Advance for EVERY complete line, blank or not, so the ordinal tracks the same newline count JobLogCursor does. The two must stay in lockstep for a resume to dedupe against the right line.
-      lineNumber += 1;
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-
-      try {
-        onEvent(JSON.parse(trimmed) as RenetEvent, lineNumber);
-      } catch {
-        writeStdout(`${line}\n`);
-      }
+    try {
+      onEvent(JSON.parse(line) as RenetEvent, lineNumber);
+    } catch {
+      writeStdout(`${lineWithinLimits(programLines(line))}\n`);
     }
-  };
+  });
+
+  return (chunk: Buffer) => splitter.push(chunk);
 }
+
+/** What the machine said in the place of JSON are its words and not a sentence of rdc, however short they are. */
+const noJson = (said: string): Error => {
+  const words = beginningOf(machineTextForReader(said), 200);
+  return new Error(`Expected JSON from renet, got: ${words || '(empty)'}`);
+};
 
 /**
  * Pull the JSON object out of a captured stdout.
@@ -751,7 +747,7 @@ export function extractJsonObject(stdout: string): string {
   const start = stdout.indexOf('{');
   const end = stdout.lastIndexOf('}');
   if (start < 0 || end < start) {
-    throw new Error(`Expected JSON from renet, got: ${stdout.trim().slice(0, 200) || '(empty)'}`);
+    throw noJson(stdout.trim());
   }
   return stdout.slice(start, end + 1);
 }
@@ -765,7 +761,7 @@ function extractJsonValue(stdout: string): string {
   const trimmed = stdout.trim();
   const start = trimmed.search(/[[{]|null/);
   if (start < 0) {
-    throw new Error(`Expected JSON from renet, got: ${trimmed.slice(0, 200) || '(empty)'}`);
+    throw noJson(trimmed);
   }
   return trimmed.slice(start);
 }
@@ -787,7 +783,10 @@ function jobStderr(success: boolean, output: { stderr: string; tail?: string }):
 export function jobStatusToExecuteResult(
   status: JobStatus,
   wallMs: number,
-  output?: Pick<JobOutputCollector, 'stdout' | 'stderr' | 'steps'> & { tail?: string }
+  output?: Pick<JobOutputCollector, 'stdout' | 'stderr' | 'steps'> & {
+    tail?: string;
+    refusal?: string;
+  }
 ): ExecuteResult {
   const success = status.state === 'succeeded';
   const operationDurationMs = jobDurationMs(status) ?? wallMs;
@@ -795,19 +794,27 @@ export function jobStatusToExecuteResult(
   return {
     success,
     exitCode: status.exit_code ?? (success ? EXIT_SUCCESS : EXIT_FAILURE),
-    error: success ? undefined : (status.error ?? `job ${status.state}`),
+    error: success ? undefined : failureWords(status, output?.refusal),
     durationMs: wallMs,
     operationDurationMs,
     // A detached run reconstructs its output from the event stream (the spool is always NDJSON), so every parseCapturedJson caller sees the same stdout a synchronous run would have handed back.
     ...(output
       ? {
           stdout: output.stdout,
-          stderr: jobStderr(success, output),
+          stderr: withRefusal(success ? undefined : output.refusal, jobStderr(success, output)),
           ...(output.steps.length > 0 ? { steps: output.steps } : {}),
         }
       : {}),
   };
 }
+
+/** The text of the engine is whole; the error in the status of the job is cut. */
+const failureWords = ({ error, state }: JobStatus, refusal = ''): string =>
+  codedAnswer(refusal)?.message ?? error ?? `job ${state}`;
+
+/** The refusal goes first and whole: the lines after it are the last ones of the log, and cut. */
+const withRefusal = (refusal: string | undefined, stderr: string): string =>
+  refusal === undefined ? stderr : `${refusal}\n${stderr}`;
 
 /** Duration between the job's own start and finish stamps, or null if unusable. */
 export function jobDurationMs(status: JobStatus): number | null {

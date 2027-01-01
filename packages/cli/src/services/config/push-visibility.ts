@@ -116,7 +116,7 @@ export function announcePush(
   merged: RdcConfig,
   base: RdcConfig
 ): void {
-  const line = t('commands.config.remote.pushVisibility', {
+  const line = t('commands.vault.pushVisibility', {
     config: configName,
     from: String(from),
     to: String(to),

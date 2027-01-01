@@ -8,7 +8,8 @@ Design: `agent/plans/PLAN-health-checks-local.md` (D-runner, D-record, D-mail, D
 
 - `src/index.ts`: the cron run, `GET /v1/status` and `POST /v1/ingest`.
 - `src/probes.ts`: the five generic probe kinds (`tls`, `banner-465`, `https`, `health-endpoint`, `dnsbl-over-DoH`).
-- `src/state.ts`: the `OpsState` Durable Object, one SQLite-backed instance named `state`. It holds the probe records, the mail log, the last digest time, the certificate-transparency cache and the last ingest per source. Reads and writes are serialized in the object, so there is no D1 and no bucket.
+- `src/companies.ts`: the Enterprise companies that owe reports, told to `POST /v1/companies` (see Companies).
+- `src/state.ts`: the `OpsState` Durable Object, one SQLite-backed instance named `state`. It holds the probe records, the mail log, the last digest time, the certificate-transparency cache, the list of companies and the last ingest per source. Reads and writes are serialized in the object, so there is no D1 and no bucket.
 - `src/mail.ts`: the SES sender, the alert and the Monday digest.
 - Build-time targets: only the account and proxy `/health` endpoints of every region in `regions.json`. A region change is a code change: edit `regions.json` and redeploy the Worker. Every other probe comes from the `OPS_HEALTH_TARGETS` secret (see Targets).
 
@@ -19,7 +20,7 @@ Secrets are named here and never written down. They live in the `ops-health` bws
 | Name | Used for |
 |---|---|
 | `OPS_HEALTH_READ_TOKEN` | Bearer for `GET /v1/status`; the refresher, the CI gate and the deploy read with it. |
-| `OPS_HEALTH_INGEST_TOKEN` | Bearer for `POST /v1/ingest`; the local refresher posts its verdicts with it. It also keys the digests of the deploy. |
+| `OPS_HEALTH_INGEST_TOKEN` | Bearer for `POST /v1/ingest` and `POST /v1/companies`; the local refresher posts its verdicts with it. It also keys the digests of the deploy. |
 | `OPS_ALERT_EMAILS` | The recipients, comma separated. An empty list shows as the `mailer` probe in state `unknown`. |
 | `OPS_HEALTH_TARGETS` | The target file, read out of the `ops` repo at deploy time. |
 
@@ -32,6 +33,20 @@ The target file schema is `{version: 1, probes: [{id, kind, host, port?, path?, 
 The file lives in the operator's `ops` repo, not here. A target change reaches the Worker in two steps: edit the file in the `ops` repo, then re-run `deploy_ops_health` (a dry run by default, `--write` applies it). The deploy validates the file against this schema, compares what the Worker serves (`targets_sha` in `/v1/status`) and puts only what changed. A code edit is never how a target changes. The Worker cannot read the file out of the repo's backups, because those are encrypted chunks and the repo key never leaves the machine (F20), so the deploy reads it from the live repo.
 
 The local refresher compares `targets_sha` with the file's hash when `OPS_HEALTH_TARGETS_REF` is set, and a mismatch is the finding `ops.targets.drift`.
+
+## Companies
+
+An Enterprise company reports from its own server: `hourly`, `daily`, `detect` and `ai-costs`, each as `cron-ent-<job>-<key>`. The key is the first 8 hex digits of the sha256 of the company's id. A source can be missed only when it is expected, so the Worker keeps a list of the companies.
+
+- The company registry is the only source of the list. `enterprise add`, `suspend`, `suspend --resume` and `remove` tell every change of a state at that moment: key, region, state and since when. When that fails, the command exits 1 and names `./run.sh enterprise report <company id>`, which tells it again. A removal still removes.
+- An active company must have reported within `ingest.first_report_h` of becoming active: 1 hour for `detect`, 2 for `hourly`, 26 for `daily` and `ai-costs`. After that `company:<key>:<job>` turns red. From the first report on, `max_age_h` applies.
+- A suspended or removed company raises nothing. Bench companies are never on the list.
+- `companies` turns red when a company reports that is not on the list, so a lost list never reads as "no companies".
+- Every production ring release compares the whole registry with the list and exits 1 on a difference in either direction. `./run.sh enterprise report --all` tells everything again.
+
+A row changed by hand in a control database is seen at the next ring release only.
+
+The commands that tell need `OPS_HEALTH_INGEST_TOKEN`, the ring release needs `OPS_HEALTH_READ_TOKEN`; the profile `ops-health` binds both. When the Worker learns of companies for the first time, run `report --all` right after its deploy: until then every company that reports is "not on the list".
 
 ## Dedupe
 

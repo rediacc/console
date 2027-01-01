@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import JSZip from 'jszip';
+import { resolveDocBody } from '../utils/resolve-doc-body';
 import { getBaseSlug } from '../utils/slug';
 
 export const GET: APIRoute = async () => {
@@ -19,7 +20,7 @@ export const GET: APIRoute = async () => {
       '---',
     ].join('\n');
 
-    zip.file(`${slug}.md`, `${frontmatter}\n\n${doc.body}`);
+    zip.file(`${slug}.md`, `${frontmatter}\n\n${resolveDocBody(doc.body ?? '', 'en', doc.id)}`);
   }
 
   const buffer = await zip.generateAsync({ type: 'arraybuffer' });

@@ -8,6 +8,7 @@ const RSYNC_PRESENT: PathLookupOptions = {
   platform: 'linux',
   isExecutable: (c) => c === '/usr/bin/rsync',
 };
+/** The lookup below names a Linux host, and a test of the whole list or of a hint names the same `platform`: on Windows the section also checks VS Code and OpenSSH (doctor-windows.test.ts). */
 const RSYNC_ABSENT: PathLookupOptions = { env: { PATH: '' }, platform: 'linux' };
 
 describe('doctor Tools section', () => {
@@ -29,6 +30,7 @@ describe('doctor Tools section', () => {
         ok: true,
         engine: { engine: 'tofu', version: '1.10.6', path: '/x/tofu', source: 'rdc' },
       }),
+      platform: 'linux',
       pathLookup: RSYNC_PRESENT,
       rsyncVersion: () => RSYNC_BANNER,
     });
@@ -78,6 +80,7 @@ describe('doctor Tools section', () => {
   it('warns when rsync is missing', async () => {
     const section = await checkTools({
       resolveTofu: async () => ({ ok: false, reason: 'missing' }),
+      platform: 'linux',
       pathLookup: RSYNC_ABSENT,
     });
     expect(section.checks[1]).toEqual({

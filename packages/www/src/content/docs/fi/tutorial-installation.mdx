@@ -1,0 +1,58 @@
+---
+title: "Asennus"
+description: "Asenna rdc CLI kannettavallesi yhdellä komennolla ja tarkista asennus komennolla rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: fi
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: asennus](/assets/tutorials/tutorial-installation.cast)
+
+# Asennus
+
+`rdc`:n asentamisessa on kolme vaihetta: avaa asennussivu, valitse käyttöjärjestelmäsi ja liitä komento päätteeseen. Koko asennus valmistuu yleensä minuutissa tai kahdessa.
+
+## Kolme vaihetta
+
+![Yleiskuva kolmesta vaiheesta](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Avaa [asennussivu](/fi/install).
+2. Valitse käyttöjärjestelmäsi.
+3. Kopioi asennuskomento ja liitä se päätteeseen.
+
+## Vaihe 1: Asenna CLI
+
+<TutorialStep number={1} />
+
+Asennussivu luo sinulle oikean komennon. Windowsissa (PowerShell) vastaava yhden rivin komento on:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Vaihe 2: Tarkista asennus
+
+<TutorialStep number={2} />
+
+Aja `rdc doctor`, joka tarkistaa Noden, SSH:n ja muut `rdc`:n riippuvuudet ja raportoi puutteet.
+
+## Miksi `rdc` on kannettavallasi
+
+![rdc kannettavallasi, Rediacc-agentti palvelimella](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` on kannettavasi CLI. Palvelimella toimii Rediacc-agentti, jonka `rdc` asentaa ja jota se ohjaa SSH:n kautta. Sinun ei tarvitse koskaan kirjautua palvelimelle SSH:lla käsin. `rdc` hoitaa sen. Malli on tämä: yksi työkalu omalla koneellasi, eikä palvelimella ole mitään suoraan hallittavaa.
+
+Palvelimen käyttöönotto käsitellään kahdessa seuraavassa opetusohjelmassa. Se on työläämpi kuin CLI:n asennus, mutta teet sen vain kerran konetta kohti.
+
+Jokainen opetusohjelma on itsenäinen: se ottaa itse käyttöön tarvitsemansa koneen, konfiguraation ja säilöt, eikä mikään yhden opetusohjelman jälkeen jäänyt siirry seuraavaan.
+
+---
+
+Seuraavaksi: [SSH-avaimen määritys](/fi/docs/tutorial-ssh-keys).

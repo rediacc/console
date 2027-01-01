@@ -244,8 +244,7 @@ async function main(): Promise<void> {
       console.log(`    context: ...${leak.snippet}...`);
       console.log('');
     }
-    console.log('Fix: add the key to packages/cli/src/i18n/locales/en/cli.json (English),');
-    console.log('then run the 12-locale naturalization pass so the other locales carry it.\n');
+    console.log('Fix: add the key to packages/cli/src/i18n/locales/en/cli.json.\n');
   }
 
   process.exit(1);

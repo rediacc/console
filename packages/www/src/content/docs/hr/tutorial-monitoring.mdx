@@ -1,0 +1,64 @@
+---
+title: "Nadzor"
+description: "Pratite ispravnost poslužitelja i status repozitorija uživo sa svog prijenosnog računala naredbama rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: hr
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: nadzor](/assets/tutorials/tutorial-monitoring.cast)
+
+# Nadzor
+
+Aplikacija je postavljena i sigurnosno kopirana. Sada je treba održavati ispravnom. Tome služi rdc. `rdc` vam s vašeg prijenosnog računala daje potpunu sliku svakog poslužitelja (ispravnost, spremnici, repozitoriji).
+
+## Tri stvari koje možete provjeriti
+
+![Ispravnost, spremnici, repozitoriji](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Ispravnost: podaci o sustavu
+
+<TutorialStep number={1} />
+
+Vidjet ćete vrijeme rada sustava, potrošnju diska i status pohrane. Ako nešto ne valja, primijetit ćete to.
+
+## Spremnici
+
+<TutorialStep number={2} />
+
+Za svaki spremnik dobivate naziv, status, ispravnost, CPU i memoriju te repozitorij kojem pripada.
+
+## Repozitoriji
+
+<TutorialStep number={3} />
+
+Vidite svaki repozitorij: veličinu, status montiranja, stanje Docker daemona i potrošnju diska.
+
+## Sve odjednom
+
+<TutorialStep number={4} />
+
+`rdc machine status` bez zastavica daje potpunu sliku: podatke o sustavu, repozitorije i spremnike. Dodajte `--system`, `--containers`, `--repositories`, `--services`, `--network` ili `--block-devices` da biste prikaz suzili na samo taj odjeljak.
+
+## Lokalna provjera
+
+`rdc doctor` provjerava vaše lokalno postavljanje (Node, SSH ključ, Rediacc agent, Docker), neovisno o bilo kojem poslužitelju:
+
+<TutorialStep number={5} />
+
+## Osnove su gotove
+
+Sada možete instalirati, konfigurirati, postavljati, raditi forkove, pustiti u produkciju, uključiti automatsko pokretanje, sigurnosno kopirati i nadzirati: sve iz terminala, sve na vlastitim poslužiteljima.
+
+Slijedi napredni dio: verzioniranje repozitorija kao koda.
+
+---
+
+Dalje: [Grananje: commit i povratak na prethodnu verziju](/hr/docs/tutorial-branching).

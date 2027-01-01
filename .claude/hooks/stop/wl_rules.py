@@ -174,7 +174,11 @@ class Demand:
 
     def path(self, cwd=None):
         base = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "claude-worklist" / ".judge"
-        key = hashlib.sha1((cwd or os.getcwd()).encode("utf-8", "replace")).hexdigest()[:12]
+        if cwd is None:
+            import wl_core
+
+            cwd = wl_core.project_root(wl_core.project_start()) or os.getcwd()
+        key = hashlib.sha1(str(cwd).encode("utf-8", "replace")).hexdigest()[:12]
         return base / ("%s-%s.json" % (self.name, key))
 
     def _raw(self, path=None):

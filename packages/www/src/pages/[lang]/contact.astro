@@ -1,26 +1,40 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ItemCards from '../../components/careers/ItemCards.astro';
+import WhoAnswers from '../../components/careers/WhoAnswers.astro';
 import ContactForm from '../../components/ContactForm';
-import { createTranslator } from '../../i18n/utils';
-import { getLanguagePaths } from '../../i18n/language-utils';
-import { CONTACT_EMAIL, SITE_URL } from '../../config/constants';
-import type { Language } from '../../i18n/types';
 import Sentences from '../../components/Sentences.astro';
+import type { CareersItem } from '../../config/careers';
+import { COMPANY_REGISTERED_ADDRESS, CONTACT_EMAIL, SITE_URL } from '../../config/constants';
+import { getLanguagePaths } from '../../i18n/language-utils';
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
+import '../../components/careers/careers.css';
 
 export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.params as { lang: Language };
-const { t } = createTranslator(lang);
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.contact';
+const topics = ta(`${ns}.topics.items`) as unknown as CareersItem[];
+const { ownCompanyDetails } = await import('../../lib/own-company-details');
+const address = ownCompanyDetails(lang)?.address ?? COMPANY_REGISTERED_ADDRESS;
 
-const interest = Astro.url.searchParams.get('interest') || '';
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('footer.organizationLinks.contact'), url: `/${lang}/contact` },
+];
 ---
 
 <BaseLayout
   lang={lang}
-  title={t('pages.contact.meta.title')}
-  description={t('pages.contact.meta.description')}
-  keywords={t('pages.contact.meta.keywords')}
+  title={t(`${ns}.meta.title`)}
+  description={t(`${ns}.meta.description`)}
+  keywords={t(`${ns}.meta.keywords`)}
   ogType="website"
+  ogImage={`${Astro.site}assets/images/share/company.png`}
   structuredDataType="organization"
   structuredData={{
     contactPoint: {
@@ -31,112 +45,35 @@ const interest = Astro.url.searchParams.get('interest') || '';
     }
   }}
 >
-  <section class="contact-page">
-    <div class="container">
-      <div class="contact-grid">
-        <div class="contact-info">
-          <h1>{t('pages.contact.info.title')}</h1>
-          <p><Sentences text={t('pages.contact.info.description')} lang={lang} /></p>
-
-          <div class="contact-methods">
-            <div class="contact-method">
-              <h3>{t('pages.contact.info.methods.general.title')}</h3>
-              <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
-            </div>
-
-            <div class="contact-method">
-              <h3>{t('pages.contact.info.methods.technicalSupport.title')}</h3>
-              <p>{t('pages.contact.info.methods.technicalSupport.description')}</p>
-            </div>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <h1>{t(`${ns}.title`)}</h1>
+        <p class="cw-hero-sub"><Sentences text={t(`${ns}.subtitle`)} lang={lang} /></p>
+        <div class="cw-contact">
+          <div class="cw-contact-form">
+            <ContactForm lang={lang} client:load />
+          </div>
+          <div class="cw-contact-direct">
+            <h2>{t(`${ns}.direct.title`)}</h2>
+            <dl>
+              <dt>{t(`${ns}.direct.email`)}</dt>
+              <dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+              <dt>{t(`${ns}.direct.post`)}</dt>
+              <dd>{LEGAL_ENTITY.legalName}, {address}</dd>
+            </dl>
+            <ul class="cw-contact-links" role="list">
+              <li><a href={`/${lang}/legal-information`}>{t('pages.company.facts.legal')}</a></li>
+              <li><a href={`/${lang}/cancel-contract`}>{t('footer.legalLinks.cancelContract')}</a></li>
+              <li><a href={`/${lang}/withdraw-contract`}>{t('footer.legalLinks.withdrawContract')}</a></li>
+            </ul>
           </div>
         </div>
-
-        <div class="contact-form-section">
-          <ContactForm interest={interest} client:load />
-        </div>
       </div>
-    </div>
-  </section>
+    </header>
+
+    <ItemCards lang={lang} title={t(`${ns}.topics.title`)} items={topics} icons={['message', 'terminal', 'users']} alt />
+    <WhoAnswers lang={lang} />
+  </article>
 </BaseLayout>
-
-<style>
-.contact-page {
-  padding: calc(var(--nav-top-offset) + var(--space-10)) 0 var(--space-20);
-}
-
-.contact-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-12);
-  align-items: start;
-}
-
-.contact-info h1 {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-  margin-bottom: var(--space-4);
-}
-
-.contact-info > p {
-  color: var(--color-text-secondary);
-  line-height: var(--leading-relaxed);
-  margin-bottom: var(--space-8);
-}
-
-.contact-methods {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.contact-method {
-  padding: var(--space-4);
-  background: var(--color-bg-alt);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-}
-
-.contact-method h3 {
-  margin-bottom: var(--space-2);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-}
-
-.contact-method p {
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-
-.contact-method a {
-  color: var(--color-brand-primary);
-  text-decoration: none;
-}
-
-.contact-method a:hover {
-  text-decoration: underline;
-}
-
-.contact-method a:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-.contact-form-section {
-  background: var(--color-bg-alt);
-  padding: var(--space-8);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-}
-
-@media (max-width: 48rem) {
-  .contact-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
-  }
-
-  .contact-page {
-    padding: calc(var(--nav-top-offset) + var(--space-6)) 0 var(--space-12);
-  }
-}
-</style>

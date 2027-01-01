@@ -33,7 +33,7 @@ import { STDIN_ENV_READER } from '../executor/renet-launch.js';
 
 const RENET = '/usr/bin/renet';
 const JOB_ID = 'j18c1994eaa33d30d-3d9813b2';
-const CREDS = { user: 'otlp-eu-abc123', pass: 'base64url-pass_-_' };
+const CREDS = { user: 'otlp-eu-abc123', pass: 'base64url-pass_-_', orgId: 'org-1' };
 
 /** Compose the start launch the way production does. */
 function startLaunch(
@@ -62,34 +62,33 @@ function stdinLaunch(invocation: string): string {
 }
 
 describe('buildJobStartCommand', () => {
-  it('bare: no env prefix', () => {
-    expect(startCommand({ isDevelopment: false, telemetryDisabled: false })).toBe(
-      `sudo '/usr/bin/renet' job start --executor local --json`
+  it('bare: only the off signal', () => {
+    expect(startCommand({ isDevelopment: false, telemetry: null })).toBe(
+      `sudo env REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' job start --executor local --json`
     );
   });
 
   it('carries OTLP credentials on stdin so the job can emit telemetry', () => {
-    expect(
-      startLaunch({ isDevelopment: false, telemetryDisabled: false, otlpCreds: CREDS })
-    ).toEqual({
+    expect(startLaunch({ isDevelopment: false, telemetry: CREDS })).toEqual({
       command: stdinLaunch(`'/usr/bin/renet' job start --executor local --json`),
-      stdinPrefix: 'REDIACC_OTLP_USER=otlp-eu-abc123\0REDIACC_OTLP_PASS=base64url-pass_-_\0\0',
+      stdinPrefix:
+        'REDIACC_OTLP_CONSENT_USER=otlp-eu-abc123\0REDIACC_OTLP_CONSENT_PASS=base64url-pass_-_\0REDIACC_OTLP_CONSENT_ORG=org-1\0\0',
     });
   });
 
   it('telemetry opt-out: propagates the disable and ships NO credentials', () => {
     // otlpCreds present, and must still be ignored.
-    const cmd = startCommand({ isDevelopment: false, telemetryDisabled: true, otlpCreds: CREDS });
+    const cmd = startCommand({ isDevelopment: false, telemetry: null });
 
     expect(cmd).toContain('REDIACC_TELEMETRY_DISABLED=1');
-    expect(cmd).not.toContain('REDIACC_OTLP_USER');
-    expect(cmd).not.toContain('REDIACC_OTLP_PASS');
+    expect(cmd).not.toContain('REDIACC_OTLP_CONSENT_USER');
+    expect(cmd).not.toContain('REDIACC_OTLP_CONSENT_PASS');
   });
 
   it('carries per-repo env secrets into the job environment, on stdin', () => {
     const launch = startLaunch({
       isDevelopment: false,
-      telemetryDisabled: false,
+      telemetry: null,
       envSecrets: { REDIACC_SECRET_DB_PASSWORD: "p'wd", REDIACC_SECRET_API_KEY: 'k1' },
     });
 
@@ -104,7 +103,7 @@ describe('buildJobStartCommand', () => {
   it('carries KUBECONFIG for a cluster target', () => {
     const cmd = startCommand({
       isDevelopment: false,
-      telemetryDisabled: false,
+      telemetry: null,
       kubeconfig: `${WK_DATASTORE_PATH}/mounts/abc/kubeconfig`,
     });
 
@@ -112,24 +111,19 @@ describe('buildJobStartCommand', () => {
   });
 
   it('renders the timeout as a Go duration', () => {
-    const cmd = startCommand(
-      { isDevelopment: false, telemetryDisabled: false },
-      { timeoutMs: 600_000 }
-    );
+    const cmd = startCommand({ isDevelopment: false, telemetry: null }, { timeoutMs: 600_000 });
 
     expect(cmd).toContain('--timeout 600000ms');
   });
 
   it('omits the timeout flag when none was given, so renet uses its own default', () => {
-    expect(startCommand({ isDevelopment: false, telemetryDisabled: false })).not.toContain(
-      '--timeout'
-    );
+    expect(startCommand({ isDevelopment: false, telemetry: null })).not.toContain('--timeout');
   });
 
   it('a command kind adds --command and its --args JSON as quoted words', () => {
     const { command } = buildJobStartCommand({
       remoteRenetPath: RENET,
-      env: buildRenetEnv({ isDevelopment: false, telemetryDisabled: false }),
+      env: buildRenetEnv({ isDevelopment: false, telemetry: null }),
       command: { name: 'backup-unit', args: JSON.stringify({ units: ['rediacc-backup-a'] }) },
     });
 
@@ -139,7 +133,7 @@ describe('buildJobStartCommand', () => {
   it('a hostile --args value stays inside one shell word', () => {
     const { command } = buildJobStartCommand({
       remoteRenetPath: RENET,
-      env: buildRenetEnv({ isDevelopment: false, telemetryDisabled: false }),
+      env: buildRenetEnv({ isDevelopment: false, telemetry: null }),
       command: { name: 'setup', args: JSON.stringify({ datastore: "/x'; touch /pwned; '" }) },
     });
 
@@ -149,7 +143,7 @@ describe('buildJobStartCommand', () => {
   it('a payload kind called with empty arguments names no --args, which renet would refuse', () => {
     const { command } = buildJobStartCommand({
       remoteRenetPath: RENET,
-      env: buildRenetEnv({ isDevelopment: false, telemetryDisabled: false }),
+      env: buildRenetEnv({ isDevelopment: false, telemetry: null }),
       command: jobStartCommand('license-write', {}),
     });
 
@@ -167,7 +161,7 @@ describe('buildJobStartCommand', () => {
   it('a command kind without arguments names no --args', () => {
     const { command } = buildJobStartCommand({
       remoteRenetPath: RENET,
-      env: buildRenetEnv({ isDevelopment: false, telemetryDisabled: false }),
+      env: buildRenetEnv({ isDevelopment: false, telemetry: null }),
       command: { name: 'list-all' },
     });
 
@@ -184,8 +178,7 @@ describe('buildJobStartCommand', () => {
     const cmd = startCommand(
       {
         isDevelopment: true,
-        telemetryDisabled: false,
-        otlpCreds: CREDS,
+        telemetry: CREDS,
         envSecrets: { REDIACC_SECRET_X: 'x' },
         kubeconfig: '/k',
       },
@@ -202,8 +195,7 @@ describe('buildJobStartCommand', () => {
     expect(
       startLaunch({
         isDevelopment: true,
-        telemetryDisabled: false,
-        otlpCreds: CREDS,
+        telemetry: CREDS,
         envSecrets: { REDIACC_SECRET_A: 'a' },
         kubeconfig: '/k',
       })
@@ -212,7 +204,7 @@ describe('buildJobStartCommand', () => {
         `env REDIACC_ENVIRONMENT=development KUBECONFIG='/k' '/usr/bin/renet' job start --executor local --json`
       ),
       stdinPrefix:
-        'REDIACC_OTLP_USER=otlp-eu-abc123\0REDIACC_OTLP_PASS=base64url-pass_-_\0REDIACC_SECRET_A=a\0\0',
+        'REDIACC_OTLP_CONSENT_USER=otlp-eu-abc123\0REDIACC_OTLP_CONSENT_PASS=base64url-pass_-_\0REDIACC_OTLP_CONSENT_ORG=org-1\0REDIACC_SECRET_A=a\0\0',
     });
   });
 });

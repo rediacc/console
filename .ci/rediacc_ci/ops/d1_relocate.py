@@ -4,7 +4,7 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate create   --from A --to B --jurisdiction eu [--write]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate fence    --db A (--on [--reason R] | --off) [--write]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate bookmark --from A [--config TOML] [--write]
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate copy     --from A --to B [--config TOML] [--write]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate copy     --from A --to B [--config TOML] [--refresh] [--write]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate verify   --from A --to B [--config TOML]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate record   --from A [--event cutover] [--write]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_relocate reverse  --from A --to B [--config TOML] [--write]
@@ -19,7 +19,8 @@ THE STEPS.
   create    `wrangler d1 create <to> --jurisdiction <j>`; the API must then report that jurisdiction, else exit 1. A target that already exists in the right jurisdiction is accepted as it is, and one outside it is refused with exit 2.
   fence     `--on` writes the one `_write_fence` row (Design 2: the account Worker refuses every write while it is present), waits 2 x the fence cache TTL + 30 s for every isolate to see it, then lists live leases; `--off` deletes the row.
   bookmark  `deploy_record.d1_bookmark` (the Time Travel restore point) into the run record.
-  copy      refuses an unfenced source, a source fenced less than the drain window ago, and a target that already holds tables; then the `clone_d1` export, the `_cf_*` statements and the fence row stripped from it, the `clone_d1` deferred-FK import, then `verify`.
+  copy      refuses an unfenced source, a source fenced less than the drain window ago, and a target that already holds tables; then the `clone_d1` export, the `_cf_*` statements and the fence row stripped from it, the `clone_d1` deferred-FK import, then `verify`. A control database (`deploy_signer.CONTROL_DATABASES`) has no fence table and its signer reads no fence, so its freeze is the stopped signer: the copy refuses while `signer-<target>` holds its private key.
+            `--refresh` repeats a copy into the target an earlier one filled: it is refused when the run record of A holds no copy into B, when B carries a fence row, or when a deployed Worker binds B (the repeat after a rehearsal, before the cutover).
   verify    per table the row count and a canonical sha256 (`d1_shard_move.digest`) over rows read in primary-key order, `d1_migrations` equal, `PRAGMA foreign_key_check` on the target (a call that fails exits 1, never "0 violations"), no fence row on the target, and no migration file pending on it.
   record    prints `.ci/state/d1-relocate/<from>.json`; `--event cutover --write` stamps the cutover the 30-day retention counts from.
   reverse   the rollback after writes resumed on the new database (Design 6): the new one must be fenced, its rows are copied back over the old one, and the old one's fence row is kept until the repoint back is deployed.
@@ -27,7 +28,7 @@ THE STEPS.
 
 EXIT CODES. 0 done (or a dry run); 1 usage, or a call that failed (API, wrangler, a query); 2 refused by a pre-check, nothing changed; 3 verification found a difference.
 
-DATABASES are D1 names, reached through wrangler (export, import, create, delete, time travel) and the D1 REST query API (reads, the fence row), with CLOUDFLARE_API_TOKEN or the Global API Key pair and CLOUDFLARE_ACCOUNT_ID as the other ops modules read them; the bws profile is `deploy-workers` (production) or `deploy-bench-eu` (bench). `--sqlite NAME=PATH` maps a name to a local SQLite file instead, which is how the tests drive every step offline. No secret reaches argv or output.
+DATABASES are D1 names, reached through wrangler (export, import, create, delete, time travel) and the D1 REST query API (reads, the fence row), with CLOUDFLARE_API_TOKEN or the Global API Key pair and CLOUDFLARE_ACCOUNT_ID as the other ops modules read them; the bws profile is `deploy-workers` (production) or `deploy-bench-eu` (bench), whose CF_JOB_TOKEN is handed to wrangler as CLOUDFLARE_API_TOKEN. `--sqlite NAME=PATH` maps a name to a local SQLite file instead, which is how the tests drive every step offline. No secret reaches argv or output.
 """
 
 from __future__ import annotations
@@ -43,19 +44,20 @@ import sys
 import tempfile
 import time
 import tomllib
-from dataclasses import dataclass
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TextIO
 
 from rediacc_ci.core import wrangler
-from rediacc_ci.deploy import clone_d1, deploy_record, deploy_www
+from rediacc_ci.deploy import clone_d1, deploy_record, deploy_signer, deploy_www
 from rediacc_ci.ops import d1_shard_move as dsm
 from rediacc_ci.ops import observability_volume as ov
 from rediacc_ci.well_known import CF_API_BASE
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping, MutableMapping
 
 SELF = "d1_relocate"
 ROOT = Path(__file__).resolve().parents[3]
@@ -71,6 +73,8 @@ FENCE_TTL_S = 10
 DRAIN_S = 2 * FENCE_TTL_S + 30
 RETENTION = timedelta(days=30)
 PAGE = dsm.PAGE
+MAX_PAGE = 5000
+PAGE_BYTES = 4_000_000
 STATE_REL = (".ci", "state", "d1-relocate")
 BACKUPS_REL = ".backups"
 # `backup_d1` names an export `<db>-<UTC stamp>.sql` with this stamp.
@@ -181,12 +185,15 @@ class Api:
         self.headers = headers
         self.account = account
 
-    def _get(self, path: str) -> object:
-        url = "%s/accounts/%s/d1/database%s" % (CF_API_BASE, self.account, path)
+    def _read(self, path: str, what: str) -> object:
+        url = "%s/accounts/%s%s" % (CF_API_BASE, self.account, path)
         status, body = self.transport("GET", url, self.headers, None)
         if status != 200 or not isinstance(body, dict) or not body.get("success"):
-            raise RelocateError("D1 API %s answered %s" % (path or "/", status or "nothing"))
+            raise RelocateError("%s answered %s" % (what, status or "nothing"))
         return body.get("result")
+
+    def _get(self, path: str) -> object:
+        return self._read("/d1/database%s" % path, "D1 API %s" % (path or "/"))
 
     def find(self, name: str) -> dict | None:
         listed = self._get("?name=%s" % name)
@@ -197,6 +204,30 @@ class Api:
                     raise RelocateError("D1 API: no details for %s" % name)
                 return detail
         return None
+
+    def bound_by(self, name: str) -> list[str]:
+        """The deployed Workers whose bindings name the database; a Worker whose settings cannot be read raises, since an unread one may bind it."""
+        info = self.find(name)
+        if info is None:
+            return []
+        scripts = self._read("/workers/scripts", "Workers API")
+        if not isinstance(scripts, list):
+            raise RelocateError("Workers API: no script list")
+        found: list[str] = []
+        for script in scripts:
+            worker = str(script["id"])
+            settings = self._read(
+                "/workers/scripts/%s/settings" % worker, "Workers API settings of %s" % worker
+            )
+            bindings = settings.get("bindings") if isinstance(settings, dict) else None
+            if not isinstance(bindings, list):
+                raise RelocateError("Workers API: no bindings list for %s" % worker)
+            if any(
+                b.get("type") == "d1" and info["uuid"] in (b.get("id"), b.get("database_id"))
+                for b in bindings
+            ):
+                found.append(worker)
+        return found
 
 
 def describe(info: dict | None) -> str:
@@ -261,15 +292,19 @@ def order_columns(db: Db, table: str) -> tuple[list[str], str]:
 
 
 def table_rows(db: Db, table: str, order: str) -> list[dict]:
+    """Every row of `table` in `order`. The first page holds PAGE rows; a following one as many of that width as fit PAGE_BYTES, so a long narrow table takes a tenth of the calls."""
     rows: list[dict] = []
+    limit = PAGE
     while True:
         page = db.query(
             dsm.sql("SELECT * FROM ", q(table), " ORDER BY ", order)
-            + dsm.sql(" LIMIT ", PAGE, " OFFSET ", len(rows))
+            + dsm.sql(" LIMIT ", limit, " OFFSET ", len(rows))
         )
         rows += page
-        if len(page) < PAGE:
+        if len(page) < limit:
             return rows
+        size = max(1, len(json.dumps(page, default=str)))
+        limit = min(MAX_PAGE, max(PAGE, limit * PAGE_BYTES // size))
 
 
 @dataclass(frozen=True)
@@ -288,6 +323,16 @@ def snapshot(db: Db, skip: Iterable[str] = ()) -> dict[str, TableState]:
         rows = table_rows(db, table, order)
         out[table] = TableState(len(rows), dsm.digest(rows, columns))
     return out
+
+
+def snapshots(src: Db, dst: Db) -> tuple[dict[str, TableState], dict[str, TableState]]:
+    """Both databases' snapshots without the fence table. Two D1 databases are read at the same time, which halves the time the source stays fenced; a local SQLite connection belongs to one thread, so those are read in turn."""
+    skip = (FENCE_TABLE,)
+    if not (isinstance(src, D1Db) and isinstance(dst, D1Db)):
+        return snapshot(src, skip), snapshot(dst, skip)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = pool.submit(snapshot, src, skip), pool.submit(snapshot, dst, skip)
+        return first.result(), second.result()
 
 
 def snapshot_differences(src: dict[str, TableState], dst: dict[str, TableState]) -> list[str]:
@@ -345,7 +390,9 @@ def config_for(root: Path, names: Iterable[str], given: str | None) -> tuple[str
             if entry.get("database_name") == name:
                 mdir = entry.get("migrations_dir")
                 return str(path), ((path.parent / mdir).resolve() if mdir else None)
-    return (given or str(root / "workers" / "account" / "wrangler.eu.toml")), None
+    # Absolute, since wrangler runs from workers/account, not from the caller's directory.
+    fallback = Path(given).resolve() if given else root / "workers" / "account" / "wrangler.eu.toml"
+    return str(fallback), None
 
 
 def pending_migrations(mdir: Path | None, applied: list[str] | None) -> list[str] | None:
@@ -437,6 +484,9 @@ class Ctx:
     clock: Callable[[], str] = now_iso
     sleep: Callable[[float], None] = time.sleep
     run: Callable[[list[str]], int] = run_wrangler
+    # The secret names a signer Worker holds, and the Workers that bind a database (set by `dispatch`; a --sqlite run has no Worker to ask about).
+    signer_secrets: Callable[[str], list[str]] = field(default=deploy_signer.secret_names)
+    bound_by: Callable[[str], list[str]] | None = None
 
     def say(self, text: str) -> None:
         print("%s: %s" % (SELF, text), file=self.out, flush=True)
@@ -560,8 +610,33 @@ def strip_export(path: str) -> int:
     return dropped
 
 
+def control_signer(name: str) -> str | None:
+    """The signer Worker that writes the control database `name` (with or without its `-j`), or None for any other database."""
+    for key, database in deploy_signer.CONTROL_DATABASES.items():
+        if name.removesuffix("-j") == database.removesuffix("-j"):
+            return "signer-%s" % key
+    return None
+
+
+def signer_stopped(ctx: Ctx, src: Db, signer: str) -> None:
+    try:
+        held = ctx.signer_secrets(signer)
+    except deploy_signer.proof.LAB_ERRORS as exc:
+        raise RelocateError("whether %s is stopped could not be read: %s" % (signer, exc)) from exc
+    if deploy_signer.PRIVATE_KEY in held:
+        raise RefusedError(
+            "%s has no fence and %s still holds its private key: stop the signer first"
+            % (src.name, signer)
+        )
+    ctx.say("%s: frozen, %s holds no private key" % (src.name, signer))
+
+
 def source_fenced(ctx: Ctx, src: Db) -> None:
     present, row = fence_state(src)
+    signer = control_signer(src.name)
+    if not present and signer is not None:
+        signer_stopped(ctx, src, signer)
+        return
     if not present or row is None:
         raise RefusedError(
             "%s is not fenced (%s): run `fence --db %s --on --write` first"
@@ -589,7 +664,8 @@ def transfer(ctx: Ctx, src: Db, dst: Db, keep_target_fence: dict | None) -> None
         dropped = strip_export(os.path.join(tmpdir, "export.sql"))
         ctx.say("export stripped of %d _cf_* or fence statement(s)" % dropped)
         try:
-            clone_d1.build_import_sql(tmpdir, [FENCE_TABLE])
+            # A control database has no fence table to empty.
+            clone_d1.build_import_sql(tmpdir, [FENCE_TABLE] if fence_state(src)[0] else [])
         except clone_d1.BashExitError as exc:
             raise RelocateError("preparing the import failed (exit %d)" % exc.code) from exc
         import_sql = os.path.join(tmpdir, "import.sql")
@@ -607,9 +683,7 @@ def step_verify(
 ) -> int:
     """Exit 0 when `dst` holds `src` exactly; 3 on a difference; 1 when a read failed. `target_fence` is the fence row the target must hold (None: no row)."""
     try:
-        problems = snapshot_differences(
-            snapshot(src, skip=(FENCE_TABLE,)), snapshot(dst, skip=(FENCE_TABLE,))
-        )
+        problems = snapshot_differences(*snapshots(src, dst))
         src_mig, dst_mig = applied_migrations(src), applied_migrations(dst)
         if src_mig != dst_mig:
             problems.append("d1_migrations: source %s, target %s" % (src_mig, dst_mig))
@@ -656,10 +730,39 @@ def step_verify(
     return 0
 
 
-def step_copy(ctx: Ctx, src: Db, dst: Db, mdir: Path | None, write: bool) -> int:
+def refreshable(ctx: Ctx, src: Db, dst: Db) -> None:
+    """RefusedError unless `dst` is only what an earlier copy of `src` left there: recorded, not fenced, and bound by no deployed Worker."""
+    copies = [
+        e
+        for e in ctx.records.load(src.name).get("events") or []
+        if e.get("event") in ("copy-start", "copy") and e.get("target") == dst.name
+    ]
+    if not copies:
+        raise RefusedError(
+            "no earlier copy of %s into %s is recorded in %s"
+            % (src.name, dst.name, ctx.records.path(src.name))
+        )
+    present, row = fence_state(dst)
+    if row is not None:
+        raise RefusedError(
+            "%s is fenced (%s): it is not a copy to refresh" % (dst.name, fence_text(present, row))
+        )
+    if ctx.bound_by is None:
+        raise RelocateError("which Workers bind %s cannot be read here" % dst.name)
+    workers = ctx.bound_by(dst.name)
+    if workers:
+        raise RefusedError("%s is bound by %s: it is live" % (dst.name, ", ".join(workers)))
+    ctx.say("%s: refreshing the copy of %s, no Worker binds it" % (dst.name, copies[-1].get("at")))
+
+
+def step_copy(
+    ctx: Ctx, src: Db, dst: Db, mdir: Path | None, write: bool, refresh: bool = False
+) -> int:
     source_fenced(ctx, src)
     occupied = [t for t in user_tables(dst) if t != FENCE_TABLE]
-    if occupied:
+    if occupied and refresh:
+        refreshable(ctx, src, dst)
+    elif occupied:
         raise RefusedError(
             "%s already holds tables (%s): the copy goes into a new, empty database"
             % (dst.name, ", ".join(occupied[:5]))
@@ -669,6 +772,8 @@ def step_copy(ctx: Ctx, src: Db, dst: Db, mdir: Path | None, write: bool) -> int
     if not write:
         ctx.say("dry run, nothing copied (pass --write to copy)")
         return 0
+    # Before the transfer, so an import that stops half way can be repeated with --refresh.
+    ctx.records.note(src.name, "copy-start", target=dst.name)
     transfer(ctx, src, dst, None)
     status = step_verify(ctx, src, dst, mdir)
     ctx.records.note(src.name, "copy", target=dst.name, verify=status)
@@ -781,7 +886,9 @@ def parser() -> argparse.ArgumentParser:
     side.add_argument("--off", action="store_true")
     fence.add_argument("--reason", default=SELF)
     add("bookmark", pair=False).add_argument("--from", dest="src", required=True)
-    add("copy")
+    add("copy").add_argument(
+        "--refresh", action="store_true", help="replace what an earlier copy left in the target"
+    )
     add("verify", write=False)
     record = add("record", pair=False)
     record.add_argument("--from", dest="src", required=True)
@@ -807,6 +914,14 @@ def open_db(
 def open_api(env: Mapping[str, str], transport: ov.Transport) -> Api:
     account = env.get("CLOUDFLARE_ACCOUNT_ID") or ov.DEFAULT_ACCOUNT_ID
     return Api(transport, ov.cf_headers(env), account)
+
+
+def bind_wrangler(env: MutableMapping[str, str]) -> None:
+    """wrangler reads CLOUDFLARE_API_TOKEN; the bench profile binds its job token as CF_JOB_TOKEN. Bound in the environment the wrangler children inherit, never on a command line."""
+    if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
+        env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
+    if env.get("CLOUDFLARE_API_TOKEN") and not env.get("CLOUDFLARE_ACCOUNT_ID"):
+        env["CLOUDFLARE_ACCOUNT_ID"] = ov.DEFAULT_ACCOUNT_ID
 
 
 def default_bookmark(name: str, config: str) -> str:
@@ -845,7 +960,9 @@ def dispatch(
             raise RelocateError("a bookmark needs a D1 database, not a --sqlite one")
         return step_bookmark(ctx, args.src, config, args.write, default_bookmark)
     if step == "copy":
-        return step_copy(ctx, db(args.src), db(args.dst), mdir, args.write)
+        if not sqlite:
+            ctx.bound_by = open_api(env, transport).bound_by
+        return step_copy(ctx, db(args.src), db(args.dst), mdir, args.write, args.refresh)
     if step == "verify":
         return step_verify(ctx, db(args.src), db(args.dst), mdir)
     if step == "record":
@@ -862,7 +979,9 @@ def main(
     ctx: Ctx | None = None,
 ) -> int:
     args = parser().parse_args(argv)
-    env = env if env is not None else os.environ
+    if env is None:
+        bind_wrangler(os.environ)
+        env = os.environ
     ctx = ctx or Ctx(ROOT, Records(ROOT), sys.stdout, sys.stderr)
     try:
         return dispatch(args, ctx, env, transport or ov.real_transport)

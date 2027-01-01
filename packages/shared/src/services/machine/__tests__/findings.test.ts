@@ -54,6 +54,7 @@ const FIXTURES: Record<string, Machine> = {
           state: 'restarting',
           status: 'Restarting (1) 5 seconds ago',
         },
+        { name: 'worker', repository: 'g1', state: 'exited', status: 'Exited (1) 2 minutes ago' },
       ],
     },
     services: {
@@ -86,10 +87,14 @@ const FIXTURES: Record<string, Machine> = {
         autostart: true,
         network_id: 6,
         disk_space: { use_percent: '99%' },
+        start_error: 'port 80 is in use',
       },
     ],
     backup_coverage: {
-      repos: [{ age_days: 12 }, { age_days: -1, last_skipped_at: '2026-11-01T00:00:00Z' }],
+      repos: [
+        { guid: 'g1', age_days: 12 },
+        { guid: 'g2', age_days: -1, last_skipped_at: '2026-11-01T00:00:00Z' },
+      ],
     },
     license_statuses: [
       ...lic('valid', 1, { refreshRecommendedAt: '2020-01-01T00:00:00Z' }),
@@ -125,6 +130,8 @@ const PRODUCERS: [RegExp, string][] = [
   [/^Repository \S+ disk usage (high|critical)/, 'repo.disk.high'],
   [/unhealthy container\(s\)$/, 'container.unhealthy'],
   [/container\(s\) in restart loop$/, 'container.restart-loop'],
+  [/^Container \S+ has ended with an error: /, 'container.ended'],
+  [/^The last start of \S+ did not end well: /, 'repo.start-failed'],
   [/^Container health check failing streak/, 'container.health-streak'],
   [/failed service\(s\)$/, 'service.failed'],
   [/service\(s\) in restart loop$/, 'service.restart-loop'],
@@ -132,7 +139,7 @@ const PRODUCERS: [RegExp, string][] = [
   [/^Storage temperature high/, 'storage.temperature.high'],
   [/repository\(ies\) not mounted$/, 'repo.unmounted'],
   [/not backed up in over/, 'backup.stale'],
-  [/have never been backed up$/, 'backup.never'],
+  [/have never been backed up: /, 'backup.never'],
   [/due for refresh$/, 'license.refresh-due'],
   [/license\(s\) expired$/, 'license.expired'],
   [/machine ID mismatch$/, 'license.machine-mismatch'],
@@ -168,7 +175,7 @@ describe('findings table (X1)', () => {
 
   it('keeps the issue strings exactly as before', () => {
     const health = getMachineHealth(FIXTURES.everything);
-    expect(health.issues).toContain('1 repository(ies) not backed up in over 10 days');
+    expect(health.issues).toContain('1 repository(ies) not backed up in over 10 days: g1');
     expect(health.issues).toContain('1 container(s) in restart loop');
     expect(health.issues).toContain('Datastore usage high: 86%');
   });
@@ -243,6 +250,18 @@ describe('findings table (X1)', () => {
       );
       expect(cmd, code).toMatch(/^(rdc |PYTHONPATH=)/);
     }
+  });
+
+  it('starts an app by its name, and shows the machine for one that the config does not name', () => {
+    const start = (subject: string) =>
+      operatorCommand(
+        withFix({ code: 'repo.unmounted', severity: 'warning', subject, detail: '' }),
+        'm1'
+      );
+    expect(start('shop')).toBe('rdc repo up shop@m1');
+    expect(start('a026a459-b9bc-4ccc-a50f-71b5e2c616a3 (not in the config)')).toBe(
+      'rdc machine status m1'
+    );
   });
 
   it('names the finding’s own code in the by-hand command of a trim-prune fix', () => {

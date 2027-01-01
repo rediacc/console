@@ -59,7 +59,7 @@ def test_the_pins_are_the_hooks_own():
         rel: "https://%s%s" % (GH.MIRROR_HOST, path) for rel, path in GH.BACKUP_PATHS.items() if rel
     }
     assert br.pins() == want
-    assert set(want) == {"private/renet", "private/account", "private/elite"}
+    assert set(want) == {"private/renet", "private/account", "private/elite", "private/ai-lab"}
 
 
 def test_missing_remotes_are_added_and_a_second_run_changes_nothing(tmp_path):

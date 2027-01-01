@@ -20,6 +20,9 @@ import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { usesTagAsProvisioningTarget } from '../renet/renet-license-contract.js';
 
+/** How `backup verify --restore-test` names its throwaway copy, which is new work and no return of own data. */
+export const RESTORE_TEST_PREFIX = 'restoretest-';
+
 export interface RepoLicenseContext {
   repositoryGuid: string;
   grandGuid?: string;
@@ -348,7 +351,7 @@ export async function resolveRestoreSizeGb(lineage: string, at: unknown): Promis
         `(${error instanceof Error ? error.message : String(error)}), so the restored ` +
         `repository's license is being requested at the ${MIN_REQUESTED_SIZE_GB} GB minimum. ` +
         `If the restored repository is larger than that, re-issue its license afterwards ` +
-        `("rdc subscription refresh").`
+        `("rdc plan refresh").`
     );
     return MIN_REQUESTED_SIZE_GB;
   }

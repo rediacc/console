@@ -19,10 +19,17 @@ vi.mock('../core/output.js', () => ({
   outputService: { warn: (...a: unknown[]) => mockWarn(...a) },
 }));
 
+const mockAi = vi.hoisted(() => vi.fn(() => false));
+vi.mock('../../utils/ai-asking.js', () => ({ isAiAsking: mockAi }));
+
+const mockStrangers = vi.hoisted(() => vi.fn((_machine: string) => Promise.resolve<string[]>([])));
+vi.mock('../repo/family-apart.js', () => ({ strangersOn: mockStrangers }));
+
 import {
   guardMachineRemoval,
   machineRemovePlacementError,
   reposPlacedOnMachine,
+  STRANGERS_LIMIT_MS,
 } from '../machine/machine-remove-guard.js';
 
 function repo(
@@ -132,4 +139,66 @@ describe('guardMachineRemoval', () => {
     const runs = machineRemovePlacementError('srv-1', ['web']).next?.options?.map((o) => o.run);
     expect(runs).toContain('rdc machine remove srv-1 --archive-repos');
   });
+});
+
+describe('a repository that lives there while the config has it elsewhere', () => {
+  beforeEach(() => {
+    mockWarn.mockReset();
+    mockListRepositories.mockResolvedValue([]);
+    mockStrangers.mockReset().mockResolvedValue(['shop:test']);
+    mockAi.mockReturnValue(false);
+  });
+
+  it('refuses, and a command names it with this machine', async () => {
+    const error = await guardMachineRemoval('r401b').catch((thrown: unknown) => thrown);
+    expect(error).toMatchObject({
+      exitCode: 12,
+      message: expect.stringContaining('strangers'),
+    });
+    const { next } = error as { next: { options: { run: string }[] } };
+    expect(next.options.map((one) => one.run)).toContain('rdc repo delete shop:test@r401b');
+  });
+
+  it('an AI is refused as well, and hears no command that deletes it or goes on without it', async () => {
+    mockAi.mockReturnValue(true);
+    const error = await guardMachineRemoval('r401b').catch((thrown: unknown) => thrown);
+    const { next } = error as { next: { options: { run: string }[] } };
+    expect(next.options.map((one) => one.run)).toEqual(['rdc config reconcile --dry-run']);
+  });
+
+  it('--force goes on and names it', async () => {
+    await guardMachineRemoval('r401b', true);
+    expect(mockWarn).toHaveBeenCalledWith(expect.stringMatching(/strangersForce.*shop:test/));
+  });
+
+  it('a machine that is gone for good can be removed, and says that it was not asked', async () => {
+    mockStrangers.mockRejectedValue(new Error('no route to host'));
+    await guardMachineRemoval('r401b');
+    expect(mockWarn).toHaveBeenCalledWith(expect.stringContaining('strangersUnknown'));
+  });
+
+  it('--force does not fail on a machine that gives no answer, and says what could not be checked', async () => {
+    mockStrangers.mockRejectedValue(new Error('no route to host'));
+    await expect(guardMachineRemoval('r401b', true)).resolves.toBeUndefined();
+    expect(mockWarn.mock.calls).toEqual([[expect.stringContaining('strangersUnknown')]]);
+  });
+
+  it.each([true, false])(
+    'waits 20 seconds at most for a machine that hangs (--force: %s)',
+    async (force) => {
+      vi.useFakeTimers();
+      try {
+        mockStrangers.mockReturnValue(new Promise(() => undefined));
+        let isDone = false;
+        const removal = guardMachineRemoval('r401b', force).then(() => (isDone = true));
+        await vi.advanceTimersByTimeAsync(STRANGERS_LIMIT_MS - 1);
+        expect([STRANGERS_LIMIT_MS, isDone]).toEqual([20_000, false]);
+        await vi.advanceTimersByTimeAsync(1);
+        await removal;
+        expect(mockWarn.mock.calls).toEqual([[expect.stringContaining('strangersUnknown')]]);
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
 });

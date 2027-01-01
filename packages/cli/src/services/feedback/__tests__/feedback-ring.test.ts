@@ -42,15 +42,11 @@ afterEach(() => {
 
 describe('redactArgv', () => {
   it('masks a sensitive option value in both spellings', () => {
-    expect(redactArgv(['subscription', 'login', '--token', SECRET])).toBe(
-      'subscription login --token <redacted>'
+    expect(redactArgv(['auth', 'login', '--token', SECRET])).toBe('auth login --token <redacted>');
+    expect(redactArgv(['auth', 'login', `--token=${SECRET}`])).toBe(
+      'auth login --token=<redacted>'
     );
-    expect(redactArgv(['subscription', 'login', `--token=${SECRET}`])).toBe(
-      'subscription login --token=<redacted>'
-    );
-    expect(redactArgv(['subscription', 'login', '-t', SECRET])).toBe(
-      'subscription login -t <redacted>'
-    );
+    expect(redactArgv(['auth', 'login', '-t', SECRET])).toBe('auth login -t <redacted>');
   });
 
   it('keeps an ordinary option value', () => {
@@ -68,22 +64,18 @@ describe('redactArgv', () => {
   });
 
   it('masks a sensitive value that follows a root option placed before the command', () => {
-    expect(redactArgv(['--config', 'work', 'subscription', 'login', '--token', SECRET])).toBe(
-      '--config work subscription login --token <redacted>'
+    expect(redactArgv(['--config', 'work', 'auth', 'login', '--token', SECRET])).toBe(
+      '--config work auth login --token <redacted>'
     );
-    expect(redactArgv(['-o', 'json', 'subscription', 'login', `--token=${SECRET}`])).toBe(
-      '-o json subscription login --token=<redacted>'
+    expect(redactArgv(['-o', 'json', 'auth', 'login', `--token=${SECRET}`])).toBe(
+      '-o json auth login --token=<redacted>'
     );
     expect(resolveCommandPath(['--config', 'work', 'config', 'init'])).toEqual(['config', 'init']);
   });
 
   it('masks an attached short option value and keeps an attached non-sensitive one', () => {
-    expect(redactArgv(['subscription', 'login', `-t${SECRET}`])).toBe(
-      'subscription login -t<redacted>'
-    );
-    expect(redactArgv(['subscription', 'login', `-t=${SECRET}`])).toBe(
-      'subscription login -t<redacted>'
-    );
+    expect(redactArgv(['auth', 'login', `-t${SECRET}`])).toBe('auth login -t<redacted>');
+    expect(redactArgv(['auth', 'login', `-t=${SECRET}`])).toBe('auth login -t<redacted>');
     expect(redactArgv(['config', 'init', '-qy'])).toBe('config init -qy');
   });
 
@@ -105,10 +97,7 @@ describe('redactArgv', () => {
   });
 
   it('resolves the longest command path', () => {
-    expect(resolveCommandPath(['subscription', '--debug', 'login', 'x'])).toEqual([
-      'subscription',
-      'login',
-    ]);
+    expect(resolveCommandPath(['auth', '--debug', 'login', 'x'])).toEqual(['auth', 'login']);
     expect(resolveCommandPath(['nonesuch'])).toEqual([]);
   });
 });
@@ -134,7 +123,7 @@ describe('recordCommand', () => {
 
   it('never writes a sensitive option value or a token in an error message', () => {
     recordCommand({
-      argv: ['subscription', 'login', '--token', SECRET],
+      argv: ['auth', 'login', '--token', SECRET],
       exitCode: 1,
       errorCode: 'AUTH_REQUIRED',
       errorMessage: `login failed for ${SECRET} password=hunter2hunter2`,
@@ -144,7 +133,7 @@ describe('recordCommand', () => {
     expect(bytes).not.toContain('hunter2');
     expect(bytes).toContain('<redacted>');
     const [entry] = readRing();
-    expect(entry.commandPath).toBe('subscription login');
+    expect(entry.commandPath).toBe('auth login');
     expect(entry.errorCode).toBe('AUTH_REQUIRED');
   });
 

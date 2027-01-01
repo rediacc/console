@@ -33,11 +33,14 @@ import { issueFreeRepoLicense, resolveLicenseAuthority } from '../account/free-l
 import { readRuntimeRepoLicenseStatuses, refreshRepoLicenseIdentity } from '../account/license.js';
 import { authorizeSubscriptionViaDeviceCode } from '../account/subscription-device-auth.js';
 import { configService } from '../config/config-resources.js';
+import { callFailed } from '../executor/busy.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import { machineConnections } from '../machine/machine-connection.js';
+import { assertManifestValues, manifestText } from './manifest-values.js';
+import { setsOfApp } from './sets-of-app.js';
 
 /** Labels every replicate-generated object carries, for enumerate + teardown. */
-const REPLICA_LABEL = `${WK_INFRA_DOMAIN}/replica-set`;
+export const REPLICA_LABEL = `${WK_INFRA_DOMAIN}/replica-set`;
 const INJECTED_LABEL = `${WK_INFRA_DOMAIN}/injected`;
 /** Node-label key prefix renet's kube_node_label stamps (distro/label.go). */
 const DS_NODE_LABEL_PREFIX = `${WK_INFRA_DOMAIN}/ds-`;
@@ -59,25 +62,37 @@ export function replicaSnapshotName(setName: string, suffix?: string): string {
 /**
  * A repo ref's k8s/datastore-safe stem. A repo key may carry a tag (`shop:test`),
  * but a k8s object name and a datastore fork tag both reject `:`.
+ *
+ * The map is not injective (`shop:test` and a literal `shop-test` share a stem).
+ * Uniqueness of the set and canary names derived from it is guaranteed at
+ * creation: `assertNoSlugCollision` (services/repo/repo-slug-collision.ts)
+ * refuses a new repo whose slug equals another repo's, in `repo create` and
+ * `repo fork`, so no two registered repos ever share a slug.
  */
 export function repoKeySlug(repoKey: string): string {
   return repoKey.replaceAll(':', '-');
 }
 
 /**
- * The managed replica set's name for a repo (spec §4.4): there is exactly ONE
- * set per repo, so the set is a property OF the repo rather than an
- * independently named object, and its name is DERIVED from the ref instead of
- * being passed in. For an untagged repo this is the same `<repo>-replicas` the
- * old `--set` flag defaulted to, so recorded state keys are unchanged.
+ * The name of a new replica set (spec §4.4). A repo gets ONE set, so the set is
+ * a property OF the repo and its name is DERIVED from the ref instead of being
+ * passed in. A recorded set is looked up with {@link replicaSetsOf}, never by
+ * this name alone: the same repo can be typed in two ways.
  */
 export function replicaSetNameFor(repoKey: string): string {
   return `${repoKeySlug(repoKey)}-replicas`;
 }
 
-/** The repo's managed replica set, or undefined when it has none. */
-export function getReplicaSetForRepo(repoKey: string): Promise<ReplicaSet | undefined> {
-  return getReplicaSet(replicaSetNameFor(repoKey));
+/** The label of a new replica set: an app has one set, and its GUID is its own in the whole cluster. The engine takes it by this ending. */
+export const labelOfApp = (repoGuid: string): string => `${repoGuid}-replicas`;
+
+/** The namespace a set was made in: the GUID of the app, and for a set of an earlier rdc, which has no label, the name of the app. */
+export const namespaceOfSet = (set: ReplicaSet): string =>
+  (set.label === undefined ? undefined : set.repoGuid) ?? set.repo;
+
+/** The replica sets of a repo with their names: one, or more when it was replicated under two of its names. */
+export async function replicaSetsOf(repoKey: string): Promise<[name: string, set: ReplicaSet][]> {
+  return setsOfApp(await listReplicaSets(), repoKey, replicaSetNameFor);
 }
 
 /**
@@ -133,7 +148,10 @@ export async function ensureForkLicense(
   machine: string,
   datastoreId: string
 ): Promise<void> {
-  const repo = await configService.getRepository(input.repo);
+  // By the id: the name of the set can mean another app by now.
+  const repo =
+    (await configService.listRepositories()).find((r) => r.config.repositoryGuid === input.repoGuid)
+      ?.config ?? (await configService.getRepository(input.repo));
   // A grand repo carries no grandGuid (unset or self-referential, see config/resource-state.ts), so it is its own grand and the repo guid is the right value.
   const grandGuid = repo?.grandGuid ?? input.repoGuid;
   const lease = await machineConnections.acquire(machine);
@@ -179,7 +197,7 @@ export async function ensureForkLicense(
     );
     if (!issued) {
       throw new Error(
-        `Cannot license replica fork "${forkName}" on ${machine}: the account did not issue a licence.`
+        `Cannot license replica fork "${forkName}" on ${machine}: the account did not issue a license.`
       );
     }
   } finally {
@@ -207,7 +225,8 @@ export async function dispatch(
 ): Promise<void> {
   const res = await getExecutor().execute({ functionName, machineName, params, debug });
   if (!res.success) {
-    throw new Error(
+    throw callFailed(
+      res,
       `Replica step "${functionName}" failed on ${machineName}: ${res.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`
     );
   }
@@ -246,18 +265,18 @@ function replicaTag(setName: string, i: number): string {
 
 /** The rendered spec inputs (resolved by the orchestrator from the cluster). */
 export interface ReplicaRenderInput {
-  /** Repo name = the k8s namespace + the workload/Service base name. */
+  /** The app's name: the base name of the Services. */
   repo: string;
   /**
-   * The repo's GUID, the on-datastore folder identity (#93: storage speaks
-   * GUID, k8s objects speak name). Only PATHS use it: the replica PV points
-   * into the fork mount at `mounts/volumes/<guid>/<pvc>`, mirroring what the
-   * parent's volumes-open/CSI produce (kubevolume.MountPath keyed by the renet
-   * repo identifier, which #83 made the GUID).
+   * The repo's GUID: the namespace of the app, and its folder on the datastore. The replica PV points into the fork mount at
+   * `mounts/volumes/<guid>/<pvc>`, where the parent's volumes are (kubevolume.MountPath). A PV has no namespace, so its name
+   * begins with the GUID.
    */
   repoGuid: string;
   /** The replica-set name (defaults to `<repo>-replicas`). */
   setName: string;
+  /** The label of the set (`labelOfApp`). */
+  label: string;
   /** The datastore the repo (and its replicas) live in. */
   datastore: string;
   /** The primary pod's app label selector value (the -rw Service targets it). */
@@ -291,45 +310,43 @@ export interface ReplicaPlacement {
  * orchestrator applies the returned YAML.
  */
 export function renderReplicaSet(input: ReplicaRenderInput): string {
-  const docs: string[] = [];
-  for (const r of input.replicas) {
-    docs.push(renderReplicaPV(input, r));
-  }
-  docs.push(renderReplicaStatefulSet(input));
-  docs.push(renderReadService(input));
-  docs.push(renderWriteService(input));
-  return docs.join('---\n');
+  assertManifestValues({ ...input, replicas: input.replicas.length });
+  return manifestText([
+    ...input.replicas.map((r) => replicaPV(input, r)),
+    replicaStatefulSet(input),
+    readService(input),
+    writeService(input),
+  ]);
+}
+
+function replicaLabels(input: ReplicaRenderInput): Record<string, string> {
+  return { [INJECTED_LABEL]: 'true', [REPLICA_LABEL]: input.label };
 }
 
 /** A `local` PV pinned (nodeAffinity) to the node holding this replica's fork. */
-function renderReplicaPV(input: ReplicaRenderInput, r: ReplicaPlacement): string {
-  const pvName = `${input.setName}-${r.index}-${input.pvc}`;
-  return `apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: ${pvName}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:
-  storageClassName: rediacc-ds-${input.datastore}
-  capacity: { storage: 1Gi }
-  accessModes: [ReadWriteOnce]
-  persistentVolumeReclaimPolicy: Retain
-  volumeMode: Filesystem
-  local:
-    path: ${r.mountPath}/mounts/volumes/${input.repoGuid}/${input.pvc}
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - key: ${r.datastoreLabel}
-              operator: In
-              values: ["true"]
-  claimRef:
-    namespace: ${input.repo}
-    name: ${input.pvc}-${input.setName}-${r.index - 1}
-`;
+function replicaPV(input: ReplicaRenderInput, r: ReplicaPlacement): object {
+  const onItsNode = { key: r.datastoreLabel, operator: 'In', values: ['true'] };
+  return {
+    apiVersion: 'v1',
+    kind: 'PersistentVolume',
+    metadata: {
+      name: `${input.repoGuid}-${input.setName}-${r.index}-${input.pvc}`,
+      labels: replicaLabels(input),
+    },
+    spec: {
+      storageClassName: `rediacc-ds-${input.datastore}`,
+      capacity: { storage: '1Gi' },
+      accessModes: ['ReadWriteOnce'],
+      persistentVolumeReclaimPolicy: 'Retain',
+      volumeMode: 'Filesystem',
+      local: { path: `${r.mountPath}/mounts/volumes/${input.repoGuid}/${input.pvc}` },
+      nodeAffinity: { required: { nodeSelectorTerms: [{ matchExpressions: [onItsNode] }] } },
+      claimRef: {
+        namespace: input.repoGuid,
+        name: `${input.pvc}-${input.setName}-${r.index - 1}`,
+      },
+    },
+  };
 }
 
 /**
@@ -337,91 +354,74 @@ spec:
  * anti-affinity, running the engine with REDIACC_ROLE=replica (so the app knows
  * it is a throwaway read copy). Each pod's PVC is pre-bound to its `local` PV.
  */
-function renderReplicaStatefulSet(input: ReplicaRenderInput): string {
-  return `apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: ${input.setName}
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:
-  serviceName: ${input.repo}-ro
-  replicas: ${input.replicas.length}
-  selector:
-    matchLabels:
-      ${REPLICA_LABEL}: ${input.setName}
-  template:
-    metadata:
-      labels:
-        ${REPLICA_LABEL}: ${input.setName}
-        app: ${input.setName}
-    spec:
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  ${REPLICA_LABEL}: ${input.setName}
-              topologyKey: kubernetes.io/hostname
-      containers:
-        - name: replica
-          image: ${input.image}
-          ports:
-            - containerPort: ${input.port}
-          env:
-            - { name: REDIACC_ROLE, value: replica }
-          volumeMounts:
-            - { name: ${input.pvc}, mountPath: /data }
-  volumeClaimTemplates:
-    - metadata:
-        name: ${input.pvc}
-        labels:
-          ${INJECTED_LABEL}: "true"
-          ${REPLICA_LABEL}: ${input.setName}
-      spec:
-        accessModes: [ReadWriteOnce]
-        storageClassName: rediacc-ds-${input.datastore}
-        resources:
-          requests:
-            storage: 1Gi
-`;
+function replicaStatefulSet(input: ReplicaRenderInput): object {
+  const own = { [REPLICA_LABEL]: input.label };
+  const onOtherNodes = {
+    labelSelector: { matchLabels: own },
+    topologyKey: 'kubernetes.io/hostname',
+  };
+  return {
+    apiVersion: 'apps/v1',
+    kind: 'StatefulSet',
+    metadata: { name: input.setName, namespace: input.repoGuid, labels: replicaLabels(input) },
+    spec: {
+      serviceName: `${input.repo}-ro`,
+      replicas: input.replicas.length,
+      selector: { matchLabels: own },
+      template: {
+        metadata: { labels: { ...own, app: input.setName } },
+        spec: {
+          affinity: {
+            podAntiAffinity: { requiredDuringSchedulingIgnoredDuringExecution: [onOtherNodes] },
+          },
+          containers: [
+            {
+              name: 'replica',
+              image: input.image,
+              ports: [{ containerPort: input.port }],
+              env: [{ name: 'REDIACC_ROLE', value: 'replica' }],
+              volumeMounts: [{ name: input.pvc, mountPath: '/data' }],
+            },
+          ],
+        },
+      },
+      volumeClaimTemplates: [
+        {
+          metadata: { name: input.pvc, labels: replicaLabels(input) },
+          spec: {
+            accessModes: ['ReadWriteOnce'],
+            storageClassName: `rediacc-ds-${input.datastore}`,
+            resources: { requests: { storage: '1Gi' } },
+          },
+        },
+      ],
+    },
+  };
 }
 
 /** `<repo>-ro` Service: load-balances reads across the replica pods (or headless). */
-function renderReadService(input: ReplicaRenderInput): string {
-  const clusterIP = input.headless ? '\n  clusterIP: None' : '';
-  return `apiVersion: v1
-kind: Service
-metadata:
-  name: ${input.repo}-ro
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:${clusterIP}
-  selector:
-    ${REPLICA_LABEL}: ${input.setName}
-  ports:
-    - { port: ${input.port}, targetPort: ${input.port} }
-`;
+function readService(input: ReplicaRenderInput): object {
+  return {
+    apiVersion: 'v1',
+    kind: 'Service',
+    metadata: { name: `${input.repo}-ro`, namespace: input.repoGuid, labels: replicaLabels(input) },
+    spec: {
+      ...(input.headless ? { clusterIP: 'None' } : {}),
+      selector: { [REPLICA_LABEL]: input.label },
+      ports: [{ port: input.port, targetPort: input.port }],
+    },
+  };
 }
 
 /** `<repo>-rw` Service: routes writes to the PRIMARY pod only. */
-function renderWriteService(input: ReplicaRenderInput): string {
-  return `apiVersion: v1
-kind: Service
-metadata:
-  name: ${input.repo}-rw
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:
-  selector:
-    app: ${input.primaryApp}
-  ports:
-    - { port: ${input.port}, targetPort: ${input.port} }
-`;
+function writeService(input: ReplicaRenderInput): object {
+  return {
+    apiVersion: 'v1',
+    kind: 'Service',
+    metadata: { name: `${input.repo}-rw`, namespace: input.repoGuid, labels: replicaLabels(input) },
+    spec: {
+      selector: { app: input.primaryApp },
+      ports: [{ port: input.port, targetPort: input.port }],
+    },
+  };
 }

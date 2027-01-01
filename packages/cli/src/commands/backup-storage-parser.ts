@@ -16,6 +16,28 @@ export interface VerifyVerdict {
   checkedCells?: number;
 }
 
+/** The last line of `stdout` with a JSON object that `isIt` takes. */
+function lastObject(
+  stdout: string | undefined,
+  isIt: (o: Record<string, unknown>) => boolean
+): object | undefined {
+  let found: object | undefined;
+  for (const line of (stdout ?? '').split('\n')) {
+    const start = line.indexOf('{');
+    if (start === -1) continue;
+    try {
+      const parsed: unknown = JSON.parse(line.slice(start));
+      if (parsed && typeof parsed === 'object' && isIt(parsed as Record<string, unknown>)) {
+        found = parsed;
+      }
+    } catch {
+      // Not JSON, or a partial line. Keep scanning; a stray log line must not
+      // hide a verdict that appears later in the buffer.
+    }
+  }
+  return found;
+}
+
 /**
  * Recover the verify verdict from the verb's captured stdout.
  *
@@ -26,22 +48,40 @@ export interface VerifyVerdict {
  * verification into a crash, and the caller falls back to the exit code.
  */
 export function parseVerifyVerdict(stdout: string | undefined): VerifyVerdict | undefined {
-  if (!stdout) return undefined;
-  let found: VerifyVerdict | undefined;
-  for (const line of stdout.split('\n')) {
-    const start = line.indexOf('{');
-    if (start === -1) continue;
-    try {
-      const parsed: unknown = JSON.parse(line.slice(start));
-      if (parsed && typeof parsed === 'object' && 'status' in parsed) {
-        found = parsed as VerifyVerdict;
-      }
-    } catch {
-      // Not JSON, or a partial line. Keep scanning; a stray log line must not
-      // hide a verdict that appears later in the buffer.
-    }
-  }
-  return found;
+  return lastObject(stdout, (o) => 'status' in o) as VerifyVerdict | undefined;
+}
+
+/** Every word that `renet backup snapshot` has for how a run ended. */
+const SNAPSHOT_ENDS: ReadonlySet<unknown> = new Set([
+  'stored',
+  'unchanged',
+  'skipped',
+  'planned',
+  'failed',
+  'stopped',
+  'hook-failed',
+  'quota-refused',
+  'identity-changed',
+  'deadline-exceeded',
+  'seed-started',
+]);
+
+/** What `renet backup snapshot` answers of a run, as far as every reader needs it. */
+export interface SnapshotEnd {
+  guid: string;
+  status: string;
+  snapshotId?: string;
+}
+
+/** The answer of a `backup snapshot`: the last line that is one. Undefined when the machine gave none, and then nothing is known of the run. */
+export function readSnapshotEnd(stdout: string | undefined): SnapshotEnd | undefined {
+  return lastObject(
+    stdout,
+    (o) =>
+      typeof o.guid === 'string' &&
+      SNAPSHOT_ENDS.has(o.status) &&
+      (o.status !== 'stored' || typeof o.snapshotId === 'string')
+  ) as SnapshotEnd | undefined;
 }
 
 /** One filesystem object as `renet backup browse` reports it. */
@@ -212,6 +252,12 @@ export interface CompareRecord {
   cellsRoot?: string;
   anchorCellsRoot?: string;
   differingCells?: number[];
+  /** What the copy was held to: the source's anchor file, or the inventory of the snapshot it was restored from (the anchor moved past it). Absent from an older renet, which only holds to the anchor. */
+  heldTo?: 'anchor' | 'snapshot';
+  /** The snapshot the verdict is about: the anchor's, or on the snapshot path the restored one. */
+  snapshotId?: string;
+  /** The restored snapshot's inventory root, set on the snapshot path; `cellsRoot` equals it for an identical copy. */
+  snapshotCellsRoot?: string;
 }
 
 /** The object a candidate line parses to, or undefined for anything else (a partial line, a scalar). */

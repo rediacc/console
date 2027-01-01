@@ -13,17 +13,18 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
+import { sayRepoRepair } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
-import { isRenetFlagUnsupported } from '../services/executor/job-client.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import type { OutputFormat } from '../types/index.js';
-import { getOutputFormat, handleError } from '../utils/errors.js';
+import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
-import { inMaintenanceWindow } from './machine/repair.js';
+import { errorTextForReader } from '../utils/text-for-ai.js';
+import { inMaintenanceWindow } from './machine/maintenance-window.js';
 import {
   REPO_HEALTH_LEVEL_EXIT,
   type RepoHealthLevel,
@@ -194,14 +195,9 @@ function readReport(stdout: string | undefined): RepoRepairReport {
   return report as RepoRepairReport;
 }
 
-/** The message of a failed renet call: an older renet is named as such. */
-function renetFailure(result: ExecuteResult, machine: string): string {
-  const text = `${result.stderr ?? ''}\n${result.stdout ?? ''}`;
-  if (isRenetFlagUnsupported(text) || /unknown command "repair"/.test(text)) {
-    return t('commands.repo.repair.unsupported', { machine });
-  }
-  return result.error ?? t('commands.repo.repair.renetFailed');
-}
+/** The message of a failed renet call. No line of it is searched: repair() of the app writes among them. */
+const renetFailure = ({ error }: ExecuteResult): string =>
+  error ?? t('commands.repo.repair.renetFailed');
 
 /** The machine side of `repo repair` for one repository: every call an attached probe. */
 function repoRepairDeps(
@@ -218,7 +214,7 @@ function repoRepairDeps(
       captureOutput: true,
       probe: true,
     });
-    if (!result.success) throw new Error(renetFailure(result, target.machineName));
+    if (!result.success) throw new Error(renetFailure(result));
     return result;
   };
   return {
@@ -252,9 +248,22 @@ async function repairRepo(
   const machine = config.machines[machineName] as { maintenanceWindow?: string } | undefined;
   const inWindow = inMaintenanceWindow(machine?.maintenanceWindow, new Date());
   const deps = repoRepairDeps({ repoKey, machineName, datastore }, options.debug);
+  const starts = options.dryRun
+    ? 'commands.repo.repair.startsDryRun'
+    : 'commands.repo.repair.starts';
+  outputService.info(t(starts, { name }));
   const outcome = await runRepoRepair(options, inWindow, deps);
+  // Set before the print, so the JSON envelope of a failed repair says success:false.
+  sayRepoRepair(outcome.exitCode, outcome.report);
   printOutcome(outcome, name, getOutputFormat());
-  if (outcome.exitCode !== 0) setExitCode(outcome.exitCode);
+}
+
+/** The JSON answer of a run that ended with an error. A wrong ref keeps the name of the exit code; anything else is a failed repair. */
+function printNotRepaired(ref: string, error: unknown): void {
+  const message = errorTextForReader(error instanceof Error ? error.message : String(error));
+  if (error instanceof ValidationError) setExitCode(2);
+  else outputService.repairFailed(2, message);
+  outputService.print({ repository: ref, error: message, exitCode: 2 }, 'json');
 }
 
 export function registerRepoRepairCommand(repo: Command): void {
@@ -273,9 +282,7 @@ export function registerRepoRepairCommand(repo: Command): void {
         await repairRepo(ref, options);
       } catch (error) {
         if (getOutputFormat() === 'json') {
-          const message = error instanceof Error ? error.message : String(error);
-          outputService.print({ repository: ref, error: message, exitCode: 2 }, 'json');
-          setExitCode(2);
+          printNotRepaired(ref, error);
           return;
         }
         handleError(error);

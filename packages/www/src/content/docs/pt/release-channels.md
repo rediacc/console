@@ -1,6 +1,6 @@
 ---
-title: "Canais de Versão"
-description: "Como o Edge e o Stable diferem, e qual canal executar."
+title: "Canais de Lançamento"
+description: "Em que diferem o Edge e o Stable, e qual o canal a usar."
 category: "Concepts"
 tags:
   - cli
@@ -8,70 +8,53 @@ tags:
 subcategory: platform
 order: 2
 language: pt
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "ae269d80d87b7991"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-O Rediacc distribui as atualizações da CLI através de dois canais: **Stable** e **Edge**. Ambos ligam-se ao mesmo produto, por isso a conta, o plano e os limites são idênticos em qualquer um deles. Os canais só diferem na rapidez com que uma versão chega até si.
+O Rediacc distribui as atualizações da CLI por dois canais, **Stable** e **Edge**. Ambos se ligam ao mesmo produto, pelo que uma conta, o seu plano e os seus limites são idênticos em qualquer um. Os canais diferem apenas na rapidez com que uma versão chega a uma instalação.
 
-## Canal Stable
-
-O Stable é o canal predefinido. Uma versão só chega a ele depois de ter estado no Edge durante 7 dias sem problemas reportados.
-
-- Recomendado quando prefere uma cadência de atualização conservadora
-- Implementado após 7 dias de testes no Edge
-- Correções críticas podem ser enviadas diretamente quando necessário
-
-## Canal Edge
-
-O Edge recebe cada alteração no momento em que é integrada no ramo principal. É a versão em produção do software, implementada de forma contínua.
-
-- Lançado a cada integração no ramo principal
-- As mesmas contas, planos e limites do Stable
-- Ideal para experimentar as novidades mais cedo
-
-## Um produto, dois canais
-
-A sua conta vive na sua região de dados, em `eu.rediacc.cloud`, `us.rediacc.cloud` ou `asia.rediacc.cloud`, seja qual for o canal que utilize. Mudar de canal nunca afeta a conta, os dados nem a subscrição. Para as regiões, consulte [Regiões de Dados](/pt/docs/data-regions).
-
-## Comparação
+## Comparar os canais
 
 | | Stable | Edge |
 |---|---|---|
-| **Cadência de implementação** | Após maturação de 7 dias | A cada integração no ramo principal |
-| **Estabilidade** | Testado durante 7 dias | Produção, implementado continuamente |
-| **Planos e limites** | Iguais | Iguais |
-| **Conta e dados** | Partilhados | Partilhados |
-| **Ideal para** | Produção, cargas de trabalho pagas | Acesso antecipado, avaliação |
+| **Cadência de implementação** | Após 7 dias de soak no Edge | Cada merge no main |
+| **Ideal para** | Produção e cargas de trabalho pagas | Acesso antecipado e avaliação |
+| **Contrapartida** | As funcionalidades mais recentes chegam até 7 dias depois | Código mais recente e menos testado |
+| **Planos, limites, conta e dados** | Iguais | Iguais |
 
-## Como Funcionam as Promoções
+O Edge é o predefinido: os scripts de instalação e o `rdc update` usam-no a menos que se escolha um canal ou já exista um guardado na configuração. A produção e as cargas de trabalho pagas escolhem o Stable. As correções críticas podem ser lançadas no Stable sem esperar pelo soak.
 
-1. Cada integração no ramo principal é implementada imediatamente no Edge.
-2. Após 7 dias sem problemas, o Edge é promovido automaticamente para Stable.
-3. Correções críticas podem ser enviadas para ambos os canais simultaneamente.
+## Como funciona a promoção
 
-Portanto, o Stable atrasa o Edge no máximo 7 dias. A janela de maturação deteta regressões no Edge antes de chegarem ao Stable.
+1. Cada merge no main é lançado de imediato no Edge.
+2. Após 7 dias no Edge, a versão é promovida para o Stable.
+3. Uma correção crítica pode ir para ambos os canais ao mesmo tempo.
 
-## Qual Canal Devo Escolher?
+O Stable fica, por isso, atrás do Edge no máximo 7 dias, e o soak apanha as regressões antes de chegarem a ele.
 
-**Escolha Stable se:**
-- Prefere uma cadência de atualização conservadora com uma janela de maturação de 7 dias
-- Prefere máxima fiabilidade em detrimento das funcionalidades mais recentes
+## Um produto, dois canais
 
-**Escolha Edge se:**
-- Quer experimentar novas funcionalidades mais cedo
-- Está a avaliar a plataforma
-- Está confortável com código mais recente e menos testado
+Uma conta vive na sua região de dados (`eu.rediacc.cloud`, `us.rediacc.cloud` ou `asia.rediacc.cloud`), qualquer que seja o canal em uso. Mudar de canal nunca toca na conta, nos seus dados nem na subscrição. Consulte [Regiões de Dados](/pt/docs/data-regions).
 
-## Instalação
+## Mudar de canal
 
-Consulte [Instalação](/pt/docs/installation) para os comandos de instalação, configuração de gestor de pacotes e etiquetas Docker para cada canal.
-
-## Gestão do Canal do CLI
-
-O CLI utiliza o canal que configurou na instalação. Para mudar:
+A CLI usa o canal escolhido na instalação. Os comandos de instalação, a configuração dos gestores de pacotes e as etiquetas Docker por canal estão em [Instalação](/pt/docs/installation). Para mudar uma CLI instalada:
 
 ```bash
-rdc update --channel edge      # Mudar para Edge
-rdc update --channel stable    # Mudar para Stable
+rdc update --channel edge
+rdc update --channel stable
 ```
+
+## Política de versões
+
+O administrador root de uma implementação define as versões de cliente mais antigas que o serviço aceita em **/account/admin/version-policy**, para que uma versão possa ser retirada sem esperar que todas as instalações se atualizem. Cada tipo de cliente (CLI, desktop e web) tem a sua própria linha.
+
+1. **Adicionar** com o nome do tipo de cliente, junto a **Adicionar política para:**, abre uma nova linha para um tipo de cliente que não tem nenhuma.
+2. **Edit** define a **Min Version**, abaixo da qual o serviço recusa o cliente, e a **Warn Version**, abaixo da qual o cliente é avisado para atualizar.
+3. **Guardar**, ou **Adicionar** numa linha nova, regista a alteração com a hora e o administrador que a fez.
+
+## Relacionado
+
+- [Instalação](/pt/docs/installation)
+- [Regiões de Dados](/pt/docs/data-regions)

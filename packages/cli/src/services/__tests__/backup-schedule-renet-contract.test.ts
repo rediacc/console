@@ -26,6 +26,7 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { computeDesiredUnits } from '../backup/backup-schedule-reconcile.js';
 import { machineUnitSpecs, type ScheduledStrategy } from '../backup/backup-schedule-targets.js';
+import { HAND_ON_THE_TERM, isolateCommands } from '../backup/backup-schedule-unit-generator.js';
 import { bandwidthToBytesPerSecond } from '../backup/backup-strategy-validate.js';
 
 const RENET_CMD_DIR = path.resolve(
@@ -41,14 +42,7 @@ type Subcommand = keyof typeof SUBCOMMANDS;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type FlagType =
-  | 'String'
-  | 'StringArray'
-  | 'StringSlice'
-  | 'Bool'
-  | 'Int'
-  | 'Int64'
-  | 'Duration'
-  | 'Rate';
+  'String' | 'StringArray' | 'StringSlice' | 'Bool' | 'Int' | 'Int64' | 'Duration' | 'Rate';
 
 interface SnapshotFlagSet {
   flags: Map<string, FlagType>;
@@ -175,11 +169,11 @@ function argvProblems(execStart: string, sets: FlagSets): string[] {
   const set = sets[sub];
   const problems: string[] = [];
   for (let i = 3; i < tokens.length; ) {
-    // The report's --reason is one single-quoted word, which systemd and the shell read as one argument.
-    if (tokens[i] === '--reason') {
+    // The report's --detail is one single-quoted word, which systemd and the shell read as one argument.
+    if (tokens[i] === '--detail') {
       const quoted = tokens.slice(i + 1).join(' ');
       if (!/^'[^']*'$/.test(quoted)) {
-        problems.push(`--reason must be one quoted argument, got ${quoted}`);
+        problems.push(`--detail must be one quoted argument, got ${quoted}`);
       }
       break;
     }
@@ -264,13 +258,19 @@ const MATRIX: Record<string, ScheduledStrategy> = {
     schedule: '0 3 * * *',
     destinations: [hosted, { kind: 'hosted-service', name: 'offsite', target: 'offsite' }],
   },
+  // The same in a cold unit, whose shell hands the stop signal on.
+  twoDestinationsCold: {
+    schedule: '0 3 * * *',
+    destinations: [hosted, { kind: 'hosted-service', name: 'offsite', target: 'offsite' }],
+    mode: 'cold',
+  },
 };
 
 const RENET_PATH = '/usr/lib/rediacc/renet/current/renet';
 
 /**
- * The renet commands of one ExecStart. A unit with several destinations runs them in one isolating `sh -c`
- * (isolateCommands: `rc=0; <cmd> || rc=1; ... exit $$rc`), and each command inside must parse like a bare one. Any
+ * The renet commands of one ExecStart. A unit with a verify or several destinations runs them in one isolating `sh -c`
+ * (isolateCommands: `rc=0; run <cmd> ; ... exit $$rc`, behind HAND_ON_THE_TERM, with the verify in braces as the last one), and each command inside must parse like a bare one. Any
  * other ExecStart must be a bare renet command, so a wrapper of another shape (double quotes, bash, env) throws
  * rather than hiding its commands from this contract.
  */
@@ -282,17 +282,24 @@ function renetCommandsOf(execStart: string): string[] {
     assertBareRenetCommand(execStart);
     return [execStart];
   }
-  const parts = wrapper[1].split('; ');
+  const parts = wrapper[1]
+    .slice(HAND_ON_THE_TERM.length + 1)
+    .replace(
+      /\[ -n "\$\$t" \] \|\| \{ s=\$\$rc; r=22; (run [^;]* ;) \[ "\$\$t\/\$\$r" != 1\/22 \] \|\| rc=\$\$s; \}; /,
+      '$1 '
+    )
+    .split('; ');
   const commands = parts.slice(1, -1);
   if (
+    !wrapper[1].startsWith(`${HAND_ON_THE_TERM} `) ||
     parts[0] !== 'rc=0' ||
     parts.at(-1) !== 'exit $$rc' ||
     commands.length < 2 ||
-    !commands.every((c) => c.endsWith(' || rc=1'))
+    !commands.every((c) => c.startsWith('run ') && c.endsWith(' '))
   ) {
     throw new Error(`unrecognized isolating wrapper: ${execStart}`);
   }
-  const bare = commands.map((c) => c.slice(0, -' || rc=1'.length));
+  const bare = commands.map((c) => c.slice('run '.length, -1));
   // A command inside the wrapper is held to the same shape as a bare one: a redirection or substitution there would change a stream or hide a command from the flag check just the same.
   for (const c of bare) assertBareRenetCommand(c);
   return bare;
@@ -351,7 +358,8 @@ describe('scheduled ExecStart lines parse against renet backup snapshot (G9)', (
     expect(set.verify.flags.get('read-bwlimit')).toBe('Rate');
     expect(set.verify.guidOnly.has('exclude-repo')).toBe(true);
     expect(set.report.flags.get('kind')).toBe('String');
-    expect(set.report.flags.get('reason')).toBe('String');
+    expect(set.report.flags.get('reason-code')).toBe('String');
+    expect(set.report.flags.get('detail')).toBe('String');
     expect(set.report.guidOnly.has('exclude-repo')).toBe(true);
   });
 
@@ -378,8 +386,8 @@ describe('scheduled ExecStart lines parse against renet backup snapshot (G9)', (
     expect(argvProblems('/r backup snapshot --expected-interval soon', set)).toEqual([
       'invalid argument "soon" for --expected-interval: not a duration',
     ]);
-    expect(argvProblems('/r backup report --reason unquoted words', set)).toEqual([
-      '--reason must be one quoted argument, got unquoted words',
+    expect(argvProblems('/r backup report --detail unquoted words', set)).toEqual([
+      '--detail must be one quoted argument, got unquoted words',
     ]);
   });
 
@@ -440,7 +448,7 @@ describe('scheduled ExecStart lines parse against renet backup snapshot (G9)', (
 
   it('a redirection or substitution inside the isolating wrapper is refused (control)', () => {
     const ok = `${RENET_PATH} backup snapshot --datastore /d`;
-    const wrap = (a: string) => `/bin/sh -c 'rc=0; ${a} || rc=1; ${ok} || rc=1; exit $$rc'`;
+    const wrap = (a: string) => isolateCommands([a, ok])[0];
     expect(renetCommandsOf(wrap(ok))).toHaveLength(2);
     for (const bad of ['> /tmp/x', '< /tmp/x', '$(id)', '`id`', '&& evil']) {
       expect(() => renetCommandsOf(wrap(`${ok} ${bad}`))).toThrow(/unrecognized ExecStart/);

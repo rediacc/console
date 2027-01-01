@@ -1,6 +1,6 @@
 ---
 title: "Release-Kanäle"
-description: "Was Edge und Stable unterscheidet und welchen Kanal man nutzen sollte."
+description: "Wie sich Edge und Stable unterscheiden und welchen Kanal man betreiben sollte."
 category: "Concepts"
 tags:
   - cli
@@ -8,70 +8,53 @@ tags:
 subcategory: platform
 order: 2
 language: de
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "ae269d80d87b7991"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc liefert CLI-Updates über zwei Kanäle: **Stable** und **Edge**. Beide nutzen dasselbe Produkt, daher sind Konto, Plan und Limits auf beiden Kanälen identisch. Die Kanäle unterscheiden sich nur darin, wie früh ein Release bei Ihnen ankommt.
+Rediacc liefert CLI-Updates über zwei Kanäle aus, **Stable** und **Edge**. Beide verbinden sich mit demselben Produkt, sodass ein Konto, sein Tarif und seine Limits auf beiden identisch sind. Die Kanäle unterscheiden sich nur darin, wie schnell ein Release eine Installation erreicht.
 
-## Stable-Kanal
-
-Stable ist der Standard. Ein Release erreicht ihn nur, nachdem er 7 Tage auf Edge ohne gemeldete Probleme verbracht hat.
-
-- Empfohlen, wenn Sie eine konservative Update-Kadenz bevorzugen
-- Nach 7 Testtagen auf Edge bereitgestellt
-- Kritische Hotfixes können direkt verteilt werden
-
-## Edge-Kanal
-
-Edge nimmt jede Änderung in dem Moment auf, in dem sie in den Hauptzweig eingeführt wird. Es ist die Live-Version der Software, die kontinuierlich bereitgestellt wird.
-
-- Bei jedem Merge in main veröffentlicht
-- Dieselben Konten, Pläne und Limits wie bei Stable
-- Ideal, um neue Funktionen früh auszuprobieren
-
-## Ein Produkt, zwei Kanäle
-
-Ihr Konto liegt in Ihrer Datenregion auf `eu.rediacc.cloud`, `us.rediacc.cloud` oder `asia.rediacc.cloud`, unabhängig vom Kanal. Ein Kanalwechsel berührt weder Konto noch Daten oder Abonnement. Mehr zu den Regionen finden Sie unter [Datenregionen](/de/docs/data-regions).
-
-## Vergleich
+## Die Kanäle vergleichen
 
 | | Stable | Edge |
 |---|---|---|
-| **Bereitstellungsrhythmus** | Nach 7-tägiger Einlaufphase | Bei jedem Merge in main |
-| **Stabilität** | 7 Tage getestet | Neuester Code, weniger Einlaufzeit |
-| **Pläne und Limits** | Gleich | Gleich |
-| **Konto und Daten** | Gemeinsam | Gemeinsam |
-| **Geeignet für** | Produktion, kostenpflichtige Workloads | Early Access, Evaluierung |
+| **Deployment-Takt** | Nach 7 Tagen Soak auf Edge | Bei jedem Merge in main |
+| **Geeignet für** | Produktion und kostenpflichtige Workloads | Frühen Zugang und Evaluierung |
+| **Abwägung** | Die neuesten Funktionen kommen bis zu 7 Tage später | Neuerer, weniger getesteter Code |
+| **Tarife, Limits, Konto und Daten** | Gleich | Gleich |
 
-## Wie Förderungen funktionieren
+Edge ist der Standard: Die Installationsskripte und `rdc update` nutzen ihn, sofern kein Kanal gewählt oder bereits in der Config gespeichert ist. Produktion und kostenpflichtige Workloads wählen Stable. Kritische Hotfixes können ohne Soak nach Stable ausgeliefert werden.
 
-1. Jeder Merge in den Hauptzweig wird sofort auf Edge bereitgestellt.
-2. Nach 7 Tagen ohne Probleme wird Edge automatisch auf Stable gefördert.
-3. Kritische Hotfixes können gleichzeitig auf beide Kanäle verteilt werden.
+## Wie die Beförderung funktioniert
 
-Stable liegt also höchstens 7 Tage hinter Edge. Das Einlauffenster erkennt Regressionen auf Edge, bevor sie Stable erreichen.
+1. Jeder Merge in main wird sofort nach Edge ausgeliefert.
+2. Nach 7 Tagen auf Edge wird das Release nach Stable befördert.
+3. Ein kritischer Hotfix kann gleichzeitig in beide Kanäle gehen.
 
-## Welchen Kanal wählen?
+Stable hinkt Edge daher höchstens 7 Tage hinterher, und der Soak fängt Regressionen ab, bevor sie Stable erreichen.
 
-**Stable wählen, wenn:**
-- eine konservative Update-Kadenz mit 7-tägigem Einlauffenster bevorzugt wird
-- Maximale Zuverlässigkeit gegenüber neuesten Funktionen bevorzugt wird
+## Ein Produkt, zwei Kanäle
 
-**Edge wählen, wenn:**
-- Neue Funktionen frühzeitig ausprobiert werden sollen
-- Die Plattform evaluiert wird
-- Neuerer, weniger getesteter Code akzeptabel ist
+Ein Konto liegt in seiner Datenregion (`eu.rediacc.cloud`, `us.rediacc.cloud` oder `asia.rediacc.cloud`), egal welcher Kanal läuft. Ein Kanalwechsel berührt nie das Konto, seine Daten oder sein Abonnement. Siehe [Datenregionen](/de/docs/data-regions).
 
-## Installation
+## Kanäle wechseln
 
-Die Installationsbefehle, Paketverwaltungskonfiguration und Docker-Tags für jeden Kanal finden sich unter [Installation](/de/docs/installation).
-
-## CLI-Kanalverwaltung
-
-Die CLI verwendet den Kanal, den Sie bei der Installation konfiguriert haben. So wechseln Sie:
+Die CLI nutzt den bei der Installation gewählten Kanal. Installationsbefehle, die Einrichtung der Paketmanager und Docker-Tags pro Kanal stehen unter [Installation](/de/docs/installation). So wechseln Sie eine installierte CLI:
 
 ```bash
-rdc update --channel edge      # Zu Edge wechseln
-rdc update --channel stable    # Zu Stable wechseln
+rdc update --channel edge
+rdc update --channel stable
 ```
+
+## Versionsrichtlinie
+
+Der Root-Administrator einer Bereitstellung legt unter **/account/admin/version-policy** die ältesten Client-Versionen fest, die der Dienst akzeptiert, sodass sich ein Release außer Dienst stellen lässt, ohne zu warten, bis jede Installation aktualisiert hat. Jeder Client-Typ (CLI, Desktop und Web) hat eine eigene Zeile.
+
+1. **Hinzufügen** mit dem Namen des Client-Typs neben **Richtlinie hinzufügen für:** öffnet eine neue Zeile für einen Client-Typ, der keine hat.
+2. **Edit** setzt die **Min Version**, unterhalb derer der Dienst den Client ablehnt, und die **Warn Version**, unterhalb derer der Client zum Update aufgefordert wird.
+3. **Speichern**, oder **Hinzufügen** in einer neuen Zeile, hält die Änderung mit der Zeit und dem Administrator fest, der sie vorgenommen hat.
+
+## Verwandte Themen
+
+- [Installation](/de/docs/installation)
+- [Datenregionen](/de/docs/data-regions)

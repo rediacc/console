@@ -61,6 +61,7 @@ import {
   withFixture,
 } from '../../eslint-rules/__tests__/harness.js';
 import { REPO_ROOT, RULES_DIR } from '../../eslint-rules/lib/paths.js';
+import { summarizeControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 
 const GREEN = '[32m';
@@ -190,29 +191,26 @@ async function selftest(): Promise<number> {
     invalid: [],
   });
 
-  const problems: string[] = [];
-  if (missedReport.failures.length === 0) {
-    problems.push('CONTROL FAILED: a demanded-but-absent error was not reported as a failure.');
-  }
-  if (falseAlarm.failures.length === 0) {
-    problems.push('CONTROL FAILED: an unexpected error on a "valid" case was not reported.');
-  }
-
   // And the corpus must not be empty, or the two controls above are the only thing this file ever proves.
   const specs = specFiles();
-  if (specs.length === 0) {
-    problems.push(`CONTROL FAILED: no ${SPEC_SUFFIX} files found in ${SPEC_DIR}.`);
-  }
-
-  if (problems.length > 0) {
-    for (const p of problems) console.error(`${RED}${p}${NC}`);
-    return 1;
-  }
-  console.log(
-    `${GREEN}✓${NC} lint rule units selftest: the harness reports both a missing error ` +
-      `and an unexpected one; ${specs.length} spec file(s) present`
-  );
-  return 0;
+  const rc = summarizeControls([
+    {
+      name: 'a demanded-but-absent error is reported as a failure',
+      ok: missedReport.failures.length > 0,
+      detail: 'CONTROL FAILED: a demanded-but-absent error was not reported as a failure.',
+    },
+    {
+      name: 'an unexpected error on a "valid" case is reported as a failure',
+      ok: falseAlarm.failures.length > 0,
+      detail: 'CONTROL FAILED: an unexpected error on a "valid" case was not reported.',
+    },
+    {
+      name: `${specs.length} spec file(s) present`,
+      ok: specs.length > 0,
+      detail: `CONTROL FAILED: no ${SPEC_SUFFIX} files found in ${SPEC_DIR}.`,
+    },
+  ]);
+  return rc;
 }
 
 async function main(): Promise<number> {

@@ -1,6 +1,6 @@
 """How the devbox gets its Bitwarden Secrets Manager token, driven for real.
 
-Two halves. `.devcontainer/devbox-bws.sh` is the login-shell hook bound to `/etc/profile.d/zz-devbox-bws.sh`: it reads `BWS_ACCESS_TOKEN` from the token-only file `/home/vscode/.config/rediacc/bws-access-token` at shell start. `private/account/.env`, which it once fell back to, is retired (agent/plans/PLAN-account-env-to-bws.md T18), and a test below plants one to prove it is never read. `core.devbox` binds the hook (`devbox_script_binds`) and recreates a container created before the bind existed (`devbox_missing_binds`, read by `devbox_up`), because a bind only ever comes from `docker run`.
+Two halves. `.devcontainer/devbox-bws.sh` is the login-shell hook bound to `/etc/profile.d/zz-devbox-bws.sh`: it reads `BWS_ACCESS_TOKEN` from the token-only file `/home/vscode/.config/rediacc/bws-release-token` at shell start. `private/account/.env`, which it once fell back to, is retired (agent/plans/PLAN-account-env-to-bws.md T18), and a test below plants one to prove it is never read. `core.devbox` binds the hook (`devbox_script_binds`) and recreates a container created before the bind existed (`devbox_missing_binds`, read by `devbox_up`), because a bind only ever comes from `docker run`.
 
 The hook is run under BOTH dash and bash: /etc/profile is read by `sh -l` as well, and a bashism would break every such login. The token in every fixture is a fake; the assertions that matter are that the value reaches the environment and that no stream ever carries it, including an xtrace.
 
@@ -16,7 +16,7 @@ import subprocess
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.core import devbox
+from rediacc_ci.core import bao_env, bws_env, devbox
 
 HOOK = paths.from_root(".devcontainer", "devbox-bws.sh")
 DEST = "/etc/profile.d/zz-devbox-bws.sh"
@@ -26,7 +26,7 @@ SHELLS = [s for s in ("dash", "bash") if shutil.which(s)]
 
 
 def token(tmp_path, content: str):
-    path = tmp_path / "bws-access-token"
+    path = tmp_path / "bws-release-token"
     path.write_text(content, encoding="utf-8")
     return path
 
@@ -132,14 +132,69 @@ def _box(
 
 def test_the_default_token_path_is_the_read_only_home_bind() -> None:
     hook = HOOK.read_text(encoding="utf-8")
-    assert "${DEVBOX_BWS_TOKEN_FILE:-/home/vscode/.config/rediacc/bws-access-token}" in hook
+    assert "${DEVBOX_BWS_TOKEN_FILE:-/home/vscode/.config/rediacc/bws-release-token}" in hook
     box, out = _box()
     assert box.invoke("devbox_home_binds") == 0
     lines = out.getvalue().decode().split()
     # The FILE is bound read-only, and AFTER the read-write directory bind it sits in, so the
     # rdc CLI's state stays writable while the root credential does not.
-    assert ".config/rediacc/bws-access-token:ro" in lines
-    assert lines.index(".config/rediacc:") < lines.index(".config/rediacc/bws-access-token:ro")
+    assert ".config/rediacc/bws-release-token:ro" in lines
+    assert lines.index(".config/rediacc:") < lines.index(".config/rediacc/bws-release-token:ro")
+
+
+@pytest.mark.parametrize("kind", ["release", "admin"])
+def test_the_openbao_tokens_a_profile_reads_with_are_bound_read_only_once_they_exist(
+    tmp_path, kind: str
+) -> None:
+    relative = ".config/rediacc/" + bao_env.TOKEN_FILES[kind]
+    assert devbox.HOME_BINDS.index(".config/rediacc:") < devbox.HOME_BINDS.index(relative + ":ro")
+    box, out = _box({"PATH": "/usr/bin:/bin", "HOME": str(tmp_path)})
+    source, dest = str(tmp_path / relative), devbox.DEVBOX_CONTAINER_HOME + "/" + relative
+    assert box.invoke("_devbox_bind_if_present", [source, dest, "ro"]) == 0
+    assert out.getvalue() == b""
+    (tmp_path / relative).parent.mkdir(parents=True)
+    (tmp_path / relative).write_text("x\n", encoding="utf-8")
+    assert box.invoke("_devbox_bind_if_present", [source, dest, "ro"]) == 0
+    assert out.getvalue().decode().split() == ["-v", "%s:%s:ro" % (source, dest)]
+
+
+def test_the_flags_of_the_container_carry_the_openbao_tokens_read_only(tmp_path) -> None:
+    config = tmp_path / ".config" / "rediacc"
+    config.mkdir(parents=True)
+    for kind in ("release", "admin"):
+        (config / bao_env.TOKEN_FILES[kind]).write_text("x\n", encoding="utf-8")
+    box, _out = _box({"PATH": "/usr/bin:/bin", "HOME": str(tmp_path)})
+    flags = box.home_bind_flags()
+    into = devbox.DEVBOX_CONTAINER_HOME + "/.config/rediacc"
+    # The read-only file binds come after the directory bind they sit in, else that one covers them.
+    folder = next(i for i, f in enumerate(flags) if f.startswith("%s:%s" % (config, into)))
+    for kind in ("release", "admin"):
+        name = bao_env.TOKEN_FILES[kind]
+        at = flags.index("%s/%s:%s/%s:ro" % (config, name, into, name))
+        assert flags[at - 1] == "-v"
+        assert at > folder
+    assert not [f for f in flags if bao_env.TOKEN_FILES["pr"] in f]
+
+
+def test_a_command_in_the_devbox_reads_the_store_its_caller_chose(monkeypatch) -> None:
+    ran: list[list[str]] = []
+
+    def run(argv, **_kw):
+        ran.append(list(argv))
+        return 0, ""
+
+    for chosen in ({}, {bws_env.STORE_OVERRIDE_ENV: "openbao"}):
+        box, _out = _box({"PATH": "/usr/bin:/bin", "HOME": "/nowhere", **chosen})
+        monkeypatch.setattr(
+            box, "sub", lambda what, *_a: (0, "docker" if what.__name__ == "docker" else "cid")
+        )
+        monkeypatch.setattr(box, "cond", lambda *_a: 0)
+        monkeypatch.setattr(box, "run", run)
+        assert box.exec("true") == 0
+    # By name alone: docker takes the value from its own environment.
+    assert bws_env.STORE_OVERRIDE_ENV not in ran[0]
+    at = ran[1].index(bws_env.STORE_OVERRIDE_ENV)
+    assert ran[1][at - 1] == "-e"
 
 
 def script_binds() -> list[tuple[str, ...]]:
@@ -205,11 +260,11 @@ def test_a_home_bind_counts_only_once_its_host_source_exists(tmp_path) -> None:
     home.mkdir()
     assert missing(tmp_path, every, home=home) == []
     (home / ".config" / "rediacc").mkdir(parents=True)
-    (home / ".config" / "rediacc" / "bws-access-token").write_text("x\n", encoding="utf-8")
+    (home / ".config" / "rediacc" / "bws-release-token").write_text("x\n", encoding="utf-8")
     assert missing(tmp_path, every, home=home) == [
         "/home/vscode/.config/rediacc",
-        "/home/vscode/.config/rediacc/bws-access-token",
+        "/home/vscode/.config/rediacc/bws-release-token",
     ]
-    bind_dest = "/home/vscode/.config/rediacc/bws-access-token"
+    bind_dest = "/home/vscode/.config/rediacc/bws-release-token"
     both = every + "\n/home/vscode/.config/rediacc\n" + bind_dest
     assert missing(tmp_path, both, home=home) == []

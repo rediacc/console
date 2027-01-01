@@ -122,11 +122,14 @@ def _aws(args: list[str]) -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess(args, 127, "", "aws: command not found\n")
 
 
+class ListingError(RuntimeError):
+    """The sentinel listing could not be read, which is not the same answer as "no sentinels"."""
+
+
 def list_sentinels(product: str, endpoint: str) -> list[str]:
     """Every `.released` sentinel under `<product>/v*/`, semver-sorted.
 
-    Empty when there are none. The twin wraps the whole pipeline in `{ ... } ||
-    true` for that reason: callers run under `set -euo pipefail` and would otherwise trip on grep's exit-1-on-no-match through the pipefail option.
+    Empty when the bucket holds none. A listing whose `aws` call exits non-zero raises `ListingError` carrying the exit status and aws's stderr, because an unreadable bucket must not read as an empty one: the empty reading short-circuits the bijection to OK.
     """
     # Checked at CALL time, not import time, matching the library's `:
     # "${AWS_ACCESS_KEY_ID:?...}"`. The gate exports it from the R2 credential a
@@ -154,7 +157,11 @@ def list_sentinels(product: str, endpoint: str) -> list[str]:
             "text",
         ]
     )
-    # `2>/dev/null`: a failed probe yields no keys and no message, which is the twin's behaviour and is the weakest part of this gate. The library's own siblings (`rsv_prefix_nonempty`, `rsv_binary_count`, `rsv_sentinel_exists`) all grew a third "COULD NOT TELL" state for exactly this reason; this one never did. Carried unchanged, and reported.
+    if proc.returncode != 0:
+        raise ListingError(
+            "listing %s sentinels failed: aws exited %d: %s"
+            % (product, proc.returncode, (proc.stderr or "").strip() or "no stderr")
+        )
     pattern = re.compile(SENTINEL_LINE.pattern % (re.escape(product), re.escape(SENTINEL_KEY)))
     found: list[str] = []
     for line in _records(proc.stdout.replace("\t", "\n")):
@@ -451,7 +458,11 @@ def main(argv: list[str] | None = None) -> int:
     log.info("in-flight version (excluded from bijection check): %s" % in_flight)
 
     log.step("listing cli sentinels")
-    cli_versions = list_sentinels("cli", endpoint)
+    try:
+        cli_versions = list_sentinels("cli", endpoint)
+    except ListingError as exc:
+        log.error("release-state gate: UNCHECKED -- %s" % exc)
+        return 1
     # THE GLUED COUNT, REPRODUCED. `${v:+N cli sentinels}${v:-none}` expands to
     # the count phrase AND THEN the whole list, because `${v:-none}` is `$v`
     # whenever `$v` is non-empty. See the port notes; reported, not repaired.
@@ -505,7 +516,7 @@ def selftest() -> int:
     """Plant each violation, prove it reds; remove it, prove it greens.
 
     THE PURE HALF, WHICH HERE IS ALMOST ALL OF IT. The library's own header says callers "should usually feed `rsv_assert_bijection` synthetic version lists rather than shimming AWS", and the assertions were deliberately written without I/O for that reason. So the two relations, the floor, the version sort and the pointer parse are all driven directly. The R2 half is proven end to
-    end by the committed shadow ledger `.ci/shadow/w7p2-release-state.observations.jsonl` over five distinct trees, against a stub `aws` inside each fixture.
+    end by the committed shadow ledger the ledger (deleted in commit:936280cd35) over five distinct trees, against a stub `aws` inside each fixture.
     """
     ctl = Controls("release-state", floor=30, verbose=True)
 
@@ -703,4 +714,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("release_state.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

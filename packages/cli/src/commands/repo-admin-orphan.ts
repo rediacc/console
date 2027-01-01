@@ -19,12 +19,15 @@ import { isValidGuid } from '@rediacc/shared/validation';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
-import { classifyMachineRepos, deleteRepoImageByGuid } from '../services/repo/orphan-repos.js';
+import { applyExecutorEvents, readExecutorEvents } from '../services/repo/executor-events.js';
+import { classifyMachineRepos, deleteJudgedImage } from '../services/repo/orphan-repos.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
-import { assertOrphanDeletePolicy } from '../utils/command-policy.js';
+import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { assertMachineExists } from './_validate.js';
+import { failureFor } from './repo-delete-week.js';
+import { registerRepoOrphanAdopt } from './repo-orphan-adopt.js';
 
 interface OrphanDeleteOptions {
   yes?: boolean;
@@ -44,9 +47,15 @@ function parseOrphanRef(ref: string): { guid: string; machine: string } {
   return { guid: guid.toLowerCase(), machine };
 }
 
-async function handleOrphanList(machine: string, options: { debug?: boolean }): Promise<void> {
+async function handleOrphanList(
+  machine: string,
+  options: { debug?: boolean; executorEvents?: string }
+): Promise<void> {
   await assertMachineExists(machine);
-  const rows = await classifyMachineRepos(machine, options);
+  const classified = await classifyMachineRepos(machine, options);
+  const rows = options.executorEvents
+    ? applyExecutorEvents(classified, await readExecutorEvents(options.executorEvents), machine)
+    : classified;
   const format = getOutputFormat();
   if (rows.length === 0 && format === 'table') {
     outputService.info(t('commands.repo.admin.orphan.list.none', { machine }));
@@ -55,10 +64,22 @@ async function handleOrphanList(machine: string, options: { debug?: boolean }): 
   outputService.print(rows, format);
 }
 
+/**
+ * The decision for an orphan delete. The config names no orphan, so the machine's own fork marker
+ * says grand or fork: an image renet does not mark as a fork is judged as a grand, and an agent
+ * needs REDIACC_ALLOW_GRAND_REPO=<guid> (or `*`). The ops VM fleet is exempt by the machine.
+ */
+function enforceOrphanDelete(guid: string, machine: string, isFork: boolean): Promise<void> {
+  return enforceResolvedTarget(CMD.REPO_ADMIN_ORPHAN_DELETE, {
+    machine,
+    identified: { name: guid, state: isFork ? 'fork' : 'grand' },
+  });
+}
+
 async function handleOrphanDelete(ref: string, options: OrphanDeleteOptions): Promise<void> {
   const { guid, machine } = parseOrphanRef(ref);
   await assertMachineExists(machine);
-  const rows = await classifyMachineRepos(machine, { debug: options.debug });
+  const rows = await classifyMachineRepos(machine, { debug: options.debug, isNamed: true });
   const row = rows.find((r) => r.guid.toLowerCase() === guid);
   if (!row) {
     throw notFound(t('commands.repo.admin.orphan.delete.notOnMachine', { guid, machine }));
@@ -77,7 +98,7 @@ async function handleOrphanDelete(ref: string, options: OrphanDeleteOptions): Pr
       })
     );
   }
-  await assertOrphanDeletePolicy(guid, machine, row.isFork);
+  await enforceOrphanDelete(guid, machine, row.isFork);
 
   if (options.dryRun) {
     outputService.print(
@@ -106,25 +127,50 @@ async function handleOrphanDelete(ref: string, options: OrphanDeleteOptions): Pr
     }
   }
 
+  await deleteOrphan(guid, machine, options);
+}
+
+/** Delete one orphan, judged again right before. */
+async function deleteOrphan(
+  guid: string,
+  machine: string,
+  options: OrphanDeleteOptions
+): Promise<void> {
   outputService.info(t('commands.repo.admin.orphan.delete.starting', { guid, machine }));
-  const result = await deleteRepoImageByGuid(machine, guid, { debug: options.debug });
+  const result = await deleteJudgedImage(
+    machine,
+    guid,
+    { isNamed: true, forceAvailable: false, forceDeleteMounted: options.forceDeleteMounted },
+    { debug: options.debug }
+  );
+  if ('skipped' in result) {
+    throw stateMismatch(
+      t('commands.repo.admin.orphan.delete.protected', { guid, reason: result.skipped })
+    );
+  }
   if (!result.success) {
-    renderLocalExecutionFailure(result, t('commands.repo.admin.orphan.delete.failed', { guid }));
+    const failure = failureFor(guid, machine, result);
+    renderLocalExecutionFailure(failure, t('commands.repo.admin.orphan.delete.failed', { guid }));
     return;
   }
+  // One that gets its week is said already, with its end.
+  if (result.keptUntil !== undefined) return;
   outputService.success(t('commands.repo.admin.orphan.delete.completed', { guid, machine }));
 }
 
-/** Register `repo admin orphan {list,delete}` onto the `repo admin` parent. */
+/** Register `repo admin orphan {adopt,list,delete}` onto the `repo admin` parent. */
 export function registerRepoAdminOrphan(admin: Command): void {
   const orphan = admin.command('orphan').description(t('commands.repo.admin.orphan.description'));
+  registerRepoOrphanAdopt(orphan);
 
   orphan
     .command('list')
+    .summary(t('commands.repo.admin.orphan.list.descriptionShort'))
     .description(t('commands.repo.admin.orphan.list.description'))
     .argument('<machine>', t('options.machineName'))
+    .option('--executor-events <file>', t('commands.repo.admin.orphan.list.executorEventsOption'))
     .option('--debug', t('options.debug'))
-    .action(async (machine: string, options: { debug?: boolean }) => {
+    .action(async (machine: string, options: { debug?: boolean; executorEvents?: string }) => {
       try {
         await handleOrphanList(machine, options);
       } catch (error) {

@@ -1,0 +1,68 @@
+{
+  "command": "repo undelete",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-undelete.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-undelete.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "find",
+      "titleKey": "console.animations.cmd.repo-undelete.steps.find.title",
+      "detailKey": "console.animations.cmd.repo-undelete.steps.find.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "return",
+      "titleKey": "console.animations.cmd.repo-undelete.steps.return.title",
+      "detailKey": "console.animations.cmd.repo-undelete.steps.return.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "record",
+      "titleKey": "console.animations.cmd.repo-undelete.steps.record.title",
+      "detailKey": "console.animations.cmd.repo-undelete.steps.record.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-undelete.badge.back",
+      "summaryKey": "console.animations.cmd.repo-undelete.end.succeeded",
+      "next": "repo up {repo}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-undelete.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet prints one JSON answer and no step events for this verb, so the machine leg has only the executor renet_run timing",
+    "a question to a person (the app may have moved, or runs elsewhere) has no step of its own"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-undelete.ts:149",
+      "packages/cli/src/commands/repo-undelete.ts:385",
+      "packages/cli/src/services/repo/undelete.ts:136"
+    ]
+  }
+}

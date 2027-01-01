@@ -53,9 +53,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_LOCALES } from '@rediacc/locales';
-import { globSync } from 'glob';
 import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.ts';
 import { NIS2_SNAPSHOT_LANGS, type Nis2SnapshotLang } from '../lib/nis2-langs.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -119,7 +119,7 @@ const ANNEX_REF = /\bAnnex\s+(I|II|III)\b/i;
 const QUOTE_MARKER = /<!--\s*nis2-quote:\s*([^-][^>]*?)\s*-->/i;
 const SKIP_MARKER = /<!--\s*nis2-quote-skip:\s*([^>]*?)\s*-->/i;
 // Override the snapshot the next quote is verified against. Used in non-EU language files (ja/ar/ru/tr/zh/ko) when the directive quote is rendered in English with surrounding prose explaining why.
-const QUOTE_LANG_MARKER = /<!--\s*nis2-quote-lang:\s*([a-z]{2})\s*-->/i;
+const QUOTE_LANG_MARKER = /<!--\s*nis2-quote-lang:\s*([a-z]{2}(?:-[A-Z][a-z]{3})?)\s*-->/i;
 
 // Quote payload patterns.
 const BLOCKQUOTE_PAT = /^>\s*"([^"]+)"\s*$/;
@@ -272,13 +272,17 @@ function nearestSubstring(source: string, frag: string): string | undefined {
 function detectFileLang(filePath: string): ContentLang {
   const rel = path.relative(repoRoot, filePath).replace(/\\/g, '/');
   // packages/www/src/content/{blog,docs}/<lang>/... -> <lang>
-  const wwwMatch = rel.match(/^packages\/www\/src\/content\/(?:blog|docs)\/([a-z]{2})\//);
+  const wwwMatch = rel.match(
+    /^packages\/www\/src\/content\/(?:blog|docs)\/([a-z]{2}(?:-[A-Z][a-z]{3})?)\//
+  );
   if (wwwMatch) {
     const lang = wwwMatch[1] as ContentLang;
     if ((ALL_CONTENT_LANGS as readonly string[]).includes(lang)) return lang;
   }
   // private/growth/dist/nis2-directive-summary-<lang>-a4/... -> <lang>
-  const distMatch = rel.match(/^private\/growth\/dist\/nis2-directive-summary-([a-z]{2})-a4\//);
+  const distMatch = rel.match(
+    /^private\/growth\/dist\/nis2-directive-summary-([a-z]{2}(?:-[A-Z][a-z]{3})?)-a4\//
+  );
   if (distMatch) {
     const lang = distMatch[1] as ContentLang;
     if ((ALL_CONTENT_LANGS as readonly string[]).includes(lang)) return lang;
@@ -466,7 +470,55 @@ function verifyQuote(
 
 // --------------------------------------------------------------------------- Main ---------------------------------------------------------------------------
 
+/** The refusal of a scan that matched no file: a pass over nothing proves nothing. Throws the message, so main exits on it and the control below can see it fire. */
+function assertScanNonEmpty(matched: number, globs: number, root: string): void {
+  if (matched === 0)
+    throw new Error(`VACUOUS: the ${globs} scan globs matched no file under ${root}`);
+}
+
+/** The set of scanned files, refusing an empty scan. Main and the control both go through it (review 0bb51312.1): `list` yields a glob's matches and `fail` ends the run, so the control drives the same collect-then-refuse path with a fake lister and a recording `fail`. */
+function collectScan(
+  globs: readonly string[],
+  list: (glob: string) => string[],
+  root: string,
+  fail: (message: string) => void
+): Set<string> {
+  const seen = new Set<string>();
+  for (const g of globs) for (const file of list(g)) seen.add(file);
+  try {
+    assertScanNonEmpty(seen.size, globs.length, root);
+  } catch (e) {
+    fail(`FATAL: ${(e as Error).message}`);
+  }
+  return seen;
+}
+
+/** Runs on every invocation (review a33009c0.3): the refusal fires on an empty scan and stays quiet on a non-empty one, through `collectScan` itself, so deleting the guard, bypassing it or inverting it fails the gate itself. */
+function vacuityControl(): void {
+  const refusals: string[] = [];
+  collectScan(
+    ['<control>'],
+    () => [],
+    '<control>',
+    (m) => refusals.push(m)
+  );
+  const quietRefusals: string[] = [];
+  collectScan(
+    ['<control>'],
+    () => ['one'],
+    '<control>',
+    (m) => quietRefusals.push(m)
+  );
+  if (refusals.length !== 1 || quietRefusals.length !== 0) {
+    console.error(
+      'FATAL: the empty-scan refusal does not behave (it must refuse 0 files and admit 1)'
+    );
+    process.exit(2);
+  }
+}
+
 function main() {
+  vacuityControl();
   // Validate allowlist BLOCKER reasons (fail-closed if anyone forgets).
   let allowlistedPaths = new Set<string>();
   if (fs.existsSync(ALLOWLIST_PATH)) {
@@ -495,12 +547,15 @@ function main() {
     filesSkippedAllowlist: [],
   };
 
-  const seenFiles = new Set<string>();
-  for (const g of SCAN_GLOBS) {
-    for (const file of globSync(g, { cwd: repoRoot, nodir: true, absolute: true })) {
-      seenFiles.add(file);
+  const seenFiles = collectScan(
+    SCAN_GLOBS,
+    (g) => trackedGlob(g, { root: repoRoot, cwd: repoRoot, nodir: true, absolute: true }),
+    repoRoot,
+    (message) => {
+      console.error(message);
+      process.exit(2);
     }
-  }
+  );
   result.filesScanned = seenFiles.size;
 
   // Track per-file fallback notice (one INFO line per non-EU language file).

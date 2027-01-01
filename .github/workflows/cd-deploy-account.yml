@@ -7,13 +7,14 @@ name: Deploy Account Workers
 on:
   workflow_call:
     inputs:
-      # The release lane that called (edge). It names the GitHub environment
-      # (edge-<region>), the artifact and the stage-executor gate only: every
+      # The release lane that called (edge). It names the job titles, the artifact
+      # and the stage-executor gate only (every job reading the release token runs
+      # under the `release` environment): every
       # region runs ONE shared account and proxy Worker set since the
       # product-domain rename, and the deploy modules always take TARGET=stable,
       # their name for that set (agent/plans/PLAN-product-domain-rename.md).
       target:
-        description: 'Calling release lane (edge); names the GitHub environment, not the Worker set'
+        description: 'Calling release lane (edge); names the job titles, not the Worker set'
         required: true
         type: string
       ref:
@@ -35,19 +36,20 @@ on:
         required: false
         type: string
         default: ''
-    secrets:
-      BWS_ACCESS_TOKEN:
-        required: true
-      # These three used to be read but never declared, so every deployed account
-      # Worker got OTLP_CLIENT_CREDENTIALS="" and shipped no telemetry. Declaring
-      # them fixed that; fetching them from Bitwarden 2026-09-05 fixed it again,
-      # because the org secret the callers passed had been deleted and the whole
-      # chain was carrying "" a second time.
-      # The chunk-store backup plane's key pair is no input: the job fetches the
-      # shared set's pair from Bitwarden (see "Fetch the backup key pair"), and
-      # set_account_worker_secrets refuses an empty value, so a
-      # missing pair is a loud deploy error, not a Worker whose backup endpoints
-      # answer 503 (the shape of the OTLP bug above).
+    # No `secrets:`. Every job here reads BWS_RELEASE_ACCESS_TOKEN, an environment
+    # secret of `release` (main only, operator ruling ASKED:2026-12-08T16:53Z),
+    # which a caller cannot pass through workflow_call; each job names the
+    # environment and reads it itself (check:ci-bws-pr-path rule (iv)).
+    # These three used to be read but never declared, so every deployed account
+    # Worker got OTLP_CLIENT_CREDENTIALS="" and shipped no telemetry. Declaring
+    # them fixed that; fetching them from Bitwarden 2026-09-05 fixed it again,
+    # because the org secret the callers passed had been deleted and the whole
+    # chain was carrying "" a second time.
+    # The chunk-store backup plane's key pair is no input: the job fetches the
+    # shared set's pair from Bitwarden (see "Fetch the backup key pair"), and
+    # set_account_worker_secrets refuses an empty value, so a
+    # missing pair is a loud deploy error, not a Worker whose backup endpoints
+    # answer 503 (the shape of the OTLP bug above).
 # Every job below declares its own permissions, so this workflow-level default
 # is deliberately empty: a job added without a block gets nothing and fails
 # loudly, rather than silently inheriting a scope nobody audited it for.
@@ -79,17 +81,20 @@ jobs:
           # the secrets step exited 1, so every account deploy hard-failed.
           # regions.json NESTS the bucket under backupR2.name, so this maps as
           # well as selects. One shared Worker set per region: no edge fields.
-          echo "matrix=$(jq -c '{include: [.regions[] | {id, domain, secretSuffix, sesRegion, workerName, backupBucket: .backupR2.name, r2Jurisdiction}]}' regions.json)" >> "$GITHUB_OUTPUT"
+          # Read into a variable first: `echo "...$(cmd)"` exits 0 whatever `cmd` did, so a jq failure would pass the step with an empty matrix.
+          matrix="$(jq -c '{include: [.regions[] | {id, domain, secretSuffix, sesRegion, workerName, backupBucket: .backupR2.name, r2Jurisdiction}]}' regions.json)"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
 
   # Build SPA once (shared across all regions)
   build:
     name: Build account portal
     runs-on: ubuntu-latest
     # Checkout only against GITHUB_TOKEN; the private submodules come in on the
-    # cd-preset App token, and every deploy credential is Cloudflare/AWS/Stripe
+    # cd-preset App token, and every deploy credential is Cloudflare/AWS
     # from Bitwarden. No GitHub API write anywhere in this file.
     permissions:
       contents: read
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,7 +106,7 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
             GITHUB_APP_ID > BWS_APP_ID
@@ -176,6 +181,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,7 +194,7 @@ jobs:
       - name: Fetch secrets from Bitwarden
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
             CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
@@ -253,9 +259,12 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix: ${{ fromJson(needs.read-regions.outputs.matrix) }}
-      fail-fast: false
+      # fail-fast true is what leaves the next region undeployed: with max-parallel 1 the later regions are still queued when one region goes red, and fail-fast cancels them. fail-fast false would start them anyway (review 1f784bda.1).
+      fail-fast: true
+      # One region at a time, in regions.json order (PLAN-preprod-simulation D-order): a red preview or real-edge smoke in one region leaves the next region undeployed. No step rolls back.
+      max-parallel: 1
     environment:
-      name: ${{ inputs.target }}-${{ matrix.id }}
+      name: release
       url: ${{ format('https://{0}', matrix.domain) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -277,13 +286,22 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_BACKUP_S3_ENDPOINT > BWS_ACCOUNT_BACKUP_S3_ENDPOINT
             ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
             ACCOUNT_JWT_SECRET > BWS_ACCOUNT_JWT_SECRET
             FREE_LICENSE_HMAC_KEY > BWS_FREE_LICENSE_HMAC_KEY
+            FREE_BUDGET_KEY > BWS_FREE_BUDGET_KEY
             ACCOUNT_AE_READ_TOKEN > BWS_ACCOUNT_AE_READ_TOKEN
+            AI_GATEWAY_LOGS_TOKEN > BWS_AI_GATEWAY_LOGS_TOKEN
+            AI_GATEWAY_TOKEN > BWS_AI_GATEWAY_TOKEN
+            REPORT_ED25519_PRIVATE_KEY_ASIA > BWS_REPORT_ED25519_PRIVATE_KEY_ASIA
+            REPORT_ED25519_PUBLIC_KEY_ASIA > BWS_REPORT_ED25519_PUBLIC_KEY_ASIA
+            REPORT_ED25519_PRIVATE_KEY_EU > BWS_REPORT_ED25519_PRIVATE_KEY_EU
+            REPORT_ED25519_PUBLIC_KEY_EU > BWS_REPORT_ED25519_PUBLIC_KEY_EU
+            REPORT_ED25519_PRIVATE_KEY_US > BWS_REPORT_ED25519_PRIVATE_KEY_US
+            REPORT_ED25519_PUBLIC_KEY_US > BWS_REPORT_ED25519_PUBLIC_KEY_US
             ACCOUNT_SERVER_API_KEY > BWS_ACCOUNT_SERVER_API_KEY
             ACCOUNT_X25519_PUBLIC_KEY > BWS_ACCOUNT_X25519_PUBLIC_KEY
             AWS_SES_ACCESS_KEY_ID_ASIA > BWS_AWS_SES_ACCESS_KEY_ID_ASIA
@@ -295,13 +313,27 @@ jobs:
             CLOUDFLARE_API_TOKEN > BWS_CLOUDFLARE_API_TOKEN
             CLOUDFLARE_TURNSTILE_SECRET_KEY > BWS_CLOUDFLARE_TURNSTILE_SECRET_KEY
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
-            STRIPE_SECRET_KEY > BWS_STRIPE_SECRET_KEY
-            STRIPE_WEBHOOK_SECRET_ASIA > BWS_STRIPE_WEBHOOK_SECRET_ASIA
-            STRIPE_WEBHOOK_SECRET_EU > BWS_STRIPE_WEBHOOK_SECRET_EU
-            STRIPE_WEBHOOK_SECRET_US > BWS_STRIPE_WEBHOOK_SECRET_US
             OBS_OTLP_CREDENTIALS_ASIA > BWS_OBS_OTLP_CREDENTIALS_ASIA
             OBS_OTLP_CREDENTIALS_EU > BWS_OBS_OTLP_CREDENTIALS_EU
             OBS_OTLP_CREDENTIALS_US > BWS_OBS_OTLP_CREDENTIALS_US
+            OAUTH_GITHUB_CLIENT_ID_ASIA > BWS_OAUTH_GITHUB_CLIENT_ID_ASIA
+            OAUTH_GITHUB_CLIENT_ID_EU > BWS_OAUTH_GITHUB_CLIENT_ID_EU
+            OAUTH_GITHUB_CLIENT_ID_US > BWS_OAUTH_GITHUB_CLIENT_ID_US
+            OAUTH_GITHUB_CLIENT_SECRET_ASIA > BWS_OAUTH_GITHUB_CLIENT_SECRET_ASIA
+            OAUTH_GITHUB_CLIENT_SECRET_EU > BWS_OAUTH_GITHUB_CLIENT_SECRET_EU
+            OAUTH_GITHUB_CLIENT_SECRET_US > BWS_OAUTH_GITHUB_CLIENT_SECRET_US
+            OAUTH_GITLAB_CLIENT_ID_ASIA > BWS_OAUTH_GITLAB_CLIENT_ID_ASIA
+            OAUTH_GITLAB_CLIENT_ID_EU > BWS_OAUTH_GITLAB_CLIENT_ID_EU
+            OAUTH_GITLAB_CLIENT_ID_US > BWS_OAUTH_GITLAB_CLIENT_ID_US
+            OAUTH_GITLAB_CLIENT_SECRET_ASIA > BWS_OAUTH_GITLAB_CLIENT_SECRET_ASIA
+            OAUTH_GITLAB_CLIENT_SECRET_EU > BWS_OAUTH_GITLAB_CLIENT_SECRET_EU
+            OAUTH_GITLAB_CLIENT_SECRET_US > BWS_OAUTH_GITLAB_CLIENT_SECRET_US
+            OAUTH_GOOGLE_CLIENT_ID_ASIA > BWS_OAUTH_GOOGLE_CLIENT_ID_ASIA
+            OAUTH_GOOGLE_CLIENT_ID_EU > BWS_OAUTH_GOOGLE_CLIENT_ID_EU
+            OAUTH_GOOGLE_CLIENT_ID_US > BWS_OAUTH_GOOGLE_CLIENT_ID_US
+            OAUTH_GOOGLE_CLIENT_SECRET_ASIA > BWS_OAUTH_GOOGLE_CLIENT_SECRET_ASIA
+            OAUTH_GOOGLE_CLIENT_SECRET_EU > BWS_OAUTH_GOOGLE_CLIENT_SECRET_EU
+            OAUTH_GOOGLE_CLIENT_SECRET_US > BWS_OAUTH_GOOGLE_CLIENT_SECRET_US
             GITHUB_APP_ID > BWS_APP_ID
             CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
             CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
@@ -315,6 +347,9 @@ jobs:
             ALERTS_FROM_EMAIL > BWS_ALERTS_FROM_EMAIL
             CONTACT_NOTIFY_EMAIL > BWS_CONTACT_NOTIFY_EMAIL
             ALERTS_NOTIFY_EMAIL > BWS_ALERTS_NOTIFY_EMAIL
+            OPS_HEALTH_INGEST_TOKEN > BWS_OPS_HEALTH_INGEST_TOKEN
+            OPS_ALERT_EMAILS > BWS_OPS_ALERT_EMAILS
+            AWS_SES_REGION_EU > BWS_AWS_SES_REGION_EU
             SELLER_ADDRESS_LINE1 > BWS_SELLER_ADDRESS_LINE1
             SELLER_ADDRESS_LINE2 > BWS_SELLER_ADDRESS_LINE2
             SELLER_CITY > BWS_SELLER_CITY
@@ -338,7 +373,7 @@ jobs:
       - name: Fetch the backup key pair from Bitwarden
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_STABLE > BWS_ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_STABLE
             ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY_STABLE > BWS_ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY_STABLE
@@ -353,34 +388,39 @@ jobs:
       # shared us and asia Workers were seeded from the edge database and config
       # bucket, whose objects were sealed under those keys (W10, the same
       # mapping the account-secrets-<region> profiles in secret-supply.json
-      # bind). The names are literal, one step per region, so the bws map gate
+      # bind). The executor identity key of the region signs its proxy's console
+      # sessions, and deploy_proxy refuses a deploy without it. The names are
+      # literal, one step per region, so the bws map gate
       # sees each of them.
-      - name: Fetch the eu config server key and backup store key from Bitwarden
+      - name: Fetch the eu config server, backup store and executor identity keys from Bitwarden
         if: matrix.secretSuffix == 'EU'
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE > BWS_ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE
             ACCOUNT_BACKUP_STORE_KEK_EU_STABLE > BWS_ACCOUNT_BACKUP_STORE_KEK_EU_STABLE
+            EXECUTOR_IDENTITY_KEY_EU > BWS_EXECUTOR_IDENTITY_KEY_EU
 
-      - name: Fetch the us config server key and backup store key from Bitwarden
+      - name: Fetch the us config server, backup store and executor identity keys from Bitwarden
         if: matrix.secretSuffix == 'US'
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_US_EDGE > BWS_ACCOUNT_CONFIG_SERVER_KEY_US_STABLE
             ACCOUNT_BACKUP_STORE_KEK_US_EDGE > BWS_ACCOUNT_BACKUP_STORE_KEK_US_STABLE
+            EXECUTOR_IDENTITY_KEY_US > BWS_EXECUTOR_IDENTITY_KEY_US
 
-      - name: Fetch the asia config server key and backup store key from Bitwarden
+      - name: Fetch the asia config server, backup store and executor identity keys from Bitwarden
         if: matrix.secretSuffix == 'ASIA'
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_CONFIG_SERVER_KEY_ASIA_EDGE > BWS_ACCOUNT_CONFIG_SERVER_KEY_ASIA_STABLE
             ACCOUNT_BACKUP_STORE_KEK_ASIA_EDGE > BWS_ACCOUNT_BACKUP_STORE_KEK_ASIA_STABLE
+            EXECUTOR_IDENTITY_KEY_ASIA > BWS_EXECUTOR_IDENTITY_KEY_ASIA
 
       - uses: ./.github/actions/app-token
         id: app-token
@@ -464,24 +504,6 @@ jobs:
           CLOUDFLARE_TURNSTILE_SECRET_KEY: ${{ env.BWS_CLOUDFLARE_TURNSTILE_SECRET_KEY }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.turnstile_drift
 
-      # Preflight: the production price catalog is only updated by a manual
-      # stripe-sync run per regional Stripe account. Fail the deploy if the
-      # target account's lookup keys drift from shared PLAN_PRICING, so code
-      # expecting new prices can never ship before the sync ran.
-      - name: Verify Stripe prices match shared constants (${{ matrix.id }})
-        working-directory: private/account
-        env:
-          # ONE live key serves all three regions since the collapse, so the old
-          # STRIPE_KEY_{EU,US,ASIA} fan-in bound the same value three times and the
-          # `${!key_var}` indirection chose between identical things -- on a SUFFIX
-          # that resolve-account-deploy-config.sh no longer emits, so it was empty
-          # and the lookup silently found nothing. Deleted rather than repaired:
-          # the indirection had no remaining purpose, and it was one of the runtime
-          # -constructed names that no static scan can see. The shared Worker set
-          # takes live billing, so the check reads the live key, never the sandbox.
-          STRIPE_SECRET_KEY: ${{ env.BWS_STRIPE_SECRET_KEY }}
-        run: npx tsx scripts/check-live-prices.ts
-
       # ---- Proxy Worker and console executor (agent/plans/PLAN-proxy-cd-six-targets.md
       # Design item 9). Forward: record-before, a bootstrap proxy deploy only when
       # the proxy Worker does not exist yet, the account Worker and its secrets,
@@ -541,6 +563,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          # Each run fetched its own region's key alone; the other two are empty.
+          EXECUTOR_IDENTITY_KEY_EU: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_EU }}
+          EXECUTOR_IDENTITY_KEY_US: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_US }}
+          EXECUTOR_IDENTITY_KEY_ASIA: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_ASIA }}
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
@@ -552,6 +578,64 @@ jobs:
           PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_record bootstrap
           --before "$RUNNER_TEMP/deploy-record/before.json"
           --record "$RUNNER_TEMP/deploy-record/proxy-bootstrap.json"
+
+      # ---- The ephemeral production-shaped preview (PLAN-preprod-simulation D-preview, D-order): the exact build under this region's production [vars] with a D1 copy and its own signer, the account API smoke against it, and its teardown, all before the production deploy below. A red stops the job here, and `max-parallel: 1` leaves every later region undeployed. Edge only: a stable promote of an older ref carries no release_preview module.
+      - name: Install signer worker dependencies
+        if: inputs.target == 'edge'
+        run: npm ci
+        working-directory: workers/signer
+
+      # Step-scoped (.ci/config/bws-step-scoped.json, check:ci-bws-step-scope): this fetch serves the preview stage only, and the scrub after it blanks the key.
+      - name: Fetch the step-scoped signing key(s) for the release preview only
+        if: inputs.target == 'edge'
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
+          secrets: |
+            ACCOUNT_X25519_PRIVATE_KEY > BWS_ACCOUNT_X25519_PRIVATE_KEY
+      - name: Release preview stage (${{ matrix.id }})
+        id: release_preview
+        if: inputs.target == 'edge'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
+          ACCOUNT_X25519_PRIVATE_KEY: ${{ env.BWS_ACCOUNT_X25519_PRIVATE_KEY }}
+          ACCOUNT_X25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_X25519_PUBLIC_KEY }}
+          ACCOUNT_SERVER_API_KEY: ${{ env.BWS_ACCOUNT_SERVER_API_KEY }}
+          ACCOUNT_JWT_SECRET: ${{ env.BWS_ACCOUNT_JWT_SECRET }}
+          ROOT_EMAIL: ${{ env.BWS_ROOT_EMAIL }}
+          AWS_SES_ACCESS_KEY_ID: ${{ env.BWS_AWS_SES_ACCESS_KEY_ID_EU }}
+          AWS_SES_SECRET_ACCESS_KEY: ${{ env.BWS_AWS_SES_SECRET_ACCESS_KEY_EU }}
+          AWS_SES_REGION: ${{ matrix.sesRegion }}
+          AWS_SES_FROM: ${{ env.BWS_AWS_SES_FROM }}
+          AWS_SES_CONFIGURATION_SET: ${{ env.BWS_AWS_SES_CONFIGURATION_SET }}
+          CLOUDFLARE_TURNSTILE_SECRET_KEY: ${{ env.BWS_CLOUDFLARE_TURNSTILE_SECRET_KEY }}
+          REGION: ${{ matrix.id }}
+          RELEASE_SHA: ${{ inputs.ref }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview stage
+          --region "$REGION" --sha "$RELEASE_SHA"
+          --record "$RUNNER_TEMP/deploy-record/release-preview.json"
+      - name: Blank the step-scoped signing key(s) for the rest of the job (release preview)
+        if: always()
+        uses: ./.github/actions/bws-scrub
+        with:
+          names: |
+            BWS_ACCOUNT_X25519_PRIVATE_KEY
+
+      # The stage tears down in its own `finally`; this step is for a run killed between create and that `finally`, and reads each object back as gone, so a stage that cleaned up makes it a green no-op. A teardown failure is a red the run reports.
+      - name: Tear down the release preview (${{ matrix.id }})
+        if: always() && inputs.target == 'edge' && steps.release_preview.outcome != 'skipped'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          REGION: ${{ matrix.id }}
+          RELEASE_SHA: ${{ inputs.ref }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview teardown
+          --region "$REGION" --sha "$RELEASE_SHA"
+          --record "$RUNNER_TEMP/deploy-record/release-preview-teardown.json"
 
       - name: Deploy account Worker (${{ matrix.id }})
         run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_account --region ${{ steps.config.outputs.region }}
@@ -567,7 +651,7 @@ jobs:
       - name: Fetch the step-scoped signing key(s) for the next step only
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             ACCOUNT_X25519_PRIVATE_KEY > BWS_ACCOUNT_X25519_PRIVATE_KEY
       - name: Set Worker secrets (${{ matrix.id }})
@@ -576,8 +660,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
           # Region-aware secrets: resolved via indirection from SUFFIX. TARGET is
           # `stable`, the script's name for the shared Worker set, which takes
-          # the live Stripe key and the region's webhook secret, the _STABLE
-          # backup pair and bucket, and the region's _STABLE config server key
+          # the _STABLE backup pair and bucket, and the region's _STABLE config server key
           # and KEK (US and ASIA carry their edge values under that name, see
           # the fetch above).
           SUFFIX: ${{ matrix.secretSuffix }}
@@ -593,11 +676,19 @@ jobs:
           # Restored 2026-09-02 from the Bitwarden map, which is the naming
           # authority: every name below that the store holds is exported under
           # EXACTLY the stored spelling. HEAD carried an older contract
-          # (SECRET_ED25519_*, STRIPE_KEY_EU) that the deploy script no longer reads.
+          # (SECRET_ED25519_*) that the deploy script no longer reads.
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           ACCOUNT_JWT_SECRET: ${{ env.BWS_ACCOUNT_JWT_SECRET }}
           FREE_LICENSE_HMAC_KEY: ${{ env.BWS_FREE_LICENSE_HMAC_KEY }}
+          FREE_BUDGET_KEY: ${{ env.BWS_FREE_BUDGET_KEY }}
           ACCOUNT_AE_READ_TOKEN: ${{ env.BWS_ACCOUNT_AE_READ_TOKEN }}
+          AI_GATEWAY_LOGS_TOKEN: ${{ env.BWS_AI_GATEWAY_LOGS_TOKEN }}
+          REPORT_ED25519_PRIVATE_KEY_ASIA: ${{ env.BWS_REPORT_ED25519_PRIVATE_KEY_ASIA }}
+          REPORT_ED25519_PUBLIC_KEY_ASIA: ${{ env.BWS_REPORT_ED25519_PUBLIC_KEY_ASIA }}
+          REPORT_ED25519_PRIVATE_KEY_EU: ${{ env.BWS_REPORT_ED25519_PRIVATE_KEY_EU }}
+          REPORT_ED25519_PUBLIC_KEY_EU: ${{ env.BWS_REPORT_ED25519_PUBLIC_KEY_EU }}
+          REPORT_ED25519_PRIVATE_KEY_US: ${{ env.BWS_REPORT_ED25519_PRIVATE_KEY_US }}
+          REPORT_ED25519_PUBLIC_KEY_US: ${{ env.BWS_REPORT_ED25519_PUBLIC_KEY_US }}
           ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE: ${{ env.BWS_ACCOUNT_CONFIG_SERVER_KEY_EU_STABLE }}
           ACCOUNT_CONFIG_SERVER_KEY_US_STABLE: ${{ env.BWS_ACCOUNT_CONFIG_SERVER_KEY_US_STABLE }}
           ACCOUNT_CONFIG_SERVER_KEY_ASIA_STABLE: ${{ env.BWS_ACCOUNT_CONFIG_SERVER_KEY_ASIA_STABLE }}
@@ -624,7 +715,26 @@ jobs:
           CONTACT_NOTIFY_EMAIL: ${{ env.BWS_CONTACT_NOTIFY_EMAIL }}
           OBS_OTLP_CREDENTIALS_ASIA: ${{ env.BWS_OBS_OTLP_CREDENTIALS_ASIA }}
           OBS_OTLP_CREDENTIALS_EU: ${{ env.BWS_OBS_OTLP_CREDENTIALS_EU }}
+          OAUTH_GITHUB_CLIENT_ID_ASIA: ${{ env.BWS_OAUTH_GITHUB_CLIENT_ID_ASIA }}
+          OAUTH_GITHUB_CLIENT_ID_EU: ${{ env.BWS_OAUTH_GITHUB_CLIENT_ID_EU }}
+          OAUTH_GITHUB_CLIENT_ID_US: ${{ env.BWS_OAUTH_GITHUB_CLIENT_ID_US }}
+          OAUTH_GITHUB_CLIENT_SECRET_ASIA: ${{ env.BWS_OAUTH_GITHUB_CLIENT_SECRET_ASIA }}
+          OAUTH_GITHUB_CLIENT_SECRET_EU: ${{ env.BWS_OAUTH_GITHUB_CLIENT_SECRET_EU }}
+          OAUTH_GITHUB_CLIENT_SECRET_US: ${{ env.BWS_OAUTH_GITHUB_CLIENT_SECRET_US }}
+          OAUTH_GITLAB_CLIENT_ID_ASIA: ${{ env.BWS_OAUTH_GITLAB_CLIENT_ID_ASIA }}
+          OAUTH_GITLAB_CLIENT_ID_EU: ${{ env.BWS_OAUTH_GITLAB_CLIENT_ID_EU }}
+          OAUTH_GITLAB_CLIENT_ID_US: ${{ env.BWS_OAUTH_GITLAB_CLIENT_ID_US }}
+          OAUTH_GITLAB_CLIENT_SECRET_ASIA: ${{ env.BWS_OAUTH_GITLAB_CLIENT_SECRET_ASIA }}
+          OAUTH_GITLAB_CLIENT_SECRET_EU: ${{ env.BWS_OAUTH_GITLAB_CLIENT_SECRET_EU }}
+          OAUTH_GITLAB_CLIENT_SECRET_US: ${{ env.BWS_OAUTH_GITLAB_CLIENT_SECRET_US }}
+          OAUTH_GOOGLE_CLIENT_ID_ASIA: ${{ env.BWS_OAUTH_GOOGLE_CLIENT_ID_ASIA }}
+          OAUTH_GOOGLE_CLIENT_ID_EU: ${{ env.BWS_OAUTH_GOOGLE_CLIENT_ID_EU }}
+          OAUTH_GOOGLE_CLIENT_ID_US: ${{ env.BWS_OAUTH_GOOGLE_CLIENT_ID_US }}
+          OAUTH_GOOGLE_CLIENT_SECRET_ASIA: ${{ env.BWS_OAUTH_GOOGLE_CLIENT_SECRET_ASIA }}
+          OAUTH_GOOGLE_CLIENT_SECRET_EU: ${{ env.BWS_OAUTH_GOOGLE_CLIENT_SECRET_EU }}
+          OAUTH_GOOGLE_CLIENT_SECRET_US: ${{ env.BWS_OAUTH_GOOGLE_CLIENT_SECRET_US }}
           OBS_OTLP_CREDENTIALS_US: ${{ env.BWS_OBS_OTLP_CREDENTIALS_US }}
+          OPS_HEALTH_INGEST_TOKEN: ${{ env.BWS_OPS_HEALTH_INGEST_TOKEN }}
           R2_JURISDICTION: ${{ matrix.r2Jurisdiction }}
           ROOT_EMAIL: ${{ env.BWS_ROOT_EMAIL }}
           SALES_NOTIFY_EMAIL: ${{ env.BWS_SALES_NOTIFY_EMAIL }}
@@ -638,10 +748,6 @@ jobs:
           SELLER_REGISTER_NAME: ${{ env.BWS_SELLER_REGISTER_NAME }}
           SELLER_REGISTRATION_NUMBER: ${{ env.BWS_SELLER_REGISTRATION_NUMBER }}
           SELLER_VAT_NUMBER: ${{ env.BWS_SELLER_VAT_NUMBER }}
-          STRIPE_SECRET_KEY: ${{ env.BWS_STRIPE_SECRET_KEY }}
-          STRIPE_WEBHOOK_SECRET_ASIA: ${{ env.BWS_STRIPE_WEBHOOK_SECRET_ASIA }}
-          STRIPE_WEBHOOK_SECRET_EU: ${{ env.BWS_STRIPE_WEBHOOK_SECRET_EU }}
-          STRIPE_WEBHOOK_SECRET_US: ${{ env.BWS_STRIPE_WEBHOOK_SECRET_US }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.set_account_worker_secrets
       - name: Blank the step-scoped signing key(s) for the rest of the job
         if: always()
@@ -650,12 +756,33 @@ jobs:
           names: |
             BWS_ACCOUNT_X25519_PRIVATE_KEY
 
+      # The real-edge smoke of this region (PLAN-account-api-health S2, PLAN-preprod-simulation D-order): the account API against the production origin, right after the Worker secrets. A red mails the operator, prints the rollback commands of the record-before record and fails the job, so no later region deploys. Nothing rolls the account Worker or D1 back.
+      - name: Real-edge smoke (${{ matrix.id }})
+        id: edge_smoke
+        if: inputs.target == 'edge'
+        env:
+          OPS_ALERT_EMAILS: ${{ env.BWS_OPS_ALERT_EMAILS }}
+          AWS_SES_ACCESS_KEY_ID_EU: ${{ env.BWS_AWS_SES_ACCESS_KEY_ID_EU }}
+          AWS_SES_SECRET_ACCESS_KEY_EU: ${{ env.BWS_AWS_SES_SECRET_ACCESS_KEY_EU }}
+          AWS_SES_REGION_EU: ${{ env.BWS_AWS_SES_REGION_EU }}
+          OPS_HEALTH_INGEST_TOKEN: ${{ env.BWS_OPS_HEALTH_INGEST_TOKEN }}
+          REGION: ${{ matrix.id }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.deploy.edge_region_smoke
+          --region "$REGION" --record "$RUNNER_TEMP/deploy-record/before.json"
+
       - name: Deploy proxy Worker (${{ matrix.id }})
         id: proxy_deploy
         if: steps.record_before.outcome == 'success'
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          # Uploaded to the Worker with the version. The production Anthropic key joins it once it is issued.
+          AI_GATEWAY_TOKEN: ${{ env.BWS_AI_GATEWAY_TOKEN }}
+          # Each run fetched its own region's key alone; the other two are empty.
+          EXECUTOR_IDENTITY_KEY_EU: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_EU }}
+          EXECUTOR_IDENTITY_KEY_US: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_US }}
+          EXECUTOR_IDENTITY_KEY_ASIA: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_ASIA }}
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
@@ -689,11 +816,33 @@ jobs:
           --target "$TARGET" --region "$REGION" --smoke-only
           --record "$RUNNER_TEMP/deploy-record/proxy.json"
 
+      # The remote MCP Worker of the region (PLAN-rmcp-remote-worker.md Design 10, box RW-D2). It binds
+      # this region's account and proxy Workers, so it deploys after both and after the proxy smoke.
+      # deploy_mcp pushes AUTH_REQUEST_KEY and CONFIRM_KEY only when the Worker lacks them, smokes the
+      # OAuth metadata and an anonymous 401, and records the version and its rollback command.
+      - name: Install MCP Worker dependencies
+        if: steps.proxy_smoke.outcome == 'success'
+        run: npm ci
+        working-directory: workers/mcp
+
+      - name: Deploy MCP Worker (${{ matrix.id }})
+        id: mcp_deploy
+        if: steps.proxy_smoke.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          TARGET: stable
+          REGION: ${{ matrix.id }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_mcp
+          --target "$TARGET" --region "$REGION"
+          --record "$RUNNER_TEMP/deploy-record/mcp.json"
+
       # Ruling ASKED:2026-10-25T18:18Z "Closed until smoke passes": the region's
       # console executor opens only on this release's passing proxy smoke.
       - name: Enable console executor (${{ matrix.id }})
         id: enable
-        if: steps.proxy_smoke.outcome == 'success'
+        if: steps.proxy_smoke.outcome == 'success' && steps.mcp_deploy.outcome == 'success'
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
@@ -715,6 +864,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          # Each run fetched its own region's key alone; the other two are empty.
+          EXECUTOR_IDENTITY_KEY_EU: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_EU }}
+          EXECUTOR_IDENTITY_KEY_US: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_US }}
+          EXECUTOR_IDENTITY_KEY_ASIA: ${{ env.BWS_EXECUTOR_IDENTITY_KEY_ASIA }}
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}

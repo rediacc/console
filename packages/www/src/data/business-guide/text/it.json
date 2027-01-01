@@ -1,0 +1,650 @@
+{
+  "austria": {
+    "register": [
+      "Ti serve una licenza commerciale (Gewerbeberechtigung) se lavori in modo indipendente, regolare e a scopo di lucro.",
+      "Anche un solo atto conta come regolare se prevedi di ripeterlo."
+    ],
+    "where": [
+      "Ti registri presso l'autorità distrettuale della sede della tua attività, di persona o online tramite GISA.",
+      "Con i documenti completi, di norma puoi iniziare il giorno stesso.",
+      "Entro un mese lo comunichi anche all'ufficio delle imposte (Finanzamt)."
+    ],
+    "cost": [
+      "La registrazione in sé è gratuita (dicembre 2026).",
+      "Diventi membro della Camera dell'economia (WKO) e le paghi una quota annuale, che varia."
+    ],
+    "tax": [
+      "Chi è dipendente paga l'imposta sul reddito sui redditi aggiuntivi quando superano 730 euro all'anno.",
+      "Non addebiti l'IVA se il tuo fatturato non ha superato 55.000 euro l'anno scorso né li supera quest'anno.",
+      "Le piccole attività possono chiedere un numero di partita IVA (UID) se ne hanno bisogno per lavorare con aziende di altri paesi UE."
+    ],
+    "think": [
+      "Devi avere 18 anni, e la maggior parte dei cittadini di paesi extra UE ha bisogno di un permesso di soggiorno che consenta un'attività commerciale.",
+      "L'assicurazione sociale (SVS) può esonerare molte persone con un utile fino a 6.613,20 euro nel 2026, tranne che dall'assicurazione contro gli infortuni.",
+      "Dal 1° gennaio 2026, una piccola attività autonoma accanto all'indennità di disoccupazione è consentita solo in cinque eccezioni."
+    ]
+  },
+  "belgium": {
+    "register": [
+      "Registri la tua attività prima di iniziare.",
+      "Prima di iniziare ti iscrivi anche a una cassa di assicurazione sociale, anche se hai un lavoro dipendente."
+    ],
+    "where": [
+      "Ti registri sempre tramite uno sportello per le imprese (guichet d'entreprises, ondernemingsloket), anche online."
+    ],
+    "cost": [
+      "La registrazione costa 111,50 euro (dicembre 2026).",
+      "Puoi attivare gratis online il tuo numero di partita IVA, oppure lo fa uno sportello per le imprese per una cifra tra 60 e 80 euro."
+    ],
+    "tax": [
+      "L'ufficio delle imposte somma il tuo reddito da lavoro autonomo allo stipendio, e l'aliquota sale con il totale.",
+      "Puoi chiedere un'esenzione dall'IVA se il tuo fatturato annuo è inferiore a 25.000 euro (dicembre 2026).",
+      "Le regole UE richiedono inoltre un numero di partita IVA se il tuo cliente aziendale in un altro paese UE deve l'IVA sul tuo servizio."
+    ],
+    "think": [
+      "Devi avere 18 anni, oppure essere equiparato per legge a un adulto.",
+      "I cittadini di paesi fuori dallo Spazio economico europeo e dalla Svizzera hanno bisogno di una carta professionale.",
+      "Accanto a un lavoro principale, non paghi contributi sociali su un reddito annuo inferiore a 1.922,16 euro (dicembre 2026).",
+      "Se ricevi l'indennità di disoccupazione, dichiari l'attività al tuo ente pagatore prima di iniziare."
+    ]
+  },
+  "bulgaria": {
+    "register": [
+      "Se lavori in proprio come libero professionista (свободна професия), devi registrarti.",
+      "Lo fai entro 7 giorni dall'inizio."
+    ],
+    "where": [
+      "Prima ti iscrivi nel registro BULSTAT dell'Agenzia dei registri (Агенция по вписванията), su carta o online.",
+      "Online ti serve una firma elettronica qualificata.",
+      "Poi invii una dichiarazione all'ufficio delle imposte (НАП), anche questa entro 7 giorni dall'inizio.",
+      "L'Agenzia dei registri decide entro la fine del giorno lavorativo successivo."
+    ],
+    "cost": ["A dicembre 2026 l'iscrizione nel BULSTAT costa 5,11 euro."],
+    "tax": [
+      "I liberi professionisti di solito deducono il 25 per cento del reddito come costi e pagano il 10 per cento di imposta sul resto, dopo i contributi assicurativi.",
+      "Il limite IVA è di 51.130 euro all'anno nel 2026 e di 60.000 euro dal 1° gennaio 2027.",
+      "Anche sotto il limite, di solito ti registri ai fini IVA se vendi servizi a un'azienda in un altro paese UE."
+    ],
+    "think": [
+      "Chi lavora in proprio paga ogni mese i propri contributi sociali.",
+      "Dal 1° agosto 2026 la base minima è di 620,20 euro al mese.",
+      "Se hai anche un lavoro dipendente, i contributi sono dovuti su entrambi i redditi insieme, fino a un massimo.",
+      "L'indennità di disoccupazione termina quando inizi un lavoro soggetto all'assicurazione sociale."
+    ]
+  },
+  "croatia": {
+    "register": [
+      "Il lavoro indipendente e duraturo per ottenere un reddito è un'attività artigianale o commerciale (obrt), e la iscrivi nel registro delle attività (Obrtni registar).",
+      "I servizi svolti solo con il tuo lavoro personale possono invece essere un'occupazione secondaria (sporedno zanimanje), che richiede un'autorizzazione."
+    ],
+    "where": [
+      "Registri l'attività online con e-Obrt o START, oppure di persona presso l'ufficio della contea o della città di Zagabria.",
+      "Entro 8 giorni dall'iscrizione ti presenti all'ufficio delle imposte (Porezna uprava)."
+    ],
+    "cost": [
+      "Aprire un'attività è gratuito.",
+      "Il contributo alla camera (komorski doprinos) è di 11,40 euro al mese, ma per la prima attività non si paga per due anni."
+    ],
+    "tax": [
+      "Con entrate fino a 60.000 euro all'anno, l'attività può pagare un'imposta sul reddito forfettaria (da 203,40 a 1.080 euro nel 2026).",
+      "Anche il limite IVA per le piccole attività è di 60.000 euro all'anno.",
+      "Anche sotto il limite, devi chiedere un numero di partita IVA se vendi servizi ad aziende di altri paesi UE."
+    ],
+    "think": [
+      "Puoi avere un'attività accanto a un lavoro dipendente, ma paghi i contributi per la pensione e la salute per entrambi.",
+      "I cittadini di paesi extra UE (fuori dallo Spazio economico europeo) hanno bisogno di un permesso di lavoro e di un certificato di residenza valido."
+    ]
+  },
+  "cyprus": {
+    "register": [
+      "Dall'anno fiscale 2026 devi registrarti per l'imposta sul reddito se hai un reddito lordo da un'attività.",
+      "La pagina ufficiale non indica un importo minimo.",
+      "Ti registri anche come lavoratore autonomo presso i Servizi di assicurazione sociale."
+    ],
+    "where": [
+      "Per l'imposta sul reddito ti registri solo online, nel portale Tax For All.",
+      "Per l'assicurazione sociale, consegni o spedisci un modulo all'ufficio di assicurazione sociale del tuo distretto.",
+      "Alleghi una copia della carta d'identità o del passaporto.",
+      "Di solito ricevi il numero di assicurazione sociale entro 1 o 2 settimane."
+    ],
+    "cost": [],
+    "tax": [
+      "Dal 2026 l'imposta sui primi 22.000 euro di reddito imponibile è dello 0%.",
+      "Devi registrarti ai fini IVA quando le tue vendite in 12 mesi superano 15.600 euro.",
+      "Secondo le regole UE, ti serve un numero di partita IVA anche se vendi servizi per i quali l'IVA è dovuta dal tuo cliente all'estero."
+    ],
+    "think": [
+      "Come lavoratore autonomo paghi all'assicurazione sociale il 16,6% del reddito stimato, ogni tre mesi.",
+      "Puoi chiedere di pagare invece sul reddito reale.",
+      "I lavoratori autonomi che non sono ciprioti ottengono il permesso di soggiorno dal Dipartimento per la migrazione."
+    ]
+  },
+  "czechia": {
+    "register": [
+      "Il lavoro duraturo in proprio e a scopo di lucro è un'attività imprenditoriale (živnost).",
+      "Per svolgerla ti serve una licenza (živnostenské oprávnění).",
+      "Un'attività libera (živnost volná) non richiede prove di qualifica."
+    ],
+    "where": [
+      "La comunichi all'ufficio licenze (živnostenský úřad) di persona, per posta o online con il modulo JRF.",
+      "Lo stesso modulo può informare anche l'ente di sicurezza sociale.",
+      "L'ufficio fa l'iscrizione entro 5 giorni lavorativi."
+    ],
+    "cost": [
+      "A dicembre 2026 la prima comunicazione costa 1.000 corone su carta o 800 corone online."
+    ],
+    "tax": [
+      "Al posto dei costi reali puoi dedurre il 60 per cento delle entrate dell'attività, fino a 1.200.000 corone.",
+      "Il limite IVA è di 2.000.000 di corone di fatturato in un anno solare.",
+      "Anche sotto il limite, un servizio a un'azienda in un altro paese UE di solito ti rende una persona identificata (identifikovaná osoba).",
+      "In quel caso devi registrarti ai fini IVA entro 15 giorni."
+    ],
+    "think": [
+      "Accanto a un lavoro dipendente, la tua attività può contare come attività secondaria (vedlejší činnost) per l'assicurazione sociale.",
+      "Comunichi alla tua cassa malattia entro 8 giorni che hai iniziato.",
+      "Finché lavori in proprio, non puoi essere iscritto come persona in cerca di lavoro."
+    ]
+  },
+  "denmark": {
+    "register": [
+      "Se svolgi un'attività per guadagnare, la registri come impresa individuale (enkeltmandsvirksomhed).",
+      "Un'attività che è un puro hobby non va registrata.",
+      "L'agenzia fiscale (Skattestyrelsen) decide quale delle due è."
+    ],
+    "where": [
+      "Ti registri online su virk.dk con il tuo MitID personale.",
+      "Poi ricevi un numero d'impresa (CVR-nummer), spesso entro poche ore."
+    ],
+    "cost": ["Nel 2026 un'impresa individuale non paga alcuna tassa di registrazione."],
+    "tax": [
+      "Indichi l'utile previsto nella dichiarazione provvisoria dei redditi (forskudsopgørelse) e paghi le imposte durante l'anno.",
+      "Devi registrarti ai fini IVA quando le tue vendite imponibili superano 50.000 corone in un anno solare.",
+      "Sotto questo limite devi comunque registrarti se vendi servizi ad aziende di altri paesi UE che devono esse stesse l'IVA."
+    ],
+    "think": [
+      "Se ricevi l'indennità di disoccupazione (dagpenge), ti serve il permesso della tua cassa di disoccupazione (a-kasse) per un'attività secondaria.",
+      "Se ricevi un sussidio di studio (SU), l'utile dell'attività di solito conta come reddito proprio.",
+      "Se il tuo permesso di soggiorno vale per un solo datore di lavoro, puoi chiedere il permesso per un'attività secondaria."
+    ]
+  },
+  "estonia": {
+    "register": [
+      "Un imprenditore individuale (FIE) deve chiedere l'iscrizione nel registro delle imprese prima che l'attività inizi.",
+      "Puoi anche lavorare tramite un conto imprenditore (ettevõtluskonto) presso una banca.",
+      "Se quel conto riceve più di 40.000 euro in un anno solare, devi registrarti."
+    ],
+    "where": [
+      "Fai domanda online nel registro delle imprese e firmi con una firma digitale.",
+      "Con la procedura rapida l'iscrizione avviene entro un giorno lavorativo."
+    ],
+    "cost": [
+      "Nel 2026 la tassa statale per un imprenditore individuale è di 20 euro.",
+      "Aprire un conto imprenditore è gratuito."
+    ],
+    "tax": [
+      "Dal conto imprenditore la banca trattiene almeno il 20% di imposta, e non puoi dedurre i costi.",
+      "Un imprenditore individuale paga il 22% di imposta sul reddito nel 2026.",
+      "Devi registrarti ai fini IVA quando le tue vendite in Estonia superano 40.000 euro in un anno.",
+      "Secondo le regole UE, ti serve un numero di partita IVA anche per vendere servizi per i quali l'IVA è dovuta dal cliente."
+    ],
+    "think": [
+      "Un imprenditore individuale di solito paga in anticipo l'imposta sociale, 877,14 euro a trimestre nel 2026 e 936,54 euro nel 2027.",
+      "Non la paghi se il tuo datore di lavoro versa già per te almeno la stessa imposta sociale.",
+      "Con un conto imprenditore o come imprenditore individuale in attività non puoi iscriverti come disoccupato."
+    ]
+  },
+  "finland": {
+    "register": [
+      "Diventi imprenditore individuale (toiminimi) con una comunicazione di inizio e ricevi un numero d'impresa (Business ID).",
+      "La maggior parte degli imprenditori individuali che vivono nello Spazio economico europeo non deve iscriversi al registro delle imprese.",
+      "Con un servizio di fatturazione (kevytyrittäjä) puoi lavorare senza un tuo Business ID."
+    ],
+    "where": [
+      "Invii la comunicazione online in MyTax, il servizio dell'ufficio delle imposte, o su carta.",
+      "Online ricevi subito il Business ID.",
+      "Per il registro delle imprese usi il servizio su ytj.fi."
+    ],
+    "cost": ["Nel 2026 la comunicazione di inizio al registro delle imprese costa 75 euro."],
+    "tax": [
+      "Paghi le imposte in anticipo, oppure chiedi un'aliquota più alta sulla tua carta fiscale personale.",
+      "Devi registrarti ai fini IVA quando il tuo fatturato supera 20.000 euro in un anno solare.",
+      "Sotto questo limite devi comunque registrarti se vendi servizi ad aziende di altri paesi UE che devono esse stesse l'IVA."
+    ],
+    "think": [
+      "Dai 18 anni ti serve un'assicurazione pensionistica (YEL), anche accanto a un lavoro dipendente, se sono soddisfatte due condizioni.",
+      "Il lavoro dura quattro mesi, e il tuo reddito da lavoro è di almeno 9.423,09 euro all'anno (2026).",
+      "Se lavori a tempo pieno per lo Stato o un comune, devi sempre dirlo al tuo datore di lavoro.",
+      "Se sei in disoccupazione, un funzionario verifica dopo quattro mesi se la tua attività è solo a tempo parziale."
+    ]
+  },
+  "france": {
+    "register": [
+      "Devi registrare la tua attività (immatriculation), anche se la svolgi accanto a un lavoro dipendente.",
+      "La forma semplificata per una sola persona è la microimpresa (micro-entreprise)."
+    ],
+    "where": [
+      "Ti registri online nello sportello unico per le formalità d'impresa (Guichet unique).",
+      "Ti servono un documento d'identità, una prova dell'indirizzo e una dichiarazione firmata sulle condanne penali."
+    ],
+    "cost": [
+      "Registrare una microimpresa è gratuito (dicembre 2026).",
+      "Solo gli agenti di commercio (agents commerciaux) pagano una tassa, che è di 23,21 euro."
+    ],
+    "tax": [
+      "Il regime fiscale della microimpresa vale per i servizi fino a un fatturato annuo di 83.600 euro (2026).",
+      "L'ufficio delle imposte deduce una quota fissa per i costi, e tu paghi l'imposta sul reddito sul resto.",
+      "Non addebiti l'IVA sui servizi se il tuo fatturato dell'anno scorso non ha superato 37.500 euro.",
+      "Anche in quel caso ti serve un numero di partita IVA per lavorare con aziende di altri paesi UE."
+    ],
+    "think": [
+      "Devi essere maggiorenne, e per i cittadini di paesi extra UE valgono condizioni particolari.",
+      "Un contratto di lavoro a tempo pieno può vietare una seconda attività.",
+      "I dipendenti pubblici hanno bisogno del permesso del loro superiore prima di iniziare.",
+      "L'indennità di disoccupazione può continuare in parte a certe condizioni."
+    ]
+  },
+  "germany": {
+    "register": [
+      "Registri un'attività commerciale (Gewerbe) quando la inizi, anche se la svolgi accanto a un lavoro dipendente."
+    ],
+    "where": [
+      "Ti registri presso l'ufficio del commercio (Gewerbeamt) del tuo comune, e molti comuni lo offrono online.",
+      "Entro un mese invii anche un questionario fiscale online all'ufficio delle imposte (Finanzamt)."
+    ],
+    "cost": [
+      "La registrazione costa tra 20 e 60 euro (dicembre 2026).",
+      "La camera di commercio (IHK) di norma non chiede contributi alle attività di una sola persona con un utile annuo fino a 5.200 euro."
+    ],
+    "tax": [
+      "Nel 2026 l'imposta sul reddito inizia quando il tuo reddito imponibile da tutte le fonti supera 12.348 euro.",
+      "Non addebiti l'IVA se il fatturato è stato al massimo di 25.000 euro l'anno scorso ed è al massimo di 100.000 euro quest'anno.",
+      "Ti serve un numero di partita IVA (USt-IdNr.) se lavori per aziende di altri paesi UE."
+    ],
+    "think": [
+      "I funzionari federali hanno bisogno di un permesso prima di iniziare quasi ogni attività secondaria retribuita.",
+      "Se ricevi l'indennità di disoccupazione, devi comunicare l'attività al più tardi il primo giorno e restare sotto le 15 ore alla settimana.",
+      "Un permesso di soggiorno per studio copre solo il lavoro dipendente, quindi per il lavoro autonomo serve un permesso aggiuntivo."
+    ]
+  },
+  "greece": {
+    "register": [
+      "Comunichi l'inizio della tua attività all'autorità fiscale (ΑΑΔΕ) prima del tuo primo affare.",
+      "Ti iscrivi anche al registro delle imprese (Γ.Ε.ΜΗ.) se almeno uno dei tuoi codici di attività è commerciale."
+    ],
+    "where": [
+      "I cittadini UE maggiorenni che vivono in Grecia possono fare entrambi i passi online su gov.gr.",
+      "Ti servono i codici Taxisnet, ma nessun documento.",
+      "Tutti gli altri passano dall'ufficio delle imposte e dal registro delle imprese."
+    ],
+    "cost": [
+      "Aprire una ditta individuale su gov.gr non costa nulla.",
+      "Il registro delle imprese chiede poi a una ditta individuale una quota annuale di 30 euro."
+    ],
+    "tax": [
+      "L'utile dell'attività si somma allo stipendio ed è tassato con gli stessi scaglioni.",
+      "La legge presume un utile annuo minimo, anche se il tuo utile reale è più basso.",
+      "Puoi scegliere l'esenzione IVA per le piccole attività se inizi ora o se l'anno scorso hai venduto fino a 10.000 euro.",
+      "Secondo le regole UE, ti serve comunque un numero di partita IVA per vendere servizi per i quali l'IVA è dovuta dal tuo cliente all'estero."
+    ],
+    "think": [
+      "I contributi di un lavoro dipendente possono essere detratti da quelli che devi come nuovo lavoratore autonomo.",
+      "Non puoi chiedere l'indennità di disoccupazione per dipendenti finché lavori in proprio.",
+      "Se vieni da un paese extra UE, il tuo permesso di soggiorno deve consentire l'attività d'impresa."
+    ]
+  },
+  "hungary": {
+    "register": [
+      "Per un lavoro regolare, a scopo di lucro e a tuo rischio, ti registri come imprenditore individuale (egyéni vállalkozó).",
+      "Puoi iniziare il giorno in cui vieni iscritto nel registro.",
+      "Devi essere maggiorenne."
+    ],
+    "where": [
+      "Ti registri presso l'ufficio delle imposte (NAV), online con il tuo accesso statale (ügyfélkapu) o di persona a uno sportello.",
+      "Ti registri anche presso la tua camera di commercio regionale entro 5 giorni lavorativi."
+    ],
+    "cost": [
+      "Registrarsi come imprenditore individuale è gratuito.",
+      "Il contributo annuale alla camera (kamarai hozzájárulás) è di 5.000 fiorini."
+    ],
+    "tax": [
+      "Con l'imposta forfettaria (átalányadózás) di solito puoi dedurre come costi il 45 per cento delle entrate, fino a 38.736.000 fiorini di entrate nel 2026.",
+      "Il limite IVA è di 20 milioni di fiorini all'anno nel 2026 e di 22 milioni nel 2027.",
+      "Anche sotto il limite, ti serve un numero di partita IVA UE (közösségi adószám) per vendere servizi a un'azienda in un altro paese UE."
+    ],
+    "think": [
+      "Accanto a un lavoro dipendente di almeno 36 ore alla settimana, paghi l'assicurazione sociale solo sul reddito che hai davvero.",
+      "Nel 2026 la piccola imposta fissa (kata) termina quando ti paga un'azienda, anche estera.",
+      "L'indennità di disoccupazione di norma termina quando diventi imprenditore individuale."
+    ]
+  },
+  "ireland": {
+    "register": [
+      "Devi registrarti come lavoratore autonomo presso Revenue, l'ufficio delle imposte, se il tuo reddito netto dall'attività supera 5.000 euro.",
+      "I dipendenti con un reddito aggiuntivo più basso lo dichiarano nel modulo Form 12."
+    ],
+    "where": [
+      "Ti registri online con il Revenue Online Service (ROS), e ti serve un numero Personal Public Service (PPS).",
+      "Se usi un nome commerciale, lo registri presso il Companies Registration Office entro un mese."
+    ],
+    "cost": ["Un nome commerciale costa 20 euro online o 40 euro su carta (dicembre 2026)."],
+    "tax": [
+      "Sul tuo utile paghi l'imposta sul reddito, l'assicurazione sociale (PRSI) e la Universal Social Charge.",
+      "Devi registrarti ai fini IVA quando il tuo fatturato da servizi supera 42.500 euro all'anno.",
+      "Per lavorare con aziende di altri paesi UE, chiedi lo status IVA «Intra-EU».",
+      "Le regole UE lo richiedono se l'IVA sul tuo servizio è dovuta dal cliente."
+    ],
+    "think": [
+      "A partire da 5.000 euro di reddito autonomo nel 2026, paghi almeno 650 euro di assicurazione sociale (PRSI).",
+      "I cittadini dello Spazio economico europeo, della Svizzera e del Regno Unito non hanno bisogno di un permesso per avviare un'attività.",
+      "Agli studenti di altri paesi con il permesso «Stamp 2» è consentito un lavoro dipendente occasionale con ore limitate."
+    ]
+  },
+  "italy": {
+    "register": [
+      "Se presenti clienti in modo regolare (procacciatore d'affari), ti iscrivi al Registro delle Imprese.",
+      "Se lo fai solo ogni tanto, non puoi iscriverti.",
+      "La promozione stabile rientra nelle regole speciali per gli agenti di commercio."
+    ],
+    "where": [
+      "Un solo modulo online (Comunicazione Unica) al Registro delle Imprese vale anche per la partita IVA e per l'INPS.",
+      "Devi comunicare l'inizio entro 30 giorni."
+    ],
+    "cost": [
+      "A Roma l'iscrizione costa 18 euro di diritti di segreteria e 17,50 euro di imposta di bollo.",
+      "Il diritto annuale della Camera di commercio nel 2026 è di 53 euro per una piccola impresa individuale."
+    ],
+    "tax": [
+      "Con ricavi fino a 85.000 euro all'anno puoi usare il regime forfetario.",
+      "L'imposta è del 15% su una parte dei tuoi ricavi, per alcune nuove attività del 5% per cinque anni.",
+      "Non puoi usarlo nel 2026 se il tuo reddito da lavoro dipendente nel 2025 ha superato 35.000 euro, a meno che quel lavoro sia finito.",
+      "Il limite IVA è lo stesso, ma per i servizi ad aziende di altri paesi UE serve l'iscrizione nell'archivio VIES."
+    ],
+    "think": [
+      "Di regola, i dipendenti pubblici non possono esercitare un'attività commerciale.",
+      "Se l'attività è il tuo lavoro abituale e prevalente, devi iscriverti alla Gestione Commercianti dell'INPS.",
+      "Se ricevi l'indennità di disoccupazione (NASpI), comunichi all'INPS il reddito previsto entro un mese.",
+      "I cittadini di paesi extra UE hanno bisogno di un permesso di soggiorno che consenta il lavoro autonomo."
+    ]
+  },
+  "latvia": {
+    "register": [
+      "Devi registrare la tua attività economica (saimnieciskā darbība) presso l'ufficio delle imposte prima di iniziare.",
+      "Alcuni lavori non sono aperti a chi è registrato solo lì.",
+      "Gli agenti di commercio, per esempio, devono essere nel registro delle imprese (Uzņēmumu reģistrs)."
+    ],
+    "where": [
+      "Ti registri online nel sistema EDS dell'ufficio delle imposte, o di persona in un centro di assistenza.",
+      "L'ufficio delle imposte ti registra entro tre giorni lavorativi."
+    ],
+    "cost": ["Nel 2026 la registrazione presso l'ufficio delle imposte è gratuita."],
+    "tax": [
+      "Nel 2026 paghi il 25,5% di imposta sul reddito su un utile fino a 105.300 euro.",
+      "L'altra via è l'imposta per microimprese del 25% del fatturato, ma non con una normale registrazione IVA.",
+      "Devi registrarti ai fini IVA quando le tue vendite in 12 mesi superano 50.000 euro.",
+      "Prima di vendere un servizio a un'azienda in un altro paese UE, devi registrarti ai fini IVA, qualunque sia l'importo delle tue vendite."
+    ],
+    "think": [
+      "Con l'imposta generale sul reddito paghi da te anche l'assicurazione sociale.",
+      "Nel 2026 è il 10% del tuo reddito sotto i 780 euro al mese, e molto di più da 780 euro in su.",
+      "Non puoi ottenere lo stato di disoccupazione in un mese in cui hai un reddito d'impresa."
+    ]
+  },
+  "lithuania": {
+    "register": [
+      "Devi avvisare l'ufficio delle imposte (VMI) almeno un giorno lavorativo prima di iniziare un'attività individuale (individuali veikla).",
+      "Significa che lavori in modo indipendente, più e più volte, e vuoi guadagnare.",
+      "Un affare casuale senza carattere d'impresa non conta."
+    ],
+    "where": [
+      "Invii la richiesta online nel self-service della VMI (VMI Savitarna), per telefono, o in un ufficio su appuntamento.",
+      "Il certificato (pažyma) è pronto entro cinque giorni lavorativi."
+    ],
+    "cost": [],
+    "tax": [
+      "Nel 2026 l'imposta sul reddito è di fatto del 5% su un utile annuo fino a 20.000 euro, poi sale fino al 20%.",
+      "Puoi dedurre i costi reali, o semplicemente il 30% delle entrate.",
+      "Devi registrarti ai fini IVA quando le tue vendite in Lituania superano 45.000 euro in questo anno solare o nel precedente.",
+      "Anche i servizi forniti in un altro paese UE possono far nascere questo obbligo, qualunque sia l'importo delle tue vendite."
+    ],
+    "think": [
+      "Su questo reddito paghi anche l'assicurazione sociale e l'assicurazione sanitaria.",
+      "Senza un lavoro dipendente o un'assicurazione statale paghi ogni mese l'assicurazione sanitaria, 80,48 euro nel 2026.",
+      "Se non vieni da un paese UE o EFTA, per registrarti ti serve un permesso di soggiorno lituano valido."
+    ]
+  },
+  "luxembourg": {
+    "register": [
+      "Prima di iniziare quasi ogni attività economica regolare, ti serve un'autorizzazione d'impresa (autorisation d'établissement)."
+    ],
+    "where": [
+      "La chiedi online su MyGuichet.lu con un certificato LuxTrust, o su appuntamento presso la House of Entrepreneurship.",
+      "L'ufficio di solito decide entro tre mesi da quando ha tutti i tuoi documenti.",
+      "Dopo ti registri presso il centro di sicurezza sociale (CCSS) e, se necessario, ai fini IVA."
+    ],
+    "cost": ["L'imposta di bollo per l'autorizzazione è di 50 euro (dicembre 2026)."],
+    "tax": [
+      "I dipendenti devono presentare la dichiarazione dei redditi quando il reddito aggiuntivo supera 600 euro netti all'anno.",
+      "Non addebiti l'IVA finché il tuo fatturato annuo non supera 50.000 euro.",
+      "Devi comunque registrarti ai fini IVA prima di vendere un servizio a un'azienda in un altro paese UE."
+    ],
+    "think": [
+      "Se guadagni al massimo un terzo del salario minimo annuo, puoi chiedere l'esonero dai contributi sociali.",
+      "L'attività esonerata non ti dà allora alcuna copertura per malattia, infortuni o pensione.",
+      "Se ricevi l'indennità di disoccupazione, devi dichiarare tutti i redditi da lavoro retribuito, anche occasionale.",
+      "I cittadini di paesi extra UE hanno prima bisogno di un permesso di soggiorno per lavoratori autonomi."
+    ]
+  },
+  "malta": {
+    "register": [
+      "Ti registri come lavoratore autonomo presso Jobsplus e ti registri ai fini IVA.",
+      "La pagina ufficiale non indica un importo minimo."
+    ],
+    "where": [
+      "Ti registri con il modulo online di Business 1st, oppure vai al suo ufficio.",
+      "Porti una carta d'identità o un passaporto validi e, se li conosci, i tuoi numeri di sicurezza sociale e dell'imposta sul reddito.",
+      "I cittadini maltesi usano il numero della carta d'identità come numero fiscale."
+    ],
+    "cost": [],
+    "tax": [
+      "Il limite IVA per le piccole attività è di 35.000 euro all'anno (registrazione secondo l'articolo 11).",
+      "Sotto il limite devi registrarti anche secondo l'articolo 12 prima di vendere servizi ad aziende di altri paesi UE.",
+      "Ci sono regole speciali dell'imposta sul reddito per il lavoro a tempo parziale accanto a un impiego a tempo pieno, fino a 12.000 euro all'anno."
+    ],
+    "think": [
+      "Le regole fiscali speciali valgono anche per pensionati e studenti a tempo pieno, e richiedono la registrazione presso Jobsplus.",
+      "Se con la tua attività guadagni più di 910 euro all'anno, la legge sulla sicurezza sociale ti chiama «self-occupied».",
+      "Chi è «self-occupied» paga i contributi di classe due (Class Two), salvo che valga un'esenzione.",
+      "I cittadini di paesi extra UE hanno bisogno di una licenza di lavoro, concessa solo in casi eccezionali."
+    ]
+  },
+  "netherlands": {
+    "register": [
+      "Devi registrarti se lavori in modo indipendente, ne ricavi un guadagno e servi regolarmente persone diverse da familiari e amici.",
+      "Ti registri al più tardi una settimana dopo l'inizio."
+    ],
+    "where": [
+      "Compili il modulo online della Camera di commercio (KVK) e poi vai in un ufficio con il tuo documento d'identità.",
+      "La KVK passa i tuoi dati all'ufficio delle imposte (Belastingdienst), che ti scrive entro circa due settimane."
+    ],
+    "cost": ["Paghi 85,15 euro una sola volta (2026)."],
+    "tax": [
+      "Se l'ufficio delle imposte ti considera un imprenditore, dichiari l'utile per l'imposta sul reddito prima del 1° maggio.",
+      "Con il regime per piccole attività (KOR) non addebiti l'IVA fino a un fatturato di 20.000 euro all'anno.",
+      "Con clienti esteri potresti comunque dover presentare una singola dichiarazione IVA.",
+      "Le regole UE richiedono inoltre un numero di partita IVA se il tuo cliente aziendale in un altro paese UE deve l'IVA sul tuo servizio."
+    ],
+    "think": [
+      "Sull'utile paghi anche un contributo per l'assicurazione sanitaria calcolato sul reddito (Zvw).",
+      "Con l'indennità di disoccupazione (WW) comunichi ogni mese tutte le ore dedicate alla tua attività, e queste possono ridurre l'indennità."
+    ]
+  },
+  "poland": {
+    "register": [
+      "Una piccola attività può restare non registrata (działalność nierejestrowana) fino a 10.813,50 zloty di entrate a trimestre nel 2026.",
+      "Se superi questo limite, registri un'impresa entro 7 giorni.",
+      "Inoltre non devi aver avuto alcuna impresa negli ultimi 60 mesi."
+    ],
+    "where": [
+      "Ti iscrivi nel registro delle imprese CEIDG, solo online, su Biznes.gov.pl.",
+      "Firmi con una firma elettronica, per esempio un profilo fidato (profil zaufany).",
+      "La tua iscrizione compare entro il giorno lavorativo successivo."
+    ],
+    "cost": ["L'iscrizione nel CEIDG è gratuita."],
+    "tax": [
+      "Un'impresa registrata può scegliere un'imposta forfettaria sulle entrate (ryczałt), senza dedurre i costi, fino a 2 milioni di euro all'anno.",
+      "Il limite IVA per le piccole attività è di 240.000 zloty all'anno nel 2026.",
+      "Prima di vendere servizi a un'azienda in un altro paese UE, ti serve un numero di partita IVA UE (VAT UE).",
+      "Questo non mette fine alla tua esenzione IVA."
+    ],
+    "think": [
+      "Se il tuo lavoro dipendente paga almeno il salario minimo, non devi pagare l'assicurazione sociale (ZUS) per un'impresa registrata.",
+      "L'assicurazione sanitaria di norma la paghi per entrambi.",
+      "Un lavoro con contratto di servizi mette fine allo stato di disoccupazione, anche se la tua attività non è registrata.",
+      "Per gli stranieri il diritto all'attività non registrata è limitato."
+    ]
+  },
+  "portugal": {
+    "register": [
+      "Registri un'attività presso l'ufficio delle imposte (abrir atividade nas Finanças) prima di iniziare, anche accanto a un lavoro dipendente.",
+      "Solo un singolo lavoro isolato (ato isolado) ne è esente."
+    ],
+    "where": [
+      "Ti registri online nel Portal das Finanças, o di persona in un ufficio delle imposte.",
+      "Indichi il codice di attività, le vendite previste e il conto bancario.",
+      "L'ufficio delle imposte informa per te la sicurezza sociale (Segurança Social)."
+    ],
+    "cost": ["Chi lavora in proprio deve avere un'assicurazione contro gli infortuni sul lavoro."],
+    "tax": [
+      "Fino a 200.000 euro all'anno, il regime semplificato (regime simplificado) tassa solo una percentuale delle tue entrate.",
+      "Il limite IVA per le piccole attività nel 2026 è di 15.000 euro all'anno.",
+      "Anche sotto il limite, per i servizi ad aziende di altri paesi UE servono un numero di partita IVA e un elenco speciale (declaração recapitulativa)."
+    ],
+    "think": [
+      "Nei primi 12 mesi non devi pagare contributi sociali.",
+      "Nel 2026 puoi restare esente con un lavoro presso un'altra azienda che paga almeno 537,13 euro al mese.",
+      "Per questo, il tuo reddito autonomo rilevante deve essere in media inferiore a 2.148,52 euro al mese.",
+      "I cittadini di paesi extra UE hanno bisogno di un visto o di un permesso di soggiorno per lavoro autonomo."
+    ]
+  },
+  "romania": {
+    "register": [
+      "Devi registrarti prima di iniziare, per esempio come persona fisica autorizzata (persoană fizică autorizată, PFA).",
+      "Questo vale per un'attività duratura, occasionale o temporanea."
+    ],
+    "where": [
+      "Fai domanda all'ufficio del registro del commercio (oficiul registrului comerțului), allo sportello, per posta o online.",
+      "Online ti serve una firma elettronica qualificata.",
+      "Il certificato arriva entro 3 giorni lavorativi."
+    ],
+    "cost": ["Per legge, il registro del commercio non chiede alcuna tassa per questa iscrizione."],
+    "tax": [
+      "Paghi il 10 per cento di imposta sul tuo reddito netto annuo.",
+      "Per alcune attività si può usare un reddito fisso (normă de venit), se il reddito dell'anno scorso non ha superato 25.000 euro.",
+      "Il limite IVA è di 395.000 lei all'anno.",
+      "Anche sotto il limite, di solito ti registri ai fini IVA prima di servire un'azienda in un altro paese UE."
+    ],
+    "think": [
+      "Puoi avere una PFA ed essere dipendente allo stesso tempo.",
+      "Nel 2026 paghi almeno 2.430 lei di contributo sanitario su un reddito netto, a meno che il tuo stipendio sia stato abbastanza alto.",
+      "L'indennità di disoccupazione termina se il tuo reddito mensile dall'attività supera il valore di riferimento (indicator social de referință)."
+    ]
+  },
+  "slovakia": {
+    "register": [
+      "Il lavoro duraturo in proprio, a tuo nome e a scopo di lucro, è un'attività imprenditoriale (živnosť).",
+      "Devi avere 18 anni per aprire un'attività."
+    ],
+    "where": [
+      "La comunichi all'ufficio licenze (živnostenský úrad) su carta o online su slovensko.sk.",
+      "Online ti serve una firma elettronica qualificata.",
+      "L'ufficio ti dà il certificato entro 3 giorni lavorativi."
+    ],
+    "cost": [
+      "A dicembre 2026 un'attività libera (voľná živnosť) non costa nulla online e costa 7 euro su carta."
+    ],
+    "tax": [
+      "Senza registrazione IVA puoi dedurre come costi il 60 per cento delle entrate, fino a 20.000 euro all'anno.",
+      "Nel 2026 l'aliquota dell'imposta sul reddito è del 15 per cento per redditi d'impresa fino a 100.000 euro.",
+      "Il limite IVA è di 50.000 euro di fatturato in un anno solare.",
+      "Anche sotto il limite, di solito ti registri ai fini IVA prima di vendere un servizio a un'azienda in un altro paese UE."
+    ],
+    "think": [
+      "Per chi inizia a lavorare in proprio, l'assicurazione sociale parte circa sei mesi dopo l'inizio.",
+      "Allora paghi all'inizio 131,34 euro al mese (139,61 euro nel 2027).",
+      "È così anche accanto a un lavoro dipendente.",
+      "Il lavoro autonomo mette fine alla tua iscrizione come persona in cerca di lavoro."
+    ]
+  },
+  "slovenia": {
+    "register": [
+      "Chi fa affari in modo indipendente è un imprenditore individuale (samostojni podjetnik, s.p.).",
+      "Puoi iniziare solo quando sei nel registro delle imprese (Poslovni register Slovenije)."
+    ],
+    "where": [
+      "Ti registri online nel portale SPOT con un certificato digitale, o in un ufficio SPOT.",
+      "Entro 8 giorni dall'iscrizione invii i tuoi dati all'ufficio delle imposte (FURS) e ti registri per l'assicurazione sociale."
+    ],
+    "cost": [
+      "La registrazione è gratuita.",
+      "Accanto a un lavoro dipendente a tempo pieno paghi contributi fissi di circa 113 euro al mese (da aprile 2026)."
+    ],
+    "tax": [
+      "Puoi usare i costi forfettari (normirani odhodki) se le entrate della tua attività sono state in media al massimo di 50.000 euro negli ultimi due anni.",
+      "Accanto a un lavoro dipendente sono l'80 per cento delle entrate fino a 12.500 euro, poi il 40 per cento fino a 30.000 euro.",
+      "Il limite IVA è di 60.000 euro di fatturato all'anno.",
+      "Anche sotto il limite, di solito ti serve un numero di partita IVA prima di vendere servizi a un'azienda in un altro paese UE."
+    ],
+    "think": [
+      "Accanto a un lavoro dipendente a tempo pieno, la tua assicurazione sociale principale resta quella del lavoro dipendente (popoldanski s.p.).",
+      "Se inizi a lavorare in proprio, esci dal registro dei disoccupati.",
+      "I cittadini di paesi fuori dall'UE, dallo Spazio economico europeo e dalla Svizzera hanno bisogno di un permesso."
+    ]
+  },
+  "spain": {
+    "register": [
+      "Prima di iniziare un'attività economica, ti registri presso l'agenzia delle imposte (Agencia Tributaria).",
+      "Se lavori in proprio in modo regolare, ti registri anche come lavoratore autonomo (autónomo) presso l'assicurazione sociale, anche se hai un lavoro dipendente."
+    ],
+    "where": [
+      "Per l'agenzia delle imposte invii il modulo 036 online o lo consegni di persona.",
+      "Per l'assicurazione sociale usi il portale Importass.",
+      "Lì ti registri il giorno in cui inizi, o fino a 60 giorni prima."
+    ],
+    "cost": [
+      "Se ti registri come lavoratore autonomo per la prima volta, i contributi possono essere di 80 euro al mese per 12 mesi."
+    ],
+    "tax": [
+      "Con vendite fino a 600.000 euro all'anno, puoi calcolare l'utile in modo semplificato (estimación directa simplificada).",
+      "La Spagna non ha un'esenzione IVA per le piccole attività.",
+      "Per vendere servizi ad aziende di altri paesi UE, ti serve un numero di partita IVA (NIF-IVA) del registro ROI."
+    ],
+    "think": [
+      "Con un lavoro dipendente e uno autonomo insieme, puoi farti restituire il 50% dei contributi versati in eccesso per i rischi comuni.",
+      "I dipendenti pubblici hanno bisogno di un'approvazione ufficiale (compatibilidad) prima di iniziare un'attività privata.",
+      "Se ricevi l'indennità di disoccupazione, chiedi entro 15 giorni dall'inizio se puoi conservarla.",
+      "I cittadini di paesi extra UE hanno bisogno di un permesso di lavoro e di soggiorno."
+    ]
+  },
+  "sweden": {
+    "register": [
+      "Hai un'impresa (näringsverksamhet) se lavori in modo indipendente, regolare e per ottenere un utile.",
+      "Pochi lavori singoli non contano come impresa.",
+      "Un imprenditore individuale di norma deve avere l'approvazione per la F-skatt."
+    ],
+    "where": [
+      "Ti registri presso l'agenzia fiscale (Skatteverket) su verksamt.se. Ti serve un'identità elettronica.",
+      "Se hai anche un lavoro dipendente, puoi chiedere la FA-skatt, che copre entrambi."
+    ],
+    "cost": ["Nel 2026 non costa nulla chiedere la F-skatt o registrarsi ai fini IVA."],
+    "tax": [
+      "Sull'utile paghi l'imposta sul reddito e i tuoi contributi sociali (egenavgifter). I contributi pieni sono del 28,97% nel 2026.",
+      "Fino a 120.000 corone di vendite in un anno solare, di solito non devi registrarti ai fini IVA.",
+      "Devi registrarti se vendi servizi ad altri paesi UE e devi dichiararli (periodisk sammanställning)."
+    ],
+    "think": [
+      "Chi ha un'impresa di norma non riceve l'indennità di disoccupazione. Un'eccezione è una piccola impresa che hai avuto per almeno sei mesi accanto a un lavoro dipendente.",
+      "L'utile di un'impresa conta come reddito per il sussidio di studio (CSN).",
+      "Con un permesso di lavoro puoi avere un'impresa accanto al tuo lavoro dipendente, ma questo deve restare il motivo principale del tuo soggiorno."
+    ]
+  }
+}

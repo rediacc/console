@@ -1,0 +1,46 @@
+{
+  "command": "feedback list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "fetch-reports",
+      "titleKey": "console.animations.cmd.feedback-list.steps.fetch-reports.title",
+      "detailKey": "console.animations.cmd.feedback-list.steps.fetch-reports.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "status": {
+      "from": "args",
+      "path": "status"
+    },
+    "reports": {
+      "from": "output",
+      "path": "reports",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.feedback-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.feedback-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": ["No step events: credential resolution and the account request are one await."],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/feedback.ts:186",
+      "packages/cli/src/services/feedback/list.ts:44",
+      "packages/cli/src/services/feedback/send.ts:102"
+    ]
+  }
+}

@@ -595,7 +595,7 @@ def test_job_name_leaf_must_match_exactly(gate):
     gate.log_pass("only an exact job leaf name is evidence, and only when it is unique")
 
 
-# --------------------------------------------------------------------------- The job-name hazard, live-derived, for the FIVE-LEG `renet` key (PLAN-ci-time-budget T2.14 split it out of a single bare "Renet" job). A real run of rediacc/console still carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker" alongside the five real legs, so the exact-match rule has to be reproven against the real leg names, not just the generic property above. ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- The job-name hazard, live-derived, for the SIX-LEG `renet` key (PLAN-ci-time-budget T2.14 split it out of a single bare "Renet" job). A real run of rediacc/console still carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker" alongside the six real legs, so the exact-match rule has to be reproven against the real leg names, not just the generic property above. ---------------------------------------------------------------------------
 
 RENET_LEGS_JS = """
 const { CLOSURES } = require(process.argv[1]);
@@ -603,7 +603,7 @@ process.stdout.write(CLOSURES.renet.jobNames.join("\\n"));
 """
 
 
-def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
+def test_renet_matrix_requires_all_six_legs_and_ignores_decoys(gate):
     result = node_eval(gate, RENET_LEGS_JS, os.fspath(ENGINE))
     if result.rc != 0:
         gate.log_fail(
@@ -612,7 +612,7 @@ def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
             result,
         )
     legs = [ln for ln in result.out.split("\n") if ln != ""]
-    gate.assert_eq(len(legs), 5, "renet declares five matrix legs (2 go + 3 integration)")
+    gate.assert_eq(len(legs), 6, "renet declares six matrix legs (3 go + 3 integration)")
 
     # The two decoys are REAL job names from the same workflow run (renet's own build/cache
     # jobs), carried over from the single-leg version of this hazard case.
@@ -639,12 +639,12 @@ def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
             '"candidates":[%s]}' % (SHA_A, HASH_A, cand)
         )
 
-    # FIRE: all five real legs green, decoys riding along in the same job list. The decoys
-    # must not be read as extra evidence, and must not stop the five real legs from counting.
+    # FIRE: all six real legs green, decoys riding along in the same job list. The decoys
+    # must not be read as extra evidence, and must not stop the six real legs from counting.
     cand = renet_candidate(80, legs, decoys)
     v = ev(gate, want_renet(cand))
     gate.assert_eq(
-        jget(v, "greenlit"), "true", "five exact legs green greenlights even with decoys present"
+        jget(v, "greenlit"), "true", "six exact legs green greenlights even with decoys present"
     )
     gate.assert_eq(jget(v, "runId"), "80", "naming the run that proved it")
 
@@ -652,7 +652,7 @@ def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
     cand = renet_candidate(81, legs[:-1], decoys)
     v = ev(gate, want_renet(cand))
     gate.assert_eq(
-        jget(v, "greenlit"), "false", "four of five real legs, decoys included, is not evidence"
+        jget(v, "greenlit"), "false", "five of six real legs, decoys included, is not evidence"
     )
     gate.assert_contains(
         jget(v, "trail"),
@@ -660,7 +660,7 @@ def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
         "and the trail names the missing leg, not a decoy",
     )
     gate.log_pass(
-        "renet's five real legs are required exactly, and known decoy job names never interfere"
+        "renet's six real legs are required exactly, and known decoy job names never interfere"
     )
 
 
@@ -750,6 +750,7 @@ MATRIX_GITLINKS = {
     "private/account": SHA_A,
     "private/elite": SHA_A,
     "private/homebrew-tap": SHA_A,
+    "private/ai-lab": SHA_A,
 }
 
 
@@ -773,11 +774,14 @@ def want_workers(cand: str, gitlinks: dict | None = None) -> str:
     )
 
 
-# PLAN-ci-time-budget T2.12 shards each of the five distro legs nine ways (ruling #d7502b7d): 45 API jobs, plus the three E2E Full Integration legs (ruling #12755b25: ubuntu in two, fedora in one) on the same closure. The full-integration legs come first so ALL_FIVE[-1] stays a workers leg.
+# PLAN-ci-time-budget T2.12 shards each of the five distro legs nine ways (ruling #d7502b7d): 45 API jobs, plus the six E2E Full Integration legs (ruling #12755b25: ubuntu in five, fedora in one) on the same closure. The full-integration legs come first so ALL_FIVE[-1] stays a workers leg.
 DISTROS = ("ubuntu-24.04", "debian-13", "fedora-43", "opensuse-16.0", "oracle-10")
 ALL_LEGS = (
-    "E2E Full Integration (ubuntu-24.04, 1/2)",
-    "E2E Full Integration (ubuntu-24.04, 2/2)",
+    "E2E Full Integration (ubuntu-24.04, 1/5)",
+    "E2E Full Integration (ubuntu-24.04, 2/5)",
+    "E2E Full Integration (ubuntu-24.04, 3/5)",
+    "E2E Full Integration (ubuntu-24.04, 4/5)",
+    "E2E Full Integration (ubuntu-24.04, 5/5)",
     "E2E Full Integration (fedora-43, 1/1)",
     *(f"E2E Workers ({d}, {i}/9)" for d in DISTROS for i in range(1, 10)),
 )
@@ -800,14 +804,14 @@ def test_matrix_key_needs_every_leg(gate):
     # `wc -l` on the twin's `printf '%s\n'` counts the legs, one per line.
     gate.assert_eq(
         len([ln for ln in result.out.split("\n") if ln != ""]),
-        48,
-        "e2e_workers declares forty-eight matrix legs (five distros x nine shards, plus three full-integration legs)",
+        51,
+        "e2e_workers declares fifty-one matrix legs (five distros x nine shards, plus six full-integration legs)",
     )
 
     # FIRE 1: one leg absent from the run entirely.
     cand = matrix_candidate(*ALL_FIVE[:-1])
     v = ev(gate, want_workers(cand))
-    gate.assert_eq(jget(v, "greenlit"), "false", "47 green legs out of 48 must NOT greenlight")
+    gate.assert_eq(jget(v, "greenlit"), "false", "50 green legs out of 51 must NOT greenlight")
     gate.assert_contains(
         jget(v, "trail"),
         "job-not-run@E2E Workers (oracle-10, 9/9)",
@@ -835,12 +839,12 @@ def test_matrix_key_needs_every_leg(gate):
     gate.assert_eq(jget(v, "greenlit"), "true", "all five legs green DOES greenlight")
     gate.assert_eq(jget(v, "runId"), "60", "naming the run that proved it")
 
-    # And a moved pointer on ANY ONE of the four pinned submodules withdraws it, so the multi-submodule rule 2 is not satisfied by the first entry.
+    # And a moved pointer on ANY ONE of the five pinned submodules withdraws it, so the multi-submodule rule 2 is not satisfied by the first entry.
     one_moved = dict(MATRIX_GITLINKS)
     one_moved["private/elite"] = SHA_B
     v = ev(gate, want_workers(cand, one_moved))
     gate.assert_eq(
-        jget(v, "greenlit"), "false", "one moved pointer of four withdraws the greenlight"
+        jget(v, "greenlit"), "false", "one moved pointer of five withdraws the greenlight"
     )
     gate.assert_contains(jget(v, "trail"), "pointer-differs", "refused as pointer-differs")
     gate.log_pass("a matrix key needs every leg green; four of five is not evidence (case 10)")

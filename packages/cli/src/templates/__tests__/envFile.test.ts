@@ -1,5 +1,5 @@
-import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { TEMPLATES } from '../embedded.generated.js';
 
 type EnvFileEntry = string | { path: string; required?: boolean };

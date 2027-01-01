@@ -10,6 +10,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -81,11 +82,23 @@ def test_create_makes_tree_on_the_pr_branch(repo):
 
 
 def test_submodule_tree_is_on_the_branch_name(repo):
+    git(repo, "submodule", "update", "-q", "--init")
+    git(repo / SUB, "branch", PR)
     path = pathlib.Path(landing.make_landing(repo, gh=gh_for(PR), seed=Seeded()))
     sub = path / SUB
     assert spike.out(sub, "symbolic-ref", "--short", "HEAD") == PR
     gitlink = spike.out(repo, "rev-parse", "%s:%s" % (PR, SUB))
     assert spike.out(sub, "rev-parse", "HEAD") == gitlink
+
+
+def test_a_submodule_without_the_branch_sits_detached_at_its_gitlink(repo):
+    # Creating the PR's branch in a submodule the PR does not touch made a live branch nothing pushes, and the git-level hook refused it (2026-11-21, private/homebrew-tap).
+    path = pathlib.Path(landing.make_landing(repo, gh=gh_for(PR), seed=Seeded()))
+    sub = path / SUB
+    assert spike.out(sub, "symbolic-ref", "-q", "--short", "HEAD") == ""
+    gitlink = spike.out(repo, "rev-parse", "%s:%s" % (PR, SUB))
+    assert spike.out(sub, "rev-parse", "HEAD") == gitlink
+    assert spike.out(repo / ".git" / "modules" / SUB, "branch", "--list", PR) == ""
 
 
 def test_record_written(repo):
@@ -115,17 +128,174 @@ def test_refuses_main(repo):
     assert not (repo.parent / "console-landing").exists()
 
 
-def test_refuses_the_development_branch(repo):
+def test_a_development_branch_here_is_the_two_tree_shape(repo):
+    # The main checkout on another MMDD-N branch is the shape the switch-over leaves, so a refresh from it must work (it was refused before 2026-11-21).
     git(repo, "switch", "-q", "-c", "0202-1")
-    with pytest.raises(landing.LandingRefusedError, match="development branch 0202-1"):
-        landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
+    path = pathlib.Path(landing.make_landing(repo, gh=gh_for(PR), seed=Seeded()))
+    assert spike.out(path, "symbolic-ref", "--short", "HEAD") == PR
+    assert spike.out(repo, "symbolic-ref", "--short", "HEAD") == "0202-1"
+
+
+def test_first_switch_over_cuts_the_development_branch_stacked(repo):
+    git(repo, "switch", "-q", PR)
+    sub = repo / SUB
+    git(repo, "submodule", "update", "-q", "--init")
+    git(sub, "switch", "-q", "-c", PR)
+    tip = spike.out(repo, "rev-parse", PR)
+    path = pathlib.Path(
+        landing.make_landing(
+            repo, gh=gh_for(PR), seed=Seeded(), next_name=lambda _r, _t: "0202-1", today="0202"
+        )
+    )
+    assert spike.out(path, "symbolic-ref", "--short", "HEAD") == PR
+    assert spike.out(path / SUB, "symbolic-ref", "--short", "HEAD") == PR
+    assert spike.out(repo, "symbolic-ref", "--short", "HEAD") == "0202-1"
+    assert spike.out(repo, "rev-parse", "HEAD") == tip
+    assert spike.out(sub, "symbolic-ref", "--short", "HEAD") == "0202-1"
+    record = json.loads((repo / ".git" / "rediacc-landing.json").read_text(encoding="utf-8"))
+    assert record["branch"] == PR
+
+
+def test_failed_switch_over_gives_the_branch_back(repo):
+    git(repo, "switch", "-q", PR)
+
+    def broken(_path, _root, _tip):
+        message = "seed broke"
+        raise RuntimeError(message)
+
+    with pytest.raises(landing.LandingRefusedError, match="seed broke"):
+        landing.make_landing(
+            repo, gh=gh_for(PR), seed=broken, next_name=lambda _r, _t: "0202-1", today="0202"
+        )
+    assert spike.out(repo, "symbolic-ref", "--short", "HEAD") == PR
     assert not (repo.parent / "console-landing").exists()
 
 
-def test_refuses_the_branch_the_main_checkout_holds(repo):
+def _failing_switch(monkeypatch, *needles):
+    """Make `spike.git` fail a `switch` whose argv holds every needle, and leave other calls alone."""
+    real = spike.git
+
+    def fake(cwd, *args):
+        if "switch" in args and all(n in args for n in needles):
+            return subprocess.CompletedProcess(args, 1, "", "forced failure")
+        return real(cwd, *args)
+
+    monkeypatch.setattr(spike, "git", fake)
+
+
+def test_failed_console_cut_removes_the_landing_tree_and_gives_the_branch_back(repo, monkeypatch):
     git(repo, "switch", "-q", PR)
-    with pytest.raises(landing.LandingRefusedError, match="switch the main checkout"):
+    _failing_switch(monkeypatch, "-c", "0202-1")
+    with pytest.raises(landing.LandingRefusedError, match="could not be cut here"):
+        landing.make_landing(
+            repo, gh=gh_for(PR), seed=Seeded(), next_name=lambda _r, _t: "0202-1", today="0202"
+        )
+    monkeypatch.undo()
+    assert spike.out(repo, "symbolic-ref", "--short", "HEAD") == PR
+    assert not (repo.parent / "console-landing").exists()
+    assert not (repo / ".git" / "rediacc-landing.json").exists()
+
+
+def test_failed_submodule_cut_names_the_recovery_command(repo, monkeypatch):
+    git(repo, "switch", "-q", PR)
+    git(repo, "submodule", "update", "-q", "--init")
+    git(repo / SUB, "switch", "-q", "-c", PR)
+    real = spike.git
+
+    def fake(cwd, *args):
+        if "switch" in args and "-c" in args and pathlib.Path(cwd) == repo / SUB:
+            return subprocess.CompletedProcess(args, 1, "", "forced failure")
+        return real(cwd, *args)
+
+    monkeypatch.setattr(spike, "git", fake)
+    with pytest.raises(landing.LandingRefusedError, match="switch --no-track -c 0202-1"):
+        landing.make_landing(
+            repo, gh=gh_for(PR), seed=Seeded(), next_name=lambda _r, _t: "0202-1", today="0202"
+        )
+
+
+def test_failed_detach_gives_back_the_trees_already_detached(repo, monkeypatch):
+    git(repo, "switch", "-q", PR)
+    git(repo, "submodule", "update", "-q", "--init")
+    git(repo / SUB, "switch", "-q", "-c", PR)
+    real = spike.must
+
+    def fake(cwd, *args):
+        if "--detach" in args and pathlib.Path(cwd) == repo:
+            message = "forced failure"
+            raise RuntimeError(message)
+        return real(cwd, *args)
+
+    monkeypatch.setattr(spike, "must", fake)
+    with pytest.raises(landing.LandingRefusedError, match="could not be detached"):
+        landing.make_landing(
+            repo, gh=gh_for(PR), seed=Seeded(), next_name=lambda _r, _t: "0202-1", today="0202"
+        )
+    monkeypatch.undo()
+    assert spike.out(repo / SUB, "symbolic-ref", "--short", "HEAD") == PR
+
+
+def test_failed_detach_names_a_tree_that_stayed_detached(repo, monkeypatch):
+    """Review f029cf99.1: when the give-back of an already detached submodule tree fails, the refusal names it instead of claiming nothing moved."""
+    git(repo, "switch", "-q", PR)
+    git(repo, "submodule", "update", "-q", "--init")
+    git(repo / SUB, "switch", "-q", "-c", PR)
+    real_must, real_git = spike.must, spike.git
+
+    def fake_must(cwd, *args):
+        if "--detach" in args and pathlib.Path(cwd) == repo:
+            message = "forced failure"
+            raise RuntimeError(message)
+        return real_must(cwd, *args)
+
+    def fake_git(cwd, *args):
+        if (
+            "--detach" not in args
+            and args[:2] == ("switch", "--quiet")
+            and pathlib.Path(cwd) == repo / SUB
+        ):
+            return subprocess.CompletedProcess(args, 1, "", "cannot switch back")
+        return real_git(cwd, *args)
+
+    monkeypatch.setattr(spike, "must", fake_must)
+    monkeypatch.setattr(spike, "git", fake_git)
+    with pytest.raises(landing.LandingRefusedError, match="stays detached") as caught:
+        landing.make_landing(
+            repo, gh=gh_for(PR), seed=Seeded(), next_name=lambda _r, _t: "0202-1", today="0202"
+        )
+    assert str(repo / SUB) in str(caught.value)
+
+
+@pytest.mark.parametrize("where", ["main", "--detach"])
+def test_reuse_on_main_after_the_merge_names_promote(repo, where):
+    # The landing tree may sit on main for a hotfix after the merge (PLAN-simple-two-tree-loop ruling 10); with no open PR the refusal names promote, not the missing PR.
+    path = pathlib.Path(landing.make_landing(repo, gh=gh_for(PR), seed=Seeded()))
+    git(repo, "switch", "-q", "-c", "0202-1")
+    git(path, "switch", "-q", *(["--detach", "origin/main"] if where == "--detach" else ["main"]))
+    for gh in (gh_for(), gh_for(PR)):
+        with pytest.raises(landing.LandingRefusedError, match="worktree landing --promote"):
+            landing.make_landing(repo, gh=gh, seed=Seeded())
+
+
+def test_reuse_on_main_before_the_merge_does_not_claim_the_merge_is_done(repo):
+    """Review 973581b7.1 and a5584467.1: the check runs before any PR lookup, so with the PR still open the message must name the way back to its branch and not assert a merge."""
+    path = pathlib.Path(landing.make_landing(repo, gh=gh_for(PR), seed=Seeded()))
+    git(repo, "switch", "-q", "-c", "0202-1")
+    git(path, "switch", "-q", "main")
+    with pytest.raises(landing.LandingRefusedError) as raised:
         landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
+    text = str(raised.value)
+    assert "merge is done" not in text
+    assert "with the PR still open" in text
+    assert "switch <the PR's branch>" in text
+
+
+def test_reuse_control_off_the_pr_branch_names_the_switch(repo):
+    path = pathlib.Path(landing.make_landing(repo, gh=gh_for(PR), seed=Seeded()))
+    git(path, "switch", "-q", "-c", "0303-1")
+    with pytest.raises(landing.LandingRefusedError, match="switch %s" % PR) as raised:
+        landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
+    assert "--promote" not in str(raised.value)
 
 
 def test_refuses_a_second_path(repo):
@@ -219,7 +389,9 @@ DEV = "0101-2"
 
 
 def _two_tree_submodules(repo):
-    """The landing tree made, then the development branch cut in the main checkout and its submodule: one module store holding both names."""
+    """The landing tree made for a submodule that carries the PR's branch, then the development branch cut in the main checkout and its submodule: one module store holding both names."""
+    git(repo, "submodule", "update", "-q", "--init")
+    git(repo / SUB, "branch", PR)
     path = pathlib.Path(landing.make_landing(repo, gh=gh_for(PR), seed=Seeded()))
     git(repo, "switch", "-q", "-c", DEV)
     git(repo / SUB, "switch", "-q", "-c", DEV)
@@ -277,12 +449,13 @@ def test_promote_is_dispatched_and_listed(monkeypatch, capsys):
 def test_status_names_the_landing_tree_and_its_branch(repo, capsys):
     path = landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
     assert landing.cmd_status(repo) == 0
-    assert capsys.readouterr().out == "%s on %s\n" % (os.path.realpath(path), PR)
+    first = capsys.readouterr().out.splitlines()[0]
+    assert first == "%s on %s" % (os.path.realpath(path), PR)
 
 
 def test_status_without_a_record(repo, capsys):
     assert landing.cmd_status(repo) == 0
-    assert capsys.readouterr().out == "(no landing record)\n"
+    assert capsys.readouterr().out.splitlines()[0] == "(no landing record)"
 
 
 def test_status_names_a_defective_record(repo, capsys):
@@ -292,7 +465,93 @@ def test_status_names_a_defective_record(repo, capsys):
     assert out.startswith("(landing record unreadable: ")
 
 
+def test_status_names_any_defect_of_the_tree_map_on_one_line_and_exits_0(repo, monkeypatch, capsys):
+    def broken(_root):
+        return dict[str, Any]()["lease"]
+
+    monkeypatch.setattr(landing, "tree_map", broken)
+    assert landing.cmd_status(repo) == 0
+    assert "(tree map unreadable: KeyError: 'lease')" in capsys.readouterr().out
+
+
+def test_control_status_prints_the_map_when_it_reads(repo, monkeypatch, capsys):
+    monkeypatch.setattr(landing, "tree_map", lambda _root: "map line")
+    assert landing.cmd_status(repo) == 0
+    out = capsys.readouterr().out
+    assert "map line" in out
+    assert "unreadable: " not in out.replace("(no landing record)", "")
+
+
 def test_status_is_dispatched_by_the_verb(repo, monkeypatch, capsys):
     monkeypatch.setattr(landing.paths, "repo_root", lambda: str(repo))
     assert landing.cmd_landing(["--status"]) == 0
-    assert capsys.readouterr().out == "(no landing record)\n"
+    assert capsys.readouterr().out.splitlines()[0] == "(no landing record)"
+
+
+def test_tree_map_names_every_tree_and_the_session_in_the_landing_tree(repo):
+    path = landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
+    here = landing.tree_map(repo, procs=[(4242, os.path.join(os.path.realpath(path), "sub"))])
+    lines = here.splitlines()
+    assert len(lines) <= 8
+    assert lines[0].startswith("dev ")
+    assert "development" in lines[0]
+    assert lines[1].startswith("landing ")
+    assert os.path.realpath(path) in lines[1]
+    assert "live Claude session is in the landing tree (pid 4242)" in lines[2]
+    assert any(row.startswith("proof ") and "not made" in row for row in lines)
+    assert any(row.startswith("leases ") and "0 lease tree(s)" in row for row in lines)
+    assert any(row.startswith("clones ") for row in lines)
+
+
+def test_tree_map_silent_control_no_session_elsewhere(repo):
+    path = landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
+    out = landing.tree_map(repo, procs=[(7, str(repo))])
+    assert "no live Claude session has its cwd in the landing tree" in out
+    assert "pid 7" not in out
+    assert os.path.realpath(path) in out
+
+
+def test_tree_map_without_a_record_says_how_to_make_it(repo):
+    out = landing.tree_map(repo, procs=[])
+    assert "no landing record" in out
+    assert "worktree landing" in out
+
+
+def test_tree_map_counts_a_lease_with_an_unlanded_commit(repo):
+    base = repo / ".claude" / "worktrees"
+    lease = base / "x-1"
+    spike.must(repo, "worktree", "add", "--detach", str(lease))
+    (lease / "new.txt").write_text("n", encoding="utf-8")
+    spike.must(lease, "add", "new.txt")
+    spike.must(lease, "-c", "user.email=a@b", "-c", "user.name=t", "commit", "-m", "x")
+    out = landing.tree_map(repo, procs=[])
+    assert "1 lease tree(s)" in out
+    assert "1 holding unlanded commits" in out
+
+
+def test_tree_map_counts_unlanded_commits_when_the_development_checkout_is_detached(repo):
+    lease = repo / ".claude" / "worktrees" / "x-2"
+    spike.must(repo, "worktree", "add", "--detach", str(lease))
+    (lease / "new.txt").write_text("n", encoding="utf-8")
+    spike.must(lease, "add", "new.txt")
+    spike.must(lease, "-c", "user.email=a@b", "-c", "user.name=t", "commit", "-m", "x")
+    spike.must(repo, "checkout", "--detach", "-q")
+    out = landing.tree_map(repo, procs=[])
+    assert "1 holding unlanded commits" in out
+
+
+def test_control_a_landed_lease_commit_is_not_counted_on_a_detached_checkout(repo):
+    lease = repo / ".claude" / "worktrees" / "x-3"
+    spike.must(repo, "worktree", "add", "--detach", str(lease))
+    spike.must(repo, "checkout", "--detach", "-q")
+    out = landing.tree_map(repo, procs=[])
+    assert "0 holding unlanded commits" in out
+
+
+def test_read_claude_procs_reads_only_claude_comm(tmp_path):
+    for pid, comm in (("11", "claude"), ("12", "bash"), ("x", "claude")):
+        d = tmp_path / pid
+        d.mkdir()
+        (d / "comm").write_text(comm + "\n", encoding="utf-8")
+        (d / "cwd").symlink_to(tmp_path)
+    assert landing.read_claude_procs(str(tmp_path)) == [(11, os.path.realpath(tmp_path))]

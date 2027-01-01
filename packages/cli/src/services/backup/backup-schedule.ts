@@ -21,31 +21,36 @@
  * - backup-schedule/execute.ts       , the job's payload + summary
  */
 
-import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
+import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import type { BackupStrategyConfig } from '../../types/index.js';
-import { getOutputFormat } from '../../utils/errors.js';
 import { refreshRepoLicensesBatch } from '../account/license.js';
 import { configService } from '../config/config-resources.js';
+import { machineNotFoundError } from '../config/machine-lookup.js';
 import { outputService } from '../core/output.js';
 import { setExitCode } from '../core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../jobs/command-job.js';
-import type { PlannedStep } from '../jobs/steps.js';
+import { type PlannedStep, planStep } from '../jobs/steps.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../renet/renet-execution.js';
-import { REMOTE_INSTALL_PATH } from '../renet/renet-provisioner.js';
+import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
 import {
   mayOfferReplacement,
   renetHoldReason,
   renetMayUpload,
 } from '../renet/renet-upload-decision.js';
 import { envFilePath, generateEnvFile } from './backup-env-file.js';
+import { planToClear, planToLeave, sayNothingRuns } from './backup-schedule-clear.js';
+import { guardOriginalsCover } from './backup-schedule-cover.js';
+import { warnOfForksLeftOut } from './backup-schedule-deployed.js';
+import { coversOwn, isUnscheduled, withoutEmptyDatastores } from './backup-schedule-empty.js';
 import {
   buildSchedulePayload,
   emitPlanSummary,
   printDryRunUnitBodies,
   type SchedulePayload,
 } from './backup-schedule-execute.js';
+import { reportExpectations } from './backup-schedule-expectation.js';
+import { assertOriginUnchanged, ownerRefusalOn } from './backup-schedule-owner.js';
 import {
   accountServerForRenet,
   applyInFlightGate,
@@ -54,20 +59,16 @@ import {
   parseStrategyFromPath,
   parseSystemctlShow,
   type ReconcileOptions,
+  type ReconcilePlan,
   readRemoteState,
   resolveMachineCpuCount,
 } from './backup-schedule-reconcile.js';
+import { scheduleSliceOf } from './backup-schedule-slice.js';
 import {
-  readRecordedScheduleOrigins,
-  scheduleOwnerRefusal,
-} from './backup-schedule-repo-change.js';
-import {
-  buildScheduleStatusRows,
-  type ExpectedScheduleUnit,
-  parseFoldedSystemctlShow,
-  type ScheduleStatusRow,
-  scheduleStatusExitCode,
-} from './backup-schedule-status.js';
+  assertSliceHoldsSchedule,
+  missingInWords,
+  ScheduleSliceError,
+} from './backup-schedule-slice-guard.js';
 import {
   machineUnitSpecs,
   type ScheduledStrategy,
@@ -87,36 +88,24 @@ import {
   sanitizeBackupOutput,
   sha256Hex,
 } from './backup-schedule-unit-generator.js';
-import { expandStatusRows, type StatusTargets } from './backup-store-pick.js';
 import { expectedAccountServerOrigin, storeFlagForRenet } from './backup-store-universe.js';
 
 type PushScheduleOptions = ReconcileOptions & {
   /** Client-side steps the apply job carries on its ticket (they run after it, whoever observes it). */
   steps?: PlannedStep[];
+  /** A repository has come or gone: a unit for a datastore that has none any more goes too. */
+  afterChange?: boolean;
 };
 
 /**
- * What a push did: `dry-run` and `unchanged` made no job; `applied` ran the job to its end with `options.steps` run
+ * What a push did: `removed` took the timers off a machine that nothing is bound to, or that has nothing to back up, without `options.steps`;
+ * `dry-run` and `unchanged` made no job; `applied` ran the job to its end with `options.steps` run
  * after it; `pending` handed the ticket back, so the steps run when the job is observed finished.
  */
-export type PushScheduleResult = 'dry-run' | 'unchanged' | 'applied' | 'pending';
+export type PushScheduleResult = 'dry-run' | 'unchanged' | 'applied' | 'removed' | 'pending';
 
-/** Validate no duplicate destination names across strategies. */
-function assertNoDuplicateDestinations(strategies: { config: BackupStrategyConfig }[]): void {
-  const destNames = new Set<string>();
-  for (const { config } of strategies) {
-    for (const dest of config.destinations) {
-      if (destNames.has(dest.name)) {
-        throw new Error(
-          `Duplicate destination name "${dest.name}" across strategies. Each destination name must be unique.`
-        );
-      }
-      destNames.add(dest.name);
-    }
-  }
-}
-
-async function loadAndValidateStrategies(
+/** The bound strategies that are on. A destination belongs to its strategy, so two of them may use one name for it. */
+async function loadStrategies(
   strategyNames: string[]
 ): Promise<{ name: string; config: ScheduledStrategy }[]> {
   const strategies: { name: string; config: ScheduledStrategy }[] = [];
@@ -128,14 +117,10 @@ async function loadAndValidateStrategies(
     if (config.enabled === false) continue;
     strategies.push({ name: stratName, config });
   }
-  if (strategies.length === 0) {
-    throw new Error('All bound backup strategies are disabled');
-  }
-  assertNoDuplicateDestinations(strategies);
   return strategies;
 }
 
-interface LocalMachine {
+export interface LocalMachine {
   ip: string;
   user: string;
   port?: number;
@@ -146,18 +131,18 @@ interface LocalMachine {
  * Provision renet + refresh licenses. Skipped in dry-run so the command
  * is purely read-only against the remote.
  */
-async function preDeployProvisioning(
+export async function preDeployProvisioning(
   machineName: string,
   localConfig: Awaited<ReturnType<typeof configService.getLocalConfig>>,
   machine: LocalMachine,
   sshPrivateKey: string,
-  options: PushScheduleOptions
+  options: PushScheduleOptions,
+  needsLicence = true
 ): Promise<string> {
   if (options.dryRun) {
-    // Use the version-specific install path so dry-run's expected
-    // ExecStart= matches exactly what a real deploy would write (and
-    // therefore hashes match against previously-deployed unit files).
-    return REMOTE_INSTALL_PATH;
+    // The stable `current` path, the same one a real deploy writes, so the
+    // dry-run's expected ExecStart= hashes match the deployed unit files.
+    return REMOTE_RENET_PATH;
   }
   if (renetMayUpload('provision')) {
     outputService.info(`Provisioning renet to ${machine.ip}...`);
@@ -169,7 +154,7 @@ async function preDeployProvisioning(
     { renetPath: localConfig.renetPath },
     machine,
     sshPrivateKey,
-    { debug: options.debug }
+    { debug: options.debug, machineName }
   );
   const repoRefresh = await refreshRepoLicensesBatch(
     machineName,
@@ -177,7 +162,7 @@ async function preDeployProvisioning(
     sshPrivateKey,
     remotePath
   );
-  if (repoRefresh.scanned > 0 && repoRefresh.valid === 0) {
+  if (needsLicence && repoRefresh.scanned > 0 && repoRefresh.valid === 0) {
     throw new Error(
       'Backup deployment aborted: no valid repo licenses are available on target machine'
     );
@@ -187,7 +172,10 @@ async function preDeployProvisioning(
       `Repo licenses refreshed: scanned ${repoRefresh.scanned}, issued ${repoRefresh.issued}, refreshed ${repoRefresh.refreshed}, unchanged ${repoRefresh.unchanged}, failed ${repoRefresh.failed}`
     );
   }
-  return remotePath;
+  // Units name the stable `current` path, never the versioned slot remotePath points at: a
+  // versioned ExecStart= keeps running the replaced binary after an upgrade (2026-11-23,
+  // hostinger stale_binary). remotePath stays the binary the license refresh above ran.
+  return REMOTE_RENET_PATH;
 }
 
 /**
@@ -239,7 +227,7 @@ async function resolveUnitSpecs(
 
 /**
  * The commands one strategy runs on a machine, resolved the way `backup schedule` resolves them.
- * For an on-demand run of a strategy that has no deployed unit.
+ * For an on-demand run of a strategy that has no deployed unit. `onlyRepoGuid` narrows the run to one repository.
  */
 export async function buildStrategyCommandsForMachine(
   machineName: string,
@@ -247,9 +235,21 @@ export async function buildStrategyCommandsForMachine(
   strategy: ScheduledStrategy,
   remoteRenetPath: string,
   accountServer?: string,
-  renetHasStoreFlag = false
+  renetHasStoreFlag = false,
+  onlyRepoGuid?: string
 ): Promise<string[]> {
-  const specs = await resolveUnitSpecs(machineName, [{ name: strategyName, config: strategy }]);
+  const allSpecs = await resolveUnitSpecs(machineName, [{ name: strategyName, config: strategy }]);
+  // One repo on demand: keep the units whose scope reaches it and narrow each to it alone.
+  const specs =
+    onlyRepoGuid === undefined
+      ? allSpecs
+      : allSpecs
+          .filter((spec) =>
+            spec.scope.include
+              ? spec.scope.include.includes(onlyRepoGuid)
+              : !spec.scope.exclude.includes(onlyRepoGuid)
+          )
+          .map((spec) => ({ ...spec, scope: { include: [onlyRepoGuid], exclude: [] } }));
   const commands: string[] = [];
   for (const spec of specs) {
     const enabled = spec.strategy.destinations.filter((d) => d.enabled !== false);
@@ -282,6 +282,10 @@ export async function buildStrategyCommandsForMachine(
  * Only the schedule's owner re-renders it (backup-schedule-repo-change.ts): the deployed units' recorded
  * account server is read first, in one exec, before renet is provisioned or a licence refreshed, and a
  * schedule another config owns, or one recording no owner, is left as it is.
+ *
+ * A run through the hosted executor holds a slice of the config (backup-schedule-slice.ts). When no bound strategy
+ * names a repository it carries, the change moves no unit and nothing is read or said; when one does and the slice
+ * lacks another entry the render needs, the warning names that entry and the command that has it.
  */
 export async function reconcileSchedulesAfterRepoChange(
   machineName: string,
@@ -291,16 +295,36 @@ export async function reconcileSchedulesAfterRepoChange(
     const localConfig = await configService.getLocalConfig();
     const machine = localConfig.machines[machineName];
     if (!machine?.backupStrategies?.length) return false;
+    const slice = await scheduleSliceOf(machineName);
+    if (slice && !slice.mayMove) return false;
+    if (slice && slice.missing.length > 0) throw new ScheduleSliceError(machineName, slice.missing);
     const refusal = await ownerRefusalOn(machine, localConfig);
+    if (refusal === 'no units') {
+      if (await isUnscheduled(machineName)) {
+        outputService.warn(t('commands.backup.schedule.noTimers', { machine: machineName }));
+      }
+      return false;
+    }
     if (refusal !== undefined) {
       outputService.warn(
         `Backup schedule on ${machineName} was not re-rendered after the repository change: ${refusal}. Re-render it from the config that owns it: rdc backup schedule -m ${machineName}`
       );
       return false;
     }
-    await pushBackupSchedule(machineName, { debug: options.debug });
+    // A repository that comes or goes changes what is backed up. It never ends the schedule, which is a decision of its own.
+    if (await isAllDisabled(machine.backupStrategies)) return false;
+    await pushBackupSchedule(machineName, { debug: options.debug, afterChange: true });
     return true;
   } catch (error) {
+    if (error instanceof ScheduleSliceError) {
+      outputService.warn(
+        t('commands.backup.schedule.sliceAfterChange', {
+          machine: machineName,
+          missing: missingInWords(error.missing),
+        })
+      );
+      return false;
+    }
     outputService.warn(
       `Backup schedule on ${machineName} was not re-rendered after the repository change: ${error instanceof Error ? error.message : String(error)}. Re-run: rdc backup schedule -m ${machineName}`
     );
@@ -308,135 +332,9 @@ export async function reconcileSchedulesAfterRepoChange(
   }
 }
 
-/** Why this config may not re-render the machine's schedule, read from the units the machine holds; undefined when it may. */
-async function ownerRefusalOn(
-  machine: LocalMachine,
-  localConfig: Awaited<ReturnType<typeof configService.getLocalConfig>>
-): Promise<string | undefined> {
-  const sshPrivateKey =
-    localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
-  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
-  try {
-    return scheduleOwnerRefusal(
-      await readRecordedScheduleOrigins(lease.sftp),
-      expectedAccountServerOrigin()
-    );
-  } finally {
-    lease.release();
-  }
-}
-
-/**
- * The units the config expects on a machine: its bound, enabled strategies rendered to unit specs.
- * A bound strategy whose specs cannot be resolved (an unknown repo name) is still listed under its
- * own name, so status reports it as not scheduled instead of dropping it.
- */
-export async function expectedScheduleUnits(machineName: string): Promise<ExpectedScheduleUnit[]> {
-  const config = await configService.getCurrent();
-  const machine = config?.resources?.machines?.[machineName];
-  if (!config || !machine) throw new Error(`Machine "${machineName}" not found`);
-  const all = config.resources?.backupStrategies ?? {};
-  const expected: ExpectedScheduleUnit[] = [];
-  for (const name of machine.backupStrategies ?? []) {
-    if (!(name in all)) continue;
-    const strategy: ScheduledStrategy = all[name];
-    if (strategy.enabled === false) continue;
-    let specs: ScheduleUnitSpec[];
-    try {
-      specs = machineUnitSpecs([{ name, config: strategy }], config, machineName);
-    } catch {
-      specs = [];
-    }
-    if (specs.length === 0) {
-      expected.push({ unitName: name, strategyName: name, schedule: strategy.schedule });
-      continue;
-    }
-    for (const spec of specs) {
-      expected.push({ unitName: spec.unitName, strategyName: name, schedule: spec.schedule });
-    }
-  }
-  return expected;
-}
-
-/**
- * The units `backup status` reads: the machine's expected scheduled units, narrowed to one strategy. A named
- * strategy with no unit spec is still listed under its own name, so status reports it as not scheduled.
- */
-export async function expectedStatusUnits(
-  machineName: string,
-  strategyFilter?: string
-): Promise<ExpectedScheduleUnit[]> {
-  const localConfig = await configService.getLocalConfig();
-  if (!localConfig.machines[machineName]) throw new Error(`Machine "${machineName}" not found`);
-  const expected = (await expectedScheduleUnits(machineName)).filter(
-    (u) => strategyFilter === undefined || u.strategyName === strategyFilter
-  );
-  if (strategyFilter !== undefined && expected.length === 0) {
-    const strategy = await configService.getBackupStrategy(strategyFilter);
-    expected.push({
-      unitName: strategyFilter,
-      strategyName: strategyFilter,
-      schedule: strategy?.schedule ?? '',
-    });
-  }
-  return expected;
-}
-
-/**
- * `backup status` render: per unit, scheduled or not, last run and result, next run, and a missed-run verdict, from
- * the `systemctl show` text a `backup-status` job returned. Prints the table and sets exit code 2 when any unit could
- * not be read, else 1 when any unit is unscheduled or missed a run ({@link scheduleStatusExitCode}).
- */
-export function renderBackupScheduleStatus(
-  machineName: string,
-  expected: ExpectedScheduleUnit[],
-  showOutput: string,
-  targets?: StatusTargets
-): ScheduleStatusRow[] {
-  const unreadCause = showOutput.trim() === '' ? 'the read returned no output' : undefined;
-  const rows = buildScheduleStatusRows(
-    expected,
-    parseFoldedSystemctlShow(showOutput),
-    Date.now(),
-    unreadCause
-  );
-  if (rows.length === 0) {
-    outputService.warn(
-      `No backup strategy is bound to ${machineName}, so nothing is scheduled. Bind one with: rdc backup strategy bind <name> -m ${machineName}`
-    );
-    setExitCode(1);
-    return rows;
-  }
-  // One row per destination store of each unit's strategy: the store, its newest snapshot, last verify and clean-up state ride beside the unit's own columns.
-  outputService.print(
-    expandStatusRows(
-      rows.map((r) => ({
-        strategy: r.strategy,
-        unit: r.unit,
-        status: statusLabel(r),
-        lastRun: r.lastRun,
-        result: r.result,
-        nextRun: r.nextRun,
-        missed: r.missed ? (r.reason ?? BACKUP_DEFAULTS.MISSED_REASON_FALLBACK) : '-',
-      })),
-      targets
-    ),
-    getOutputFormat()
-  );
-  const unread = rows.filter((r) => r.unread);
-  if (unread.length > 0) {
-    outputService.error(
-      `Could not read the backup schedule status of ${unread.length} unit(s) on ${machineName}${unread[0].reason ? `: ${unread[0].reason}` : ''}. This is not a verdict that no timer exists.`
-    );
-  }
-  const code = scheduleStatusExitCode(rows);
-  if (code !== 0) setExitCode(code);
-  return rows;
-}
-
-function statusLabel(r: ScheduleStatusRow): string {
-  if (r.unread) return 'unreadable';
-  return r.scheduled ? 'scheduled' : 'not scheduled';
+async function isAllDisabled(names: string[]): Promise<boolean> {
+  const strategies = await Promise.all(names.map((name) => configService.getBackupStrategy(name)));
+  return strategies.every((strategy) => strategy?.enabled === false);
 }
 
 function sftpTocKeyTransport(sftp: SFTPClient): TocKeyTransport {
@@ -486,6 +384,100 @@ async function installTocKeys(
   }
 }
 
+/** Take every timer off a machine that has no enabled strategy. It needs no licence, and none of the steps of a deployed schedule. */
+async function clearSchedule(
+  machineName: string,
+  machine: LocalMachine,
+  sshPrivateKey: string,
+  reason: string,
+  options: PushScheduleOptions
+): Promise<PushScheduleResult> {
+  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
+  let plan: ReconcilePlan;
+  try {
+    plan = await planToClear(machineName, lease.sftp, reason, options);
+  } finally {
+    lease.release();
+  }
+  if (options.dryRun) return 'dry-run';
+  const payload = buildSchedulePayload(plan, options);
+  const result = await applyScheduleJob(machineName, payload, { ...options, steps: [] });
+  if (result !== 'applied') return result;
+  sayNothingRuns(machineName);
+  return 'removed';
+}
+
+/** Take the units of this config off a machine that has nothing of its schedule any more. It needs no licence and no newer renet. */
+async function leaveSchedule(
+  machineName: string,
+  machine: LocalMachine,
+  sshPrivateKey: string,
+  options: PushScheduleOptions
+): Promise<PushScheduleResult> {
+  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
+  let plan: ReconcilePlan | undefined;
+  try {
+    plan = await planToLeave(lease.sftp, options);
+  } finally {
+    lease.release();
+  }
+  const about = { machine: machineName };
+  if (!plan) {
+    outputService.info(t('commands.backup.schedule.nothingHere', about));
+    return options.dryRun ? 'dry-run' : 'unchanged';
+  }
+  if (options.dryRun) return 'dry-run';
+  const payload = buildSchedulePayload(plan, options);
+  const result = await applyScheduleJob(machineName, payload, { ...options, steps: [] });
+  if (result !== 'applied') return result;
+  outputService.warn(t('commands.backup.schedule.left', about));
+  return 'removed';
+}
+
+/** What the config wants on a machine. */
+interface Wanted {
+  bound: string[];
+  strategies: { name: string; config: ScheduledStrategy }[];
+  specs: ScheduleUnitSpec[];
+  /** The datastores whose units are left out, since the machine lists no repository there. */
+  empty: string[];
+}
+
+/** Take the units off a machine that is to have none, for either reason. Undefined: it is to have some. */
+async function clearWhenNone(
+  machineName: string,
+  machine: LocalMachine,
+  sshPrivateKey: string,
+  { bound, strategies, specs, empty }: Wanted,
+  options: PushScheduleOptions
+): Promise<PushScheduleResult | undefined> {
+  if (specs.length > 0) return undefined;
+  if (strategies.length > 0) {
+    // An app that is still here and that no strategy names any more is asked about as ever.
+    await guardOriginalsCover(machineName, specs, options, empty);
+    return leaveSchedule(machineName, machine, sshPrivateKey, options);
+  }
+  const reason =
+    bound.length > 0
+      ? `All backup strategies bound to machine "${machineName}" are disabled`
+      : `No backup strategies bound to machine "${machineName}". Bind with: rdc backup strategy bind <name> -m ${machineName}`;
+  return clearSchedule(machineName, machine, sshPrivateKey, reason, options);
+}
+
+/** The units of the bound strategies. Throws for one that cannot be resolved. */
+async function wantedUnits(
+  machineName: string,
+  strategies: Wanted['strategies'],
+  options: PushScheduleOptions
+): Promise<Pick<Wanted, 'specs' | 'empty'>> {
+  if (strategies.length === 0) return { specs: [], empty: [] };
+  const specs = await resolveUnitSpecs(machineName, strategies);
+  if (!options.afterChange) return { specs, empty: [] };
+  const kept = await withoutEmptyDatastores(machineName, specs);
+  const left = specs.filter((spec) => !kept.includes(spec));
+  return { specs: kept, empty: left.map(({ datastore }) => datastore.path) };
+}
+
 /**
  * Push backup schedule to a remote machine.
  *
@@ -499,30 +491,37 @@ export async function pushBackupSchedule(
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
   if (!machine) {
-    const available = Object.keys(localConfig.machines).join(', ');
-    throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+    throw await machineNotFoundError(machineName, localConfig.machines);
   }
 
   const strategyNames = machine.backupStrategies ?? [];
-  if (strategyNames.length === 0) {
-    throw new Error(
-      `No backup strategies bound to machine "${machineName}". Bind with: rdc backup strategy bind <name> -m ${machineName}`
-    );
-  }
+  const readKey = async (): Promise<string> =>
+    localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
+  await assertSliceHoldsSchedule(machineName, machine, readKey);
 
-  const strategies = await loadAndValidateStrategies(strategyNames);
+  const strategies = await loadStrategies(strategyNames);
   await warnAboutUnboundStrategies(localConfig.machines);
   // Resolved BEFORE anything touches the machine: an unknown repo name or a placement-less repo fails the deploy here, not inside a timer at 03:00.
-  const specs = await resolveUnitSpecs(machineName, strategies);
-  const sshPrivateKey =
-    localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
+  const { specs, empty } = await wantedUnits(machineName, strategies, options);
+  const sshPrivateKey = await readKey();
+
+  // Before renet is provisioned or a licence refreshed: a mismatched origin must change nothing.
+  if (!options.adoptOrigin) await assertOriginUnchanged(machineName, machine, sshPrivateKey);
+
+  const wanted = { bound: strategyNames, strategies, specs, empty };
+  const cleared = await clearWhenNone(machineName, machine, sshPrivateKey, wanted, options);
+  if (cleared) return cleared;
+  await guardOriginalsCover(machineName, specs, options, empty);
+  await warnOfForksLeftOut(machineName, strategies, specs);
 
   const remoteRenetPath = await preDeployProvisioning(
     machineName,
     localConfig,
     machine,
     sshPrivateKey,
-    options
+    options,
+    // The repositories of others can be all that a unit for a whole datastore still covers. Their licences are not this config's.
+    await coversOwn(machineName, specs)
   );
 
   const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
@@ -553,13 +552,17 @@ export async function pushBackupSchedule(
     emitPlanSummary(plan);
     if (!plan.daemonReloadNeeded) {
       outputService.info(`No changes needed on ${machineName}`);
+      await reportExpectations(machineName);
       return 'unchanged';
     }
 
     // The reads are done: release the connection before the job opens its own.
     lease.release();
     released = true;
-    return await applyScheduleJob(machineName, buildSchedulePayload(plan, options), options);
+    const payload = buildSchedulePayload(plan, options);
+    // On the ticket, so that whoever sees the job finished reports, also after a start that handed it back.
+    const steps = [...(options.steps ?? []), planStep('reportBackupExpectations')];
+    return await applyScheduleJob(machineName, payload, { ...options, steps });
   } finally {
     if (!released) lease.release();
   }
@@ -615,4 +618,6 @@ export const _testing = {
   parseSystemctlShow,
   preDeployProvisioning,
 };
+export { expectedScheduleUnits, expectedStatusUnits } from './backup-schedule-expected.js';
+export { renderBackupScheduleStatus } from './backup-schedule-status-view.js';
 export { sanitizeBackupOutput };

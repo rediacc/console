@@ -1,0 +1,14 @@
+{
+  "code": "old_disk_undecided",
+  "message": "shop lives here, and an older disk of it is aside whose move to box2 never came to an end. Nothing was removed. One of the two can have data that the other lacks, so only a person at a terminal ends the older one, after a look at when each was written last",
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "appStopped": false,
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "earliestEnd": null,
+  "movedTo": "box2",
+  "unknown": [],
+  "lastWriteHere": "2026-12-20T08:00:00Z",
+  "lastWriteAside": "2026-12-24T09:30:00Z",
+  "unfinished": null
+}

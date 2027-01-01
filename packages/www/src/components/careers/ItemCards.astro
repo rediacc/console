@@ -1,0 +1,41 @@
+---
+/** A heading over items of a title and a text, each led by an icon. */
+import Sentences from '../Sentences.astro';
+import type { CareersItem } from '../../config/careers';
+import type { Language } from '../../i18n/types';
+import { careersIcon } from './icons';
+import './careers.css';
+
+interface Props {
+  lang: Language;
+  title: string;
+  items: readonly CareersItem[];
+  /** One icon for each item, in order. */
+  icons: readonly string[];
+  alt?: boolean;
+}
+
+const { lang, title, items, icons, alt = false } = Astro.props;
+---
+
+<section class:list={['cw-section', { 'cw-section--alt': alt }]}>
+  <div class="container">
+    <h2>{title}</h2>
+    <ul class:list={['cw-grid', 'cw-points', items.length > 3 ? 'cw-grid--four' : 'cw-grid--three']} role="list">
+      {
+        items.map((item, index) => (
+          <li class="cw-point">
+            <span class="cw-icon" aria-hidden="true">
+              <Fragment set:html={careersIcon(icons[index])} />
+            </span>
+            <h3>{item.title}</h3>
+            <p>
+              <Sentences text={item.body} lang={lang} />
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <slot />
+  </div>
+</section>

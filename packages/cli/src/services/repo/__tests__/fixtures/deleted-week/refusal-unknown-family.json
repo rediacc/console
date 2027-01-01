@@ -1,0 +1,19 @@
+{
+  "code": "unknown_family",
+  "message": "Copies of shop are on this machine that the client does not know: shop:test. A move would leave them behind without their app. Nothing was stopped",
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "appStopped": false,
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "earliestEnd": null,
+  "movedTo": null,
+  "unknown": [
+    {
+      "guid": "33333333-3333-4333-8333-333333333333",
+      "name": "shop:test"
+    }
+  ],
+  "lastWriteHere": null,
+  "lastWriteAside": null,
+  "unfinished": null
+}

@@ -4,11 +4,12 @@ import type {
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import {
   getContainers,
+  getRepositories,
   getServices,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { t } from '../../i18n/index.js';
+import { sayContainerHealth, sayUnstableServices } from '../../services/core/found-problems.js';
 import { outputService } from '../../services/core/output.js';
-import { setExitCode } from '../../services/core/request-context.js';
 import type { OutputFormat } from '../../types/index.js';
 
 /**
@@ -25,8 +26,14 @@ export function runContainerHealthCheck(
   resolve: (guid: string) => string
 ): void {
   const unhealthy = getContainers(listResult).filter((c) => c.health?.status === 'unhealthy');
+  // An app that could not be read whole does not say what runs of it.
+  const isEachKnown = !getRepositories(listResult).some((row) => row.look_error);
+  if (!isEachKnown) outputService.error(t('commands.machine.status.containersNotKnown'));
+  // Set before the print, so the JSON envelope carrying these says success:false.
+  sayContainerHealth(unhealthy.length, isEachKnown);
   if (unhealthy.length === 0) {
-    outputService.success(t('commands.machine.status.containersAllHealthy'));
+    if (isEachKnown) outputService.success(t('commands.machine.status.containersAllHealthy'));
+    if (format !== 'table') outputService.print([], format);
     return;
   }
   outputService.error(
@@ -46,7 +53,6 @@ export function runContainerHealthCheck(
       outputService.info(`  - ${c.name} (${resolve(c.repository)})`);
     }
   }
-  setExitCode(2);
 }
 
 /** `--stability-check`: gate on unstable services, exit 2 if any. */
@@ -60,11 +66,14 @@ export function runServiceStabilityCheck(
   );
   if (unstable.length === 0) {
     outputService.success(t('commands.machine.status.servicesAllStable'));
+    if (format !== 'table') outputService.print([], format);
     return;
   }
   outputService.error(
     t('commands.machine.status.servicesUnstableFound', { count: unstable.length })
   );
+  // Set before the print, so the JSON envelope carrying these says success:false.
+  sayUnstableServices(unstable.length);
   if (format === 'json') {
     outputService.print(
       unstable.map((s) => ({
@@ -81,7 +90,6 @@ export function runServiceStabilityCheck(
       );
     }
   }
-  setExitCode(2);
 }
 
 /** `--search <text>`: filter the repositories section by name / mount path. */

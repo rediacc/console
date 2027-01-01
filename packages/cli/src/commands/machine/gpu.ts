@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { configService } from '../../services/config/config-resources.js';
@@ -6,7 +7,9 @@ import { setExitCode } from '../../services/core/request-context.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
+import { isPlacedOn } from '../../services/repo/machine-of.js';
 import { getOutputFormat, handleError } from '../../utils/errors.js';
+import { loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { assertMachineExists } from '../_validate.js';
 
@@ -55,21 +58,31 @@ interface GpuListReport {
   grants?: GrantList[] | null;
 }
 
-/** The repository names, by network id, so a grant row names the repo instead of a bare number. */
-async function repoNamesByNetworkId(): Promise<Map<number, string>> {
-  const names = new Map<number, string>();
+/** What the config calls the repository of a grant; undefined when it does not have it. */
+type NameOf = (grant: GrantList) => string | undefined;
+
+/**
+ * A grant is of the repository whose mount it names. One without a mount goes by its network ID, which is said only of the
+ * repositories that the config has on this machine.
+ */
+async function repoNamesOn(machine: string): Promise<NameOf> {
+  const names = await loadGuidMap();
+  const byNetwork = new Map<number, string>();
   try {
-    for (const { name, config } of await configService.listRepositories()) {
-      if (config.networkId) names.set(config.networkId, name);
+    for (const { config } of await configService.listRepositories()) {
+      const name = names[config.repositoryGuid] as string | undefined;
+      if (!name || !config.networkId || !(await isPlacedOn(config, machine))) continue;
+      byNetwork.set(config.networkId, name);
     }
   } catch {
     // The grants are still listed, by network id.
   }
-  return names;
+  return ({ repo_mount_path: mount, network_id: id }) =>
+    mount ? names[basename(mount)] : byNetwork.get(id);
 }
 
-function grantRepository(grant: GrantList, names: Map<number, string>): string {
-  return names.get(grant.network_id) ?? grant.repo_mount_path ?? `network ${grant.network_id}`;
+function grantRepository(grant: GrantList, nameOf: NameOf): string {
+  return nameOf(grant) ?? grant.repo_mount_path ?? `network ${grant.network_id}`;
 }
 
 function renderGpuTable(gpus: GpuRow[]): void {
@@ -90,11 +103,11 @@ function renderGpuTable(gpus: GpuRow[]): void {
 }
 
 /** One row per CDI device a spec defines, with the repositories it is granted to. */
-function deviceRows(specs: GpuSpec[], grants: GrantList[], names: Map<number, string>) {
+function deviceRows(specs: GpuSpec[], grants: GrantList[], nameOf: NameOf) {
   const holders = new Map<string, string[]>();
   for (const grant of grants) {
     for (const device of grant.devices ?? []) {
-      const label = grantRepository(grant, names) + (device.exclusive ? ' (exclusive)' : '');
+      const label = grantRepository(grant, nameOf) + (device.exclusive ? ' (exclusive)' : '');
       holders.set(device.name, [...(holders.get(device.name) ?? []), label]);
     }
   }
@@ -108,16 +121,16 @@ function deviceRows(specs: GpuSpec[], grants: GrantList[], names: Map<number, st
 }
 
 /** Render the report as tables: GPUs, the CDI devices the machine offers, and who holds each. */
-async function renderGpuList(report: GpuListReport): Promise<void> {
+async function renderGpuList(report: GpuListReport, machine: string): Promise<void> {
   const grants = report.grants ?? [];
-  const names = await repoNamesByNetworkId();
+  const nameOf = await repoNamesOn(machine);
 
   if (!report.recorded) outputService.warn(t('commands.machine.gpu.list.notRecorded'));
   for (const warning of report.inventory.warnings ?? []) outputService.warn(warning);
 
   renderGpuTable(report.inventory.gpus ?? []);
 
-  const rows = deviceRows(report.inventory.specs ?? [], grants, names);
+  const rows = deviceRows(report.inventory.specs ?? [], grants, nameOf);
   if (rows.length === 0) {
     outputService.info(t('commands.machine.gpu.list.noDevices'));
   } else {
@@ -127,7 +140,7 @@ async function renderGpuList(report: GpuListReport): Promise<void> {
   for (const grant of grants.filter((g) => g.error)) {
     outputService.warn(
       t('commands.machine.gpu.list.grantUnreadable', {
-        repository: grantRepository(grant, names),
+        repository: grantRepository(grant, nameOf),
         error: grant.error,
       })
     );
@@ -135,15 +148,15 @@ async function renderGpuList(report: GpuListReport): Promise<void> {
 }
 
 /** The `renderGpuList` step: print the report the `machine_gpu_list` job produced, as tables or as data. */
-function renderGpuReport(output: string | undefined): Promise<void> {
+function renderGpuReport(output: string | undefined, machine: string): Promise<void> {
   const report = parseCapturedJson<GpuListReport>(output);
   const format = getOutputFormat();
-  if (format === 'table') return renderGpuList(report);
+  if (format === 'table') return renderGpuList(report, machine);
   outputService.print(report, format);
   return Promise.resolve();
 }
 
-bindStepHandler('renderGpuList', ({ output }) => renderGpuReport(output));
+bindStepHandler('renderGpuList', ({ machine, output }) => renderGpuReport(output, machine));
 
 async function handleGpuList(machineName: string, options: { debug?: boolean }): Promise<void> {
   await assertMachineExists(machineName);

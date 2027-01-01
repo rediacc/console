@@ -1,0 +1,21 @@
+{
+  "title": "選擇伺服器",
+  "explain": "選擇此帳戶所在的 Rediacc 伺服器。例如：自行架設 Rediacc 的公司會輸入 https://rediacc.example.com。",
+  "cloudHeading": "Rediacc 雲端",
+  "savedHeading": "已儲存的伺服器",
+  "customHeading": "其他伺服器",
+  "customLabel": "伺服器網址",
+  "connect": "連線",
+  "checking": "正在檢查伺服器…",
+  "remove": "移除",
+  "errEmpty": "請輸入伺服器網址。",
+  "errInvalid": "這不是有效的網址。",
+  "errInsecure": "伺服器必須使用 https。",
+  "errUnreachable": "無法連線到伺服器。請檢查網址和網路。",
+  "errNotRediacc": "此網址沒有 Rediacc 伺服器回應。",
+  "errApiVersion": "此伺服器執行的版本不受應用程式支援。請更新應用程式或伺服器。",
+  "offlineTitle": "沒有連線",
+  "offlineBody": "無法載入伺服器。請檢查網路後再試一次。",
+  "retry": "再試一次",
+  "changeServer": "選擇其他伺服器"
+}

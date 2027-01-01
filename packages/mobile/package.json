@@ -1,0 +1,25 @@
+{
+  "name": "@rediacc/mobile",
+  "version": "0.0.0-dev",
+  "private": true,
+  "type": "module",
+  "description": "Rediacc store app: a thin native shell that opens the picked Rediacc server's portal",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@types/node": "^24.19.0",
+    "esbuild": "0.28.2",
+    "jsdom": "^31.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.2"
+  }
+}

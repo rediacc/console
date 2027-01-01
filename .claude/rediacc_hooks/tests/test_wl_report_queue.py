@@ -119,6 +119,8 @@ def bg_watch(fix, ident: str, description: str = "long watch") -> str:
 
 def test_173_three_of_four_sections_are_released_and_the_tail_counts_the_rest(wl):
     """FOUR class-2 sections fire, THREE are released (the fixed per-stop budget), and the tail states how many are waiting. Which three release is randomized, so the assertion is a count, robust to whichever three the lottery picks."""
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     outq_fixture(wl)
     got = wl.run()
     assert outq_seen(got.out) == 3, "released %d of 4 section(s): %s" % (

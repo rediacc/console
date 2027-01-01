@@ -1,5 +1,5 @@
 ---
-title: Panoramica sull'integrazione degli agenti AI
+title: Panoramica sull'integrazione degli agenti IA
 description: "Come Claude Code, Cursor e Cline gestiscono l'infrastruttura Rediacc tramite rdc: output JSON, introspezione degli agenti e guardrail di sicurezza."
 category: Guides
 tags:
@@ -8,13 +8,13 @@ tags:
 subcategory: ai-agents
 order: 30
 language: it
-sourceHash: "c544cf8514d36558"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "4c3c7484defc7ea3"
+sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
 ---
 
-A dirla tutta, `rdc` è progettato con piena consapevolezza degli agenti. Claude Code, Cursor, Cline: qualsiasi assistente AI che invoca `rdc` in una subshell ottiene output JSON strutturato, errori leggibili dalla macchina e i guardrail che ti aspetteresti per la gestione autonoma dell'infrastruttura Rediacc. Ecco come funziona l'integrazione.
+A dirla tutta, `rdc` è progettato con piena consapevolezza degli agenti. Claude Code, Cursor, Cline: qualsiasi assistente IA che invoca `rdc` in una subshell ottiene output JSON strutturato, errori leggibili dalla macchina e i guardrail che ti aspetteresti per la gestione autonoma dell'infrastruttura Rediacc. Ecco come funziona l'integrazione.
 
-## Perché self-hosted e agenti AI
+## Perché self-hosted e agenti IA
 
 L'architettura di Rediacc è naturalmente compatibile con gli agenti:
 
@@ -28,7 +28,7 @@ L'architettura di Rediacc è naturalmente compatibile con gli agenti:
 
 ### 1. Template AGENTS.md / CLAUDE.md
 
-Il modo più rapido per iniziare. Copia il nostro [template AGENTS.md](/en/docs/agents-md-template) nella root del progetto:
+Il modo più rapido per iniziare. Copia il nostro [template AGENTS.md](/it/docs/agents-md-template) nella root del progetto:
 
 - `CLAUDE.md` per Claude Code
 - `.cursorrules` per Cursor
@@ -77,12 +77,12 @@ Le risposte di errore includono i campi `retryable` e `guidance`:
 
 ## Sicurezza e guardrail
 
-Va detto che la CLI non tratta gli agenti allo stesso modo di un essere umano alla tastiera. Le operazioni sensibili richiedono la prova di una conoscenza previa dello stato corrente (il flag `--current`), i flussi con editor interattivo vengono rifiutati per impostazione predefinita e ogni rifiuto viene registrato nel log di audit. Il riferimento [Sicurezza e guardrail degli agenti AI](/en/docs/ai-agents-safety) descrive la tabella completa del firewall, il modello knowledge-gate, il scope-override `REDIACC_ALLOW_CONFIG_EDIT` e il log di audit con hash a catena.
+Va detto che la CLI non tratta gli agenti allo stesso modo di un essere umano alla tastiera. Le operazioni sensibili richiedono la prova dello stato corrente (il flag `--current`), le modifiche all'intera configurazione vengono rifiutate senza override e ogni rifiuto viene registrato nel log di audit. Il riferimento [Sicurezza e guardrail degli agenti IA](/it/docs/ai-agents-safety) descrive la tabella completa del firewall, il modello knowledge-gate, la regola di adesione esplicita E limite della policy e il log di audit con hash a catena.
 
 ## Passi successivi
 
-- [Sicurezza e guardrail degli agenti AI](/en/docs/ai-agents-safety), cosa possono e non possono fare gli agenti, knowledge-gate, log di audit
-- [Guida alla configurazione di Claude Code](/en/docs/ai-agents-claude-code), configurazione passo-passo di Claude Code
-- [Guida alla configurazione di Cursor](/en/docs/ai-agents-cursor), integrazione con Cursor IDE
-- [Riferimento output JSON](/en/docs/ai-agents-json-output), documentazione completa dell'output JSON
-- [Template AGENTS.md](/en/docs/agents-md-template), template di configurazione dell'agente pronto da copiare
+- [Sicurezza e guardrail degli agenti IA](/it/docs/ai-agents-safety), cosa possono e non possono fare gli agenti, knowledge-gate, log di audit
+- [Guida alla configurazione di Claude Code](/it/docs/ai-agents-claude-code), configurazione passo-passo di Claude Code
+- [Guida alla configurazione di Cursor](/it/docs/ai-agents-cursor), integrazione con Cursor IDE
+- [Riferimento output JSON](/it/docs/ai-agents-json-output), documentazione completa dell'output JSON
+- [Template AGENTS.md](/it/docs/agents-md-template), template di configurazione dell'agente pronto da copiare

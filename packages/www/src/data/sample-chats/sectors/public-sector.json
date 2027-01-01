@@ -1,0 +1,92 @@
+{
+  "id": "public-sector",
+  "title": "Keep permits running when city-1 fails",
+  "family": "inspect",
+  "fixture": "synthetic",
+  "source": "Shared storage taking over from a failing machine. datastore status (a read, runs on its own; overlay family inspect) and machine health (a read) run first. datastore attach --to <machine> relocates a shared (ceph-backed) datastore: the old holder gives it up first and a failed hand-off leaves the original attachment intact (packages/cli/src/commands/datastore.ts relocateDatastore; cli.json commands.datastore.attach.description). It is a datastore lifecycle operation, which an agent may run only under allowClusterOps and a cluster opt-in set by a human (packages/shared/src/policy/decide.ts rule 4) and which is not an AI tool (packages/shared/src/mcp/tools.generated.json), so the AI suggests it for the team, as the kubernetes-cluster-mobility chat does; the reply says the move is a step the team runs and ends in words, the command itself kept in the suggestion (round 2 review: no command as prose in the last frame). No recovery time or data-loss figure: none is measured. No card: nothing the product asks. Invented data: municipality IT, permits on city-1, spare city-2.",
+  "intent": {
+    "worry": "city-1's disk is failing. Can our permits app keep running?",
+    "result": "The data is on shared storage, off city-1. The team runs the move to city-2.",
+    "alternates": [
+      "A server in our town hall is failing",
+      "We need permits back on another machine"
+    ],
+    "alsoWhen": "A machine has to be replaced"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "city-1's disk is failing. Can permits keep running on city-2?"
+    },
+    {
+      "role": "assistant",
+      "text": "permits keeps its data on shared storage, ds-city-1, not on city-1's own disk, and city-2 is healthy. Moving ds-city-1 to city-2 is a step your team runs with one command, and nothing moves until they do.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-public-sector-c1",
+          "pathKey": "datastore status",
+          "commandLine": "rdc datastore status ds-city-1",
+          "ok": true,
+          "summary": "ds-city-1  shared storage, attached to city-1, holds permits"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-public-sector-c2",
+          "pathKey": "machine health",
+          "commandLine": "rdc machine health city-2",
+          "ok": true,
+          "summary": "city-2  healthy, room for permits"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "datastore_status",
+              "input": {
+                "datastore": "ds-city-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-public-sector-c1",
+              "output": "datastore     ds-city-1\nstorage       shared\nattached to   city-1\nrepositories  permits"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "machine_health",
+              "input": {
+                "name": "city-2"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-public-sector-c2",
+              "output": "machine  city-2\nhealth   ok\ndisk     41% used"
+            }
+          ]
+        },
+        {
+          "textChars": 204
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "datastore attach",
+          "params": {
+            "to": "city-2"
+          },
+          "positionals": {
+            "datastore": "ds-city-1"
+          },
+          "commandLine": "rdc datastore attach ds-city-1 --to city-2",
+          "label": "Move ds-city-1 to city-2"
+        }
+      ]
+    }
+  ]
+}

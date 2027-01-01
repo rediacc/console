@@ -9,6 +9,8 @@ interface Props {
   trackEvent?: string;
   trackLabel?: string;
   trackDest?: string;
+  /** "signup" opens the region picker in sign-up mode on a marketing host (BaseLayout's account-link handler). */
+  mode?: 'signup';
 }
 
 const {
@@ -19,6 +21,7 @@ const {
   trackEvent,
   trackLabel,
   trackDest,
+  mode,
 } = Astro.props;
 ---
 
@@ -29,6 +32,7 @@ const {
   data-track={trackEvent}
   data-track-label={trackLabel}
   data-track-dest={trackDest}
+  data-account-mode={mode}
 >
   {label}
 </a>

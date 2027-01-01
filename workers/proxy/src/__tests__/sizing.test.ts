@@ -3,7 +3,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { OrgExecutor, type OrgExecutorEnv } from '../org-executor';
+import { OrgExecutor } from '../org-executor';
+import { type OrgExecutorEnv } from '../org-executor-support';
 import {
   chooseSize,
   heavyFullFallback,
@@ -17,9 +18,9 @@ const NOW = Date.UTC(2026, 9, 28, 12, 0, 0);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe('the instance literals', () => {
-  it('HEAVY is standard-1 and LIGHT is the basic-equivalent custom size S1 chose', () => {
-    expect(INSTANCE_BY_SIZE.heavy.instance).toBe('standard-1');
-    expect(INSTANCE_BY_SIZE.light.instance).toEqual({ vcpu: 0.25, memoryMib: 1024, diskMb: 4000 });
+  it('both sizes have a whole CPU, with the memory and disk of standard-1 and of basic', () => {
+    expect(INSTANCE_BY_SIZE.heavy.instance).toEqual({ vcpu: 1, memoryMib: 4096, diskMb: 8000 });
+    expect(INSTANCE_BY_SIZE.light.instance).toEqual({ vcpu: 1, memoryMib: 1024, diskMb: 4000 });
   });
 });
 

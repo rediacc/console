@@ -23,27 +23,28 @@ const getLanguageDirectories = (localesDir) => {
   }
 };
 
+/** A flat plural form other than `_other`. */
+const FLAT_FORM = /^(.+)_(?:zero|one|two|few|many)$/;
+/**
+ * The flat forms of one plural (`days_one`, `days_other`) count once as well, by the form every language has. Which forms a
+ * language needs is the matter of i18n/cross-language-consistency.
+ */
+const isFurtherForm = (obj, key) => {
+  const stem = FLAT_FORM.exec(key)?.[1];
+  return stem !== undefined && Object.hasOwn(obj, `${stem}_other`);
+};
+
 /**
  * Flatten a JSON object to count all leaf keys
  */
-const countKeys = (obj, prefix = '') => {
-  let count = 0;
-
-  for (const [key, value] of Object.entries(obj)) {
-    const fullPath = prefix ? `${prefix}.${key}` : key;
-
-    if (isPluralGroup(value)) {
+const countKeys = (obj) =>
+  Object.entries(obj)
+    .filter(([key]) => !isFurtherForm(obj, key))
+    .reduce((count, [, value]) => {
       // A plural group counts once as a whole (isPluralGroup decides what is a group): locales hold different CLDR category sets by design.
-      count += 1;
-    } else if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-      count += countKeys(value, fullPath);
-    } else {
-      count += 1;
-    }
-  }
-
-  return count;
-};
+      const isBranch = value !== null && typeof value === 'object' && !Array.isArray(value);
+      return count + (isBranch && !isPluralGroup(value) ? countKeys(value) : 1);
+    }, 0);
 
 /**
  * Load and count keys from a locale file
@@ -161,6 +162,10 @@ export const translationCoverage = {
             maximum: 100,
             description: 'Minimum required coverage percentage',
           },
+          englishForNow: {
+            type: 'object',
+            description: 'Language to the namespaces that it leaves to English on purpose',
+          },
         },
         additionalProperties: false,
       },
@@ -210,6 +215,7 @@ export const translationCoverage = {
         }
 
         for (const [lang, data] of Object.entries(languages)) {
+          if (options.englishForNow?.[lang]?.includes(namespace)) continue;
           reportLanguage(context, node, lang, data, namespace, minimumCoverage);
         }
       },

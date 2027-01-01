@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   agent: false,
   confirm: true,
   deleteFails: false,
+  archived: [] as object[],
   others: {} as Record<string, unknown>,
 }));
 
@@ -23,9 +24,25 @@ vi.mock('../../utils/errors.js', async (importOriginal) => ({
   },
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: async () => undefined }));
+// A successful delete retires the image's licence; the account side is faked so no test reaches a real server.
+const retired = vi.hoisted(() => [] as string[]);
+vi.mock('../../services/account/subscription-auth.js', () => ({
+  getSubscriptionTokenState: () => ({ kind: 'ready', token: {} }),
+}));
+vi.mock('../../services/account/account-client.js', () => ({
+  accountServerFetch: (path: string) => {
+    retired.push(path);
+    return Promise.resolve({ retired: true });
+  },
+}));
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (req: { functionName: string; params?: { repository?: string } }) => {
+      // To this renet they are copies, which get no week.
+      if (req.functionName === 'repository_delete_keep') {
+        const refusal = { code: 'is_a_copy', message: 'a copy', guid: 'g', appStopped: false };
+        return Promise.resolve({ success: false, exitCode: 1, stderr: JSON.stringify(refusal) });
+      }
       mocks.calls.push({ functionName: req.functionName, repository: req.params?.repository });
       if (mocks.deleteFails) return Promise.resolve({ success: false, error: 'renet refused' });
       return Promise.resolve({ success: true, stdout: '', stderr: '', exitCode: 0 });
@@ -46,12 +63,14 @@ vi.mock('../../services/config/config-resources.js', () => ({
       { name: 'base', config: { repositoryGuid: KNOWN } },
       { name: 'app:dev', config: { repositoryGuid: FORK, grandGuid: GRAND } },
     ],
-    listArchivedRepositories: async () => [],
+    listArchivedRepositories: async () => mocks.archived,
   },
 }));
 vi.mock('../../adapters/config-file-storage.js', () => ({
   configFileStorage: {
     list: async () => ['dev', ...Object.keys(mocks.others)],
+    // The decision step reads the current config's own policy field; this one has none.
+    exists: async () => false,
     load: async (name: string) => mocks.others[name] ?? {},
   },
 }));
@@ -89,6 +108,7 @@ beforeEach(() => {
   mocks.agent = false;
   mocks.confirm = true;
   mocks.deleteFails = false;
+  mocks.archived = [];
   mocks.others = {};
   process.exitCode = undefined;
   vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
@@ -127,7 +147,7 @@ describe('repo admin orphan list', () => {
     // A configured fork's grand lineage is named by the config even though no entry carries it as its own GUID.
     expect(byGuid[GRAND]).toMatchObject({
       verdict: 'protected',
-      reason: 'grand lineage of a configured fork',
+      reason: expect.stringContaining('grand lineage of a configured fork: app:dev in dev'),
     });
     expect(deletes()).toEqual([]);
   });
@@ -135,9 +155,19 @@ describe('repo admin orphan list', () => {
 
 describe('repo admin orphan delete', () => {
   it('deletes an orphan through renet repository_delete with its GUID', async () => {
+    retired.length = 0;
     await run('delete', `${ORPHAN.toUpperCase()}@hostinger`, '--yes');
     expect(deletes()).toEqual([{ functionName: 'repository_delete', repository: ORPHAN }]);
     expect(process.exitCode).toBeUndefined();
+    // The image is gone, so its licence leaves the account's counts too.
+    expect(retired).toEqual([`/account/api/v1/licenses/repos/${ORPHAN}/retire`]);
+  });
+
+  it('deletes an image of an app that was deleted on another machine, since it is named with this one', async () => {
+    const placement = { machine: 'elsewhere' };
+    mocks.archived = [{ repositoryGuid: ORPHAN, placement, deletedAt: new Date().toISOString() }];
+    await run('delete', `${ORPHAN}@hostinger`, '--yes');
+    expect(deletes()).toEqual([{ functionName: 'repository_delete', repository: ORPHAN }]);
   });
 
   it('refuses a GUID the config names, before any delete', async () => {

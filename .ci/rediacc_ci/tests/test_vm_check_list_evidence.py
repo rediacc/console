@@ -56,6 +56,9 @@ class NoAccount:
     def detach(self) -> None:
         raise AssertionError("no gateway here")
 
+    def own(self) -> None:
+        raise AssertionError("no gateway here")
+
     def mint(self, password: str) -> str:
         raise AssertionError("no gateway to mint on (%d-char password)" % len(password))
 

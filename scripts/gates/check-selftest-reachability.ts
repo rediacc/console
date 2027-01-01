@@ -107,9 +107,27 @@ export function isSelftestEntry(file: string, text: string): boolean {
   return NAMED.test(path.posix.basename(file)) || HANDLES.test(text);
 }
 
-/** The corpus: every selftest entry point among `tracked`. */
+/**
+ * A COPIED OUTSIDE BRIEF is not this repository's code. `agent/programs/<program>/package/` keeps an external design
+ * package byte-for-byte as a plan's reference (the same scope .ci/config/prose-style-rules.json exempts by glob, with
+ * its BLOCKER reason), so a selftest inside it is the other author's file, run by the other author's CI, and wiring
+ * it here would break the diff against the source archive. Excluded from the corpus BY NAME, and main() prints every
+ * excluded file on every run so the exclusion stays visible; `externalCopies` is the one place that lists them.
+ */
+export const EXTERNAL_COPY = /^agent\/programs\/[^/]+\/package\//;
+
+/** Every selftest entry point under a copied outside brief: out of the corpus, but printed. */
+export function externalCopies(tracked: readonly string[], read: (f: string) => string): string[] {
+  return tracked
+    .filter((f) => EXTERNAL_COPY.test(f) && SOURCE_EXT.test(f) && isSelftestEntry(f, read(f)))
+    .sort();
+}
+
+/** The corpus: every selftest entry point among `tracked`, a copied outside brief aside. */
 export function entryPoints(tracked: readonly string[], read: (f: string) => string): string[] {
-  return tracked.filter((f) => SOURCE_EXT.test(f) && isSelftestEntry(f, read(f))).sort();
+  return tracked
+    .filter((f) => !EXTERNAL_COPY.test(f) && SOURCE_EXT.test(f) && isSelftestEntry(f, read(f)))
+    .sort();
 }
 
 /** One reached file and the file that reached it, for the report. */
@@ -215,7 +233,7 @@ function regexEnd(text: string, start: number): number {
 /**
  * `text` with its JS/TS comments blanked (newlines kept), found by one scan that tracks string state. A commented-out import is no edge; a `//` or `/*` inside a quoted string or template (a glob path, a URL) opens nothing; a `/*` inside a line comment opens nothing; `\r` does not stop a line comment from ending at its `\n`. A regex literal (a `/` where an expression may start) is copied whole, so `/https?:\/\//` opens no comment. A quote left open at a line end closes there, so a stray apostrophe in a regex literal cannot swallow the rest of the file.
  */
-export function stripJsComments(text: string): string {
+export function stripJsComments(text: string, onLookBack?: (chars: number) => void): string {
   let out = '';
   let i = 0;
   let quote = '';
@@ -230,6 +248,7 @@ export function stripJsComments(text: string): string {
   while (i < text.length) {
     const c = text[i] as string;
     const two = text.slice(i, i + 2);
+    if (c === '/' && !quote) onLookBack?.(tail.length);
     if (quote) {
       if (c === '\\') {
         emit(text.slice(i, i + 2));
@@ -426,6 +445,8 @@ function selftestCases(): ControlCase[] {
     'scripts/lib/after-glob-selftest.ts': 'console.log(1);\n',
     'scripts/lib/crlf-commented-selftest.ts': 'console.log(1);\n',
     'scripts/lib/orphan-selftest.ts': 'console.log(1);\n',
+    'agent/programs/p/package/ci/copied-selftest.mjs': 'console.log(1);\n',
+    'agent/programs/p/state/own-selftest.mjs': 'console.log(1);\n',
     'scripts/lib/prose-selftest.ts': 'console.log(1);\n',
     'scripts/lib/handler.ts': "if (process.argv.includes('--selftest')) run();\n",
     'scripts/lib/handler-run.ts': "if (process.argv[2] === '--selftest') run();\n",
@@ -457,6 +478,17 @@ function selftestCases(): ControlCase[] {
     });
   };
   expect('scripts/lib/orphan-selftest.ts', true, 'a selftest nothing names');
+  expect(
+    'agent/programs/p/state/own-selftest.mjs',
+    true,
+    'a selftest in a program dir outside package/'
+  );
+  cases.push({
+    name: 'a selftest under agent/programs/<p>/package/ is out of the corpus and named by externalCopies',
+    ok:
+      !corpus.includes('agent/programs/p/package/ci/copied-selftest.mjs') &&
+      externalCopies(tracked, read).join() === 'agent/programs/p/package/ci/copied-selftest.mjs',
+  });
   expect(
     'scripts/lib/registered-selftest.ts',
     true,
@@ -527,24 +559,17 @@ function selftestCases(): ControlCase[] {
       ) && !stripJsComments("n = (a) / 2; // import './h.js'").includes("'./h.js'"),
   });
   cases.push({
-    name: 'regexAllowed reads backward: eight times the text costs far less than eight times squared',
+    name: 'regexAllowed looks back a few characters, however long the text is',
     ok: (() => {
-      // Linear cost scales ~8x from 5000 to 40000 lines, quadratic ~64x; a ratio holds on a loaded runner where a wall-clock limit would not.
-      // The two sizes are timed INTERLEAVED, best of 9 each: with best of 3 run back to back, a pre-push pool at 19 cores reddened this once (2026-10-19, rc=0 on three reruns alone) because the large size's three samples all landed in one contended stretch the small size never saw.
-      const small = 'x = a / 2;\n'.repeat(5000);
-      const large = 'x = a / 2;\n'.repeat(40000);
-      const time = (text: string): number => {
-        const t0 = process.hrtime.bigint();
-        stripJsComments(text);
-        return Number(process.hrtime.bigint() - t0) / 1e6;
+      // Counted, not timed: a ratio of two times went red twice on a full machine (2026-10-19, 2026-12-25).
+      const longest = (lines: number): number => {
+        let most = 0;
+        stripJsComments('x = a / 2;\n'.repeat(lines), (seen) => {
+          most = Math.max(most, seen);
+        });
+        return most;
       };
-      let bestSmall = Number.POSITIVE_INFINITY;
-      let bestLarge = Number.POSITIVE_INFINITY;
-      for (let k = 0; k < 9; k++) {
-        bestSmall = Math.min(bestSmall, time(small));
-        bestLarge = Math.min(bestLarge, time(large));
-      }
-      return bestLarge < 24 * Math.max(bestSmall, 1);
+      return longest(10) > 0 && longest(10) === longest(5000);
     })(),
   });
   expect('scripts/lib/prose-selftest.ts', true, 'a selftest named only in parenthesised prose');
@@ -632,6 +657,7 @@ function main(argv: string[]): number {
     );
   }
 
+  const copied = externalCopies(tracked, read);
   const unreached = corpus.filter((f) => !reached.has(f));
   const named = corpus.filter((f) => NAMED.test(path.posix.basename(f))).length;
   if (unreached.length > 0) {
@@ -645,6 +671,9 @@ function main(argv: string[]): number {
       '  a file a gate runs, or drive it from a pytest file. If nothing should run it, it is',
       '  dead code: delete it.'
     );
+  }
+  for (const f of copied) {
+    console.log(`  excluded (copied outside brief, not this repo's code): ${f}`);
   }
   console.log(
     `✓ ${corpus.length} selftest entry points all CI-reachable (${named} named *selftest*, ` +

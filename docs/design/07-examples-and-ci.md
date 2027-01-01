@@ -29,7 +29,7 @@ provable SQL rows ("fork has the row, parent doesn't"). Language policy: shell +
 ## 2. Conventions (verified against code; the footguns are real)
 
 - **run.sh preamble** (identical everywhere): `set -euo pipefail`; RDC indirection
-`if [[ -n "${RDC:-}" && "$RDC" != "rdc" ]]; then rdc() { $RDC "$@"; }; fi` (recursion- guarded, tutorial-helpers.sh pattern) so scripts call literal `rdc ...` — copy-pasteable AND statically checkable; `export REDIACC_CONFIG=examples`; `REDIACC_SKIP_MACHINE_ACTIVATION=1` (ops VMs are license-less).
+`if [[ -n "${RDC:-}" && "$RDC" != "rdc" ]]; then rdc() { $RDC "$@"; }; fi` (recursion- guarded, tutorial-helpers.sh pattern) so scripts call literal `rdc ...` — copy-pasteable AND statically checkable; `export REDIACC_CONFIG=examples`.
 - **FOOTGUN (verified)**: `config init` IGNORES `REDIACC_CONFIG` and merges flags into the
 user's real default config when `--name` is omitted (packages/cli/src/commands/config.ts). Examples must ALWAYS `rdc config init --name examples`. Harness self-check greps for violations.
 - Machine registration is the script's job (ops VMs are NOT auto-registered):
@@ -48,7 +48,7 @@ tiny `ex11-base`, not 10's repo) — standalone, any order. The cluster is the O
 - Modes: `--example NN-x | --track N | --ci-set docker|k8s|ceph | --all`; flags
 `--continue` (default fail-fast), `--keep`, `--reset`, `--ops-up`.
 - Does: rdc resolution (PATH rdc → `RDC` env → repo-local `./rdc.sh`); `go vet && go build`
-for every examples app (NO Go gate reaches examples/ otherwise); ssh preflight of needed VMs (exit 2 with "run ./rdc.sh ops up [--basic]" hint — never boots VMs implicitly; `--ops-up` opts in); guardrail-env warnings; per-example logs under `reports/examples/<ts>/` + summary table with timings; teardown-verify; **flock so concurrent invocations serialize VM access**.
+for every examples app (NO Go gate reaches examples/ otherwise); ssh preflight of needed VMs (exit 2 with "run ./rdc.sh --config dev ops up [--basic]" hint — never boots VMs implicitly; `--ops-up` opts in); guardrail-env warnings; per-example logs under `reports/examples/<ts>/` + summary table with timings; teardown-verify; **flock so concurrent invocations serialize VM access**.
 - `--reset` removes ONLY `~/.config/rediacc/examples.json` + prunes orphaned `exNN-` repos.
 Examples never `rm` any config file.
 

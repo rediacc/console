@@ -6,13 +6,13 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.mirror_config_store --from eu --to bench --store <id> --apply --i-understand-bench-write
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.mirror_config_store --from eu --to bench --store <id> [--dry-run | --apply --i-understand-bench-write]
 
-THE TARGET. `bench` (bench.rediacc.cloud): its D1, CONFIG_BUCKET, Worker name, REGION and WebAuthn RP ID are read from workers/account/wrangler.bench-eu.toml, since regions.json does not list it, and its REGION must be the source's. The output names the target by its channel, `bench`. `--i-understand-bench-write` acknowledges the write.
+THE TARGET. `bench` (bench-eu.rediacc.cloud): its D1, CONFIG_BUCKET, Worker name, REGION and WebAuthn RP ID are read from workers/account/wrangler.bench-eu.toml, since regions.json does not list it, and its REGION must be the source's. The output names the target by its channel, `bench`. `--i-understand-bench-write` acknowledges the write.
 
 WHY IT WORKS. A key slot wraps the CEK under `deriveWrappingKey(slotSecret, serverSecret)` (packages/shared/src/config-crypto/cek.ts, slots.ts), and `serverSecret` is the store's own `config_stores.server_secret`. Copying the store row and the slot rows byte for byte therefore lets the same master password or recovery code unlock the bench copy. The blobs are copied by their recorded `r2_key`, and the envelope v3 AAD binds `(storeId, configId, teamId, version, sdkEpoch)`, so those ids are kept; the operator's user id may be remapped.
 
 THE MIRROR IS A FORK. Nothing syncs afterwards: a push to either side diverges them.
 
-WHAT IS COPIED. Verbatim: `config_stores` (but `require_passkey` is written 0 on bench, operator answer ASKED:2026-10-27T10:35Z), `config_entries` and `config_versions`. Filtered: the operator's `config_key_slots` of method password and recovery, and the operator's `config_user_identities` with every passkey column cleared. PASSKEYS DO NOT CARRY OVER: the WebAuthn RP ID is each end's own host (`WEBAUTHN_RP_ID` of its wrangler config: the source region's host, or bench.rediacc.cloud), so a stable passkey can never sign in on the target; the plan prints both RP IDs. Identity rows: the organization, its live subscriptions (status active, grace or inactive and not expired), the operator's org membership, the teams the entries use and the operator's memberships of them. The OPERATOR is the org owner; no other member's user row, slots or identity is copied, and the plan names them by count only. Never copied: `config_tokens`, `config_executor_grants`, `config_cek_handoffs`, `config_cek_rotations`. A `config_versions.created_by_user_id` that names another member is written NULL.
+WHAT IS COPIED. Verbatim: `config_stores` (but `require_passkey` is written 0 on bench, operator answer ASKED:2026-10-27T10:35Z), `config_entries` and `config_versions`. Filtered: the operator's `config_key_slots` of method password and recovery, and the operator's `config_user_identities` with every passkey column cleared. PASSKEYS DO NOT CARRY OVER: the WebAuthn RP ID is each end's own host (`WEBAUTHN_RP_ID` of its wrangler config: the source region's host, or the bench target's own host, bench-eu.rediacc.cloud), so a stable passkey can never sign in on the target; the plan prints both RP IDs. Identity rows: the organization, its live subscriptions (status active, grace or inactive and not expired), the operator's org membership, the teams the entries use and the operator's memberships of them. The OPERATOR is the org owner; no other member's user row, slots or identity is copied, and the plan names them by count only. Never copied: `config_tokens`, `config_executor_grants`, `config_cek_rotations`, and the member-key tables (`member_keys`, `member_key_wraps`, `member_key_verifications`, `cek_seals`, `key_change_events`): a member key's passkey wraps cannot open on the target, so the operator registers a fresh member key at the first unlock there. A `config_versions.created_by_user_id` that names another member is written NULL.
 
 IDENTITY. Case A: no bench user has the operator's `email_hash`, so the user row is copied with the same id, with `totp_secret` and `totp_backup_hashes` NULL and `totp_enabled` 0 (`TOTP_CLEARED`: the secret is encrypted at rest with a key each Worker holds for itself, so a stable one cannot be opened on bench; `npm run login:bench` enrols a new seed afterwards, and the plan prints an `identity:` line saying so). Case B: bench user X has it, so the operator's id is rewritten to X in `config_key_slots.user_id`, `config_user_identities.user_id`, `config_versions.created_by_user_id`, `org_memberships.user_id`, `team_memberships.user_id` and `organizations.owner_user_id`.
 
@@ -74,7 +74,7 @@ EVENT_SOURCE = "ops-mirror-config-store"
 STORE_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}\Z")
 SQL_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,128}\Z")
 END_NAME = re.compile(r"^([a-z]+)\Z")
-# bench.rediacc.cloud: one non-regional target, named by itself; its region is the REGION var of its wrangler config.
+# bench-eu.rediacc.cloud: one non-regional target, named by itself; its region is the REGION var of its wrangler config.
 BENCH_END = "bench"
 # The channels a mirror may write; the label each one carries in the output is the channel itself.
 TARGET_CHANNELS = (target_mod.BENCH_TARGET,)
@@ -130,8 +130,12 @@ IDENTITY_UNIQUE = {
 NEVER_COPIED = (
     "config_tokens",
     "config_executor_grants",
-    "config_cek_handoffs",
     "config_cek_rotations",
+    "member_keys",
+    "member_key_wraps",
+    "member_key_verifications",
+    "cek_seals",
+    "key_change_events",
 )
 
 
@@ -1580,7 +1584,7 @@ def _parser() -> argparse.ArgumentParser:
 def _reexec(argv: list[str]) -> int | None:
     """This run under the mirror-config-store profile, unless a credential is in the environment; None when it should run here."""
     have_key = os.environ.get("CF_GLOBAL_API_KEY") and os.environ.get("CF_EMAIL")
-    if os.environ.get("CF_MANAGEMENT_TOKEN") or have_key:
+    if os.environ.get("CF_JOB_TOKEN") or os.environ.get("CF_MANAGEMENT_TOKEN") or have_key:
         return None
     if target_mod.profile_bound(PROFILE):
         return None

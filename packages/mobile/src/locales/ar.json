@@ -1,0 +1,21 @@
+{
+  "title": "اختر خادمًا",
+  "explain": "اختر خادم Rediacc الذي يوجد عليه هذا الحساب. مثال: الشركة التي تشغّل Rediacc بنفسها تُدخل https://rediacc.example.com.",
+  "cloudHeading": "سحابة Rediacc",
+  "savedHeading": "الخوادم المحفوظة",
+  "customHeading": "خادم آخر",
+  "customLabel": "عنوان الخادم",
+  "connect": "اتصال",
+  "checking": "جارٍ التحقق من الخادم…",
+  "remove": "إزالة",
+  "errEmpty": "أدخل عنوان الخادم.",
+  "errInvalid": "هذا ليس عنوان ويب صالحًا.",
+  "errInsecure": "يجب أن يستخدم الخادم https.",
+  "errUnreachable": "تعذّر الوصول إلى الخادم. تحقّق من العنوان والشبكة.",
+  "errNotRediacc": "لم يستجب أي خادم Rediacc على هذا العنوان.",
+  "errApiVersion": "يعمل هذا الخادم بإصدار لا يدعمه التطبيق. حدّث التطبيق أو الخادم.",
+  "offlineTitle": "لا يوجد اتصال",
+  "offlineBody": "تعذّر تحميل الخادم. تحقّق من الشبكة ثم حاول مرة أخرى.",
+  "retry": "إعادة المحاولة",
+  "changeServer": "اختيار خادم آخر"
+}

@@ -1,0 +1,52 @@
+---
+title: "Pirmā repozitorija izveide"
+description: "Izveidojiet šifrētu repozitoriju savā serverī un atveriet to VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: lv
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Creating your first repository](/assets/tutorials/tutorial-create-repo.cast)
+
+# Pirmā repozitorija izveide
+
+Rediacc repozitorijs ir viens šifrēts fails jūsu serverī. Piemontējiet to, un iegūsiet mapi ar savu Docker dēmonu un saviem lietotnes datiem, nošķirtu no visa pārējā šajā serverī.
+
+Iedomājieties to kā USB disku produkcijas videi: kamēr tas stāv, tas ir fails, kad tas darbojas, tas ir serveris.
+
+## Diskā tas ir fails, piemontēts tas ir vide
+
+![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Diskā tas ir šifrēts ar savu atslēgu. Kad to piemontējat, jūs iegūstat:
+
+- atsevišķu Docker dēmonu (nošķirtu no resursdatora dēmona);
+- lietotnes datus šifrētā sējuma iekšienē;
+- savas IP adreses, kas nekonfliktē ne ar ko citu šajā serverī.
+
+Repozitorijus var pārvietot. Kopējiet tos starp ierīcēm, veidojiet rezerves kopijas vai atzarojiet (atzarošana notiek gandrīz uzreiz un vienmēr aizņem tikpat laika: 100 GB repozitoriju atzaro tikpat ātri kā 1 GB). Katrs repozitorijs ir nošķirts no visiem pārējiem repozitorijiem tajā pašā serverī. Tieši šī izolācija ir galvenais.
+
+## Izveidojiet repozitoriju
+
+<TutorialStep number={1} />
+
+Tas izveido 2 GB šifrētu repozitoriju un piemontē to. Pārbaudiet:
+
+<TutorialStep number={2} />
+
+## Atveriet to VS Code
+
+<TutorialStep number={3} />
+
+VS Code atveras repozitorijā caur SSH. Darbvieta sākumā ir tukša, un tā tas ir iecerēts. Viss, ko šeit izveidojat, atrodas šifrētā sējumā un nav redzams nevienam citam repozitorijam šajā serverī.
+
+---
+
+Tālāk: [Pirmās lietotnes izvietošana](/lv/docs/tutorial-deploy-app).

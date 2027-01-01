@@ -1,0 +1,14 @@
+{
+  "$comment": [
+    "Exemptions from check:ci-import-order, read only by scripts/gates/check-import-order.ts (review bc52d577.2).",
+    "biome.json can turn the organizeImports assist off per glob with an override. The gate honours such an override ONLY when its include string is listed here with a reason, so widening the exemption set means a visible, reasoned change to this file, never a quiet edit to biome.json.",
+    "Key: the exact include string of a biome.json override whose assist.actions.source.organizeImports.level is 'off'. Entry: include, reason. The reason follows the BLOCKER quality rules (scripts/lib/blocker-validator.ts: 30+ characters, no banned phrase, no deferral).",
+    "The gate is red on: an off override missing from this list, an entry with no or a low-effort reason, and an entry no off override in biome.json answers to (delete it). An entry whose glob reaches no path is red too (DEAD): delete it with its override."
+  ],
+  "exempt": [
+    {
+      "include": "packages/cli/src/services/__tests__/persist-unification.test.ts",
+      "reason": "temp-config-env must stay the first import so it redirects the config dir before config-file-storage captures getConfigDir(); a sort moved it into the block twice (fe3d2f8a7f, then 6b2e53f576 undone by bc52d577) and the three persist-unification tests failed with ENOENT on the temp config."
+    }
+  ]
+}

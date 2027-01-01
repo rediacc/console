@@ -1,0 +1,647 @@
+{
+  "austria": {
+    "register": [
+      "Sul on vaja tegevusluba (Gewerbeberechtigung), kui töötad iseseisvalt, regulaarselt ja kasumi saamiseks.",
+      "Regulaarseks loetakse ka üksainus tehing, kui plaanid seda korrata."
+    ],
+    "where": [
+      "Registreerud oma ettevõtte aadressi järgses piirkonnaametis, kas kohapeal või veebis GISA kaudu.",
+      "Kui dokumendid on täielikud, võid tavaliselt samal päeval alustada.",
+      "Ühe kuu jooksul teatad ka maksuametile (Finanzamt)."
+    ],
+    "cost": [
+      "Registreerimine ise on tasuta (detsember 2026).",
+      "Sinust saab majanduskoja (WKO) liige ja maksad sellele aastatasu, mille suurus on erinev."
+    ],
+    "tax": [
+      "Töötajad maksavad kõrvaltulult tulumaksu, kui see on üle 730 euro aastas.",
+      "Sa ei lisa käibemaksu, kui sinu käive ei olnud eelmisel ega sel aastal üle 55 000 euro.",
+      "Väikeettevõtja võib taotleda käibemaksunumbrit (UID), kui tal on seda vaja tehinguteks teiste EL-i riikide ettevõtetega."
+    ],
+    "think": [
+      "Pead olema 18-aastane ja enamikul EL-i väliste riikide kodanikel peab olema elamisluba, mis lubab sellist tegevust.",
+      "Sotsiaalkindlustus (SVS) võib vabastada maksetest paljud inimesed, kelle kasum on 2026. aastal kuni 6613,20 eurot, kuid mitte õnnetusjuhtumikindlustusest.",
+      "Alates 1. jaanuarist 2026 on väike iseseisev töö töötushüvitise kõrvalt lubatud ainult viiel erandjuhul."
+    ]
+  },
+  "belgium": {
+    "register": [
+      "Registreerid oma ettevõtte enne alustamist.",
+      "Enne alustamist liitud ka sotsiaalkindlustusfondiga, isegi kui sul on töökoht."
+    ],
+    "where": [
+      "Registreerimine käib alati ettevõtluspunkti kaudu (guichet d'entreprises, ondernemingsloket), ka veebis."
+    ],
+    "cost": [
+      "Registreerimine maksab 111,50 eurot (detsember 2026).",
+      "Käibemaksunumbri saad veebis tasuta aktiveerida või teeb seda ettevõtluspunkt 60 kuni 80 euro eest."
+    ],
+    "tax": [
+      "Maksuamet liidab sinu iseseisva töö tulu palgale ja maksumäär tõuseb koos kogusummaga.",
+      "Võid taotleda käibemaksuvabastust, kui sinu aastakäive on alla 25 000 euro (detsember 2026).",
+      "EL-i reeglid nõuavad käibemaksunumbrit ka siis, kui sinu teenuse käibemaksu peab tasuma sinu äriklient teises EL-i riigis."
+    ],
+    "think": [
+      "Pead olema 18-aastane või seaduse järgi täiskasvanuga võrdsustatud.",
+      "Euroopa Majanduspiirkonna ja Šveitsi väliste riikide kodanikel on vaja kutsekaarti.",
+      "Põhitöö kõrval ei maksa sa sotsiaalmakseid, kui aastane tulu on alla 1922,16 euro (detsember 2026).",
+      "Kui saad töötushüvitist, teatad tegevusest oma väljamakseasutusele enne alustamist."
+    ]
+  },
+  "bulgaria": {
+    "register": [
+      "Kui töötad iseenda heaks vabakutselisena (свободна професия), pead end registreerima.",
+      "Teed seda 7 päeva jooksul pärast alustamist."
+    ],
+    "where": [
+      "Kõigepealt registreerud registriameti (Агенция по вписванията) BULSTAT-i registris, paberil või veebis.",
+      "Veebis on vaja kvalifitseeritud e-allkirja.",
+      "Seejärel saadad deklaratsiooni maksuametile (НАП), samuti 7 päeva jooksul pärast alustamist.",
+      "Registriamet otsustab järgmise tööpäeva lõpuks."
+    ],
+    "cost": ["Detsembris 2026 maksab registreerimine BULSTAT-is 5,11 eurot."],
+    "tax": [
+      "Vabakutselised arvavad tavaliselt 25 protsenti tulust kuludena maha ja maksavad pärast kindlustusmakseid ülejäänult 10 protsenti tulumaksu.",
+      "Käibemaksu piirmäär on 2026. aastal 51 130 eurot aastas ja alates 1. jaanuarist 2027 60 000 eurot.",
+      "Ka alla selle registreerud tavaliselt käibemaksukohustuslaseks, kui müüd teenuseid teise EL-i riigi ettevõttele."
+    ],
+    "think": [
+      "Iseenda heaks töötajad maksavad iga kuu ise oma sotsiaalkindlustusmakseid.",
+      "Alates 1. augustist 2026 on nende miinimumalus 620,20 eurot kuus.",
+      "Kui sul on ka töökoht, tuleb makseid tasuda mõlemalt tulult kokku, kuni ülempiirini.",
+      "Töötushüvitise maksmine lõpeb, kui alustad tööd, mis nõuab sotsiaalkindlustust."
+    ]
+  },
+  "croatia": {
+    "register": [
+      "Iseseisev püsiv töö tulu saamiseks on käsitöö- või väikeettevõtlus (obrt) ja see kantakse vastavasse registrisse (Obrtni registar).",
+      "Teenused, mida teed ainult oma tööga, võivad selle asemel olla kõrvaltegevus (sporedno zanimanje), milleks on vaja luba."
+    ],
+    "where": [
+      "Tegevuse (obrt) registreerid veebis e-Obrti või STARTi kaudu või kohapeal maakonna või Zagrebi linna ametis.",
+      "8 päeva jooksul pärast registrikannet teatad maksuametile (Porezna uprava)."
+    ],
+    "cost": [
+      "Tegevuse (obrt) avamine on tasuta.",
+      "Kojamakse (komorski doprinos) on 11,40 eurot kuus, kuid esimese sellise ettevõtte eest ei maksta seda kaks aastat."
+    ],
+    "tax": [
+      "Kui laekumised on kuni 60 000 eurot aastas, saab maksta kindla summaga tulumaksu (203,40 kuni 1080 eurot 2026. aastal).",
+      "Ka väikeettevõtete käibemaksu piirmäär on 60 000 eurot aastas.",
+      "Ka alla selle pead taotlema käibemaksunumbri, kui müüd teenuseid teiste EL-i riikide ettevõtetele."
+    ],
+    "think": [
+      "Sellist ettevõtet võid pidada töökoha kõrvalt, kuid pensioni- ja tervisekindlustusmakseid maksad mõlema eest.",
+      "EL-i väliste riikide kodanikel (väljaspool Euroopa Majanduspiirkonda) on vaja tööluba ja kehtivat elamistunnistust."
+    ]
+  },
+  "cyprus": {
+    "register": [
+      "Alates 2026. maksuaastast pead end tulumaksu jaoks registreerima, kui saad ettevõtlusest brutotulu.",
+      "Ametlik leht ei nimeta selleks miinimumsummat.",
+      "FIE-na registreerud ka sotsiaalkindlustusametis."
+    ],
+    "where": [
+      "Tulumaksu jaoks registreerud ainult veebis, portaalis Tax For All.",
+      "Sotsiaalkindlustuse jaoks viid või saadad postiga vormi oma piirkonna sotsiaalkindlustusametisse.",
+      "Lisad isikutunnistuse või passi koopia.",
+      "Sotsiaalkindlustusnumbri saad tavaliselt 1 kuni 2 nädalaga."
+    ],
+    "cost": [],
+    "tax": [
+      "Alates 2026. aastast on esimese 22 000 euro maksustatava tulu tulumaks 0%.",
+      "Pead registreeruma käibemaksukohustuslaseks, kui sinu 12 kuu müük on üle 15 600 euro.",
+      "EL-i reeglite järgi on käibemaksunumbrit vaja ka siis, kui müüd teenuseid, mille käibemaksu peab tasuma sinu välismaa klient."
+    ],
+    "think": [
+      "FIE-na maksad iga kolme kuu järel sotsiaalkindlustuseks 16,6% oma hinnangulisest tulust.",
+      "Võid paluda, et maksad hoopis tegeliku tulu järgi.",
+      "FIE-d, kes ei ole küproslased, saavad elamisloa migratsiooniametist."
+    ]
+  },
+  "czechia": {
+    "register": [
+      "Püsiv töö iseenda heaks ja kasumi saamiseks on ettevõtlus tegevusloa alusel (živnost).",
+      "Selleks on vaja tegevusluba (živnostenské oprávnění).",
+      "Vaba tegevusala (živnost volná) jaoks ei ole kvalifikatsiooni tõendada vaja."
+    ],
+    "where": [
+      "Esitad teate tegevuslubade ametile (živnostenský úřad) kohapeal, postiga või veebis JRF-vormiga.",
+      "Sama vormiga saab teatada ka sotsiaalkindlustusametile.",
+      "Amet teeb kande 5 tööpäeva jooksul."
+    ],
+    "cost": ["Detsembris 2026 maksab esimene teade paberil 1000 krooni või veebis 800 krooni."],
+    "tax": [
+      "Tegelike kulude asemel võid maha arvata 60 protsenti ettevõtlustulust, kuni 1 200 000 krooni.",
+      "Käibemaksu piirmäär on 2 000 000 krooni käivet kalendriaastas.",
+      "Ka alla selle muudab teenus teise EL-i riigi ettevõttele su tavaliselt identifitseeritud isikuks (identifikovaná osoba).",
+      "Siis pead end 15 päeva jooksul käibemaksu jaoks registreerima."
+    ],
+    "think": [
+      "Töökoha kõrval võib sinu ettevõtlus olla sotsiaalkindlustuse mõttes kõrvaltegevus (vedlejší činnost).",
+      "8 päeva jooksul teatad oma tervisekindlustajale, et oled alustanud.",
+      "Kui tegutsed iseenda heaks, ei saa sa olla tööotsijana arvel."
+    ]
+  },
+  "denmark": {
+    "register": [
+      "Kui tegutsed selleks, et raha teenida, registreerid tegevuse füüsilisest isikust ettevõttena (enkeltmandsvirksomhed).",
+      "Puhast hobitegevust ei ole vaja registreerida.",
+      "Kumb see on, otsustab maksuamet (Skattestyrelsen)."
+    ],
+    "where": [
+      "Registreerud veebis aadressil virk.dk oma isikliku MitID-ga.",
+      "Seejärel saad ettevõtte numbri (CVR-nummer), sageli mõne tunni jooksul."
+    ],
+    "cost": ["2026. aastal ei maksa füüsilisest isikust ettevõte registreerimistasu."],
+    "tax": [
+      "Märgid oodatava kasumi esialgsesse tuluarvestusse (forskudsopgørelse) ja maksad maksu aasta jooksul.",
+      "Pead registreeruma käibemaksukohustuslaseks, kui sinu maksustatav müük on kalendriaastas üle 50 000 krooni.",
+      "Ka alla selle piiri pead registreeruma, kui müüd teenuseid teiste EL-i riikide ettevõtetele, kes peavad käibemaksu ise tasuma."
+    ],
+    "think": [
+      "Kui saad töötushüvitist (dagpenge), on kõrvalettevõtluseks vaja sinu töötuskassa (a-kasse) luba.",
+      "Kui saad õppetoetust (SU), loetakse ettevõtluse kasum tavaliselt sinu enda tuluks.",
+      "Kui sinu elamisluba on seotud ühe tööandjaga, võid taotleda luba kõrvalettevõtluseks."
+    ]
+  },
+  "estonia": {
+    "register": [
+      "FIE peab esitama avalduse äriregistrisse kandmiseks enne tegevuse alustamist.",
+      "Tegutseda saad ka pangas avatud ettevõtluskonto kaudu.",
+      "Kui sellele kontole laekub kalendriaastas üle 40 000 euro, pead end registreerima."
+    ],
+    "where": [
+      "Esitad avalduse veebis äriregistris ja allkirjastad digiallkirjaga.",
+      "Kiirmenetluses tehakse kanne ühe tööpäeva jooksul."
+    ],
+    "cost": ["2026. aastal on FIE riigilõiv 20 eurot.", "Ettevõtluskonto avamine on tasuta."],
+    "tax": [
+      "Ettevõtluskontolt võtab pank maksuna vähemalt 20% ja kulusid maha arvata ei saa.",
+      "FIE maksab 2026. aastal 22% tulumaksu.",
+      "Pead registreeruma käibemaksukohustuslaseks, kui sinu müük Eestis ületab aastas 40 000 eurot.",
+      "EL-i reeglite järgi on käibemaksukohustuslase numbrit vaja ka selliste teenuste müügiks, mille käibemaksu peab tasuma klient."
+    ],
+    "think": [
+      "FIE maksab tavaliselt sotsiaalmaksu ette: 2026. aastal 877,14 eurot kvartalis ja 2027. aastal 936,54 eurot.",
+      "Sa ei maksa seda, kui tööandja maksab sinu eest juba vähemalt sama palju sotsiaalmaksu.",
+      "Ettevõtluskontoga või tegutseva FIE-na ei saa sa end töötuna arvele võtta."
+    ]
+  },
+  "finland": {
+    "register": [
+      "Eraettevõtjaks (toiminimi) saad alustamisteatega ja sulle antakse ettevõtte registrikood (Business ID).",
+      "Enamik eraettevõtjaid, kes elavad Euroopa Majanduspiirkonnas, ei pea end äriregistrisse kandma.",
+      "Arveldusteenuse kaudu (kevytyrittäjä) võid töötada ilma oma registrikoodita."
+    ],
+    "where": [
+      "Saadad teate veebis maksuameti teenuses MyTax või paberil.",
+      "Veebis saad registrikoodi kohe.",
+      "Äriregistri jaoks kasutad teenust aadressil ytj.fi."
+    ],
+    "cost": ["2026. aastal maksab alustamisteade äriregistrile 75 eurot."],
+    "tax": [
+      "Maksad maksu ette või palud oma isiklikule maksukaardile kõrgemat maksumäära.",
+      "Pead registreeruma käibemaksukohustuslaseks, kui sinu käive ületab kalendriaastas 20 000 eurot.",
+      "Ka alla selle piiri pead registreeruma, kui müüd teenuseid teiste EL-i riikide ettevõtetele, kes peavad käibemaksu ise tasuma."
+    ],
+    "think": [
+      "Alates 18. eluaastast on sul vaja pensionikindlustust (YEL), ka töökoha kõrvalt, kui kaks tingimust on täidetud.",
+      "Töö kestab neli kuud ja sinu töötulu on vähemalt 9423,09 eurot aastas (2026).",
+      "Kui töötad täiskohaga riigi või omavalitsuse heaks, pead sellest alati oma tööandjale teatama.",
+      "Kui oled töötu, kontrollib ametnik nelja kuu pärast, kas sinu ettevõtlus on ainult osaajaline."
+    ]
+  },
+  "france": {
+    "register": [
+      "Pead oma ettevõtte registreerima (immatriculation), ka siis, kui tegutsed töökoha kõrvalt.",
+      "Lihtsustatud vorm ühele inimesele on mikroettevõte (micro-entreprise)."
+    ],
+    "where": [
+      "Registreerud veebis ettevõtlustoimingute ühtses portaalis (Guichet unique).",
+      "Vaja on isikut tõendavat dokumenti, aadressi tõendit ja allkirjastatud kinnitust karistuste kohta."
+    ],
+    "cost": [
+      "Mikroettevõtte registreerimine on tasuta (detsember 2026).",
+      "Tasu maksavad ainult kaubandusagendid (agents commerciaux) ja see on 23,21 eurot."
+    ],
+    "tax": [
+      "Mikroettevõtte maksureeglid kehtivad teenustele, kui aastakäive on kuni 83 600 eurot (2026).",
+      "Maksuamet arvab kuludeks maha kindla osa ja ülejäänult maksad tulumaksu.",
+      "Sa ei lisa teenustele käibemaksu, kui sinu käive ei olnud eelmisel aastal üle 37 500 euro.",
+      "Ka siis on sul vaja käibemaksunumbrit tehinguteks teiste EL-i riikide ettevõtetega."
+    ],
+    "think": [
+      "Pead olema täisealine ja EL-i väliste riikide kodanikele kehtivad eritingimused.",
+      "Täiskohaga tööleping võib teise tegevuse keelata.",
+      "Avalikud teenistujad vajavad enne alustamist oma ülemuse luba.",
+      "Teatud tingimustel võib töötushüvitise maksmine osaliselt jätkuda."
+    ]
+  },
+  "germany": {
+    "register": [
+      "Registreerid oma ettevõtluse (Gewerbe) siis, kui sellega alustad, ka töökoha kõrvalt."
+    ],
+    "where": [
+      "Registreerud oma linna ettevõtlusametis (Gewerbeamt) ja paljud linnad pakuvad seda veebis.",
+      "Ühe kuu jooksul saadad veebis ka maksuküsimustiku maksuametile (Finanzamt)."
+    ],
+    "cost": [
+      "Registreerimine maksab 20 kuni 60 eurot (detsember 2026).",
+      "Kaubanduskoda (IHK) ei küsi tavaliselt makset ühe inimese ettevõttelt, mille aastakasum on kuni 5200 eurot."
+    ],
+    "tax": [
+      "2026. aastal algab tulumaks siis, kui sinu maksustatav tulu kõigist allikatest on üle 12 348 euro.",
+      "Sa ei lisa käibemaksu, kui käive oli eelmisel aastal kuni 25 000 eurot ja on sel aastal kuni 100 000 eurot.",
+      "Sul on vaja käibemaksunumbrit (USt-IdNr.), kui töötad teiste EL-i riikide ettevõtete heaks."
+    ],
+    "think": [
+      "Föderaalametnikud vajavad luba enne peaaegu iga tasulise kõrvaltegevuse alustamist.",
+      "Kui saad töötushüvitist, pead tegevusest teatama hiljemalt selle esimesel päeval ja jääma alla 15 tunni nädalas.",
+      "Õppimiseks antud elamisluba lubab ainult palgatööd, seega on iseseisvaks tööks vaja eraldi luba."
+    ]
+  },
+  "greece": {
+    "register": [
+      "Teatad ettevõtluse alustamisest maksuametile (ΑΑΔΕ) enne esimest äritehingut.",
+      "Kannad end ka äriregistrisse (Γ.Ε.ΜΗ.), kui vähemalt üks sinu tegevuskoodidest on kaubanduslik."
+    ],
+    "where": [
+      "Täisealised EL-i kodanikud, kes elavad Kreekas, saavad mõlemad sammud teha veebis aadressil gov.gr.",
+      "Vaja on sinu Taxisneti koode, kuid mitte dokumente.",
+      "Kõik teised pöörduvad maksuameti ja äriregistri poole."
+    ],
+    "cost": [
+      "Ühe inimese ettevõtte alustamine gov.gr-is on tasuta.",
+      "Pärast seda võtab äriregister sellelt aastatasu 30 eurot."
+    ],
+    "tax": [
+      "Ettevõtluse kasum liidetakse palgale ja maksustatakse sama astmestiku järgi.",
+      "Seadus eeldab minimaalset aastakasumit, ka siis, kui sinu tegelik kasum on väiksem.",
+      "Võid valida väikeettevõtete käibemaksuvabastuse, kui oled uus või müüsid eelmisel aastal kuni 10 000 euro eest.",
+      "EL-i reeglite järgi on sul siiski vaja käibemaksunumbrit, et müüa teenuseid, mille käibemaksu peab tasuma sinu välismaa klient."
+    ],
+    "think": [
+      "Töökoha pealt tasutud makseid saab maha arvata maksetest, mida võlgned uue FIE-na.",
+      "Kui tegutsed iseenda heaks, ei saa sa taotleda töötajate töötushüvitist.",
+      "Kui tuled EL-i välisest riigist, peab sinu elamisluba lubama ettevõtlust."
+    ]
+  },
+  "hungary": {
+    "register": [
+      "Kui töötad regulaarselt kasumi saamiseks ja omal riisikol, registreerud füüsilisest isikust ettevõtjana (egyéni vállalkozó).",
+      "Alustada võid päeval, mil sind registrisse kantakse.",
+      "Pead olema täisealine."
+    ],
+    "where": [
+      "Registreerud maksuametis (NAV), veebis riikliku sisselogimisega (ügyfélkapu) või kohapeal klienditeeninduses.",
+      "5 tööpäeva jooksul registreerud ka oma piirkonna kaubanduskojas."
+    ],
+    "cost": [
+      "Füüsilisest isikust ettevõtja registreerimine on tasuta.",
+      "Aastane kojamakse (kamarai hozzájárulás) on 5000 forintit."
+    ],
+    "tax": [
+      "Kindla kulumääraga maksustamisel (átalányadózás) võid tavaliselt kuludena maha arvata 45 protsenti tulust, kui tulu on 2026. aastal kuni 38 736 000 forintit.",
+      "Käibemaksu piirmäär on 2026. aastal 20 miljonit forintit aastas ja 2027. aastal 22 miljonit.",
+      "Ka alla selle on vaja EL-i käibemaksunumbrit (közösségi adószám), et müüa teenuseid teise EL-i riigi ettevõttele."
+    ],
+    "think": [
+      "Kui sul on kõrvalt töökoht vähemalt 36 tundi nädalas, maksad sotsiaalkindlustust ainult tegelikult saadud tulult.",
+      "2026. aastal lõpeb väikeettevõtja kindel maks (kata), kui sulle maksab ettevõte, ka välismaine.",
+      "Töötushüvitise maksmine lõpeb tavaliselt siis, kui sinust saab füüsilisest isikust ettevõtja."
+    ]
+  },
+  "ireland": {
+    "register": [
+      "Pead end maksuametis Revenue FIE-na registreerima, kui sinu ettevõtluse netotulu on üle 5000 euro.",
+      "Töötajad, kelle kõrvaltulu on väiksem, deklareerivad selle vormil Form 12."
+    ],
+    "where": [
+      "Registreerud veebis teenuses Revenue Online Service (ROS) ja selleks on vaja isikunumbrit Personal Public Service (PPS).",
+      "Kui kasutad ärinime, registreerid selle ühe kuu jooksul ettevõtete registris Companies Registration Office."
+    ],
+    "cost": ["Ärinimi maksab veebis 20 eurot või paberil 40 eurot (detsember 2026)."],
+    "tax": [
+      "Kasumilt maksad tulumaksu, sotsiaalkindlustust (PRSI) ja tasu Universal Social Charge.",
+      "Pead registreeruma käibemaksukohustuslaseks, kui sinu teenuste käive on üle 42 500 euro aastas.",
+      "Teiste EL-i riikide ettevõtetega kauplemiseks taotled käibemaksu staatust „Intra-EU“.",
+      "EL-i reeglid nõuavad seda, kui sinu teenuse käibemaksu peab tasuma klient."
+    ],
+    "think": [
+      "Alates 5000 eurost iseseisva töö tulust maksad 2026. aastal vähemalt 650 eurot sotsiaalkindlustust (PRSI).",
+      "Euroopa Majanduspiirkonna, Šveitsi ja Ühendkuningriigi kodanikud ei vaja ettevõtluse alustamiseks luba.",
+      "Teiste riikide üliõpilastel, kellel on luba „Stamp 2“, on lubatud juhuslik palgatöö piiratud tundidega."
+    ]
+  },
+  "italy": {
+    "register": [
+      "Kui vahendad kliente regulaarselt (procacciatore d'affari), kannad end äriregistrisse (Registro delle Imprese).",
+      "Kui teed seda ainult vahel, ei saa sa end sinna kanda.",
+      "Püsiva müügiedenduse kohta kehtivad kaubandusagentide erireeglid."
+    ],
+    "where": [
+      "Üks veebivorm (Comunicazione Unica) äriregistrile hõlmab ka käibemaksunumbrit (partita IVA) ja sotsiaalkindlustust (INPS).",
+      "Pead alustamisest teatama 30 päeva jooksul."
+    ],
+    "cost": [
+      "Roomas maksab registreerimine 18 eurot tasudena ja 17,50 eurot tempelmaksuna.",
+      "Koja aastatasu on 2026. aastal väikesele ühe inimese ettevõttele 53 eurot."
+    ],
+    "tax": [
+      "Kui tulu on kuni 85 000 eurot aastas, võid kasutada kindla määraga korda (regime forfetario).",
+      "Maks on 15% osast sinu tulust, mõnel uuel ettevõttel 5% viie aasta jooksul.",
+      "Seda ei saa 2026. aastal kasutada, kui sinu palk oli 2025. aastal üle 35 000 euro, välja arvatud juhul, kui see töö lõppes.",
+      "Käibemaksu piirmäär on sama, kuid teenusteks teiste EL-i riikide ettevõtetele on vaja kannet VIES-i nimekirjas."
+    ],
+    "think": [
+      "Üldjuhul ei tohi avalikud teenistujad ettevõtlusega tegeleda.",
+      "Kui ettevõtlus on sinu püsiv ja põhiline töö, pead liituma INPS-i kaupmeeste fondiga.",
+      "Töötushüvitise (NASpI) korral teatad INPS-ile oma oodatava tulu ühe kuu jooksul.",
+      "EL-i väliste riikide kodanikel on vaja elamisluba, mis lubab iseseisvat tööd."
+    ]
+  },
+  "latvia": {
+    "register": [
+      "Pead oma majandustegevuse (saimnieciskā darbība) enne alustamist maksuametis registreerima.",
+      "Mõni töö ei ole lubatud neile, kes on registreeritud ainult seal.",
+      "Näiteks kaubandusagendid peavad olema ettevõtete registris (Uzņēmumu reģistrs)."
+    ],
+    "where": [
+      "Registreerud veebis maksuameti süsteemis EDS või kohapeal klienditeeninduskeskuses.",
+      "Maksuamet registreerib su kolme tööpäeva jooksul."
+    ],
+    "cost": ["2026. aastal on maksuametis registreerimine tasuta."],
+    "tax": [
+      "2026. aastal maksad kuni 105 300 euro suuruselt kasumilt 25,5% tulumaksu.",
+      "Teine võimalus on mikroettevõtte maks, 25% käibest, kuid mitte koos tavalise käibemaksukohustuslaseks registreerimisega.",
+      "Pead registreeruma käibemaksukohustuslaseks, kui sinu 12 kuu müük ületab 50 000 eurot.",
+      "Enne kui müüd teenuse teise EL-i riigi ettevõttele, pead registreeruma käibemaksukohustuslaseks, olenemata müügi suurusest."
+    ],
+    "think": [
+      "Üldise tulumaksu korral maksad ise ka sotsiaalkindlustust.",
+      "2026. aastal on see 10% tulust, mis on alla 780 euro kuus, ja palju rohkem alates 780 eurost.",
+      "Töötu staatust ei saa kuul, mil sul on ettevõtlustulu."
+    ]
+  },
+  "lithuania": {
+    "register": [
+      "Pead maksuametile (VMI) teatama vähemalt üks tööpäev enne individuaalse tegevuse (individuali veikla) alustamist.",
+      "See tähendab, et töötad iseseisvalt, ikka ja jälle, ning tahad raha teenida.",
+      "Juhuslikku tehingut, millel ei ole ettevõtluse tunnuseid, ei arvestata."
+    ],
+    "where": [
+      "Saadad taotluse veebis VMI iseteeninduses (VMI Savitarna), telefoni teel või eelneva aja broneerimisega kontoris.",
+      "Tõend (pažyma) on valmis viie tööpäeva jooksul."
+    ],
+    "cost": [],
+    "tax": [
+      "2026. aastal on tulumaks kuni 20 000 euro suuruse aastakasumi korral tegelikult 5%, seejärel tõuseb see 20%-ni.",
+      "Maha võid arvata tegelikud kulud või lihtsalt 30% tulust.",
+      "Pead registreeruma käibemaksukohustuslaseks, kui sinu müük Leedus ületab sel või eelmisel kalendriaastal 45 000 eurot.",
+      "Sama kohustuse võivad kaasa tuua ka teises EL-i riigis osutatud teenused, olenemata müügi suurusest."
+    ],
+    "think": [
+      "Sellelt tulult maksad ka sotsiaal- ja tervisekindlustust.",
+      "Ilma töökoha või riikliku kindlustuseta maksad tervisekindlustust iga kuu, 2026. aastal 80,48 eurot.",
+      "Kui sa ei ole pärit EL-i ega EFTA riigist, on registreerimiseks vaja kehtivat Leedu elamisluba."
+    ]
+  },
+  "luxembourg": {
+    "register": [
+      "Enne peaaegu iga regulaarse majandustegevuse alustamist on vaja tegevusluba (autorisation d'établissement)."
+    ],
+    "where": [
+      "Taotled seda veebis aadressil MyGuichet.lu LuxTrusti sertifikaadiga või broneeritud ajal asutuses House of Entrepreneurship.",
+      "Amet otsustab tavaliselt kolme kuu jooksul pärast kõigi dokumentide saamist.",
+      "Seejärel registreerud sotsiaalkindlustuskeskuses (CCSS) ja vajaduse korral käibemaksukohustuslaseks."
+    ],
+    "cost": ["Tegevusloa tempelmaks on 50 eurot (detsember 2026)."],
+    "tax": [
+      "Töötajad peavad esitama tuludeklaratsiooni, kui nende kõrvaltulu on üle 600 euro neto aastas.",
+      "Sa ei lisa käibemaksu, kuni sinu aastakäive ei ole üle 50 000 euro.",
+      "Siiski pead registreeruma käibemaksukohustuslaseks, enne kui müüd teenuse teise EL-i riigi ettevõttele."
+    ],
+    "think": [
+      "Kui teenid kuni kolmandiku aastasest miinimumpalgast, võid taotleda vabastust sotsiaalmaksetest.",
+      "Vabastatud tegevus ei anna sulle siis tervise-, õnnetusjuhtumi- ega pensionikindlustust.",
+      "Kui saad töötushüvitist, pead deklareerima kogu tasulise töö tulu, ka juhutöö oma.",
+      "EL-i väliste riikide kodanikel on kõigepealt vaja FIE elamisluba."
+    ]
+  },
+  "malta": {
+    "register": [
+      "Registreerud Jobsplusis FIE-na ja registreerud käibemaksukohustuslaseks.",
+      "Ametlik leht ei nimeta selleks miinimumsummat."
+    ],
+    "where": [
+      "Registreerud Business 1st veebivormiga või lähed selle kontorisse.",
+      "Võtad kaasa kehtiva isikutunnistuse või passi ning sotsiaalkindlustuse ja tulumaksu numbri, kui neid tead.",
+      "Malta kodanikel on maksunumbriks isikutunnistuse number."
+    ],
+    "cost": [],
+    "tax": [
+      "Väikeettevõtete käibemaksu piirmäär on 35 000 eurot aastas (registreerimine artikli 11 järgi).",
+      "Alla selle pead registreeruma ka artikli 12 järgi, enne kui müüd teenuseid teiste EL-i riikide ettevõtetele.",
+      "Täiskohaga töö kõrval tehtava osaajalise töö kohta kehtivad tulumaksu erireeglid, kuni 12 000 eurot aastas."
+    ],
+    "think": [
+      "Maksu erireeglid kehtivad ka pensionäridele ja täiskoormusega üliõpilastele ning nõuavad registreerimist Jobsplusis.",
+      "Kui sinu enda tegevus toob sisse üle 910 euro aastas, nimetab sotsiaalkindlustusseadus sind iseendale tööandjaks (self-occupied).",
+      "Sellised inimesed maksavad Class Two makseid, välja arvatud vabastuse korral.",
+      "EL-i väliste riikide kodanikel on vaja tööluba, mida antakse ainult erandjuhtudel."
+    ]
+  },
+  "netherlands": {
+    "register": [
+      "Pead end registreerima, kui töötad iseseisvalt, teenid sellega raha ja teenindad regulaarselt ka teisi peale pere ja sõprade.",
+      "Registreerud hiljemalt üks nädal pärast alustamist."
+    ],
+    "where": [
+      "Täidad kaubanduskoja (KVK) veebivormi ja lähed seejärel isikut tõendava dokumendiga kontorisse.",
+      "KVK edastab sinu andmed maksuametile (Belastingdienst), kes kirjutab sulle umbes kahe nädala jooksul."
+    ],
+    "cost": ["Maksad ühe korra 85,15 eurot (2026)."],
+    "tax": [
+      "Kui maksuamet peab sind ettevõtjaks, deklareerid oma kasumi tulumaksu jaoks enne 1. maid.",
+      "Väikeettevõtja korra (KOR) puhul ei lisa sa käibemaksu, kui käive on kuni 20 000 eurot aastas.",
+      "Kui sul on välismaa kliente, võib siiski olla vaja esitada üksik käibedeklaratsioon.",
+      "EL-i reeglid nõuavad käibemaksunumbrit ka siis, kui sinu teenuse käibemaksu peab tasuma sinu äriklient teises EL-i riigis."
+    ],
+    "think": [
+      "Kasumilt maksad ka tulust sõltuvat tervisekindlustusmakset (Zvw).",
+      "Töötushüvitise (WW) korral teatad iga kuu kõik oma ettevõtluse tunnid ja need võivad hüvitist vähendada."
+    ]
+  },
+  "poland": {
+    "register": [
+      "Väike tegevus võib jääda registreerimata (działalność nierejestrowana), kui tulu on 2026. aastal kuni 10 813,50 zlotti kvartalis.",
+      "Kui ületad selle piiri, registreerid ettevõtte 7 päeva jooksul.",
+      "Lisaks ei tohi sul olla olnud ettevõtet viimase 60 kuu jooksul."
+    ],
+    "where": [
+      "Registreerud ettevõtlusregistris CEIDG, ainult veebis, aadressil Biznes.gov.pl.",
+      "Allkirjastad e-allkirjaga, näiteks usaldusprofiiliga (profil zaufany).",
+      "Sinu kanne ilmub hiljemalt järgmisel tööpäeval."
+    ],
+    "cost": ["Registreerimine CEIDG-s on tasuta."],
+    "tax": [
+      "Registreeritud ettevõte võib valida kindla määraga tulumaksu (ryczałt), ilma kulusid maha arvamata, kuni 2 miljonit eurot aastas.",
+      "Väikeettevõtete käibemaksu piirmäär on 2026. aastal 240 000 zlotti aastas.",
+      "Enne kui müüd teenuseid teise EL-i riigi ettevõttele, on vaja EL-i käibemaksunumbrit (VAT UE).",
+      "See ei lõpeta sinu käibemaksuvabastust."
+    ],
+    "think": [
+      "Kui sinu töökoht maksab vähemalt miinimumpalka, ei pea sa registreeritud ettevõtte eest sotsiaalkindlustust (ZUS) maksma.",
+      "Tervisekindlustust maksad tavaliselt mõlema eest.",
+      "Töö teenuslepingu alusel lõpetab töötu staatuse, ka siis, kui sinu tegevus on registreerimata.",
+      "Välismaalaste õigus registreerimata tegevusele on piiratud."
+    ]
+  },
+  "portugal": {
+    "register": [
+      "Registreerid tegevuse maksuametis (abrir atividade nas Finanças) enne alustamist, ka töökoha kõrval.",
+      "Sellest on vabastatud ainult üksainus töö (ato isolado)."
+    ],
+    "where": [
+      "Registreerud veebis portaalis Portal das Finanças või kohapeal maksuametis.",
+      "Annad oma tegevuskoodi, oodatava müügi ja pangakonto.",
+      "Maksuamet teatab sinu eest sotsiaalkindlustusele (Segurança Social)."
+    ],
+    "cost": ["FIE-del peab olema tööõnnetuskindlustus."],
+    "tax": [
+      "Kuni 200 000 euro korral aastas maksustab lihtsustatud kord (regime simplificado) ainult teatud protsendi sinu tulust.",
+      "Väikeettevõtete käibemaksu piirmäär on 2026. aastal 15 000 eurot aastas.",
+      "Ka alla selle on teenusteks teiste EL-i riikide ettevõtetele vaja käibemaksunumbrit ja eraldi aruannet (declaração recapitulativa)."
+    ],
+    "think": [
+      "Esimesed 12 kuud ei pea sa sotsiaalkindlustusmakseid tasuma.",
+      "2026. aastal võid vabastuse säilitada, kui sul on töö teises ettevõttes, mis maksab vähemalt 537,13 eurot kuus.",
+      "Selleks peab sinu arvesse minev iseseisva töö tulu olema keskmiselt alla 2148,52 euro kuus.",
+      "EL-i väliste riikide kodanikel on iseseisvaks tööks vaja viisat või elamisluba."
+    ]
+  },
+  "romania": {
+    "register": [
+      "Pead end enne alustamist registreerima, näiteks volitatud füüsilise isikuna (persoană fizică autorizată, PFA).",
+      "See kehtib püsiva, juhusliku ja ajutise ettevõtluse kohta."
+    ],
+    "where": [
+      "Esitad avalduse äriregistri ametile (oficiul registrului comerțului) kohapeal, postiga või veebis.",
+      "Veebis on vaja kvalifitseeritud e-allkirja.",
+      "Tunnistus väljastatakse 3 tööpäeva jooksul."
+    ],
+    "cost": ["Seaduse järgi ei võta äriregister selle registreerimise eest tasu."],
+    "tax": [
+      "Aastaselt netotulult maksad 10 protsenti tulumaksu.",
+      "Mõne tegevuse puhul saab kasutada kindlat tulu (normă de venit), kui eelmise aasta tulu ei olnud üle 25 000 euro.",
+      "Käibemaksu piirmäär on 395 000 leud aastas.",
+      "Ka alla selle registreerud tavaliselt käibemaksu jaoks, enne kui osutad teenust teise EL-i riigi ettevõttele."
+    ],
+    "think": [
+      "Sul võib olla PFA ja samal ajal võid olla töötaja.",
+      "2026. aastal maksad netotulult vähemalt 2430 leud tervisekindlustusmakset, välja arvatud juhul, kui sinu palk oli piisavalt suur.",
+      "Töötushüvitise maksmine lõpeb, kui sinu ettevõtlustulu on kuus üle võrdlusväärtuse (indicator social de referință)."
+    ]
+  },
+  "slovakia": {
+    "register": [
+      "Püsiv töö iseenda heaks, oma nimel ja kasumi saamiseks on ettevõtlus tegevusloa alusel (živnosť).",
+      "Selle alustamiseks pead olema 18-aastane."
+    ],
+    "where": [
+      "Esitad teate tegevuslubade ametile (živnostenský úrad) paberil või veebis aadressil slovensko.sk.",
+      "Veebis on vaja kvalifitseeritud e-allkirja.",
+      "Amet annab tunnistuse 3 tööpäeva jooksul."
+    ],
+    "cost": [
+      "Detsembris 2026 on vaba tegevusala (voľná živnosť) registreerimine veebis tasuta ja paberil maksab 7 eurot."
+    ],
+    "tax": [
+      "Kui sa ei ole käibemaksukohustuslane, võid kuludena maha arvata 60 protsenti tulust, kuni 20 000 eurot aastas.",
+      "2026. aastal on tulumaksumäär 15 protsenti, kui ettevõtlustulu on kuni 100 000 eurot.",
+      "Käibemaksu piirmäär on 50 000 eurot käivet kalendriaastas.",
+      "Ka alla selle registreerud tavaliselt käibemaksu jaoks, enne kui müüd teenuse teise EL-i riigi ettevõttele."
+    ],
+    "think": [
+      "Uute FIE-de sotsiaalkindlustus algab umbes kuus kuud pärast alustamist.",
+      "Siis maksad alguses 131,34 eurot kuus (2027. aastal 139,61 eurot).",
+      "See kehtib ka töökoha kõrval.",
+      "Iseseisev töö lõpetab sinu arveloleku tööotsijana."
+    ]
+  },
+  "slovenia": {
+    "register": [
+      "Inimene, kes tegeleb ettevõtlusega iseseisvalt, on füüsilisest isikust ettevõtja (samostojni podjetnik, s.p.).",
+      "Alustada võid alles siis, kui oled äriregistris (Poslovni register Slovenije)."
+    ],
+    "where": [
+      "Registreerud veebis portaalis SPOT digisertifikaadiga või SPOT-i teeninduspunktis.",
+      "8 päeva jooksul pärast registrikannet saadad oma andmed maksuametile (FURS) ja registreerud sotsiaalkindlustuses."
+    ],
+    "cost": [
+      "Registreerimine on tasuta.",
+      "Täiskohaga töö kõrval maksad kindla suurusega makseid, umbes 113 eurot kuus (alates aprillist 2026)."
+    ],
+    "tax": [
+      "Kindlat kulumäära (normirani odhodki) võid kasutada, kui sinu ettevõtlustulu oli viimasel kahel aastal keskmiselt kuni 50 000 eurot.",
+      "Töökoha kõrval on see 80 protsenti tulust kuni 12 500 euroni, seejärel 40 protsenti kuni 30 000 euroni.",
+      "Käibemaksu piirmäär on 60 000 eurot käivet aastas.",
+      "Ka alla selle on tavaliselt vaja käibemaksunumbrit, enne kui müüd teenuseid teise EL-i riigi ettevõttele."
+    ],
+    "think": [
+      "Täiskohaga töö kõrval jääb sinu põhiline sotsiaalkindlustus töökoha juurde (popoldanski s.p.).",
+      "Kui hakkad tegutsema iseenda heaks, kustutatakse sind töötute registrist.",
+      "EL-i, Euroopa Majanduspiirkonna ja Šveitsi väliste riikide kodanikel on vaja luba."
+    ]
+  },
+  "spain": {
+    "register": [
+      "Enne ettevõtluse alustamist registreerud maksuametis (Agencia Tributaria).",
+      "Kui töötad regulaarselt iseenda heaks, registreerud FIE-na (autónomo) ka sotsiaalkindlustuses, isegi kui sul on töökoht."
+    ],
+    "where": [
+      "Maksuametile saadad vormi 036 veebis või viid selle kohale.",
+      "Sotsiaalkindlustuse jaoks kasutad portaali Importass.",
+      "Seal registreerud alustamise päeval või kuni 60 päeva varem."
+    ],
+    "cost": [
+      "Kui registreerud FIE-na esimest korda, võivad maksed olla 80 eurot kuus 12 kuu jooksul."
+    ],
+    "tax": [
+      "Kui müük on kuni 600 000 eurot aastas, võid arvutada kasumi lihtsustatult (estimación directa simplificada).",
+      "Hispaanias ei ole väikeettevõtetele käibemaksuvabastust.",
+      "Teenuste müügiks teiste EL-i riikide ettevõtetele on vaja käibemaksunumbrit (NIF-IVA) ROI registrist."
+    ],
+    "think": [
+      "Kui sul on korraga töökoht ja iseseisev tegevus, võid tagasi saada 50% üldiste riskide eest enammakstud summast.",
+      "Avalikud teenistujad vajavad enne eraviisilise tegevuse alustamist ametlikku nõusolekut (compatibilidad).",
+      "Kui saad töötushüvitist, küsi 15 päeva jooksul pärast alustamist, kas võid selle alles jätta.",
+      "EL-i väliste riikide kodanikel on vaja töö- ja elamisluba."
+    ]
+  },
+  "sweden": {
+    "register": [
+      "Tegeled ettevõtlusega (näringsverksamhet), kui töötad iseseisvalt, regulaarselt ja kasumi saamiseks.",
+      "Mõni üksik töö ei ole veel ettevõtlus.",
+      "Füüsilisest isikust ettevõtjal peaks tavaliselt olema F-maksu (F-skatt) heakskiit."
+    ],
+    "where": [
+      "Registreerud maksuametis (Skatteverket) aadressil verksamt.se. Selleks on vaja e-isikutunnistust.",
+      "Kui sul on ka töökoht, võid taotleda FA-maksu (FA-skatt), mis hõlmab mõlemat."
+    ],
+    "cost": [
+      "2026. aastal on F-maksu taotlemine ja käibemaksukohustuslaseks registreerimine tasuta."
+    ],
+    "tax": [
+      "Kasumilt maksad tulumaksu ja oma sotsiaalmakseid (egenavgifter). Täismakse on 2026. aastal 28,97%.",
+      "Kui müük on kalendriaastas kuni 120 000 krooni, ei pea sa tavaliselt käibemaksukohustuslaseks registreeruma.",
+      "Pead registreeruma, kui müüd teenuseid teistesse EL-i riikidesse ja pead neist aru andma (periodisk sammanställning)."
+    ],
+    "think": [
+      "Ettevõtjad tavaliselt töötushüvitist ei saa. Üks erand on väike ettevõte, mida pidasid vähemalt kuus kuud töökoha kõrvalt.",
+      "Ettevõtluse kasum läheb õppetoetuse (CSN) arvestamisel tuluna arvesse.",
+      "Tööloaga võid töökoha kõrvalt ettevõtet pidada, kuid riigis viibimise peamiseks põhjuseks peab jääma töökoht."
+    ]
+  }
+}

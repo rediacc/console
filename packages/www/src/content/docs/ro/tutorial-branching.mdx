@@ -1,0 +1,76 @@
+---
+title: "Ramificare: commit și revenire"
+description: "Înghețați stări ale depozitului în commituri imuabile, denumiți-le cu ramuri și extrageți orice commit ca fork în care puteți scrie."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: ro
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: ramificare, commit și revenire](/assets/tutorials/tutorial-branching.cast)
+
+# Ramificare: commit și revenire
+
+Versionați depozitele ca pe cod. Un **commit** îngheață un fork într-o imagine imuabilă; o **ramură** îi dă un nume; **checkout** transformă orice commit înapoi într-un fork nou, în care puteți scrie. În acest tutorial facem commit pentru o stare bună, ștergem un tabel PostgreSQL real și recuperăm toate rândurile în câteva secunde.
+
+## Modelul
+
+![Commituri, ramuri, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commiturile nu se schimbă niciodată: refuză chiar și să fie montate. Forkurile nu vă fac să așteptați: un checkout este aproape instantaneu, deoarece un fork nou împarte datele neschimbate cu sursa. Modelul complet este descris în [ghidul de ramificare](/ro/docs/repo-branching).
+
+## Crearea unui punct de control
+
+Un fișier marcator face versiunea vizibilă, iar o bază de date reală dă sens revenirii: tabelul `customers` are trei rânduri.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commitul capturează totul: fișierele *și* directorul de date PostgreSQL. Ramura `stable` denumește acum această stare înghețată.
+
+## Continuarea lucrului
+
+<TutorialStep number={5} />
+
+## Dezastrul
+
+O modificare riscantă șterge tabelul. Apoi interogarea confirmă că paguba este reală.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Trei rânduri, dispărute. În viața reală, aici vi se face un gol în stomac; aici este momentul care pregătește deznodământul.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Istoricul consemnează ce s-a întâmplat de fapt, inclusiv starea stricată: `v2 risky change` sus, `v1 baseline` dedesubt.
+
+## Revenirea în câteva secunde
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Forkul de revenire citește `v1`, iar tabelul `customers` este din nou acolo, cu toate cele trei rânduri. Revenirea a restaurat baza de date, nu doar fișierele. Nimic nu a fost suprascris: forkul de lucru are în continuare versiunea a doua, iar videoclipul le deschide pe amândouă în VS Code pentru a dovedi acest lucru.
+
+---
+
+Mai departe: [Migrare live](/ro/docs/tutorial-live-migration).

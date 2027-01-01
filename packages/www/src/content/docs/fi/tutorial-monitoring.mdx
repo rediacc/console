@@ -1,0 +1,64 @@
+---
+title: "Valvonta"
+description: "Näe palvelimiesi kunto ja säilöjen tila reaaliajassa kannettavaltasi rdc machine -komennoilla."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: fi
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: valvonta](/assets/tutorials/tutorial-monitoring.cast)
+
+# Valvonta
+
+Sovelluksesi on siis käytössä ja varmuuskopioitu. Nyt se pidetään kunnossa. Sitä varten on rdc. `rdc` antaa kannettavaltasi kokonaiskuvan mistä tahansa palvelimesta (kunto, kontit, säilöt).
+
+## Kolme tarkistettavaa asiaa
+
+![Kunto, kontit, säilöt](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Kunto: järjestelmän tiedot
+
+<TutorialStep number={1} />
+
+Näet järjestelmän käyttöajan, levyn käytön ja tallennustilan tilan. Jos jokin on vialla, huomaat sen.
+
+## Kontit
+
+<TutorialStep number={2} />
+
+Saat jokaisesta kontista nimen, tilan ja kunnon, suorittimen ja muistin käytön sekä tiedon, mille säilölle se kuuluu.
+
+## Säilöt
+
+<TutorialStep number={3} />
+
+Näet jokaisen säilön: koon, liitoksen tilan, Dockerin tilan ja levyn käytön.
+
+## Kaikki yhdellä kertaa
+
+<TutorialStep number={4} />
+
+`rdc machine status` ilman valitsimia antaa kokonaiskuvan: järjestelmän tiedot, säilöt ja kontit. Lisää `--system`, `--containers`, `--repositories`, `--services`, `--network` tai `--block-devices`, niin näet vain kyseisen osion.
+
+## Paikallinen tarkistus
+
+`rdc doctor` tarkistaa paikallisen ympäristösi (Node, SSH-avain, Rediacc-agentti, Docker) palvelimista riippumatta:
+
+<TutorialStep number={5} />
+
+## Perusteet on käyty läpi
+
+Nyt osaat asentaa, määrittää, ottaa käyttöön, haarauttaa, julkaista, käynnistää automaattisesti, varmuuskopioida ja valvoa: kaiken omasta päätteestäsi, kaiken omilla palvelimillasi.
+
+Seuraavaksi alkaa edistyneiden sarja: versioi säilösi kuin koodia.
+
+---
+
+Seuraavaksi: [Haarat: commit ja palautus](/fi/docs/tutorial-branching).

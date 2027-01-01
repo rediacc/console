@@ -419,6 +419,8 @@ describe('snapshotRecordViolations', () => {
 
 describe('dryRunViolations', () => {
   const dry = storedRecord({
+    status: 'planned',
+    snapshotId: undefined,
     chunksMissing: 0,
     chunksUploaded: 0,
     bytesUploaded: 0,
@@ -441,6 +443,13 @@ describe('dryRunViolations', () => {
     expect(dryRunViolations({ ...dry, streamId: 'stream-7' }).join('\n')).toContain(
       'resolved a stream id'
     );
+  });
+
+  it('catches a dry run that claims a stored snapshot', () => {
+    expect(dryRunViolations({ ...dry, status: 'stored', snapshotId: 'snap-1' })).toEqual([
+      'dry run claims a stored snapshot',
+      'dry run names a snapshot id (snap-1)',
+    ]);
   });
 
   it('still enforces the plain record invariants', () => {

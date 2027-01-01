@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from rediacc_ci.drills import backup_window as bw
+from rediacc_ci.drills import lib
 from rediacc_ci.ops import backup_meter_replay as mod
 from rediacc_ci.tests.ops_cf_harness import R2_ENDPOINT
 
@@ -181,11 +182,14 @@ class World:
 
     # -- rdc
     def runner(self, argv, _timeout):
+        marked, argv = lib.strip_raw_read(argv)
         args = list(argv[3:])  # drop rdc --config <name>
         self.calls.append(args)
         if args[:2] == ["term", "connect"]:
             cmd = args[4]
             if cmd == bw.timers_script():
+                # The CLI refuses an unnamed timer read in an agent session (agent-guard.ts assertNotDedicatedWrapper).
+                assert marked, "the timer read carries no raw-read marker"
                 self.window_calls += 1
                 near = self.refuse_window_on == self.window_calls
                 return 0, timers_text(AT_0158 if near else AT_0900), ""
@@ -713,7 +717,7 @@ def _rolling_timer_world(unit_repo: str) -> Any:
     inner = w.runner
 
     def runner(argv, timeout):
-        args = list(argv[3:])
+        args = list(lib.strip_raw_read(argv)[1][3:])
         if args[:2] == ["term", "connect"] and args[4] == bw.timers_script():
             return 0, timers_text(AT_0900).replace(TIMER_LINE, line), ""
         return inner(argv, timeout)

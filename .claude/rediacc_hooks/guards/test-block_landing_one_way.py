@@ -17,6 +17,10 @@ import pathlib
 import subprocess
 import sys
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+
 HERE = pathlib.Path(__file__).resolve().parent
 HOOKS = HERE.parent
 DISPATCH = str(HOOKS / "dispatch.py")
@@ -187,7 +191,7 @@ def run_guard(command, cwd, defect=None):
         argv = [sys.executable, "-c", code]
     else:
         argv = [sys.executable, DISPATCH, STEM]
-    proc = subprocess.run(
+    proc = _harness.run(
         argv, input=payload, capture_output=True, text=True, check=False, env=ENV, cwd=str(cwd)
     )
     if proc.returncode not in (0, 2):
@@ -264,6 +268,39 @@ _git("rebase", "-q", LANDING_BRANCH, cwd=MAIN)
 check("stacked: push the landing fix", False, "git push origin %s" % LANDING_BRANCH, LANDING)
 check("stacked: push bare", False, "git push", LANDING)
 check("stacked: rebase onto development still refused", True, "git rebase %s" % DEV, LANDING)
+
+print("== a copy `worktree sync --to landing` made, its landing reflog gone")
+# The verb's commits carry `Synced-From: <development sha>`; once the development branch rebases onto the landing branch the copy is reachable from it, and the reflog the made-here exception reads can be expired. The trailer and the patch identity admit it; a trailer whose named commit has another patch does not.
+_git("push", "-q", "origin", LANDING_BRANCH, cwd=LANDING)
+RED_FIX = _commit(MAIN, "red-fix.txt")
+_git("cherry-pick", "-n", RED_FIX, cwd=LANDING)
+_git("commit", "-qm", "fix: red fix\n\nSynced-From: %s" % RED_FIX, cwd=LANDING)
+_git("reflog", "expire", "--expire=now", "--all", cwd=LANDING)
+_git("rebase", "-q", LANDING_BRANCH, cwd=MAIN)
+check(
+    "synced: the verb itself",
+    False,
+    "./run.sh worktree sync --to landing %s" % RED_FIX[:12],
+    LANDING,
+)
+check("synced: push the landing branch", False, "git push origin %s" % LANDING_BRANCH, LANDING)
+check(
+    "synced: a hand pick of a development sha",
+    True,
+    "git cherry-pick -x %s" % _git("rev-parse", DEV, cwd=MAIN),
+    LANDING,
+)
+_git("push", "-q", "origin", LANDING_BRANCH, cwd=LANDING)
+OTHER = _commit(MAIN, "other-src.txt")
+(LANDING / "forged.txt").write_text("forged\n", encoding="utf-8")
+_git("add", "forged.txt", cwd=LANDING)
+_git("commit", "-qm", "fix: forged\n\nSynced-From: %s" % OTHER, cwd=LANDING)
+_git("reflog", "expire", "--expire=now", "--all", cwd=LANDING)
+_git("rebase", "-q", LANDING_BRANCH, cwd=MAIN)
+check(
+    "synced: a trailer naming another patch", True, "git push origin %s" % LANDING_BRANCH, LANDING
+)
+_git("reset", "-q", "--hard", "origin/%s" % LANDING_BRANCH, cwd=LANDING)
 
 if PLANT:
     print("\n%d rows failed with the DEFECT planted" % len(failures))

@@ -1,0 +1,61 @@
+---
+title: "Productiemodus"
+description: "Laat uw applicatie los van uw laptop draaien en overleef herstarts van de server met autostart."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: nl
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Production mode](/assets/tutorials/tutorial-production-mode.cast)
+
+# Productiemodus
+
+Tot nu toe heeft u de applicatie vanuit de repository gedraaid met `renet dev up`, een opdracht van de Rediacc-agent op de server. Dat is prima voor ontwikkeling. In productie beheert u alles vanaf uw laptop met `rdc`. Klap uw laptop dicht en de applicatie blijft draaien.
+
+## Dev en prod
+
+Het verschil is eenvoudig:
+
+- `renet dev up` draait **in de repository**. U moet verbonden zijn.
+- `rdc repo up` draait u **vanaf uw laptop**. Daarna is geen verbinding meer nodig.
+
+Drie handelingen brengen u van dev naar prod:
+
+![Stoppen, starten, autostart](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Draait er nog een `renet dev up`-sessie in de repository, stop die dan eerst met `rdc vscode connect my-app` gevolgd door `renet dev down`. Daarna stuurt u alles volledig vanaf uw laptop aan.
+
+## Stap 1: Starten in productiemodus
+
+<TutorialStep number={1} />
+
+`rdc repo up` roept dezelfde functie `up` aan als `renet dev up`. Dezelfde `Rediaccfile`, een andere manier om hem aan te roepen, alleen blijft de applicatie nu draaien nadat u de verbinding verbreekt.
+
+## Stap 2: Autostart inschakelen
+
+<TutorialStep number={2} />
+
+Als de server herstart, komt deze repository automatisch terug.
+
+## Stap 3: Repository's met autostart tonen
+
+<TutorialStep number={3} />
+
+Een snelle controle of uw applicatie in de opstartlijst staat.
+
+## Stap 4: Stoppen vanaf uw laptop
+
+<TutorialStep number={4} />
+
+Eén opdracht om te starten, één om te stoppen. Alles vanaf uw laptop.
+
+---
+
+Volgende: [Monitoring](/nl/docs/tutorial-monitoring).

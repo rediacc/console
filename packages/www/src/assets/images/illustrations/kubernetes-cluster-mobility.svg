@@ -9,12 +9,12 @@
     <path d="M151 305 V282 a34 11 0 0 1 68 0 V305"/>
   </g>
   <!-- Move arrow -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="5">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="5">
     <line x1="340" y1="225" x2="452" y2="225"/>
     <path d="M430 203 L458 225 L430 247"/>
   </g>
   <!-- Cluster B, identical -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <rect x="490" y="110" width="250" height="230" rx="18"/>
     <path d="M565 150 l26 15 v30 l-26 15 l-26 -15 v-30 z"/>
     <path d="M665 150 l26 15 v30 l-26 15 l-26 -15 v-30 z"/>

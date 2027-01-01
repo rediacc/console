@@ -30,13 +30,19 @@ import {
   optStr,
   type PlannedStep,
   type Scalar,
-  type SpoolStep,
   type StepDefinition,
   type StepHandler,
   type StepTrigger,
+  stepNameOf,
   str,
 } from './steps-support.js';
-import { isTerminalTicketState, type TicketState, type TicketStep } from './ticket-store.js';
+import { onlyShows } from './steps-that-show.js';
+import {
+  isTerminalTicketState,
+  type Ticket,
+  type TicketState,
+  type TicketStep,
+} from './ticket-store.js';
 
 export {
   bindStepHandler,
@@ -47,6 +53,8 @@ export {
   type StepHandler,
   StepHandlerUnboundError,
   type StepTrigger,
+  toSpoolSteps,
+  toTicketSteps,
 } from './steps-support.js';
 
 const STATUS_OK = 'ok';
@@ -58,6 +66,13 @@ const STEP_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 /** A param name that looks like a secret; planStep refuses it. */
 export const SECRET_KEY = /secret|vault|password|passwd|token|credential|env|private|key/i;
 
+/** The app of a move and its way, as the steps of `repo migrate` carry it. */
+const MOVING_APP = ['repo', 'ref', 'guid', 'source', 'target', 'datastore'] as const;
+
+/** A step that no command plans any more. */
+const retiredStep = (name: string) => () =>
+  Promise.reject(new Error(`the step ${name} is of an older rdc and does nothing in this one`));
+
 const DEFINITIONS: StepDefinition[] = [
   {
     name: 'postRepoUpTasks',
@@ -65,7 +80,7 @@ const DEFINITIONS: StepDefinition[] = [
     params: ['repo', 'machine'],
     load: async () => {
       const { postRepoUpTasks } = await import('../../commands/repo-batch-utils.js');
-      return (ctx) => postRepoUpTasks(str(ctx.params, 'repo'), ctx.machine);
+      return async (ctx) => void (await postRepoUpTasks(str(ctx.params, 'repo'), ctx.machine));
     },
   },
   {
@@ -84,13 +99,24 @@ const DEFINITIONS: StepDefinition[] = [
     load: async () => {
       const { recordBackupRun } = await import('../backup/backup-runs-state.js');
       return (ctx) =>
-        recordBackupRun(str(ctx.params, 'repo'), {
-          kind: backupKind(ctx.params),
-          status: optStr(ctx.params, 'status') ?? STATUS_OK,
-          snapshotId: optStr(ctx.params, 'snapshotId'),
-          lastRunAt: ctx.finishedAt,
-        });
+        recordBackupRun(
+          str(ctx.params, 'repo'),
+          {
+            kind: backupKind(ctx.params),
+            status: optStr(ctx.params, 'status') ?? STATUS_OK,
+            snapshotId: optStr(ctx.params, 'snapshotId'),
+            lastRunAt: ctx.finishedAt,
+          },
+          !ctx.own
+        );
     },
+  },
+  {
+    name: 'recordSnapshotRun',
+    on: 'success',
+    needsOutput: true,
+    params: ['repo'],
+    load: async () => (await import('../backup/snapshot-run-record.js')).recordSnapshotRun,
   },
   {
     // `status` replaces `failed` (backup verify records `mismatch`); `quotaExit` is the exit code that records `quota-refused` (backup snapshot's renet quota refusal).
@@ -100,49 +126,53 @@ const DEFINITIONS: StepDefinition[] = [
     load: async () => {
       const { recordBackupRun } = await import('../backup/backup-runs-state.js');
       return (ctx) =>
-        recordBackupRun(str(ctx.params, 'repo'), {
-          kind: backupKind(ctx.params),
-          status:
-            ctx.exitCode !== undefined && ctx.exitCode === optNum(ctx.params, 'quotaExit')
-              ? 'quota-refused'
-              : (optStr(ctx.params, 'status') ?? STATUS_FAILED),
-          snapshotId: optStr(ctx.params, 'snapshotId'),
-          lastRunAt: ctx.finishedAt,
-        });
+        recordBackupRun(
+          str(ctx.params, 'repo'),
+          {
+            kind: backupKind(ctx.params),
+            status:
+              ctx.exitCode !== undefined && ctx.exitCode === optNum(ctx.params, 'quotaExit')
+                ? 'quota-refused'
+                : (optStr(ctx.params, 'status') ?? STATUS_FAILED),
+            snapshotId: optStr(ctx.params, 'snapshotId'),
+            lastRunAt: ctx.finishedAt,
+          },
+          !ctx.own
+        );
     },
   },
   boundStep(
     {
       name: 'recordPushBase',
       on: 'success',
+      needsOutput: true,
       params: ['repo', 'machine', 'method', 'verifiedBase'],
     },
     () => import('../../commands/repo-delta.js')
   ),
   {
-    // Config registration that follows the job: repo migrate's placement rewrite, on the source job's cutover marker (J0 Surprise 4).
+    // On a ticket of an older rdc only, whose move ended in a delete of the source. step-guards.ts refuses it.
     name: 'migratePlacement',
     on: 'marker:cutover_complete',
-    params: ['repo', 'machine'],
-    load: async () => {
-      const [{ configService }, { outputService }, { t }] = await Promise.all([
-        import('../config/config-resources.js'),
-        import('../core/output.js'),
-        import('../../i18n/index.js'),
-      ]);
-      return async (ctx) => {
-        const name = str(ctx.params, 'repo');
-        const to = str(ctx.params, 'machine');
-        await configService.setRepositoryPlacement(name, { machine: to });
-        outputService.info(
-          `  ${t('commands.repo.migrate.placementUpdated', { name, machine: to })}`
-        );
-      };
-    },
+    params: ['repo', 'machine', 'finalMember'],
+    load: () => Promise.resolve(retiredStep('migratePlacement')),
   },
+  boundStep(
+    {
+      // `repo migrate`: the new place in the config, as soon as the source gave the copy its name.
+      name: 'moveArrived',
+      on: 'marker:cutover_complete',
+      params: MOVING_APP,
+    },
+    () => import('../../commands/repo-migrate-finish.js')
+  ),
   boundStep(
     { name: 'rollbackCreate', on: 'failure', params: ['repo', 'guid'] },
     () => import('../../commands/repo-create-delete.js')
+  ),
+  boundStep(
+    { name: 'settleInstall', on: 'failure', params: ['repo', 'guid'] },
+    () => import('../blueprint/install-settle.js')
   ),
   boundStep(
     { name: 'rollbackFork', on: 'failure', params: ['repo', 'machine', 'guid'] },
@@ -153,19 +183,45 @@ const DEFINITIONS: StepDefinition[] = [
     name: 'rollbackRestoreRegistration',
     on: 'failure',
     needsOutput: true,
-    params: ['repo'],
+    needsLog: true,
+    params: ['repo', 'guid'],
     load: async () => {
-      const [{ configService }, { compositeKey }, { parseRestoreStats }] = await Promise.all([
-        import('../config/config-resources.js'),
-        import('../../utils/config-schema.js'),
-        import('../../commands/backup-storage-parser.js'),
-      ]);
+      const [{ removeRestoredEntry }, { parseRestoreStats }, { outputService }] = await Promise.all(
+        [
+          import('../../commands/registration-cleanup.js'),
+          import('../../commands/backup-storage-parser.js'),
+          import('../core/output.js'),
+        ]
+      );
       return async (ctx) => {
+        const repo = str(ctx.params, 'repo');
+        if (ctx.output === undefined) {
+          outputService.warn(
+            `The restore of "${repo}" failed, and its log cannot be read, so its config entry stays: a damaged copy may be on "${ctx.machine}". See: rdc repo status ${repo}`
+          );
+          return;
+        }
         if (parseRestoreStats(ctx.output)?.status === 'restored-damaged') return;
-        await configService.removeRepository(compositeKey(str(ctx.params, 'repo'), 'latest'));
+        await removeRestoredEntry(str(ctx.params, 'repo'), optStr(ctx.params, 'guid'));
       };
     },
   },
+  boundStep(
+    { name: 'ownRestoredLicence', on: 'success', params: ['repo'] },
+    () => import('../../commands/backup-restore-own.js')
+  ),
+  boundStep(
+    { name: 'markRestoredCopy', on: 'success', params: ['repo', 'copyOf', 'datastore'] },
+    () => import('../../commands/backup-restore-lineage.js')
+  ),
+  boundStep(
+    { name: 'sayFirstBackup', on: 'success', params: ['name', 'bytes', 'freeBytes'] },
+    () => import('../../commands/backup-restore-own.js')
+  ),
+  boundStep(
+    { name: 'sayRulesLeftBehind', on: 'success', params: ['repo', 'machine', 'lineage'] },
+    () => import('../../commands/backup-restore-own.js')
+  ),
   {
     // Warn-only, as today: a failed refresh never fails the command it follows.
     name: 'identityRefresh',
@@ -204,10 +260,12 @@ const DEFINITIONS: StepDefinition[] = [
     name: 'reportPushStats',
     on: 'success',
     needsOutput: true,
-    params: ['repo', 'target', 'targetType', 'format'],
+    params: ['repo', 'target', 'targetType', 'format', 'entry'],
     load: async () => {
+      const { afterPush } = await import('../repo/never-started.js');
+      const { outputService } = await import('../core/output.js');
       const { reportPushStats } = await import('../../commands/repo-push-stats.js');
-      return (ctx) => {
+      return async (ctx) => {
         const targetType = ctx.params.targetType === 'storage' ? 'storage' : 'machine';
         const local = { success: true, exitCode: 0, durationMs: 0, stdout: ctx.output };
         reportPushStats(
@@ -217,7 +275,10 @@ const DEFINITIONS: StepDefinition[] = [
           local,
           (optStr(ctx.params, 'format') ?? DEFAULTS.CONTEXT.OUTPUT_FORMAT) as OutputFormat
         );
-        return Promise.resolve();
+        const entry = optStr(ctx.params, 'entry');
+        if (entry !== undefined && targetType === 'machine') {
+          outputService.info(await afterPush(entry, str(ctx.params, 'target')));
+        }
       };
     },
   },
@@ -254,6 +315,8 @@ const DEFINITIONS: StepDefinition[] = [
         const parsed = parseVerifyVerdict(ctx.output);
         const verdict = parsed ?? { status: STATUS_UNKNOWN, level: optStr(ctx.params, 'level') };
         const format = getOutputFormat();
+        // An unreadable verdict fails the run; set before the print so the JSON envelope says so.
+        if (!parsed) setExitCode(1);
         outputService.print(verdict, format === 'table' ? 'json' : format);
         if (!parsed) {
           outputService.error(
@@ -261,7 +324,6 @@ const DEFINITIONS: StepDefinition[] = [
               name: optStr(ctx.params, 'repo') ?? ctx.machine,
             })
           );
-          setExitCode(1);
         }
         return Promise.resolve();
       };
@@ -279,11 +341,15 @@ const DEFINITIONS: StepDefinition[] = [
         import('../../commands/backup-storage-parser.js'),
       ]);
       return (ctx) =>
-        recordBackupRun(str(ctx.params, 'repo'), {
-          kind: 'verify',
-          status: parseVerifyVerdict(ctx.output)?.status ?? STATUS_UNKNOWN,
-          lastRunAt: ctx.finishedAt,
-        });
+        recordBackupRun(
+          str(ctx.params, 'repo'),
+          {
+            kind: 'verify',
+            status: parseVerifyVerdict(ctx.output)?.status ?? STATUS_UNKNOWN,
+            lastRunAt: ctx.finishedAt,
+          },
+          !ctx.own
+        );
     },
   },
   {
@@ -298,11 +364,15 @@ const DEFINITIONS: StepDefinition[] = [
         import('../../commands/backup-storage-parser.js'),
       ]);
       return (ctx) =>
-        recordBackupRun(str(ctx.params, 'repo'), {
-          kind: 'verify',
-          status: parseVerifyVerdict(ctx.output)?.status ?? STATUS_FAILED,
-          lastRunAt: ctx.finishedAt,
-        });
+        recordBackupRun(
+          str(ctx.params, 'repo'),
+          {
+            kind: 'verify',
+            status: parseVerifyVerdict(ctx.output)?.status ?? STATUS_FAILED,
+            lastRunAt: ctx.finishedAt,
+          },
+          !ctx.own
+        );
     },
   },
   boundStep(
@@ -317,12 +387,39 @@ const DEFINITIONS: StepDefinition[] = [
   ),
   boundStep(
     {
-      // `repo migrate`: the target up, DNS, the source delete and both unit re-renders, in order, once the source job succeeded.
-      name: 'migrateComplete',
+      // `repo pull`, `repo migrate` and a family's first copies: a copy that was put aside at the destination.
+      name: 'reportTransfer',
       on: 'success',
-      params: ['repo', 'ref', 'source', 'target', 'skipDns', 'keepSource', 'datastore', 'debug'],
+      needsOutput: true,
+      params: ['repo', 'target', 'format', 'isLeftStopped', 'entry', 'datastore'],
     },
-    () => import('../../commands/repo-migrate.js')
+    () => import('../../commands/repo-put-aside.js')
+  ),
+  {
+    // On a ticket of an older rdc only, as migratePlacement.
+    name: 'migrateComplete',
+    on: 'success',
+    params: ['repo', 'ref', 'source', 'target'],
+    load: () => Promise.resolve(retiredStep('migrateComplete')),
+  },
+  boundStep(
+    {
+      // `repo migrate`: the start at the new home, DNS, and the word to the source, which keeps its disk.
+      name: 'moveComplete',
+      on: 'success',
+      needsOutput: true,
+      params: [
+        ...MOVING_APP,
+        'alone',
+        'skipDns',
+        'keepSource',
+        'person',
+        'settings',
+        'limits',
+        'debug',
+      ],
+    },
+    () => import('../../commands/repo-migrate-finish.js')
   ),
   boundStep(
     {
@@ -332,6 +429,18 @@ const DEFINITIONS: StepDefinition[] = [
       params: ['repo', 'grand', 'detach', 'datastore', 'cluster', 'debug'],
     },
     () => import('../../commands/repo-fork.js')
+  ),
+  boundStep(
+    {
+      // `repo fork --to`: the copy is on the other machine. It is prepared there, the temporary one goes, and it starts.
+      name: 'forkArrived',
+      on: 'success',
+      params: [
+        ...['repo', 'guid', 'parent', 'tag', 'source', 'target', 'datastore'],
+        ...['up', 'detach', 'person', 'format', 'debug'],
+      ],
+    },
+    () => import('../../commands/repo-fork-elsewhere.js')
   ),
   boundStep(
     {
@@ -356,7 +465,7 @@ const DEFINITIONS: StepDefinition[] = [
       // `backup restore --up`: the deploy, as its own job once the restore succeeded.
       name: 'restoreDeploy',
       on: 'success',
-      params: ['repo', 'datastore', 'healthWindow', 'healthTimeout', 'debug'],
+      params: ['repo', 'copyOf', 'datastore', 'healthWindow', 'healthTimeout', 'debug'],
     },
     () => import('../../commands/backup.js')
   ),
@@ -380,7 +489,7 @@ const DEFINITIONS: StepDefinition[] = [
 const REGISTRY = new Map(DEFINITIONS.map((def) => [def.name, def]));
 
 export function getStepDefinition(name: string): StepDefinition | undefined {
-  return REGISTRY.get(name);
+  return REGISTRY.get(stepNameOf(name));
 }
 
 export function listStepNames(): string[] {
@@ -389,7 +498,7 @@ export function listStepNames(): string[] {
 
 /** Resolve a step's handler from the registry. */
 export function resolveStepHandler(name: string): Promise<StepHandler> {
-  const def = REGISTRY.get(name);
+  const def = getStepDefinition(name);
   if (!def) return Promise.reject(new Error(`Unknown step: ${name}`));
   return def.load();
 }
@@ -415,28 +524,9 @@ export function planStep(name: string, params: Record<string, unknown> = {}): Pl
   return { name, on: def.on, params: clean, needsOutput: def.needsOutput === true };
 }
 
-/** The `--steps` JSON form. */
-export function toSpoolSteps(steps: PlannedStep[]): SpoolStep[] {
-  return steps.map((s) => ({
-    name: s.name,
-    on: s.on,
-    ...(Object.keys(s.params).length > 0 ? { params: s.params } : {}),
-    ...(s.needsOutput ? { needs_output: true } : {}),
-  }));
-}
-
-/** The ticket mirror form. A marker step is mirrored as `success`; its trigger is re-read from the registry. */
-export function toTicketSteps(steps: PlannedStep[]): TicketStep[] {
-  return steps.map((s) => ({
-    name: s.name,
-    on: s.on === 'failure' ? 'failure' : 'success',
-    params: s.params,
-  }));
-}
-
 /** A step's trigger: the registry's, falling back to the mirrored one for a name the registry no longer knows. */
 export function triggerOf(step: Pick<TicketStep, 'name' | 'on'>): StepTrigger {
-  return REGISTRY.get(step.name)?.on ?? step.on;
+  return getStepDefinition(step.name)?.on ?? step.on;
 }
 
 /**
@@ -481,5 +571,11 @@ export function pendingStepNames(ticket: {
   state: TicketState;
 }): string[] {
   if (!isTerminalTicketState(ticket.state)) return [];
-  return dueSteps(ticket, ticket.state).map((s) => s.name);
+  return dueSteps(ticket, ticket.state).map((s) => stepNameOf(s.name));
+}
+
+/** Whether a finished ticket owes a step that does work, which a later command may run. One that only shows is no debt. */
+export function owesWork(ticket: Pick<Ticket, 'steps' | 'stepsDone' | 'state'>): boolean {
+  if (!isTerminalTicketState(ticket.state)) return false;
+  return dueSteps(ticket, ticket.state).some((step) => !onlyShows(step));
 }

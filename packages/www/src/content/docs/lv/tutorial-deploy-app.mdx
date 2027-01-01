@@ -1,0 +1,58 @@
+---
+title: "Pirmās lietotnes izvietošana"
+description: "Palaidiet konteinerizētu lietotni no iebūvētas veidnes ar `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: lv
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: pirmās lietotnes izvietošana](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Pirmās lietotnes izvietošana
+
+Jums ir tukšs repozitorijs. `rdc` komplektā ir iebūvētas veidnes, lai jūs varētu palaist īstas lietotnes, nerakstot `docker-compose` no nulles. Izvēlieties veidni, piemērojiet to, palaidiet.
+
+## Izvēlēties, piemērot, palaist
+
+![Izvēlieties veidni, piemērojiet to, palaidiet](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## 1. solis: izvēlieties
+
+<TutorialStep number={1} />
+
+Tur ir gatavi iestatījumi izplatītām lietotnēm: Postgres, Redis, tīmekļa serveriem un citām.
+
+## 2. solis: piemērojiet
+
+<TutorialStep number={2} />
+
+Gatavs. Veidnes faili ir nokopēti repozitorijā.
+
+## 3. solis: apskatiet, kas ir repozitorijā
+
+<TutorialStep number={3} />
+
+Divi faili: `docker-compose.yml`, kas apraksta konteinerus, un `Rediaccfile`, kas nosaka, kas notiek, kad lietotni palaiž un aptur (tās dzīves cikla āķi `up` un `down`). `2>/dev/null` paslēpj savienojuma žurnālus, lai būtu redzams tikai failu saraksts.
+
+## 4. solis: palaidiet
+
+<TutorialStep number={4} />
+
+CLI palaiž konteinerus, piemontē šifrēto sējumu un sagatavo izolētu Docker dēmonu šim repozitorijam. (Jau esat repozitorija smilškastē caur VS Code? Tur to pašu dara `renet dev up`.)
+
+## 5. solis: pārbaudiet
+
+<TutorialStep number={5} />
+
+`docker ps` šeit uzskaita tikai šī repozitorija konteinerus. Citi repozitoriji tajā pašā serverī darbina atsevišķus Docker dēmonus: to konteineri no šejienes nemaz nav redzami. Tieši tā ir izolācijas jēga: eksperimentējiet brīvi, neaiztiekot blakus esošos pakalpojumus.
+
+---
+
+Tālāk: [Darbs ar repozitoriju](/lv/docs/tutorial-work-with-repo).

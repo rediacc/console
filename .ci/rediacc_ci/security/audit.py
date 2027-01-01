@@ -3,7 +3,7 @@
 
 THIS FILE IS THE GATE. It carries `check:ci-security-audit` outright: `package.json`, the `Audit` step in `.github/workflows/ci-quality.yml` and `scripts/ci-runner/manifest.ts` all name this path, and `.ci/scripts/security/audit.sh` was deleted in the same change (W7P5-b).
 
-PORTED FROM `.ci/scripts/security/audit.sh` (541 lines). The licence for the deletion is `.ci/shadow/w7p6-audit.observations.jsonl`, a K=5 ledger reading EQUIVALENT over five distinct clean trees with five distinct finding sets, plus the differential in `.ci/rediacc_ci/tests/test_security_audit.py`, which agreed on both streams, the exit code and every external command's argv.
+PORTED FROM `.ci/scripts/security/audit.sh` (541 lines). The licence for the deletion is the ledger (deleted in commit:936280cd35), a K=5 ledger reading EQUIVALENT over five distinct clean trees with five distinct finding sets, plus the differential in `.ci/rediacc_ci/tests/test_security_audit.py`, which agreed on both streams, the exit code and every external command's argv.
 
 THE BASH LINE NUMBERS QUOTED THROUGHOUT THE COMMENTS BELOW ARE ARCHAEOLOGY. They point into the deleted twin, they are what each clause here was proved against, and they are kept so a future reader can find the same clause in git history rather than guess at it.
 
@@ -13,12 +13,16 @@ WHAT THE GATE DOES, in the order it does it, because the order is the contract:
      low-effort, then refuse any entry older than AGE_FAIL_DAYS.
   1. force npm to the pinned NPM_VERSION, then `npm audit signatures` with two retries and a TUF
      cache wipe between them. A bad signature is NOT allowlistable.
+  1b. every OTHER tracked lockfile, submodules included, side by side
+     (`audit_lockfiles.py`): production findings against `.audit-prod-allowlist`,
+     the rest against `.audit-allowlist`. A red here is held until the root has
+     had its turn, so one run names everything. Since 2026-12-31.
   2. pass 1, production dependencies: `npm audit --json --omit=dev`, zero
      tolerance except for `.audit-prod-allowlist`.
   3. pass 2, everything: `npm audit --json`, with `.audit-allowlist` applying to
      the dev-only remainder.
   4. pass 3, the strict stale sweep: an allowlisted advisory that now has a fix,
-     or has stopped firing altogether, fails unless it carries a BLOCKER.
+     or has stopped firing in every lockfile, fails unless it carries a BLOCKER.
 
 FOUR LIBRARIES ARE NOT RE-PORTED HERE, because they already are. The twin `source`d `emit-advisory.sh`, `blocker-validator.sh` (both deleted in PLAN-retire-bash-oracles section 12 U1), `release-age.sh` and `age-check.sh`; the last three are themselves SHIMS that shell out to `rediacc_ci.core.allowlist` / `.release_age` / `.age`, and the first has a port at `rediacc_ci.core.advisory`. So this file imports the same four modules the twin
 ultimately reaches, and the differential measures THIS file rather than re-measuring them: `test_core_advisory.py`, `test_core_blocker_validator.py`, `test_core_release_age.py` and `test_core_age.py` own those.
@@ -26,6 +30,8 @@ ultimately reaches, and the differential measures THIS file rather than re-measu
 --------------------------------------------------------------------------
 DEFECT 1, MEASURED: AN EMPTY `npm audit` REPORT IS A PASS, NOT A REFUSAL
 --------------------------------------------------------------------------
+REPAIRED 2026-12-31, together with DEFECT 5. The case that happens is not the empty file: a registry that cannot be reached makes npm 12 print the valid document `{"message": "request to ... failed", "error": {...}}`, which this gate called a clean tree. `run_audit` now asks twice and then ends red unless `audit_lockfiles.report_fault` accepts the report. What follows is what was measured on the twin.
+
 `run_audit` validates with `jq empty "$output"`, and `jq empty` on a ZERO-BYTE file exits 0, because a stream of no JSON values is a valid stream:
 
     $ : > empty.json && jq empty empty.json ; echo $?
@@ -35,7 +41,7 @@ DEFECT 1, MEASURED: AN EMPTY `npm audit` REPORT IS A PASS, NOT A REFUSAL
 
 The empty output then flows into `prod_total=$(jq ...)`, which is the empty
 string, and `[[ "" -gt 0 ]]` is bash arithmetic on an empty value, which is 0. Measured: the gate prints `No production vulnerabilities`, then `Security audit passed`, and exits 0 having audited nothing. Every way `npm audit --json` can produce an empty file (a killed child that wrote no bytes before the signal, a registry error handled quietly by a future npm, a full disk)
-therefore reads as a clean tree. This port REPRODUCES it, and `test_security_audit.py` pins it as a fact about the twin rather than fixing it here: the fix belongs to the twin, and a port that refused where the twin passes would fail its own differential.
+therefore read as a clean tree.
 
 --------------------------------------------------------------------------
 DEFECT 2, MEASURED: A NON-NUMERIC ALLOWLIST ENTRY KILLS THE GATE SILENTLY
@@ -75,7 +81,7 @@ DEFECT 5: A WRONG-SHAPED (BUT VALID) REPORT IS A PASS WITH A jq ERROR ON stderr
 --------------------------------------------------------------------------
 `build_advisory_map` feeds its loop from a PROCESS SUBSTITUTION, `while ... done < <(jq -r '...' "$audit_json")`, whose exit status bash discards. A document that parses but has no `.vulnerabilities` object makes that jq exit 5
 with `jq: error (at audit-prod.json:1): null (null) has no keys` on stderr, and
-the run continues with an empty advisory map, `total // 0` supplying 0, and a green verdict. Reproduced, message and line number included; see `jq_error`.
+the run continued with an empty advisory map, `total // 0` supplying 0, and a green verdict. REPAIRED with DEFECT 1: such a report no longer reaches `build_advisory_map`, whose own answer to one is unchanged; see `jq_error`.
 
 --------------------------------------------------------------------------
 DEFECT 6, MEASURED, AND THE WORST OF THE SIX: A FAILED `gh api` KILLS THE GATE
@@ -143,10 +149,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+from typing import NamedTuple
 
 from rediacc_ci import paths
 from rediacc_ci.core import advisory, age, blocker_validator, gh_retry, release_age, toolchain
 from rediacc_ci.policy_paths import policy_rel
+from rediacc_ci.security import audit_lockfiles
 
 # THE EM DASH IS BUILT, NEVER TYPED. Nine of the twin's messages carry U+2014 and byte equality is the whole claim of this file, but the repo's house rule bans the literal character from authored text and `check:ci-em-dash-surfaces` scans `.ci/**/*.py`. `core/allowlist.py:180` already resolves the same conflict the same way; this is that decision, not a new one.
 EM = "\u2014"
@@ -176,6 +185,11 @@ def npm_pin() -> str:
 # `while ((audit_sig_attempt < 3))` and `sleep 10` (audit.sh:394-404).
 SIGNATURE_ATTEMPTS = 3
 SIGNATURE_RETRY_SLEEP = "10"
+
+# `npm audit` is asked twice before a lockfile counts as not asked, with a pause for a registry that drops one connection. Thirteen lockfiles side by side took 5 s on 2026-12-31.
+AUDIT_ATTEMPTS = 2
+AUDIT_RETRY_SLEEP = "5"
+AUDIT_PARALLELISM = 8
 
 # `xargs -P 8` (audit.sh:125). Eight concurrent `gh api` calls.
 FETCH_PARALLELISM = 8
@@ -719,6 +733,15 @@ def _jq_equal(value: object, number: float) -> bool:
 # --------------------------------------------------------------------------- the gate ---------------------------------------------------------------------------
 
 
+class OtherReport(NamedTuple):
+    """What npm said about one lockfile besides the root's. `production` is empty when nothing fired, `fault` when npm answered."""
+
+    rel: str
+    everything: str
+    production: str
+    fault: str
+
+
 class Audit:
     """One run. The twin's shell globals, scoped to an object.
 
@@ -740,6 +763,12 @@ class Audit:
         self.stale_actionable = False
         # The freshness delegate. ONE instance for the process, matching the twin's shell-lifetime memo; see the module docstring's divergence list.
         self.release = release_age.ReleaseAge()
+        # Publish times already read, since one advisory fires in several lockfiles.
+        self.epochs: dict[tuple[str, str], str] = {}
+        # The lockfiles besides the root's: the reports npm gave, whether one is red, and whether one could not be asked.
+        self.others: list[OtherReport] = []
+        self.others_red = False
+        self.others_unasked = False
 
     # -- emission ----------------------------------------------------------
 
@@ -747,18 +776,163 @@ class Audit:
         """`emit_advisory`, bound to this run's metadata tables."""
         advisory.emit_advisory(level, ident, name, fix, action, advisories=self.adv)
 
+    # -- the other lockfiles ----------------------------------------------
+
+    def ask_npm(self, output: str, *args: str, quiet: bool = False) -> tuple[int, str]:
+        """`npm audit --json <args>` into a file, at most twice. Returns npm's status and why the report is no answer, or an empty string."""
+        status, fault = 0, ""
+        for attempt in range(AUDIT_ATTEMPTS):
+            if attempt:
+                spawn(["sleep", AUDIT_RETRY_SLEEP], line=None)
+            with open(output, "w", encoding="utf-8") as handle:
+                proc = spawn(
+                    ["npm", "audit", "--json", *args],
+                    line=61,
+                    stdout=handle,
+                    stderr=subprocess.DEVNULL if quiet else None,
+                )
+            status = proc.returncode
+            fault = audit_lockfiles.report_fault(
+                pathlib.Path(output).read_text(encoding="utf-8", errors="replace")
+            )
+            if not fault:
+                break
+        return status, fault
+
+    def _ask_lockfile(self, workdir: str, index: int, rel: str) -> OtherReport:
+        """One other lockfile: everything first, and the production half only when something fired."""
+        where = ("--package-lock-only", "--prefix", os.path.dirname(rel) or ".")
+        everything = os.path.join(workdir, "%d-all.json" % index)
+        _status, fault = self.ask_npm(everything, *where, quiet=True)
+        production = ""
+        if not fault and self.get_advisories(everything):
+            production = os.path.join(workdir, "%d-prod.json" % index)
+            _status, fault = self.ask_npm(production, "--omit=dev", *where, quiet=True)
+        return OtherReport(rel, everything, production, fault)
+
+    def _other_red(self, message: str) -> None:
+        advisory.log_error(message)
+        self.others_red = True
+
+    def judge_other_lockfiles(self, workdir: str, prod_allowed: dict, dev_allowed: dict) -> None:
+        """Every tracked lockfile but the root's. Sets `others`, `others_red` and `others_unasked`; the caller ends the run."""
+        advisory.log_info("Auditing the other lockfiles of the repository")
+        root = pathlib.Path(".")
+        try:
+            lockfiles = audit_lockfiles.tracked_lockfiles(root)
+            absent = audit_lockfiles.absent_submodules(root)
+        except audit_lockfiles.LockfileError as exc:
+            advisory.log_error("The lockfiles of the repository could not be listed: %s" % exc)
+            raise DieError(1) from exc
+        if not lockfiles:
+            advisory.log_error(
+                "No tracked lockfile found: the check does not see the repository, and its green "
+                "would mean nothing"
+            )
+            raise DieError(1)
+
+        for path in absent:
+            reason = audit_lockfiles.MAY_BE_ABSENT.get(path)
+            if reason:
+                advisory.ci_warn("NOT ASKED: the lockfiles of %s, absent here. %s" % (path, reason))
+            else:
+                self._other_red(
+                    "Submodule %s is not checked out, so its lockfiles cannot be asked. Run: "
+                    "git submodule update --init %s" % (path, path)
+                )
+                self.others_unasked = True
+
+        readable = []
+        for rel in lockfiles:
+            fault = audit_lockfiles.lockfile_fault(root, rel)
+            if fault:
+                self._other_red("%s %s" % (rel, fault))
+                self.others_unasked = True
+            elif rel != audit_lockfiles.ROOT_LOCKFILE:
+                readable.append(rel)
+
+        _flush()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=AUDIT_PARALLELISM) as pool:
+            reports = list(
+                pool.map(
+                    lambda item: self._ask_lockfile(workdir, item[0], item[1]), enumerate(readable)
+                )
+            )
+
+        failing: dict[str, tuple[str, str]] = {}
+        failing_in: dict[str, list[str]] = {}
+        deferred: dict[str, str] = {}
+        allowed_in: dict[str, int] = {}
+        for report in reports:
+            if report.fault:
+                self._other_red(
+                    "Could not ask npm about %s (asked %d times): %s"
+                    % (report.rel, AUDIT_ATTEMPTS, report.fault)
+                )
+                self.others_unasked = True
+                continue
+            self.others.append(report)
+            found = self.get_advisories(report.everything)
+            if not found:
+                continue
+            self.build_advisory_map(report.everything)
+            production = set(self.get_advisories(report.production))
+            for advisory_id in found:
+                in_production = advisory_id in production
+                allowed = prod_allowed if in_production else dev_allowed
+                if allowed.get(advisory_id):
+                    allowed_in[report.rel] = allowed_in.get(report.rel, 0) + 1
+                elif self.should_defer_advisory(advisory_id, report.everything):
+                    deferred[advisory_id] = "%s, in %s" % (self.defer_reason, report.rel)
+                else:
+                    failing_in.setdefault(advisory_id, []).append(report.rel)
+                    # The production list wins when one advisory fires in both ways: its entry is the harder one to justify.
+                    if advisory_id not in failing or in_production:
+                        failing[advisory_id] = (
+                            report.everything,
+                            PROD_ALLOWLIST if in_production else DEV_ALLOWLIST,
+                        )
+
+        for advisory_id, reason in deferred.items():
+            advisory.ci_warn("Deferred advisory %s: %s" % (advisory_id, reason))
+        for rel, count in allowed_in.items():
+            advisory.ci_warn("Allowed vulnerabilities in %s: %d" % (rel, count))
+        if failing:
+            self.others_red = True
+            advisory.ci_error(
+                "%d advisories in %d other lockfile(s)"
+                % (len(failing), len({rel for rels in failing_in.values() for rel in rels}))
+            )
+            for advisory_id, (path, allowlist) in failing.items():
+                self._emit_failure(advisory_id, path, allowlist)
+                advisory.log_error("  In: %s" % ", ".join(failing_in[advisory_id]))
+
+        advisory.log_info(
+            "Asked npm about %d of %d other lockfile(s), %d packages"
+            % (
+                len(self.others),
+                len([rel for rel in lockfiles if rel != audit_lockfiles.ROOT_LOCKFILE]),
+                sum(audit_lockfiles.package_count(root, report.rel) for report in self.others),
+            )
+        )
+
     # -- audit plumbing ----------------------------------------------------
 
     def run_audit(self, output: str, *args: str) -> None:
         """`run_audit <output> [npm args...]` (audit.sh:57-77).
 
-        The redirection happens BEFORE the exec, so a missing or exploding npm still leaves a zero-byte file behind -- which `jq empty` then accepts. That is DEFECT 1's delivery mechanism and it is reproduced by opening the file for writing before spawning.
+        Ends the run red unless npm answered; see DEFECT 1.
         """
-        with open(output, "w", encoding="utf-8") as handle:
-            proc = spawn(["npm", "audit", "--json", *args], line=61, stdout=handle)
-        audit_exit = proc.returncode
+        audit_exit, fault = self.ask_npm(output, *args)
 
-        if not jq_empty(output):
+        if fault and jq_empty(output):
+            advisory.log_error("npm audit could not ask about the root lockfile: %s" % fault)
+            advisory.log_error(
+                "Asked %d times. Nothing is known about its vulnerabilities; run it again once "
+                "the registry answers" % AUDIT_ATTEMPTS
+            )
+            raise DieError(1)
+        if fault:
             # A KILLED AUDIT IS NOT A REGISTRY PROBLEM. 128+n means a signal, and the twin's older wording sent the reader to the network when the cause was a local timeout or OOM.
             if 128 < audit_exit < 160:
                 advisory.log_error(
@@ -947,6 +1121,11 @@ class Audit:
 
         An empty `version` asks for `.modified`, the package's most recent publish, which the twin uses as a proxy for the in-range patch behind a `fixAvailable: true`.
         """
+        if (pkg, version) not in self.epochs:
+            self.epochs[pkg, version] = self._read_publish_epoch(pkg, version)
+        return self.epochs[pkg, version]
+
+    def _read_publish_epoch(self, pkg: str, version: str) -> str:
         times, status = capture(["npm", "view", pkg, "time", "--json"], line=None, quiet_err=True)
         if status != 0:
             return ""
@@ -1013,29 +1192,33 @@ class Audit:
     # -- the three passes --------------------------------------------------
 
     def check_stale_entries(
-        self, allowlist_file: str, audit_json: str, allowed: dict, blocker: dict
+        self,
+        allowlist_file: str,
+        audit_json: str,
+        allowed: dict,
+        blocker: dict,
+        others: list[str],
     ) -> None:
         """`check_stale_entries` (audit.sh:281-331).
 
-        THE ZERO-VULNERABILITY GUARD IS THE INTERESTING PART. With no vulnerabilities in the report the function says NOTHING about a missing advisory, because a genuinely clean tree and an audit that returned nothing useful look identical from here -- and condemning every entry at once on the second is how a whole allowlist gets deleted for an outage.
-        """
-        total_vulns = "0"
-        try:
-            rendered = []
-            for document, _line in documents(audit_json):
-                rendered.append(jq_tostring(_jq_length(jq_index(document, "vulnerabilities"))))
-            total_vulns = "\n".join(rendered)
-        except (JqError, ValueError, OSError, UnicodeDecodeError):
-            total_vulns = "0"
+        AN OUTAGE CONDEMNS NOTHING. The twin said nothing about a missing advisory while the report held no vulnerabilities at all, since a clean tree and a useless report looked the same. That silence kept the entry of a picomatch advisory alive for six weeks after its withdrawal on 2026-11-18. Every report here is an answer now (`ask_npm`), so an empty one means what it says, and the one case left is a lockfile that could not be asked: then no entry is condemned.
 
+        `others` are the reports of the other lockfiles: an entry lives as long as it fires in ONE of them.
+        """
         for advisory_id in list(allowed):
-            info = self.get_advisory_fix_info(advisory_id, audit_json)
+            info = None
+            for path in (audit_json, *others):
+                info = info or self.get_advisory_fix_info(advisory_id, path)
             if not info:
                 # The COMMON form of staleness: the advisory is gone from the report entirely. This branch used to `continue` in silence, which is how 101 dead entries accumulated across the two lists.
-                if _arith_gt(total_vulns, 0):
+                if not self.others_unasked:
                     advisory.log_error(
-                        "Stale allowlist entry: %s does not appear in %s"
-                        % (advisory_id, audit_json)
+                        "Stale allowlist entry: %s does not appear in %s%s"
+                        % (
+                            advisory_id,
+                            audit_json,
+                            " nor in another lockfile" if others else "",
+                        )
                     )
                     advisory.log_error(
                         "  The advisory no longer fires %s delete %s (and its comment group if "
@@ -1203,6 +1386,12 @@ class Audit:
             )
             return 1
 
+        with tempfile.TemporaryDirectory(prefix="audit-lockfiles-") as workdir:
+            self.judge_other_lockfiles(workdir, prod.allowed, dev.allowed)
+            return self.judge_root(prod, dev)
+
+    def judge_root(self, prod: blocker_validator.Tables, dev: blocker_validator.Tables) -> int:
+        """The three passes over the root lockfile, and the verdict of the whole run."""
         # -- pass 1: production --------------------------------------------
         advisory.log_info("Auditing production dependencies (no allowlist for new advisories)")
         self.run_audit(PROD_REPORT, "--omit=dev")
@@ -1299,14 +1488,33 @@ class Audit:
         )
 
         self.stale_actionable = False
-        self.check_stale_entries(PROD_ALLOWLIST, PROD_REPORT, prod.allowed, prod.blocker)
-        self.check_stale_entries(DEV_ALLOWLIST, ALL_REPORT, dev.allowed, dev.blocker)
+        self.check_stale_entries(
+            PROD_ALLOWLIST,
+            PROD_REPORT,
+            prod.allowed,
+            prod.blocker,
+            [report.production for report in self.others if report.production],
+        )
+        self.check_stale_entries(
+            DEV_ALLOWLIST,
+            ALL_REPORT,
+            dev.allowed,
+            dev.blocker,
+            [report.everything for report in self.others],
+        )
 
         if self.stale_actionable:
             advisory.log_error(
                 "Allowlist problems found %s see errors above: an entry either has an available "
                 "fix without a BLOCKER annotation, or is stale (the advisory no longer fires and "
                 "the entry should be deleted)" % EM
+            )
+            return 1
+
+        if self.others_red:
+            advisory.log_error(
+                "The root lockfile is clean and another one is not, or could not be asked; see the "
+                "errors above"
             )
             return 1
 
@@ -1391,15 +1599,6 @@ def _field(info: dict, name: str, *, default: str = "", empty: bool = False) -> 
     return value if isinstance(value, str) else jq_tostring(value)
 
 
-def _jq_length(value: object) -> int:
-    """`length`: null is 0, a collection is its size, a string is its codepoints."""
-    if value is None:
-        return 0
-    if isinstance(value, (dict, list, str)):
-        return len(value)
-    raise JqError("%s (%s) has no length" % (jq_type(value), jq_render(value)))
-
-
 def _arith_gt(text: str, floor: int) -> bool:
     """`[[ "$text" -gt <floor> ]]`, for the values jq can actually produce.
 
@@ -1426,4 +1625,7 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("audit.py", sys.argv[1:])
     sys.exit(main(sys.argv[1:]))

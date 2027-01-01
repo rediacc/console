@@ -14,6 +14,11 @@ import { BackgroundEnvelopeSchema } from '@rediacc/shared/cli-contract/wire';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setOutputFormat } from '../../../utils/errors.js';
 import { getEffectiveConfigName } from '../../config/config-name.js';
+import {
+  type CommandRequestContext,
+  createOutputState,
+  runInRequestContext,
+} from '../../core/request-context.js';
 import { resetInvocationMinter } from '../../jobs/attach.js';
 import { TicketStore } from '../../jobs/ticket-store.js';
 import { telemetryService } from '../../telemetry/telemetry.js';
@@ -22,6 +27,7 @@ import type { RenetEvent } from '../types.js';
 
 const {
   mockExecStreaming,
+  mockConnect,
   mockGetLocalConfig,
   mockGetLocalMachine,
   mockListStorages,
@@ -29,6 +35,7 @@ const {
   mockGetRepository,
 } = vi.hoisted(() => ({
   mockExecStreaming: vi.fn(),
+  mockConnect: vi.fn(),
   mockGetLocalConfig: vi.fn(),
   mockGetLocalMachine: vi.fn(),
   mockListStorages: vi.fn(),
@@ -38,11 +45,11 @@ const {
 
 vi.mock('../../../remote/sftp/index.js', () => ({
   SFTPClient: class MockSFTPClient {
-    connect = vi.fn();
+    connect = mockConnect;
     close = vi.fn();
     exec = vi.fn();
     execStreaming = mockExecStreaming;
-    isConnected = () => true;
+    isConnected = () => connection.alive;
   },
 }));
 
@@ -80,7 +87,10 @@ vi.mock('../../renet/renet-execution.js', () => ({
   getLocalRenetPath: vi.fn(),
 }));
 
+const connection = vi.hoisted(() => ({ alive: true }));
+
 const { localExecutorService } = await import('../local-executor.js');
+const { runJobExecution } = await import('../detached-execution.js');
 
 const JOB_ID = 'j18c1994eaa33d30d-3d9813b2';
 const OTHER_JOB = 'j18c1994eaa33d30e-0badcafe';
@@ -144,6 +154,8 @@ const stderrWrites: string[] = [];
 beforeEach(() => {
   vi.clearAllMocks();
   mockExecStreaming.mockReset();
+  mockConnect.mockReset();
+  connection.alive = true;
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
   process.env.REDIACC_CONFIG = `jobexec${++configSeq}`;
   resetInvocationMinter('inv-1');
@@ -348,6 +360,77 @@ describe('no double execution', () => {
   });
 });
 
+describe('a call that never sent its start', () => {
+  // hostinger unreachable from eu-bench (2026-11-27): a session that died before the start was sent, and never came back, returned a `running` result with no job id, so the ticket stayed `starting` and `rdc job list` showed its request id for up to a week.
+  it('fails, and closes the ticket as never-started, when no session ever carried the start', async () => {
+    let clock = 0;
+    setJobExecutionTiming({
+      now: () => clock,
+      sleep: (ms) => {
+        clock += ms;
+        return Promise.resolve();
+      },
+      budgetMs: 10_000,
+    });
+    // The executor's own connect succeeds; the session is dead by the time the start would go out, and every reconnect times out.
+    mockConnect.mockImplementationOnce(() => {
+      connection.alive = false;
+      return Promise.resolve();
+    });
+    mockConnect.mockRejectedValue(new Error('connect ETIMEDOUT 203.0.113.7:22'));
+
+    const result = await run({ attachWindowMs: 20_000 });
+
+    expect(result).toMatchObject({ success: false });
+    expect(result.state).toBeUndefined();
+    expect(commands()).toEqual([]);
+    expect(store().pending()).toEqual([]);
+    expect(store().find('inv-1:hostinger:1')?.expiredReason).toBe('never-started');
+  });
+
+  it('closes the ticket as never-started when its own connect fails', async () => {
+    mockConnect.mockRejectedValue(new Error('connect ETIMEDOUT 203.0.113.7:22'));
+    const machine = { machineName: 'hostinger', ip: '203.0.113.7', user: 'root', port: 22 };
+
+    await expect(
+      runJobExecution(
+        '/usr/bin/renet',
+        '{}',
+        {
+          functionName: 'repository_up',
+          machineName: 'hostinger',
+          params: {},
+          requestId: 'inv-1:hostinger:9',
+        },
+        machine as Parameters<typeof runJobExecution>[3],
+        'PRIVATE_KEY'
+      )
+    ).rejects.toThrow(/ETIMEDOUT/);
+
+    expect(commands()).toEqual([]);
+    expect(store().find('inv-1:hostinger:9')?.expiredReason).toBe('never-started');
+  });
+
+  it('control: a start that was sent and then lost keeps its ticket for the request-id lookup', async () => {
+    let clock = 0;
+    setJobExecutionTiming({
+      now: () => clock,
+      sleep: (ms) => {
+        clock += ms;
+        return Promise.resolve();
+      },
+      budgetMs: 10_000,
+    });
+    mockExecStreaming.mockImplementation(drop());
+
+    await run({ attachWindowMs: 20_000 });
+
+    const [ticket] = store().pending();
+    expect(ticket).toMatchObject({ requestId: 'inv-1:hostinger:1', state: 'starting' });
+    expect(ticket?.expiredReason).toBeUndefined();
+  });
+});
+
 describe('refusals make no further call', () => {
   it('refuses an old renet with the upgrade message and no `renet execute` fallback', async () => {
     script(answer('', 1, 'Error: unknown flag: --request-id\nUsage: renet job start [flags]\n'));
@@ -375,7 +458,7 @@ describe('refusals make no further call', () => {
     expect(result.error).toContain('Upgrade it: rdc machine setup hostinger');
   });
 
-  it('exits 15 on an overlap refusal, names the attach command, and exposes the overlaps', async () => {
+  it('exits 15 on an overlap refusal, names the command that waits, and exposes the overlaps', async () => {
     const overlap = {
       job_id: OTHER_JOB,
       function: 'repository_up',
@@ -393,10 +476,13 @@ describe('refusals make no further call', () => {
     expect(commands()).toHaveLength(1);
     expect(error).toMatchObject({ exitCode: 15, code: 'BUSY' });
     const refused = error as {
-      details: string[];
+      next: { options: { run: string }[] };
       overlaps: { jobId?: string; sshUser?: string }[];
     };
-    expect(refused.details.join('\n')).toContain(`rdc job logs ${OTHER_JOB} -m hostinger --follow`);
+    expect(refused.next.options.map((one) => one.run)).toEqual([
+      `rdc job logs ${OTHER_JOB} -m hostinger --follow`,
+      `rdc job wait ${OTHER_JOB} -m hostinger`,
+    ]);
     expect(refused.overlaps[0]).toMatchObject({ jobId: OTHER_JOB, action: 'refuse' });
   });
 
@@ -418,6 +504,52 @@ describe('refusals make no further call', () => {
     expect(stderrWrites.join('')).toContain(
       `See it: rdc job logs ${OTHER_JOB} -m hostinger --follow`
     );
+  });
+
+  describe('for a connection with a limit', () => {
+    const SHOP = '11111111-1111-4111-8111-111111111111';
+    const overlap = (action: string, guid?: string) => ({
+      ...{ job_id: OTHER_JOB, function: 'the-other-work', state: 'running', action },
+      ...{ attach: 'see', started_at: STARTED, origin: { client: 'rdc', ssh_user: 'ops' } },
+      ...(guid && { repo_guid: guid }),
+    });
+    const within = async (guid: string | undefined, action: string) => {
+      const family = {
+        ...{ grand: 'latest', placement: { machine: 'hostinger' } },
+        tags: { latest: { repositoryGuid: SHOP } },
+      };
+      const met = [overlap(action, guid)];
+      script(
+        action === 'refuse'
+          ? answer(line({ refused: 'overlap', overlaps: met }), 15, 'job start refused')
+          : answer(handleLine({ overlaps: met }) + trailer('succeeded', 0, { overlaps: met }))
+      );
+      const context = {
+        ...{ output: createOutputState(), stdout: [], stderr: [] as string[] },
+        limits: { machines: ['hostinger'] },
+        config: { config: { resources: { repositories: { shop: family } } } },
+      } as unknown as CommandRequestContext;
+      const said = await runInRequestContext(context, () => run().catch((e: unknown) => e));
+      const { message, details } = said as { message?: string; details?: string[] };
+      return { said, text: JSON.stringify([said, message, details, context.stderr]) };
+    };
+
+    it('warns of the job of an app that it covers, and of no other', async () => {
+      expect((await within(SHOP, 'warn')).text).toContain('the-other-work');
+      for (const guid of ['22222222-2222-4222-8222-222222222222', undefined]) {
+        const { said, text } = await within(guid, 'warn');
+        expect(said).toMatchObject({ success: true });
+        for (const word of ['the-other-work', OTHER_JOB, 'ops']) expect(text).not.toContain(word);
+      }
+    });
+
+    it('is busy with a job that it does not cover, and hears no more of it', async () => {
+      expect((await within(SHOP, 'refuse')).text).toContain('the-other-work');
+      const { said, text } = await within(undefined, 'refuse');
+      expect(said).toMatchObject({ exitCode: 15, code: 'BUSY', retryable: true });
+      expect(text).toContain('another command has been running on hostinger');
+      for (const word of ['the-other-work', OTHER_JOB, 'ops']) expect(text).not.toContain(word);
+    });
   });
 });
 
@@ -458,7 +590,7 @@ describe('the command span carries the job (Design 13)', () => {
   const annotated = () =>
     vi.spyOn(telemetryService, 'annotateCommand').mockImplementation(() => undefined);
 
-  it('records the id, function, follow kind and outcome of a job that ended inside the attach', async () => {
+  it('records the function, follow kind and outcome, and never the id, of a job that ended inside the attach', async () => {
     const spy = annotated();
     script(answer(handleLine() + event({ type: 'log', msg: 'up' }) + trailer('succeeded', 0)));
 
@@ -467,7 +599,6 @@ describe('the command span carries the job (Design 13)', () => {
     expect(spy).toHaveBeenCalledTimes(1);
     const attrs = spy.mock.calls[0]?.[0];
     expect(attrs).toMatchObject({
-      'rediacc.job.id': JOB_ID,
       'rediacc.job.function': 'repository_up',
       'rediacc.job.follow': 'attached-finished',
       'rediacc.job.outcome': 'succeeded',

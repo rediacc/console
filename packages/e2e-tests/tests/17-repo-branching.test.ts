@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { DEFAULT_DATASTORE_PATH, TEST_PASSWORD, DEFAULT_NETWORK_ID } from '../src/constants';
+import {
+  DEFAULT_DATASTORE_PATH,
+  DEFAULT_NETWORK_ID,
+  FORK_NETWORK_ID_A,
+  FORK_NETWORK_ID_B,
+  TEST_PASSWORD,
+} from '../src/constants';
 import { e2eRepoGuid, installRepoLicence } from '../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 
@@ -100,17 +106,17 @@ test.describe
       const fork = await runner.repositoryForkImmutable(parent, immutable, DS);
       expect(runner.isSuccess(fork)).toBe(true);
 
-      // Mount MUST be refused for the immutable fork (the never-mount invariant).
-      const mount = await runner.repositoryMount(immutable, TEST_PASSWORD, DS);
+      // Mount MUST be refused for the immutable fork (the never-mount invariant). It has a network of its own, as the writable one below: renet refuses a network that another repository of the machine has before it looks at anything else.
+      const mount = await runner.repositoryMount(immutable, TEST_PASSWORD, DS, FORK_NETWORK_ID_A);
       expect(runner.isSuccess(mount)).toBe(false);
       expect(runner.getCombinedOutput(mount).toLowerCase()).toContain('immutable');
 
       // Reflink-clone it into a writable fork → that one mounts.
       const co = await runner.repositoryCheckout(immutable, writable, DS);
       expect(runner.isSuccess(co)).toBe(true);
-      const mount2 = await runner.repositoryMount(writable, TEST_PASSWORD, DS);
+      const mount2 = await runner.repositoryMount(writable, TEST_PASSWORD, DS, FORK_NETWORK_ID_B);
       expect(runner.isSuccess(mount2)).toBe(true);
-      await runner.repositoryUnmount(writable, DS, DEFAULT_NETWORK_ID).catch(() => {});
+      await runner.repositoryUnmount(writable, DS, FORK_NETWORK_ID_B).catch(() => {});
     });
   });
 
@@ -132,20 +138,34 @@ test.describe
       await runner.repositoryCommit(work, base, 'tw base', DS);
       await runner.repositoryCheckout(base, ours, DS);
       await runner.repositoryCheckout(base, theirs, DS);
+      // Each checkout has a network of its own: a mount that is refused would leave the files below in a plain folder, and the merge without a conflict.
       // Two-sided divergence: fileX conflicts; fileOurs/fileZ are one-sided.
-      await runner.repositoryMount(ours, TEST_PASSWORD, DS);
+      const oursMount = await runner.repositoryMount(ours, TEST_PASSWORD, DS, FORK_NETWORK_ID_A);
+      expect(runner.isSuccess(oursMount)).toBe(true);
       await runner.writeFileToRepository(ours, 'fileX.txt', 'ours-X', DS);
       await runner.writeFileToRepository(ours, 'fileOurs.txt', 'ours-only', DS);
-      await runner.repositoryUnmount(ours, DS, DEFAULT_NETWORK_ID);
-      await runner.repositoryMount(theirs, TEST_PASSWORD, DS);
+      await runner.repositoryUnmount(ours, DS, FORK_NETWORK_ID_A);
+      const theirsMount = await runner.repositoryMount(
+        theirs,
+        TEST_PASSWORD,
+        DS,
+        FORK_NETWORK_ID_B
+      );
+      expect(runner.isSuccess(theirsMount)).toBe(true);
       await runner.writeFileToRepository(theirs, 'fileX.txt', 'theirs-X', DS);
       await runner.writeFileToRepository(theirs, 'fileZ.txt', 'theirs-Z', DS);
-      await runner.repositoryUnmount(theirs, DS, DEFAULT_NETWORK_ID);
+      await runner.repositoryUnmount(theirs, DS, FORK_NETWORK_ID_B);
     });
 
     test.afterAll(async () => {
-      for (const r of [ours, theirs, base, work]) {
-        await runner.repositoryUnmount(r, DS, DEFAULT_NETWORK_ID).catch(() => {});
+      const networks = [
+        [ours, FORK_NETWORK_ID_A],
+        [theirs, FORK_NETWORK_ID_B],
+        [base, DEFAULT_NETWORK_ID],
+        [work, DEFAULT_NETWORK_ID],
+      ];
+      for (const [r, network] of networks) {
+        await runner.repositoryUnmount(r, DS, network).catch(() => {});
         await runner.repositoryRm(r, DS).catch(() => {});
       }
     });
@@ -221,17 +241,29 @@ test.describe
       expect(await sha('w1')).toBe(await sha('w2'));
     });
 
-    test('delta pull --force re-pulls an existing repo, byte-identical', async () => {
+    test('delta pull --force leaves a used copy alone, and replaces it once it is put aside, byte-identical', async () => {
       test.skip(!multiMachine, 'needs two workers');
-      // Diverge worker1 locally, then pull worker2's version back over it. Regression for `pull --force` being a no-op (bridge never forwarded force).
+      // Diverge worker1 locally, then pull worker2's version back. A copy that was used since it was sent is not replaced, with --force neither: a person puts it aside first, and the pull is repeated. Also a regression for `pull --force` being a no-op (bridge never forwarded force).
       await runner.repositoryMount(repo, TEST_PASSWORD, DS);
       await runner.writeFileToRepository(repo, 'marker.txt', `local-${stamp}`, DS);
       await runner.repositoryUnmount(repo, DS, DEFAULT_NETWORK_ID);
-      const result = await runner.deltaPullFromMachine(repo, runner.getWorkerVM2(), DS, {
-        deltaBase: base2,
-        force: true,
-      });
-      expect(runner.isSuccess(result)).toBe(true);
+      const pull = () =>
+        runner.deltaPullFromMachine(repo, runner.getWorkerVM2(), DS, {
+          deltaBase: base2,
+          force: true,
+        });
+      const used = await sha('w1');
+      const refused = await pull();
+      expect(runner.isSuccess(refused)).toBe(false);
+      expect(runner.getCombinedOutput(refused)).toContain('was not replaced');
+      expect(await sha('w1'), 'the refused pull changed the copy').toBe(used);
+
+      const aside = await runner.executeViaBridge(
+        `sudo renet repository put-aside --name "${repo}" --datastore "${DS}"`
+      );
+      expect(runner.isSuccess(aside), `put-aside: ${runner.getCombinedOutput(aside)}`).toBe(true);
+      const result = await pull();
+      expect(runner.isSuccess(result), `pull: ${runner.getCombinedOutput(result)}`).toBe(true);
       expect(await sha('w1')).toBe(await sha('w2'));
     });
   });
@@ -261,8 +293,11 @@ test.describe
     });
 
     test.afterAll(async () => {
+      for (const network of [FORK_NETWORK_ID_A, DEFAULT_NETWORK_ID]) {
+        await runner.repositoryUnmount(fork, DS, network).catch(() => {});
+      }
+      await runner.repositoryUnmount(grand, DS, DEFAULT_NETWORK_ID).catch(() => {});
       for (const r of [fork, grand]) {
-        await runner.repositoryUnmount(r, DS, DEFAULT_NETWORK_ID).catch(() => {});
         await runner.repositoryRm(r, DS).catch(() => {});
       }
     });
@@ -285,9 +320,11 @@ test.describe
       expect(runner.isSuccess(forkRes), `writable fork: ${runner.getCombinedOutput(forkRes)}`).toBe(
         true
       );
-      await runner.repositoryMount(fork, TEST_PASSWORD, DS);
+      // The fork has a network of its own: the one of the grand is refused, and then the file below would not be in the fork.
+      const forkMount = await runner.repositoryMount(fork, TEST_PASSWORD, DS, FORK_NETWORK_ID_A);
+      expect(runner.isSuccess(forkMount)).toBe(true);
       await runner.writeFileToRepository(fork, 'marker.txt', `fork-v2-${stamp}`, DS);
-      await runner.repositoryUnmount(fork, DS, DEFAULT_NETWORK_ID).catch(() => {});
+      await runner.repositoryUnmount(fork, DS, FORK_NETWORK_ID_A).catch(() => {});
 
       const grandBefore = await imageSha(grand);
       const forkBefore = await imageSha(fork);

@@ -1,0 +1,58 @@
+---
+title: "Pengelolaan Penyimpanan"
+description: "Perbesar repositori secara online tanpa waktu henti, klaim kembali ruang yang terhapus dengan trim, dan serahkan kedua tugas itu kepada kebijakan otomatis."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: id
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Pengelolaan penyimpanan](/assets/tutorials/tutorial-storage-management.cast)
+
+# Pengelolaan Penyimpanan
+
+Jangan pernah kehabisan disk lagi. Perbesar repositori yang penuh sementara kontainernya tetap berjalan, kembalikan blok yang terhapus ke pool, lalu ajari mesin melakukan keduanya secara otomatis.
+
+## Satu pool, repositori yang tumbuh
+
+![Satu pool, repositori yang tumbuh](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Setiap repositori adalah sebuah file di satu pool datastore bersama. Repositori tumbuh secara online; menghapus data di dalam repositori tidak membebaskan apa pun dengan sendirinya. **Trim** yang mengembalikan blok ke pool.
+
+## Perbesar secara online, tanpa waktu henti
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Klaim kembali dengan trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Jalankan secara otomatis
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Sekarang mesin memperbesar repositori saat melewati ambang batas (hingga batas atas yang Anda tetapkan sendiri) dan melakukan trim sesuai jadwal, yang diterapkan oleh timer storage-maintain. Anda tidak perlu membuat cron sendiri.
+
+## Tampilan kesehatan
+
+<TutorialStep number={8} />
+
+Pemakaian per repositori, keadaan pool, dan seberapa banyak ruang yang dihemat berkat data yang dibagi antar-fork, dalam satu perintah.
+
+## Anda sudah selesai
+
+Delapan belas tutorial: instal, hubungkan, deploy, edit dari mana saja, fork tanpa takut, jaga rahasia tetap aman, cadangkan dengan sungguh-sungguh, tayangkan, pantau, beri versi, pindahkan, sinkronkan, dan jangan pernah kehabisan ruang. Server Anda kembali menjadi milik Anda.

@@ -19,6 +19,7 @@ export const BackupBrowseParamsSchema = z.object({
 /** List the files a chunk-store snapshot contains, without restoring it */
 export const BackupBrowseAtParamsSchema = z.object({
   lineage: z.string().min(1).describe('Lineage (grand) GUID the snapshot belongs to'),
+  sourceLineage: z.string().optional().describe('For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one'),
   at: z.string().min(1).describe('Snapshot id to list (a TIME is resolved by the CLI, never here)'),
   path: z.string().optional().describe('Limit the listing to this subtree'),
   depth: z.string().default('0').optional().describe('Limit descent to N levels (0 = unlimited)'),
@@ -125,6 +126,8 @@ export const BackupRestoreParamsSchema = z.object({
   noSeed: z.boolean().default(false).optional().describe('Fetch every chunk from the store instead of reusing local anchors or images'),
   allowUnopenable: z.boolean().default(false).optional().describe('Place the image even though the repository passphrase did not open it: a snapshot taken before a passphrase change opens only with the old one'),
   salvage: z.boolean().default(false).optional().describe('Continue past a chunk the store lost or holds wrong: its cells stay holes, reported by byte range, with status restored-damaged. Only for a target with no image'),
+  fork: z.boolean().default(false).optional().describe('The client knows that this is a fork: its mailers, schedules and workers are held back from its first start on'),
+  notPublic: z.boolean().default(false).optional().describe('Open no address of an app that the machine knows nothing of, whatever the backup says. A person opens it then'),
   expectAccountServer: z.string().optional().describe('Refuse unless the repository licence names this account-server origin (scheme://host[:port]). Empty = no check'),
   store: z.string().optional().describe('Backup store id the session is for (a registered store such as eu-west). Empty or home = the home store'),
 });
@@ -132,6 +135,7 @@ export const BackupRestoreParamsSchema = z.object({
 /** Restore one file or directory from a chunk-store snapshot, without restoring the whole image */
 export const BackupRestorePathParamsSchema = z.object({
   lineage: z.string().min(1).describe('Lineage (grand) GUID the snapshot belongs to'),
+  sourceLineage: z.string().optional().describe('For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one'),
   at: z.string().min(1).describe('Snapshot id to restore from (a TIME is resolved by the CLI, never here)'),
   path: z.string().min(1).describe('File or directory to restore, relative to the repository root'),
   to: z.string().optional().describe('Directory the path is placed under (empty = <datastore>/restores/<snapshot-id>)'),
@@ -427,6 +431,11 @@ export const ContainerUnpauseParamsSchema = z.object({
   container: z.string().min(1).describe('Container name'),
 });
 
+/** Set the repository's forensic capture level: basic, standard or full */
+export const ForensicsLevelParamsSchema = z.object({
+  level: z.string().min(1).regex(/^(basic|standard|full)$/).describe('Capture level'),
+});
+
 /** Check whether the API server is ready */
 export const KubeHealthParamsSchema = z.object({
   mountPath: z.string().min(1).describe('Repo/cluster image mount path'),
@@ -446,7 +455,7 @@ export const MachineConvergeRuntimeParamsSchema = z.object({
     .optional()
     .describe('Restart policy'),
   includeUnknown: z.boolean().optional().describe('Also converge stale repositories missing from the payload'),
-  continueOnError: z.boolean().optional().describe('Keep going after a repository fails'),
+  continueOnError: z.boolean().optional().describe('Keep going also after two repositories in a row have not come back'),
   repoTimeout: z.string().optional().describe('Deadline of one repository\'s restart (Go duration, e.g. 15m)'),
 });
 
@@ -528,7 +537,30 @@ export const RepositoryCreateParamsSchema = z.object({
 /** Remove a repository */
 export const RepositoryDeleteParamsSchema = z.object({
   grand: z.string().optional().describe('Grand repository GUID for tracking'),
+  now: z.boolean().optional().describe('Delete the disk at once: the word of a person, never offered to an AI, and the seam by which tests clean up. Without it an original stays for at least seven days'),
+  expect: z.string().optional().describe('What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else'),
 });
+
+/** Ask whether repository_delete_keep would take a repository now, without doing anything (JSON) */
+export const RepositoryDeleteCheckParamsSchema = z.object({
+  expect: z.string().optional().describe('What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else'),
+});
+
+/** Remove a deleted repository for good that was kept on the machine (JSON) */
+export const RepositoryDeleteEndParamsSchema = z.object({
+  now: z.boolean().optional().describe('Remove it before its time is over: the word of a person, never offered to an AI'),
+  by: z.string().optional().describe('Who orders it: person, for somebody at a terminal'),
+});
+
+/** Delete a repository, and keep its disk on the machine for at least seven days (JSON) */
+export const RepositoryDeleteKeepParamsSchema = z.object({
+  reason: z.string().optional().describe('The approval by which it is deleted'),
+  movedTo: z.string().optional().describe('The machine to which it was moved, when this is the end of a move and no delete'),
+  expect: z.string().optional().describe('What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else'),
+});
+
+/** List the deleted repositories that are still on the machine and can be brought back (JSON) */
+export const RepositoryDeletedListParamsSchema = z.object({});
 
 /** Git-style file-level diff between two related repositories (read-only) */
 export const RepositoryDiffParamsSchema = z.object({
@@ -560,6 +592,18 @@ export const RepositoryDownAllParamsSchema = z.object({
   unmount: z.boolean().optional().describe('Also unmount after stopping'),
 });
 
+/** Turn exact browse off for a repository and unlink its volume key */
+export const RepositoryExactBrowseDisableParamsSchema = z.object({});
+
+/** Turn exact browse off for every repository on the machine */
+export const RepositoryExactBrowseDisableAllParamsSchema = z.object({});
+
+/** Link a password-mounted repository's volume key to the kernel keyring so snapshot listings are exact (cryptsetup >= 2.7) */
+export const RepositoryExactBrowseEnableParamsSchema = z.object({});
+
+/** Show the exact-browse opt-in, key and listing source of one or every repository */
+export const RepositoryExactBrowseStatusParamsSchema = z.object({});
+
 /** Run a command inside a repository (runtime-generic: docker / kube) */
 export const RepositoryExecParamsSchema = z.object({
   container: z.string().optional().describe('Container (docker) or pod[/container] (kube); empty = repo default'),
@@ -571,10 +615,33 @@ export const RepositoryExpandParamsSchema = z.object({
   size: z.string().min(1).describe('Size to add'),
 });
 
+/** Say or set who can reach the addresses of a repository: public, login, private or closed for its web addresses and for each port (JSON result: web, ports, copies, auto_close, recorded, and route_hold while it is held) */
+export const RepositoryExposureParamsSchema = z.object({
+  action: z.string().min(1).describe('status: only look. set: change what the other params name, and answer when the route server serves the app that way'),
+  state: z.string().optional().describe('set: <address>=<state>, several with a comma, in their order. The address is web, ports, all, or one port as tcp/25 or tcp/<service>/587. A login is for web only'),
+  for: z.string().optional().describe('set: how long the states apply, for example 24h, only towards more people. After it the address goes back by itself'),
+  copies: z.string().optional().describe('set: how a copy of this repository starts'),
+  autoClose: z.string().optional().describe('set: whether it closes by itself on a critical security hole'),
+  loginWays: z.string().optional().describe('set: who comes in through a login: rediacc, own, or both with a comma'),
+  loginGroups: z.string().optional().describe('set: the groups of the own sign-in service that come in, with a comma between them'),
+  by: z.string().optional().describe('set: who sets it, for the record'),
+  stricterOnly: z.boolean().default(false).optional().describe('set: refuse a change that lets more people in'),
+});
+
 /** Create a CoW fork of a repository */
 export const RepositoryForkParamsSchema = z.object({
   tag: z.string().min(1).describe('Fork repository name'),
   immutable: z.boolean().default(false).optional().describe('Mark the fork read-only (refuses to mount; frozen commit/base)'),
+  start: z.string().optional().describe('Who reaches the fork: login (its ports are closed), closed, or original (as that one). Without it the first original says it'),
+  readOnly: z.boolean().default(false).optional().describe('Run the fork\'s containers on a read-only view of its data'),
+  writable: z.string().optional().describe('With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay'),
+  endAfter: z.string().optional().describe('The machine removes the fork by itself after this time, from 1m to 60m, up to about 5 minutes late. A second call for the same fork can only bring the end nearer'),
+});
+
+/** Freeze writes: answer 503 on the repository's hosts and pause its write-capable containers until thaw or max (JSON result) */
+export const RepositoryFreezeParamsSchema = z.object({
+  maintenancePage: z.boolean().default(false).optional().describe('Serve an HTML maintenance page with the 503'),
+  max: z.string().default('30m').optional().describe('Self-thaw after this duration (Go duration, default 30m, at most 24h)'),
 });
 
 /** Grant a CDI device (GPU) to the repository's containers */
@@ -597,6 +664,18 @@ export const RepositoryHealthParamsSchema = z.object({
 /** Get repository information */
 export const RepositoryInfoParamsSchema = z.object({});
 
+/** Install an app: make it, start it without an address, start a copy of it in its place, and start it again. A failure removes what it has made (JSON) */
+export const RepositoryInstallParamsSchema = z.object({
+  size: z.string().min(1).describe('Size of the repository (e.g., 10G)'),
+  copyGuid: z.string().min(1).describe('GUID of the copy that is made to try the app'),
+  copyNetworkId: z.string().min(1).describe('Network ID of the copy, or auto'),
+  plan: z.string().min(1).describe('The plan as JSON: version, files, programs (name, mounts, start_seconds, has_check, idle) and kept'),
+  settings: z.string().optional().describe('The settings of the app, the text of its .env (secret)'),
+});
+
+/** Say whether the disk of an app is gone after its install has ended: app_disk is gone, there or unknown (JSON) */
+export const RepositoryInstallStatusParamsSchema = z.object({});
+
 /** Set the repository's memory, CPU, I/O and process limits and its RAM volume */
 export const RepositoryLimitsSetParamsSchema = z.object({
   memoryMax: z.string().regex(/^([0-9]+(\.[0-9]+)?[KMGTkmgt]?([iI]?[bB])?|max)$/).optional().describe('Memory cap (memory.max), a size such as 10G, or max'),
@@ -607,6 +686,7 @@ export const RepositoryLimitsSetParamsSchema = z.object({
   ramVolume: z.string().regex(/^([0-9]+(\.[0-9]+)?[KMGTkmgt]?([iI]?[bB])?|max)$/).optional().describe('Size of the RAM volume at <mount>/.ram, or max to remove it'),
   clearLimits: z.boolean().optional().describe('Remove every limit and the RAM volume'),
   force: z.boolean().optional().describe('Allow a memory cap below the repository\'s current memory use'),
+  by: z.string().optional().describe('Who orders it: person, for somebody at a terminal, who alone may set more for a copy than it came with, or program'),
 });
 
 /** Show the repository's grant, its limits and RAM volume included, as JSON */
@@ -615,9 +695,13 @@ export const RepositoryLimitsShowParamsSchema = z.object({});
 /** List repositories on machine */
 export const RepositoryListParamsSchema = z.object({
   kind: z.string().default('repo').optional().describe('List type'),
+  withMoves: z.boolean().optional().describe('List the apps too whose disk lies aside here by an unfinished move, as rows of the state move_not_finished'),
   format: z.string().optional().describe('Output format'),
   from: z.string().optional().describe('Source machine or storage'),
 });
+
+/** List the ports on which the services of a repository listen, each with the kind of its address: own, every, loopback or machine (JSON result: complete, services). complete is false when a part was not read or changed */
+export const RepositoryListensParamsSchema = z.object({});
 
 /** Walk the commit DAG from a starting commit (reads out-of-volume mirror) */
 export const RepositoryLogParamsSchema = z.object({});
@@ -638,7 +722,16 @@ export const RepositoryMergeParamsSchema = z.object({
 
 /** Mount a repository */
 export const RepositoryMountParamsSchema = z.object({
+  grand: z.string().optional().describe('Lineage: another repository\'s GUID for a fork of it, the own GUID for an original'),
+  lineageBy: z.string().optional().describe('Who states the lineage: proven (the client made the fork) or person'),
   checkpoint: z.boolean().optional().describe('Restore from checkpoint'),
+});
+
+/** Serve a port of a repository under its own number, which it did not get when it started. The route server acts some seconds later (JSON result: port, protocol, service, before, hadBy). A refusal has a code: in_use, reserved, no_entry_point, not_wanted, already_own, is_a_fork, lineage_unknown, not_found or router_silent */
+export const RepositoryOwnPortParamsSchema = z.object({
+  port: z.number().int().describe('The port of the app, 1 to 65535, as in its rediacc.tcp_ports or rediacc.udp_ports'),
+  protocol: z.string().default('tcp').optional().describe('tcp or udp'),
+  takeReserved: z.boolean().default(false).optional().describe('A person has agreed that a deleted repository, which keeps the number, comes back at another one'),
 });
 
 /** Change repository ownership */
@@ -668,6 +761,7 @@ export const RepositoryPermissionShowParamsSchema = z.object({});
 /** Show automatic size policy (machine default, repo override, effective) */
 export const RepositoryPolicyGetParamsSchema = z.object({
   name: z.string().optional().describe('Repository GUID (empty = machine-wide default only)'),
+  tryCopyKey: z.boolean().optional().describe('Test whether the password of the app opens the old copy that runs in its place; the answer is in serving.key_opens'),
 });
 
 /** Set automatic size policy (auto-grow, scheduled trim) */
@@ -680,18 +774,39 @@ export const RepositoryPolicySetParamsSchema = z.object({
   growWhenFreeBytes: z.string().optional().describe('Grow when free bytes fall below this size (e.g. 1G); 0 means one grow step'),
   autoTrim: z.string().optional().describe('Enable scheduled fstrim (true/false)'),
   trimInterval: z.string().optional().describe('Minimum hours between automatic trims'),
+  egress: z.string().optional().describe('Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name'),
+  egressShells: z.string().optional().describe('Whether the fork\'s egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork\'s name'),
+  workers: z.string().optional().describe('Whether the mailers, schedules and workers of a fork run: held (default) or run, which needs by=person; needs the fork\'s name'),
+  by: z.string().optional().describe('Who orders it: person, for somebody at a terminal'),
+  through: z.string().optional().describe('The client it comes through, as it is written down'),
+  allowed: z.string().optional().describe('The settings of a fork as repository_policy_get gives them under allowed on the machine it was migrated from; the narrower of the two counts, and nothing changes while the fork is in use'),
+  grand: z.string().optional().describe('Lineage: another repository\'s GUID for a fork of it, the own GUID for an original; nothing is started'),
+  lineageBy: z.string().optional().describe('Who states the lineage: proven (the client made the fork) or person'),
 });
 
 /** Promote a fork over its grand repo (swap their data) */
 export const RepositoryPromoteParamsSchema = z.object({
   parent: z.string().min(1).describe('Grand repository GUID'),
   fork: z.string().min(1).describe('Fork repository GUID'),
+  operation: z.string().optional().describe('What the client calls this one promote. The same call with the same name is a repeat, and is answered without another swap'),
+  confirm: z.string().optional().describe('later: the client calls again with now once it has the answer and has saved its config; now: that call, which changes nothing else. Both need operation'),
+  keptAs: z.string().optional().describe('With confirm=now: the name that the client has for the old data under the fork\'s GUID now'),
+  expect: z.string().optional().describe('What the client believes the fork to be, as JSON with name, lineage (fork or original) and grand; refused before anything is touched when the machine knows better'),
 });
 
 /** Remove orphaned datastore resources (empty mounts, stale locks) */
 export const RepositoryPruneParamsSchema = z.object({
   dryRun: z.boolean().optional().describe('Preview only, no changes'),
 });
+
+/** List what pushes have kept to send only the difference next time, on every datastore of the machine, and remove what is named (JSON) */
+export const RepositoryPushBasesParamsSchema = z.object({
+  remove: z.string().optional().describe('GUIDs to remove, separated by commas. Each is asked about again under its lock, and one that was opened or has a record stays'),
+  of: z.string().optional().describe('Remove those with a mark that pushes of this repository (GUID) have kept here'),
+});
+
+/** List the copies that transfers have put aside in the datastore, and the transfers it refuses (JSON) */
+export const RepositoryPutAsideListParamsSchema = z.object({});
 
 /** Run the repository's Rediaccfile repair() functions that their declared class allows (JSON RepairReport) */
 export const RepositoryRepairParamsSchema = z.object({
@@ -705,6 +820,22 @@ export const RepositoryResizeParamsSchema = z.object({
   size: z.string().min(1).describe('New repository size'),
 });
 
+/** Hold a repository back from everybody. For an install it has no route and no new certificate; for any other reason its web addresses answer with a plain page (JSON result: held, and state and reason while it is) */
+export const RepositoryRouteHoldParamsSchema = z.object({
+  action: z.string().min(1).describe('set: close every address and wait until none is served. status: look. certificate: order certificates while held, and wait. lift: open them again'),
+  hosts: z.string().optional().describe('certificate: the host names, at most 10, with commas between them'),
+  reason: z.string().optional().describe('set: why, person when left out. person and emergency go over the others, automatic over install. lift: lift only a hold for this reason, every one when left out'),
+});
+
+/** Point a grand repository's routes back at its own containers (JSON result) */
+export const RepositoryRouteResetParamsSchema = z.object({});
+
+/** Point a grand repository's public routes at the matching containers of one of its forks, with no data swap (JSON result) */
+export const RepositoryRouteSwitchParamsSchema = z.object({
+  to: z.string().min(1).describe('Fork repository GUID that takes over the routes'),
+  forkNetworkId: z.number().int().optional().describe('Network ID of the fork (default: read from its state)'),
+});
+
 /** Get repository status */
 export const RepositoryStatusParamsSchema = z.object({});
 
@@ -714,12 +845,22 @@ export const RepositoryTemplateApplyParamsSchema = z.object({
   grand: z.string().min(1).describe('Grand repository GUID'),
 });
 
+/** Thaw a frozen repository: resume the paused containers and restore its routes (JSON result) */
+export const RepositoryThawParamsSchema = z.object({});
+
 /** Reclaim datastore pool space from mounted repositories (fstrim) */
 export const RepositoryTrimParamsSchema = z.object({
   name: z.string().optional().describe('Repository GUID (empty = all mounted repositories)'),
   docker: z.boolean().optional().describe('Reclaim Docker space first (stopped containers, dangling images, build cache)'),
   dockerVolumes: z.boolean().optional().describe('Additionally prune unused Docker volumes'),
   reportOnly: z.boolean().optional().describe('Detect discard state and estimate reclaimable space without trimming'),
+});
+
+/** Bring a deleted repository back whose disk is still on the machine (JSON) */
+export const RepositoryUndeleteParamsSchema = z.object({
+  as: z.string().optional().describe('The name that it gets, when another repository has its own by now'),
+  newNetworkId: z.number().int().optional().describe('The network ID that it gets, when another repository has its own by now'),
+  althoughMoved: z.boolean().optional().describe('Bring it back although it was moved to another machine: the word of a person'),
 });
 
 /** Unmount a repository */
@@ -730,8 +871,10 @@ export const RepositoryUnmountParamsSchema = z.object({
 /** Start repository services */
 export const RepositoryUpParamsSchema = z.object({
   option: z.string().optional().describe('Startup options'),
-  grand: z.string().optional().describe('Grand repository GUID'),
+  grand: z.string().optional().describe('Lineage: another repository\'s GUID for a fork of it, the own GUID for an original'),
+  lineageBy: z.string().optional().describe('Who states the lineage: proven (the client made the fork) or person'),
   tls: z.boolean().optional().describe('Request dedicated TLS cert'),
+  takeNetworkBack: z.string().optional().describe('GUID of the old copy that has run in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so'),
   runtime: z.string().optional().describe('Declared runtime (kube|docker)'),
 });
 
@@ -750,6 +893,17 @@ export const RepositoryValidateParamsSchema = z.object({
   skipDown: z.boolean().default(false).optional().describe('Skip down step'),
   cleanup: z.boolean().default(true).optional().describe('Cleanup after validation'),
   timeout: z.number().int().default(300).optional().describe('Validation timeout in seconds'),
+});
+
+/** Expose the repository's VS Code (code-server) at its public hostname behind the portal-token gate (JSON result) */
+export const RepositoryVscodeExposeParamsSchema = z.object({});
+
+/** Stop and remove the repository's exposed VS Code container */
+export const RepositoryVscodeUnexposeParamsSchema = z.object({});
+
+/** List what the containers of a repository have written that their next start loses, against what their images bring (JSON result: complete, writes). Fails when the list would not be whole */
+export const RepositoryWritesParamsSchema = z.object({
+  kept: z.string().optional().describe('The folders that each service keeps, which are left out, as JSON: an object with a list of whole paths for each service'),
 });
 
 /** Install and configure renet */
@@ -836,6 +990,7 @@ export const FUNCTION_SCHEMAS = {
   container_stats: ContainerStatsParamsSchema,
   container_stop: ContainerStopParamsSchema,
   container_unpause: ContainerUnpauseParamsSchema,
+  forensics_level: ForensicsLevelParamsSchema,
   kube_health: KubeHealthParamsSchema,
   kube_kubeconfig: KubeKubeconfigParamsSchema,
   machine_converge_runtime: MachineConvergeRuntimeParamsSchema,
@@ -856,24 +1011,38 @@ export const FUNCTION_SCHEMAS = {
   repository_commit_meta: RepositoryCommitMetaParamsSchema,
   repository_create: RepositoryCreateParamsSchema,
   repository_delete: RepositoryDeleteParamsSchema,
+  repository_delete_check: RepositoryDeleteCheckParamsSchema,
+  repository_delete_end: RepositoryDeleteEndParamsSchema,
+  repository_delete_keep: RepositoryDeleteKeepParamsSchema,
+  repository_deleted_list: RepositoryDeletedListParamsSchema,
   repository_diff: RepositoryDiffParamsSchema,
   repository_docker_prune: RepositoryDockerPruneParamsSchema,
   repository_down: RepositoryDownParamsSchema,
   repository_down_all: RepositoryDownAllParamsSchema,
+  repository_exact_browse_disable: RepositoryExactBrowseDisableParamsSchema,
+  repository_exact_browse_disable_all: RepositoryExactBrowseDisableAllParamsSchema,
+  repository_exact_browse_enable: RepositoryExactBrowseEnableParamsSchema,
+  repository_exact_browse_status: RepositoryExactBrowseStatusParamsSchema,
   repository_exec: RepositoryExecParamsSchema,
   repository_expand: RepositoryExpandParamsSchema,
+  repository_exposure: RepositoryExposureParamsSchema,
   repository_fork: RepositoryForkParamsSchema,
+  repository_freeze: RepositoryFreezeParamsSchema,
   repository_gpu_grant: RepositoryGpuGrantParamsSchema,
   repository_gpu_revoke: RepositoryGpuRevokeParamsSchema,
   repository_health: RepositoryHealthParamsSchema,
   repository_info: RepositoryInfoParamsSchema,
+  repository_install: RepositoryInstallParamsSchema,
+  repository_install_status: RepositoryInstallStatusParamsSchema,
   repository_limits_set: RepositoryLimitsSetParamsSchema,
   repository_limits_show: RepositoryLimitsShowParamsSchema,
   repository_list: RepositoryListParamsSchema,
+  repository_listens: RepositoryListensParamsSchema,
   repository_log: RepositoryLogParamsSchema,
   repository_logs: RepositoryLogsParamsSchema,
   repository_merge: RepositoryMergeParamsSchema,
   repository_mount: RepositoryMountParamsSchema,
+  repository_own_port: RepositoryOwnPortParamsSchema,
   repository_ownership: RepositoryOwnershipParamsSchema,
   repository_permission_grant: RepositoryPermissionGrantParamsSchema,
   repository_permission_revoke: RepositoryPermissionRevokeParamsSchema,
@@ -882,15 +1051,25 @@ export const FUNCTION_SCHEMAS = {
   repository_policy_set: RepositoryPolicySetParamsSchema,
   repository_promote: RepositoryPromoteParamsSchema,
   repository_prune: RepositoryPruneParamsSchema,
+  repository_push_bases: RepositoryPushBasesParamsSchema,
+  repository_put_aside_list: RepositoryPutAsideListParamsSchema,
   repository_repair: RepositoryRepairParamsSchema,
   repository_resize: RepositoryResizeParamsSchema,
+  repository_route_hold: RepositoryRouteHoldParamsSchema,
+  repository_route_reset: RepositoryRouteResetParamsSchema,
+  repository_route_switch: RepositoryRouteSwitchParamsSchema,
   repository_status: RepositoryStatusParamsSchema,
   repository_template_apply: RepositoryTemplateApplyParamsSchema,
+  repository_thaw: RepositoryThawParamsSchema,
   repository_trim: RepositoryTrimParamsSchema,
+  repository_undelete: RepositoryUndeleteParamsSchema,
   repository_unmount: RepositoryUnmountParamsSchema,
   repository_up: RepositoryUpParamsSchema,
   repository_up_all: RepositoryUpAllParamsSchema,
   repository_validate: RepositoryValidateParamsSchema,
+  repository_vscode_expose: RepositoryVscodeExposeParamsSchema,
+  repository_vscode_unexpose: RepositoryVscodeUnexposeParamsSchema,
+  repository_writes: RepositoryWritesParamsSchema,
   setup: SetupParamsSchema,
 } satisfies Record<RenetFunctionName, z.ZodType<FunctionParamsMap[RenetFunctionName]>>;
 

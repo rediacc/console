@@ -64,6 +64,12 @@ describe('buildPasswordVault', () => {
     expect(vault.params.new_size).toBe('2G');
   });
 
+  it("carries a fork's grand GUID as the grand param mount and up read", () => {
+    const vault = JSON.parse(buildPasswordVault({ ...opts, grand: 'g1' }, '2816'));
+    expect(vault.params.grand).toBe('g1');
+    expect(JSON.parse(buildPasswordVault(opts, '2816')).params).not.toHaveProperty('grand');
+  });
+
   it('refuses an option the vault does not carry rather than dropping it', () => {
     expect(() => buildPasswordVault({ ...opts, pool: 'p' }, '2816')).toThrow(/pool/);
   });

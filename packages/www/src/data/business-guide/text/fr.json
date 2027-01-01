@@ -1,0 +1,650 @@
+{
+  "austria": {
+    "register": [
+      "Il vous faut une licence d'activité (Gewerbeberechtigung) si vous travaillez à votre compte, régulièrement et dans un but lucratif.",
+      "Même un acte unique compte comme une activité régulière si vous avez l'intention de le répéter."
+    ],
+    "where": [
+      "Vous vous inscrivez auprès de l'autorité du district où se trouve l'adresse de votre entreprise, sur place ou en ligne via GISA.",
+      "Avec un dossier complet, vous pouvez normalement commencer le jour même.",
+      "Dans un délai d'un mois, vous vous déclarez aussi à l'administration fiscale (Finanzamt)."
+    ],
+    "cost": [
+      "L'inscription elle-même est gratuite (décembre 2026).",
+      "Vous devenez membre de la chambre économique (WKO) et vous lui payez une cotisation annuelle, dont le montant varie."
+    ],
+    "tax": [
+      "Les salariés paient l'impôt sur leurs revenus d'appoint quand ceux-ci dépassent 730 euros par an.",
+      "Vous ne facturez pas de TVA si votre chiffre d'affaires n'a dépassé 55 000 euros ni l'année dernière ni cette année.",
+      "Les petites entreprises peuvent demander un numéro de TVA (UID) si elles en ont besoin pour travailler avec des entreprises d'autres pays de l'UE."
+    ],
+    "think": [
+      "Vous devez avoir 18 ans, et la plupart des citoyens de pays hors UE ont besoin d'un titre de séjour qui autorise une activité commerciale.",
+      "L'assurance sociale (SVS) peut exempter beaucoup de personnes dont le bénéfice ne dépasse pas 6 613,20 euros en 2026, sauf de l'assurance accidents.",
+      "Depuis le 1er janvier 2026, une petite activité indépendante en plus de l'allocation chômage n'est autorisée que dans cinq cas d'exception."
+    ]
+  },
+  "belgium": {
+    "register": [
+      "Vous inscrivez votre entreprise avant de commencer.",
+      "Avant de commencer, vous vous affiliez aussi à une caisse d'assurances sociales, même si vous avez un emploi."
+    ],
+    "where": [
+      "L'inscription se fait toujours par un guichet d'entreprises (ondernemingsloket), aussi en ligne."
+    ],
+    "cost": [
+      "L'inscription coûte 111,50 euros (décembre 2026).",
+      "Vous pouvez activer gratuitement votre numéro de TVA en ligne, ou un guichet d'entreprises s'en charge pour 60 à 80 euros."
+    ],
+    "tax": [
+      "L'administration fiscale ajoute vos revenus d'indépendant à votre salaire, et le taux d'imposition augmente avec le total.",
+      "Vous pouvez demander la franchise de TVA si votre chiffre d'affaires annuel est inférieur à 25 000 euros (décembre 2026).",
+      "Les règles de l'UE exigent aussi un numéro de TVA si votre client professionnel dans un autre pays de l'UE est redevable de la TVA sur votre service."
+    ],
+    "think": [
+      "Vous devez avoir 18 ans, ou être émancipé.",
+      "Les citoyens de pays hors de l'Espace économique européen et de la Suisse ont besoin d'une carte professionnelle.",
+      "En plus d'une activité principale, vous ne payez pas de cotisations sociales si votre revenu annuel est inférieur à 1 922,16 euros (décembre 2026).",
+      "Si vous touchez des allocations de chômage, vous déclarez l'activité à votre organisme de paiement avant de commencer."
+    ]
+  },
+  "bulgaria": {
+    "register": [
+      "Si vous travaillez à votre compte en profession libérale (свободна професия), vous devez vous inscrire.",
+      "Vous le faites dans les 7 jours qui suivent le début de votre activité."
+    ],
+    "where": [
+      "Vous vous inscrivez d'abord au registre BULSTAT de l'Agence d'enregistrement (Агенция по вписванията), sur papier ou en ligne.",
+      "En ligne, il vous faut une signature électronique qualifiée.",
+      "Vous envoyez ensuite une déclaration à l'administration fiscale (НАП), également dans les 7 jours qui suivent le début.",
+      "L'Agence d'enregistrement décide au plus tard à la fin du jour ouvrable suivant."
+    ],
+    "cost": ["En décembre 2026, l'inscription au BULSTAT coûte 5,11 euros."],
+    "tax": [
+      "Les professions libérales déduisent en général 25 % de leurs recettes à titre de frais, puis paient 10 % d'impôt sur le reste, après les cotisations sociales.",
+      "Le seuil de TVA est de 51 130 euros par an en 2026 et de 60 000 euros à partir du 1er janvier 2027.",
+      "Même en dessous, vous vous inscrivez en général à la TVA si vous vendez des services à une entreprise d'un autre pays de l'UE."
+    ],
+    "think": [
+      "Les indépendants paient eux-mêmes leurs cotisations sociales chaque mois.",
+      "Depuis le 1er août 2026, la base minimale pour eux est de 620,20 euros par mois.",
+      "Si vous avez aussi un emploi, les cotisations sont dues sur les deux revenus ensemble, jusqu'à un plafond.",
+      "L'allocation chômage s'arrête quand vous commencez un travail soumis à l'assurance sociale."
+    ]
+  },
+  "croatia": {
+    "register": [
+      "Un travail indépendant, durable et rémunéré est une activité artisanale ou commerciale (obrt), que vous faites inscrire au registre des métiers (Obrtni registar).",
+      "Les services rendus uniquement par votre propre travail peuvent être à la place une occupation secondaire (sporedno zanimanje), qui demande une autorisation."
+    ],
+    "where": [
+      "Vous déclarez un obrt en ligne avec e-Obrt ou START, ou sur place au bureau du comitat ou de la ville de Zagreb.",
+      "Dans les 8 jours qui suivent votre inscription, vous vous déclarez à l'administration fiscale (Porezna uprava)."
+    ],
+    "cost": [
+      "L'ouverture d'un obrt est gratuite.",
+      "La cotisation à la chambre (komorski doprinos) est de 11,40 euros par mois, mais un premier obrt en est exempté pendant deux ans."
+    ],
+    "tax": [
+      "Avec des recettes allant jusqu'à 60 000 euros par an, un obrt peut payer un impôt forfaitaire sur le revenu (de 203,40 à 1 080 euros en 2026).",
+      "Le seuil de TVA pour les petites entreprises est lui aussi de 60 000 euros par an.",
+      "Même en dessous, vous devez demander un numéro de TVA si vous vendez des services à des entreprises d'autres pays de l'UE."
+    ],
+    "think": [
+      "Vous pouvez exercer un obrt en plus d'un emploi, mais vous payez des cotisations de retraite et de santé pour les deux.",
+      "Les citoyens de pays hors UE (et hors Espace économique européen) ont besoin d'un permis de travail et d'une attestation de séjour valable."
+    ]
+  },
+  "cyprus": {
+    "register": [
+      "À partir de l'année fiscale 2026, vous devez vous inscrire à l'impôt sur le revenu si vous avez un revenu brut tiré d'une entreprise.",
+      "La page officielle n'indique pas de montant minimum.",
+      "Vous vous inscrivez aussi comme indépendant auprès des Social Insurance Services."
+    ],
+    "where": [
+      "Pour l'impôt sur le revenu, l'inscription se fait uniquement en ligne, sur le portail Tax For All.",
+      "Pour l'assurance sociale, vous déposez ou envoyez par la poste un formulaire à votre District Social Insurance Office.",
+      "Vous joignez une copie de votre carte d'identité ou de votre passeport.",
+      "Vous recevez en général votre numéro d'assurance sociale en 1 à 2 semaines."
+    ],
+    "cost": [],
+    "tax": [
+      "À partir de 2026, l'impôt sur les premiers 22 000 euros de revenu imposable est de 0 %.",
+      "Vous devez vous inscrire à la TVA quand vos ventes sur 12 mois dépassent 15 600 euros.",
+      "Selon les règles de l'UE, il vous faut aussi un numéro de TVA si vous vendez des services pour lesquels votre client à l'étranger est redevable de la TVA."
+    ],
+    "think": [
+      "En tant qu'indépendant, vous payez tous les trois mois 16,6 % de vos gains estimés pour l'assurance sociale.",
+      "Vous pouvez demander à payer plutôt sur vos gains réels.",
+      "Les indépendants qui ne sont pas chypriotes obtiennent leur titre de séjour auprès du Migration Department."
+    ]
+  },
+  "czechia": {
+    "register": [
+      "Un travail durable, à votre compte et dans un but lucratif est une activité déclarée (živnost).",
+      "Il vous faut pour cela une licence (živnostenské oprávnění).",
+      "Une activité libre (živnost volná) ne demande aucune preuve de qualification."
+    ],
+    "where": [
+      "Vous faites la déclaration à l'office des licences (živnostenský úřad), sur place, par la poste ou en ligne avec le formulaire JRF.",
+      "Le même formulaire permet aussi d'informer la sécurité sociale.",
+      "L'office procède à l'inscription dans les 5 jours ouvrables."
+    ],
+    "cost": [
+      "En décembre 2026, la première déclaration coûte 1 000 couronnes sur papier ou 800 couronnes en ligne."
+    ],
+    "tax": [
+      "Au lieu de vos frais réels, vous pouvez déduire 60 % des recettes de cette activité, jusqu'à 1 200 000 couronnes.",
+      "Le seuil de TVA est de 2 000 000 couronnes de chiffre d'affaires par année civile.",
+      "Même en dessous, un service rendu à une entreprise d'un autre pays de l'UE fait en général de vous une personne identifiée (identifikovaná osoba).",
+      "Vous devez alors vous inscrire à la TVA dans les 15 jours."
+    ],
+    "think": [
+      "En plus d'un emploi, votre activité peut compter comme activité secondaire (vedlejší činnost) pour l'assurance sociale.",
+      "Vous signalez à votre assurance maladie, dans les 8 jours, que vous avez commencé.",
+      "Tant que vous êtes indépendant, vous ne pouvez pas être inscrit comme demandeur d'emploi."
+    ]
+  },
+  "denmark": {
+    "register": [
+      "Si vous exercez une activité pour gagner de l'argent, vous la déclarez comme entreprise individuelle (enkeltmandsvirksomhed).",
+      "Une activité qui n'est qu'un loisir n'a pas à être déclarée.",
+      "C'est l'administration fiscale (Skattestyrelsen) qui décide de quel cas il s'agit."
+    ],
+    "where": [
+      "Vous vous inscrivez en ligne sur virk.dk avec votre MitID personnel.",
+      "Vous recevez ensuite un numéro d'entreprise (CVR-nummer), souvent en quelques heures."
+    ],
+    "cost": ["En 2026, une entreprise individuelle ne paie pas de frais d'inscription."],
+    "tax": [
+      "Vous indiquez votre bénéfice prévu dans votre calcul provisoire de l'impôt (forskudsopgørelse) et vous payez l'impôt en cours d'année.",
+      "Vous devez vous inscrire à la TVA quand vos ventes imposables dépassent 50 000 couronnes par année civile.",
+      "En dessous de ce seuil, vous devez quand même vous inscrire si vous vendez des services à des entreprises d'autres pays de l'UE qui sont elles-mêmes redevables de la TVA."
+    ],
+    "think": [
+      "Si vous touchez des allocations de chômage (dagpenge), il vous faut l'autorisation de votre caisse de chômage (a-kasse) pour une activité secondaire.",
+      "Si vous recevez une bourse d'études (SU), le bénéfice de votre entreprise compte en général comme revenu personnel.",
+      "Si votre titre de séjour est lié à un seul employeur, vous pouvez demander une autorisation pour une activité secondaire."
+    ]
+  },
+  "estonia": {
+    "register": [
+      "Un entrepreneur individuel (FIE) doit demander son inscription au registre du commerce avant le début de l'activité.",
+      "Vous pouvez aussi travailler avec un compte d'entrepreneur (ettevõtluskonto) dans une banque.",
+      "Si ce compte reçoit plus de 40 000 euros sur une année civile, vous devez vous inscrire."
+    ],
+    "where": [
+      "Vous faites la demande en ligne au registre du commerce et vous la signez avec une signature numérique.",
+      "Avec la procédure rapide, l'inscription est faite en un jour ouvrable."
+    ],
+    "cost": [
+      "En 2026, la taxe d'État pour un entrepreneur individuel est de 20 euros.",
+      "L'ouverture d'un compte d'entrepreneur est gratuite."
+    ],
+    "tax": [
+      "Sur un compte d'entrepreneur, la banque prélève au moins 20 % d'impôt, et vous ne pouvez pas déduire de frais.",
+      "Un entrepreneur individuel paie 22 % d'impôt sur le revenu en 2026.",
+      "Vous devez vous inscrire à la TVA quand vos ventes en Estonie dépassent 40 000 euros sur une année.",
+      "Selon les règles de l'UE, il vous faut aussi un numéro de TVA pour vendre des services pour lesquels le client est redevable de la TVA."
+    ],
+    "think": [
+      "Un entrepreneur individuel paie en général l'impôt social d'avance, soit 877,14 euros par trimestre en 2026 et 936,54 euros en 2027.",
+      "Vous ne le payez pas si votre employeur verse déjà au moins autant d'impôt social pour vous.",
+      "Avec un compte d'entrepreneur ou une entreprise individuelle active, vous ne pouvez pas vous inscrire au chômage."
+    ]
+  },
+  "finland": {
+    "register": [
+      "Vous devenez entrepreneur individuel (toiminimi) par une déclaration de début d'activité, et vous recevez un numéro d'entreprise (Business ID).",
+      "La plupart des entrepreneurs individuels qui vivent dans l'Espace économique européen ne sont pas obligés de s'inscrire au registre du commerce.",
+      "Avec un service de facturation (kevytyrittäjä), vous pouvez travailler sans numéro d'entreprise à vous."
+    ],
+    "where": [
+      "Vous envoyez la déclaration en ligne dans MyTax, le service de l'administration fiscale, ou sur papier.",
+      "En ligne, vous recevez votre numéro d'entreprise tout de suite.",
+      "Pour le registre du commerce, vous utilisez le service sur ytj.fi."
+    ],
+    "cost": ["En 2026, la déclaration de début d'activité au registre du commerce coûte 75 euros."],
+    "tax": [
+      "Vous payez l'impôt d'avance, ou vous demandez un taux plus élevé sur votre carte d'impôt personnelle.",
+      "Vous devez vous inscrire à la TVA quand votre chiffre d'affaires dépasse 20 000 euros par année civile.",
+      "En dessous de ce seuil, vous devez quand même vous inscrire si vous vendez des services à des entreprises d'autres pays de l'UE qui sont elles-mêmes redevables de la TVA."
+    ],
+    "think": [
+      "À partir de 18 ans, il vous faut une assurance retraite (YEL), même en plus d'un emploi, si deux conditions sont remplies.",
+      "Le travail dure quatre mois, et votre revenu du travail est d'au moins 9 423,09 euros par an (2026).",
+      "Si vous travaillez à plein temps pour l'État ou une commune, vous devez toujours en informer votre employeur.",
+      "Si vous êtes au chômage, l'administration vérifie au bout de quatre mois si votre entreprise n'est qu'une activité à temps partiel."
+    ]
+  },
+  "france": {
+    "register": [
+      "Vous devez immatriculer votre entreprise, même si vous l'exercez en plus d'un emploi.",
+      "La forme simplifiée pour une seule personne est la micro-entreprise."
+    ],
+    "where": [
+      "Vous vous immatriculez en ligne sur le Guichet unique des formalités des entreprises.",
+      "Il vous faut une pièce d'identité, un justificatif de domiciliation et une déclaration signée sur les condamnations pénales."
+    ],
+    "cost": [
+      "L'immatriculation d'une micro-entreprise est gratuite (décembre 2026).",
+      "Seuls les agents commerciaux paient des frais, de 23,21 euros."
+    ],
+    "tax": [
+      "Le régime fiscal de la micro-entreprise s'applique aux prestations de services jusqu'à un chiffre d'affaires annuel de 83 600 euros (2026).",
+      "L'administration fiscale applique un abattement forfaitaire pour frais, et vous payez l'impôt sur le reste.",
+      "Vous ne facturez pas de TVA sur les prestations de services si votre chiffre d'affaires de l'année dernière n'a pas dépassé 37 500 euros.",
+      "Même dans ce cas, il vous faut un numéro de TVA pour travailler avec des entreprises d'autres pays de l'UE."
+    ],
+    "think": [
+      "Vous devez être majeur, et des conditions particulières s'appliquent aux citoyens de pays hors UE.",
+      "Un contrat de travail à temps plein peut interdire une deuxième activité.",
+      "Les agents publics ont besoin de l'autorisation de leur supérieur avant de commencer.",
+      "L'allocation chômage peut être maintenue en partie sous certaines conditions."
+    ]
+  },
+  "germany": {
+    "register": [
+      "Vous déclarez une activité commerciale (Gewerbe) au moment où vous la commencez, même si vous l'exercez en plus d'un emploi."
+    ],
+    "where": [
+      "Vous vous inscrivez au bureau des activités commerciales (Gewerbeamt) de votre commune, et beaucoup de communes le proposent en ligne.",
+      "Dans un délai d'un mois, vous envoyez aussi en ligne un questionnaire fiscal à l'administration fiscale (Finanzamt)."
+    ],
+    "cost": [
+      "L'inscription coûte entre 20 et 60 euros (décembre 2026).",
+      "La chambre de commerce (IHK) ne demande normalement pas de cotisation aux entreprises d'une seule personne dont le bénéfice annuel ne dépasse pas 5 200 euros."
+    ],
+    "tax": [
+      "En 2026, l'impôt sur le revenu commence quand votre revenu imposable, toutes sources confondues, dépasse 12 348 euros.",
+      "Vous ne facturez pas de TVA si le chiffre d'affaires était de 25 000 euros au maximum l'année dernière et s'il est de 100 000 euros au maximum cette année.",
+      "Il vous faut un numéro de TVA (USt-IdNr.) si vous travaillez pour des entreprises d'autres pays de l'UE."
+    ],
+    "think": [
+      "Les fonctionnaires fédéraux ont besoin d'une autorisation avant de commencer presque toute activité secondaire rémunérée.",
+      "Si vous touchez l'allocation chômage, vous devez déclarer l'activité au plus tard le premier jour et rester en dessous de 15 heures par semaine.",
+      "Un titre de séjour pour études ne couvre que le travail salarié. Un travail indépendant demande donc une autorisation supplémentaire."
+    ]
+  },
+  "greece": {
+    "register": [
+      "Vous déclarez le début de votre activité à l'administration fiscale (ΑΑΔΕ) avant votre première affaire.",
+      "Vous vous inscrivez aussi au registre du commerce (Γ.Ε.ΜΗ.) si au moins un de vos codes d'activité est commercial."
+    ],
+    "where": [
+      "Les citoyens de l'UE majeurs qui vivent en Grèce peuvent faire les deux démarches en ligne sur gov.gr.",
+      "Il vous faut vos identifiants Taxisnet, mais aucun document.",
+      "Toutes les autres personnes passent par l'administration fiscale et le registre du commerce."
+    ],
+    "cost": [
+      "Créer une entreprise individuelle sur gov.gr ne coûte rien.",
+      "Le registre du commerce demande ensuite à une entreprise individuelle 30 euros de frais par an."
+    ],
+    "tax": [
+      "Le bénéfice de l'entreprise s'ajoute à votre salaire et est imposé selon le même barème.",
+      "La loi suppose un bénéfice annuel minimum, même si votre bénéfice réel est plus bas.",
+      "Vous pouvez choisir la franchise de TVA pour les petites entreprises si vous débutez ou si vos ventes n'ont pas dépassé 10 000 euros l'année dernière.",
+      "Selon les règles de l'UE, il vous faut quand même un numéro de TVA pour vendre des services pour lesquels votre client à l'étranger est redevable de la TVA."
+    ],
+    "think": [
+      "Les cotisations d'un emploi peuvent être déduites de celles que vous devez en tant que nouvel indépendant.",
+      "Vous ne pouvez pas demander l'allocation chômage des salariés tant que vous êtes indépendant.",
+      "Si vous venez d'un pays hors UE, votre titre de séjour doit autoriser une activité commerciale."
+    ]
+  },
+  "hungary": {
+    "register": [
+      "Pour un travail régulier, dans un but lucratif et à vos propres risques, vous vous inscrivez comme entrepreneur individuel (egyéni vállalkozó).",
+      "Vous pouvez commencer le jour de votre inscription au registre.",
+      "Vous devez être majeur."
+    ],
+    "where": [
+      "Vous vous inscrivez auprès de l'administration fiscale (NAV), en ligne avec votre identifiant d'État (ügyfélkapu) ou sur place dans un bureau d'accueil.",
+      "Vous vous inscrivez aussi à votre chambre de commerce régionale dans les 5 jours ouvrables."
+    ],
+    "cost": [
+      "L'inscription comme entrepreneur individuel est gratuite.",
+      "La cotisation annuelle à la chambre (kamarai hozzájárulás) est de 5 000 forints."
+    ],
+    "tax": [
+      "Avec l'imposition forfaitaire (átalányadózás), vous pouvez en général déduire 45 % des recettes à titre de frais, jusqu'à 38 736 000 forints de recettes en 2026.",
+      "Le seuil de TVA est de 20 millions de forints par an en 2026 et de 22 millions en 2027.",
+      "Même en dessous, il vous faut un numéro de TVA de l'UE (közösségi adószám) pour vendre des services à une entreprise d'un autre pays de l'UE."
+    ],
+    "think": [
+      "En plus d'un emploi d'au moins 36 heures par semaine, vous ne payez l'assurance sociale que sur le revenu que vous avez réellement.",
+      "En 2026, le petit impôt forfaitaire (kata) prend fin quand une entreprise vous paie, même une entreprise à l'étranger.",
+      "L'allocation chômage s'arrête normalement quand vous devenez entrepreneur individuel."
+    ]
+  },
+  "ireland": {
+    "register": [
+      "Vous devez vous inscrire comme indépendant auprès de Revenue, l'administration fiscale, si le revenu net de votre activité dépasse 5 000 euros.",
+      "Les salariés dont les revenus d'appoint sont plus bas les déclarent sur le Form 12."
+    ],
+    "where": [
+      "Vous vous inscrivez en ligne avec le Revenue Online Service (ROS), et il vous faut un numéro Personal Public Service (PPS).",
+      "Si vous utilisez un nom commercial, vous l'enregistrez auprès du Companies Registration Office dans un délai d'un mois."
+    ],
+    "cost": ["Un nom commercial coûte 20 euros en ligne ou 40 euros sur papier (décembre 2026)."],
+    "tax": [
+      "Sur votre bénéfice, vous payez l'impôt sur le revenu, l'assurance sociale (PRSI) et l'Universal Social Charge.",
+      "Vous devez vous inscrire à la TVA quand votre chiffre d'affaires en services dépasse 42 500 euros par an.",
+      "Pour travailler avec des entreprises d'autres pays de l'UE, vous demandez le statut de TVA « Intra-EU ».",
+      "Les règles de l'UE l'exigent si le client est redevable de la TVA sur votre service."
+    ],
+    "think": [
+      "À partir de 5 000 euros de revenus d'indépendant en 2026, vous payez au moins 650 euros d'assurance sociale (PRSI).",
+      "Les citoyens de l'Espace économique européen, de la Suisse et du Royaume-Uni n'ont pas besoin d'autorisation pour créer une entreprise.",
+      "Les étudiants d'autres pays qui ont l'autorisation « Stamp 2 » peuvent occuper un emploi salarié occasionnel, avec un nombre d'heures limité."
+    ]
+  },
+  "italy": {
+    "register": [
+      "Si vous présentez régulièrement des clients (procacciatore d'affari), vous vous inscrivez au registre des entreprises (Registro delle Imprese).",
+      "Si vous ne le faites que de temps en temps, vous ne pouvez pas vous y inscrire.",
+      "Une promotion permanente relève des règles particulières des agents commerciaux."
+    ],
+    "where": [
+      "Un seul formulaire en ligne (Comunicazione Unica) au registre des entreprises couvre aussi votre numéro de TVA (partita IVA) et l'assurance sociale (INPS).",
+      "Vous devez déclarer le début dans les 30 jours."
+    ],
+    "cost": [
+      "À Rome, l'inscription coûte 18 euros de frais et 17,50 euros de droit de timbre.",
+      "La cotisation annuelle à la chambre est de 53 euros en 2026 pour une petite entreprise individuelle."
+    ],
+    "tax": [
+      "Avec des recettes allant jusqu'à 85 000 euros par an, vous pouvez utiliser le régime forfaitaire (regime forfetario).",
+      "L'impôt est de 15 % sur une partie de vos recettes, et de 5 % pendant cinq ans pour certaines nouvelles entreprises.",
+      "Vous ne pouvez pas l'utiliser en 2026 si votre salaire de 2025 a dépassé 35 000 euros, sauf si cet emploi a pris fin.",
+      "Le seuil de TVA est le même, mais les services à des entreprises d'autres pays de l'UE demandent une inscription sur la liste VIES."
+    ],
+    "think": [
+      "En règle générale, les agents publics ne peuvent pas exercer d'activité commerciale.",
+      "Si l'activité est votre travail habituel et principal, vous devez vous affilier à la caisse des commerçants de l'INPS.",
+      "Avec l'allocation chômage (NASpI), vous déclarez vos revenus prévus à l'INPS dans un délai d'un mois.",
+      "Les citoyens de pays hors UE ont besoin d'un titre de séjour qui autorise le travail indépendant."
+    ]
+  },
+  "latvia": {
+    "register": [
+      "Vous devez déclarer votre activité économique (saimnieciskā darbība) à l'administration fiscale avant de commencer.",
+      "Certaines activités ne sont pas ouvertes aux personnes inscrites uniquement à cet endroit.",
+      "Les agents commerciaux, par exemple, doivent figurer au registre des entreprises (Uzņēmumu reģistrs)."
+    ],
+    "where": [
+      "Vous vous inscrivez en ligne dans le système EDS de l'administration fiscale, ou sur place dans un centre d'accueil.",
+      "L'administration fiscale vous inscrit dans les trois jours ouvrables."
+    ],
+    "cost": ["En 2026, l'inscription auprès de l'administration fiscale est gratuite."],
+    "tax": [
+      "En 2026, vous payez 25,5 % d'impôt sur le revenu sur un bénéfice allant jusqu'à 105 300 euros.",
+      "L'autre voie est l'impôt des micro-entreprises, de 25 % du chiffre d'affaires, mais pas avec une inscription normale à la TVA.",
+      "Vous devez vous inscrire à la TVA quand vos ventes sur 12 mois dépassent 50 000 euros.",
+      "Avant de vendre un service à une entreprise d'un autre pays de l'UE, vous devez vous inscrire à la TVA, quel que soit le montant de vos ventes."
+    ],
+    "think": [
+      "Avec l'impôt général sur le revenu, vous payez aussi vous-même l'assurance sociale.",
+      "En 2026, elle est de 10 % de votre revenu en dessous de 780 euros par mois, et nettement plus élevée à partir de 780 euros.",
+      "Vous ne pouvez pas obtenir le statut de chômeur pour un mois où vous avez des revenus de votre activité."
+    ]
+  },
+  "lithuania": {
+    "register": [
+      "Vous devez informer l'administration fiscale (VMI) au moins un jour ouvrable avant de commencer une activité individuelle (individuali veikla).",
+      "Cela veut dire que vous travaillez de façon indépendante et répétée, et que vous voulez gagner de l'argent.",
+      "Une affaire isolée sans caractère commercial ne compte pas."
+    ],
+    "where": [
+      "Vous envoyez la demande en ligne sur l'espace personnel du VMI (VMI Savitarna), par téléphone, ou dans un bureau sur rendez-vous.",
+      "L'attestation (pažyma) est prête en cinq jours ouvrables."
+    ],
+    "cost": [],
+    "tax": [
+      "En 2026, l'impôt sur le revenu est en pratique de 5 % sur un bénéfice annuel allant jusqu'à 20 000 euros, puis il monte jusqu'à 20 %.",
+      "Vous pouvez déduire vos frais réels, ou simplement 30 % de vos recettes.",
+      "Vous devez vous inscrire à la TVA quand vos ventes en Lituanie dépassent 45 000 euros pendant cette année civile ou la précédente.",
+      "Des services fournis dans un autre pays de l'UE peuvent aussi entraîner cette obligation, quel que soit le montant de vos ventes."
+    ],
+    "think": [
+      "Vous payez aussi l'assurance sociale et l'assurance maladie sur ces revenus.",
+      "Sans emploi ni assurance de l'État, vous payez l'assurance maladie chaque mois, soit 80,48 euros en 2026.",
+      "Si vous ne venez pas d'un pays de l'UE ou de l'AELE, il vous faut un titre de séjour lituanien valable pour vous inscrire."
+    ]
+  },
+  "luxembourg": {
+    "register": [
+      "Avant de commencer presque toute activité économique régulière, il vous faut une autorisation d'établissement."
+    ],
+    "where": [
+      "Vous faites la demande en ligne sur MyGuichet.lu avec un certificat LuxTrust, ou sur rendez-vous à la House of Entrepreneurship.",
+      "L'administration décide en général dans les trois mois qui suivent la réception du dossier complet.",
+      "Ensuite, vous vous inscrivez auprès du centre de sécurité sociale (CCSS) et, si nécessaire, à la TVA."
+    ],
+    "cost": ["Le droit de timbre pour l'autorisation est de 50 euros (décembre 2026)."],
+    "tax": [
+      "Les salariés doivent déposer une déclaration d'impôt quand leurs revenus d'appoint dépassent 600 euros nets par an.",
+      "Vous ne facturez pas de TVA tant que votre chiffre d'affaires annuel ne dépasse pas 50 000 euros.",
+      "Vous devez quand même vous inscrire à la TVA avant de vendre un service à une entreprise d'un autre pays de l'UE."
+    ],
+    "think": [
+      "Si vous gagnez au maximum un tiers du salaire minimum annuel, vous pouvez demander à être dispensé de cotisations sociales.",
+      "L'activité dispensée ne vous donne alors aucune couverture maladie, accident ou retraite.",
+      "Si vous touchez l'indemnité de chômage, vous devez déclarer tous les revenus d'un travail rémunéré, même occasionnel.",
+      "Les citoyens de pays hors UE ont d'abord besoin d'un titre de séjour pour travailleur indépendant."
+    ]
+  },
+  "malta": {
+    "register": [
+      "Vous vous inscrivez comme indépendant auprès de Jobsplus, et vous vous inscrivez à la TVA.",
+      "La page officielle n'indique pas de montant minimum."
+    ],
+    "where": [
+      "Vous vous inscrivez avec le formulaire en ligne de Business 1st, ou vous vous rendez à son bureau.",
+      "Vous apportez une carte d'identité ou un passeport valable, ainsi que vos numéros de sécurité sociale et d'impôt si vous les connaissez.",
+      "Pour les citoyens maltais, le numéro de carte d'identité sert de numéro fiscal."
+    ],
+    "cost": [],
+    "tax": [
+      "Le seuil de TVA pour les petites entreprises est de 35 000 euros par an (inscription selon l'article 11).",
+      "En dessous, vous devez aussi vous inscrire selon l'article 12 avant de vendre des services à des entreprises d'autres pays de l'UE.",
+      "Il existe des règles fiscales particulières pour un travail à temps partiel en plus d'un emploi à temps plein, jusqu'à 12 000 euros par an."
+    ],
+    "think": [
+      "Ces règles fiscales particulières couvrent aussi les retraités et les étudiants à temps plein, et elles exigent une inscription auprès de Jobsplus.",
+      "Si votre propre activité rapporte plus de 910 euros par an, la loi sur la sécurité sociale vous classe comme « self-occupied ».",
+      "Les personnes « self-occupied » paient des cotisations « Class Two », sauf si une exemption s'applique.",
+      "Les citoyens de pays hors UE ont besoin d'une licence de travail (employment licence), qui n'est accordée que dans des cas exceptionnels."
+    ]
+  },
+  "netherlands": {
+    "register": [
+      "Vous devez vous inscrire si vous travaillez de façon indépendante, si vous en tirez un revenu et si vous servez régulièrement d'autres personnes que votre famille et vos amis.",
+      "Vous vous inscrivez au plus tard une semaine après le début."
+    ],
+    "where": [
+      "Vous remplissez le formulaire en ligne de la chambre de commerce (KVK), puis vous vous rendez dans un de ses bureaux avec votre pièce d'identité.",
+      "La KVK transmet vos données à l'administration fiscale (Belastingdienst), qui vous écrit dans un délai d'environ deux semaines."
+    ],
+    "cost": ["Vous payez 85,15 euros une seule fois (2026)."],
+    "tax": [
+      "Si l'administration fiscale vous considère comme entrepreneur, vous déclarez votre bénéfice à l'impôt sur le revenu avant le 1er mai.",
+      "Avec le régime des petites entreprises (KOR), vous ne facturez pas de TVA jusqu'à un chiffre d'affaires de 20 000 euros par an.",
+      "Avec des clients étrangers, vous pouvez quand même devoir déposer une déclaration de TVA ponctuelle.",
+      "Les règles de l'UE exigent aussi un numéro de TVA si votre client professionnel dans un autre pays de l'UE est redevable de la TVA sur votre service."
+    ],
+    "think": [
+      "Vous payez aussi sur votre bénéfice une cotisation d'assurance maladie calculée selon le revenu (Zvw).",
+      "Avec l'allocation chômage (WW), vous déclarez chaque mois toutes les heures consacrées à votre entreprise, et elles peuvent réduire votre allocation."
+    ]
+  },
+  "poland": {
+    "register": [
+      "Une petite activité peut rester non déclarée (działalność nierejestrowana) jusqu'à 10 813,50 zlotys de recettes par trimestre en 2026.",
+      "Si vous dépassez cette limite, vous déclarez une entreprise dans les 7 jours.",
+      "Vous ne devez pas non plus avoir exercé d'activité d'entreprise au cours des 60 derniers mois."
+    ],
+    "where": [
+      "Vous vous inscrivez au registre des entreprises CEIDG, uniquement en ligne, sur Biznes.gov.pl.",
+      "Vous signez avec une signature électronique, par exemple un profil de confiance (profil zaufany).",
+      "Votre inscription apparaît au plus tard le jour ouvrable suivant."
+    ],
+    "cost": ["L'inscription au CEIDG est gratuite."],
+    "tax": [
+      "Une entreprise inscrite peut choisir un impôt forfaitaire sur les recettes (ryczałt), sans déduire de frais, jusqu'à 2 millions d'euros par an.",
+      "Le seuil de TVA pour les petites entreprises est de 240 000 zlotys par an en 2026.",
+      "Avant de vendre des services à une entreprise d'un autre pays de l'UE, il vous faut un numéro de TVA de l'UE (VAT UE).",
+      "Cela ne met pas fin à votre exonération de TVA."
+    ],
+    "think": [
+      "Si votre emploi vous rapporte au moins le salaire minimum, vous n'avez pas à payer l'assurance sociale (ZUS) pour une entreprise inscrite.",
+      "Vous payez normalement l'assurance maladie pour les deux.",
+      "Un travail sous contrat de prestation de services met fin au statut de chômeur, même si votre activité n'est pas déclarée.",
+      "Pour les étrangers, le droit à une activité non déclarée est limité."
+    ]
+  },
+  "portugal": {
+    "register": [
+      "Vous déclarez une activité à l'administration fiscale (abrir atividade nas Finanças) avant de commencer, même en plus d'un emploi.",
+      "Seul un travail unique et isolé (ato isolado) en est dispensé."
+    ],
+    "where": [
+      "Vous vous inscrivez en ligne sur le Portal das Finanças, ou sur place dans un bureau des impôts.",
+      "Vous indiquez votre code d'activité, vos ventes prévues et votre compte bancaire.",
+      "L'administration fiscale informe la sécurité sociale (Segurança Social) à votre place."
+    ],
+    "cost": ["Les indépendants doivent avoir une assurance contre les accidents du travail."],
+    "tax": [
+      "Jusqu'à 200 000 euros par an, le régime simplifié (regime simplificado) n'impose qu'un pourcentage de vos recettes.",
+      "Le seuil de TVA pour les petites entreprises est de 15 000 euros par an en 2026.",
+      "Même en dessous, les services à des entreprises d'autres pays de l'UE demandent un numéro de TVA et une déclaration spéciale (declaração recapitulativa)."
+    ],
+    "think": [
+      "Pendant les 12 premiers mois, vous n'avez pas à payer de cotisations sociales.",
+      "En 2026, vous pouvez rester exempté si vous avez un emploi dans une autre entreprise qui vous paie au moins 537,13 euros par mois.",
+      "Pour cela, votre revenu d'indépendant pris en compte doit être inférieur à 2 148,52 euros par mois en moyenne.",
+      "Les citoyens de pays hors UE ont besoin d'un visa ou d'un titre de séjour pour travail indépendant."
+    ]
+  },
+  "romania": {
+    "register": [
+      "Vous devez vous inscrire avant de commencer, par exemple comme personne physique autorisée (persoană fizică autorizată, PFA).",
+      "Cela vaut pour une activité durable, occasionnelle ou temporaire."
+    ],
+    "where": [
+      "Vous faites la demande à l'office du registre du commerce (oficiul registrului comerțului), au guichet, par la poste ou en ligne.",
+      "En ligne, il vous faut une signature électronique qualifiée.",
+      "Le certificat arrive dans les 3 jours ouvrables."
+    ],
+    "cost": ["Selon la loi, le registre du commerce ne prend pas de frais pour cette inscription."],
+    "tax": [
+      "Vous payez 10 % d'impôt sur votre revenu net annuel.",
+      "Pour certaines activités, un revenu forfaitaire (normă de venit) peut servir de base si les recettes de l'année dernière n'ont pas dépassé 25 000 euros.",
+      "Le seuil de TVA est de 395 000 lei par an.",
+      "Même en dessous, vous vous inscrivez en général à la TVA avant de travailler pour une entreprise d'un autre pays de l'UE."
+    ],
+    "think": [
+      "Vous pouvez avoir une PFA et être salarié en même temps.",
+      "En 2026, vous payez au moins 2 430 lei de cotisation santé sur un revenu net, sauf si votre salaire était assez élevé.",
+      "L'allocation chômage s'arrête si votre revenu mensuel d'activité dépasse la valeur de référence (indicator social de referință)."
+    ]
+  },
+  "slovakia": {
+    "register": [
+      "Un travail durable, à votre compte, en votre propre nom et dans un but lucratif est une activité déclarée (živnosť).",
+      "Vous devez avoir 18 ans pour créer une telle activité."
+    ],
+    "where": [
+      "Vous faites la déclaration à l'office des licences (živnostenský úrad), sur papier ou en ligne sur slovensko.sk.",
+      "En ligne, il vous faut une signature électronique qualifiée.",
+      "L'office vous remet le certificat dans les 3 jours ouvrables."
+    ],
+    "cost": [
+      "En décembre 2026, une activité libre (voľná živnosť) ne coûte rien en ligne et 7 euros sur papier."
+    ],
+    "tax": [
+      "Sans inscription à la TVA, vous pouvez déduire 60 % de vos recettes à titre de frais, jusqu'à 20 000 euros par an.",
+      "En 2026, le taux d'imposition est de 15 % pour des revenus d'activité allant jusqu'à 100 000 euros.",
+      "Le seuil de TVA est de 50 000 euros de chiffre d'affaires par année civile.",
+      "Même en dessous, vous vous inscrivez en général à la TVA avant de vendre un service à une entreprise d'un autre pays de l'UE."
+    ],
+    "think": [
+      "Pour les nouveaux indépendants, l'assurance sociale commence environ six mois après le début.",
+      "Vous payez alors d'abord 131,34 euros par mois (139,61 euros en 2027).",
+      "C'est aussi le cas en plus d'un emploi.",
+      "Un travail indépendant met fin à votre inscription comme demandeur d'emploi."
+    ]
+  },
+  "slovenia": {
+    "register": [
+      "Une personne qui exerce une activité à son compte est un entrepreneur individuel (samostojni podjetnik, s.p.).",
+      "Vous ne pouvez commencer qu'une fois inscrit au registre des entreprises (Poslovni register Slovenije)."
+    ],
+    "where": [
+      "Vous vous inscrivez en ligne sur le portail SPOT avec un certificat numérique, ou dans un bureau SPOT.",
+      "Dans les 8 jours qui suivent l'inscription, vous envoyez vos données à l'administration fiscale (FURS) et vous vous inscrivez à l'assurance sociale."
+    ],
+    "cost": [
+      "L'inscription est gratuite.",
+      "En plus d'un emploi à temps plein, vous payez des cotisations forfaitaires d'environ 113 euros par mois (à partir d'avril 2026)."
+    ],
+    "tax": [
+      "Vous pouvez utiliser les frais forfaitaires (normirani odhodki) si vos recettes d'activité ont été en moyenne de 50 000 euros au maximum sur les deux dernières années.",
+      "En plus d'un emploi, ils sont de 80 % des recettes jusqu'à 12 500 euros, puis de 40 % jusqu'à 30 000 euros.",
+      "Le seuil de TVA est de 60 000 euros de chiffre d'affaires par an.",
+      "Même en dessous, il vous faut en général un numéro de TVA avant de vendre des services à une entreprise d'un autre pays de l'UE."
+    ],
+    "think": [
+      "En plus d'un emploi à temps plein, votre assurance sociale principale reste liée à l'emploi (popoldanski s.p.).",
+      "Si vous devenez indépendant, vous sortez du registre des chômeurs.",
+      "Les citoyens de pays hors de l'UE, de l'Espace économique européen et de la Suisse ont besoin d'une autorisation."
+    ]
+  },
+  "spain": {
+    "register": [
+      "Avant de commencer une activité, vous vous inscrivez auprès de l'administration fiscale (Agencia Tributaria).",
+      "Si vous travaillez régulièrement à votre compte, vous vous inscrivez aussi comme indépendant (autónomo) à la sécurité sociale, même avec un emploi."
+    ],
+    "where": [
+      "Pour l'administration fiscale, vous envoyez le formulaire 036 en ligne ou vous le déposez.",
+      "Pour la sécurité sociale, vous utilisez le portail Importass.",
+      "Vous vous y inscrivez le jour où vous commencez, ou jusqu'à 60 jours avant."
+    ],
+    "cost": [
+      "Si vous vous inscrivez comme indépendant pour la première fois, les cotisations peuvent être de 80 euros par mois pendant 12 mois."
+    ],
+    "tax": [
+      "Avec un chiffre d'affaires allant jusqu'à 600 000 euros par an, vous pouvez calculer votre bénéfice de façon simplifiée (estimación directa simplificada).",
+      "L'Espagne n'a pas de franchise de TVA pour les petites entreprises.",
+      "Pour vendre des services à des entreprises d'autres pays de l'UE, il vous faut un numéro de TVA (NIF-IVA) du registre ROI."
+    ],
+    "think": [
+      "Avec un emploi et une activité indépendante en même temps, vous pouvez récupérer 50 % des cotisations payées en trop pour les risques communs.",
+      "Les agents publics ont besoin d'une autorisation officielle (compatibilidad) avant de commencer une activité privée.",
+      "Si vous touchez l'allocation chômage, demandez dans les 15 jours qui suivent le début si vous pouvez la garder.",
+      "Les citoyens de pays hors UE ont besoin d'une autorisation de travail et de séjour."
+    ]
+  },
+  "sweden": {
+    "register": [
+      "Vous exercez une activité d'entreprise (näringsverksamhet) si vous travaillez de façon indépendante, régulière et dans un but lucratif.",
+      "Quelques missions isolées ne comptent pas comme une entreprise.",
+      "Un entrepreneur individuel devrait normalement être agréé pour l'impôt F (F-skatt)."
+    ],
+    "where": [
+      "Vous vous inscrivez auprès de l'administration fiscale (Skatteverket) sur verksamt.se. Il vous faut une identité électronique.",
+      "Si vous avez aussi un emploi, vous pouvez demander l'impôt FA (FA-skatt), qui couvre les deux."
+    ],
+    "cost": ["En 2026, la demande d'impôt F et l'inscription à la TVA ne coûtent rien."],
+    "tax": [
+      "Vous payez sur le bénéfice l'impôt sur le revenu et vos propres charges sociales (egenavgifter). Au taux plein, ces charges sont de 28,97 % en 2026.",
+      "Jusqu'à 120 000 couronnes de ventes par année civile, vous n'êtes en général pas obligé de vous inscrire à la TVA.",
+      "Vous devez vous inscrire si vous vendez des services à d'autres pays de l'UE et devez les déclarer (periodisk sammanställning)."
+    ],
+    "think": [
+      "Les chefs d'entreprise ne touchent normalement pas d'allocation chômage. Une exception est la petite entreprise que vous avez exercée pendant au moins six mois en plus d'un emploi.",
+      "Le bénéfice d'une entreprise compte comme revenu pour l'aide aux études (CSN).",
+      "Avec un permis de travail, vous pouvez avoir une entreprise en plus de votre emploi, mais l'emploi doit rester la raison principale de votre séjour."
+    ]
+  }
+}

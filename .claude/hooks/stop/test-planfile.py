@@ -3,7 +3,7 @@
 
     python3 .claude/hooks/stop/test-planfile.py
 
-Run by `.claude/hooks/test-hooks.sh` beside the other stop-hook selftests. That wiring is not optional and not discovered: the suite runs an EXPLICIT list, and its own comment records that omitting a block once meant "WITHOUT THIS BLOCK THOSE CONTROLS RAN NOWHERE".
+Run by `.claude/rediacc_hooks/tests/test_hooks_delegates.py` beside the other stop-hook selftests, which discovers every `test-*.py` under the hook trees (its TAILED discovery), so a counted control file is wired by existing.
 
 EVERY CASE HERE IS A PAIR, for the reason the sibling control file states: a check with only positive cases will happily flag the whole tree, and a matcher that returns None for everything produces output indistinguishable from a real finding. So each "this must be reported" is followed by a "this must be SILENT" built from the same fixture with one thing changed.
 
@@ -669,7 +669,7 @@ control(
     "",
 )
 
-# --------------------------------------------------------------------------- 8b. ONE PLAN PER PR (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC6). On the loop, plan-adopted and plan-tasks read only the PR's plan set; the hook-level fire and control cases live in .claude/rediacc_hooks/tests/test_wl_pr_scope_stop.py, and this pins the filter's place: after plan_rows, before both consumers.
+# --------------------------------------------------------------------------- 8b. THE LIVE PLAN SET (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC6, widened by operator ruling #48709b8c to every Promoted plan). On the loop, plan-adopted and plan-tasks read only the live plan set; the hook-level fire and control cases live in .claude/rediacc_hooks/tests/test_wl_pr_scope_stop.py, and this pins the filter's place: after plan_rows, before both consumers.
 _checks_src = (pathlib.Path(__file__).resolve().parent / "wl_checks.py").read_text(encoding="utf-8")
 _filter = '_pf_rows = [r for r in _pf_rows if r["rel"] in _loop_plans]'
 truthy("SC6: the plan-row filter to the PR's plan set is in wl_checks", _filter in _checks_src)

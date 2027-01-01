@@ -1,3 +1,5 @@
+import { LOCALE_FLAGS, LOCALE_HREFLANGS, LOCALE_NAMES, LOCALE_OG } from '@rediacc/locales';
+import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { LANGUAGES, type Language } from './types';
 
 export const SUPPORTED_LANGUAGES = LANGUAGES;
@@ -9,10 +11,20 @@ export const DEFAULT_LANGUAGE: Language = 'en';
  * e.g., "/es/docs/ref" => "es"
  */
 export function getLanguageFromPath(pathname: string): Language {
-  const regex = /^\/([a-z]{2})(?:\/|$)/;
-  const match = regex.exec(pathname);
-  const lang = match?.[1] as Language | undefined;
+  const lang = pathname.split('/')[1];
   return isSupportedLanguage(lang) ? lang : DEFAULT_LANGUAGE;
+}
+
+/**
+ * The language a page was written in, which every island of it renders. The address says it too, but the error page
+ * stands at an address of any language and is English; an extension that translates pages may set a language we have not.
+ */
+export function languageOfPage({
+  documentElement,
+  location,
+}: Pick<Document, 'documentElement' | 'location'>): Language {
+  const { lang } = documentElement;
+  return isSupportedLanguage(lang) ? lang : getLanguageFromPath(location.pathname);
 }
 
 /**
@@ -28,56 +40,28 @@ function isSupportedLanguage(lang: string | undefined): lang is Language {
  * e.g., "/es/blog/post" => "/blog/post"
  */
 export function getPathWithoutLanguage(pathname: string): string {
-  const regex = /^\/([a-z]{2})(.*)$/;
-  const match = regex.exec(pathname);
-  if (match) {
-    return match[2] || '/';
-  }
-  return pathname;
+  const lang = pathname.split('/')[1];
+  return isSupportedLanguage(lang) ? pathname.slice(lang.length + 1) || '/' : pathname;
+}
+
+/** The English address of a page of ours, in another language; every other address as it is. */
+export function inLanguage(url: string, lang: Language): string {
+  const english = `${WK_SITE_ORIGIN}/${DEFAULT_LANGUAGE}/`;
+  return url.startsWith(english) ? `${WK_SITE_ORIGIN}/${lang}/${url.slice(english.length)}` : url;
 }
 
 /**
  * Get language name for display
  */
 export function getLanguageName(lang: Language): string {
-  const names: Record<Language, string> = {
-    en: 'English',
-    de: 'Deutsch',
-    es: 'Español',
-    fr: 'Français',
-    ja: '日本語',
-    ar: 'العربية',
-    ru: 'Русский',
-    tr: 'Türkçe',
-    zh: '中文',
-    et: 'Eesti',
-    ko: '한국어',
-    pt: 'Português',
-    it: 'Italiano',
-  };
-  return names[lang];
+  return LOCALE_NAMES[lang];
 }
 
 /**
  * Get language flag emoji (optional but nice)
  */
 export function getLanguageFlag(lang: Language): string {
-  const flags: Record<Language, string> = {
-    en: '🇬🇧',
-    de: '🇩🇪',
-    es: '🇪🇸',
-    fr: '🇫🇷',
-    ja: '🇯🇵',
-    ar: '🇸🇦',
-    ru: '🇷🇺',
-    tr: '🇹🇷',
-    zh: '🇨🇳',
-    et: '🇪🇪',
-    ko: '🇰🇷',
-    pt: '🇵🇹',
-    it: '🇮🇹',
-  };
-  return flags[lang];
+  return LOCALE_FLAGS[lang];
 }
 
 /**
@@ -94,22 +78,7 @@ export function getLanguagePaths() {
  * Get locale string for Open Graph and hreflang
  */
 export function getLocale(lang: Language): string {
-  const locales: Record<Language, string> = {
-    en: 'en_US',
-    de: 'de_DE',
-    es: 'es_ES',
-    fr: 'fr_FR',
-    ja: 'ja_JP',
-    ar: 'ar_SA',
-    ru: 'ru_RU',
-    tr: 'tr_TR',
-    zh: 'zh_CN',
-    et: 'et_EE',
-    ko: 'ko_KR',
-    pt: 'pt_PT',
-    it: 'it_IT',
-  };
-  return locales[lang];
+  return LOCALE_OG[lang];
 }
 
 /**
@@ -117,20 +86,5 @@ export function getLocale(lang: Language): string {
  * Uses hyphens (de-DE) not underscores (de_DE).
  */
 export function getHreflang(lang: Language): string {
-  const hreflangs: Record<Language, string> = {
-    en: 'en',
-    de: 'de-DE',
-    es: 'es-ES',
-    fr: 'fr-FR',
-    ja: 'ja-JP',
-    ar: 'ar',
-    ru: 'ru-RU',
-    tr: 'tr-TR',
-    zh: 'zh-CN',
-    et: 'et-EE',
-    ko: 'ko-KR',
-    pt: 'pt-PT',
-    it: 'it-IT',
-  };
-  return hreflangs[lang];
+  return LOCALE_HREFLANGS[lang];
 }

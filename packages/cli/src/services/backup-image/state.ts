@@ -369,6 +369,8 @@ export class ImageLockError extends Error {
 }
 
 function defaultIsPidAlive(pid: number): boolean {
+  // kill(0, 0) and kill(-1, 0) signal a whole group and succeed.
+  if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
     return true;

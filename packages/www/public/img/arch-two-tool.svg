@@ -18,7 +18,7 @@
   </defs>
 
   <rect x="30" y="35" width="290" height="305" rx="10" fill="#e0e0e0" opacity="0.3"/>
-  <text x="175" y="58" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1a1a1a">Your Workstation</text>
+  <text x="175" y="58" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1a1a1a">Workstation</text>
 
   <g transform="translate(80,90)" filter="url(#shadow)">
     <rect x="0" y="0" width="190" height="120" rx="10" fill="#f5f5f5" stroke="#3d3d3d" stroke-width="3"/>
@@ -35,7 +35,7 @@
   <text x="175" y="251" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#556b2f">macOS | Linux | Windows</text>
 
   <rect x="480" y="35" width="290" height="305" rx="10" fill="#e0e0e0" opacity="0.3"/>
-  <text x="625" y="58" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1a1a1a">Remote Server</text>
+  <text x="625" y="58" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1a1a1a">Server</text>
 
   <g transform="translate(540,85)" filter="url(#shadow)">
     <rect width="170" height="205" rx="10" fill="url(#serverGrad)" stroke="#3d3d3d" stroke-width="2"/>
@@ -49,16 +49,16 @@
     <circle cx="28" cy="127" r="4" fill="#556b2f"/>
 
     <rect x="20" y="150" width="130" height="40" rx="6" fill="rgba(85,107,47,0.15)" stroke="#556b2f" stroke-width="1.5"/>
-    <text x="85" y="174" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">renet (Go binary)</text>
+    <text x="85" y="174" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">Rediacc agent</text>
   </g>
 
   <g font-family="Arial, sans-serif" font-size="11" fill="#1a1a1a">
     <circle cx="540" cy="315" r="2.4" fill="#556b2f"/>
-    <text x="550" y="319">LUKS encryption</text>
+    <text x="550" y="319">Encrypted repos</text>
     <circle cx="540" cy="333" r="2.4" fill="#556b2f"/>
-    <text x="550" y="337">Docker daemon</text>
+    <text x="550" y="337">Docker per repo</text>
     <circle cx="665" cy="315" r="2.4" fill="#556b2f"/>
-    <text x="675" y="319">Rediaccfile exec</text>
+    <text x="675" y="319">Rediaccfile runs</text>
     <circle cx="665" cy="333" r="2.4" fill="#556b2f"/>
     <text x="675" y="337">Traefik proxy</text>
   </g>
@@ -68,10 +68,10 @@
   <rect x="372" y="178" width="56" height="20" rx="10" fill="rgba(85,107,47,0.15)" stroke="#556b2f" stroke-width="1"/>
   <text x="400" y="192" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="#556b2f" font-weight="bold">SSH</text>
   <text x="400" y="160" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="#1a1a1a">Commands →</text>
-  <text x="400" y="225" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="#1a1a1a">← stdout/stderr</text>
+  <text x="400" y="225" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="#1a1a1a">← Results</text>
 
   <rect x="20" y="375" width="760" height="44" rx="22" fill="#556b2f" filter="url(#shadow)"/>
-  <text x="400" y="403" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#ffffff">CLI Orchestrates Over SSH — No Manual Server Access Needed</text>
+  <text x="400" y="403" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#ffffff">CLI Orchestrates Over SSH, No Manual Server Access Needed</text>
 
   <circle cx="40" cy="430" r="16" fill="#e0e0e0" opacity="0.35"/>
   <circle cx="72" cy="440" r="10" fill="#556b2f" opacity="0.12"/>

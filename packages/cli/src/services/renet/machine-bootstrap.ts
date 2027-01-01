@@ -13,9 +13,10 @@ import { CliExitError } from '../../utils/cli-exit-error.js';
 import { scanHostKeys } from '../../utils/host-keys.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
+import { programText } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
 import { writeStdout } from '../core/request-context.js';
-import { createQuietStderrPump } from '../executor/output-lines.js';
+import { createQuietStderrPump } from '../executor/stderr-pump.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from './renet-execution.js';
 
@@ -26,14 +27,22 @@ export { scanHostKeys };
 export async function waitForSSH(ip: string, port: number, timeoutMs = 120_000): Promise<void> {
   const start = Date.now();
   const interval = 5_000;
+  let lastReason = 'no scan attempted';
 
   while (Date.now() - start < timeoutMs) {
-    // scanHostKeys returns '' rather than throwing on any failure, so an empty result, not an exception, is the "not up yet" signal.
-    if (scanHostKeys(ip, port)) return;
+    // A host key read means sshd is answering; a rejection is the "not up yet" signal and its reason is kept for the final error.
+    try {
+      await scanHostKeys(ip, port);
+      return;
+    } catch (error) {
+      lastReason = error instanceof Error ? error.message : String(error);
+    }
     await sleep(interval);
   }
 
-  throw new Error(`SSH not reachable at ${ip}:${port} after ${timeoutMs / 1000}s`);
+  throw new Error(
+    `SSH not reachable at ${ip}:${port} after ${timeoutMs / 1000}s (last scan: ${lastReason})`
+  );
 }
 
 /**
@@ -54,7 +63,7 @@ export async function bootstrapMachine(
     updatedConfig,
     machine,
     sshPrivateKey,
-    { debug: options.debug, explicitSetup: true }
+    { debug: options.debug, explicitSetup: true, machineName }
   );
 
   const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
@@ -67,9 +76,10 @@ export async function bootstrapMachine(
     const cmd = `sudo ${shellQuote(remoteRenetPath)} setup --auto --datastore ${shellQuote(datastorePath)} --datastore-size ${shellQuote(datastoreSize)}`;
     // renet's setup narrates itself at info level, and those lines are 121+ columns. Withhold them and replay only if setup actually failed, so the terminal (and the tutorial recording) shows the steps, not the logrus.
     const stderrPump = createQuietStderrPump({ echoAll: options.debug });
+    const clean = programText();
     const exitCode = await lease.sftp.execStreaming(cmd, {
       onStdout: (data) => {
-        if (options.debug) writeStdout(data);
+        if (options.debug) writeStdout(clean(data));
       },
       onStderr: (data) => stderrPump.write(String(data)),
     });

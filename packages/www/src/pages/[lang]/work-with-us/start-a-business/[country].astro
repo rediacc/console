@@ -1,0 +1,117 @@
+---
+/** One country of the guide: the notice, then the same five points for every country. */
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../../components/Breadcrumb.astro';
+import Sentences from '../../../../components/Sentences.astro';
+import PartnerCountries from '../../../../components/availability/PartnerCountries.astro';
+import GuideNotice from '../../../../components/guide/GuideNotice.astro';
+import { careersHref } from '../../../../config/careers';
+import { resellerFormOn, resellerHref } from '../../../../config/reseller-switch';
+import { createTranslator } from '../../../../i18n/utils';
+import type { Language } from '../../../../i18n/types';
+import {
+  guideCountryName,
+  guideCountryStaticPaths,
+  guideHref,
+  guidePage,
+  isGuideWritten,
+  POINTS,
+} from '../../../../utils/business-guide';
+import '../../../../components/careers/careers.css';
+import '../../../../components/guide/guide.css';
+
+export const getStaticPaths = () => guideCountryStaticPaths();
+
+const { lang, country: slug } = Astro.params as { lang: Language; country: string };
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.businessGuide';
+const page = guidePage(lang, slug);
+const textLang = isGuideWritten(lang) ? undefined : 'en';
+const textDir = textLang && 'ltr';
+const country = guideCountryName(lang, page.code);
+const titles = {
+  register: t(`${ns}.points.register`),
+  where: t(`${ns}.points.where`),
+  cost: t(`${ns}.points.cost`),
+  tax: t(`${ns}.points.tax`),
+  think: t(`${ns}.points.think`),
+};
+const everywhere = ta(`${ns}.country.everywhere`);
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('pages.workWithUs.breadcrumb'), url: careersHref(lang) },
+  { name: t(`${ns}.breadcrumb`), url: guideHref(lang) },
+  { name: country, url: guideHref(lang, slug) },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.country.title`, { country })}
+  description={t(`${ns}.country.metaDescription`, { country })}
+  ogType="article"
+>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <h1>{t(`${ns}.country.title`, { country })}</h1>
+        <PartnerCountries lang={lang} nameProgram />
+      </div>
+    </header>
+    <div class="cw-section">
+      <div class="container bg-body">
+        {textLang && (
+          <p role="note">
+            <Sentences text={t('pages.docs.fallbackNotice.message')} lang={lang} />
+          </p>
+        )}
+        <GuideNotice lang={lang} checked={page.checked} offices={page.offices} />
+        {
+          POINTS.map((name) => {
+            const point = page.points[name];
+            return (
+              <section class="bg-point" id={name}>
+                <h2>{titles[name]}</h2>
+                {point.text.length > 0 && <p lang={textLang} dir={textDir}>{point.text.join(' ')}</p>}
+                {!point.confirmed && <p class="bg-unconfirmed">{t(`${ns}.country.unconfirmed`)}</p>}
+                {point.links.length > 0 && (
+                  <ul class="bg-links" role="list">
+                    {point.links.map((link) => (
+                      <li>
+                        {t(`${ns}.country.source`)}{' '}
+                        <a href={link.url} rel="noopener">
+                          <bdi>{link.name}</bdi>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {name === 'think' && (
+                  <>
+                    <h3>{t(`${ns}.country.everywhereTitle`)}</h3>
+                    <ul class="bg-general">
+                      {everywhere.map((line) => (
+                        <li>{line}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </section>
+            );
+          })
+        }
+        {
+          resellerFormOn() && (
+            <p>
+              <a href={resellerHref(lang, page.code)}>{t(`${ns}.country.reseller`)}</a>
+            </p>
+          )
+        }
+        <p><a href={guideHref(lang)}>{t(`${ns}.country.all`)}</a></p>
+        <p><a href={`/${lang}/contact`}>{t(`${ns}.country.wrong`)}</a></p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,124 @@
+{
+  "regime": "dora",
+  "template": "annex-i",
+  "version": "2025/302 of 2025-02-20",
+  "url": "https://eur-lex.europa.eu/eli/reg_impl/2025/302/oj",
+  "retrievedAt": "2026-12-14",
+  "fields": {
+    "incident.reference": {
+      "ref": "2.1",
+      "label": "Incident reference code assigned by the financial entity",
+      "basis": "observed"
+    },
+    "detection.detectedAt": {
+      "ref": "2.2",
+      "label": "Date and time of detection of the major ICT-related incident",
+      "basis": "inferred"
+    },
+    "assessment.decidedAt": {
+      "ref": "2.3",
+      "label": "Date and time of classification of the ICT-related incident as major",
+      "basis": "observed"
+    },
+    "timeline.summary": {
+      "ref": "2.4",
+      "label": "Description of the major ICT-related incident",
+      "basis": "inferred"
+    },
+    "detection.discoveryChannel": {
+      "ref": "2.7",
+      "label": "Discovery of the major ICT-related incident",
+      "basis": "inferred"
+    },
+    "steps.restoreInWindow": {
+      "ref": "2.9",
+      "label": "Activation of business continuity plan, if activated",
+      "basis": "inferred"
+    },
+    "submission.authorityRef": {
+      "ref": "3.1",
+      "label": "Incident reference code provided by the competent authority",
+      "basis": "observed"
+    },
+    "incident.windowFrom": {
+      "ref": "3.2",
+      "label": "Date and time of occurrence of the major ICT-related incident",
+      "basis": "inferred"
+    },
+    "incident.recoveredAt": {
+      "ref": "3.3",
+      "label": "Date and time when services, activities or operations have been recovered",
+      "basis": "inferred"
+    },
+    "incident.duration": {
+      "ref": "3.15",
+      "label": "Duration of the major ICT-related incident",
+      "basis": "inferred"
+    },
+    "dataImpact.confidentiality.thresholds": {
+      "ref": "3.20",
+      "label": "Materiality thresholds for the classification criterion ‘Data losses’",
+      "basis": "inferred"
+    },
+    "dataImpact.confidentiality.description": {
+      "ref": "3.21",
+      "label": "Description of the data losses",
+      "basis": "inferred"
+    },
+    "detector.incidentType": {
+      "ref": "3.23",
+      "label": "Type of the major ICT-related incident",
+      "basis": "inferred"
+    },
+    "techniques.categories": {
+      "ref": "3.25",
+      "label": "Threats and techniques used by the threat actor",
+      "basis": "inferred"
+    },
+    "techniques.attackIds": {
+      "ref": "3.26",
+      "label": "Other types of techniques",
+      "basis": "inferred"
+    },
+    "scope.assetKinds": {
+      "ref": "3.28",
+      "label": "Affected infrastructure components supporting business processes",
+      "basis": "inferred"
+    },
+    "scope.assets": {
+      "ref": "3.29",
+      "label": "Information about affected infrastructure components supporting business processes",
+      "basis": "observed"
+    },
+    "steps.temporaryActionKinds": {
+      "ref": "3.33",
+      "label": "Temporary actions/measures taken or planned to be taken to recover from the incident",
+      "basis": "observed"
+    },
+    "steps.temporaryActions": {
+      "ref": "3.34",
+      "label": "Description of any temporary actions and measures taken or planned to be taken to recover from the incident",
+      "basis": "observed"
+    },
+    "iocs.indicators": {
+      "ref": "3.35",
+      "label": "Indicators of compromise",
+      "basis": "observed"
+    },
+    "rootCause.category": {
+      "ref": "4.1",
+      "label": "High-level classification of root causes of the incident",
+      "basis": "inferred"
+    },
+    "steps.rootCauseAddressedAt": {
+      "ref": "4.7",
+      "label": "Date and time when the incident root cause was addressed",
+      "basis": "inferred"
+    },
+    "incident.resolvedAt": {
+      "ref": "4.8",
+      "label": "Date and time when the incident was resolved",
+      "basis": "inferred"
+    }
+  }
+}

@@ -11,7 +11,7 @@ two the SAME answer:
 
 THE FLOOR FILE IS RESET BETWEEN THE TWO SIDES. The twin MUTATES it on an advance, so running the port afterwards against the twin's output would compare an advance to a no-op and call it a divergence. `run_both` restores the input state before the second side, and asserts the two sides left identical bytes behind -- which is the only place the write itself is observable.
 
-BOTH DEFECTS ARE PINNED. `test_defect_a_failed_aws_probe_is_reported_as_an_empty_bucket` drives an `aws` that exits 255 and asserts the twin says "no cli sentinels on R2" and exits 0; `test_defect_the_floor_file_is_written_before_git_runs` drives a failing `git` and asserts the tree is left modified. Reproduced because the acceptance rule for this wave is agreement with the live
+A FAILED PROBE IS AN ERROR. `test_a_failed_aws_probe_ends_the_run_and_leaves_the_floor` drives an `aws` that exits 255 and asserts exit 1 with aws's stderr and the floor kept; `test_a_genuinely_empty_bucket_is_still_the_no_op` is its control; `test_defect_the_floor_file_is_written_before_git_runs` drives a failing `git` and asserts the tree is left modified. Reproduced because the acceptance rule for this wave is agreement with the live
 twin; if either is repaired, the test goes red and names the port that must follow.
 """
 
@@ -376,29 +376,30 @@ def test_a_non_sentinel_key_under_the_prefix_is_ignored(tmp_path: pathlib.Path) 
     _assert_no_git(calls)
 
 
-def test_defect_a_failed_aws_probe_is_reported_as_an_empty_bucket(
+def test_a_failed_aws_probe_ends_the_run_and_leaves_the_floor(
     tmp_path: pathlib.Path,
 ) -> None:
-    """THE VACUITY DEFECT, PINNED. `rsv_list_sentinels` sends aws's stderr to
-    /dev/null and wraps its pipeline in `{ ... } || true`, so an expired
-    credential, a DNS fault and a genuinely scrubbed bucket all produce
-
-        ::notice::no cli sentinels on R2; skipping ratchet advance
-
-    and exit 0 -- on the script whose entire reason for existing is to defend a high-water mark against a scrub. Reproduced because agreement with the live twin is the deliverable; repaired, this test goes red and names the port that must follow.
-    """
-    old, new, old_calls, new_calls, floor = run_both(
+    """A failed listing (aws exits 255) used to print `no cli sentinels on R2; skipping ratchet advance` and exit 0, which read an outage as a scrub. It now exits 1 with aws's own stderr, and the floor file keeps its value."""
+    proc, _calls, floor = run_new(
         tmp_path,
         "v1.2.21\n",
         FAKE_AWS_RC="255",
         FAKE_AWS_ERR="Unable to locate credentials\n",
     )
-    assert old.returncode == 0, "the twin now fails on an unreachable bucket"
-    assert old.stdout == "::notice::no cli sentinels on R2; skipping ratchet advance\n"
-    assert old.stderr == "", "the twin now surfaces aws's own diagnostic"
+    assert proc.returncode == 1
+    assert "Unable to locate credentials" in proc.stderr, "aws's own words were not surfaced"
+    assert "the floor file is untouched" in proc.stderr
+    assert "skipping ratchet advance" not in proc.stdout
     assert floor == "v1.2.21\n"
-    assert port.PROBE_FAILURE_READS_AS_EMPTY_BUCKET
-    _assert_agree(old, new, "aws-fails", old_calls, new_calls)
+
+
+def test_a_genuinely_empty_bucket_is_still_the_no_op(tmp_path: pathlib.Path) -> None:
+    """The control for the test above: aws succeeds with no sentinel keys, which is the real no-op, exit 0, floor untouched."""
+    proc, _calls, floor = run_new(tmp_path, "v1.2.21\n", FAKE_AWS_OUT="")
+    assert proc.returncode == 0
+    assert proc.stdout == "::notice::no cli sentinels on R2; skipping ratchet advance\n"
+    assert proc.stderr == ""
+    assert floor == "v1.2.21\n"
 
 
 def test_a_git_that_would_refuse_everything_is_never_asked(tmp_path: pathlib.Path) -> None:

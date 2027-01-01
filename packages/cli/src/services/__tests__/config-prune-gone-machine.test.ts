@@ -86,6 +86,38 @@ describe('config prune: references to a machine no longer in the config', () => 
     expect(disk().state?.repos?.shop.latest.pushState).toEqual({ hostinger: PUSH });
   });
 
+  it('keeps the names of base copies that a dropped push record had', async () => {
+    const gone = { ...PUSH, verifiedBase: 'b-gone' };
+    const push = { hostinger: { ...PUSH, verifiedBase: 'b-here' }, 'obs-lab': gone };
+    const { state } = disk();
+    if (state?.repos) state.repos.shop.latest.pushState = push;
+    await applyConfigPrune({});
+    expect(disk().leftCopies?.pushBases).toEqual({
+      'b-gone': {
+        ...{ repository: 'shop:latest', guid: '33333333-3333-4333-8333-333333333333' },
+        ...{ machines: ['hostinger', 'obs-lab'], since: expect.any(String) },
+      },
+    });
+  });
+
+  it('keeps the names of base copies of an app that it archives, and of a record without an entry', async () => {
+    const { state } = disk();
+    const push = (verifiedBase: string) => ({ hostinger: { ...PUSH, verifiedBase } });
+    if (state?.repos) {
+      state.repos.obsram.latest.pushState = push('b-archived');
+      state.repos.lost = { latest: { pushState: push('b-lost') } };
+    }
+    const analysis = await applyConfigPrune({ goneMachineRepos: true });
+    expect(analysis.orphanStateRepos).toEqual(['lost']);
+    expect(disk().leftCopies?.pushBases).toMatchObject({
+      'b-archived': {
+        ...{ repository: 'obsram:latest', guid: '11111111-1111-4111-8111-111111111111' },
+        machines: ['obs-lab', 'hostinger'],
+      },
+      'b-lost': { repository: 'lost:latest', machines: ['hostinger'] },
+    });
+  });
+
   it('archives every tag of a gone-machine repo with --gone-machine-repos, credentials kept', async () => {
     const analysis = await applyConfigPrune({ goneMachineRepos: true });
 
@@ -132,9 +164,11 @@ describe('config prune: references to a machine no longer in the config', () => 
         name: 'old',
         tag: 'latest',
         repositoryGuid: '99999999-9999-4999-8999-999999999999',
+        credential: 'held',
         deletedAt: '2020-01-01T00:00:00.000Z',
       } as never,
     ];
+    cfg.resources!.repositories!.shop.tags.latest.credential = 'held';
     h.disk = cfg;
 
     const analysis = await applyConfigPrune({ goneMachineRepos: true, archivesOnly: true });

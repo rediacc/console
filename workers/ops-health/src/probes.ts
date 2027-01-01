@@ -437,6 +437,8 @@ const PROBERS: Record<string, Prober> = {
   https: (target, deps) => probeHttp(target, deps, '/', (status) => status < 400),
   'health-endpoint': (target, deps) =>
     probeHttp(target, deps, '/health', (status) => status === 200),
+  'session-gate': (target, deps) =>
+    probeHttp(target, deps, '/account/api/v1/portal/me', (status) => status === 401),
   'dnsbl-over-DoH': probeDnsbl,
 };
 

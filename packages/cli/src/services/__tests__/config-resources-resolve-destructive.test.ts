@@ -104,7 +104,12 @@ describe('configService.resolveDestructiveTarget (issue #495)', { timeout: 30000
 
   it('refuses bare ref that resolves to a fork of a grand in the config (the #495 core case)', async () => {
     mockRepos = {
-      'app:latest': { repositoryGuid: 'g-fork', tag: 'latest', grandGuid: 'g-grand' },
+      'app:latest': {
+        repositoryGuid: 'g-fork',
+        tag: 'latest',
+        grandGuid: 'g-grand',
+        parentGuid: 'g-grand',
+      },
       'shop:latest': { repositoryGuid: 'g-grand', tag: 'latest' },
     };
     const { configService } = await import('../config/config-resources.js');
@@ -115,6 +120,15 @@ describe('configService.resolveDestructiveTarget (issue #495)', { timeout: 30000
     expect(msg).not.toMatch(/multiple repositories/);
     expect(msg).toContain('a fork of the grand registered as "shop:latest"');
     expect(msg).toContain('app:latest');
+  });
+
+  it('takes a restored app under latest by its bare name, also beside the app it came from', async () => {
+    mockRepos = {
+      'app:latest': { repositoryGuid: 'g-restored', tag: 'latest', grandGuid: 'g-grand' },
+      'shop:latest': { repositoryGuid: 'g-grand', tag: 'latest' },
+    };
+    const { configService } = await import('../config/config-resources.js');
+    expect((await configService.resolveDestructiveTarget('app')).key).toBe('app:latest');
   });
 
   // #62605df1: `backup restore` registers <name>:latest with a fresh GUID and the lineage as grandGuid, so the record looks like a fork whose grand is nowhere in the config. `repo delete <name>@<m> -y` refused it as "ambiguous ... multiple repositories" listing ONE candidate.

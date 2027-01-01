@@ -1,0 +1,92 @@
+name: Rule Registry Semantic Check
+
+# The weekly ADVISORY check of scripts/ops/rule-registry-semantic.ts: for each
+# licensing rule of packages/shared/src/subscription/rule-registry.ts, does each
+# of the 12 translations of each registered key say the same rule as its English?
+# check-rule-registry (the blocking gate) holds the figures; this reads the
+# sentences. It never fails a PR: it has no pull_request trigger, and the script
+# exits 0 whatever the verdicts are (1 is a crash). The report goes to the step
+# summary; verdicts are cached by the translation ledgers' hashes in the Actions
+# cache, so only a changed string is judged again.
+#
+# DRY RUN until the operator admits the job. A live run calls the messages API
+# with ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN (model WK_CLAUDE_HAIKU_MODEL), and a job
+# that receives an AI provider secret must be named in OPERATIONAL of
+# .ci/rediacc_ci/tests/test_no_ai_provider_secrets_in_ci.py (a decision, ruling
+# C42). To go live: add ("ops-rule-registry-semantic.yml", "judge") there, fetch
+# ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN in the Bitwarden step below, export it to the
+# judge step, give the job `issues: write`, and run the script with
+# `--live --issue`.
+
+on:
+  schedule:
+    - cron: '23 4 * * 1' # Mondays 04:23 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: rule-registry-semantic
+  cancel-in-progress: false
+
+jobs:
+  judge:
+    name: Rule registry semantic check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch secrets from Bitwarden
+        # LIVE: read by the app-token step below (the private/account checkout).
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: readonly
+          repositories: console,account
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
+
+      # The portal and email catalogs live in private/account; without them the
+      # report names those surfaces as not read.
+      - name: Initialize account submodule
+        run: git submodule update --init --depth 1 private/account
+
+      - id: setup
+        uses: ./.github/actions/setup-workspace
+
+      - name: Restore the verdict cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/rule-registry-semantic.json
+          key: rule-registry-semantic-${{ github.run_id }}
+          restore-keys: rule-registry-semantic-
+
+      - name: Judge the translations (dry run)
+        shell: bash
+        run: |
+          npx tsx scripts/ops/rule-registry-semantic.ts --md-out rule-semantic.md --json-out rule-semantic.json
+          cat rule-semantic.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the verdict cache
+        if: ${{ !cancelled() && hashFiles('.cache/rule-registry-semantic.json') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/rule-registry-semantic.json
+          key: rule-registry-semantic-${{ github.run_id }}

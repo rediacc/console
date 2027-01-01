@@ -1,0 +1,72 @@
+{
+  "command": "backup strategy remove",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "check-bindings",
+      "titleKey": "console.animations.cmd.backup-strategy-remove.steps.check-bindings.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "remove-strategy",
+      "titleKey": "console.animations.cmd.backup-strategy-remove.steps.remove-strategy.title",
+      "detailKey": "console.animations.cmd.backup-strategy-remove.steps.remove-strategy.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "drop-replication",
+      "titleKey": "console.animations.cmd.backup-strategy-remove.steps.drop-replication.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "strategy": {
+      "from": "args",
+      "path": "strategy",
+      "required": true
+    },
+    "destination": {
+      "from": "args",
+      "path": "--destination"
+    },
+    "unbind": {
+      "from": "args",
+      "path": "--unbind"
+    },
+    "boundMachines": {
+      "from": "config",
+      "path": "machines.*.backupStrategies",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-strategy-remove.badge.removed",
+      "summaryKey": "console.animations.cmd.backup-strategy-remove.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-strategy-remove.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-local removal plus replication-rule deletion on the account server; no step events from any backend.",
+    "Existing snapshots and the units already deployed on machines are not touched; a bound strategy is refused unless --unbind is given, with no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-strategy.ts:461",
+      "packages/cli/src/commands/backup-strategy.ts:465",
+      "packages/cli/src/commands/backup-strategy.ts:472",
+      "packages/cli/src/commands/backup-strategy.ts:473"
+    ]
+  }
+}

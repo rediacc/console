@@ -95,6 +95,16 @@ def record_epic(me, epic_id, title, covers, order=None, plan=None, uncovers=None
 
 
 def load_epics():
+    """`_load_epics()`, parsed once per run while the ledger and its journal twin stand (`wl_core.run_memo`): one stop asked 164 times, once per plan. Each caller gets its own records."""
+    path = epics_path()
+    got = C.memoized(
+        ("epics", str(path), C.file_sig(path), C.file_sig(S.journal_twin(path) or path)),
+        _load_epics,
+    )
+    return {eid: dict(rec) for eid, rec in got.items()}
+
+
+def _load_epics():
     """{epic_id: record}, later lines winning, ordered by `order` then first-seen.
 
     A torn or malformed line is SKIPPED, never fatal: the same rule the event reader follows, because a crash mid-append must not make the whole file unreadable.

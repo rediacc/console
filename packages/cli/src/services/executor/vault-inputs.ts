@@ -3,6 +3,7 @@
  * known hosts, and every repository's credential and vault entry.
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -21,6 +22,9 @@ interface LoadedRepoEntry {
   name: string;
   networkId?: number;
   grandGuid?: string;
+  parentGuid?: string;
+  lineage?: 'original' | 'fork';
+  tag?: string;
   secretFiles?: { name: string; value: string }[];
 }
 
@@ -38,9 +42,21 @@ function buildLoadedRepoEntry(name: string, config: RepositoryConfig): LoadedRep
     name,
     networkId: config.networkId,
     ...(config.grandGuid ? { grandGuid: config.grandGuid } : {}),
+    ...(config.parentGuid ? { parentGuid: config.parentGuid } : {}),
+    ...(config.lineage ? { lineage: config.lineage } : {}),
+    ...(config.tag ? { tag: config.tag } : {}),
     ...(secretFiles.length > 0 ? { secretFiles } : {}),
   };
 }
+
+const typed = new AsyncLocalStorage<Readonly<Record<string, string>>>();
+
+/** Run something with the password that a person has just typed for the repository `guid`. It is kept in memory alone. */
+export const withPassword = <T>(
+  guid: string,
+  password: string,
+  run: () => Promise<T>
+): Promise<T> => typed.run({ ...typed.getStore(), [guid]: password }, run);
 
 export async function loadContextRepositories(): Promise<{
   credentials: Record<string, string> | undefined;
@@ -57,8 +73,24 @@ export async function loadContextRepositories(): Promise<{
       }
       configs[r.name] = buildLoadedRepoEntry(r.name, r.config);
     }
-    return { credentials, configs };
+    return { credentials: { ...credentials, ...typed.getStore() }, configs };
   } catch {
     return { credentials: undefined, configs: undefined };
   }
+}
+
+/**
+ * The config key a bare name was judged by (services/policy/target.ts), for a family of several repositories. The vault
+ * is built from it, so that the repository that runs is the one the policy saw.
+ */
+export function judgedKeyOf(
+  params: Record<string, unknown>,
+  configs: Record<string, LoadedRepoEntry> | undefined
+): Promise<string | undefined> {
+  const ref = params.repository;
+  if (typeof ref !== 'string' || ref === '' || ref in (configs ?? {})) {
+    return Promise.resolve(undefined);
+  }
+  const family = Object.keys(configs ?? {}).filter((key) => key.split(':')[0] === ref);
+  return family.length > 1 ? configService.getRepositoryKey(ref) : Promise.resolve(undefined);
 }

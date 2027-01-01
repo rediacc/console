@@ -19,7 +19,7 @@
       "text": "Jetzt registrieren wir den Server bei der CLI, indem wir Namen, IP-Adresse und SSH-Benutzer angeben. Host-Schlüssel werden automatisch für vertrauenswürdigen Zugang gescannt.",
       "afterText": "Server registriert. Die Host-Keys wurden automatisch eingelesen.",
       "cardLabel": "Maschine Einrichten",
-      "prose": "Richte den Server ein. Dabei wird renet installiert und der verschlüsselte Datenspeicher erstellt."
+      "prose": "Richte den Server ein. Dabei wird der Rediacc-Agent installiert und der verschlüsselte Datenspeicher erstellt."
     },
     {
       "id": "tutorial-add-server-03",
@@ -50,7 +50,7 @@
     "intro": "Ersten Server Hinzufügen",
     "two-tool-architecture": "Wie Rediacc sich mit deinem Server verbindet",
     "cast-step-0": "Schritt 1: Server registrieren",
-    "cast-step-1": "Schritt 2: renet einrichten",
+    "cast-step-1": "Schritt 2: Den Rediacc-Agenten installieren",
     "cast-step-2": "Schritt 3: Konfigurationsdatei prüfen",
     "outro": "Weiter: Erstes Repository erstellen"
   }

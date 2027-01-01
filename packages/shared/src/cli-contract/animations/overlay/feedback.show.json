@@ -1,0 +1,49 @@
+{
+  "command": "feedback show",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "fetch-reports",
+      "titleKey": "console.animations.cmd.feedback-show.steps.fetch-reports.title",
+      "detailKey": "console.animations.cmd.feedback-show.steps.fetch-reports.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "id": {
+      "from": "args",
+      "path": "id",
+      "required": true
+    },
+    "report": {
+      "from": "output",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.feedback-show.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.feedback-show.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the command lists every report and matches the id by prefix on the client.",
+    "An unknown or ambiguous id has no error_code beyond the CliExitError text."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/feedback.ts:198",
+      "packages/cli/src/services/feedback/list.ts:44",
+      "packages/cli/src/services/feedback/list.ts:66"
+    ]
+  }
+}

@@ -12,7 +12,10 @@ vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch:
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn(), print: vi.fn() },
 }));
+// Which repository a bare name means: backup-ways-on.test.ts and backup-named.test.ts.
+vi.mock('../backup-named.js', () => ({ assertNamesTheApp: () => Promise.resolve() }));
 vi.mock('../../services/core/request-context.js', () => ({ setExitCode: vi.fn() }));
+vi.mock('../../services/config/short-name.js', () => ({ shortName: (name: string) => name }));
 vi.mock('../../services/backup/backup-runs-state.js', () => ({ recordBackupRun: vi.fn() }));
 vi.mock('../../utils/errors.js', () => ({
   ValidationError: class ValidationError extends Error {},
@@ -24,6 +27,8 @@ vi.mock('../../utils/errors.js', () => ({
 vi.mock('../../utils/repo-executor.js', () => ({ executeRepoFunction: mockExecute }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: vi.fn().mockResolvedValue({ repoKey: 'shop', machineName: 'm1' }),
+}));
+vi.mock('../../utils/repo-ref-local.js', () => ({
   resolveRepoRefLocal: vi.fn().mockResolvedValue({ repoKey: 'shop' }),
 }));
 vi.mock('../backup-storage-browse.js', () => ({
@@ -75,6 +80,23 @@ describe('backup snapshot prints the record renet emits', () => {
     });
   });
 
+  it.each([true, false])(
+    'names what the start after a cold backup has put aside, whether it was stored or not: %s',
+    async (success) => {
+      const old = { name: 'old', as: 'old-aside', at: '2026-12-28T01:02:03Z', bytes: 1 };
+      const stdout = JSON.stringify({ ...record, containersAside: [old] });
+      mockExecute.mockResolvedValue({ success, stdout, exitCode: success ? 0 : 1 });
+      await snapshot(['--cold']);
+      const warned = JSON.stringify(vi.mocked(outputService.warn).mock.calls);
+      expect(warned).toContain('containersAside.byBackup');
+      expect(warned).toContain('old-aside');
+      mockExecute.mockResolvedValue({ success: true, stdout: JSON.stringify(record) });
+      vi.mocked(outputService.warn).mockClear();
+      await snapshot(['--cold']);
+      expect(outputService.warn).not.toHaveBeenCalled();
+    }
+  );
+
   it('captures renet output', async () => {
     await snapshot();
     expect(mockExecute.mock.calls[0][4]).toMatchObject({ captureOutput: true });
@@ -114,12 +136,26 @@ describe('backup snapshot prints the record renet emits', () => {
     expect(outputService.print).toHaveBeenCalledWith(record, 'json');
   });
 
-  it('a missing record still exits 0 and prints nothing', async () => {
-    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout: '' });
-    await expect(snapshot()).resolves.toBeUndefined();
+  it.each([
+    ['nothing', ''],
+    ['no answer of a backup', '{"status":"stored"}\n'],
+    ['a stored backup without its id', '{"guid":"g1","status":"stored"}\n'],
+    ['a word that nobody knows', '{"guid":"g1","status":"fine"}\n'],
+  ])('output with %s is an error that names the list of the backups', async (_what, stdout) => {
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
+    const error: unknown = await snapshot().catch((e: unknown) => e);
+    expect(String(error)).toContain('commands.backup.snapshot.noAnswer');
+    expect(JSON.stringify(error)).toContain('rdc backup manifests shop');
     expect(outputService.print).not.toHaveBeenCalled();
     expect(outputService.info).not.toHaveBeenCalled();
-    expect(setExitCode).not.toHaveBeenCalled();
+  });
+
+  it('the record is read from its own line', async () => {
+    const stdout = `{"status":"one"}\n${JSON.stringify(record)}\n{"status":"two"}\n`;
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
+    state.format = 'json';
+    await snapshot();
+    expect(outputService.print).toHaveBeenCalledWith(record, 'json');
   });
 
   it('a quota refusal keeps exit 16 and prints no record', async () => {
@@ -128,4 +164,22 @@ describe('backup snapshot prints the record renet emits', () => {
     expect(setExitCode).toHaveBeenCalledWith(16);
     expect(outputService.info).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['healthy', {}, true, 'skippedHealthy'],
+    ['busy', {}, true, 'skippedBusy'],
+    ['busy', { overdue: true }, false, 'skippedOverdue'],
+    ['fault', {}, false, 'skippedFault'],
+  ])(
+    'says why nothing was backed up (%s %j), and no summary of 0 B',
+    async (skipKind, more, success, key) => {
+      const skipped = { guid: 'g1', status: 'skipped', reason: 'why', skipKind, ...more };
+      mockExecute.mockResolvedValue({ success, exitCode: 1, stdout: JSON.stringify(skipped) });
+      await snapshot(['--dry-run']);
+      expect(outputService.warn).toHaveBeenCalledWith(
+        `commands.backup.snapshot.${key} {"name":"shop","reason":"why"}`
+      );
+      expect(infoText()).not.toContain('summary');
+    }
+  );
 });

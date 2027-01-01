@@ -6,7 +6,7 @@
 All three arguments are required and have no default in code: the repo, its machine and the config name the operator's own infrastructure, which this public tree does not carry (ruling A).
 
 WHAT A RUN DOES, in order:
-  1. Reads the target file out of the live repo from this machine: `rdc --config <config> term connect <ref> -c 'cat -- <path>'`, falling back to `rdc repo sync download <ref> --remote-file <path>`. REDIACC_NO_PROVISION=1 is forced in the child, so a read never installs renet or restarts daemons as a side effect (F5). The Worker cannot read the file itself: backups are encrypted chunks and the repo key never leaves the machine (F20).
+  1. Reads the target file out of the live repo from this machine: `rdc --config <config> repo cat <ref> --remote-file <path>` (the agent policy refuses `term connect -c`), falling back to `rdc repo sync download <ref> --remote-file <path>`. REDIACC_NO_PROVISION=1 is forced in the child, so a read never installs renet or restarts daemons as a side effect (F5). The Worker cannot read the file itself: backups are encrypted chunks and the repo key never leaves the machine (F20).
   2. Validates it against the schema of D-record (the same rules as workers/ops-health/src/targets.ts). An invalid file exits 2 before anything is deployed.
   3. Computes what is deployed now from the Worker's own `/v1/status` (bearer OPS_HEALTH_READ_TOKEN): `targets_sha`, and the `deploy` block that carries the code sha and the salted secret digests a previous run set as vars. A host that does not resolve or connect, or a 404, means a first deploy; any other answer (a 401, a 5xx, a body that is not the status JSON) or a read that dies mid-body stops the run with the deployed state unknown.
   4. Plans the change set: the code (a sha over the Worker source, its wrangler.toml and lockfile, .ci/config/ops-health.json and regions.json), the OPS_HEALTH_TARGETS_SHA var, and each secret whose salted digest differs. An unchanged input plans zero changes and runs nothing.
@@ -67,6 +67,7 @@ CODE_INPUTS = (
     "workers/ops-health/wrangler.toml",
     "workers/ops-health/package-lock.json",
     ".ci/config/ops-health.json",
+    "packages/shared/src/ai-credits/provider-report.ts",
     "regions.json",
 )
 
@@ -271,6 +272,23 @@ def _is_json(text: str) -> bool:
     return True
 
 
+def failure_reason(proc: subprocess.CompletedProcess) -> str:
+    """Why an rdc call failed: the `errors[]` (`code: message`) of the JSON envelope on stdout, else the stderr tail (which is usually only the wrapper's startup noise)."""
+    try:
+        doc = json.loads(proc.stdout or "")
+    except (json.JSONDecodeError, TypeError):
+        doc = None
+    errors = doc.get("errors") if isinstance(doc, dict) else None
+    reasons = []
+    for err in errors if isinstance(errors, list) else ():
+        if isinstance(err, dict) and err.get("message"):
+            code = err.get("code")
+            reasons.append("%s: %s" % (code, err["message"]) if code else str(err["message"]))
+    if reasons:
+        return "; ".join(reasons)[-300:]
+    return (proc.stderr or "").strip()[-300:]
+
+
 def read_targets(
     root: pathlib.Path,
     ref: str,
@@ -279,7 +297,7 @@ def read_targets(
     run: Runner = _run,
     base_env: Mapping[str, str] | None = None,
 ) -> str:
-    """The target file's text, read through `rdc term connect`, falling back to `rdc repo sync download`."""
+    """The target file's text, read through `rdc repo cat`, falling back to `rdc repo sync download`."""
     rdc = str(root / "rdc.sh")
     env = rdc_env(os.environ if base_env is None else base_env)
     first = run(
@@ -287,11 +305,11 @@ def read_targets(
             rdc,
             "--config",
             config,
-            "term",
-            "connect",
+            "repo",
+            "cat",
             ref,
-            "-c",
-            "cat -- '%s'" % path.replace("'", "'\\''"),
+            "--remote-file",
+            path,
         ],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -325,14 +343,14 @@ def read_targets(
         if second.returncode == 0 and landed.is_file():
             return landed.read_text(encoding="utf-8")
     raise ReadFailedError(
-        "could not read %s from %s: term connect exited %d (%s); sync download exited %d (%s)"
+        "could not read %s from %s: repo cat exited %d (%s); sync download exited %d (%s)"
         % (
             path,
             ref,
             first.returncode,
-            first.stderr.strip()[-300:],
+            failure_reason(first),
             second.returncode,
-            second.stderr.strip()[-300:],
+            failure_reason(second),
         )
     )
 

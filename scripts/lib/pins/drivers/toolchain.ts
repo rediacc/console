@@ -20,10 +20,18 @@
  *                   read and dated by commit), and each versioned installer named by a full URL
  *                   in the site's `asset`, downloaded from awscli.amazonaws.com and hashed, since
  *                   AWS publishes no sha256 beside them.
+ *   android-repo    Google's repository2-3.xml for the Android command-line tools build and the build-tools
+ *                   version (toolchain:android-cmdline-tools, toolchain:android-build-tools), dated by the
+ *                   archive's Last-Modified; the command-line tools zip is named by a full URL in the site's
+ *                   `asset`, so it is downloaded and hashed.
  *   wrangler        the npm registry for the version in constants.sh.
  *   cli-tool:opentofu  GitHub releases for the version; every sha256 from the release SHA256SUMS
  *                   after its cosign keyless signature verified (scripts/pins/signed-release.ts),
  *                   which is recorded beside the pin, into the generated constants rdc ships.
+ *   cli-tool:msys2-*  packages.msys2.org for the version and build instant of each MSYS2 package
+ *                   `rdc tools install rsync` places on Windows (rsync and the runtime its
+ *                   rsync.exe imports), and each package archive downloaded from repo.msys2.org
+ *                   and hashed, into packages/cli/src/services/tools/msys2-rsync-pin.generated.ts.
  *
  * `toolchain:node` has a `none` source (the Node major is the operator's), and answers "not compared".
  */
@@ -50,13 +58,17 @@ import {
   planLeafSites,
   type Release,
 } from '../driver.js';
+import { computerLedger } from '../first-seen.js';
 import { idName, type PinEntry, type PinScope } from '../registry.js';
 import { pinnedNpm } from './npm.js';
-import { checkSites, digestFor, hashSites } from './toolchain-plan.js';
+import { ghcrImageReleases, hfFileReleases } from './toolchain-ai-sources.js';
+import { assetName, checkSites, digestFor, hashSites } from './toolchain-plan.js';
 import {
+  androidRepoVersions,
   byNewest,
   type Dated,
   githubReleases,
+  msys2Versions,
   newerThan,
   npmVersions,
   pypiVersions,
@@ -134,7 +146,9 @@ export function createToolchainDriver(
   up: Upstream,
   mutant: ToolchainMutant | null = null,
   /** Runs cosign for a pin whose checksums are signed (scripts/pins/signed-release.ts); a selftest passes a stand-in. */
-  cosign: CosignRunner = systemCosign()
+  cosign: CosignRunner = systemCosign(),
+  /** The clock first sight is recorded at; a selftest plants one. */
+  clock: () => number = Date.now
 ): PinDriver {
   async function goReleases(entry: PinEntry, current: string | null): Promise<Found[]> {
     const who = entry.name;
@@ -178,8 +192,19 @@ export function createToolchainDriver(
     if (s.type === 'go-dl') return goReleases(entry, current);
     if (s.type === 'npm-registry' && s.package) return bare(await npmVersions(up, s.package, who));
     if (s.type === 'pypi' && s.package) return bare(await pypiVersions(up, s.package, who));
+    if (s.type === 'msys2-repo' && s.package)
+      return bare(
+        await msys2Versions(up, s.package, who, {
+          ledger: computerLedger(),
+          nowMs: clock(),
+        })
+      );
+    if (s.type === 'android-repo' && s.package)
+      return bare(await androidRepoVersions(up, s.package, who, current));
     if (s.type === 'github-release' && s.repo)
       return githubReleases(up, s.repo, s.tagPrefix ?? '', who, current);
+    if (s.type === 'ghcr-image') return ghcrImageReleases(up, s, who, current);
+    if (s.type === 'hf-file') return hfFileReleases(up, s, who, current);
     if (s.type === 'none') throw new Error(s.reason ?? 'the registry names no source');
     throw new Error(`the toolchain driver cannot read a ${s.type} source`);
   }
@@ -187,9 +212,11 @@ export function createToolchainDriver(
   async function inspect(entry: PinEntry, ctx: DriverContext): Promise<Inspection> {
     const current = leafCurrent(entry, ctx);
     const all = await foundFor(entry, current);
+    // A Hugging Face revision is a commit sha, which has no order: the reader already answers only a revision that is not the pinned one.
+    const ordered = entry.source.type === 'hf-file' ? all : newerThan(byNewest(all), current);
     return {
       current,
-      releases: newerThan(byNewest(all), current).map(
+      releases: ordered.map(
         (r): Release => ({
           version: r.version,
           publishedMs: r.publishedMs,
@@ -275,9 +302,7 @@ export function createToolchainDriver(
         const digests = new Map(hit?.digests ?? []);
         if (signed) {
           const assets = [
-            ...new Set(
-              hashed.flatMap((s) => (s.asset ? [s.asset.replaceAll('{version}', to.version)] : []))
-            ),
+            ...new Set(hashed.flatMap((s) => (s.asset ? [assetName(s.asset, to.version)] : []))),
           ];
           const v = await verifySignedRelease(
             entry.id,
@@ -299,7 +324,7 @@ export function createToolchainDriver(
         // An asset named by a full URL (AWS's versioned aws CLI installers) has no published
         // digest anywhere, so it is downloaded and hashed; a release asset keeps the API digest.
         for (const site of hashed) {
-          const url = site.asset?.replaceAll('{version}', to.version);
+          const url = site.asset ? assetName(site.asset, to.version) : undefined;
           if (url?.startsWith('https://') && !digests.has(url)) {
             if (!up.sha256) throw new PlanRefused(`${entry.id}: this upstream cannot hash ${url}`);
             digests.set(url, await up.sha256(url, entry.name));
@@ -329,7 +354,14 @@ export function createToolchainDriver(
             ]
           : []),
       ];
-      return { entry, from: current, to, writes, steps: stepsFor(entry, to, ctx), changes };
+      return {
+        entry,
+        from: current,
+        to,
+        writes,
+        steps: stepsFor(entry, to, ctx),
+        changes,
+      };
     } catch (err) {
       throw refusal(err);
     }

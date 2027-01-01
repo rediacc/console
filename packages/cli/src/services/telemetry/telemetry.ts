@@ -1,9 +1,10 @@
 // CLI Telemetry Service (OTel → Tempo/Prometheus/Loki via Alloy).
 //
-// Credentials are fetched at runtime from the account server's `/telemetry/config` endpoint (unauthenticated), set via `setRuntimeOtlpCredentials()`, and used when constructing the OTel SDK exporter. No credentials are ever baked into the bundle.
+// Credentials are fetched at runtime from the account server (otlp-credentials.ts), set via `setRuntimeOtlpCredentials()`, and used when constructing the OTel SDK exporter. No credentials are ever baked into the bundle.
 //
-// Opt-out: `REDIACC_TELEMETRY_DISABLED=1` or any truthy `CI` env var.
-// Use `isTelemetryDisabled()` (exported below) to check the state before doing any telemetry-related work, fetching credentials, spawning renet
+// On a customer's device nothing is sent before its user said yes (telemetry-switch.ts). The only ID that leaves is the one of
+// the organization, and the statistics (metrics) carry no ID at all.
+// Use `isTelemetryDisabled()` (re-exported below) to check the state before doing any telemetry-related work, fetching credentials, spawning renet
 // with OTLP env vars, or constructing an exporter. All three should skip
 // when this returns true.
 
@@ -18,23 +19,25 @@ import {
 import { type PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { type NodeSDK } from '@opentelemetry/sdk-node';
 import { DEFAULTS, UPDATE_DEFAULTS } from '@rediacc/shared/config';
-import type { TelemetryConfig, UserContext } from '@rediacc/shared/telemetry';
-import {
-  anonymizeArgs,
-  anonymizeObject,
-  errorToAttributes,
-  generateSessionId,
-} from '@rediacc/shared/telemetry';
+import type { TelemetryConfig } from '@rediacc/shared/telemetry';
+import { anonymizeObject, errorToAttributes } from '@rediacc/shared/telemetry';
 
 import { isDevBuild } from '../../utils/platform.js';
 import { VERSION as CLI_VERSION } from '../../version.js';
 import { readAccountPointer } from '../account/account-pointer.js';
 import {
+  type CommandInputs,
+  cleanText,
+  telemetryArgs,
+  telemetryOptions,
+} from './command-span-inputs.js';
+import {
   startProfiling as startProfilingImpl,
   stopProfiling as stopProfilingImpl,
 } from './profiling.js';
 import { currentRequestTelemetry } from './request-telemetry.js';
-import { buildUserAttributes, flattenAttributes } from './telemetry-attrs.js';
+import { flattenAttributes } from './telemetry-attrs.js';
+import { deviceSwitchedOff, isTelemetryDisabled } from './telemetry-switch.js';
 
 /** `rediacc.proxy.route` for a span opened inside an executor request (PLAN-detached-jobs Design 13); empty outside one. */
 function routeAttribute(): Record<string, string> {
@@ -42,33 +45,20 @@ function routeAttribute(): Record<string, string> {
   return route ? { 'rediacc.proxy.route': route } : {};
 }
 
-/**
- * Pure env-var check for whether the user has opted out of telemetry.
- *
- * Callable before any service initialization, useful for gating
- * preAction work (credential fetch) and SSH env injection so we never
- * leak OTLP credentials to renet when the user has disabled telemetry
- * on their workstation.
- *
- * Disabled when:
- *   - `CI` env var is truthy (auto-disable in CI pipelines)
- *   - `REDIACC_TELEMETRY_DISABLED` is exactly `'1'` (explicit opt-out)
- */
-export function isTelemetryDisabled(): boolean {
-  return !!process.env.CI || process.env.REDIACC_TELEMETRY_DISABLED === '1';
-}
+export { isTelemetryDisabled } from './telemetry-switch.js';
 
 export interface TelemetryInitConfig extends Partial<TelemetryConfig> {
-  /** CLI-specific: telemetry enabled (default: true, opt-out) */
-  telemetryEnabled?: boolean;
   /** Reported as `rediacc.region` on the resource. Set by the container executor. */
   region?: string;
 }
 type CliTelemetryConfig = TelemetryInitConfig;
 
 interface CommandTrackingOptions {
-  args?: string[];
-  options?: Record<string, unknown>;
+  /**
+   * Reads the command's raw inputs. They are masked here before the span sees them, and read again when an
+   * error text is cleaned, because a dispatched command gets its secret values only after the span opened.
+   */
+  inputs?: () => CommandInputs;
   /**
    * Key of the span in the active set. Defaults to the command name, which is only
    * unique in a process that runs one command at a time; the executor passes a
@@ -76,6 +66,12 @@ interface CommandTrackingOptions {
    */
   spanKey?: string;
 }
+
+interface OpenInputs {
+  commandName: string;
+  read: () => CommandInputs;
+}
+
 class CliTelemetryService {
   private sdk: NodeSDK | null = null;
   private tracer: Tracer | null = null;
@@ -84,11 +80,13 @@ class CliTelemetryService {
   private isEnabled = true as boolean;
   private isInitialized = false as boolean;
   private profilingStarted = false as boolean;
-  private readonly sessionId: string;
-  private userContext: Partial<UserContext> = {};
+  /** The organization this device is signed in to; inside an executor request the request names it. */
+  private orgId: string | undefined;
   private readonly activeSpans: Map<string, Span> = new Map();
   /** Key of the command span this process opened without a request key (the CLI's one command). */
   private processSpanKey: string | undefined;
+  /** The inputs behind each open span, and those of the process's own command after it ended. */
+  private readonly spanInputs: Map<string, OpenInputs> = new Map();
   private pendingShutdown: Promise<void> | null = null;
   /**
    * OTLP basic-auth token (base64-encoded `user:pass`), set by
@@ -98,6 +96,8 @@ class CliTelemetryService {
    * stays disabled.
    */
   private authToken: string | null = null;
+  /** The same credentials as a pair, for the profiler. */
+  private credentials: { user: string; pass: string } | null = null;
 
   // Metrics instruments
   private commandCounter: ReturnType<
@@ -112,17 +112,6 @@ class CliTelemetryService {
     ReturnType<typeof metricsApi.getMeter>['createHistogram']
   > | null = null;
 
-  constructor() {
-    this.sessionId = generateSessionId();
-  }
-
-  private shouldDisable(config?: CliTelemetryConfig): boolean {
-    // Env-based opt-out (CI, REDIACC_TELEMETRY_DISABLED) is the single source of truth, see `isTelemetryDisabled()` at module scope. The in-memory `config.telemetryEnabled` override is an additional layer used by adapters that want to force-disable for a specific context.
-    if (isTelemetryDisabled()) return true;
-    if (config?.telemetryEnabled === false) return true;
-    return false;
-  }
-
   /**
    * Provide OTLP credentials fetched from the account server. Must be
    * called before `initialize()` so the OTel SDK exporter is constructed
@@ -130,11 +119,14 @@ class CliTelemetryService {
    * set credentials; subsequent `initialize()` calls will produce a
    * no-op collector (default-deny).
    */
-  setRuntimeOtlpCredentials(creds: { user: string; pass: string } | null): void {
+  setRuntimeOtlpCredentials(creds: { user: string; pass: string; orgId?: string } | null): void {
+    this.orgId = creds?.orgId;
     if (creds?.user && creds.pass) {
       this.authToken = Buffer.from(`${creds.user}:${creds.pass}`).toString('base64');
+      this.credentials = { user: creds.user, pass: creds.pass };
     } else {
       this.authToken = null;
+      this.credentials = null;
     }
   }
 
@@ -183,7 +175,7 @@ class CliTelemetryService {
       return;
     }
 
-    if (this.shouldDisable(config)) {
+    if (isTelemetryDisabled()) {
       this.isEnabled = false;
       this.isInitialized = true;
       return;
@@ -207,7 +199,6 @@ class CliTelemetryService {
         environment: config?.environment ?? this.detectEnvironment(),
         updateChannel: this.resolveUpdateChannel(),
         headers: this.getExporterHeaders(),
-        sessionId: this.sessionId,
         ...(config?.region ? { region: config.region } : {}),
       });
 
@@ -231,11 +222,16 @@ class CliTelemetryService {
     return this.isEnabled && this.sdk !== null;
   }
 
+  /** Whether a new span, event or error may be recorded now: a long-running process sees the switch go off too. */
+  private records(): boolean {
+    return this.isEnabled && !deviceSwitchedOff();
+  }
+
   startProfiling(commandName: string): void {
-    if (!this.isEnabled || this.profilingStarted) {
+    if (!this.isEnabled || this.profilingStarted || !this.credentials) {
       return;
     }
-    startProfilingImpl(commandName);
+    startProfilingImpl(commandName, this.credentials);
     this.profilingStarted = true;
   }
 
@@ -246,16 +242,8 @@ class CliTelemetryService {
     await stopProfilingImpl();
   }
 
-  setUserContext(context: Partial<UserContext>): void {
-    this.userContext = {
-      ...this.userContext,
-      ...context,
-      sessionId: this.sessionId,
-    };
-  }
-
   trackEvent(eventName: string, attributes?: Record<string, unknown>): void {
-    if (!this.isEnabled || !this.tracer) {
+    if (!this.tracer || !this.records()) {
       return;
     }
 
@@ -266,9 +254,8 @@ class CliTelemetryService {
       span.setAttributes({
         'event.name': eventName,
         'event.timestamp': Date.now(),
-        'session.id': this.sessionId,
-        ...this.getUserAttributes(),
-        ...this.flattenAttributes(safeAttributes),
+        ...this.organizationAttribute(),
+        ...this.cleanAttributes(safeAttributes),
       });
 
       span.setStatus({ code: SpanStatusCode.OK });
@@ -279,27 +266,29 @@ class CliTelemetryService {
   }
 
   startCommand(commandName: string, options?: CommandTrackingOptions): void {
-    if (!this.isEnabled || !this.tracer) {
+    if (!this.tracer || !this.records()) {
       return;
     }
 
     try {
       const span = this.tracer.startSpan(`cli.command.${commandName}`);
 
-      const safeArgs = options?.args ? anonymizeArgs(options.args) : [];
-      const safeOptions = options?.options ? anonymizeObject(options.options) : {};
+      const inputs = options?.inputs?.();
+      const safeArgs = telemetryArgs(inputs?.args ?? []);
+      const safeOptions = telemetryOptions(commandName, inputs?.options ?? {});
 
       span.setAttributes({
         'cli.command': commandName,
         'cli.args': JSON.stringify(safeArgs),
         'cli.options': JSON.stringify(safeOptions),
         'cli.version': CLI_VERSION,
-        'session.id': this.sessionId,
-        ...this.getUserAttributes(),
+        ...this.organizationAttribute(),
         ...routeAttribute(),
       });
 
-      this.activeSpans.set(options?.spanKey ?? commandName, span);
+      const key = options?.spanKey ?? commandName;
+      this.activeSpans.set(key, span);
+      if (options?.inputs) this.spanInputs.set(key, { commandName, read: options.inputs });
       if (options?.spanKey === undefined) this.processSpanKey = commandName;
 
       // Log command start
@@ -310,6 +299,27 @@ class CliTelemetryService {
     } catch {
       // Fail silently
     }
+  }
+
+  /** The key of the command now running: the request's own inside a served dispatch, else the process's one. */
+  private currentSpanKey(): string | undefined {
+    return currentRequestTelemetry()?.open?.spanKey ?? this.processSpanKey;
+  }
+
+  /** The cleaner for a text of the command under `key`: no secret, no address, nothing the user typed. */
+  private cleanerFor(key: string | undefined): (text: string) => string {
+    const open = key === undefined ? undefined : this.spanInputs.get(key);
+    return (text) => cleanText(text, open?.commandName, open?.read());
+  }
+
+  private cleanAttributes(obj: Record<string, unknown>): Record<string, string | number | boolean> {
+    const clean = this.cleanerFor(this.currentSpanKey());
+    return Object.fromEntries(
+      Object.entries(flattenAttributes(obj)).map(([key, value]) => [
+        key,
+        typeof value === 'string' ? clean(value) : value,
+      ])
+    );
   }
 
   /**
@@ -323,7 +333,7 @@ class CliTelemetryService {
     }
 
     try {
-      const key = currentRequestTelemetry()?.open?.spanKey ?? this.processSpanKey;
+      const key = this.currentSpanKey();
       if (key === undefined) {
         return;
       }
@@ -351,6 +361,15 @@ class CliTelemetryService {
     return attrs;
   }
 
+  private setOutcome(span: Span, error: string | undefined): void {
+    if (!error) {
+      span.setStatus({ code: SpanStatusCode.OK });
+      return;
+    }
+    span.setAttributes({ 'cli.error': error });
+    span.setStatus({ code: SpanStatusCode.ERROR, message: error });
+  }
+
   endCommand(
     commandName: string,
     result: { success: boolean; exitCode?: number; error?: string; duration?: number },
@@ -371,22 +390,15 @@ class CliTelemetryService {
         'cli.exit_code': result.exitCode ?? (result.success ? 0 : 1),
       });
 
-      if (result.error) {
-        span.setAttributes({ 'cli.error': result.error });
-        span.setStatus({ code: SpanStatusCode.ERROR, message: result.error });
-      } else {
-        span.setStatus({ code: SpanStatusCode.OK });
-      }
+      const error = result.error ? this.cleanerFor(spanKey)(result.error) : undefined;
+      this.setOutcome(span, error);
 
       span.end();
       this.activeSpans.delete(spanKey);
+      // An error can still surface after the process's own command ended, so its inputs stay.
+      if (spanKey !== this.processSpanKey) this.spanInputs.delete(spanKey);
 
-      // Record metrics
-      const attrs = { 'cli.command': commandName, 'cli.success': result.success };
-      this.commandCounter?.add(1, attrs);
-      if (result.duration !== undefined) {
-        this.commandDuration?.record(result.duration, attrs);
-      }
+      this.count(commandName, result);
 
       // Log command completion
       const severity = result.success ? SeverityNumber.INFO : SeverityNumber.ERROR;
@@ -394,7 +406,7 @@ class CliTelemetryService {
       this.emitLog(
         severity,
         `Command ${label}: ${commandName}`,
-        this.buildCommandLogAttrs(commandName, result)
+        this.buildCommandLogAttrs(commandName, { ...result, error })
       );
     } catch {
       // Fail silently
@@ -402,20 +414,19 @@ class CliTelemetryService {
   }
 
   trackError(error: unknown, context?: Record<string, unknown>): void {
-    if (!this.isEnabled || !this.tracer) {
+    if (!this.tracer || !this.records()) {
       return;
     }
 
     try {
       const span = this.tracer.startSpan('cli.error');
-      const errorAttrs = errorToAttributes(error);
-      const safeContext = context ? anonymizeObject(context) : {};
+      const errorAttrs = errorToAttributes(error, this.cleanerFor(this.currentSpanKey()));
+      const safeContext = this.cleanAttributes(context ? anonymizeObject(context) : {});
 
       span.setAttributes({
         ...errorAttrs,
-        'session.id': this.sessionId,
-        ...this.getUserAttributes(),
-        ...this.flattenAttributes(safeContext),
+        ...this.organizationAttribute(),
+        ...safeContext,
       });
 
       span.setStatus({
@@ -426,14 +437,12 @@ class CliTelemetryService {
       span.end();
 
       // Record error metric
-      this.errorCounter?.add(1, {
-        'error.type': errorAttrs['error.type'],
-      });
+      if (this.counts()) this.errorCounter?.add(1, { 'error.type': errorAttrs['error.type'] });
 
       // Log error to Loki
       this.emitLog(SeverityNumber.ERROR, errorAttrs['error.message'], {
         ...errorAttrs,
-        ...this.flattenAttributes(safeContext),
+        ...safeContext,
       });
     } catch {
       // Fail silently
@@ -455,8 +464,7 @@ class CliTelemetryService {
         severityText: this.severityToText(severity),
         body: message,
         attributes: {
-          'session.id': this.sessionId,
-          ...this.getUserAttributes(),
+          ...this.organizationAttribute(),
           ...attributes,
         },
       });
@@ -516,25 +524,25 @@ class CliTelemetryService {
     return this.pendingShutdown;
   }
 
-  private getUserAttributes(): Record<string, string> {
-    // Inside an executor request the user is the introspected caller. The singleton's context is the executor's own token and would attribute every caller's command to it.
+  /** The one ID that is sent: the organization's, of the request or of this device. No person, team or subscription. */
+  private organizationAttribute(): Record<string, string> {
     const scope = currentRequestTelemetry();
-    if (scope) {
-      const caller = scope.caller;
-      if (!caller) return {};
-      return {
-        ...buildUserAttributes({ email: caller.userEmail, organization: caller.orgId }),
-        'user.id': caller.userId,
-      };
-    }
-    return buildUserAttributes(this.userContext);
+    const orgId = scope ? scope.org?.orgId : this.orgId;
+    return orgId ? { 'user.organization': orgId } : {};
   }
 
-  private flattenAttributes(
-    obj: Record<string, unknown>,
-    prefix = ''
-  ): Record<string, string | number | boolean> {
-    return flattenAttributes(obj, prefix);
+  /** The statistics of one finished command: no ID of anybody stands on them. */
+  private count(commandName: string, result: { success: boolean; duration?: number }): void {
+    if (!this.counts()) return;
+    const attrs = { 'cli.command': commandName, 'cli.success': result.success };
+    this.commandCounter?.add(1, attrs);
+    if (result.duration !== undefined) this.commandDuration?.record(result.duration, attrs);
+  }
+
+  /** Whether this work counts in the statistics: inside a request only when the owner of the organization allows it. */
+  private counts(): boolean {
+    const scope = currentRequestTelemetry();
+    return !scope || scope.org?.statistics === true;
   }
 }
 

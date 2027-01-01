@@ -4,12 +4,14 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
+import { writeNames } from '../services/core/names-on-stdout.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode, writeStdout } from '../services/core/request-context.js';
+import { setExitCode } from '../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { optStr } from '../services/jobs/steps-support.js';
 import type { OutputFormat } from '../types/index.js';
+import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -58,6 +60,7 @@ interface ContentDiffResult {
   new_size: number;
   unified?: string;
   identical: boolean;
+  redacted?: boolean;
 }
 
 interface DiffOptions {
@@ -134,9 +137,9 @@ function summaryLine(d: DiffResult): string {
 function renderNameStatus(d: DiffResult): void {
   for (const e of d.entries) {
     if (e.status === 'R') {
-      writeStdout(`${statusColor('R', 'R ')} ${e.old_path} -> ${e.path}\n`);
+      writeNames(`${statusColor('R', 'R ')} ${e.old_path} -> ${e.path}\n`);
     } else {
-      writeStdout(`${statusColor(e.status, `${e.status} `)} ${e.path}\n`);
+      writeNames(`${statusColor(e.status, `${e.status} `)} ${e.path}\n`);
     }
   }
   // Summary on stderr so stdout stays a clean A/M/D/R stream.
@@ -145,7 +148,7 @@ function renderNameStatus(d: DiffResult): void {
 
 function renderNameOnly(d: DiffResult): void {
   for (const e of d.entries) {
-    writeStdout(`${e.path}\n`);
+    writeNames(`${e.path}\n`);
   }
 }
 
@@ -167,10 +170,10 @@ function statDetail(e: DiffEntry): string {
 function renderStat(d: DiffResult): void {
   const width = d.entries.reduce((m, e) => Math.max(m, e.path.length), 0);
   for (const e of d.entries) {
-    writeStdout(`${statusColor(e.status, e.status)}  ${e.path.padEnd(width)}  ${statDetail(e)}\n`);
+    writeNames(`${statusColor(e.status, e.status)}  ${e.path.padEnd(width)}  ${statDetail(e)}\n`);
   }
   const blocks = Math.ceil(d.total_bytes_changed / (d.block_size || 4096));
-  writeStdout(
+  writeNames(
     `\n${summaryLine(d)}; ${humanBytes(d.total_bytes_changed).replace('+', '')} across ${blocks} blocks\n`
   );
 }
@@ -183,10 +186,15 @@ function colorizeDiffLine(line: string): string {
   return line;
 }
 
-function renderContent(c: ContentDiffResult): void {
+export function renderContent(c: ContentDiffResult): void {
+  if (c.redacted) {
+    const p = c.path.replace(/^\//, '');
+    writeNames(`Redacted secret file a/${p} and b/${p} differ\n`);
+    return;
+  }
   if (c.binary) {
     const p = c.path.replace(/^\//, '');
-    writeStdout(`Binary files a/${p} and b/${p} differ\n`);
+    writeNames(`Binary files a/${p} and b/${p} differ\n`);
     return;
   }
   if (c.identical) {
@@ -194,7 +202,7 @@ function renderContent(c: ContentDiffResult): void {
     return;
   }
   for (const line of (c.unified ?? '').split('\n')) {
-    writeStdout(`${colorizeDiffLine(line)}\n`);
+    writeNames(`${colorizeDiffLine(line)}\n`);
   }
   if (c.truncated) {
     outputService.warn(t('commands.repo.diff.truncated'));
@@ -227,8 +235,7 @@ async function resolveBaseTarget(
 }
 
 type DiffMode =
-  | { kind: 'content'; path: string }
-  | { kind: 'render'; render: (d: DiffResult) => void };
+  { kind: 'content'; path: string } | { kind: 'render'; render: (d: DiffResult) => void };
 
 function pickRenderer(options: DiffOptions, format: OutputFormat): (d: DiffResult) => void {
   if (format !== 'table') return (d) => outputService.print(d, format);
@@ -374,4 +381,5 @@ export function registerRepoDiffCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repo, 'diff', [oneOf(['name-only', 'stat', 'content'])]);
 }

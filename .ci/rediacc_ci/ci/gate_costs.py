@@ -22,7 +22,7 @@ Per gate, each figure is the MEDIAN over the captures in which the gate passed a
 
 TWO KINDS OF GATE, BECAUSE `--quick` IS TWO LANES. A capture runs every fast gate, and a slow gate (`slow: true` in the lock, or one whose `needs` reach a slow gate: run.ts's own fixpoint, `sampled_gate_ids`) ONLY when the captured commit's diff touches it (run.ts `quickDiffAdmit`). So a slow gate is DIFF-SAMPLED: present in one capture, absent from the next ones, with nothing wrong. MEASURED 2026-10-07: capture 37294996911 reads `--quick (286 fast gate(s) + 3 diff-selected slow; 66 deferred)`; check:ci-format-scope entered the file from capture 37192382851 (whose diff touched it), and when that capture left the window every PR went red with "no capture measured it (absent in the newest)", the second such red after check:ci-proxy-rdc-update (a33693828). Therefore: a diff-sampled gate absent from EVERY capture in the window is not a finding, and `--refresh` CARRIES its last figures forward (named in `carried`, stamped with when they were measured) rather than dropping them; a diff-sampled gate the captures ran is held to every rule a fast gate is. Both sets are printed by name on every green.
 
-`--check` exits 1 on: a gate in the file that the manifest (`scripts/ci-runner/gates.lock.json`) no longer has (either kind); a FAST gate the fresh captures ran that the file has in neither `gates` nor `unmeasured` (registered after the last refresh); a committed fast gate no fresh capture measured, or a committed diff-sampled gate a fresh capture ran and could not measure; cpu_s drifting more than `DRIFT_THRESHOLD` where either side is at least `MIN_DRIFT_CPU_S`; eff_cores drifting the same way where neither side is capped (the same floor applies, since the width of a sub-second gate is noise); a changed runner core count; zero usable captures. It exits `NO_BASELINE` (3) and prints a notice when the file does not exist yet. Nothing was compared, and its one caller, `rediacc_ci.ci.freshness --check` (`.ci/config/freshness.json`, run per PR as `check:ci-budget-freshness` and nightly by ops-housekeeping.yml's budget-check job), fails on it; that registry also refuses the missing file before this check runs. The first real file comes from `--refresh` after the first nightly capture, never from invented numbers.
+`--check` exits 1 on: a gate in the file that the manifest (`scripts/ci-runner/gates.lock.json`) no longer has (either kind); a FAST gate the fresh captures ran that the file has in neither `gates` nor `unmeasured` (registered after the last refresh); a committed fast gate no fresh capture measured, or a committed diff-sampled gate a fresh capture ran and could not measure; cpu_s drifting more than `DRIFT_THRESHOLD` where either side is at least `MIN_DRIFT_CPU_S`; eff_cores drifting the same way where neither side is capped (the same floor applies, since the width of a sub-second gate is noise); each drift only when it PERSISTS, the median and each of the gate's newest `MIN_DRIFT_CAPTURES` captures past the limit on one side (`persists`), so one slow runner is never a finding; a changed runner core count; zero usable captures. It exits `NO_BASELINE` (3) and prints a notice when the file does not exist yet. Nothing was compared, and its one caller, `rediacc_ci.ci.freshness --check` (`.ci/config/freshness.json`, run per PR as `check:ci-budget-freshness` and nightly by ops-housekeeping.yml's budget-check job), fails on it; that registry also refuses the missing file before this check runs. The first real file comes from `--refresh` after the first nightly capture, never from invented numbers.
 
 The Actions API reads reuse budget_report's `fetch_runs`/`fetch_artifacts`/`download_artifact_zip` (retrying, ghx-backed, a failed call raises rather than reading as empty).
 """
@@ -34,7 +34,6 @@ import io
 import json
 import os
 import statistics
-import subprocess
 import sys
 import zipfile
 from datetime import UTC, datetime
@@ -48,6 +47,7 @@ from rediacc_ci import paths
 from rediacc_ci.ci import budget_report
 from rediacc_ci.ci.freshness import Keyed, emit_findings, key_part
 from rediacc_ci.core import ghx
+from rediacc_ci.dev import git_bounded
 
 GATE_COSTS_REL_PATH = ".ci/config/gate-costs.json"
 GATES_LOCK_REL_PATH = budget_report.GATES_LOCK_REL_PATH
@@ -120,7 +120,7 @@ def _rank(gates: dict[str, dict[str, Any]]) -> None:
 
 
 def aggregate(captures: Sequence[Capture]) -> dict[str, Any]:
-    """Per-gate medians over `captures` (newest first), plus the runner's core count, the gates no capture measured, and `captures`: how many captures measured each gate, the evidence `MIN_DRIFT_CAPTURES` counts. Pure: the tests drive it with fixture reports."""
+    """Per-gate medians over `captures` (newest first), plus the runner's core count, the gates no capture measured, `captures`: how many captures measured each gate, the evidence `MIN_DRIFT_CAPTURES` counts, and `samples`: each gate's own `(cpu_s, eff_cores)` per capture, newest first, which the PERSISTENCE rule of `check_findings` reads. Pure: the tests drive it with fixture reports."""
     samples: dict[str, dict[str, list[float]]] = {}
     newest_status: dict[str, str] = {}
     cores_seen: list[int] = []
@@ -165,6 +165,10 @@ def aggregate(captures: Sequence[Capture]) -> dict[str, Any]:
         "gates": dict(sorted(gates.items())),
         "unmeasured": dict(sorted(unmeasured.items())),
         "captures": {gid: len(rec["cpu"]) for gid, rec in sorted(samples.items())},
+        "samples": {
+            gid: [(c, c / w) for c, w in zip(rec["cpu"], rec["wall"], strict=True)]
+            for gid, rec in sorted(samples.items())
+        },
     }
 
 
@@ -194,11 +198,11 @@ def _is_not_found(exc: ghx.GhError) -> bool:
 def _local_branch() -> str:
     """The checkout's branch name, or "" when HEAD is detached or git cannot answer."""
     try:
-        proc = subprocess.run(
+        proc = git_bounded.run(
             ["git", "-C", str(paths.repo_root()), "rev-parse", "--abbrev-ref", "HEAD"],
+            timeout=git_bounded.GIT_TIMEOUT_S,
             capture_output=True,
             text=True,
-            check=False,
         )
     except OSError:
         return ""
@@ -403,6 +407,22 @@ def _drift(committed: Any, measured: Any) -> float | None:
     return abs(m - c) / c
 
 
+def persists(committed: Any, median: float, newest: Sequence[float]) -> bool:
+    """PERSISTENCE, the rule budget_report's units already obey (`budget_report.MIN_DRIFT_RUNS`, part 2): a drift the median shows is a finding only when each of the gate's newest `MIN_DRIFT_CAPTURES` samples is past `DRIFT_THRESHOLD` on the SAME side as the median, so no single capture can make one.
+
+    WHY. A capture is one runner, and a runner's speed moves every gate it measures at once. MEASURED 2026-12-09 on the three live captures, all of the same main sha aa829a19: the 2026-12-07 one (47819044004) read about 40% slower on every gate (check:ci-actionlint 11.99 cpu-s against 8.69 and 7.99, build:cli 10.92 against 7.29 and 6.70, check:ci-lane-budget 14.33 against 8.16 and 7.28).
+    In a two-capture window the median is the mean of the two, so that one runner alone put check:ci-actionlint at 10.34 against its committed 8.27, a 25.1% drift, which is the shape of the cpu_s reds that stopped ci:quick's preflight (actionlint, lockfile, build:cli; PLAN-local-load-github-feed.md LG10).
+    The tree had not changed; the runner had. A real move shows on every capture, and still reds: check:ci-setup-idempotency's eff_cores read 0.70, 0.95 and 0.88 against a committed 0.44."""
+    c = _num(committed)
+    if c is None or c == 0:
+        return False
+    side = 1 if median > c else -1
+    recent = list(newest)[:MIN_DRIFT_CAPTURES]
+    return len(recent) >= MIN_DRIFT_CAPTURES and all(
+        (m - c) * side > 0 and abs(m - c) / c > DRIFT_THRESHOLD for m in recent
+    )
+
+
 def check_findings(
     committed: dict[str, Any],
     fresh: dict[str, Any],
@@ -463,12 +483,20 @@ def check_findings(
         if gid in thin:
             continue
         old, new = base[gid], fresh["gates"][gid]
+        # Newest first, one per capture that measured the gate (`aggregate`'s `samples`).
+        cpu_recent = [cpu for cpu, _eff in fresh["samples"][gid]]
+        eff_recent = [eff for _cpu, eff in fresh["samples"][gid]]
         if max(_num(old.get("cpu_s")) or 0.0, new["cpu_s"]) < MIN_DRIFT_CPU_S:
             continue
         d = _drift(old.get("cpu_s"), new["cpu_s"])
         # The move itself has to be a cpu-second too: 1.24 -> 1.58 is 28% and a third of a second, which no reader of the file acts on.
         moved = abs(new["cpu_s"] - (_num(old.get("cpu_s")) or 0.0)) >= MIN_DRIFT_CPU_S
-        if d is not None and d > DRIFT_THRESHOLD and moved:
+        if (
+            d is not None
+            and d > DRIFT_THRESHOLD
+            and moved
+            and persists(old.get("cpu_s"), new["cpu_s"], cpu_recent)
+        ):
             findings.append(
                 Keyed(
                     "gate-costs:drift:cpu_s:%s" % key_part(gid),
@@ -479,7 +507,11 @@ def check_findings(
         if old.get("capped") or new["capped"]:
             continue
         d = _drift(old.get("eff_cores"), new["eff_cores"])
-        if d is not None and d > DRIFT_THRESHOLD:
+        if (
+            d is not None
+            and d > DRIFT_THRESHOLD
+            and persists(old.get("eff_cores"), new["eff_cores"], eff_recent)
+        ):
             findings.append(
                 Keyed(
                     "gate-costs:drift:eff_cores:%s" % key_part(gid),
@@ -626,7 +658,7 @@ def check(
         Keyed("gate-costs:capture-unreadable", "capture unreadable: %s" % w) for w in warnings
     ]
     notes: dict[str, list[str]] = {"not_sampled": [], "pending": []}
-    fresh: dict[str, Any] = {"gates": {}, "unmeasured": {}, "captures": {}}
+    fresh: dict[str, Any] = {"gates": {}, "unmeasured": {}, "captures": {}, "samples": {}}
     if not captures:
         findings.append(
             Keyed(
@@ -736,7 +768,7 @@ def main(argv: list[str]) -> int:
             return refresh(target, args.repo, root, dry_run=args.dry_run)
         return check(target, args.repo, root)
     except ghx.GhError as exc:
-        print("gate_costs: %s" % exc, file=sys.stderr)
+        budget_report.report_gh_failure(exc, "gate_costs", "a drifted gate cost")
         return 1
 
 

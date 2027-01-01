@@ -1,59 +1,54 @@
 ---
-title: "Cumplimiento de PCI DSS"
-description: "Cómo Rediacc cumple con los requisitos de PCI DSS: copias de seguridad inmutables, aislamiento automático de red y control de acceso a nivel de infraestructura."
-category: "Legal"
+title: Cumplimiento de PCI DSS
+description: "Cómo se corresponden el cifrado, el aislamiento por repositorio y el registro de auditoría de Rediacc con los requisitos de PCI DSS."
+category: Legal
 tags:
   - compliance
   - security
 subcategory: frameworks
 order: 6
 language: es
-sourceHash: "d748e8f6b0b7e064"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9b62d022863d0938"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Mira, PCI DSS v4.0.1. no es opcional si manejas datos de titular de tarjeta. La versión 4.0.1. se reduce a un requisito: aislamiento a nivel de infraestructura de todo lo demás.
+PCI DSS v4.0.1 se aplica a toda organización que almacene, trate o transmita datos de titulares de tarjetas. Referencia: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
 
-Referencia: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/)
+Rediacc es una herramienta de infraestructura y no es un servicio certificado PCI. Su aislamiento por repositorio y su cifrado pueden reducir los sistemas que contienen datos de titulares de tarjetas. La delimitación del alcance, las pruebas y la evaluación siguen siendo trabajo de la organización con su evaluador.
 
-## Mapeo de requisitos
+## Correspondencia con los requisitos
 
-| Requisito PCI DSS | Descripción | Capacidad de Rediacc |
-|-------------------|-------------|---------------------|
-| **Req 1**, Controles de seguridad de red | Instalar y mantener controles de seguridad de red | Reglas iptables por repositorio bloquean todo tráfico entre repositorios. Cada repositorio obtiene su propia subred de IP loopback (/26). |
-| **Req 2**, Configuraciones seguras | Aplicar configuraciones seguras a todos los componentes del sistema | Los hooks del ciclo de vida de Rediaccfile imponen configuraciones determinísticas y reproducibles. Sin credenciales predeterminadas. Las claves LUKS las genera el operador. |
-| **Req 3**, Proteger datos almacenados | Proteger datos de cuenta almacenados con cifrado | Cifrado LUKS2 AES-256 en todos los volúmenes de repositorios. El cifrado es obligatorio, no opcional. Eliminación criptográfica vía destrucción de clave LUKS. |
-| **Req 4**, Proteger datos en tránsito | Proteger datos del titular con criptografía fuerte durante la transmisión | Todas las operaciones remotas por SSH. Transporte de respaldo cifrado de extremo a extremo. Sin rutas de datos sin cifrar. |
-| **Req 6**, Desarrollo seguro | Desarrollar y mantener sistemas y software seguros | La clonación CoW crea entornos de prueba aislados sin exponer datos de tarjetas de producción a redes de desarrollo. Flujo de trabajo fork-test-promote. |
-| **Req 7**, Restringir acceso | Restringir acceso a componentes del sistema y datos del titular por necesidad de negocio | Sockets de Docker daemon por repositorio. El acceso a un repositorio no otorga acceso a otro. Autenticación basada en clave SSH. |
-| **Req 8**, Identificar usuarios y autenticar | Identificar usuarios y autenticar acceso a componentes del sistema | Autenticación por clave SSH. Tokens API con vinculación IP y permisos de alcance definido. Autenticación de dos factores (TOTP). |
-| **Req 9**, Restringir acceso físico | Restringir acceso físico a datos del titular de tarjetas | Autoalojado: la seguridad física está bajo tu control directo. El cifrado LUKS hace ilegibles los discos robados. |
-| **Req 10**, Registrar y monitorear | Registrar y monitorear todo acceso a componentes del sistema y datos del titular | Más de 70 tipos de eventos (autenticación, tokens API, configuración, licencias, operaciones de máquina). Panel de administración y portal con filtrado por usuario, equipo, tipo y fecha, más una exportación JSON para uso programático. Operaciones de máquina también en registros del sistema para defensa en profundidad. |
-| **Req 12**, Políticas organizacionales | Apoyar la seguridad de la información con políticas y programas organizacionales | El autoalojamiento elimina el alcance del procesador tercero (Req 12.8). Reduce el perímetro de cumplimiento PCI DSS. |
+| Requisito | Capacidad de Rediacc |
+|-------------|--------------------|
+| Req. 1, controles de seguridad de red | Cada repositorio se ejecuta en su propio daemon de Docker y su propia red, y los contenedores de repositorios distintos no se comunican. |
+| Req. 2, configuraciones seguras | Los hooks del ciclo de vida del Rediaccfile hacen reproducible la configuración. Las credenciales de cifrado son aleatorias. |
+| Req. 3, proteger los datos de cuenta almacenados | Cada repositorio está cifrado en reposo con su propia clave. |
+| Req. 4, proteger los datos en tránsito | Las operaciones remotas se ejecutan por SSH, y las copias de seguridad transfieren volúmenes cifrados. |
+| Req. 6, desarrollo seguro | Un fork ofrece un entorno de prueba sin conexión con producción. Un fork sigue conteniendo datos de producción, así que sanéalo o trátalo como incluido en el alcance. |
+| Req. 7, restringir el acceso | El acceso a un repositorio no concede acceso a otro. Autenticación con claves SSH. |
+| Req. 8, identificar y autenticar | Claves SSH, tokens de API con ámbito y vinculación a IP, verificación en dos pasos opcional. |
+| Req. 9, acceso físico | El cliente controla las máquinas. Los volúmenes cifrados son ilegibles sin las credenciales. |
+| Req. 10, registrar y supervisar | El registro de auditoría anota la autenticación, los tokens de API, el almacén de configuración, las licencias y las operaciones de máquinas, filtrable por usuario, equipo, tipo y fecha, con exportación JSON. |
+| Req. 12.8, proveedores terceros | Rediacc no trata los datos de los repositorios, salvo las copias de seguridad alojadas, que guarda cifradas, y lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA cuando la organización los usa. |
 
 ## Segmentación de red
 
-PCI DSS enfatiza mucho la segmentación. Veo constantemente que los equipos superponen reglas iptables sobre aislamiento insuficiente. Eso no funciona. Los equipos que pasan tienen segmentación integrada en la arquitectura. Rediacc te da eso por defecto:
+El aislamiento es el valor predeterminado de cada repositorio, no un conjunto de reglas de cortafuegos que mantener. Un repositorio de procesamiento de pagos tiene su propio daemon de Docker y su propia red, separados de las demás aplicaciones de la misma máquina.
 
-- Cada repositorio se ejecuta en su propio Docker daemon en `/var/run/rediacc/net-<networkId>/docker-<networkId>.sock`
-- Los repositorios tienen subredes de IP loopback aisladas (127.0.x.x/26, 61 IPs utilizables por red)
-- Las reglas iptables aplicadas por renet bloquean todo tráfico entre daemons
-- Los contenedores de diferentes repositorios no pueden comunicarse a nivel de red
+Que esta segmentación cumpla el Req. 1 para un entorno concreto de datos de titulares de tarjetas es decisión del evaluador. Los controles a nivel de host, el cortafuegos propio de la máquina y el acceso a la máquina quedan fuera del límite del repositorio.
 
-Un repositorio de procesamiento de pagos se ejecuta en su propio Docker daemon y su propia subred loopback, aislado de red de todas las demás aplicaciones en la misma máquina. No hay reglas de firewall adicionales que escribir.
+## Alcance
 
-## Reducción de alcance
+El autoalojamiento puede reducir el alcance de estas maneras:
 
-Rediacc autoalojado reduce el alcance de cumplimiento. No necesitas configurar manualmente la segmentación de red; es automática por diseño. Nuestra documentación para esta parte aún necesita trabajo, pero el aislamiento es sólido.
+- Ningún proveedor de nube interviene en el flujo de datos de titulares de tarjetas a través de Rediacc.
+- Las credenciales de cifrado se guardan en la configuración del cliente.
+- El cliente gestiona la seguridad física.
 
-- Sin proveedor de nube tercero en el flujo de datos del titular
-- Sin proveedor SaaS que evaluar bajo Req 12.8 (proveedores de servicio terceros)
-- Controles de seguridad física bajo tu gestión directa
-- Claves de cifrado almacenadas solo en la configuración local del operador
+El servicio de cuentas de Rediacc maneja datos de cuenta y de licencias, no el contenido de los repositorios. Mantén los datos de titulares de tarjetas fuera de las entradas del almacén de configuración y de los nombres y etiquetas de los repositorios.
 
-## Casos de aplicación
+## Relacionado
 
-La mayoría de los fallos de auditoría PCI se reducen a una de dos cosas: segmentación que nunca fue aislada adecuadamente, o cifrado que nunca fue probado contra ataques reales.
-
-- Heartland Payment Systems (2008): los atacantes se movieron lateralmente a través de 48 bases de datos debido a la pobre segmentación de red, exponiendo 130 millones de números de tarjetas. [El costo total superó los 200 millones de dólares.](https://www.philadelphiafed.org/-/media/frbp/assets/consumer-finance/discussion-papers/d-2010-january-heartland-payment-systems.pdf)
-- Target (2013): los atacantes pivotaron del acceso de red de un proveedor HVAC a sistemas de punto de venta debido a la arquitectura de red plana, capturando 40 millones de tarjetas de pago. [Acuerdo por 18,5 millones de dólares con 47 fiscales generales estatales.](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data)
+- [Resumen de cumplimiento](/es/docs/legal-overview)
+- [Arquitectura](/es/docs/architecture)
+- [Seguridad de la cuenta](/es/docs/account-security)

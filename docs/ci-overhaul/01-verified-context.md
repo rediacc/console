@@ -264,7 +264,7 @@ have silently done nothing.
 ### Action facts, verified at the pinned SHA
 `fa7e2f0a` is tag `v1.0.180`, and a diff of pin against `main` for every relevant source file is **empty**, so no pin-versus-main caveat applies.
 - **`restoreConfigFromBase` never fires on `workflow_run`** (gated on `isEntityContext`).
-See [03](03-v2-autonomy.md) wall 4. Trusted checkout becomes a hard invariant.
+See `03-v2-autonomy.md` wall 4 (removed in 07e97e99ab). Trusted checkout becomes a hard invariant.
 - **Agent mode inlines nothing.** No comments, titles, bodies or review text. The prompt is
 exactly `context.inputs.prompt`.
 - **An installation token CAN write workflows if the app holds `workflows:write`.**

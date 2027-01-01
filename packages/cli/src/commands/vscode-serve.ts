@@ -13,8 +13,9 @@ import { getServerProvider } from '../remote/vscode-server/index.js';
 import { outputService } from '../services/core/output.js';
 import { serverStatus, stopServer } from '../services/core/vscode-server-remote.js';
 import { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
-import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { requireRepoKey } from '../services/repo/repo-key.js';
+import { placeRepoKey } from '../services/repo/repo-key-deployment.js';
+import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { resolveConnectTarget } from '../utils/repo-target.js';
 
@@ -37,17 +38,18 @@ async function resolveServeContext(target: string, options: VSCodeServeOptions) 
   }
 
   // Same synthetic policy key as `vscode connect`'s repo form (see vscode.ts).
-  await assertCommandPolicy(CMD.VSCODE_CONNECT, resolved.repoKey);
+  await enforceResolvedTarget(CMD.VSCODE_CONNECT, { ref: resolved.repoKey });
 
   const provider = getServerProvider(options.serverProvider);
   // Teams are retired vocabulary (`-t` is deleted in P4); the SSH-connection
   // layer still takes the segment, so the local adapter's empty team is passed.
+  await requireRepoKey(resolved.repoKey, resolved.machineName);
   const connectionDetails = await getSSHConnectionDetails(
     '',
     resolved.machineName,
     resolved.repoKey
   );
-  await deployRepoKeyIfNeeded(resolved.repoKey, resolved.machineName);
+  await placeRepoKey(resolved.repoKey, resolved.machineName);
   return { provider, connectionDetails };
 }
 
@@ -56,6 +58,7 @@ export function registerVSCodeServeCommands(vscode: Command): void {
 
   serve
     .command('status')
+    .summary(t('commands.vscode.serve.status.descriptionShort'))
     .description(t('commands.vscode.serve.status.description'))
     .argument('<target>', t('options.repoRef'))
     .addOption(
@@ -86,6 +89,7 @@ export function registerVSCodeServeCommands(vscode: Command): void {
 
   serve
     .command('stop')
+    .summary(t('commands.vscode.serve.stop.descriptionShort'))
     .description(t('commands.vscode.serve.stop.description'))
     .argument('<target>', t('options.repoRef'))
     .addOption(

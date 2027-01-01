@@ -1,6 +1,6 @@
 ---
 title: "Conformità HIPAA"
-description: "Come l'architettura di cifratura e isolamento di Rediacc si mappa ai requisiti di salvaguardia HIPAA per la protezione delle informazioni sanitarie."
+description: "Come l'architettura di cifratura e isolamento di Rediacc corrisponde ai requisiti di salvaguardia HIPAA per la protezione delle informazioni sanitarie."
 category: "Legal"
 tags:
   - compliance
@@ -8,55 +8,45 @@ tags:
 subcategory: regulations
 order: 3
 language: it
-sourceHash: "1a0a2df716f6628b"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "25d5c42c279aecac"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-L'Health Insurance Portability and Accountability Act (HIPAA) è una legge federale degli Stati Uniti che stabilisce gli standard per la protezione delle informazioni sanitarie sensibili dei pazienti (PHI). Si applica alle entità coperte (fornitori di assistenza sanitaria, piani sanitari, clearinghouse sanitarie) e ai loro associati commerciali.
+L'Health Insurance Portability and Accountability Act (HIPAA) stabilisce gli standard statunitensi per la salvaguardia delle informazioni sanitarie protette (PHI) detenute da entità coperte e dai loro business associate. Testo integrale: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
-Testo integrale: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)
+Rediacc fornisce salvaguardie tecniche. La conformità HIPAA richiede anche policy, analisi del rischio, formazione e accordi che nessun software può fornire.
 
-## Mappatura delle salvaguardie
+## Salvaguardie tecniche
 
-L'HIPAA richiede salvaguardie amministrative, tecniche e fisiche. La tabella seguente le mappa alle capacità di Rediacc.
+| Requisito | Riferimento | Funzionalità di Rediacc |
+|-------------|-----------|--------------------|
+| Controllo degli accessi | 45 CFR 164.312(a) | Autenticazione con chiavi SSH, token API con ambito e vincolo all'IP, isolamento tra i repository. |
+| Controlli di audit | 45 CFR 164.312(b) | Il registro di audit copre autenticazione, token API, archivio di configurazione, licenze e operazioni sulle macchine, con revisione per utente e per team ed esportazione JSON. |
+| Integrità | 45 CFR 164.312(c) | Un fork conserva una copia dei dati originali prima di una modifica. `rdc repo admin validate` controlla il repository cifrato, il suo filesystem e la sua configurazione. |
+| Cifratura | 45 CFR 164.312(a)(2)(iv) | Ogni repository è cifrato a riposo con una propria chiave. L'archivio di configurazione è cifrato sul client. |
+| Sicurezza della trasmissione | 45 CFR 164.312(e) | Le operazioni remote girano su SSH, e i backup trasferiscono volumi cifrati. |
 
-### Salvaguardie tecniche
+## Salvaguardie amministrative e fisiche
 
-| Requisito | Riferimento HIPAA | Capacità di Rediacc |
-|-------------|----------------|-------------------|
-| Controllo degli accessi | [45 CFR 164.312(a)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | Autenticazione basata su chiave SSH. Token API con vincolo IP e restrizioni di ambito. L'isolamento del daemon Docker per repository impedisce l'accesso tra repository diversi. |
-| Controlli di audit | [45 CFR 164.312(b)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | Oltre 70 tipologie di eventi che coprono autenticazione, token API, operazioni di configurazione, licenze e operazioni sulle macchine (ciclo di vita dei repository, backup, sincronizzazione, terminale). Traccia per utente e per team. Esportazione tramite dashboard di amministrazione o pagina attività del portale (esportazione JSON disponibile). |
-| Controlli di integrità | [45 CFR 164.312(c)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | Gli snapshot CoW preservano i dati originali prima delle modifiche. `rdc repo admin validate` verifica l'integrità del repository e lo stato del backup (container LUKS, coerenza del filesystem, configurazione). |
-| Cifratura a riposo | [45 CFR 164.312(a)(2)(iv)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | Cifratura LUKS2 AES-256 su tutti i volumi dei repository. Le credenziali sono archiviate solo nella configurazione locale dell'operatore, mai sul server. Il config store utilizza la cifratura zero-knowledge AES-256-GCM con derivazione a chiave suddivisa. Nemmeno il server può decifrare le configurazioni archiviate. |
-| Sicurezza della trasmissione | [45 CFR 164.312(e)](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm) | Tutte le operazioni remote utilizzano SSH. Il trasporto di backup è cifrato end-to-end. Nessun trasferimento di dati non cifrati. |
+| Requisito | Funzionalità di Rediacc |
+|-------------|--------------------|
+| Accesso del personale | Token API con ambito e accesso per team, con token revocati alla rimozione dal team. |
+| Incidenti di sicurezza | Il registro di audit registra chi ha fatto cosa per le operazioni che copre. I record di flusso per i piani a pagamento, che mostrano volume e destinazione e non il contenuto, sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Non viene generato alcun report specifico per HIPAA. |
+| Pianificazione di emergenza | Backup cifrato su più destinazioni con `rdc repo push` e `rdc repo pull`, e fork per il ripristino. |
+| Sicurezza di strutture e dispositivi | Il cliente controlla le macchine. Un repository smontato è un volume cifrato illeggibile senza le credenziali. |
 
-### Salvaguardie amministrative
+## Business Associate Agreement
 
-| Requisito | Capacità di Rediacc |
-|-------------|-------------------|
-| Gestione degli accessi del personale | Token API con permessi circoscritti. Controllo degli accessi basato su team. Revoca automatica dei token alla rimozione dal team. |
-| Procedure per gli incidenti di sicurezza | I log di audit forniscono una traccia forense di tutte le operazioni. L'isolamento per repository limita il raggio d'impatto. |
-| Pianificazione di emergenza | `rdc repo push/pull` supporta il backup cifrato verso destinazioni multiple. Gli snapshot CoW consentono il ripristino immediato. |
+Il software Rediacc gira sull'infrastruttura del cliente, e i dati dei repository non passano dai sistemi di Rediacc, tranne i backup ospitati, cifrati con chiavi detenute dal cliente, e ciò che leggono [il servizio di comandi ospitato](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e la chat IA quando il cliente li usa. Rediacc stessa non offre alcun BAA. Rediacc AI non deve essere usata con dati sanitari. Un BAA serve in genere con il fornitore di infrastruttura, come un host cloud o di colocation.
 
-### Salvaguardie fisiche
+L'archivio di configurazione facoltativo sincronizza configurazioni cifrate sul client attraverso il server account di Rediacc, che non è in grado di decifrarle. Se il servizio account di Rediacc richieda un BAA dipende da ciò che l'organizzazione vi memorizza. Tieni le PHI fuori da voci di configurazione, nomi e tag dei repository, e conferma la posizione con un consulente legale.
 
-| Requisito | Capacità di Rediacc |
-|-------------|-------------------|
-| Controlli di accesso alle strutture | Self-hosted: la propria organizzazione controlla la sicurezza fisica dei propri server. Nessuna dipendenza da data center di terze parti per le operazioni core. |
-| Sicurezza delle postazioni di lavoro | LUKS cifra tutti i dati a riposo. I repository non montati sono blob cifrati su disco, illeggibili senza le credenziali dell'operatore. |
+## Copie di sviluppo
 
-## Business Associate Agreement (BAA)
+Un fork di un repository con PHI contiene PHI. Gli hook `up()` del Rediaccfile possono eseguire dopo un fork gli script propri dell'organizzazione per rimuovere PHI e token. Rediacc non rende anonimi i dati da sé, quindi verifica il risultato prima che gli sviluppatori usino la copia.
 
-Poiché Rediacc è un software self-hosted che gira sulla propria infrastruttura, non tratta, archivia né trasmette PHI attraverso i sistemi di Rediacc (l'azienda). Il requisito tipico del BAA si applica al proprio fornitore di infrastruttura (cloud provider o struttura di colocation), non a Rediacc.
+## Correlati
 
-Rediacc opera come strumento software sui propri server, in modo analogo a un sistema operativo o a un motore di database. Non ha accesso ai propri dati. Il config store opzionale sincronizza blob cifrati attraverso i server di Rediacc, ma il suo design zero-knowledge implica che il server non possa decifrare il contenuto. Archivia solo testo cifrato opaco.
-
-## Ambienti di sviluppo con PHI
-
-Quando si clonano ambienti di produzione contenenti PHI per scopi di sviluppo, utilizzare il lifecycle hook `up()` del Rediaccfile per eseguire script di sanitizzazione che:
-
-- Rimuovono le PHI dalle tabelle del database
-- Sostituiscono gli identificativi dei pazienti con dati sintetici
-- Eliminano i token di sessione e le chiavi API
-
-Gli sviluppatori ottengono un'infrastruttura simile a quella di produzione con dati de-identificati, soddisfacendo lo standard HIPAA del minimo necessario.
+- [Panoramica della conformità](/it/docs/legal-overview)
+- [Archivio di configurazione](/it/docs/config-storage)
+- [Modello di sicurezza](/it/docs/security-model)

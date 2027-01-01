@@ -94,20 +94,28 @@ const POLICY_FILES = Object.freeze([
   // exempted entries, so a name-per-line dotfile could not hold it; it is policy by the
   // README's four-part predicate all the same, because every number in it is a claim about the world that a change to .claude/settings.json can stop being true.
   'hook-exec-baseline.json',
-  // D2, 2026-09-09. The WORKLIST_* environment registry: 133 names across 60 files at 183 read sites, with no registry and no schema before this. A typo'd name reads as UNSET, which for a flag defaulting to `on` is the FAIL-OPEN direction.
-  'worklist-env-registry.json',
   // 2026-10-01. The fourth .json, for the same reason as the three beside it: each entry is a small record (owner, reason, and exactly one of a re-checked blocker or a dated expiry), which a name-per-line dotfile could not carry. It excuses a blocklisted npm major past its 90-day deadline. Read only by scripts/gates/check-deps.ts, which enforces its liveness in-gate (expired, stale, dead).
   'deps-major-exceptions.json',
   // 2026-10-06, PLAN-fast-loop.md Part 1. Gates whose verdict moves without a tracked input moving (network, clock, history, untracked cache): the incremental pre-push receipt never carries them. Read by scripts/ci-runner/input-hash.ts (exemptIdsOf) and block_unverified_push's v2 check; each row needs a reason of at least 80 characters (test_gate_incremental_receipt.py).
   'carry-exempt.json',
   // 2026-09-21. A TABLE of permitted root and agent/ classes, one row per class with its own reason, which a name-per-line dotfile could not carry. Read only by .ci/rediacc_ci/quality/tree_shape.py.
   'tree-shape.json',
-  // 2026-10-05, PLAN-prepush-full-cpu PF23/PF9. Two tables, each row with its own reason, which a name-per-line dotfile could not carry: the record paths a commit may touch without voiding a pre-push receipt (with the gates that read them), and the fixed parallel widths that stay fixed (network fan-outs, operator /ask 2026-10-05T07:23Z). Read by .ci/scripts/quality/check_record_paths.py and .claude/rediacc_hooks/guards/block_unverified_push.py.
+  // 2026-10-05, PLAN-prepush-full-cpu PF23/PF9. Two tables, each row with its own reason, which a name-per-line dotfile could not carry: the record paths a commit may touch without voiding a pre-push receipt (with the gates that read them), and the fixed parallel widths that stay fixed (network fan-outs, operator /r-ask 2026-10-05T07:23Z). Read by .ci/scripts/quality/check_record_paths.py and .claude/rediacc_hooks/guards/block_unverified_push.py.
   'record-paths.json',
   'fixed-widths.json',
   // 2026-11-17. A TABLE of test nodes allowed to run past the slow threshold, one row per node with its own reason, which a name-per-line dotfile could not carry. Read only by .ci/rediacc_ci/quality/pytest_slow_ratchet.py.
   'pytest-slow-allow.json',
   'pytest-impact.json',
+  // 2026-11-27. The shrink-only legacy baseline of reggate debt (PLAN-reggate-debt-collection), a JSON object of `sigs` with a `BLOCKER:` reason, which a name-per-line dotfile could not carry. Read by .claude/hooks/stop/wl_reggate.py (legacy_rel) and, through it, .ci/rediacc_ci/quality/reggate_debt.py.
+  'reggate-debt-legacy.json',
+  // 2026-11-28. The shrink-only gate-contract baseline (PLAN-ciquick-gate-contract C1): whole-tree gates and over-budget gates, each with a `BLOCKER:` reason. Read by scripts/gates/check-gate-contract.ts and .claude/hooks/stop/wl_gatecontract.py.
+  'gate-contract-baseline.json',
+  // 2026-11-28. The shrink-only Cloudflare leftovers baseline (PLAN-cloud-inventory INV2): ids hashed on kind and name, one held set per direction, which a name-per-line dotfile could not carry; drained only by INV4. Read by .ci/rediacc_ci/housekeeping/cf_leftovers.py.
+  'cf-leftovers-baseline.json',
+  // 2026-11-29. The shrink-only deploy-inventory baseline (PLAN-cloud-inventory DI2): one row per missing matrix cell, unbound capability, unresolved reference or region literal, each id a hash of rule, subject and capability, which a name-per-line dotfile could not carry. Read by .ci/rediacc_ci/quality/deploy_inventory.py and .claude/hooks/stop/wl_deployinv.py.
+  'deploy-inventory-baseline.json',
+  // 2026-12-10. The import-order exemptions (review bc52d577.2): each biome.json organizeImports-off include the gate honours, with a reason held to the BLOCKER quality rules, which a name-per-line dotfile could not carry beside the glob. Read only by scripts/gates/check-import-order.ts, which enforces its liveness in-gate (an unlisted override, a missing reason and an entry no override answers to are red).
+  'import-order-exemptions.json',
 ] as const);
 
 type PolicyFileName = (typeof POLICY_FILES)[number];

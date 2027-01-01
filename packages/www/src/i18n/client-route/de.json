@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Verträge hier kündigen",
+        "intro": "Hier kündigen Sie einen kostenpflichtigen Tarif, ohne sich anzumelden. Er läuft dann bis zum Ende der Zeit, die Sie schon bezahlt haben. Sie erhalten sofort eine E-Mail mit Datum und Uhrzeit.",
+        "button": "Jetzt kündigen",
+        "declaration": "Ich kündige den unten genannten Vertrag.",
+        "doneTitle": "Ihre Kündigung ist eingegangen",
+        "otherAsk": "Haben Sie in den letzten 14 Tagen als Privatperson bestellt?"
+      },
+      "withdraw": {
+        "title": "Vertrag widerrufen",
+        "intro": "Haben Sie als Privatperson bestellt, können Sie innerhalb von 14 Tagen ohne Angabe von Gründen widerrufen. Fällt der letzte Tag auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Sie erhalten sofort eine E-Mail mit Datum und Uhrzeit.",
+        "button": "Widerruf bestätigen",
+        "declaration": "Ich widerrufe den unten genannten Vertrag.",
+        "doneTitle": "Ihr Widerruf ist eingegangen",
+        "otherAsk": "Möchten Sie einen Tarif beenden, der schon länger läuft?"
+      },
+      "fields": {
+        "name": "Name",
+        "accountEmail": "E-Mail-Adresse Ihres Kontos",
+        "contractRef": "Rechnungs- oder Vertragsnummer (optional)",
+        "cause": "Art der Kündigung",
+        "reason": "Grund",
+        "when": "Ende des Vertrags",
+        "day": "Tag",
+        "receiptEmail": "Andere E-Mail-Adresse für die Bestätigung (optional)"
+      },
+      "hints": {
+        "accountEmail": "Damit finden wir Ihren Vertrag.",
+        "contractRef": "Sie steht auf Ihrer Rechnung. Wir finden den Vertrag auch ohne sie.",
+        "receiptEmail": "Sonst geht die Bestätigung an die Adresse Ihres Kontos."
+      },
+      "cause": {
+        "ordinary": "Ordentliche Kündigung",
+        "forCause": "Außerordentliche Kündigung aus wichtigem Grund"
+      },
+      "when": {
+        "earliest": "Zum nächstmöglichen Zeitpunkt",
+        "day": "Zu einem bestimmten Tag"
+      },
+      "sending": "Wird gesendet...",
+      "errors": {
+        "required": "Bitte geben Sie Ihren Namen und die E-Mail-Adresse Ihres Kontos an.",
+        "day": "Bitte wählen Sie den Tag.",
+        "failed": "Das ist nicht angekommen. Bitte versuchen Sie es noch einmal, oder schreiben Sie uns eine E-Mail."
+      },
+      "done": {
+        "mail": "Wir haben Ihnen eine Bestätigung per E-Mail geschickt. Sie können sie auch hier speichern.",
+        "noMail": "Ihre Erklärung ist da, aber die E-Mail ist noch nicht versendet. Bitte speichern Sie die Bestätigung hier.",
+        "save": "Bestätigung speichern",
+        "received": "Eingegangen",
+        "reference": "Kennzeichen",
+        "next": "Der Inhaber des Kontos erhält außerdem eine E-Mail mit einer Schaltfläche, die die Erklärung sofort ausführt. Wird die Schaltfläche nicht benutzt, erledigt es jemand von uns. In beiden Fällen zählt Ihre Erklärung ab dem oben angezeigten Zeitpunkt."
+      },
+      "byMail": "Sie können uns auch schreiben:"
+    },
     "downloads": {
       "meta": {
         "title": "Rediacc CLI – für alle Plattformen | Rediacc",
@@ -47,13 +103,32 @@
       },
       "installation": {
         "title": "Installationsanleitung",
-        "cli": "CLI: Laden Sie die Datei für Ihr System herunter. Unter Linux/macOS öffnen Sie ein Terminal, führen 'chmod +x filename' aus und verschieben die Datei dann nach /usr/local/bin."
+        "cli": "CLI: Laden Sie die Datei für Ihr System herunter. Unter Linux/macOS öffnen Sie ein Terminal und führen 'chmod +x filename' aus, um die Datei ausführbar zu machen. Verschieben Sie sie dann nach /usr/local/bin."
       },
+      "closedPlaces": "Diese Software enthält Verschlüsselung. Das Recht der Europäischen Union verbietet ihre Lieferung nach Russland, Belarus und Nordkorea und ihre Nutzung dort. Lizenzen werden dort nicht ausgestellt.",
       "requirements": {
         "title": "Systemanforderungen",
         "windows": "Windows 10 oder neuer (64-Bit)",
         "macos": "macOS 11 (Big Sur) oder neuer",
         "linux": "Moderne Linux-Distribution mit glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Unsignierte Testversionen",
+        "description": "Testversionen der Rediacc-App, gebaut aus dem aktuellen Main-Branch. Sie sind nicht signiert und noch nicht im App Store oder bei Google Play erhältlich. Vor der Installation daher die SHA-256-Prüfsumme vergleichen.",
+        "checksum": "SHA-256-Prüfsumme",
+        "pending": "Noch nicht veröffentlicht",
+        "androidApk": {
+          "name": "Android-Debug-APK",
+          "note": "Lässt sich direkt auf einem Android-Smartphone oder im Emulator installieren."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (unsigniert)",
+          "note": "Das Format, das Google Play erwartet. Zum Testen mit bundletool verwenden."
+        },
+        "iosSimulator": {
+          "name": "Build für den iOS-Simulator",
+          "note": "Eine gezippte .app für den Simulator in Xcode. Auf einem iPhone läuft sie nicht."
+        }
       }
     },
     "install": {
@@ -64,7 +139,7 @@
       },
       "hero": {
         "title": "Rediacc CLI installieren",
-        "subtitle": "Wähle deine Installationsmethode",
+        "subtitle": "Wählen Sie Ihre Installationsmethode",
         "downloadsNote": "Suchen Sie direkte CLI-Binärdateien?",
         "downloadsLink": "Zu den Downloads"
       },

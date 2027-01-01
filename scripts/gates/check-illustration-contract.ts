@@ -10,9 +10,9 @@
  *
  * THREE INVARIANTS, each with a consequence rather than a preference behind it:
  *
- *   TEXTLESS. One file serves all 13 locales precisely because it contains no words. A
+ *   TEXTLESS. One file serves all locales precisely because it contains no words. A
  *   single <text> element silently makes an asset English-only, and nothing downstream
- *   notices: the drawing still renders, in the wrong language, on twelve locales.
+ *   notices: the drawing still renders, in the wrong language, on every locale but English.
  *
  *   TOKEN-PAINTED. Every colour must arrive through `var(--illustration-*, #fallback)`.
  *   A bare hex renders identically in light mode and is invisible in dark, which is how
@@ -73,7 +73,7 @@ export function judgeSvg(file: string, svg: string): Finding {
   if (texts > 0) {
     problems.push(
       `${texts} <text> element(s): the drawings are textless (operator decision L4) so one ` +
-        'file can serve all 13 locales. Words here ship English on every locale.'
+        'file can serve all locales. Words here ship English on every locale.'
     );
   }
 

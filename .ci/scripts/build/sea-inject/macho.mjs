@@ -28,14 +28,14 @@
  * signature) has its file offset relocated by the same amount. Any existing
  * LC_CODE_SIGNATURE is dropped (postject does this; it is re-signed afterward).
  *
- * The load-command region grows, so we assert it still fits before the first
- * section's file data rather than overrunning code.
+ * The load-command region grows by the 152-byte NODE_SEA command, and codesign then appends a 16-byte LC_CODE_SIGNATURE; both must end before the first section's file data. On x64 that room is whatever the linker's page rounding leaves: 2096 bytes in Node 24.23.0, 112 in 24.24.0. When it is too small, purely informational commands are dropped (see makeHeaderRoom). The file data is never moved instead: that is LIEF's approach, and it yields an x64 binary that dies at start (nodejs/node#68460, nodejs/postject#111).
  *
  * Only the blob streams. The 26MB __LINKEDIT tail is moved chunked; the load
  * commands (a few KB) are the only thing fully buffered.
  */
-import fs from 'node:fs';
+
 import { Buffer } from 'node:buffer';
+import fs from 'node:fs';
 import {
   alignUp,
   findSentinelFuse,
@@ -51,6 +51,11 @@ const LC_SEGMENT_64 = 0x19;
 const LC_SYMTAB = 0x02;
 const LC_DYSYMTAB = 0x0b;
 const LC_CODE_SIGNATURE = 0x1d;
+const LC_DATA_IN_CODE = 0x29;
+const LC_SOURCE_VERSION = 0x2a;
+const LC_BUILD_VERSION = 0x32;
+// sizeof(linkedit_data_command): what codesign appends when it signs the result. Apple's codesign_allocate refuses a binary without this room.
+const CODE_SIGNATURE_CMD_SIZE = 16;
 // LC_REQ_DYLD is bit 31. `x | LC_REQ_DYLD` in JS is a SIGNED 32-bit op and
 // yields a negative number, but readUInt32LE returns unsigned — so the combined
 // command ids must be coerced back to unsigned with `>>> 0` or they never match
@@ -80,6 +85,44 @@ const LINKEDIT_DATA_CMDS = new Set([
 function writeCString(buf, str, off, len) {
   buf.fill(0, off, off + len);
   buf.write(str, off, len, 'latin1');
+}
+
+/**
+ * Drop informational load commands, one at a time and only until `excess` bytes are gone. Returns the names of what was dropped; the caller checks whether it was enough.
+ *
+ * Neither the kernel nor dyld needs any of them to start a program:
+ *   - LC_DATA_IN_CODE with no entries describes nothing.
+ *   - LC_SOURCE_VERSION is a label (`vtool -remove-source-version` drops it).
+ *   - The tool entries of LC_BUILD_VERSION name the linker that was used (`vtool -remove-build-tool` drops them). Platform, minos and sdk stay.
+ *
+ * LC_UUID must stay: dyld refuses a binary built against a recent SDK without it. LC_FUNCTION_STARTS stays because crash reports use it.
+ */
+function makeHeaderRoom(commands, excess) {
+  const dropped = [];
+  let left = excess;
+  const indexOf = (id) => commands.findIndex((c) => c.readUInt32LE(0) === id);
+
+  const data = indexOf(LC_DATA_IN_CODE);
+  if (left > 0 && data >= 0 && commands[data].readUInt32LE(12) === 0) {
+    left -= commands[data].length;
+    commands.splice(data, 1);
+    dropped.push('empty LC_DATA_IN_CODE');
+  }
+  const source = indexOf(LC_SOURCE_VERSION);
+  if (left > 0 && source >= 0) {
+    left -= commands[source].length;
+    commands.splice(source, 1);
+    dropped.push('LC_SOURCE_VERSION');
+  }
+  const build = indexOf(LC_BUILD_VERSION);
+  if (left > 0 && build >= 0 && commands[build].readUInt32LE(20) > 0) {
+    const bare = Buffer.from(commands[build].subarray(0, 24));
+    bare.writeUInt32LE(bare.length, 4); // cmdsize
+    bare.writeUInt32LE(0, 20); // ntools
+    commands[build] = bare;
+    dropped.push('LC_BUILD_VERSION tool entries');
+  }
+  return dropped;
 }
 
 export function injectMacho({ binaryPath, resourceName, blobPath, fuse }) {
@@ -214,14 +257,17 @@ export function injectMacho({ binaryPath, resourceName, blobPath, fuse }) {
       }
       p += cmdsize;
     }
-    const newLc = Buffer.concat(rebuilt);
-    const newNcmds = ncmds + 1 - (codeSigRange ? 1 : 0);
-    const newSizeofcmds = newLc.length;
-    if (32 + newSizeofcmds > firstSectionOffset) {
+    const commandBytes = () => rebuilt.reduce((sum, c) => sum + c.length, 0);
+    const available = firstSectionOffset - 32 - CODE_SIGNATURE_CMD_SIZE;
+    const dropped = makeHeaderRoom(rebuilt, commandBytes() - available);
+    if (commandBytes() > available) {
       throw new Error(
-        `load commands (${32 + newSizeofcmds}) would overrun first section data (${firstSectionOffset}); no header slack`
+        `load commands (${32 + commandBytes()}) plus the ${CODE_SIGNATURE_CMD_SIZE} bytes codesign adds would overrun first section data (${firstSectionOffset}); no header slack, even without ${dropped.join(', ') || 'anything to drop'}`
       );
     }
+    const newLc = Buffer.concat(rebuilt);
+    const newNcmds = rebuilt.length;
+    const newSizeofcmds = newLc.length;
 
     // --- perform the file surgery ---------------------------------------
     // 1) move __LINKEDIT up to its new offset (chunked; disjoint for large blobs)
@@ -250,7 +296,8 @@ export function injectMacho({ binaryPath, resourceName, blobPath, fuse }) {
       detail:
         `NODE_SEA seg fileoff=${segFileOff} vmaddr=0x${segVmAddr.toString(16)} size=${blobSize}, ` +
         `__LINKEDIT ${linkedit.fileoff} -> ${newLinkeditFileOff} (slide ${fileSlide}), ` +
-        `${ncmds} -> ${newNcmds} cmds${codeSigRange ? ', dropped LC_CODE_SIGNATURE' : ''}`,
+        `${ncmds} -> ${newNcmds} cmds${codeSigRange ? ', dropped LC_CODE_SIGNATURE' : ''}` +
+        `${dropped.length > 0 ? `, dropped for header room: ${dropped.join(', ')}` : ''}`,
     };
   } finally {
     fs.closeSync(fd);

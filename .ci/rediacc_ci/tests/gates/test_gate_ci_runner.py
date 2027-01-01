@@ -656,7 +656,13 @@ def test_selftest_is_wired_into_the_npm_key(gate):
         gate.log_fail("package.json is missing, so the wiring claim cannot be checked")
     ci_key = json.loads(pkg.read_text(encoding="utf-8")).get("scripts", {}).get("ci", "")
     gate.assert_contains(ci_key, "--selftest", "the ci npm key must invoke the runner's control")
-    result = harness.run([tsx, os.fspath(RUNNER), "--selftest"], cwd=paths.repo_root(), timeout=300)
+    # CI_RUNNER_SELFTEST_FORCE: in a lease the runner skips a selftest these sources already passed (`selftestCached`, run.ts) and prints no "selftest ok", so this case forces the real run it claims to observe.
+    result = harness.run(
+        [tsx, os.fspath(RUNNER), "--selftest"],
+        cwd=paths.repo_root(),
+        env={"CI_RUNNER_SELFTEST_FORCE": "1"},
+        timeout=300,
+    )
     gate.assert_exit(0, result, "--selftest passes on a healthy runner")
     gate.assert_contains(result.out, "selftest ok", "--selftest reports its assertion count")
     gate.log_pass("case 11: the anti-vacuity control is wired into the ci npm key and fires")
@@ -860,7 +866,9 @@ def _fixture_repo(gate, work, gates: list[dict], extra_files: dict | None = None
     # input-hash.ts reaches the policy directory through scripts/lib/policy-paths.ts (check:ci-policy-inventory), a sibling the runner copy needs; it imports only node built-ins.
     (repo / "scripts" / "lib").mkdir(parents=True)
     # The runner modules guard their main() through scripts/lib/entry-point.ts (node built-ins only), so the copy carries it beside policy-paths.ts.
-    for lib_name in ("policy-paths.ts", "entry-point.ts"):
+    # run.ts also imports scripts/lib/host-memory.mjs (the memory budget), node built-ins only.
+    # quick-clone.ts reaches path-trace.ts through trace-receipt.ts, and that one imports scripts/lib/runtmp.ts, node built-ins only.
+    for lib_name in ("policy-paths.ts", "entry-point.ts", "host-memory.mjs", "runtmp.ts"):
         shutil.copy(RUNNER.parents[1] / "lib" / lib_name, repo / "scripts" / "lib" / lib_name)
     # run.ts refuses to start until `python3 -m rediacc_ci.core.tmp_capacity` answers from REPO_ROOT/.ci; that module imports only the standard library, so the package skeleton around it is all the copy needs.
     for rel in ("__init__.py", "core/__init__.py", "core/tmp_capacity.py"):
@@ -1239,12 +1247,8 @@ def test_quick_clone_judges_head_and_leaves_the_live_tree_alone(gate):
         gate.log_pass("the clone judged HEAD, the second run carried, and --here went red")
 
 
-def test_quick_clone_carries_from_a_receipt_two_runs_back(gate):
-    """PLAN-ciquick-cpu A1 through the real entry: green at y.txt=good, red at y.txt=bad, then y.txt=good again beside an unrelated edit. The newest receipt never judged that inputHash, so only the archived receipt two runs back can carry the gate, and the run must not execute it.
-
-    A pure `planCarry` case already lives in run.ts's selftest; this one proves the WIRING (loadPriorReceipts on the real destination, the archive writeReceipt keeps, the clone that makes the run disposable). CONTROL: a y.txt no receipt judged runs the gate.
-    """
-    gates = [
+def _reads_y_gates() -> list[dict]:
+    return [
         spec(
             "fast:reads-y",
             'echo reads-y >> "$MARK"; grep -q good y.txt',
@@ -1252,8 +1256,15 @@ def test_quick_clone_carries_from_a_receipt_two_runs_back(gate):
             pathsOrigin="declared",
         )
     ]
+
+
+def test_quick_clone_carries_from_a_receipt_two_runs_back(gate):
+    """PLAN-ciquick-cpu A1 through the real entry: green at y.txt=good, red at y.txt=bad, then y.txt=good again beside an unrelated edit. The newest receipt never judged that inputHash, so only the archived receipt two runs back can carry the gate, and the run must not execute it.
+
+    A pure `planCarry` case already lives in run.ts's selftest; this one proves the WIRING (loadPriorReceipts on the real destination, the archive writeReceipt keeps, the clone that makes the run disposable). The CONTROL, a y.txt no receipt judged runs the gate, is the next case: each case is its own fixture so none costs a whole run of CPU.
+    """
     with harness.temp_dir() as work:
-        repo = _clone_fixture(gate, work, gates)
+        repo = _clone_fixture(gate, work, _reads_y_gates())
         mark = work / "ran.log"
         receipt_path = repo / ".ci" / "cache" / "prepush-receipt.json"
 
@@ -1298,15 +1309,35 @@ def test_quick_clone_carries_from_a_receipt_two_runs_back(gate):
             "the carry names the receipt two runs back as its origin, not the red one",
         )
 
-        # CONTROL: an inputHash no receipt judged carries from none of them.
+        gate.log_pass(
+            "a restored input carried from the archived receipt two runs back, past a red one"
+        )
+
+
+def test_quick_clone_runs_the_gate_for_an_input_no_receipt_judged(gate):
+    """CONTROL for the carry case above: after one green run at y.txt=good, a y.txt no receipt judged carries from none of them and runs the gate."""
+    with harness.temp_dir() as work:
+        repo = _clone_fixture(gate, work, _reads_y_gates())
+        mark = work / "ran.log"
+
+        def commit(files: dict, msg: str) -> None:
+            for rel, text in files.items():
+                (repo / rel).write_text(text, encoding="utf-8")
+            _git(gate, repo, "add", "--", *files)
+            _git(gate, repo, "commit", "-q", "-m", msg, "--", *files)
+
+        def runs_of_gate() -> int:
+            return mark.read_text(encoding="utf-8").split().count("reads-y") if mark.exists() else 0
+
+        commit({"y.txt": "good\n"}, "y good")
+        r = _quick_clone(gate, repo, work)
+        gate.assert_exit(0, r, "run 1 is green at y.txt=good")
+        gate.assert_eq(runs_of_gate(), 1, "run 1 executed the gate")
         commit({"y.txt": "good, reworded\n"}, "y changed")
         r = _quick_clone(gate, repo, work)
         gate.assert_exit(0, r, "the control run is green")
-        gate.assert_eq(runs_of_gate(), 3, "CONTROL: a changed y.txt runs the gate")
-        gate.log_pass(
-            "a restored input carried from the archived receipt two runs back, past a red one, "
-            "and a changed input ran"
-        )
+        gate.assert_eq(runs_of_gate(), 2, "CONTROL: a changed y.txt runs the gate")
+        gate.log_pass("a changed input ran the gate")
 
 
 def test_quick_clone_falls_back_loudly_and_needs_a_receipt(gate):
@@ -1395,38 +1426,41 @@ def test_quick_clone_pins_an_ancestor_and_archives_its_receipt(gate):
         )
 
 
+def _pinned_fixture(gate, work):
+    """The pinned-run fixture: a record policy commit (the pin), then one record commit on top. Returns the repo, the pin's sha and tree, and HEAD's tree."""
+    repo = _clone_fixture(gate, work)
+    (repo / "dirty.marker").unlink()
+    policy = {
+        "records": [
+            {
+                "glob": "agent/reviews/**",
+                "readers": [{"id": "fast:sees-head", "evidence": "fixture"}],
+            }
+        ]
+    }
+    (repo / ".ci" / "policy").mkdir(parents=True)
+    (repo / ".ci" / "policy" / "record-paths.json").write_text(json.dumps(policy), encoding="utf-8")
+    (repo / "agent" / "reviews").mkdir(parents=True)
+    (repo / "agent" / "reviews" / "a.md").write_text("a\n", encoding="utf-8")
+    _git(gate, repo, "add", "-A", ".ci/policy", "agent")
+    _git(gate, repo, "commit", "-q", "-m", "chore: the record policy")
+    pinned_sha = _git(gate, repo, "rev-parse", "HEAD")
+    pinned_tree = _git(gate, repo, "rev-parse", "HEAD^{tree}")
+    (repo / "agent" / "reviews" / "b.md").write_text("b\n", encoding="utf-8")
+    _git(gate, repo, "add", "-A", "agent")
+    _git(gate, repo, "commit", "-q", "-m", "chore(reviews): record")
+    head_tree = _git(gate, repo, "rev-parse", "HEAD^{tree}")
+    return repo, pinned_sha, pinned_tree, head_tree
+
+
 def test_quick_clone_follows_a_pinned_run_to_head(gate):
     """A pinned run behind HEAD is followed by one pass at HEAD (agent/plans/PLAN-push-decoupling.md R2, D1.2).
 
-    With only a record commit between the pin and HEAD, the follow pass advances the pinned receipt: `prepush-receipt.json` keeps the pinned `headTree` and gains one `advances` step ending at HEAD's tree. With a code commit between them, the follow pass is no advance and judges HEAD in the clone, so the receipt names HEAD's tree with an empty chain. Either way the pinned tree's archive copy stays.
+    With only a record commit between the pin and HEAD, the follow pass advances the pinned receipt: `prepush-receipt.json` keeps the pinned `headTree` and gains one `advances` step ending at HEAD's tree. With a code commit between them, the follow pass is no advance and judges HEAD in the clone, so the receipt names HEAD's tree with an empty chain. The code-commit case is the next test, its own fixture.
     """
     with harness.temp_dir() as work:
-        repo = _clone_fixture(gate, work)
-        (repo / "dirty.marker").unlink()
-        policy = {
-            "records": [
-                {
-                    "glob": "agent/reviews/**",
-                    "readers": [{"id": "fast:sees-head", "evidence": "fixture"}],
-                }
-            ]
-        }
-        (repo / ".ci" / "policy").mkdir(parents=True)
-        (repo / ".ci" / "policy" / "record-paths.json").write_text(
-            json.dumps(policy), encoding="utf-8"
-        )
-        (repo / "agent" / "reviews").mkdir(parents=True)
-        (repo / "agent" / "reviews" / "a.md").write_text("a\n", encoding="utf-8")
-        _git(gate, repo, "add", "-A", ".ci/policy", "agent")
-        _git(gate, repo, "commit", "-q", "-m", "chore: the record policy")
-        pinned_sha = _git(gate, repo, "rev-parse", "HEAD")
-        pinned_tree = _git(gate, repo, "rev-parse", "HEAD^{tree}")
-        (repo / "agent" / "reviews" / "b.md").write_text("b\n", encoding="utf-8")
-        _git(gate, repo, "add", "-A", "agent")
-        _git(gate, repo, "commit", "-q", "-m", "chore(reviews): record")
-        head_tree = _git(gate, repo, "rev-parse", "HEAD^{tree}")
+        repo, pinned_sha, pinned_tree, head_tree = _pinned_fixture(gate, work)
         latest = repo / ".ci" / "cache" / "prepush-receipt.json"
-
         r = _quick_clone(gate, repo, work, "--commit", pinned_sha)
         gate.assert_exit(0, r, "the pinned run and its follow pass pass")
         gate.assert_contains(r.out, "FOLLOW PASS", "the run says it follows HEAD")
@@ -1446,7 +1480,14 @@ def test_quick_clone_follows_a_pinned_run_to_head(gate):
             "the pinned tree's archive copy stays",
         )
 
-        # A code commit between the pin and HEAD: the follow pass judges HEAD.
+        gate.log_pass("a record commit after the pin advanced the pinned receipt to HEAD")
+
+
+def test_quick_clone_follows_a_pinned_run_past_a_code_commit_and_judges_head(gate):
+    """A code commit between the pin and HEAD: the follow pass is no advance and judges HEAD in the clone (PLAN-push-decoupling R2, D1.2)."""
+    with harness.temp_dir() as work:
+        repo, _pinned_sha, _pinned_tree, _head_tree = _pinned_fixture(gate, work)
+        latest = repo / ".ci" / "cache" / "prepush-receipt.json"
         (repo / "lib" / "later.sh").write_text("echo later\n", encoding="utf-8")
         _git(gate, repo, "add", "-A", "lib")
         _git(gate, repo, "commit", "-q", "-m", "feat: code after the pin")
@@ -1460,10 +1501,7 @@ def test_quick_clone_follows_a_pinned_run_to_head(gate):
         rc = _receipt(gate, latest)
         gate.assert_eq(rc.get("headTree"), code_tree, "the follow pass judged HEAD's tree")
         gate.assert_eq(rc.get("advances"), [], "with an empty chain")
-        gate.log_pass(
-            "a record commit after the pin advanced the pinned receipt to HEAD, and a code "
-            "commit after it made the follow pass judge HEAD"
-        )
+        gate.log_pass("a code commit after the pin made the follow pass judge HEAD")
 
 
 def test_quick_advances_across_a_record_only_commit(gate):

@@ -8,30 +8,29 @@ tags:
 subcategory: ai-agents
 order: 32
 language: it
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
-In breve: `.cursorrules` carica il contesto Rediacc nell'AI di Cursor; il terminale gli permette di eseguire comandi `rdc` sulle tue macchine reali.
+In breve: `.cursorrules` carica il contesto Rediacc nell'IA di Cursor; il terminale gli permette di eseguire comandi `rdc` sulle tue macchine reali.
 
 ## Configurazione rapida
 
 1. Installa la CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. Copia il [template AGENTS.md](/en/docs/agents-md-template) nella root del tuo progetto come `.cursorrules`
+2. Copia il [template AGENTS.md](/it/docs/agents-md-template) nella root del tuo progetto come `.cursorrules`
 3. Apri il progetto in Cursor
 
 Cursor legge `.cursorrules` all'avvio. Tieni presente che si applicano i limiti della context window: mantieni il file focalizzato sulle tue macchine e repository effettivi, invece di riempirlo con testo generico.
 
 ## Configurazione .cursorrules
 
-Crea `.cursorrules` nella root del tuo progetto con il contesto dell'infrastruttura Rediacc. Consulta il [template AGENTS.md](/en/docs/agents-md-template) completo per una versione esaustiva.
+Crea `.cursorrules` nella root del tuo progetto con il contesto dell'infrastruttura Rediacc. Consulta il [template AGENTS.md](/it/docs/agents-md-template) completo per una versione esaustiva.
 
 Le sezioni principali da includere:
 
 - Nome dello strumento CLI (`rdc`) e installazione
 - Comandi comuni con il flag `--output json`
 - Panoramica dell'architettura (isolamento dei repository, daemon Docker)
-- Regole di terminologia (adapter, non modalità)
 
 ## Integrazione con il terminale
 
@@ -80,4 +79,4 @@ Per i progetti di team, aggiungi le impostazioni Cursor specifiche per Rediacc i
 - La modalità Composer di Cursor funziona bene per attività di infrastruttura multi-step
 - Usa `@terminal` nella chat di Cursor per fare riferimento all'output recente del terminale
 - Il comando `rdc --help-all` fornisce a Cursor un riferimento completo dei comandi
-- Combina `.cursorrules` con un file `CLAUDE.md` per la massima compatibilità tra gli strumenti AI
+- Combina `.cursorrules` con un file `CLAUDE.md` per la massima compatibilità tra gli strumenti IA

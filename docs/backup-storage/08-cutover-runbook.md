@@ -154,7 +154,7 @@ ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY="<secret>" \
 # On a machine with a real repo, not on this host:
 ./rdc.sh backup snapshot <repo>
 ./rdc.sh backup manifests <repo>
-./rdc.sh backup restore <repo>@<place> --as <repo>-restored --at <snapshot-id>
+./rdc.sh backup restore <repo>@<place> --as <repo>-restored --at <snapshot-id> -m <machine>
 ```
 
 Then the one assertion the whole program rests on: the restored image is byte-identical to the source. e2e suite 26's RESTORE tier automates exactly this across two machines and is no longer dark — it defaults to the real verb and probes `renet backup --help` on the deployed binary.

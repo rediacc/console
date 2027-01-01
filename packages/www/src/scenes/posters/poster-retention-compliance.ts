@@ -1,0 +1,110 @@
+/**
+ * The video poster's strip of /retention-compliance (SPSolutionVideo.astro). It draws what the page says and no more:
+ * Rules say how long backups are kept; the older ones are cleaned up.
+ */
+import type { Scene } from '@rediacc/account-ui/visual-kit/core';
+
+export const scene: Scene = {
+  id: 'poster-retention-compliance',
+  w: 400,
+  h: 112,
+  nodes: [
+    {
+      id: 'old-1',
+      kind: 'block',
+      x: 16,
+      y: 28,
+      role: 'neutral',
+      state: 'removed',
+    },
+    {
+      id: 'old-2',
+      kind: 'block',
+      x: 44,
+      y: 28,
+      role: 'neutral',
+      state: 'removed',
+    },
+    {
+      id: 'old-3',
+      kind: 'block',
+      x: 72,
+      y: 28,
+      role: 'neutral',
+      state: 'removed',
+    },
+    {
+      id: 'old-4',
+      kind: 'block',
+      x: 100,
+      y: 28,
+      role: 'neutral',
+      state: 'removed',
+    },
+    {
+      id: 'kept-1',
+      kind: 'block',
+      x: 144,
+      y: 28,
+      role: 'neutral',
+    },
+    {
+      id: 'kept-2',
+      kind: 'block',
+      x: 172,
+      y: 28,
+      role: 'neutral',
+    },
+    {
+      id: 'kept-3',
+      kind: 'block',
+      x: 200,
+      y: 28,
+      role: 'neutral',
+    },
+    {
+      id: 'kept-4',
+      kind: 'block',
+      x: 228,
+      y: 28,
+      role: 'neutral',
+    },
+    {
+      id: 'kept-5',
+      kind: 'block',
+      x: 256,
+      y: 28,
+      role: 'neutral',
+    },
+    {
+      id: 'kept-6',
+      kind: 'block',
+      x: 284,
+      y: 28,
+      role: 'neutral',
+    },
+    {
+      id: 'age',
+      kind: 'axis',
+      x: 16,
+      y: 64,
+      w: 296,
+      ticks: [16, 136, 312],
+      tick: 20,
+      role: 'neutral',
+    },
+    {
+      id: 'rule',
+      kind: 'check',
+      x: 336,
+      y: 32,
+      size: 48,
+      role: 'pass',
+    },
+  ],
+  edges: [],
+  labels: [],
+  legend: [],
+  timeline: [],
+  description: 'Rules say how long backups are kept; the older ones are cleaned up.',
+};

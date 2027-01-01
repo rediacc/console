@@ -196,35 +196,56 @@ function backfillMarkdownDocs(): BackfillResult[] {
   return results;
 }
 
-function findCommitForHash(enRelPath: string, targetHash: string, maxDepth = 50): string | null {
-  let logOutput: string;
+/** So many commits of an English page are searched. */
+const MAX_COMMITS = 50;
+
+/** The commits of an English page, newest first. Every language of a page asks for the same ones. */
+const commitsOf = new Map<string, string[]>();
+/** The source hash of an English page at a commit; null where it cannot be read. */
+const hashAt = new Map<string, string | null>();
+
+function englishCommits(enRelPath: string): string[] {
+  const known = commitsOf.get(enRelPath);
+  if (known) return known;
+  let commits: string[] = [];
   try {
-    logOutput = execSync(`git log --format=%H -${maxDepth} -- ${enRelPath}`, {
+    commits = execSync(`git log --format=%H -${MAX_COMMITS} -- ${enRelPath}`, {
       cwd: REPO_ROOT,
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
+    })
+      .split('\n')
+      .filter(Boolean);
   } catch {
-    return null;
+    // git gave no answer: the page is reported as not found, in every language.
   }
+  commitsOf.set(enRelPath, commits);
+  return commits;
+}
 
-  if (!logOutput) return null;
-
-  const commits = logOutput.split('\n').filter(Boolean);
-  for (const commit of commits) {
-    const content = getFileAtCommit(REPO_ROOT, commit, enRelPath);
-    if (content === null) continue;
-
+function englishHashAt(enRelPath: string, commit: string): string | null {
+  const key = `${commit}:${enRelPath}`;
+  const known = hashAt.get(key);
+  if (known !== undefined) return known;
+  let hash: string | null = null;
+  const content = getFileAtCommit(REPO_ROOT, commit, enRelPath);
+  if (content !== null) {
     try {
       const parsed = parseMarkdownFrontmatter(content);
-      const hash = computeSourceHash(parsed.data, parsed.content);
-      if (hash === targetHash) return commit;
+      hash = computeSourceHash(parsed.data, parsed.content);
     } catch {
       // skip unparseable
     }
   }
+  hashAt.set(key, hash);
+  return hash;
+}
 
-  return null;
+function findCommitForHash(enRelPath: string, targetHash: string): string | null {
+  return (
+    englishCommits(enRelPath).find((commit) => englishHashAt(enRelPath, commit) === targetHash) ??
+    null
+  );
 }
 
 // ─── JSON hash manifest backfill ────────────────────────────────────
@@ -252,7 +273,6 @@ interface ManifestConfig {
 }
 
 const MANIFEST_CONFIGS: ManifestConfig[] = [
-  { name: 'cli', dir: 'packages/cli/src/i18n/locales', flatFiles: false },
   { name: 'www', dir: 'packages/www/src/i18n/translations', flatFiles: true },
   { name: 'account-web', dir: 'private/account/web/src/i18n/locales', flatFiles: false },
   { name: 'account-emails', dir: 'private/account/src/i18n/locales', flatFiles: false },

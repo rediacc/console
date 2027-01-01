@@ -1,5 +1,6 @@
 ---
 import { resolveDisclosureThumb } from '../../utils/disclosure-thumb';
+import { keepUnits } from './units';
 
 interface Props {
   /** Button label, from the shared `solutions.disclosure.*` nouns. */
@@ -7,37 +8,48 @@ interface Props {
   /** Unique per mount: a popover needs an id, and two on one page must not collide. */
   popId: string;
   /**
-   * The ONE shared copy-on-write explainer, `solutions.mechanism.cow`.
-   *
-   * Twelve solution pages used to carry their own version of it, wedged mid-paragraph
-   * into a section about something else ("It uses btrfs, the storage engine that makes
-   * cheap instant copies possible." appeared verbatim on seven of them). A reader sees
-   * exactly one of those pages, so the repetition bought them nothing and cost every one
-   * of them a sentence. It lives here now, behind the same click as the table it
-   * explains, next to a drawing of the thing.
+   * The page's own explainer (`<page>.mechanism.note`, mechanism.ts), behind the same click as the table it
+   * explains. Its picture (a run at rest or a diagram, mechanism.ts MECHANISM_PICTURES) comes in the default slot
+   * and shows above the note (fact-check section C, 2026-12-14: one shared copy-on-write note and drawing was
+   * off-topic on every page where nothing forks).
    */
-  mechanismNote: string;
-  techDiff: {
+  mechanismNote?: string;
+  /**
+   * The popover's title when the page has no techDiff table (for-ceos: a note and a picture only). A page with a
+   * techDiff keeps its own title.
+   */
+  title?: string;
+  /** The traditional-versus-Rediacc table; optional, a page may explain its mechanism with the note alone. */
+  techDiff?: {
     title: string;
     description: string;
     traditionalLabel: string;
     rediaccLabel: string;
     rows: { traditional: string; rediacc: string }[];
   };
+  /**
+   * `disclosure`: only the trigger and its popover, the title and description moved inside it, for a row of
+   * disclosures (the solution page template, SolutionTemplate.astro). Default `section`: the section as before.
+   */
+  variant?: 'section' | 'disclosure';
 }
 
-const { techDiff, triggerLabel, popId, mechanismNote } = Astro.props;
+const { techDiff, triggerLabel, popId, mechanismNote, title, variant = 'section' } = Astro.props;
+const bare = variant === 'disclosure';
+const Outer = bare ? 'div' : 'section';
 const titleId = `${popId}-title`;
 const thumb = resolveDisclosureThumb('trigger-tech-diff');
-const cowDiagram = resolveDisclosureThumb('mechanism-cow');
+const runPicture = Astro.slots.has('default');
+const popTitle = techDiff?.title ?? title ?? triggerLabel;
+const rows = techDiff?.rows ?? [];
 ---
 
-<section class="sp-tech-detail">
-  <div class="sp-tech-detail-inner">
-    <h2>{techDiff.title}</h2>
+<Outer class={bare ? 'sp-detail' : 'sp-tech-detail'}>
+  <div class={bare ? 'sp-detail-inner' : 'sp-tech-detail-inner'}>
+    {!bare && techDiff && <h2>{techDiff.title}</h2>}
     {/* set:html: techDiff.description carries a `<span class="sp-emphasis">` wrap
         around its speed/mechanism claim, same trust boundary as SPHero's subtitle. */}
-    <p set:html={techDiff.description} />
+    {!bare && techDiff && <p set:html={techDiff.description} />}
 
     {/* A real <table>, not a CSS grid, and the labels are repeated INSIDE every
         cell for the single-column collapse.
@@ -67,17 +79,18 @@ const cowDiagram = resolveDisclosureThumb('mechanism-cow');
     </button>
 
     <div class="sp-disclosure-pop" id={popId} popover="auto" role="dialog" aria-labelledby={titleId}>
-      <h3 class="sp-disclosure-pop-title" id={titleId}>{techDiff.title}</h3>
+      <h3 class="sp-disclosure-pop-title" id={titleId}>{popTitle}</h3>
+      {bare && techDiff && <p class="sp-disclosure-pop-lead" set:html={keepUnits(techDiff.description)} />}
 
-    {/* The mechanism, once, as a picture and a sentence. The drawing carries what the
-        sentence deliberately leaves out -- that only what a fork CHANGES gets a new
-        block -- because a second sentence about storage is a second sentence a
-        45-second reader does not spend. It is textless (operator decision L4) and
-        inlined so its `--illustration-*` tokens resolve against the page. */}
-    <figure class="sp-mechanism">
-      {cowDiagram && <div class="sp-mechanism-figure" set:html={cowDiagram} />}
-      <figcaption class="sp-mechanism-note">{mechanismNote}</figcaption>
-    </figure>
+    {/* The page's mechanism as a picture and a few words. The drawing is textless (operator
+        decision L4) and inlined so its `--illustration-*` tokens resolve against the page. */}
+    {(runPicture || mechanismNote) && (
+      <div class="sp-mechanism-page">
+        {runPicture && <slot />}
+        {mechanismNote && <p class="sp-mechanism-note">{keepUnits(mechanismNote)}</p>}
+      </div>
+    )}
+    {techDiff && rows.length > 0 && (
     <table class="sp-tech-detail-compare">
       <thead>
         <tr>
@@ -86,20 +99,47 @@ const cowDiagram = resolveDisclosureThumb('mechanism-cow');
         </tr>
       </thead>
       <tbody>
-        {techDiff.rows.map((row) => (
+        {rows.map((row) => (
           <tr>
             <td class="sp-tech-detail-cell">
               <span class="sp-tech-detail-cell-label" aria-hidden="true">{techDiff.traditionalLabel}</span>
-              {row.traditional}
+              {keepUnits(row.traditional)}
             </td>
             <td class="sp-tech-detail-cell">
               <span class="sp-tech-detail-cell-label" aria-hidden="true">{techDiff.rediaccLabel}</span>
-              {row.rediacc}
+              {keepUnits(row.rediacc)}
             </td>
           </tr>
         ))}
       </tbody>
     </table>
+    )}
     </div>
   </div>
-</section>
+</Outer>
+
+<style>
+  /* The page's picture takes the popover's full width, its note under it. */
+  .sp-mechanism-page {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    background: var(--color-bg);
+    border: 1px solid var(--sp-border-light);
+    border-radius: var(--radius-md);
+  }
+
+  /* The table under the picture and its note keeps a gap from their box. */
+  .sp-mechanism-page + .sp-tech-detail-compare {
+    margin-top: 16px;
+  }
+
+  /* A diagram stays about the size of a run picture: at 1440 it otherwise filled the whole popover. */
+  .sp-mechanism-page :global(.vk-diagram) {
+    width: 100%;
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+</style>

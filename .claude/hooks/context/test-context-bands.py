@@ -19,6 +19,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ctx_budget as B
@@ -364,7 +365,13 @@ def test_bands(hooks_dir):
         # ...so the bands fire again on the way back up.
         sb.write_transcript(300_000)
         p = sb.post_tool()
-        check("silent low in the new epoch", fired(p) is None)
+        # Low in a new epoch the band ladder stays silent; the one line is the new-context reading (worklist a43284ad), and it carries no band text.
+        low = fired(p) or ""
+        check(
+            "silent low in the new epoch",
+            "Context budget:" not in low and low.startswith("New context (epoch"),
+            repr(low[:200]),
+        )
         sb.write_transcript(670_000)
         p = sb.post_tool()
         check("early band fires again in the new epoch", fired(p) is not None)
@@ -376,7 +383,12 @@ def test_bands(hooks_dir):
         sb2.post_tool()
         sb2.write_transcript(120_000)  # compacted, PostCompact missed
         p = sb2.post_tool()
-        check("usage-drop backstop is silent on the drop itself", fired(p) is None)
+        drop = fired(p) or ""
+        check(
+            "usage-drop backstop is silent on the drop itself",
+            "Context budget:" not in drop and drop.startswith("New context (epoch 1,"),
+            repr(drop[:200]),
+        )
         check(
             "usage-drop backstop resets the ladder",
             sb2.band_state().get("reset_reason") == "usage_drop"
@@ -409,7 +421,12 @@ def test_bands(hooks_dir):
         sb6.post_compact()
         sb6.write_transcript(150_000, model="claude-opus-5")
         p = sb6.post_tool()
-        check("the pinned window survives a compaction", fired(p) is None, repr(fired(p))[:200])
+        pinned = fired(p) or ""
+        check(
+            "the pinned window survives a compaction",
+            "Context budget:" not in pinned and "of 867,000 tokens in use" in pinned,
+            repr(pinned[:200]),
+        )
         check(
             "and is still the pinned one afterwards",
             sb6.band_state().get("threshold") == 867_000,
@@ -639,6 +656,69 @@ def test_retro(hooks_dir):
 # -------------------------------------------------------------------------- precompact floor --------------------------------------------------------------------------
 
 
+RETRO_OP_WAITS = "retro-op: no order while a merge is halted in the project"
+
+
+def test_retro_operation(hooks_dir):
+    """worklist #b07162cf: the order is a row of the TRACKED agent/ledgers/stop-hook-retros.jsonl, and one unstaged tracked change makes `git rebase --continue` refuse. While a merge or rebase is halted in the project the order waits; the first tool call after the operation ends places it."""
+    print("\n[retro order during a git operation] %s" % hooks_dir)
+    sb = Sandbox(hooks_dir)
+    try:
+        subprocess.run(["git", "init", "-q", str(sb.project)], check=True, capture_output=True)
+        marker = sb.project / ".git" / "MERGE_HEAD"
+        marker.write_text("0" * 40 + "\n", encoding="utf-8")
+        sb.write_state_md()
+        sb.write_transcript(400_000)
+        sb.post_tool()
+        sb.write_transcript(670_000)
+        sb.post_tool()
+        touch_state_md(sb, 5)
+        ctx = fired(sb.post_tool()) or ""
+        check(
+            RETRO_OP_WAITS,
+            "--retro-brief" not in ctx and retro_rows(sb) == [],
+            "%r rows=%s" % (ctx[:200], retro_rows(sb)),
+        )
+        marker.unlink()
+        ctx = fired(sb.post_tool()) or ""
+        check(
+            "retro-op: the order is placed on the first tool call after the merge ends",
+            "--retro-brief %s early" % SLUG in ctx and len(retro_rows(sb)) == 1,
+            "%r rows=%s" % (ctx[:200], retro_rows(sb)),
+        )
+    finally:
+        sb.cleanup()
+
+
+def test_retro_operation_mutant():
+    """The control on the control: with the guard removed from band-notice.py the waiting check goes RED, and an unmutated copy of the same layout stays green, so the red is the guard's. The layout is `<d>/context` beside `<d>/stop/wl_git.py`, which `ctx_budget.operation_in_progress` loads by path; `mutate()`'s flat copy has no `stop/`."""
+    print("\n[retro order during a git operation: mutation control]")
+    guard = "            and not B.operation_in_progress(project)\n"
+    for label, strip, want_red in (("unmutated copy", False, False), ("guard removed", True, True)):
+        d = Path(tempfile.mkdtemp(prefix="ctxband-opmutant-"))
+        try:
+            (d / "context").mkdir()
+            (d / "stop").mkdir()
+            for f in ("ctx_budget.py", "band-notice.py", "epoch-reset.py", "precompact-floor.py"):
+                shutil.copy2(HERE / f, d / "context" / f)
+            shutil.copy2(HERE.parent / "stop" / "wl_git.py", d / "stop" / "wl_git.py")
+            p = d / "context" / "band-notice.py"
+            src = p.read_text(encoding="utf-8")
+            if src.count(guard) != 1:
+                raise AssertionError("mutation anchor missing in band-notice.py: %r" % guard)
+            if strip:
+                p.write_text(src.replace(guard, ""), encoding="utf-8")
+            failed = run_isolated(test_retro_operation, d / "context")
+            check(
+                "retro-op mutant (%s) %s"
+                % (label, "turns the waiting check red" if want_red else "stays green"),
+                (RETRO_OP_WAITS in failed) == want_red,
+                "failed checks: %s" % sorted(failed),
+            )
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
 def test_precompact(hooks_dir):
     print("\n[precompact floor] %s" % hooks_dir)
     sb = Sandbox(hooks_dir)
@@ -861,8 +941,8 @@ MUTANTS = [
         "retro ordered at the crossing",
         "band-notice.py",
         (
-            '        if due and mtime is not None and mtime > float(due.get("at") or 0):',
-            "        if due:",
+            '            and mtime is not None\n            and mtime > float(due.get("at") or 0)\n',
+            "",
         ),
         None,
         ["retro: a crossing with no STATE.md write orders nothing"],
@@ -1027,7 +1107,7 @@ def test_compact_boundary(hooks_dir):
             "message": {"model": model, "usage": {"input_tokens": total}},
         }
 
-    boundary = {
+    boundary: dict[str, Any] = {
         "type": "system",
         "subtype": "compact_boundary",
         "compactMetadata": {"trigger": "auto", "preTokens": 966912, "postTokens": 30359},
@@ -1074,6 +1154,153 @@ def test_compact_boundary(hooks_dir):
         got is None or got[0] != 958036,
         "got %s" % (got,),
     )
+
+
+def test_new_epoch_reading(hooks_dir):
+    """A fresh context states its own budget once, whatever the band (operator request 2026-12-07, worklist a43284ad).
+
+    THE DEFECT THIS PINS. The band notice spoke only at a band crossing, so a context fresh from compaction, below every band, heard nothing, and the last number in view was the pre-compaction late-band note. A session read "1.9% until auto-compact" as its present and wrapped up work at about 3% real use.
+    """
+    print("\n[new-epoch reading] %s" % hooks_dir)
+    sb = Sandbox(hooks_dir, window=1_000_000)
+    try:
+
+        def asst(total, ts):
+            return {
+                "type": "assistant",
+                "isSidechain": False,
+                "sessionId": SESSION,
+                "timestamp": ts,
+                "message": {"model": "claude-opus-5[1m]", "usage": {"input_tokens": total}},
+            }
+
+        boundary: dict[str, Any] = {
+            "type": "system",
+            "subtype": "compact_boundary",
+            "isSidechain": False,
+            "sessionId": SESSION,
+            "timestamp": "2026-12-07T10:00:00.000Z",
+            "compactMetadata": {"trigger": "auto", "preTokens": 966912, "postTokens": 30359},
+        }
+
+        def write(entries):
+            sb.transcript.write_text("\n".join(json.dumps(e) for e in entries) + "\n", "utf-8")
+
+        write([asst(958036, "2026-12-07T09:59:00.000Z"), boundary])
+        p = sb.post_tool()
+        ctx = fired(p) or ""
+        check(
+            "a compaction in the tail yields a new-context reading below every band",
+            "New context (epoch" in ctx,
+            repr(p.stdout[:300]),
+        )
+        check(
+            "the reading quotes the boundary's postTokens, not the pre-compaction peak",
+            "30,359 of 967,000 tokens in use" in ctx and "958,036" not in ctx,
+            repr(ctx[:300]),
+        )
+        check("the reading names the compaction minute", "compacted at 2026-12-07T10:00:00Z" in ctx)
+        check(
+            "the reading names the on-demand command",
+            "ctx_budget.py --now %s" % SLUG in ctx,
+            repr(ctx[:400]),
+        )
+        check(
+            "the reading is factual, not an imperative",
+            ctx and not any(w in ctx.lower() for w in ("you must", "you should", "immediately")),
+        )
+        p = sb.post_tool()
+        check(
+            "the reading is not repeated in the same epoch", fired(p) is None, repr(p.stdout[:200])
+        )
+        write(
+            [
+                asst(958036, "2026-12-07T09:59:00.000Z"),
+                boundary,
+                asst(98043, "2026-12-07T10:01:00Z"),
+            ]
+        )
+        p = sb.post_tool()
+        check(
+            "still silent once usage grows inside the epoch", fired(p) is None, repr(p.stdout[:200])
+        )
+
+        # PostCompact states it too, and the next epoch's first tool call states it once more.
+        later = dict(boundary, timestamp="2026-12-07T12:00:00.000Z")
+        later["compactMetadata"] = dict(boundary["compactMetadata"], postTokens=41000)
+        write(
+            [
+                asst(958036, "2026-12-07T09:59:00Z"),
+                boundary,
+                asst(900000, "2026-12-07T11:59:00Z"),
+                later,
+            ]
+        )
+        p = sb.run(
+            "epoch-reset.py",
+            {
+                "session_id": SESSION,
+                "transcript_path": str(sb.transcript),
+                "cwd": str(sb.project),
+                "hook_event_name": "PostCompact",
+                "trigger": "auto",
+                "compact_summary": "s",
+            },
+        )
+        pc = fired(p) or ""
+        epoch = int(sb.band_state().get("epoch", -1))
+        check(
+            "PostCompact states the new epoch's reading",
+            ("New context (epoch %d," % epoch) in pc and "41,000 of" in pc,
+            repr(p.stdout[:300]),
+        )
+        p = sb.post_tool()
+        ctx = fired(p) or ""
+        check(
+            "the first tool call of the next epoch states it once",
+            ("New context (epoch %d, compacted at 2026-12-07T12:00:00Z)" % epoch) in ctx,
+            repr(p.stdout[:300]),
+        )
+        p = sb.post_tool()
+        check("and not again", fired(p) is None, repr(p.stdout[:200]))
+
+        # --now reads the same figure from the transcript by session id.
+        proj = sb.home / ".claude" / "projects" / "-x"
+        proj.mkdir(parents=True)
+        shutil.copy(sb.transcript, proj / ("%s.jsonl" % SESSION))
+        env = dict(sb.env(), CLAUDE_CONFIG_DIR=str(sb.home / ".claude"))
+        r = subprocess.run(
+            [sys.executable, str(hooks_dir / "ctx_budget.py"), "--now", SLUG],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=str(sb.project),
+            timeout=60,
+            check=False,
+        )
+        check(
+            "--now prints the post-compaction figure",
+            r.returncode == 0 and "41,000 of" in r.stdout and "900,000" not in r.stdout,
+            "rc=%s out=%r err=%r" % (r.returncode, r.stdout[:300], r.stderr[-300:]),
+        )
+    finally:
+        sb.cleanup()
+
+    # CONTROL: a session with no compaction keeps today's behaviour, silent below every band.
+    sb = Sandbox(hooks_dir)
+    try:
+        sb.write_transcript(400_000)
+        p = sb.post_tool()
+        check("no compaction: silent below every band", fired(p) is None, repr(p.stdout[:200]))
+        sb.write_transcript(670_000)
+        ctx = fired(sb.post_tool()) or ""
+        check(
+            "no compaction: the early band notice is unchanged",
+            "Context budget:" in ctx and "New context" not in ctx,
+            repr(ctx[:200]),
+        )
+    finally:
+        sb.cleanup()
 
 
 def test_cleanup_stale_state_files():
@@ -1130,13 +1357,62 @@ def test_cleanup_stale_state_files():
         sb.cleanup()
 
 
+def test_epoch_reading_and_transcript_lookup():
+    """A compacted epoch with no boundary in the tail is not told it was never compacted, and a session id with no usable character finds no transcript (reviews 5e3db558.1, 5e3db558.2)."""
+    print("\n[epoch reading without a boundary; transcript lookup]")
+    seen = B.epoch_reading(10_000, 100_000, 2, None, "abc")
+    check(
+        "epoch>0 with no stamp says the context is new",
+        seen.startswith("New context (epoch 2"),
+        seen,
+    )
+    check("epoch>0 with no stamp does not claim no compaction", "no compaction" not in seen, seen)
+    fresh = B.epoch_reading(10_000, 100_000, 0, None, "abc")
+    check(
+        "control: epoch 0 with no stamp still says no compaction",
+        "no compaction in this transcript" in fresh,
+        fresh,
+    )
+    stamped = B.epoch_reading(10_000, 100_000, 1, "2026-12-07T10:00:00Z", "abc")
+    check(
+        "control: a stamped epoch names the minute",
+        "compacted at 2026-12-07T10:00:00Z" in stamped,
+        stamped,
+    )
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        (tmp / "projects" / "p1").mkdir(parents=True)
+        (tmp / "projects" / "p1" / "real.jsonl").write_text("{}\n", "utf-8")
+        old = os.environ.get("CLAUDE_CONFIG_DIR")
+        os.environ["CLAUDE_CONFIG_DIR"] = str(tmp)
+        try:
+            check("a symbol-only session id finds no transcript", B.find_transcript("!!!") is None)
+            got = B.find_transcript("real")
+            check(
+                "control: a real id prefix finds its transcript",
+                got is not None and got.name == "real.jsonl",
+                str(got),
+            )
+        finally:
+            if old is None:
+                del os.environ["CLAUDE_CONFIG_DIR"]
+            else:
+                os.environ["CLAUDE_CONFIG_DIR"] = old
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
+    test_epoch_reading_and_transcript_lookup()
     test_arithmetic()
     test_arithmetic_in(HERE)
     test_bands(HERE)
     test_retro(HERE)
+    test_retro_operation(HERE)
+    test_retro_operation_mutant()
     test_precompact(HERE)
     test_compact_boundary(HERE)
+    test_new_epoch_reading(HERE)
     test_mutations()
     test_cleanup_stale_state_files()
     print("\n%d checks, %d failures" % (CHECKS[0], len(FAILURES)))

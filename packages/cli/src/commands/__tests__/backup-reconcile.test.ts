@@ -20,13 +20,18 @@ const outputFormat = vi.hoisted(() => ({ value: 'json' }));
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
+    found: (code: number) => mockSetExitCode(code),
+    notChecked: (code: number) => mockSetExitCode(code),
     info: mockInfo,
     warn: mockWarn,
     print: mockPrint,
     format: mockFormat,
   },
 }));
-vi.mock('../../services/core/request-context.js', () => ({ setExitCode: mockSetExitCode }));
+vi.mock('../../services/core/request-context.js', async (original) => ({
+  ...(await original<object>()),
+  setExitCode: mockSetExitCode,
+}));
 vi.mock('../../utils/errors.js', () => ({
   getOutputFormat: () => outputFormat.value,
   handleError: (error: unknown) => {

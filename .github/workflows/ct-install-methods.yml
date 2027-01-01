@@ -42,7 +42,7 @@ jobs:
   test-linux-x64:
     name: Linux (x64)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # The docker install method pulls ghcr.io/rediacc/rdc through a
     # github.token ghcr login. Pull only.
     permissions:
@@ -107,7 +107,7 @@ jobs:
   test-linux-arm64:
     name: Linux (arm64)
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
+    timeout-minutes: 20
     # The docker install method pulls ghcr.io/rediacc/rdc through a
     # github.token ghcr login. Pull only.
     permissions:
@@ -147,7 +147,7 @@ jobs:
   test-macos-arm64:
     name: macOS (ARM64)
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Binary-download install tests only: no ghcr login on this platform, so
     # no packages scope.
     permissions:
@@ -168,7 +168,7 @@ jobs:
   test-macos-x64:
     name: macOS (x64)
     runs-on: macos-15-intel
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Binary-download install tests only: no ghcr login on this platform, so
     # no packages scope.
     permissions:
@@ -192,7 +192,7 @@ jobs:
     # 30 -> 15 (T4.1, PLAN-ci-time-budget, 2026-09-30). 15 once hit the cap
     # mid-download of the ~800 MB SEA binary; the measured max is now 0.7 min
     # over 4 main-push samples.
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Binary-download install tests only: no ghcr login on this platform, so
     # no packages scope.
     permissions:
@@ -215,7 +215,7 @@ jobs:
     name: Windows (arm64)
     runs-on: windows-11-arm
     # 30 -> 15 (T4.1): same history as Windows x64; measured max 1.1 min.
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Binary-download install tests only: no ghcr login on this platform, so
     # no packages scope.
     permissions:

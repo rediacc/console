@@ -1,0 +1,21 @@
+{
+  "title": "Kies een server",
+  "explain": "Kies de Rediacc-server waarop dit account staat. Voorbeeld: een bedrijf dat Rediacc zelf beheert, vult https://rediacc.example.com in.",
+  "cloudHeading": "Rediacc-cloud",
+  "savedHeading": "Opgeslagen servers",
+  "customHeading": "Andere server",
+  "customLabel": "Serveradres",
+  "connect": "Verbinden",
+  "checking": "Server wordt gecontroleerd…",
+  "remove": "Verwijderen",
+  "errEmpty": "Vul het adres van de server in.",
+  "errInvalid": "Dit is geen geldig webadres.",
+  "errInsecure": "De server moet https gebruiken.",
+  "errUnreachable": "De server is niet bereikbaar. Controleer het adres en het netwerk.",
+  "errNotRediacc": "Op dit adres antwoordt geen Rediacc-server.",
+  "errApiVersion": "Deze server draait een versie die de app niet ondersteunt. Werk de app of de server bij.",
+  "offlineTitle": "Geen verbinding",
+  "offlineBody": "De server kon niet worden geladen. Controleer het netwerk en probeer het opnieuw.",
+  "retry": "Opnieuw proberen",
+  "changeServer": "Andere server kiezen"
+}

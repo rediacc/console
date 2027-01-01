@@ -13,6 +13,7 @@
  * each start received is read back from its stdin.
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setOutputFormat } from '../../../utils/errors.js';
 import { resetInvocationMinter } from '../../jobs/attach.js';
@@ -48,6 +49,8 @@ vi.mock('../../../remote/sftp/index.js', () => ({
 
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
+    getCurrent: () =>
+      Promise.resolve({ state: { repos: { hidden: { latest: { networkId: 3072 } } } } }),
     getLocalConfig: mockGetLocalConfig,
     getLocalMachine: mockGetLocalMachine,
     getRepository: mockGetRepository,
@@ -98,6 +101,7 @@ vi.mock('../../renet/renet-execution.js', () => ({
 
 const { localExecutorService, applyVaultDirectives } = await import('../local-executor.js');
 const { parseAttachLine, parsePreconditionRefusal } = await import('../job-client.js');
+const { parseNetworkIdConflict } = await import('../../config/network-id-discovery.js');
 
 const JOB_ID = 'j18c1994eaa33d30d-3d9813b2';
 
@@ -205,7 +209,7 @@ describe('expect: the presence probe as a start precondition', () => {
     expect(commands()).toHaveLength(1);
     expect(error).toMatchObject({ exitCode: 12, code: 'STATE_MISMATCH' });
     expect((error as Error).message).toBe(
-      'config places mail on hostinger, but hostinger does not have its image. Run "rdc config reconcile", then retry.'
+      'config places mail on hostinger, but hostinger does not have its image. A merge, a promote or a push that was cut off can have left it under another name: "rdc machine health hostinger" says so. Otherwise run "rdc config reconcile", then retry.'
     );
   });
 
@@ -242,12 +246,13 @@ describe('expect: the presence probe as a start precondition', () => {
 });
 
 describe('network_id "auto": renet allocates the ID in job start', () => {
+  // 2816 and 2880 are entries of the config; 3072 is known by its runtime record alone, as in a hosted run.
   it('writes auto and the config IDs as exclusions onto the task entry', async () => {
     mockExecStreaming.mockImplementationOnce(answer(handleLine({ network_id: 2944 }) + trailer()));
     await run({ networkIdAuto: true });
     const repos = sentVault().repositories as Record<string, Record<string, unknown>>;
     expect(repos[GUID].network_id).toBe('auto');
-    expect(repos[GUID].network_id_exclude).toEqual([2816, 2880]);
+    expect(repos[GUID].network_id_exclude).toEqual([2816, 2880, 3072]);
   });
 
   it('carries the allocated ID on the result, attached or backgrounded', async () => {
@@ -273,6 +278,40 @@ describe('network_id "auto": renet allocates the ID in job start', () => {
   });
 });
 
+describe('a network ID that another repository has: renet refuses the start', () => {
+  const taken = line({
+    code: 'network_id_in_use',
+    message: 'x'.repeat(400),
+    network_id: 2752,
+    holder: { kind: 'job', name: JOB_ID, datastore: WK_DATASTORE_PATH },
+  });
+  const refuse = (_cmd: string, handlers: { onStderr?: (data: Buffer) => void }) => {
+    handlers.onStderr?.(Buffer.from(taken));
+    return Promise.resolve(17);
+  };
+
+  it('is a result that names it whole, attached or backgrounded, so that the caller takes the next one', async () => {
+    for (const extra of [{}, { attachWindowMs: 0 }]) {
+      mockExecStreaming.mockImplementationOnce(refuse);
+      const result = await run(extra);
+      expect(result).toMatchObject({ success: false, exitCode: 17 });
+      expect(result.jobId).toBeUndefined();
+      expect(parseNetworkIdConflict(result)).toMatchObject({
+        networkId: 2752,
+        holder: { kind: 'job' },
+      });
+    }
+  });
+
+  it('control: any other failure of the start says that no job was started', async () => {
+    mockExecStreaming.mockImplementationOnce(answer('', 1));
+    const result = await run();
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('Failed to start a detached job');
+    expect(parseNetworkIdConflict(result)).toBeUndefined();
+  });
+});
+
 describe('applyVaultDirectives', () => {
   const vault = JSON.stringify({
     task: { repository: GUID },
@@ -295,6 +334,23 @@ describe('applyVaultDirectives', () => {
       network_id_exclude: [2816],
     });
     expect(out.params.network_id).toBe('auto');
+  });
+
+  it('excludes the IDs of repositories a hosted run holds no entry of', () => {
+    const exclude = (stateRepos?: Record<string, Record<string, { networkId?: number }>>) =>
+      JSON.parse(
+        applyVaultDirectives(
+          vault,
+          { functionName: 'repository_create', params: { network_id: 'auto' } },
+          { a: { networkId: 2816 } },
+          stateRepos
+        )
+      ).repositories[GUID].network_id_exclude;
+    expect(
+      exclude({ a: { latest: { networkId: 2816 } }, b: { latest: { networkId: 2944 }, f1: {} } })
+    ).toEqual([2816, 2944]);
+    // Control: a config with no runtime record.
+    expect(exclude()).toEqual([2816]);
   });
 
   it('a params auto beside a concrete entry ID takes that ID', () => {

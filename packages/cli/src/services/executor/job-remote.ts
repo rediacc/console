@@ -20,14 +20,31 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { z } from 'zod';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import { getOutputFormat } from '../../utils/errors.js';
-import { formatStepDoneLine, getActiveLabel } from '../../utils/timeline.js';
+import { withoutHubUser } from '../../utils/hub-user-in-text.js';
+import { namesAtHand } from '../../utils/names-at-hand.js';
+import { machineTextForReader } from '../../utils/text-for-ai.js';
+import {
+  formatStepDoneLine,
+  formatStepProgressLine,
+  formatStepRetryLine,
+  getActiveLabel,
+  type StepProgressFields,
+  type StepRetryFields,
+} from '../../utils/timeline.js';
 import { configService } from '../config/config-resources.js';
+import { plainEvent, programLines, programText } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
+import { isMachineReadable } from '../core/output-format.js';
+import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { REATTACH_BUDGET_MS } from '../jobs/attach.js';
-import { type MachineConnectionLease, machineConnections } from '../machine/machine-connection.js';
+import {
+  type ConnectLimit,
+  type MachineConnectionLease,
+  machineConnections,
+} from '../machine/machine-connection.js';
 import { acquireRemoteRenet, type RenetAccess } from '../renet/renet-execution.js';
+import { appLineInText, hasAppText } from './app-output.js';
 import {
   buildJobCancelCommand,
   buildJobGcCommand,
@@ -132,12 +149,13 @@ export interface JobConnection {
  */
 export async function connectForJobs(
   machineName: string,
-  access: RenetAccess
+  access: RenetAccess,
+  limit?: ConnectLimit
 ): Promise<JobConnection> {
   const config = await configService.getLocalConfig();
   const machine = await configService.getLocalMachine(machineName);
 
-  const lease = await machineConnections.acquire(machineName);
+  const lease = await machineConnections.acquire(machineName, limit);
   try {
     const { remotePath } = await acquireRemoteRenet(
       access,
@@ -225,7 +243,10 @@ function parseJobGcResult(stdout: string): JobGcResult {
 export async function gcJobs(conn: JobConnection, olderThanHours: number): Promise<JobGcResult> {
   const stdout = await runJobCommand(
     conn,
-    buildJobGcCommand({ remoteRenetPath: conn.remoteRenetPath, olderThanHours }),
+    buildJobGcCommand({
+      remoteRenetPath: conn.remoteRenetPath,
+      olderThanHours,
+    }),
     'garbage-collect jobs'
   );
   return parseJobGcResult(stdout);
@@ -353,6 +374,7 @@ async function followJobLogsOnce(
   const streaming = (async (): Promise<FollowOutcome> => {
     try {
       const sftp = await lease.ensure();
+      const clean = programText();
       let stderr = '';
       const exitCode = await sftp.execStreaming(command, {
         onStdout: (data) => {
@@ -362,13 +384,16 @@ async function followJobLogsOnce(
         },
         onStderr: (data) => {
           stderr += data.toString();
-          if (options.debug && !stopped) writeStderr(data);
+          if (options.debug && !stopped) writeStderr(clean(data));
         },
       });
 
       // A dropped connection surfaces as a channel close with no exit status.
       if (typeof exitCode !== 'number') {
-        return { kind: 'transport', error: new Error('log stream closed without an exit status') };
+        return {
+          kind: 'transport',
+          error: new Error('log stream closed without an exit status'),
+        };
       }
       if (exitCode === 0) return { kind: 'done' };
 
@@ -472,31 +497,64 @@ export async function replayJobLogs(
  * watched it from the start: the same step lines, the same durations, drawn
  * from the same events the synchronous path renders. That is the whole payoff
  * of the line-based offsets.
+ *
+ * What renet says has the names of this config where they have been read (names-at-hand.ts). `--debug` shows it as it came.
  */
-export function renderJobEvent(event: RenetEvent): void {
-  const line = jobEventLine(event);
+export function renderJobEvent(said: RenetEvent): void {
+  const event = plainEvent(plainOutput(said));
+  const line = jobEventLine(withNames(event));
   if (!line) return;
 
   // Route through the request context so a served follow writes into the request's buffer, not the container's terminal. On a laptop this is stdout.
-  if (line.stream === 'err') {
+  // Under `-o json` stdout is the one envelope, so step progress moves to stderr: a `⠋ Deleting repository...✔ Repository deleted` fragment ahead of `backup verify --restore-test`'s JSON left stdout unparseable (hostinger 2026-11-27).
+  if (line.stream === 'err' || (isStepEvent(event) && isMachineReadable())) {
     writeStderr(line.text);
     return;
   }
 
-  writeStdout(line.text);
+  writeStdout(event.type === 'output' ? line.text : lineWithinLimits(line.text));
+}
+
+/** Output here is progress beside a command of rdc. What was asked for itself goes through `passthroughJobRenderer`. */
+function plainOutput(event: RenetEvent): RenetEvent {
+  if (event.type !== 'output' || !event.msg) return event;
+  return { ...event, msg: programLines(event.msg) };
+}
+
+/** The event with names in the words of renet. Each event is a whole line, so none waits for another. */
+function withNames(event: RenetEvent): RenetEvent {
+  if (event.type === 'log' && event.msg)
+    return { ...event, msg: namesAtHand(machineTextForReader(event.msg)) };
+  if (event.type === 'output' && event.msg) return { ...event, msg: withoutHubUser(event.msg) };
+  if (event.type === 'step_done' && event.detail) {
+    return { ...event, detail: namesAtHand(machineTextForReader(event.detail)) };
+  }
+  return event;
+}
+
+function isStepEvent(event: RenetEvent): boolean {
+  return (
+    event.type === 'step_start' ||
+    event.type === 'step_done' ||
+    event.type === 'step_progress' ||
+    event.type === 'step_retry'
+  );
 }
 
 /**
  * The `--debug` renderer: every log line, whatever its level, reaches STDERR (renderJobEvent keeps error and warning only), and steps and renet's output lines follow stdout in text mode but move to stderr under `-o json`, where stdout belongs to the one envelope.
  */
-export function renderJobEventDebug(event: RenetEvent): void {
+export function renderJobEventDebug(said: RenetEvent): void {
+  const event = plainEvent(plainOutput(said));
   if (event.type === 'log') {
-    if (event.msg) writeStderr(`${event.msg}\n`);
+    if (event.msg) writeStderr(`${withoutHubUser(event.msg)}\n`);
     return;
   }
-  const line = jobEventLine(event);
+  const line = jobEventLine(
+    event.type === 'output' && event.msg ? { ...event, msg: withoutHubUser(event.msg) } : event
+  );
   if (!line) return;
-  if (line.stream === 'err' || getOutputFormat() === 'json') {
+  if (line.stream === 'err' || isMachineReadable()) {
     writeStderr(line.text);
     return;
   }
@@ -508,11 +566,19 @@ export function renderJobEventDebug(event: RenetEvent): void {
  * `passthroughOutput`). The inner process's lines go to stdout with renet's
  * relay prefix stripped and its logrus lines dropped, exactly as the
  * `renet execute` passthrough handler prints them; step progress goes to
- * stderr, because stdout belongs to the command.
+ * stderr, because stdout belongs to the command. What an app has written is printed as it is, and none of its lines is a step.
  */
-export function passthroughJobRenderer(renderSteps: boolean): (event: RenetEvent) => void {
+export function passthroughJobRenderer(
+  renderSteps: boolean,
+  functionName?: string
+): (event: RenetEvent) => void {
+  if (functionName !== undefined && hasAppText(functionName)) {
+    return ({ type, msg = '' }) => {
+      if (type === 'output') writeStdout(`${appLineInText(msg, functionName) ?? msg}\n`);
+    };
+  }
   return (event) => {
-    if (event.type === 'step_start' || event.type === 'step_done') {
+    if (isStepEvent(event)) {
       if (renderSteps) writeStepToStderr(event);
       return;
     }
@@ -521,7 +587,7 @@ export function passthroughJobRenderer(renderSteps: boolean): (event: RenetEvent
 }
 
 function writeStepToStderr(event: RenetEvent): void {
-  const line = jobEventLine(event);
+  const line = jobEventLine(plainEvent(event));
   if (line) writeStderr(line.text);
 }
 
@@ -543,8 +609,19 @@ function jobEventLine(event: RenetEvent): EventLine | null {
       return stepStartLine(event);
     case 'step_done':
       return stepDoneLine(event);
+    case 'step_progress':
+      return {
+        stream: 'out',
+        text: `\r${formatStepProgressLine(event as RenetEvent & StepProgressFields)}`,
+      };
+    case 'step_retry':
+      return {
+        stream: 'out',
+        text: `\r${formatStepRetryLine(event as RenetEvent & StepRetryFields)}\n`,
+      };
     case 'log':
       return logLine(event);
+    // What an app has written itself, which can be data: no word of it changes.
     case 'output':
       return outputLine(event);
     default:
@@ -577,7 +654,10 @@ function outputLine(event: RenetEvent): EventLine | null {
   // from CAPTURED stdout, which is collected separately from rendering, so
   // dropping them here breaks no consumer and keeps a 400-column JSON blob off the terminal - where it wrapped into unreadable ribbon in every tutorial.
   if (isMachineReadableRelayLine(event.msg)) return null;
-  return { stream: 'out', text: event.msg.endsWith('\n') ? event.msg : `${event.msg}\n` };
+  return {
+    stream: 'out',
+    text: event.msg.endsWith('\n') ? event.msg : `${event.msg}\n`,
+  };
 }
 
 // --- plumbing ----------------------------------------------------------------

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: fr
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -31,7 +31,6 @@ Les sections clés à inclure :
 - Nom de l'outil CLI (`rdc`) et installation
 - Commandes courantes avec l'option `--output json`
 - Vue d'ensemble de l'architecture (isolation des dépôts, daemons Docker)
-- Règles de terminologie (adaptateurs, pas de modes)
 
 ## Intégration avec le terminal
 

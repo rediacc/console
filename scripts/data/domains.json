@@ -59,7 +59,7 @@
       "paths": ["scripts/__tests__/**"],
       "home": "scripts/__tests__",
       "stays": true,
-      "why": "Control tests, invoked by name from package.json (for example check:ci-locale-currency and check:ci-embed-asset-freshness each append a scripts/__tests__/*.control.ts leg). Their paths are inside the package.json command strings the root driver owns."
+      "why": "Control tests, invoked by name from package.json (for example check:ci-embed-asset-versions and check:ci-embed-asset-freshness each append a scripts/__tests__/*.control.ts leg). Their paths are inside the package.json command strings the root driver owns."
     },
     {
       "id": "data",
@@ -73,7 +73,7 @@
       "paths": ["scripts/lib/**"],
       "home": "scripts/lib",
       "stays": true,
-      "why": "Shared modules imported by relative path from roughly 30 gates. scripts/lib/gate-header.ts and scripts/lib/policy-paths.ts are single-writer files (driver contract section 3). This was the destination of the scripts/utils/ merge, which COMPLETED on 2026-09-06: console.ts, crc32.ts and translation-diff.ts landed here, scripts/utils/ is gone, its 24 importers were re-pointed and the dead allowDefaultProject glob in the retired ESLint config was dropped in the same change. There is no rule for scripts/utils/** any more because no such path can exist."
+      "why": "Shared modules imported by relative path from roughly 30 gates. scripts/lib/policy-paths.ts is a single-writer file (driver contract section 3), as is scripts/ci-runner/gate-spec.ts, which sits under the ci-runner domain rather than here. This was the destination of the scripts/utils/ merge, which COMPLETED on 2026-09-06: console.ts, crc32.ts and translation-diff.ts landed here, scripts/utils/ is gone, its 24 importers were re-pointed and the dead allowDefaultProject glob in the retired ESLint config was dropped in the same change. There is no rule for scripts/utils/** any more because no such path can exist."
     },
     {
       "id": "pins-cli",
@@ -96,6 +96,116 @@
         "package.json: the `settings` script runs `tsx scripts/settings/settings.ts`, and the manifest entry `settings` in scripts/ci-runner/manifest.ts names the same path as its leaf.",
         "scripts/gates/check-standalone-selftests.ts SELFTESTS names the file by this path to run its --selftest."
       ]
+    },
+    {
+      "id": "docs-proof",
+      "paths": ["scripts/docs-proof/**"],
+      "home": "scripts/docs-proof",
+      "stays": true,
+      "why": "The proof engine behind check:ci-docs-proofs (scripts/gates/check-docs-proofs.ts): per-language symbol resolvers, the normalizer and the judge, with the sample sources they parse under __fixtures__. The gate and its control test import the modules by relative path, so the directory is a unit and stays where it is."
+    },
+    {
+      "id": "devbox-clipboard",
+      "paths": ["scripts/dev/bws-put-clipboard.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "Operator tool that stores the clipboard in Bitwarden Secrets Manager entries (a human copies each secret by hand). It was added at scripts/dev beside bws-rotate.py and was never given a rule, so the partition gate listed it as unclassified."
+    },
+    {
+      "id": "devbox-brief-facts",
+      "paths": ["scripts/dev/brief_facts.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The read-only fact gatherer behind the /r-brief command, added at scripts/dev beside the other operator tools and never given a rule, so the partition gate listed it as unclassified. The command file names the path and a pytest module imports it from there, so it stays.",
+      "breaksIfMoved": [
+        ".claude/commands/r-brief.md runs scripts/dev/brief_facts.py as its gather line.",
+        ".ci/rediacc_ci/tests/test_dev_brief_facts.py loads the module from this path."
+      ]
+    },
+    {
+      "id": "devbox-unblock-facts",
+      "paths": ["scripts/dev/unblock_facts.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The fact gatherer behind the /r-unblock command, added at scripts/dev beside brief_facts.py and never given a rule, so the partition gate listed it as unclassified. The command file runs it by path and a pytest module loads it from there, so it stays.",
+      "breaksIfMoved": [
+        ".claude/commands/r-unblock.md runs scripts/dev/unblock_facts.py as its gather line and names it in allowed-tools.",
+        ".ci/rediacc_ci/tests/test_dev_unblock_facts.py loads the module from this path."
+      ]
+    },
+    {
+      "id": "devbox-drill-facts",
+      "paths": ["scripts/dev/drill_facts.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The read-only fact gatherer behind the command that starts the hand-run live checks. It loads its slice runner from unblock_facts.py beside it, and a pytest module loads it from this path, so it stays with the other fact gatherers.",
+      "breaksIfMoved": [
+        "scripts/dev/drill_facts.py loads scripts/dev/unblock_facts.py from its own directory.",
+        ".ci/rediacc_ci/tests/test_dev_drill_facts.py loads the module from this path."
+      ]
+    },
+    {
+      "id": "devbox-step-order",
+      "paths": ["scripts/dev/step_order.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The order in which open code steps can be written in one shared tree, read by /r-sprint from a survey and the plan files. It writes nothing but the file it is told to, and a pytest module loads it from this path, so it stays with the other fact gatherers.",
+      "breaksIfMoved": [
+        ".claude/commands/r-sprint.md runs scripts/dev/step_order.py.",
+        ".ci/rediacc_ci/tests/test_dev_step_order.py loads the module from this path."
+      ]
+    },
+    {
+      "id": "devbox-full-check",
+      "paths": ["scripts/dev/full_check.py", "scripts/dev/red_jobs.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The start of a full check from a state that can be pushed, and the register of red GitHub jobs it reads. The queue commands run both by path, full_check.py runs red_jobs.py, and a pytest module loads each from this path.",
+      "breaksIfMoved": [
+        ".claude/commands/r-writers.md, r-sprint.md and r-proof.md run scripts/dev/full_check.py or scripts/dev/red_jobs.py.",
+        "scripts/dev/full_check.py runs scripts/dev/red_jobs.py.",
+        ".ci/rediacc_ci/tests/test_dev_full_check.py and test_dev_red_jobs.py load the modules from this path."
+      ]
+    },
+    {
+      "id": "devbox-land-queue-stats",
+      "paths": ["scripts/dev/land_queue_stats.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The land-queue numbers PLAN-land-queue-speed.md is judged by, read from the git common dir's rediacc-land-queue.jsonl. An operator reads it by hand, added at scripts/dev beside the other fact gatherers and never given a rule, so the partition gate listed it as unclassified. A pytest module loads it from this path, so it stays.",
+      "breaksIfMoved": [
+        ".ci/rediacc_ci/tests/test_dev_land_queue_stats.py loads the module from this path.",
+        ".ci/config/shards/quality-pytest.json names the test module that runs it."
+      ]
+    },
+    {
+      "id": "devbox-proof-stats",
+      "paths": ["scripts/dev/proof_stats.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The numbers PLAN-proof-auto.md and the /r-proof command are judged by, read from the proof cycle's logs, the live-proof ledger and the host's CPU history. The command file runs it by path and a pytest module loads it from there, so it stays beside the other fact gatherers.",
+      "breaksIfMoved": [
+        ".claude/commands/r-proof.md runs scripts/dev/proof_stats.py as its gather line and names it in allowed-tools.",
+        ".ci/rediacc_ci/tests/test_dev_proof_stats.py loads the module from this path."
+      ]
+    },
+    {
+      "id": "devbox-ciquick-schedule",
+      "paths": ["scripts/dev/ciquick_schedule.ts"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "Replays a recorded ci:quick run through the real pool on simulated time, so a change to the scheduler is judged against the run that asked for it. A person runs it by hand from its usage line and no gate runs it, so it stays beside the other hand-run measurements.",
+      "breaksIfMoved": [
+        "knip.jsonc names it as an entry point, since nothing imports it.",
+        "It imports the pool, the manifest types and the simulator from ../ci-runner."
+      ]
+    },
+    {
+      "id": "devbox-bao-rotation",
+      "paths": ["scripts/dev/bao-rotate.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The OpenBao periodic-token renewal and re-mint procedure, the sibling of devbox-rotation's bws-rotate.py. A human runs it by hand, and .ci/rediacc_ci/tests/test_dev_bao_rotate.py runs the script at this path, so it stays beside bws-rotate.py rather than moving under scripts/ops."
     },
     {
       "id": "devbox-rotation",
@@ -124,6 +234,26 @@
       "why": "Node helpers that a workflow step calls, born at their final home rather than under .ci/scripts/ci, which the incoming-ci-helpers rule drains. scripts/ci/write-shard-receipt.cjs is the first.",
       "notes": [
         "scripts/ci/write-shard-receipt.cjs is named by scripts/gate-bind.ts (RECEIPT_WRITER) and by the quality-code shard receipt step in ci-quality.yml; scope-map.cjs pins it to full CI under the scripts-shard-receipt rule."
+      ]
+    },
+    {
+      "id": "census",
+      "paths": ["scripts/census/**"],
+      "home": "scripts/census",
+      "stays": true,
+      "why": "Measurement scripts that rebuild a recorded census from session transcripts, with the table they last wrote. scripts/census/guard-fires.py is the first: an operator command rather than a gate body or a shared module, so neither the gates rule nor the lib rule describes it.",
+      "notes": [
+        "scripts/gates/check-standalone-selftests.ts SELFTESTS names scripts/census/guard-fires.py by this path to run its --selftest, so a move must repoint that entry."
+      ]
+    },
+    {
+      "id": "pq-tools",
+      "paths": ["scripts/pq/**"],
+      "home": "scripts/pq",
+      "stays": true,
+      "why": "Post-quantum helper scripts a deploy driver runs by path. scripts/pq/mldsa-pubkey.ts prints the ML-DSA-65 public key of a seed read from stdin, so the PR-preview certifier sends the key without the seed leaving the preview account. It was added at scripts/pq and never given a rule, so the partition gate listed it as unclassified.",
+      "breaksIfMoved": [
+        "packages/shared/src/pq-crosslang/__tests__/mldsa-pubkey-script.test.ts:11 resolves scripts/pq/mldsa-pubkey.ts by relative path for its exit-code contract."
       ]
     },
     {
@@ -161,12 +291,13 @@
     },
     {
       "id": "gates",
-      "paths": ["scripts/gates/check-*.ts", "scripts/gates/lib/*.ts"],
+      "paths": ["scripts/gates/check-*.ts", "scripts/gates/lib/*.ts", "scripts/gates/__tests__/*.test.ts"],
       "home": "scripts/gates",
       "stays": true,
       "why": "The TypeScript gate bodies (scripts/gates/check-*.ts) and the helper modules they share (scripts/gates/lib/*.ts). THE P2 MOVE IS DONE: they left scripts/ for scripts/gates/ on 2026-09-09, so this is now a STAYS declaration, and the references that break if they move again are the ones the move had to rewrite: the npm script commands in package.json, the leaves entries in scripts/ci-runner/manifest.ts and the generated scripts/ci-runner/gates.lock.json, the knip root entry glob, and 219 further files across .ci/, .claude/, scripts/ and packages/.",
       "notes": [
         "scripts/gate-bind.ts's inScope test accepts any path under `scripts`, so scripts/gates/ stays visible to the binder.",
+        "scripts/gates/__tests__/*.test.ts holds the controls for one gate body each (check-builder-env-contract.test.ts copies scripts/gates/check-builder-env-contract.ts and scripts/gates/lib/gate-problems.ts into a temp tree), and each derives the repository root from its own location with three `..` segments, so it moves with the gate it tests or not at all.",
         "Every moved file sits one directory deeper, so its own root derivation gained one `..`; 259 lines across the 125 files were rewritten for that and for the relative import specifiers."
       ]
     },
@@ -193,9 +324,9 @@
       "home": "scripts/ci",
       "stays": false,
       "owner": "W7",
-      "why": "Eight .cjs helpers W7 relocates so .ci becomes single-language: greenlight, label-guide-comment, report-nightly-status, scope-engine, scope-map, skip-plan-reconcile, validate-pr, watchdog-monitor. (A ninth, autopilot-guide-comment, was removed completely along with the rest of the Autopilot subsystem; see agent/plans/PLAN-remove-autopilot.md.)",
+      "why": "Seven .cjs helpers W7 relocates so .ci becomes single-language: greenlight, label-guide-comment, scope-engine, scope-map, skip-plan-reconcile, validate-pr, watchdog-monitor. (A ninth, autopilot-guide-comment, was removed completely along with the rest of the Autopilot subsystem; see agent/plans/PLAN-remove-autopilot.md.)",
       "notes": [
-        "scope-map.cjs is a single-writer file (driver contract section 3) and rule ORDER inside it is semantics. It moves last of the eight, and whoever moves it states where its rules sit.",
+        "scope-map.cjs is a single-writer file (driver contract section 3) and rule ORDER inside it is semantics. It moves last of the seven, and whoever moves it states where its rules sit.",
         "greenlight.cjs:421-423 lists 'scripts/drills', 'run.sh' and '.ci/legacy' in its own cache-key closure; relocating the file does not change those strings but relocating anything they name does."
       ]
     },

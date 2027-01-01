@@ -16,6 +16,10 @@ const { mockListRepositories, mockInfo, mockWarn } = vi.hoisted(() => ({
   mockWarn: vi.fn(),
 }));
 
+vi.mock('../../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../config/config-resources.js', () => ({
   configService: { listRepositories: mockListRepositories },
 }));
@@ -37,6 +41,7 @@ const {
   routerRefreshAfterPass,
   shouldCheckRuntimeAfterUpload,
 } = await import('../runtime-converge.js');
+const { withNotices } = await import('../../core/notices.js');
 type AutoConvergeDeps = import('../runtime-converge.js').AutoConvergeDeps;
 type ConvergeReport = import('../runtime-converge.js').ConvergeReport;
 
@@ -231,6 +236,15 @@ describe('parseConvergeReport', () => {
     expect(parseConvergeReport(reportJson({ converged: 1 }))?.summary.converged).toBe(1);
   });
 
+  it('reads it when the reason of a failed app has a log line of its start', () => {
+    const report = JSON.parse(reportJson({ failed: 1 }).replace(/^\S+ /, ''));
+    report.results = [
+      { guid: GUID_A, name: 'app-a', status: 'failed', error: 'exit status 1: level=error msg=x' },
+    ];
+    const read = parseConvergeReport(`[machine_converge_runtime] ${JSON.stringify(report)}`);
+    expect(read?.results[0].name).toBe('app-a');
+  });
+
   it('is null without a report', () => {
     expect(parseConvergeReport('Error: boom')).toBeNull();
     expect(parseConvergeReport(undefined)).toBeNull();
@@ -286,6 +300,8 @@ describe('convergeIfStale', () => {
 
     expect(outcome.converged).toBe(true);
     expect(calls).toEqual(['exec:status', 'run', 'router']);
+    // The repos have moved, so the router's unit is written anew whatever engine it runs.
+    expect(deps.refreshRouter).toHaveBeenCalledWith(false);
     const vault = JSON.parse(vaults[0]) as {
       task: { function: string };
       repositories: Record<string, { env_secrets?: unknown }>;
@@ -304,6 +320,8 @@ describe('convergeIfStale', () => {
 
     expect(outcome.converged).toBe(false);
     expect(calls).toEqual(['exec:status', 'router']);
+    // Another process can have done it by now.
+    expect(deps.refreshRouter).toHaveBeenCalledWith(true);
   });
 
   it('reads nothing when the runtime check is off', async () => {
@@ -322,6 +340,27 @@ describe('convergeIfStale', () => {
     expect(outcome.converged).toBe(false);
     expect(calls).toEqual(['exec:status', 'router']);
     expect(mockWarn).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends its warnings about repos that stay on the older runtime to the person at the client', async () => {
+    const heard: string[] = [];
+    const failed = reportJson({ failed: 1 }).replace('"status":"converged"', '"status":"failed"');
+    const pass = (opts: Parameters<typeof fakeDeps>[0]) =>
+      withNotices(
+        ({ level, text }) => void heard.push(`${level} ${text}`),
+        () => convergeIfStale(fakeDeps(opts).deps, { checkRuntime: true, routerRefreshDue: false })
+      );
+    await pass({ status: new Error('unknown command "runtime"') });
+    await pass({ status: statusJson(1), runStdout: failed });
+    await pass({ status: statusJson(1), runSuccess: false, runStdout: '' });
+    // The status that cannot be read; the repo that failed, the command that resumes and what is known of the app; a pass without a report.
+    expect(heard.map((line) => line.split(' ')[0])).toEqual([
+      ...['warn', 'info', 'warn', 'warn'],
+      'warn',
+    ]);
+    expect(heard[3]).toContain('it is not known whether it runs');
+    expect(heard[3]).toContain('rdc machine health');
+    expect(mockWarn).not.toHaveBeenCalled();
   });
 
   it('warns with the resume command when the pass fails without a report', async () => {

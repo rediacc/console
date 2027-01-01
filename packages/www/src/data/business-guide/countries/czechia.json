@@ -1,0 +1,113 @@
+{
+  "code": "CZ",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Živnostenský úřad (Registr živnostenského podnikání)",
+      "url": "https://rzp.gov.cz/"
+    },
+    {
+      "name": "Finanční správa",
+      "url": "https://financnisprava.gov.cz"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "Lasting work for yourself and for profit is a trade (živnost).",
+        "You need a trade licence (živnostenské oprávnění) for it.",
+        "A free trade (živnost volná) needs no proof of qualification."
+      ],
+      "links": [
+        {
+          "name": "Základní informace a důležité kontakty",
+          "url": "https://mpo.gov.cz/cz/podnikani/zivnostenske-podnikani/zakladni-informace-a-dulezite-kontakty/"
+        },
+        {
+          "name": "Základní informace pro ohlášení volné živnosti",
+          "url": "https://rzp.gov.cz/pruvodce-podnikanim/cs/164,260.html"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You notify the trade licensing office (živnostenský úřad) in person, by post or online with the form JRF.",
+        "The same form can also inform the social security office.",
+        "The office makes the entry within 5 working days."
+      ],
+      "links": [
+        {
+          "name": "Establishing a trade licence",
+          "url": "https://portal.gov.cz/en/sluzby-vs/establishing-a-trade-licence-S757"
+        },
+        {
+          "name": "Základní informace pro ohlášení volné živnosti",
+          "url": "https://rzp.gov.cz/pruvodce-podnikanim/cs/164,260.html"
+        },
+        {
+          "name": "OSVČ v kostce",
+          "url": "https://www.cssz.gov.cz/osvc-v-kostce"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "In December 2026 the first notification costs 1,000 koruna on paper or 800 koruna online."
+      ],
+      "links": [
+        {
+          "name": "Establishing a trade licence",
+          "url": "https://portal.gov.cz/en/sluzby-vs/establishing-a-trade-licence-S757"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "Instead of your real costs, you can deduct 60 percent of your trade income, up to 1,200,000 koruna.",
+        "The VAT limit is 2,000,000 koruna of turnover in a calendar year.",
+        "Even below it, a service to a business in another EU country usually makes you an identified person (identifikovaná osoba).",
+        "You must then register for VAT within 15 days."
+      ],
+      "links": [
+        {
+          "name": "Podnikatel (OSVČ)",
+          "url": "https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/fyzicke-osoby/podnikatel-osvc"
+        },
+        {
+          "name": "Daň z přidané hodnoty",
+          "url": "https://financnisprava.gov.cz/assets/cs/prilohy/fs-financni-sprava-cr/EtR_Dan_z_pridane_hodnoty_2026.pdf"
+        },
+        {
+          "name": "Informace k problematice registrace k dani z přidané hodnoty",
+          "url": "https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2023_01_Informace-DPH-ve-zneni-Dodatku-c3_180.pdf"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Next to a job, your business can count as a secondary activity (vedlejší činnost) for social insurance.",
+        "You tell your health insurer within 8 days that you have started.",
+        "While you are self-employed, you cannot be registered as a job seeker."
+      ],
+      "links": [
+        {
+          "name": "Definice a druhy SVČ",
+          "url": "https://www.cssz.gov.cz/definice-a-druhy-svc"
+        },
+        {
+          "name": "OSVČ a její povinnosti vůči zdravotní pojišťovně",
+          "url": "https://www.vzp.cz/o-nas/tiskove-centrum/otazky-tydne/osvc-a-jeji-povinnosti-vuci-zdravotni-pojistovne"
+        },
+        {
+          "name": "Základní práva a povinnosti uchazeče o zaměstnání",
+          "url": "https://mpsv.gov.cz/up-cz/prava-a-povinnosti-uchazece-a-zajemce"
+        }
+      ]
+    }
+  }
+}

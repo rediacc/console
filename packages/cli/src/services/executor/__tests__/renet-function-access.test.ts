@@ -30,16 +30,19 @@ const EXPECTED_READ_ONLY = [
   'repository_autostart_list',
   'repository_cat',
   'repository_diff',
+  'repository_exact_browse_status',
   'repository_health',
   'repository_info',
   'repository_limits_show',
   'repository_list',
+  'repository_listens',
   'repository_log',
   'repository_logs',
   'repository_permission_show',
   'repository_policy_get',
   'repository_status',
   'repository_validate',
+  'repository_writes',
 ].sort((a, b) => Number(a > b) - Number(a < b));
 
 describe('RENET_FUNCTION_ACCESS', () => {
@@ -62,12 +65,27 @@ describe('RENET_FUNCTION_ACCESS', () => {
     expect(RENET_FUNCTION_ACCESS.repository_exec).toBe('provision');
   });
 
+  it('brings the current renet to a machine that is asked for copies put aside', () => {
+    expect(renetAccessFor('repository_put_aside_list')).toBe('provision');
+  });
+
   it('maps a name outside the contract to read-only', () => {
     expect(renetAccessFor('nope')).toBe('read-only');
     expect(renetAccessFor(undefined)).toBe('read-only');
     expect(renetAccessFor('repository_up')).toBe('provision');
     expect(renetAccessFor('repository_list')).toBe('read-only');
   });
+
+  it.each(['repository_exposure', 'repository_route_hold'])(
+    '%s leaves the renet of the machine alone for a look, and for nothing else',
+    (name) => {
+      expect(renetAccessFor(name, { action: 'status' })).toBe('read-only');
+      expect(renetAccessFor(name, { action: 'set' })).toBe('provision');
+      expect(renetAccessFor(name)).toBe('provision');
+      // Another function with an action of that name keeps its class.
+      expect(renetAccessFor('repository_up', { action: 'status' })).toBe('provision');
+    }
+  );
 
   it('reads a dry-run converge as read-only and any other converge as provision', () => {
     expect(renetAccessFor('machine_converge_runtime', { dry_run: true })).toBe('read-only');

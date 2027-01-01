@@ -1,60 +1,58 @@
 ---
-title: "実際のコンプライアンス要件"
-description: "Rediaccはお客様のインフラストラクチャ上で動作し、データの管理はお客様が行います。主要なコンプライアンスフレームワークとの適合をご説明します。"
+title: "コンプライアンスが実際に求めるもの"
+description: "Rediaccのセルフホスト型アーキテクチャが主要なコンプライアンスの枠組みにどう対応するか、そして責任がどこでお客様に残るか。"
 category: "Legal"
 tags:
   - compliance
 subcategory: foundations
 order: 0
 language: ja
-sourceHash: "f3c999aa355997c6"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-Rediaccはお客様のインフラストラクチャ上で完全に動作します。クローン、バックアップ、デプロイの過程で、データはお客様のマシン上に留まります。お客様がデータ管理者とデータ処理者の両方です。サードパーティのSaaSは存在せず、外部からのアクセスはありません。
+Rediaccは、お客様自身のマシンで動作します。リポジトリデータは、フォークとデプロイの間も、それらのマシンにとどまり、お客様がその管理者であり、処理者でもあります。お客様が利用する場合に[ホスト型コマンドサービス](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)とAIチャットが読み取るものについては、Rediaccが処理者です。ホスト型バックアップは暗号化して保存され、キーはお客様が保持します。このセクションのページは、Rediaccの技術的な機能を、公式の条文へのリンクとともに、個別の規制に対応づけています。
 
-このセクションでは、Rediaccの技術的機能を主要なコンプライアンスフレームワークの要件にマッピングします。各ページは、公式法的テキストへの条項レベルの参照とともに、特定の規制を取り上げています。
+これらのページが説明するのは、アーキテクチャが要件をどう支援するかです。法的助言でも、認証でもありません。ポリシー、手順、研修、第三者による監査は、お客様の作業として残ります。
 
-## コンプライアンスマトリックス
+## 枠組み
 
-| フレームワーク | 対象範囲 | Rediaccの主要機能 |
-|-------------|---------|------------------|
-| [GDPR](/ja/docs/legal-gdpr) | EUのデータ保護とプライバシー | 同一マシン上でのCoWクローン、LUKS2暗号化、ゼロ知識設定ストア、監査ログ、`rdc repo delete`による消去権 |
-| [SOC 2](/ja/docs/legal-soc2) | サービス組織向けトラストサービス基準 | 保存時暗号化、ゼロ知識設定同期、ネットワーク分離、監査証跡、バックアップとリカバリ |
-| [HIPAA](/ja/docs/legal-hipaa) | 米国の医療情報保護 | LUKS2暗号化、ゼロ知識設定ストア、SSHのみのアクセス、分離されたDocker daemon、伝送セキュリティ |
-| [CCPA](/ja/docs/legal-ccpa) | カリフォルニア州消費者プライバシー権 | セルフホスト型（データの販売/共有なし）、ゼロ知識暗号化、暗号化削除、リポジトリごとのデータインベントリ |
-| [ISO 27001](/ja/docs/legal-iso27001) | 情報セキュリティ管理統制 | 資産管理、暗号統制、ゼロ知識設定ストア、アクセス制御、運用セキュリティ |
-| [PCI DSS](/ja/docs/legal-pci-dss) | ペイメントカードデータ保護 | アーキテクチャによるネットワークセグメンテーション、必須暗号化、監査ログ、セルフホストによるスコープ削減 |
-| [NIS2とDORA](/ja/docs/legal-nis2-dora) | EUサイバーセキュリティと金融レジリエンス | サプライチェーンリスクの排除、CoWクローンによるレジリエンステスト、暗号化、インシデント検出 |
-| [データ主権](/ja/docs/legal-data-sovereignty) | グローバルデータレジデンシー法（PIPL、LGPD、KVKK、PIPA等） | セルフホスト型 = データがお客様の管轄から出ることはありません。越境移転なし、十分性評価なし |
+| 枠組み | 対象 | ページ |
+|-----------|-------|------|
+| GDPR | EUのデータ保護 | [GDPR](/ja/docs/legal-gdpr) |
+| SOC 2 | トラストサービス規準 | [SOC 2](/ja/docs/legal-soc2) |
+| HIPAA | 米国の医療情報 | [HIPAA](/ja/docs/legal-hipaa) |
+| CCPA | カリフォルニア州のプライバシーの権利 | [CCPA](/ja/docs/legal-ccpa) |
+| ISO 27001 | 情報セキュリティの管理策 | [ISO 27001](/ja/docs/legal-iso27001) |
+| PCI DSS | ペイメントカードのデータ | [PCI DSS](/ja/docs/legal-pci-dss) |
+| NIS2とDORA | EUのサイバーセキュリティと金融のレジリエンス | [NIS2とDORA](/ja/docs/legal-nis2-dora) |
+| データ所在地に関する法律 | PIPL、LGPD、KVKK、PIPAなど | [データ主権](/ja/docs/legal-data-sovereignty) |
 
-## アーキテクチャの基盤
+## 共通の基盤
 
-このセクションのすべてのコンプライアンスフレームワークは、同じ技術的特性に基づいています：
+どの枠組みのページも、同じ機能に対応づけられています。
 
-- **保存時暗号化**: すべてのリポジトリはLUKS2 AES-256で暗号化されます。認証情報はオペレーターのローカル設定にのみ保存され、サーバーには保存されません。
-- **ネットワーク分離**: 各リポジトリは独自のDocker daemon、ループバックIPサブネット（/26）、iptablesルールを持ちます。異なるリポジトリのコンテナは通信できません。
-- **コピーオンライトクローン**: `rdc repo fork`はファイルシステムのreflink（`cp --reflink=always`）を使用します。データはネットワーク転送なしで同一マシン上に複製されます。
-- **監査ログ**: 認証（ログイン、2FA、パスワード変更、セッション失効）、APIトークンのライフサイクル、設定ストア操作、サブスクリプション/ライセンスアクティビティ、およびCLIマシン操作（リポジトリライフサイクル、バックアップ、同期、ターミナルセッション）をカバーする70以上のイベントタイプ。管理ダッシュボードおよびポータルアクティビティページ（組織スコープのフィルタリングとJSONエクスポート付き）からアクセス可能。マシン操作は、多層防御のためお客様のシステムログにも記録されます。
-- **暗号化バックアップ**: `rdc repo push/pull`はSSH経由でデータを転送します。バックアップ先はLUKS暗号化ボリュームを受け取ります。
-- **ゼロ知識設定ストア**: デバイス間のオプションの暗号化設定同期。設定はアップロード前にクライアント側でAES-256-GCMで暗号化されます。サーバーは不透明なblobのみを保存します。サーバーはSSH鍵、認証情報、IPアドレス、平文の設定データを読み取ることができません。鍵導出はpasskey PRF extension + HKDFとドメイン分離を使用します。メンバーアクセスはX25519鍵交換で管理され、失効は即時です。
+- **保存時の暗号化。** すべてのリポジトリは、それぞれ専用のキーで保存時に暗号化されます。リポジトリの認証情報は、お客様の設定に保管されます。
+- **分離。** 各リポジトリは、独自のネットワークを持つ、専用のDockerデーモンで動作するため、別のリポジトリのコンテナー同士は通信しません。
+- **ローカルのフォーク。** `rdc repo fork`は、同じマシン上に、ネットワーク転送なしで、数秒でコピーを作ります。
+- **暗号化されたバックアップ。** `rdc repo push`と`rdc repo pull`は、暗号化されたボリュームをSSHで移動します。[バックアップ先](/ja/docs/backup-destinations)を参照してください。
+- **監査ログ。** 認証、APIトークン、configストアの操作、ライセンス、CLIのマシン操作が記録されます。組織の管理者は、ポータルのアクティビティページで読み取れます。エクスポートは、サポートへの依頼により提供されます。
+- **オプションのconfigストア。** configはアップロード前にクライアント側で暗号化され、サーバーが保持するのは暗号文だけです。[Config Storage](/ja/docs/config-storage)を参照してください。
+- **インシデントの証拠。** 有料プランでは、インシデントのクロックが加わります。リポジトリごとのネットワークフローのレコードは、Rediaccがホストするアカウントでは計画段階で、まだ利用できません。[インシデント対応](/ja/docs/incident-response)を参照してください。
 
-これらの機能の詳細については、[アーキテクチャ](/ja/docs/architecture)、[リポジトリ](/ja/docs/repositories)、[設定ストレージ](/ja/docs/config-storage)、[アカウントセキュリティ](/ja/docs/account-security)を参照してください。
+## 対象外のもの
 
-## なぜ重要なのか
+アカウントサービス（ポータル、ライセンス、監査ログ、configストア）はRediaccが米国企業であるCloudflare上で運営し、メンバーのメールアドレスや監査イベントなどのアカウントデータを処理します。そのデータがどこにあるかは、選択したリージョンで決まります。[データリージョン](/ja/docs/data-regions)を参照してください。
 
-コンプライアンス違反は高額です。以下の執行事例は、Rediaccのアーキテクチャが構造的に防止する問題を含んでいます：
+## 利用規約への同意
 
-| インシデント | 罰金 | 何が問題だったか |
-|------------|------|----------------|
-| [Meta: EU-USデータ転送](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland) | 12億EUR | 適切な保護措置なしに個人データが国境を越えて転送された。セルフホストなら転送は発生しない。 |
-| [Equifax: 暗号化されていないデータ](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach) | 7億USD | 1億4700万件のレコードが不十分なネットワークセグメンテーションで暗号化されずに保存された。LUKS2はオプションではなく必須。 |
-| [Target: ラテラルムーブメント](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data) | 1850万USD | 攻撃者がフラットネットワーク上でHVACベンダーから決済システムへ侵入。リポジトリごとの分離がこれを防止。 |
-| [Anthem: 暗号化されていないPHI](https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html) | 1600万USD | 7900万件の医療記録が暗号化されずに保存された。LUKS2 AES-256は常に有効。 |
-| [Blackbaud: SaaS侵害の連鎖](https://www.sec.gov/newsroom/press-releases/2023-48) | 4950万USD | 1つのSaaSベンダーへのランサムウェアが13,000以上の顧客組織のデータを露出。セルフホストならベンダーの侵害がお客様のデータに到達できない。 |
-| [British Airways: 不十分なセグメンテーション](https://www.edpb.europa.eu/news/national-news/2019/ico-statement-intention-fine-british-airways-ps18339m-under-gdpr-data_en) | 2000万GBP | 不十分なネットワーク制御により攻撃者が悪意のあるコードを注入。分離されたDocker daemonとiptablesがラテラルアクセスを防止。 |
-| [Google: 消去権](https://www.edpb.europa.eu/news/national-news/2019/cnils-restricted-committee-imposes-financial-penalty-50-million-euros_en) | 5000万EUR | 分散システム全体でデータを完全に消去する困難さ。LUKS破棄による暗号消去は即時かつ完全。 |
+**/account/terms**の利用規約ページは、メンバーが現在の利用規約に同意したことを記録します。新しいバージョンが有効になると表示されます。すでに同意したアカウントでは、同意済みのバージョンと**続行**ボタンが表示されます。
 
-## 重要な注意事項
+- **同意して続行**は、現在のバージョンへの同意を保存し、要求したページに戻ります。
+- **確認する**は、公開されている利用規約とプライバシーポリシーを開きます。更新の通知と、アカウント設定のLegalカードから開けます。カードには、公開されているすべてのバージョンと、メンバーが同意した日付も表示されます。
 
-これらのページは、Rediaccのアーキテクチャがコンプライアンス要件とどのように適合するかを説明しています。しかし現実はこうです：コンプライアンスはソフトウェアだけでは足りません。ポリシー、手順、トレーニング、おそらく第三者監査が必要です。Rediaccはインフラストラクチャの部分を担当します。それ以外のことについては、法務およびコンプライアンスチームと協力してください。
+## 関連ページ
+
+- [アーキテクチャ](/ja/docs/architecture)
+- [リポジトリ](/ja/docs/repositories)
+- [アカウントセキュリティ](/ja/docs/account-security)

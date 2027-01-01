@@ -1,0 +1,22 @@
+{
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "networkId": {
+    "old": 11712,
+    "new": 11776
+  },
+  "started": false,
+  "searched": {
+    "done": true,
+    "complete": false,
+    "files": ["app/config/settings.ini", ".rediacc/docker/volumes/shop_db/_data/my.cnf"],
+    "why": null
+  },
+  "needs": ["start", "licence", "autostart", "docker_grants"],
+  "dockerGrants": {
+    "version": 1,
+    "repo_mount_path": "/mnt/rediacc/mounts/0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "unsafe_binds": true
+  }
+}

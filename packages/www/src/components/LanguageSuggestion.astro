@@ -1,0 +1,114 @@
+---
+/**
+ * One line at the top, in the language it offers: "Read this page in English? Yes / No". Shown only when the browser or the
+ * location names another language of the website, and not again after an answer. Nobody is ever sent to another version
+ * without the Yes. Room at the top: `--language-line-height` in public/styles/main.css.
+ * Rule and law: utils/language-question.ts. Answers: scripts/language-suggestion.ts.
+ */
+import type { Language } from '../i18n/types';
+import { createTranslator } from '../i18n/utils';
+import { languageQuestion, languageScript } from '../utils/language-question';
+
+interface Props {
+  lang: Language;
+  /** The languages in which this page exists. */
+  available: readonly Language[];
+  /** The path of the page without its language. */
+  path: string;
+}
+
+const { lang, available, path } = Astro.props;
+const script = languageScript(
+  languageQuestion(lang, available, path, (language) => {
+    const { t } = createTranslator(language);
+    return {
+      text: t('languageQuestion.text'),
+      yes: t('languageQuestion.yes'),
+      no: t('languageQuestion.no'),
+      stored: t('languageQuestion.stored'),
+    };
+  })
+);
+---
+
+<div
+  id="language-line"
+  class="language-line"
+  role="region"
+  aria-labelledby="language-line-text"
+  data-page={lang}
+  data-nosnippet
+  hidden
+>
+  <p id="language-line-text" class="language-line-text" data-words="text"></p>
+  <div class="language-line-answers">
+    <a class="btn btn--secondary btn--sm" data-words="yes"></a>
+    <button type="button" class="btn btn--secondary btn--sm" data-words="no"></button>
+  </div>
+  <p class="language-line-stored" data-words="stored"></p>
+</div>
+<script is:inline set:html={script} />
+
+<script>
+  import '../scripts/language-suggestion';
+</script>
+
+<style>
+  .language-line {
+    position: fixed;
+    top: var(--announcement-bar-height, 0px);
+    inset-inline: 0;
+    z-index: calc(var(--z-fixed) + 1);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 var(--space-4);
+    padding: var(--space-1) var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-tight);
+  }
+  .language-line[hidden] {
+    display: none;
+  }
+  .language-line p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .language-line-answers {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .language-line-answers .btn {
+    min-width: 4rem;
+    --btn-border: var(--color-text-secondary);
+  }
+  .language-line .language-line-stored {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+  }
+  @media (max-width: 40rem) {
+    .language-line-text {
+      flex: 1 1 0;
+    }
+    .language-line-stored {
+      flex-basis: 100%;
+      padding-block-end: var(--space-1);
+    }
+  }
+  /* A phone on its side: the header below it keeps enough of the screen for the page. */
+  @media (max-height: 30rem) {
+    .language-line {
+      padding-block: 0;
+    }
+  }
+  @media print {
+    .language-line {
+      display: none;
+    }
+  }
+</style>

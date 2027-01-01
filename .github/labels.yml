@@ -46,12 +46,20 @@
   color: "FEF2C0"
   description: "Forces an unconditional full CI round, bypassing the scope engine's job skips"
 
+# Merge loop: ops-promote-draft.yml (rediacc_ci.dev.promote_remote) applies it to the development
+# draft whose head lacks origin/main and drops it once the head is current; `./run.sh worktree
+# landing --promote --adopt` rebases a draft that carries it. Bot-applied, so kept out of the guide.
+- name: needs-rebase
+  color: "FBCA04"
+  description: "The development draft's head lacks origin/main; --adopt rebases it before promotion"
+  guide: false
+
 # Release control
 - name: rollback
   color: "D93F0B"
   description: "Marks a merged PR as rolled back; blocks stable promotion while one exists inside the soak window"
 
-# Automation / triage (referenced by report-nightly-status.cjs)
+# Automation / triage
 - name: bug
   color: "d73a4a"
   description: "Something isn't working"
@@ -60,9 +68,13 @@
   color: "0E8A16"
   description: "Automated pull request"
 
+# nightly-red stays declared while main's housekeeping still runs the budget-check poster that applies it
+# (issue #604); 668632dae5 retires that poster on this branch, and the live label is deleted once that
+# commit reaches main.
 - name: nightly-red
   color: "b60205"
   description: "The scheduled nightly CI run is failing (opened and closed automatically)"
+  guide: false
 
 # Version Bump Labels
 #
@@ -135,6 +147,13 @@
 - name: release
   color: "0E8A16"
   description: "Merge publishes edge AND stable, skipping the 7-day soak (not with bump-none)"
+  guide: false
+
+# Applied by hand to a PR whose body carries an `Operational-Reason:` line, which
+# admits the merge with plan boxes still open. Nothing reads it; it marks the PR.
+- name: operational-reason
+  color: "FBCA04"
+  description: "merge admitted with open plan boxes; reason in agent/ledgers/operational-reasons.jsonl"
   guide: false
 
 - name: description-current

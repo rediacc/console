@@ -22,8 +22,8 @@
     <line x1="588" y1="245" x2="672" y2="245"/>
     <line x1="588" y1="280" x2="640" y2="280"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="690" cy="320" r="34" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="690" cy="320" r="34" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M674 320 L686 332 L708 308" stroke-width="4"/>
   </g>
 </svg>

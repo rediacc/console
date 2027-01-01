@@ -31,7 +31,7 @@ else
     # `repo delete --archive-config` drops the row (machine-side delete is
     # idempotent, so an already-absent image is not an error).
     rdc repo delete demo-pgadmin:experiment --archive-config -y >/dev/null 2>&1 || true
-    rdc repo delete demo-pgadmin --archive-config -y >/dev/null 2>&1 || true
+    rdc repo delete demo-pgadmin --now --archive-config -y >/dev/null 2>&1 || true
     rdc repo create demo-pgadmin --machine "$M" --size 2G
     rdc repo sync upload demo-pgadmin --local "$APP_DIR/"
     rdc repo up demo-pgadmin

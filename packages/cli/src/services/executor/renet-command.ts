@@ -8,13 +8,14 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { isDevBuild } from '../../utils/platform.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
+import type { AgentTelemetry } from '../telemetry/otlp-credentials.js';
 import { type RenetEnv, type RenetLaunch, sudoRenet } from './renet-launch.js';
 
 /** The settings a renet launch carries, split by whether they may ride argv. */
 export interface RenetEnvParams {
   isDevelopment: boolean;
-  telemetryDisabled: boolean;
-  otlpCreds?: { user: string; pass: string } | null;
+  /** What otlp-credentials.ts `agentTelemetry` answered: null tells renet to send nothing. */
+  telemetry: AgentTelemetry;
   /**
    * Per-repo env-mode secrets, already prefixed `REDIACC_SECRET_<NAME>`.
    * Renet's `propagateDevEnvVars` forwards this prefix into the bash
@@ -34,11 +35,10 @@ export interface RenetEnvParams {
  * into a renet subprocess launched over SSH. Shared by the `renet execute`
  * path (buildRemoteRenetCommand), the detached `renet job start` path and the
  * `renet list all` path (machine-status.ts), so every invocation gets the same
- * telemetry handling: spans/metrics/logs when OTLP creds were fetched, or
- * default-deny when the user opted out via CI / REDIACC_TELEMETRY_DISABLED.
+ * telemetry handling: the login after the yes of the organization, else the off signal.
  */
 export function buildRenetEnv(params: RenetEnvParams): RenetEnv {
-  const { isDevelopment, telemetryDisabled, otlpCreds, envSecrets, kubeconfig } = params;
+  const { isDevelopment, telemetry, envSecrets, kubeconfig } = params;
   const envParts: string[] = [];
   const secrets: Record<string, string> = {};
   if (isDevelopment) {
@@ -48,12 +48,13 @@ export function buildRenetEnv(params: RenetEnvParams): RenetEnv {
   if (kubeconfig) {
     envParts.push(`KUBECONFIG=${shellQuote(kubeconfig)}`);
   }
-  if (telemetryDisabled) {
-    // Propagate the opt-out to renet. When set, renet skips its OTel SDK setup entirely (see pkg/telemetry/telemetry.go:disabled). We deliberately do NOT pass OTLP creds in this branch, even if the caller passed `otlpCreds`, ignoring them here matches the user's intent to send zero telemetry from any process.
+  if (telemetry) {
+    // Names of their own: a renet from before the question reads REDIACC_OTLP_USER and would send host and machine names, and a renet of today ignores a login that an older rdc hands over under that name.
+    secrets.REDIACC_OTLP_CONSENT_USER = telemetry.user;
+    secrets.REDIACC_OTLP_CONSENT_PASS = telemetry.pass;
+    secrets.REDIACC_OTLP_CONSENT_ORG = telemetry.orgId;
+  } else {
     envParts.push('REDIACC_TELEMETRY_DISABLED=1');
-  } else if (otlpCreds) {
-    secrets.REDIACC_OTLP_USER = otlpCreds.user;
-    secrets.REDIACC_OTLP_PASS = otlpCreds.pass;
   }
   if (envSecrets) {
     Object.assign(secrets, envSecrets);
@@ -66,12 +67,8 @@ export function buildRenetEnv(params: RenetEnvParams): RenetEnv {
  * on the target machine; its `stdinPrefix` goes ahead of the vault.
  *
  * Exported as a pure function so unit tests can exercise all combinations
- * of (telemetry disabled, OTLP creds present, events mode, dev environment)
+ * of (telemetry allowed or not, events mode, dev environment)
  * without constructing a full LocalExecutorService with SFTP mocks.
- *
- * When `telemetryDisabled` is true, `REDIACC_TELEMETRY_DISABLED=1` is
- * injected INSTEAD OF OTLP credentials, the user's opt-out takes
- * precedence over any credentials the caller may have pre-fetched.
  */
 export function buildRemoteRenetCommand(
   params: RenetEnvParams & { remoteRenetPath: string; eventsMode?: boolean; timeoutMs?: number }
@@ -85,7 +82,7 @@ export function buildRemoteRenetCommand(
   );
 }
 
-/** The ceiling for a function whose run time grows with the data it moves or waits on a health gate. */
+/** The ceiling for a function that moves data, waits on a health gate or stops an app. */
 export const DATA_TRANSFER_TIMEOUT_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -93,11 +90,12 @@ export const DATA_TRANSFER_TIMEOUT_MS = 24 * 60 * 60 * 1000;
  * the J0b additions (machine_converge_runtime, repository_trim,
  * repository_docker_prune, and the renet daemons upgrade behind
  * `daemons-restart`). A function gets 24 hours when its run time grows with the
- * data it moves, or when it waits on a health gate; every other one keeps
- * renet's 10-minute default. There is no middle class.
+ * data it moves, when it waits on a health gate, or when it stops an app; every
+ * other one keeps renet's 10-minute default. There is no middle class.
  *
  * The two sets together name EVERY function in
- * packages/shared/src/renet-contract/data/license-tiers.generated.ts, and
+ * packages/shared/src/renet-contract/data/license-tiers.generated.ts and in
+ * DELETED_FUNCTIONS (../repo/deleted-contract.ts), and
  * renet-timeout-classes.test.ts fails on a function in neither (or both), so a
  * new renet function forces a decision instead of inheriting one silently.
  */
@@ -118,14 +116,44 @@ export const LONG_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_up_all',
   'repository_fork',
   'repository_create',
+  // Up to an hour of starts, and a copy.
+  'repository_install',
+  // It compares what the containers wrote with their images, and the engine itself ends it after 10 minutes.
+  'repository_writes',
   'repository_resize',
   'repository_expand',
   'repository_trim',
   'repository_docker_prune',
   // Each Rediaccfile's repair() may take up to its 30-minute cap, plus two health() runs per file.
   'repository_repair',
+  // They stop an app. The engine gives each down() 10 minutes, 15 where its Rediaccfile asks for them, and the unit of a
+  // daemon 17 (renet pkg/rediaccfile/rediaccfile.go, pkg/daemon/unit_sides.go). The engine bounds each step itself.
+  'repository_down',
+  'repository_down_all',
+  'repository_unmount',
+  'repository_delete',
+  'repository_delete_keep',
+  'repository_promote',
+  'repository_merge',
+  'repository_mount',
+  'daemon_start',
+  'daemon_stop',
+  'daemon_restart',
+  'daemon_setup',
+  'daemon_teardown',
+  'machine_uninstall',
+  // They remove a disk or finish a delete that was cut off (renet cmd/renet/repository_delete_end.go, repository_move_abandon.go,
+  // repository_move.go). The way back opens the disk and waits for another one on the machine (repository_undelete.go).
+  'repository_delete_end',
+  'repository_move_abandon',
+  'repository_arriving_drop',
+  'repository_undelete',
   // Two backup pushes to the destination machine, sized by the image.
   'repository_migrate',
+  // Before it gives the copy its name, both machines can have to read the whole disk.
+  'repository_move_finish',
+  // The first expose on a machine pulls the code-server image.
+  'repository_vscode_expose',
   // CRIU checkpoints grow with the memory they dump and restore.
   'checkpoint_create',
   'checkpoint_restore',
@@ -134,6 +162,7 @@ export const LONG_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'datastore_delete',
   'datastore_fork',
   'datastore_resize',
+  'datastore_resize_named',
   'datastore_expand',
   'datastore_attach',
   'datastore_detach',
@@ -217,12 +246,7 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'container_unpause',
   'daemon_logs',
   'daemon_nop',
-  'daemon_restart',
-  'daemon_setup',
-  'daemon_start',
   'daemon_status',
-  'daemon_stop',
-  'daemon_teardown',
   'daemon_wait_docker',
   'datastore_forget',
   'datastore_list',
@@ -234,6 +258,9 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'datastore_volumes_close',
   'datastore_volumes_open',
   'kube_apply',
+  'kube_csi_csr',
+  'kube_csi_node_install',
+  'kube_csi_sign',
   'kube_delete',
   'kube_health',
   'kube_identity_rewrite',
@@ -259,7 +286,6 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'machine_ping',
   'machine_prune',
   'machine_ssh_test',
-  'machine_uninstall',
   'machine_version',
   'network_cleanup_ips',
   'network_ensure_ips',
@@ -275,11 +301,17 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_cat',
   'repository_commit',
   'repository_commit_meta',
-  'repository_delete',
+  'repository_delete_check',
+  'repository_deleted_list',
   'repository_diff',
-  'repository_down',
-  'repository_down_all',
+  'repository_exact_browse_disable',
+  'repository_exact_browse_disable_all',
+  'repository_exact_browse_enable',
+  'repository_exact_browse_status',
   'repository_exec',
+  // It waits half a minute at most until the router serves the app that way.
+  'repository_exposure',
+  'repository_freeze',
   'repository_fsck',
   'repository_gc',
   'repository_gpu_grant',
@@ -287,36 +319,47 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_health',
   'proxy_acme_fix',
   'repository_info',
+  'forensics_level',
   'repository_limits_set',
   'repository_limits_show',
   'repository_list',
+  'repository_listens',
+  'repository_push_bases',
+  'repository_put_aside_list',
   'repository_log',
   'repository_logs',
-  'repository_merge',
-  'repository_mount',
+  'repository_move_confirm',
+  'repository_own_port',
   'repository_ownership',
   'repository_permission_grant',
   'repository_permission_revoke',
   'repository_permission_show',
   'repository_policy_get',
+  'repository_install_status',
   'repository_policy_set',
-  'repository_promote',
   'repository_prune',
+  // Its longest step waits 200 seconds for a certificate.
+  'repository_route_hold',
+  'repository_route_reset',
+  'repository_route_switch',
   'repository_status',
   'repository_template_apply',
-  'repository_unmount',
+  'repository_thaw',
   'repository_validate',
+  'repository_vscode_unexpose',
 ]);
 
 /**
  * The command-kind jobs (`job start --command`, section 14) and their class.
  * `setup` installs packages and `backup-unit` runs a whole backup inside the
- * job; `daemons-restart` is the renet daemons upgrade (J0b finding 5); a
+ * job; `daemons-restart` is the renet daemons upgrade (J0b finding 5);
+ * `backup-cancel` waits until each app that a backup has stopped runs again; a
  * `list-all` read keeps the default.
  */
 export const COMMAND_KIND_TIMEOUT_MS: Readonly<Record<string, number | undefined>> = {
   setup: DATA_TRANSFER_TIMEOUT_MS,
   'backup-unit': DATA_TRANSFER_TIMEOUT_MS,
+  'backup-cancel': DATA_TRANSFER_TIMEOUT_MS,
   'daemons-restart': DATA_TRANSFER_TIMEOUT_MS,
   'list-all': undefined,
 };

@@ -751,3 +751,16 @@ def test_the_build_info_reader_finds_a_real_go_binary(tmp_path):
     text = ea.renet_build_text(binary)
     assert renet_key_gate.parse_build_info(text).version == "1.4.2"
     assert re.search(r"vcs\.revision=[0-9a-f]{40}", text)
+
+
+def test_the_aws_env_takes_the_r2_artifacts_names_when_the_aws_ones_are_unset(monkeypatch):
+    """The `r2-artifacts` profile binds `CLOUDFLARE_R2_*` only; the aws CLI reads `AWS_*`."""
+    monkeypatch.delenv("AWS_ACCESS_KEY_ID", raising=False)
+    monkeypatch.delenv("AWS_SECRET_ACCESS_KEY", raising=False)
+    monkeypatch.setenv("CLOUDFLARE_R2_ACCESS_KEY_ID", "id-r2")
+    monkeypatch.setenv("CLOUDFLARE_R2_SECRET_ACCESS_KEY", "secret-r2")
+    env = ea._aws_env()
+    assert env["AWS_ACCESS_KEY_ID"] == "id-r2"
+    assert env["AWS_SECRET_ACCESS_KEY"] == "secret-r2"
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "own")
+    assert ea._aws_env()["AWS_ACCESS_KEY_ID"] == "own"

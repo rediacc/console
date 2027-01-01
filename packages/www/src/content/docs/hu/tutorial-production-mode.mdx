@@ -1,0 +1,61 @@
+---
+title: "Éles üzemmód"
+description: "Futtassa az alkalmazást a laptopjától függetlenül, automatikus indítással, hogy a kiszolgáló újraindítása után is elinduljon."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: hu
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: Éles üzemmód](/assets/tutorials/tutorial-production-mode.cast)
+
+# Éles üzemmód
+
+Eddig az alkalmazást az adattáron belülről a `renet dev up` paranccsal futtatta, amely a kiszolgálón futó Rediacc-ügynök parancsa. Ez fejlesztéshez kiváló. Éles üzemben mindent a laptopjáról kezel az `rdc` segítségével. Csukja le a laptopját, és az alkalmazás tovább fut.
+
+## Fejlesztés és éles üzem
+
+A különbség egyszerű:
+
+- A `renet dev up` **az adattáron belül** fut. Kapcsolatban kell maradnia.
+- Az `rdc repo up` **a laptopjáról** fut. Utána nincs szükség kapcsolatra.
+
+Három művelet visz a fejlesztésből az éles üzembe:
+
+![Leállítás, indítás, automatikus indítás](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Ha még fut egy `renet dev up` munkamenet az adattáron belül, előbb állítsa le: `rdc vscode connect my-app`, majd `renet dev down`. Innentől mindent teljesen a laptopjáról vezérel.
+
+## 1. lépés: indítás éles üzemmódban
+
+<TutorialStep number={1} />
+
+Az `rdc repo up` ugyanazt az `up` függvényt hívja meg, mint a `renet dev up`. Ugyanaz a `Rediaccfile`, csak a meghívás módja más, viszont most az alkalmazás a kapcsolat bontása után is tovább fut.
+
+## 2. lépés: automatikus indítás bekapcsolása
+
+<TutorialStep number={2} />
+
+Ha a kiszolgáló újraindul, ez az adattár automatikusan visszatér.
+
+## 3. lépés: az automatikusan induló adattárak listázása
+
+<TutorialStep number={3} />
+
+Gyors ellenőrzés, hogy az alkalmazása szerepel-e a rendszerindítási listán.
+
+## 4. lépés: leállítás a laptopról
+
+<TutorialStep number={4} />
+
+Egy parancs az indításhoz, egy a leállításhoz. Mindez a laptopjáról.
+
+---
+
+Következő: [Megfigyelés](/hu/docs/tutorial-monitoring).

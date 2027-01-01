@@ -23,7 +23,7 @@ TWO READERS, ASKING DIFFERENT QUESTIONS, AND BOTH ARE NEEDED.
                       therefore the one that can be compared against a real
                       traced run of the bash.
 
-A gate that only ran the first would pass a port that dropped a conditional; a gate that only ran the second would pass a port that dropped a phase nobody's fixture happened to enable. `shadow_driver.py` runs both.
+A gate that only ran the first would pass a port that dropped a conditional; a gate that only ran the second would pass a port that dropped a phase nobody's fixture happened to enable. `the shadow driver` ran both (deleted by agent/plans/PLAN-tooling-code-reduction.md CR1; last at commit:aa829a19dc); `check:ci-setup-port-parity` keeps the phase-order half.
 """
 
 from __future__ import annotations
@@ -76,7 +76,6 @@ PHASES: tuple[Phase, ...] = (
     Phase("setup_go_toolchain", ".ci/lib/setup.sh:339", True),
     Phase("setup_gh_cli", ".ci/lib/setup.sh:485", True),
     Phase("ensure_host_tools", ".ci/rediacc_ci/core/local_common.py", True),
-    Phase("ensure_bashcov_sup", ".ci/rediacc_ci/core/local_common.py", False),
     Phase("setup_git_identity", ".ci/lib/setup.sh:609", False),
     Phase("setup_git_credentials", ".ci/lib/setup.sh:689", True),
     # `ensure_deps` is called bare: its exit code is IGNORED by setup(), which is why `fatal` is False here even though the function itself can fail.

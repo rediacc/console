@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 14
 language: ru
-sourceHash: "7c50de2cdb61c8df"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "836439802a3ccefd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -46,11 +46,11 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-Команда `query` без флагов показывает полную картину: системная информация, репозитории и контейнеры. Добавьте `--system`, `--containers`, `--repositories`, `--services`, `--network` или `--block-devices`, чтобы получить только нужный раздел.
+Команда `rdc machine status` без флагов показывает полную картину: системная информация, репозитории и контейнеры. Добавьте `--system`, `--containers`, `--repositories`, `--services`, `--network` или `--block-devices`, чтобы получить только нужный раздел.
 
 ## Локальная проверка
 
-`rdc doctor` проверяет локальную настройку (Node, SSH-ключ, `renet`, Docker), независимо от конкретного сервера:
+`rdc doctor` проверяет локальную настройку (Node, SSH-ключ, агент Rediacc, Docker), независимо от конкретного сервера:
 
 <TutorialStep number={5} />
 

@@ -1,6 +1,6 @@
 /**
  * An on-prem server that refused its cert at boot answers 503 DELEGATION_CERT_REFUSED; the account
- * client turns it into one translated validation-class line naming `rdc server licence`.
+ * client turns it into one translated validation-class line naming `rdc server cert apply`.
  */
 
 import { type E2eRequestEnvelope, openRequest, sealResponse } from '@rediacc/shared/e2e';

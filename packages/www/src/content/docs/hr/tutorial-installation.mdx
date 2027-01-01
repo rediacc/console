@@ -1,0 +1,58 @@
+---
+title: "Instalacija"
+description: "Instalirajte rdc CLI na svoje prijenosno računalo jednom naredbom i provjerite ga naredbom rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: hr
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: instalacija](/assets/tutorials/tutorial-installation.cast)
+
+# Instalacija
+
+Instalacija alata `rdc` ima tri koraka: otvorite stranicu za instalaciju, odaberite operacijski sustav i zalijepite naredbu u terminal. Sve obično završi za minutu ili dvije.
+
+## Tri koraka
+
+![Pregled triju koraka](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Otvorite [stranicu za instalaciju](/hr/install).
+2. Odaberite operacijski sustav.
+3. Kopirajte naredbu za instalaciju i zalijepite je u terminal.
+
+## 1. korak: instalirajte CLI
+
+<TutorialStep number={1} />
+
+Stranica za instalaciju generira pravu naredbu za vas. U sustavu Windows (PowerShell) odgovarajuća naredba u jednom retku glasi:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## 2. korak: provjerite instalaciju
+
+<TutorialStep number={2} />
+
+Pokrenite `rdc doctor` da biste provjerili Node, SSH i ostale ovisnosti alata `rdc` i dobili popis onoga što nedostaje.
+
+## Zašto je `rdc` na vašem prijenosnom računalu
+
+![rdc na prijenosnom računalu, Rediacc agent na poslužitelju](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` je CLI na vašem prijenosnom računalu. Na poslužitelju radi Rediacc agent, koji `rdc` instalira i kojim upravlja putem SSH-a. Nikada se ne morate ručno prijavljivati na poslužitelj putem SSH-a. `rdc` to obavlja. Takav je model: jedan alat na vašem računalu, a na poslužitelju ništa čime morate izravno upravljati.
+
+Postavljanje poslužitelja obradit ćemo u sljedeća dva vodiča. Zahtjevnije je od instalacije CLI-ja, ali se radi samo jednom po stroju.
+
+Svaki vodič stoji za sebe: sam postavlja stroj, konfiguraciju i repozitorije koje koristi, i ništa što jedan vodič ostavi ne prenosi se u sljedeći.
+
+---
+
+Dalje: [Konfiguracija SSH ključa](/hr/docs/tutorial-ssh-keys).

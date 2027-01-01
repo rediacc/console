@@ -10,7 +10,7 @@ THE READ. `list` and `verify` read the target's D1 through `wrangler d1 execute 
 
 NO FULL ID IS PRINTED. Every line names an org by the first 8 characters of its id. `--org` takes a full id or a prefix of at least 8 characters that names exactly one org.
 
-THE WRITE. `block` and `unblock` do the writes of `POST /admin/orgs/<id>/console-executor/block` and `/unblock` through `wrangler d1 execute --remote`, the way the reads go, and then re-read the org to confirm its verdict changed. That route needs a root elevated session, which is minutes long and cannot be a stored secret, and the account Worker accepts no other credential for root routes, so this tool holds none. The SQL (`BLOCK_SQL`, `UNBLOCK_SQL`) is the route's `ConsoleEntitlementService.block` and `unblock` written out, and `root-console-block.test.ts` runs it against the same schema beside the route and compares: change one, change the other. An org's audit row is `console_executor.blocked` or `console_executor.unblocked`, source `ops-executor-orgs`, written in the same statement batch.
+THE WRITE. `block` and `unblock` do the writes of `POST /admin/orgs/<id>/console-executor/block` and its `unblock` twin through `wrangler d1 execute --remote`, the way the reads go, and then re-read the org to confirm its verdict changed. That route needs a root elevated session, which is minutes long and cannot be a stored secret, and the account Worker accepts no other credential for root routes, so this tool holds none. The SQL (`BLOCK_SQL`, `UNBLOCK_SQL`) is the route's `ConsoleEntitlementService.block` and `unblock` written out, and `root-console-block.test.ts` runs it against the same schema beside the route and compares: change one, change the other. An org's audit row is `console_executor.blocked` or `console_executor.unblocked`, source `ops-executor-orgs`, written in the same statement batch.
 
 THE TARGET AND THE ENVIRONMENT follow `rediacc_ci.deploy.console_executor`: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` come from CD's Bitwarden step, or a bare local run re-executes itself under `bws_env exec --profile deploy-proxy` (bench: `deploy-proxy-bench-eu`).
 """
@@ -71,6 +71,14 @@ BLOCK_SQL = (
     (
         "DELETE FROM config_executor_grants WHERE config_store_id IN "
         "(SELECT id FROM config_stores WHERE org_id = '@ORG@');"
+    ),
+    (
+        "UPDATE config_agent_grants SET revoked_at = '@NOW@', revoked_reason = 'console_blocked', "
+        "wrapped_slice = NULL WHERE org_id = '@ORG@' AND revoked_at IS NULL;"
+    ),
+    (
+        "DELETE FROM config_tokens WHERE agent_grant_id IN "
+        "(SELECT id FROM config_agent_grants WHERE org_id = '@ORG@');"
     ),
     (
         "INSERT INTO event_log (id, type, source, actor_role, org_id, customer_id, data, timestamp) "

@@ -26,11 +26,11 @@ for ((i = 1; i <= 30; i++)); do
         "$TUTORIAL_MACHINE_USER@$TUTORIAL_MACHINE_IP" true 2>/dev/null && break
     sleep 2
 done
-rdc machine setup "$M"
+rdc machine setup "$M" --yes
 # Reap any orphaned repo state from previous tutorial runs.
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true
 rdc repo create my-app --machine "$M" --size 2G
 rdc repo admin template apply my-app --template app-postgres
 
@@ -64,4 +64,4 @@ end_recording
 # Cleanup
 rdc repo admin autostart disable my-app 2>/dev/null || true
 rdc repo down my-app --unmount 2>/dev/null || true
-rdc repo delete my-app --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes 2>/dev/null || true

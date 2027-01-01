@@ -10,7 +10,7 @@ WHY IT EXISTS (agent/plans/PLAN-enterprise-isolation.md, N2). This repository is
 THE FIVE CHECKS, each over TRACKED files only (`git ls-files`; submodules are their own repositories and are not listed):
 
   tracked-company-toml   A tracked `enterprise.<x>.toml` anywhere, except `enterprise.template.toml`. The generator writes `workers/{account,proxy}/enterprise.<company>.toml`, which the two `.gitignore` files keep out; a `git add -f` or a lost ignore line would publish the name in the file name itself.
-  store-name             Every secret NAME the two public secret records declare (.ci/config/bws-secret-map.json, which the vault refresh writes from the SHARED project, and .ci/config/secret-supply.json) is either a shared UPPER_SNAKE name or it is refused. An opaque company store id (`c<hex>`) is refused too: company stores live in the separate enterprise project, and one showing up in the shared record means it was created in the wrong project. Anything else (lowercase, dashes, a company spelled out) is a non-opaque store name.
+  store-name             Every secret NAME the two public secret records declare (.ci/config/bws-secret-map.json, which the vault refresh writes from the `release` and `pr-safe` projects, and .ci/config/secret-supply.json) is either a shared UPPER_SNAKE name or it is refused. An opaque company store id (`c<hex>`) is refused too: company stores live in the separate admin project, and one showing up in the shared record means it was created in the wrong project. Anything else (lowercase, dashes, a company spelled out) is a non-opaque store name.
   product-host           Every `<label>.<product domain>` and `<label>-proxy.<product domain>` in a tracked text file names a label a company cannot take (`rediacc_ci.enterprise.names.reserved()`: region ids, well-known host labels, service words) or the fake `acme`. Any other label is a company host. Placeholders like `<company>` do not match the label grammar and pass.
   worker-name            A string of a tracked `workers/**/*.toml` shaped like a company resource (`account-<c>`, `proxy-<c>`, `configs-<c>`, `backups-<c>`, `signer-<c>`, `control-<c>`) whose rest is no public label. `Masker.for_tree` treats every string of those files as public, so this keeps a company Worker name from becoming public by being typed into one. A tracked toml that does not parse (and is no `@`-placeholder template) cannot be checked, so it counts in the verdict as not scanned.
   known-label            Local only. The labels of the generated tomls on disk (tracked or not), plus `ENTERPRISE_LEAK_LABELS` (comma separated), are searched for in the shapes a company name takes: `account-<c>`, `proxy-<c>`, `configs-<c>`, `backups-<c>`, `signer-<c>`, `control-<c>`, `<c>.<domain>`, `<c>-proxy.<domain>`, `enterprise.<c>.toml`, and, in the files that carry store names (the two secret records and .github/), the uppercase token `<C>` inside a NAME beside at least one `_` part. CI holds no generated toml, so there this check knows zero labels and says so; it is the half that catches a leak on the operator's machine before the commit leaves it.
@@ -217,7 +217,7 @@ def store_findings(root: pathlib.Path, pairs: list[tuple[str, str]]) -> list[Fin
                     line,
                     "store-name",
                     "company store %r sits in the shared project's public record" % name,
-                    "create company stores in the separate enterprise bws project, delete this one from "
+                    "create company stores in the separate admin bws project, delete this one from "
                     "the shared project, and refresh the record (scripts/ops/bws-map-refresh.py)",
                 )
             )
@@ -229,7 +229,7 @@ def store_findings(root: pathlib.Path, pairs: list[tuple[str, str]]) -> list[Fin
                     "store-name",
                     "store name %r is neither a shared UPPER_SNAKE name nor an opaque c<hex> id"
                     % name,
-                    "a company's secrets are stored under its opaque c<hex> id in the enterprise project; "
+                    "a company's secrets are stored under its opaque c<hex> id in the admin project; "
                     "rename the store so no company name reaches a public record",
                 )
             )

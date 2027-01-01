@@ -12,7 +12,7 @@
  *
  * WHAT IS DEAD TODAY: 300 English leaves across 110 branches, including the whole of
  * `pages.pricing.plans.*.features` and 55 `ui.*` leaves under pricing and disaster
- * recovery. Each dead leaf is also carried in twelve other catalogs, translated at cost,
+ * recovery. Each dead leaf is also carried in every other catalog, translated at cost,
  * re-naturalized whenever English changes, and shipped in the 6.7 MB client bundle. One of
  * them reads "Includes $9,999 setup credit", which is the kind of string that is only
  * harmless while it stays unreachable.
@@ -43,7 +43,7 @@
  * one of the 21 solution pages. Any whole SECTION could be deleted from the template and
  * this gate would still report its keys reachable, which is exactly what happened: the
  * social-proof section stopped rendering (rediacc/console#519) and 184 leaves went on being
- * translated into thirteen catalogs with nothing able to say so.
+ * translated into every catalog with nothing able to say so.
  *
  * So a `to()` result BOUND TO A VARIABLE is narrowed to the properties actually read off
  * that variable: `content.hero` and `content.problem` yield `<ns>.hero` and `<ns>.problem`,
@@ -83,8 +83,7 @@
  *                                              [--write-baseline [--first-seed]]
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Dead translation keys
  * needs: node
  * lane: quality-i18n
  * ---- end gate ----
@@ -94,7 +93,9 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
+import { flagValue } from '../lib/gate-shapes.js';
 import {
   baselineAdditions,
   renderRefusal,
@@ -123,6 +124,10 @@ export const CATALOG_CONSUMERS: ReadonlyArray<{ file: string; why: string }> = [
   {
     file: 'scripts/gen/gen-legal.ts',
     why: 'renders legal.consent.<method> of every locale into packages/shared/src/legal/consent.generated.ts',
+  },
+  {
+    file: 'packages/www/scripts/generate-cli-docs.js',
+    why: 'writes the title, the description and the {{t:cliReference.*}} slots of the command reference pages',
   },
 ];
 
@@ -363,6 +368,12 @@ export function referencePatterns(src: string): string[] {
   for (const m of src.matchAll(/\{\{t:([^}\s]+)\}\}/g)) pats.push(m[1]);
   // Key paths carried as DATA in a config table, and template key paths built inline.
   for (const m of src.matchAll(/['"]([a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*){2,})['"]/g)) pats.push(m[1]);
+  // A two-segment or hyphenated path carried as an object property named `*Key`
+  // (`labelKey: 'navigation.seeAllSolutions'`, `lineKey: 'navigation.personas.ai-agent.tagline'`),
+  // a shape the three-segment rule above cannot see.
+  for (const m of src.matchAll(/\b\w*Key\s*:\s*['"]([a-zA-Z][\w-]*(?:\.[a-zA-Z][\w-]*)+)['"]/g)) {
+    pats.push(m[1]);
+  }
   for (const m of src.matchAll(/`([a-zA-Z][\w]*(?:\.[a-zA-Z_${}][\w${}]*){2,})`/g)) {
     pats.push(resolveTemplate(m[1], ns));
   }
@@ -371,14 +382,10 @@ export function referencePatterns(src: string): string[] {
     const re = new RegExp(`\\b${v}\\.([A-Za-z][\\w]*(?:\\.[A-Za-z][\\w]*)*)`, 'g');
     for (const m of src.matchAll(re)) pats.push(m[1]);
   }
-  // A `to()` subtree bound to a variable vouches only for the properties actually read.
-  // Applied LAST because it REMOVES patterns the rules above emitted: the same key text is
-  // produced both by the `to()` call and by rule 3 seeing the backtick, and leaving either
-  // copy in would restore the whole subtree and undo the narrowing.
+  // A `to()` subtree bound to a variable vouches only for the properties actually read. Applied LAST because it REMOVES patterns the rules above emitted: the same key text is produced both by the `to()` call and by rule 3 seeing the backtick, and leaving either copy in would restore the whole subtree and undo the narrowing.
   const { drop, add } = subtreeNarrowing(src, ns);
   const all = drop.size === 0 ? pats : [...pats.filter((p) => !drop.has(p)), ...add];
-  // An opaque pattern vouches for everything, so it vouches for nothing: main() reports its
-  // site via unresolvableSites() and fails.
+  // An opaque pattern vouches for everything, so it vouches for nothing: main() reports its site via unresolvableSites() and fails.
   return all.filter((p) => !isOpaquePattern(p));
 }
 
@@ -398,8 +405,7 @@ export function buildMatcher(patterns: Iterable<string>): (key: string) => boole
   const prefixSet = new Set(prefixes);
   return (key: string): boolean => {
     if (exact.has(key)) return true;
-    // Walk the key's own ancestors rather than every pattern: 9,190 keys against 1,300
-    // patterns is 12 million comparisons, and each key has fewer than ten ancestors.
+    // Walk the key's own ancestors rather than every pattern: 9,190 keys against 1,300 patterns is 12 million comparisons, and each key has fewer than ten ancestors.
     const parts = key.split('.');
     for (let i = 1; i <= parts.length; i++) {
       if (prefixSet.has(`${parts.slice(0, i).join('.')}.`)) return true;
@@ -422,14 +428,7 @@ export function missingConsumers(
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   const reach = (src: string, key: string) => buildMatcher(referencePatterns(src))(key);
 
@@ -472,6 +471,21 @@ export const P = () => <h1>{t(\`\${ns}.hero.title\`)}</h1>;`;
     !reach(DYNAMIC, 'pages.pricing.plans.pro.features.0')
   );
 
+  check(
+    'a two-segment labelKey property is reachable (control)',
+    reach("{ labelKey: 'navigation.seeAllSolutions' }", 'navigation.seeAllSolutions')
+  );
+  check(
+    'a hyphenated lineKey property is reachable (control)',
+    reach(
+      "{ lineKey: 'navigation.personas.ai-agent.tagline' }",
+      'navigation.personas.ai-agent.tagline'
+    )
+  );
+  check(
+    'a two-segment key beside a labelKey property stays unreachable (PLANT)',
+    !reach("{ labelKey: 'navigation.seeAllSolutions' }", 'navigation.orphanNav')
+  );
   check(
     'a key carried as config DATA is reachable (control)',
     reach("{ key: 'linux', labelKey: 'hero.install.tabs.linux' }", 'hero.install.tabs.linux')
@@ -626,21 +640,14 @@ const body = (content as any).problem;`;
     );
   }
   check('the walker finds source files on disk', walk(tmp).length === 1);
+  const ok = controlsPass(cases);
   fs.rmSync(tmp, { recursive: true, force: true });
-
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return ok;
 }
 
 function main(): void {
   const argv = process.argv.slice(2);
-  const arg = (name: string): string | undefined => {
-    const i = argv.indexOf(name);
-    return i >= 0 ? argv[i + 1] : undefined;
-  };
+  const arg = (name: string): string | undefined => flagValue(argv, name);
 
   if (argv.includes('--selftest')) process.exit(selftest() ? 0 : 1);
   if (!argv.includes('--skip-control') && !selftest()) process.exit(1);
@@ -798,7 +805,7 @@ function main(): void {
     }
   );
   console.error(
-    `\nEach of these is also carried in twelve other catalogs, translated, re-naturalized on\n` +
+    `\nEach of these is also carried in every other catalog, translated, re-naturalized on\n` +
       `every English change, and shipped to every visitor. Delete the branch from all 13\n` +
       `catalogs, or wire it up. Do NOT add it to ${BASELINE}.\n` +
       `Full list: npx tsx scripts/gates/check-dead-translation-keys.ts --list\n` +

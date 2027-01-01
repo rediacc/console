@@ -1,0 +1,58 @@
+---
+title: "Duomenų saugyklos valdymas"
+description: "Didinkite saugyklas veikiant be prastovos, su trim susigrąžinkite ištrintą vietą ir abu darbus perduokite automatinei taisyklei."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: lt
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: duomenų saugyklos valdymas](/assets/tutorials/tutorial-storage-management.cast)
+
+# Duomenų saugyklos valdymas
+
+Daugiau niekada nepritrūkite vietos diske. Padidinkite pilną saugyklą, kol jos konteineriai veikia, grąžinkite ištrintus blokus į telkinį, o tada išmokykite įrenginį abu darbus atlikti automatiškai.
+
+## Vienas telkinys, augančios saugyklos
+
+![Vienas telkinys, augančios saugyklos](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Kiekviena saugykla yra failas viename bendrame duomenų talpyklos telkinyje. Saugyklos didinamos veikiant; duomenų ištrynimas saugyklos viduje savaime nieko neatlaisvina. Blokus į telkinį grąžina **trim**.
+
+## Didinimas veikiant, be prastovos
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Vietos atlaisvinimas su trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Įjunkite automatinį režimą
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Dabar įrenginys didina saugyklą, kai ji peržengia slenkstį (iki jūsų aiškiai nurodytų lubų), ir pagal tvarkaraštį vykdo trim, o tai atlieka storage-maintain laikmatis. Savo cron užduočių nereikia.
+
+## Būklės rodinys
+
+<TutorialStep number={8} />
+
+Kiekvienos saugyklos naudojimas, telkinio būsena ir kiek vietos sutaupo bendri atšakų duomenys, viena komanda.
+
+## Baigėte
+
+Aštuoniolika pamokų: įdiekite, prisijunkite, paleiskite, redaguokite iš bet kur, drąsiai kurkite atšakas, saugokite paslaptis, darykite tikras atsargines kopijas, paleiskite gamybinėje aplinkoje, stebėkite, saugokite versijas, perkelkite, sinchronizuokite ir niekada nepritrūkite vietos. Jūsų serveriai vėl jūsų.

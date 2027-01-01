@@ -1,0 +1,50 @@
+{
+  "command": "repo deleted list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-deleted-list.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-deleted-list.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "list",
+      "titleKey": "console.animations.cmd.repo-deleted-list.steps.list.title",
+      "detailKey": "console.animations.cmd.repo-deleted-list.steps.list.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-deleted-list.badge.listed",
+      "summaryKey": "console.animations.cmd.repo-deleted-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-deleted-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet prints one JSON answer and no step events for this verb, so the machine leg has only the executor renet_run timing"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-deleted.ts:26",
+      "packages/cli/src/commands/repo-deleted.ts:134"
+    ]
+  }
+}

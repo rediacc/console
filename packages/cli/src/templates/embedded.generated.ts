@@ -100,111 +100,6 @@ info() {
 `,
     },
   },
-  'app-postgres-criu': {
-    name: 'app-postgres-criu',
-    description: `App + PostgreSQL with CRIU checkpoint/restore and IP rebind`,
-    files: {
-      'app/server.mjs': `import http from 'node:http';
-
-const PORT = 3000;
-// eBPF bind rewriting handles IP isolation transparently. Apps can bind to 0.0.0.0 and the kernel rewrites it to the correct loopback IP for this repository's network namespace.
-const HOST = '0.0.0.0';
-
-const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({
-    status: 'ok',
-    host: HOST,
-    pid: process.pid,
-    uptime: Math.floor(process.uptime()),
-  }) + '\\n');
-});
-
-// CRIU: after checkpoint/restore, stale TCP sockets may trigger ECONNRESET before the new connection is established.
-process.on('uncaughtException', (err) => {
-  if (err.code === 'ECONNRESET') {
-    console.warn('ECONNRESET (stale socket after CRIU restore), ignoring');
-    return;
-  }
-  console.error('Uncaught exception:', err);
-  process.exit(1);
-});
-
-server.listen(PORT, HOST, () => {
-  console.log(\`Server listening on \${HOST}:\${PORT}\`);
-});
-`,
-      'docker-compose.yml': `services:
-  app:
-    image: node:20.20.2-alpine
-    container_name: app
-    working_dir: /app
-    command: sh -c "npm install --production 2>/dev/null; node server.mjs"
-    depends_on:
-      db:
-        condition: service_healthy
-    env_file: .env
-    environment:
-      - DATABASE_URL=postgresql://\${POSTGRES_USER}:\${POSTGRES_PASSWORD}@\${DB_IP}:5432/\${POSTGRES_DB}
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - ./app:/app
-    labels:
-      - "rediacc.service_name=app"
-      # Auto-route URL: https://{serviceName}.{repoName}.{machineName}.{baseDomain}
-      # Example: rdc repo create myrepo -m server-1 → https://app.myrepo.server-1.example.com
-      - "rediacc.service_port=3000"
-      # CRIU: enables checkpoint/restore for live migration.
-      # eBPF handles bind rewriting, so apps do not need to track IP changes.
-      - "rediacc.checkpoint=true"
-
-  db:
-    image: postgres:16.14-alpine
-    container_name: db
-    command: -c listen_addresses=*
-    env_file: .env
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - ./data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $\${POSTGRES_USER} -d $\${POSTGRES_DB} -h localhost"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    labels:
-      - "rediacc.service_name=db"
-`,
-      'Rediaccfile': `#!/bin/bash
-
-up() {
-  mkdir -p data app
-
-  # Auto-generate credentials on first run
-  if [[ ! -f .env ]]; then
-    local pg_pass
-    pg_pass=$(openssl rand -hex 16)
-    cat > .env <<ENVEOF
-POSTGRES_USER=app
-POSTGRES_DB=app
-POSTGRES_PASSWORD=\${pg_pass}
-ENVEOF
-    echo "Generated .env with database credentials"
-  fi
-
-  renet compose -- up -d
-}
-
-down() {
-  renet compose -- down
-}
-
-info() {
-  renet compose -- ps
-}
-`,
-    },
-  },
   'elite': {
     name: 'elite',
     description: `Rediacc Elite: self-hosted account server with bundled RustFS object store`,
@@ -229,11 +124,15 @@ info() {
       - CONFIG_R2_ACCESS_KEY_ID=\${CONFIG_R2_ACCESS_KEY_ID:-\${RUSTFS_ACCESS_KEY:?set in secrets.env}}
       - CONFIG_R2_SECRET_ACCESS_KEY=\${CONFIG_R2_SECRET_ACCESS_KEY:-\${RUSTFS_SECRET_KEY:?set in secrets.env}}
       - ACCOUNT_CONFIG_SERVER_KEY=\${ACCOUNT_CONFIG_SERVER_KEY:?set in secrets.env}
+      # Seals the access keys of a customer's own backup store. Empty: the server runs, and refuses such a store.
+      - ACCOUNT_BACKUP_STORE_KEK=\${ACCOUNT_BACKUP_STORE_KEK:-}
       - ACCOUNT_BACKUP_S3_ENDPOINT=\${ACCOUNT_BACKUP_S3_ENDPOINT:-http://\${RUSTFS_IP}:9000}
       - ACCOUNT_BACKUP_S3_BUCKET=\${ACCOUNT_BACKUP_S3_BUCKET:-rediacc-backups}
       - ACCOUNT_BACKUP_S3_ACCESS_KEY_ID=\${ACCOUNT_BACKUP_S3_ACCESS_KEY_ID:-\${RUSTFS_ACCESS_KEY:?set in secrets.env}}
       - ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY=\${ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY:-\${RUSTFS_SECRET_KEY:?set in secrets.env}}
       - PUBLIC_SITE_URL=\${PUBLIC_SITE_URL:-https://\${ELITE_DOMAIN}}
+      - WEBAUTHN_RP_ID=\${WEBAUTHN_RP_ID:-}
+      - WEBAUTHN_ORIGIN=\${WEBAUTHN_ORIGIN:-}
       - ACCOUNT_BACKUP_S3_PUBLIC_ENDPOINT=\${ACCOUNT_BACKUP_S3_PUBLIC_ENDPOINT:-https://\${ELITE_STORE_DOMAIN}}
       - BACKUP_MAINTENANCE_INTERVAL_MS=\${BACKUP_MAINTENANCE_INTERVAL_MS:-21600000}
       - ACCOUNT_ED25519_PRIVATE_KEY=\${ACCOUNT_ED25519_PRIVATE_KEY:-}
@@ -259,7 +158,8 @@ info() {
       - ./data/web:/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      # The image has wget and no curl, and its web server listens on IPv4 alone, where "localhost" can lead to ::1.
+      test: ["CMD", "wget", "--tries=1", "--quiet", "--output-document=/dev/null", "http://127.0.0.1/health"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -328,6 +228,100 @@ info() {
     restart: "no"
     labels:
       - "rediacc.service_name=rustfs-init"
+
+  # The on-prem AI services (PLAN-sma-onprem-ai OP7, Design D). Both sit behind the \`ai\` profile, which the
+  # Rediaccfile switches on only when AI_MODE is not off. The chat server is told its sizing explicitly
+  # (\`--fit off\`, \`-c\` as slots x context per slot, \`-ngl 999\`), so a misfit fails loudly instead of moving
+  # layers to the CPU. The servers listen on the compose network only: no published port, no router label,
+  # and a generated bearer key (AI_API_KEY, written to secrets.env) as a second lock. The GPU is the CDI
+  # grant \`rdc repo gpu grant <repo> --device <cdi-name>\` made. The model files are data/ai/models/chat.gguf and embed.gguf.
+  ai-chat:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
+    container_name: elite-ai-chat
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      - LLAMA_API_KEY=\${AI_API_KEY:-}
+    volumes:
+      - ./data/ai/models:/models:ro
+    command:
+      - --model
+      - /models/chat.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --fit
+      - "off"
+      - -c
+      - "\${AI_CTX_TOTAL:-0}"
+      - --parallel
+      - "\${AI_SLOTS:-1}"
+      - -ngl
+      - "999"
+      - --flash-attn
+      - "on"
+      - --cache-type-k
+      - "\${AI_KV:-f16}"
+      - --cache-type-v
+      - "\${AI_KV:-f16}"
+      - --jinja
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 180s
+    labels:
+      - "rediacc.service_name=ai-chat"
+
+  ai-embed:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
+    container_name: elite-ai-embed
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      - LLAMA_API_KEY=\${AI_API_KEY:-}
+    volumes:
+      - ./data/ai/models:/models:ro
+    command:
+      - --model
+      - /models/embed.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --fit
+      - "off"
+      - --embeddings
+      - --pooling
+      - cls
+      - -c
+      - "8192"
+      - -ngl
+      - "999"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 120s
+    labels:
+      - "rediacc.service_name=ai-embed"
 `,
       'README.md': `# Elite
 
@@ -416,24 +410,79 @@ load_images() {
   fi
 }
 
+# The \`ai\` compose profile belongs to every compose call (down and ps too) so the AI containers are stopped
+# and listed with the rest; whether they START is up()'s decision from AI_MODE (off by default).
+ai_profile() {
+  export COMPOSE_PROFILES="\${COMPOSE_PROFILES:+\${COMPOSE_PROFILES},}ai"
+}
+
+# Prepares the AI services when AI_MODE is not off: validates the sizing values, derives the chat server's
+# total context (slots x context per slot, which compose cannot compute), generates the bearer key into
+# secrets.env once, and refuses to start without both model files, so a missing model fails here, loudly.
+ai_prepare() {
+  case "\${AI_MODE:-off}" in
+    off) return 0 ;;
+    auto | custom) ;;
+    *)
+      echo "secrets.env: AI_MODE must be auto, custom or off, not \${AI_MODE}" >&2
+      return 1
+      ;;
+  esac
+  local var
+  for var in AI_SLOTS AI_CTX; do
+    if [[ ! "\${!var:-}" =~ ^[1-9][0-9]*$ ]]; then
+      echo "secrets.env: \${var} must be a positive integer for AI_MODE=\${AI_MODE}" >&2
+      return 1
+    fi
+  done
+  export AI_CTX_TOTAL=$((AI_SLOTS * AI_CTX))
+  local file
+  for file in chat embed; do
+    if [[ ! -f "data/ai/models/\${file}.gguf" ]]; then
+      echo "AI_MODE=\${AI_MODE}: data/ai/models/\${file}.gguf is missing" >&2
+      return 1
+    fi
+  done
+  if [[ -z "\${AI_API_KEY:-}" ]]; then
+    AI_API_KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \\n') || return 1
+    printf 'AI_API_KEY=%s\\n' "$AI_API_KEY" >>secrets.env || return 1
+    export AI_API_KEY
+  fi
+  ai_profile
+}
+
+# RustFS runs as the user 10001 of its image, and up() makes the folder as the user of the app. A container of the same
+# image that runs as root hands it over, once: a folder that is the store's already is left as it is. The folder itself goes
+# last, so a run that was cut off in the middle is not taken for one that is done.
+store_folder() {
+  renet compose -- run --rm --no-deps --user 0 --entrypoint sh rustfs \\
+    -c '[ "$(stat -c %u /data)" = 10001 ] && exit
+      for entry in /data/* /data/.[!.]*; do [ ! -e "$entry" ] || chown -R 10001:10001 "$entry" || exit 1; done
+      chown 10001:10001 /data'
+}
+
 up() {
   load_secrets || return 1
   mkdir -p data/web data/rustfs || return 1
-  # The cert inbox the server reads new certs from (rdc server licence drops them here).
+  # The cert inbox the server reads new certs from (rdc server cert apply drops them here).
   mkdir -p -m 0700 data/web/cert-inbox || return 1
   chmod 0700 data/web/cert-inbox || return 1
   load_images || return 1
+  ai_prepare || return 1
+  store_folder || return 1
 
   renet compose -- up -d
 }
 
 down() {
   load_secrets || return 1
+  ai_profile
   renet compose -- down
 }
 
 info() {
   load_secrets || return 1
+  ai_profile
   renet compose -- ps
 }
 
@@ -456,14 +505,16 @@ ELITE_STORE_DOMAIN=store.elite.example.com
 TAG=latest
 # ELITE_IMAGE=rediacc-server-onprem:dev
 
-# Object store credentials and the config-store sealing key.
+# Object store credentials, the config-store sealing key, and the key that seals the access keys of
+# customers' own backup stores (\`openssl rand -base64 32\` each; never replace one that is in use).
 RUSTFS_ACCESS_KEY=
 RUSTFS_SECRET_KEY=
 ACCOUNT_CONFIG_SERVER_KEY=
+ACCOUNT_BACKUP_STORE_KEK=
 
 # Enrolment: the licence-signing pairs, API key and JWT secret. The delegation cert is not set here:
 # it lives at data/web/delegation-cert.json, and a new one goes into data/web/cert-inbox/
-# (\`rdc server licence\`). With none, the server runs the free tier.
+# (\`rdc server cert apply\`). With none, the server runs the free tier.
 ACCOUNT_ED25519_PRIVATE_KEY=
 ACCOUNT_ED25519_PUBLIC_KEY=
 ACCOUNT_X25519_PRIVATE_KEY=
@@ -471,7 +522,7 @@ ACCOUNT_X25519_PUBLIC_KEY=
 ACCOUNT_SERVER_API_KEY=
 ACCOUNT_JWT_SECRET=
 
-# Owner account email: the user registered with it is promoted to root, which \`rdc server licence\` needs.
+# Owner account email: the user registered with it is promoted to root, which \`rdc server cert apply\` needs.
 ROOT_EMAIL=
 # Set to "provided" when the router certificates were installed by hand (\`rdc server install --tls byo\`).
 ELITE_TLS=
@@ -493,8 +544,20 @@ SMTP_PORT=587
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=
+
+# On-prem AI: \`rdc server install\` writes these. AI_MODE=off starts no AI service; auto and custom start the
+# chat and embedding servers (the \`ai\` compose profile) from data/ai/models/chat.gguf and embed.gguf.
+# AI_SLOTS is the people who can chat at once, AI_CTX the context per slot, AI_KV the KV-cache type (f16 or q8_0).
+# AI_API_KEY is generated on the first start with AI on, and is a second lock on the compose-network-only servers.
+AI_MODE=off
+AI_MODEL=
+AI_QUANT=
+AI_SLOTS=
+AI_CTX=
+AI_KV=
+AI_API_KEY=
 `,
-      'VERSION': `4
+      'VERSION': `6
 `,
     },
   },
@@ -635,7 +698,7 @@ down() {
 `,
       'docker-compose.yml': `services:
   app:
-    image: nginx:1.31.9-alpine
+    image: nginx:1.31.11-alpine
     container_name: app
     env_file:
       - path: secrets.env
@@ -711,6 +774,81 @@ cleanup() {
   renet compose -- restart
   renet compose -- exec app sh -c 'find /var/log -name "*.log" -exec truncate -s 0 {} \\; 2>/dev/null' || true
 }
+`,
+    },
+  },
+};
+
+interface EmbeddedBlueprint {
+  /** The text of blueprint.json. An app without a live test carries `notOffered`. */
+  manifest: string;
+  /** The fixed files, by their name in `files/`. */
+  files: Record<string, string>;
+}
+
+/** The app packages, by the name of their folder. */
+export const BLUEPRINTS: Record<string, EmbeddedBlueprint> = {
+  'uptime-kuma': {
+    manifest: `{"name":"Uptime Kuma","does":"Watches websites and servers and sends a message when one is down","saidAs":["uptime","status page","monitoring","is my site down","ping","downtime","website down alert","tell me when my site is down"],"kind":"web","needs":{"memoryGb":1,"diskGb":3,"domain":"useful"},"asks":[],"answers":{"image":"louislam/uptime-kuma","image_by":"maker","reach":"web_only","web_port":3001,"ports":[],"database":["none"],"helpers":[],"data":["/app/data"],"first_admin":"open_setup_page","signup_open":"no","public_address":"not_needed","memory":"1gb","accept_licence":"no","buy_licence":"no","needs_mail":"no","extra_rights":"no","needs_graphics_card":"no","names":{}},"reach":{"proposes":"login","breaks":["webhooks"]},"blocks":[{"use":"web","id":"app","image":"louislam/uptime-kuma:2.5.14-slim@sha256:6ac8eceb49528f1497052c4e019aa73723e0b2da45e4f56f67c7a68f94836a65","port":3001,"public":true,"env":{"UPTIME_KUMA_DB_TYPE":"sqlite","UPTIME_KUMA_HOST":"0.0.0.0"},"kept":[{"folder":"app","in":"/app/data"}],"scratch":["/run/nscd","/var/cache/nscd"]},{"use":"process","id":"setup","sameAs":"app","onlyForSteps":true,"env":{"ADMIN_PASSWORD":"{{password:admin}}","APP_ADDRESS":"http://app:3001"},"files":[{"file":"first-admin.cjs","in":"/app/extra/first-admin.cjs"}]},{"use":"health","program":"app","withinSeconds":180,"with":"curl","port":3001,"path":"/"},{"use":"passwords","ids":["admin"]}],"steps":[{"id":"first-admin","program":"setup","command":["node","/app/extra/first-admin.cjs"],"withinSeconds":90}],"firstAdmin":{"how":"step","step":"first-admin","user":"admin","password":"admin"},"undo":["remove-repository"],"notOffered":"This app was not tested on a machine yet."}`,
+    files: {
+      'first-admin.cjs': `/**
+ * Makes the first admin of Uptime Kuma, which offers only a setup page for that.
+ *
+ * The page sends one event over the socket of the app, and this script sends the same one. It then signs in with the new account, so an account that somebody else made first counts as a failure. It runs in the image of the app, which brings the client library.
+ */
+
+const { writeSync } = require('node:fs');
+const { io } = require('socket.io-client');
+
+const USER = 'admin';
+const LIMIT_MS = 60_000;
+const password = process.env.ADMIN_PASSWORD ?? '';
+const socket = io(process.env.APP_ADDRESS, { reconnection: false });
+
+function finish(code, text) {
+  writeSync(1, \`\${password ? text.replaceAll(password, '(password)') : text}\\n\`);
+  socket.close();
+  process.exit(code);
+}
+
+const send = (event, ...values) =>
+  new Promise((resolve) => {
+    socket.emit(event, ...values, resolve);
+  });
+
+/** The app takes events only a moment after the connection, and drops earlier ones. This one is a plain question, so it is asked again until an answer comes. */
+function needsSetup() {
+  return new Promise((resolve) => {
+    const ask = () => socket.emit('needSetup', resolve);
+    setInterval(ask, 1000);
+    ask();
+  });
+}
+
+async function makeAdmin() {
+  if (await needsSetup()) {
+    const made = await send('setup', USER, password);
+    if (!made.ok) finish(1, \`The app refused the setup: \${made.msg}\`);
+  }
+  const login = await send('login', { username: USER, password, token: '' });
+  if (login.ok) finish(0, 'The first admin is ready.');
+  finish(1, 'The first admin cannot sign in with the password of this app.');
+}
+
+if (password === '') finish(1, 'The setting ADMIN_PASSWORD is missing.');
+setTimeout(() => finish(1, 'The app gave no answer in time.'), LIMIT_MS);
+socket.on('connect_error', (error) => finish(1, \`The app does not answer: \${error.message}\`));
+socket.on('connect', () => {
+  makeAdmin().catch((error) => finish(1, \`The setup failed: \${error.message}\`));
+});
+`,
+    },
+  },
+  'wordpress': {
+    manifest: `{"name":"WordPress","does":"A website or blog with an editor in the browser","saidAs":["blog","website","homepage","web page","cms"],"kind":"web_with_database","needs":{"memoryGb":1,"diskGb":5,"domain":"useful"},"asks":[{"id":"site_title","label":"What is the title of the site?","default":"My site"},{"id":"admin_email","label":"Which mail address does the administrator have?"}],"answers":{"image":"wordpress","image_by":"maker","reach":"web_only","web_port":80,"ports":[],"database":["mariadb_mysql"],"helpers":[],"data":["/var/www/html"],"first_admin":"open_setup_page","signup_open":"no","public_address":"setup_page","memory":"1gb","accept_licence":"no","buy_licence":"no","needs_mail":"no","extra_rights":"no","needs_graphics_card":"no","names":{"db_host":"WORDPRESS_DB_HOST","db_user":"WORDPRESS_DB_USER","db_password":"WORDPRESS_DB_PASSWORD","db_name":"WORDPRESS_DB_NAME"}},"reach":{"proposes":"public"},"blocks":[{"use":"mariadb","id":"db","image":"mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021","database":"wordpress","user":"wordpress","password":"db","rootPassword":"db_root"},{"use":"web","id":"app","image":"wordpress:7.2.0-apache@sha256:02ef7e6591ddaf2d34d17412c4b2119a49097a125739e59ff4cac4c7866e47e8","port":80,"public":true,"after":["db"],"env":{"WORDPRESS_DB_HOST":"db","WORDPRESS_DB_USER":"wordpress","WORDPRESS_DB_PASSWORD":"{{password:db}}","WORDPRESS_DB_NAME":"wordpress","SITE_URL":"{{address:url}}","WORDPRESS_CONFIG_EXTRA":"$site = (string) getenv('SITE_URL'); $host = $_SERVER['HTTP_HOST'] ?? ''; if (preg_match('/^[A-Za-z0-9.-]+(:[0-9]+)?$/D', $host)) { $site = (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off' ? 'http://' : 'https://') . $host; } if ($site !== '') { define('WP_HOME', $site); define('WP_SITEURL', $site); } define('DISABLE_WP_CRON', true);"},"files":[{"file":"ports.conf","in":"/etc/apache2/ports.conf"}],"kept":[{"folder":"html","in":"/var/www/html"}],"scratch":["/run/apache2"]},{"use":"timer","id":"cron","sameAs":"app","user":"33:33","everyMinutes":5,"command":["php","/var/www/html/wp-cron.php"]},{"use":"process","id":"setup","sameAs":"app","image":"wordpress:cli-3.0.1@sha256:50ab25a2d8495c847057edad73787e26b8246c984d238090efe0cc001e93897c","user":"33:33","onlyForSteps":true,"env":{"ADMIN_PASSWORD":"{{password:admin}}","ADMIN_EMAIL":"{{ask:admin_email}}","SITE_TITLE":"{{ask:site_title}}"}},{"use":"health","program":"app","withinSeconds":180,"with":"curl","port":80,"path":"/wp-login.php"},{"use":"passwords","ids":["db","db_root","admin"]}],"steps":[{"id":"first-admin","program":"setup","command":["sh","-c","printf '%s\\\\n' \\"$ADMIN_PASSWORD\\" | wp core install --url=\\"\${SITE_URL:-http://localhost}\\" --title=\\"$SITE_TITLE\\" --admin_user=admin --admin_email=\\"$ADMIN_EMAIL\\" --skip-email --prompt=admin_password > /dev/null && wp eval 'exit(is_wp_error(wp_authenticate(\\"admin\\", getenv(\\"ADMIN_PASSWORD\\"))) ? 1 : 0);'"],"withinSeconds":180}],"firstAdmin":{"how":"step","step":"first-admin","user":"admin","password":"admin"},"undo":["remove-repository"],"notOffered":"This app was not tested on a machine yet."}`,
+    files: {
+      'ports.conf': `# The web server of the image listens on every address of the machine by default. This leads it to the address of the app.
+Listen 0.0.0.0:80
 `,
     },
   },

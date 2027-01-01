@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Résilier vos contrats ici",
+        "intro": "Vous pouvez résilier ici un forfait payant sans vous connecter. Il reste actif jusqu’à la fin de la période déjà payée. Vous recevez aussitôt un e-mail avec la date et l’heure.",
+        "button": "Résilier maintenant",
+        "declaration": "Je résilie le contrat désigné ci-dessous.",
+        "doneTitle": "Votre résiliation est arrivée",
+        "otherAsk": "Avez-vous commandé en tant que particulier au cours des 14 derniers jours ?"
+      },
+      "withdraw": {
+        "title": "Se rétracter du contrat",
+        "intro": "Si vous avez commandé en tant que particulier, vous pouvez vous rétracter dans un délai de 14 jours, sans donner de motif. Si le dernier jour tombe un week-end ou un jour férié, le jour ouvrable suivant compte. Vous recevez aussitôt un e-mail avec la date et l’heure.",
+        "button": "Confirmer la rétractation",
+        "declaration": "Je me rétracte du contrat désigné ci-dessous.",
+        "doneTitle": "Votre rétractation est arrivée",
+        "otherAsk": "Souhaitez-vous mettre fin à un forfait plus ancien ?"
+      },
+      "fields": {
+        "name": "Nom",
+        "accountEmail": "Adresse e-mail de votre compte",
+        "contractRef": "Numéro de facture ou de contrat (facultatif)",
+        "cause": "Type de résiliation",
+        "reason": "Motif",
+        "when": "Fin du contrat",
+        "day": "Jour",
+        "receiptEmail": "Autre adresse e-mail pour la confirmation (facultatif)"
+      },
+      "hints": {
+        "accountEmail": "Elle nous permet de trouver votre contrat.",
+        "contractRef": "Il figure sur votre facture. Nous trouvons le contrat même sans lui.",
+        "receiptEmail": "Sinon, la confirmation est envoyée à l’adresse de votre compte."
+      },
+      "cause": {
+        "ordinary": "Résiliation ordinaire",
+        "forCause": "Résiliation pour motif grave"
+      },
+      "when": {
+        "earliest": "Dès que possible",
+        "day": "À une date précise"
+      },
+      "sending": "Envoi en cours...",
+      "errors": {
+        "required": "Veuillez indiquer votre nom et l’adresse e-mail de votre compte.",
+        "day": "Veuillez choisir le jour.",
+        "failed": "Le message n’est pas arrivé. Veuillez réessayer ou nous écrire un e-mail."
+      },
+      "done": {
+        "mail": "Nous vous avons envoyé une confirmation par e-mail. Vous pouvez aussi l’enregistrer ici.",
+        "noMail": "Nous l’avons bien reçue, mais l’e-mail n’est pas encore parti. Veuillez enregistrer la confirmation ici.",
+        "save": "Enregistrer la confirmation",
+        "received": "Reçu le",
+        "reference": "Référence",
+        "next": "Le propriétaire du compte reçoit aussi un e-mail avec un bouton qui exécute tout de suite la demande. Si le bouton n’est pas utilisé, l’un de nous s’en charge. Dans les deux cas, votre déclaration compte à partir de l’heure indiquée ci-dessus."
+      },
+      "byMail": "Vous pouvez aussi nous écrire :"
+    },
     "downloads": {
       "meta": {
         "title": "Télécharger Rediacc pour tous les OS | Rediacc",
@@ -47,13 +103,32 @@
       },
       "installation": {
         "title": "Instructions d'installation",
-        "cli": "CLI : Téléchargez le binaire pour votre plateforme, rendez-le exécutable (chmod +x sous Linux/macOS), et placez-le dans votre PATH."
+        "cli": "CLI : téléchargez le fichier pour votre système. Sous Linux/macOS, ouvrez un terminal et lancez 'chmod +x filename' pour le rendre exécutable. Déplacez-le ensuite dans /usr/local/bin."
       },
+      "closedPlaces": "Ce logiciel contient du chiffrement. Le droit de l'Union européenne interdit sa fourniture à la Russie, à la Biélorussie et à la Corée du Nord, ainsi que son utilisation dans ces pays. Aucune licence n'y est délivrée.",
       "requirements": {
         "title": "Configuration requise",
         "windows": "Windows 10 ou ultérieur (64 bits)",
         "macos": "macOS 11 (Big Sur) ou ultérieur",
         "linux": "Distribution Linux moderne avec glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Versions de test non signées",
+        "description": "Versions de test de l'application mobile Rediacc, compilées à partir de la dernière branche main. Elles ne sont pas signées et pas encore disponibles sur l'App Store ni sur Google Play : vérifiez la somme SHA-256 avant de les installer.",
+        "checksum": "Somme de contrôle SHA-256",
+        "pending": "Pas encore publiée",
+        "androidApk": {
+          "name": "APK de débogage Android",
+          "note": "S'installe directement sur un téléphone Android ou un émulateur."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (non signé)",
+          "note": "Le format accepté par Google Play. À utiliser avec bundletool pour les tests."
+        },
+        "iosSimulator": {
+          "name": "Build pour le simulateur iOS",
+          "note": "Un .app compressé pour le simulateur de Xcode. Il ne fonctionne pas sur un iPhone."
+        }
       }
     },
     "install": {

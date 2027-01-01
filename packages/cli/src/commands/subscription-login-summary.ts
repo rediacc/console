@@ -1,0 +1,65 @@
+import { SUBSCRIPTION_DEFAULTS } from '@rediacc/shared/config';
+import { t } from '../i18n/index.js';
+import { overPlanNotice, type PlanMachines } from '../services/account/machine-view.js';
+import { planName } from '../services/account/plan-name.js';
+import type { ClaimTerms } from '../services/account/subscription-device-auth.js';
+import { outputService } from '../services/core/output.js';
+import { outputSubscriptionScope } from './subscription-scope-output.js';
+
+/** The one terms line of the login summary: accepted, pending with an accept URL, or pending. */
+function termsSummaryLine(terms: ClaimTerms): string {
+  if (terms.accepted) {
+    return t('commands.auth.login.termsAccepted', {
+      version: terms.acceptedVersion ?? terms.latest,
+    });
+  }
+  if (terms.acceptUrl) {
+    return t('commands.auth.login.termsPendingAccept', {
+      url: terms.url,
+      acceptUrl: terms.acceptUrl,
+    });
+  }
+  return t('commands.auth.login.termsPending', { url: terms.url });
+}
+
+/**
+ * The post-login summary. One renderer for both login paths (an explicit
+ * `--token` and the device-code flow), which had drifted into two copies of the
+ * same four lines.
+ */
+export function renderLoginSummary(
+  status: {
+    orgName?: string;
+    planCode?: string;
+    pricingBasis?: string;
+    machines?: PlanMachines;
+  },
+  teamName: string | undefined,
+  serverUrl: string,
+  terms?: ClaimTerms
+): void {
+  outputService.success(t('commands.auth.login.success'));
+  outputSubscriptionScope({ orgName: status.orgName, teamName, serverUrl });
+  outputService.info(
+    t('commands.auth.login.plan', {
+      plan: status.planCode
+        ? planName(status.planCode, status.pricingBasis)
+        : SUBSCRIPTION_DEFAULTS.UNKNOWN_PLAN,
+    })
+  );
+  if (status.machines) {
+    outputService.info(
+      t('commands.auth.login.machines', {
+        counted: status.machines.counted,
+        covered: status.machines.covered,
+        new: status.machines.newMachines,
+      })
+    );
+  }
+  if (terms) {
+    outputService.info(termsSummaryLine(terms));
+  }
+  if (status.machines && status.machines.overSince !== null) {
+    outputService.warn(overPlanNotice(status.machines, `${serverUrl}/account/subscription`));
+  }
+}

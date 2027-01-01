@@ -1,0 +1,9 @@
+{
+  "allowed_policies": [
+    "agent-test"
+  ],
+  "orphan": true,
+  "renewable": false,
+  "token_explicit_max_ttl": 43200,
+  "token_type": "service"
+}

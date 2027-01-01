@@ -100,6 +100,110 @@ export function execStreaming(
   });
 }
 
+/** Outcome of `pipeExec`: both exit codes and the bytes that crossed the pipe. */
+export interface PipeExecResult {
+  srcCode: number;
+  dstCode: number;
+  bytes: number;
+}
+
+/** Open one exec channel, rejecting with the ssh2 error. */
+function openChannel(ssh: SSHClient, command: string): Promise<ClientChannel> {
+  return new Promise((resolve, reject) => {
+    ssh.exec(command, (err, channel) => {
+      if (err) reject(new Error(`Failed to execute command: ${err.message}`));
+      else resolve(channel);
+    });
+  });
+}
+
+/**
+ * Pipe one remote command's stdout into another remote command's stdin, across two SSH sessions, through this host.
+ * Node stream `pipe` carries the bytes, so backpressure holds and the stream is never buffered whole.
+ * Rejects when either side exits non-zero or is killed by a signal (the message names `source` or `destination`) or the source channel closes before its stdout ended.
+ * A failure also closes the source channel, so its remote command stops.
+ */
+export async function pipeExec(
+  srcSsh: SSHClient,
+  srcCommand: string,
+  dstSsh: SSHClient,
+  dstCommand: string
+): Promise<PipeExecResult> {
+  const src = await openChannel(srcSsh, srcCommand);
+  let dst: ClientChannel;
+  try {
+    dst = await openChannel(dstSsh, dstCommand);
+  } catch (err) {
+    src.close();
+    throw err;
+  }
+  return new Promise<PipeExecResult>((resolve, reject) => {
+    let bytes = 0;
+    let srcEnded = false;
+    let srcCode: number | null = null;
+    let dstCode: number | null = null;
+    let srcErr = '';
+    let dstErr = '';
+    let settled = false;
+    const fail = (message: string): void => {
+      if (settled) return;
+      settled = true;
+      dst.end();
+      src.close();
+      reject(new Error(message));
+    };
+    const finish = (): void => {
+      if (settled || srcCode === null || dstCode === null) return;
+      settled = true;
+      resolve({ srcCode, dstCode, bytes });
+    };
+    const detail = (text: string): string => (text.trim() ? `: ${text.trim()}` : '');
+
+    src.on('data', (data: Buffer) => {
+      bytes += data.length;
+    });
+    src.on('end', () => {
+      srcEnded = true;
+    });
+    src.stderr.on('data', (data: Buffer) => {
+      srcErr += data.toString();
+    });
+    dst.stderr.on('data', (data: Buffer) => {
+      dstErr += data.toString();
+    });
+    // The payload flows source to destination, so the destination's own stdout is drained and dropped.
+    dst.resume();
+    src.pipe(dst);
+
+    const exitText = (code: number | null | undefined, signal: string | undefined): string =>
+      typeof code === 'number'
+        ? `exited with code ${code}`
+        : `was killed${signal ? ` by signal ${signal}` : ' without an exit status'}`;
+    src.on('close', (code: number | null | undefined, signal?: string) => {
+      if (typeof code !== 'number' || code !== 0) {
+        fail(`Pipe source ${exitText(code, signal)}${detail(srcErr)}`);
+        return;
+      }
+      if (!srcEnded) {
+        fail(`Pipe source closed before its output ended${detail(srcErr)}`);
+        return;
+      }
+      srcCode = code;
+      finish();
+    });
+    dst.on('close', (code: number | null | undefined, signal?: string) => {
+      if (typeof code !== 'number' || code !== 0) {
+        fail(`Pipe destination ${exitText(code, signal)}${detail(dstErr)}`);
+        return;
+      }
+      dstCode = code;
+      finish();
+    });
+    src.on('error', (e: Error) => fail(`Pipe source channel error: ${e.message}`));
+    dst.on('error', (e: Error) => fail(`Pipe destination channel error: ${e.message}`));
+  });
+}
+
 /**
  * Open an exec channel whose stdin stays open, for a line protocol with a long-lived remote helper (`renet backup export|import`).
  * Unlike execStreaming, stdin is NOT ended: the caller writes lines with `write` and ends the session with `end` (stdin EOF).

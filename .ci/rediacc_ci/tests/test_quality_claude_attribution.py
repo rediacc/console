@@ -1,6 +1,6 @@
 """`rediacc_ci.quality.claude_attribution` against the grep it replaces.
 
-WHAT IS WORTH TESTING HERE. The shadow ledger `.ci/shadow/w7p2-claude-attribution.observations.jsonl` drives the whole gate over five distinct trees: attribution in the PR body, in a commit message, in a commit author, all three at once, and an empty commit list. What a ledger row cannot isolate is that the gate is ONE regular expression, written as a POSIX ERE and evaluated by
+WHAT IS WORTH TESTING HERE. The shadow ledger the ledger (deleted in commit:936280cd35) drives the whole gate over five distinct trees: attribution in the PR body, in a commit message, in a commit author, all three at once, and an empty commit list. What a ledger row cannot isolate is that the gate is ONE regular expression, written as a POSIX ERE and evaluated by
 `grep -iE`, and that this port evaluates it with Python's `re` instead.
 
 Those two engines are not the same engine. `[[:space:]]` is six characters;
@@ -244,3 +244,47 @@ def test_a_public_claude_page_slug_is_not_a_session_link_but_real_session_links_
         "https://claude.ai/code/sessions-abc1",
     ):
         assert ca.SESSION_PATTERN.search(bad), bad
+
+
+def _drive_main(monkeypatch, commits: int, capsys):
+    """Run `main` against a fake gh that answers by endpoint, returning (exit, calls)."""
+    rows = "\n".join(
+        '{"sha": "%040d", "message": "fix %d", "name": "A", "email": "a@example.org"}' % (i, i)
+        for i in range(commits)
+    )
+    calls: list[list[str]] = []
+
+    def fake(args, **_kw):
+        calls.append(list(args))
+        endpoint = args[1]
+        if "/compare/" in endpoint:
+            return ghx.GhResult(list(args), 0, rows + "\n", "")
+        if "--jq" in args and "commits" in args[args.index("--jq") + 1] and ".base.sha" in args[-1]:
+            return ghx.GhResult(list(args), 0, "b" * 40 + " " + "c" * 40 + " %d\n" % commits, "")
+        return ghx.GhResult(list(args), 0, "plain body\n", "")
+
+    monkeypatch.setattr(ghx, "gh", fake)
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setenv("PR_NUMBER", "7")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    code = ca.main([])
+    capsys.readouterr()
+    return code, calls
+
+
+def test_commits_already_in_the_compare_payload_cause_no_extra_gh_reads(
+    monkeypatch, capsys
+) -> None:
+    """Reggate debt 5fbcbc0a4a34: the gate once made three `commits/{sha}` calls per commit for data the compare payload already carried."""
+    code, calls = _drive_main(monkeypatch, 40, capsys)
+    assert code == 0
+    # Two reads: the PR metadata and the compare payload. The PR body read is retired (R1).
+    assert len(calls) == 2, [c[1] for c in calls]
+    assert not any(".body" in " ".join(c[1]) for c in calls), [c[1] for c in calls]
+    assert not any("/commits/" in c[1] for c in calls), [c[1] for c in calls]
+
+
+def test_control_the_call_count_does_not_scale_with_the_commit_count(monkeypatch, capsys) -> None:
+    few = _drive_main(monkeypatch, 2, capsys)[1]
+    many = _drive_main(monkeypatch, 60, capsys)[1]
+    assert len(few) == len(many) == 2

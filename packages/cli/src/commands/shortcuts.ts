@@ -1,9 +1,11 @@
 import { Command } from 'commander';
 import { t } from '../i18n/index.js';
+import { liveNamed } from '../services/config/live-by-name.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import type { ExecuteOptions } from '../services/executor/types.js';
+import { isPlacedOn } from '../services/repo/machine-of.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -60,6 +62,24 @@ export function handleExecutionResult(result: {
   }
 }
 
+/**
+ * #74: `run` is the escape hatch, so it cannot know which verb it is calling, but if the caller named a repository, that repo's
+ * recorded placement is the same answer every real verb would give. A GUID or an unknown name yields undefined, which is the machine
+ * default this always used. On another machine the record says nothing about the disk there, so only what the caller states goes along.
+ */
+async function placeFor(
+  { repository, datastore }: Record<string, unknown>,
+  machine: string
+): Promise<Pick<ExecuteOptions, 'datastore' | 'elsewhere'>> {
+  if (typeof repository !== 'string') return {};
+  const record = await liveNamed(repository);
+  if (!record || (await isPlacedOn(record, machine))) {
+    return { datastore: await recordedDatastoreMount(repository) };
+  }
+  const isMount = typeof datastore === 'string' && datastore.startsWith('/');
+  return { elsewhere: true, ...(isMount && { datastore }) };
+}
+
 async function runLocalMode(functionName: string, options: RunLocalOptions): Promise<void> {
   const { machineName, params } = resolveRunParams(functionName, options);
   await assertMachineExists(machineName);
@@ -90,11 +110,7 @@ async function runLocalMode(functionName: string, options: RunLocalOptions): Pro
     functionName,
     machineName,
     params,
-    // #74: `run` is the escape hatch, so it cannot know which verb it is calling, but if the caller named a repository, that repo's recorded placement is the same answer every real verb would give. A GUID or an unknown name yields undefined, which is the machine default this always used.
-    datastore:
-      typeof params.repository === 'string'
-        ? await recordedDatastoreMount(params.repository)
-        : undefined,
+    ...(await placeFor(params, machineName)),
     extraMachines,
     debug: options.debug,
     skipRouterRestart: options.skipRouterRestart,
@@ -135,8 +151,6 @@ export function registerShortcuts(program: Command): void {
     .option('--skip-router-restart', t('options.skipRouterRestart'))
     .action(async (options) => {
       try {
-        await assertCommandPolicy(CMD.RUN);
-
         const functionName = options.function;
         await runLocalMode(functionName, options);
       } catch (error) {

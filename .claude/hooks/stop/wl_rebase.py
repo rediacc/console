@@ -220,9 +220,9 @@ def rebase_proof(repo, base: str, old_tip: str, new_tip: str, uncovered: set[str
 REBASE_RECIPE = (
     "\n  LEASE BEHIND ITS BASE (PLAN-two-track-merge-dev RB2): the PR this lease was cut beside has merged, and origin/main holds commits the lease lacks, so its commits cannot land as they stand:\n"
     "%s\n"
-    "  Rebase the lease onto main, prove it, then land:\n"
+    "  Refresh the lease onto the live tip from the main checkout (./run.sh worktree refresh <id>), or rebase it by hand, prove it, then land:\n"
     '    in the lease tree: .claude/hooks/stop/worklist.py --git snapshot > "$(mktemp)"   (before the rebase; keep the path)\n'
-    "    /branch-rebase main\n"
+    "    /r-rebase main\n"
     "    .claude/hooks/stop/worklist.py --git rebase-proof <that snapshot> origin/main\n"
     "    python3 .claude/hooks/stop/wl_review.py --check\n"
 )

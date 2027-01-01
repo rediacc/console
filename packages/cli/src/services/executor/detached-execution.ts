@@ -18,17 +18,15 @@
  */
 
 import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
-import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import { ERROR_CODES } from '../../types/errors.js';
 import { EXIT_CODES } from '../../types/index.js';
-import { CliExitError } from '../../utils/cli-exit-error.js';
 import { getOutputFormat } from '../../utils/errors.js';
 import { isDevBuild } from '../../utils/platform.js';
 import { VERSION } from '../../version.js';
 import { clusterKubeconfigRemotePath } from '../cluster/cluster-target.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import type { configService } from '../config/config-resources.js';
+import { plainWords } from '../core/foreign-text.js';
 import { outputService } from '../core/output.js';
 import { currentRequestContext, writeStderr, writeStdout } from '../core/request-context.js';
 import {
@@ -38,13 +36,15 @@ import {
   originJson,
   REATTACH_BUDGET_MS,
 } from '../jobs/attach.js';
+import { overlapsWithinLimits } from '../jobs/covered-jobs.js';
 import { type TicketInput, type TicketKind, TicketStore } from '../jobs/ticket-store.js';
 import { machineConnections } from '../machine/machine-connection.js';
-import { fetchOtlpCredentials } from '../telemetry/otlp-credentials.js';
-import { isTelemetryDisabled } from '../telemetry/telemetry.js';
+import { agentTelemetry } from '../telemetry/otlp-credentials.js';
+import { defaultEventRenderer } from './default-events.js';
 import {
   type AttachRun,
   type AttachState,
+  NETWORK_ID_TAKEN_EXIT_CODE,
   type StartOutcome,
   startOnce,
 } from './detached-attach.js';
@@ -56,24 +56,24 @@ import {
   followLostHint,
   isTerminalState,
   JobLogCursor,
+  type JobOutputCollector,
   JobStartFailedError,
   type JobStatus,
   JobsUnsupportedError,
   jobStartCommand,
   jobStatusToExecuteResult,
   overlapWarningLines,
-  type PreconditionRefusal,
-  resumeHint,
 } from './job-client.js';
+import { JobOverlapRefusedError, JobPreconditionRefusedError } from './job-refusals.js';
 import {
   FollowLostError,
   followJobLogs,
   logReconnectDelayMs,
   passthroughJobRenderer,
   readJobStatus,
-  renderJobEvent,
   renderJobEventDebug,
 } from './job-remote.js';
+import { detachedResult } from './job-resume-hint.js';
 import { annotateJobSpan, followKindOf } from './job-span.js';
 import {
   buildRenetEnv,
@@ -82,9 +82,10 @@ import {
   resolveEnvSecrets,
   resolveRenetTimeoutMs,
 } from './renet-command.js';
+import { capReason } from './renet-output.js';
 import type { ExecuteOptions, ExecuteResult, RenetEvent } from './types.js';
 
-const UNKNOWN_JOB_ID = '?';
+export { JobOverlapRefusedError, JobPreconditionRefusedError };
 
 /**
  * The section 24 exemptions that stay on `renet execute`: an interactive exec
@@ -96,52 +97,6 @@ export function runsOutsideJob(options: Pick<ExecuteOptions, 'functionName' | 'p
   if (params.tty === true) return true;
   if (options.functionName === 'container_logs' && params.follow === true) return true;
   return false;
-}
-
-/** The overlap refusal (section 19): exit 15, the other jobs as structured data. */
-export class JobOverlapRefusedError extends CliExitError {
-  constructor(
-    readonly overlaps: JobOverlap[],
-    machineName: string
-  ) {
-    const refusing = overlaps.filter((o) => o.action === 'refuse');
-    const first = refusing[0];
-    const holder = first
-      ? t('errors.jobs.holderJob', { id: first.jobId ?? first.unit ?? UNKNOWN_JOB_ID })
-      : t('errors.jobs.holderOther');
-    super(ERROR_CODES.BUSY, t('errors.jobs.refused', { machine: machineName, holder }), {
-      retryable: true,
-      details: [
-        ...refusing.flatMap(overlapWarningLines),
-        ...(first?.jobId
-          ? [t('errors.jobs.orStopIt', { id: first.jobId, machine: machineName })]
-          : []),
-      ],
-    });
-    this.name = 'JobOverlapRefusedError';
-  }
-}
-
-/**
- * A start refused by its vault's `expect` (section 14): the machine's state is
- * not what the command was resolved against, and no unit was spawned. Exit 12,
- * the code the client-side presence probe this replaces refused with, and for
- * `repo_present` the same text, so the routing contradiction reads as before.
- */
-export class JobPreconditionRefusedError extends CliExitError {
-  constructor(
-    readonly refusal: PreconditionRefusal,
-    machineName: string
-  ) {
-    const machine = refusal.machine || machineName;
-    super(
-      ERROR_CODES.STATE_MISMATCH,
-      refusal.expect === 'repo_present'
-        ? `config places ${refusal.repository} on ${machine}, but ${machine} does not have its image. Run "rdc config reconcile", then retry.`
-        : refusal.message
-    );
-    this.name = 'JobPreconditionRefusedError';
-  }
 }
 
 /** The clock and pause of the start retry, seamed so a test runs the budget instantly. */
@@ -244,21 +199,27 @@ export async function runJobExecution(
   // Written BEFORE the start (section 16): a start whose answer is lost is still found later through its request id.
   run.ticket.append('starting', { startedAt: new Date(run.startedAt).toISOString() });
 
-  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
   try {
-    const params = await launchParams(remoteRenetPath, options, run.requestId);
-    const window = options.attachWindowMs;
-    const launch = buildJobStartCommand({
-      ...params,
-      ...(window === 0 ? {} : { attach: attachFlagValue(window) }),
-    });
-    const discardFirst = forcedStartRetryArmed() ? buildJobStartCommand(params) : undefined;
-    const outcome = await run.start(lease, launch, vault, discardFirst);
-    const result = await run.settle(outcome, lease, remoteRenetPath);
-    run.annotateSpan(outcome, result);
-    return result;
-  } finally {
-    lease.release();
+    const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
+    try {
+      const params = await launchParams(remoteRenetPath, options, run.requestId);
+      const window = options.attachWindowMs;
+      const launch = buildJobStartCommand({
+        ...params,
+        ...(window === 0 ? {} : { attach: attachFlagValue(window) }),
+      });
+      const discardFirst = forcedStartRetryArmed() ? buildJobStartCommand(params) : undefined;
+      const outcome = await run.start(lease, launch, vault, discardFirst);
+      const result = await run.settle(outcome, lease, remoteRenetPath);
+      run.annotateSpan(outcome, result);
+      return result;
+    } finally {
+      lease.release();
+    }
+  } catch (error) {
+    // A call that failed before any `job start` reached the machine (unreachable host, a refused key, a vault that would not build) provably made no job. Its ticket used to stay `starting` for the week the age expiry takes, listed by `rdc job list` under its request id (hostinger unreachable from eu-bench, 2026-11-27).
+    if (!run.startSent) run.ticket.append('expired', { reason: 'never-started' });
+    throw error;
   }
 }
 
@@ -271,10 +232,13 @@ class JobRun {
   readonly repo: string | undefined;
   readonly ticket: CallTicket;
   readonly state: AttachState = { lines: 0, overlaps: [], deduped: false };
-  readonly collector = createJobOutputCollector();
+  readonly collector: JobOutputCollector;
+  /** Whether any `job start` exec was issued: until then the call provably made no job. */
+  startSent = false as boolean;
   private readonly render: ((event: RenetEvent, line?: number) => void) | undefined;
 
   constructor(readonly options: ExecuteOptions) {
+    this.collector = createJobOutputCollector(options.functionName);
     this.window = options.attachWindowMs;
     this.requestId = options.requestId ?? invocationMinter().next(options.machineName);
     this.verb = options.verb ?? outputService.getCommandName() ?? options.functionName;
@@ -303,7 +267,8 @@ class JobRun {
   }
 
   /** The handle arrived: the job exists. Announce it once, and warn about what it overlaps. */
-  announce(jobId: string, overlaps: JobOverlap[], deduped: boolean, networkId?: number): void {
+  announce(jobId: string, met: JobOverlap[], deduped: boolean, networkId?: number): void {
+    const overlaps = overlapsWithinLimits(met);
     this.state.overlaps = overlaps;
     this.state.deduped = deduped;
     if (networkId !== undefined) this.state.networkId = networkId;
@@ -312,7 +277,7 @@ class JobRun {
     this.ticket.append('started', { jobId, state: 'running' });
     this.options.onJobStarted?.(jobId, this.options.machineName, overlaps);
     for (const overlap of overlaps) {
-      for (const line of overlapWarningLines(overlap)) writeStderr(`${line}\n`);
+      for (const line of overlapWarningLines(overlap)) writeStderr(`${plainWords(line)}\n`);
     }
   }
 
@@ -334,8 +299,12 @@ class JobRun {
       let outcome: StartOutcome;
       if (!sftp) outcome = { kind: 'dropped', error: new Error('connection lost') };
       else if (attempt === 0 && discardFirst) {
+        this.startSent = true;
         outcome = await this.discardedStart(sftp, discardFirst, vault);
-      } else outcome = await startOnce(sftp, launch, vault, this);
+      } else {
+        this.startSent = true;
+        outcome = await startOnce(sftp, launch, vault, this);
+      }
       if (outcome.kind !== 'dropped' || this.state.jobId) return outcome;
       firstDrop ??= timing.now();
       if (timing.now() - firstDrop >= timing.budgetMs) return outcome;
@@ -383,13 +352,24 @@ class JobRun {
     switch (outcome.kind) {
       case 'refused':
         this.ticket.append('acknowledged', { state: 'unknown' });
-        throw new JobOverlapRefusedError(outcome.overlaps, this.options.machineName);
+        throw new JobOverlapRefusedError(outcome.overlaps, this.options);
       case 'precondition':
         this.ticket.append('acknowledged', { state: 'unknown' });
         throw new JobPreconditionRefusedError(outcome.refusal, this.options.machineName);
       case 'unsupported':
         this.ticket.append('acknowledged', { state: 'unknown' });
         throw new JobsUnsupportedError(this.options.machineName, this.verb);
+      case 'numberTaken':
+        // No job exists. The caller reads the refusal in the result and takes the next ID, as it does when the job itself was refused.
+        this.ticket.append('acknowledged', { state: 'unknown' });
+        return {
+          ...this.base(),
+          success: false,
+          exitCode: NETWORK_ID_TAKEN_EXIT_CODE,
+          error: capReason(outcome.stderr.trim()),
+          stderr: outcome.stderr,
+          durationMs: Date.now() - this.startedAt,
+        };
       case 'failed':
         throw new JobStartFailedError(this.options.machineName, outcome.detail);
       case 'interrupted':
@@ -400,6 +380,8 @@ class JobRun {
       case 'trailer':
         return this.fromTrailer();
       case 'dropped':
+        // No attempt ever got a session to send the start on: no job exists, so there is no ticket to hand back (runJobExecution expires it).
+        if (!this.startSent) throw outcome.error;
         // A finite window hands back the ticket; an unlimited one reattaches from the last line received.
         if (this.window !== undefined || !this.state.jobId) return this.pending();
         return this.reattach(lease, remoteRenetPath, this.state.jobId);
@@ -480,7 +462,13 @@ class JobRun {
       ...(status.finished_at ? { finishedAt: status.finished_at } : {}),
     });
     this.ticket.append('acknowledged');
-    return { ...result, ...this.base(), state: status.state, attached: true };
+    return {
+      ...result,
+      ...this.base(),
+      state: status.state,
+      ...(status.finished_at ? { finishedAt: status.finished_at } : {}),
+      attached: true,
+    };
   }
 
   /** The ticket, for a job still running when the call returns (`-b`, or past the window). */
@@ -525,30 +513,19 @@ class JobRun {
   /** Ctrl-C: the operator stopped watching; the job keeps running and the ticket is kept. */
   private detached(): ExecuteResult {
     this.markSeen();
-    const hint = resumeHint(this.state.jobId ?? this.requestId, this.options.machineName);
-    writeStderr(`\n${hint}\n`);
-    return {
-      ...this.base(),
-      success: false,
-      exitCode: EXIT_CODES.DETACHED,
-      error: hint,
-      durationMs: Date.now() - this.startedAt,
-      outputEchoed: true,
-      state: 'running',
-      attached: false,
-    };
+    const id = this.state.jobId ?? this.requestId;
+    return { ...detachedResult(this.options, id, this.startedAt), ...this.base() };
   }
 }
 
 /** How a call renders its job's events when the caller set no renderer. */
 function defaultRenderer(options: ExecuteOptions): ((event: RenetEvent) => void) | undefined {
   if (options.captureOutput) return undefined;
-  if (options.passthroughOutput) return passthroughJobRenderer(!options.quietSpinners);
+  if (options.passthroughOutput) {
+    return passthroughJobRenderer(!options.quietSpinners, options.functionName);
+  }
   if (options.debug) return renderJobEventDebug;
-  // Renet's own output lines are chatter for every verb that did not ask for them, as on the `renet execute` path: steps and problems render, output does not.
-  return (event) => {
-    if (event.type !== 'output') renderJobEvent(event);
-  };
+  return defaultEventRenderer();
 }
 
 /** The `job start` parameters, all but the window: env (secrets on stdin), ceiling, request id, origin and steps. */
@@ -557,7 +534,7 @@ async function launchParams(
   options: ExecuteOptions,
   requestId: string
 ): Promise<Parameters<typeof buildJobStartCommand>[0]> {
-  const otlpCreds = isTelemetryDisabled() ? null : await fetchOtlpCredentials();
+  const telemetry = await agentTelemetry();
   const envSecrets = await resolveEnvSecrets(repoOf(options));
   const kubeconfig = options.kubeCluster
     ? clusterKubeconfigRemotePath(options.kubeCluster)
@@ -567,8 +544,7 @@ async function launchParams(
     remoteRenetPath,
     env: buildRenetEnv({
       isDevelopment: detectEnvironment() === 'development',
-      telemetryDisabled: isTelemetryDisabled(),
-      otlpCreds,
+      telemetry,
       envSecrets,
       kubeconfig,
     }),

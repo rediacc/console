@@ -47,10 +47,10 @@ export const openvscodeProvider: VSCodeServerProvider = {
 
   auth: { kind: 'url-token' },
 
-  launchArgs({ port, stateDir, tokenFile }): string[] {
+  launchArgs({ host, port, stateDir, tokenFile }): string[] {
     const args = [
       '--host',
-      '127.0.0.1',
+      host,
       '--port',
       String(port),
       '--server-data-dir',

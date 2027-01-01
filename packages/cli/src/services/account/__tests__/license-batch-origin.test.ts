@@ -18,14 +18,10 @@ const GUIDS = vi.hoisted(() => [
 vi.mock('../account-client.js', () => ({ accountServerFetch: fetchMock }));
 vi.mock('../license-machine.js', () => ({
   DEFAULT_DATASTORE: 'default',
-  clusterIdFor: () => undefined,
   readRemoteMachineId: () => Promise.resolve('machine'),
   scanRemoteLicenseStatuses: statusMock,
   scanRemoteRepoLicenses: scanMock,
   writeRepoLicense: writeMock,
-}));
-vi.mock('../client-machine-id.js', () => ({
-  readLocalMachineId: () => Promise.resolve('client'),
 }));
 vi.mock('../../core/output.js', () => ({ outputService: { warn: warnMock } }));
 vi.mock('../../../i18n/index.js', () => ({
@@ -52,7 +48,13 @@ vi.mock('../subscription-auth.js', () => ({
   getSubscriptionTokenState: () => ({ kind: 'ready' }),
 }));
 
-import { refreshRepoLicensesBatch, reposWithForeignLicenseOrigin } from '../license-batch.js';
+import {
+  createOutputState,
+  createRequestConfigScope,
+  runInRequestContext,
+} from '../../core/request-context.js';
+import { refreshRepoLicensesBatch } from '../license-batch.js';
+import { reposWithForeignLicenseOrigin } from '../license-origin.js';
 
 const OLD = '11111111-1111-4111-8111-111111111111';
 const FRESH = '22222222-2222-4222-8222-222222222222';
@@ -164,6 +166,15 @@ describe('refreshRepoLicensesBatch and a foreign-origin licence', () => {
     expect(text).toContain('"machine":"hostinger"');
     expect(text).toContain('"licenseOrigin":"https://eu.rediacc.com"');
     expect(text).toContain(`"configOrigin":"${NEW_ORIGIN}"`);
+  });
+
+  it('says so when the run holds no app of the config to compare the machine with', async () => {
+    const context = {
+      ...{ output: createOutputState(), stdout: [], stderr: [] },
+      config: createRequestConfigScope({ resources: {} } as never),
+    };
+    await runInRequestContext(context, () => refresh(scan.slice(0, 2)));
+    expect(warnMock.mock.calls.join()).toContain('withoutApps.planRefresh');
   });
 
   it('sends nothing at all when every licence on the machine is foreign', async () => {

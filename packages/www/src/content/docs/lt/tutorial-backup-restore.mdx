@@ -1,0 +1,98 @@
+---
+title: "Atsarginės kopijos ir atkūrimas"
+description: "Nukopijuokite veikiančią saugyklą į antrą įrenginį, atjunkite pirmąjį ir susigrąžinkite duomenis."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: lt
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: atsarginės kopijos ir atkūrimas](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Atsarginės kopijos ir atkūrimas
+
+Jūsų programa veikia gamybinėje aplinkoje. Padarykite jos atsarginę kopiją. `rdc` nukopijuoja visą saugyklą, t. y. programą, jos duomenų bazę, failus ir konfigūraciją, į antrą įrenginį ir ją sugrąžina, kai pirmojo nebėra.
+
+Ši pamoka to neaprašinėja. Ji tai padaro dviejuose tikruose įrenginiuose ir pabaigoje nuskaito duomenis atgal.
+
+## Trys žingsniai
+
+![Nukopijuoti, atkurti, įrodyti](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Nukopijuokite** saugyklą į savo valdomą įrenginį.
+2. **Atkurkite** tą kopiją į atskirą saugyklą.
+3. **Įrodykite**, kad pavyko: perskaitykite savo duomenis iš atkurtos kopijos.
+
+## 1 žingsnis: duomenys, kurie turi išlikti
+
+<TutorialStep number={1} />
+
+Viskas toliau vertinama pagal šią vieną eilutę. Ieškokite jos 7 žingsnyje.
+
+## 2 žingsnis: nukopijuokite saugyklą į antrą įrenginį
+
+<TutorialStep number={2} />
+
+[Delta perkėlimo pamokoje](/lt/docs/tutorial-delta-transfer) tiesiogiai parodyta, kaip vėliau siunčiami tik pakeitimai.
+
+Artefaktas dar nėra veikianti saugykla, ir būtent todėl yra 5 žingsnis.
+
+## 3 žingsnis: atsarginių kopijų įrenginys ją turi
+
+<TutorialStep number={3} />
+
+## 4 žingsnis: avarija
+
+<TutorialStep number={4} />
+
+## 5 žingsnis: paverskite artefaktą saugykla
+
+<TutorialStep number={5} />
+
+Padarykite tai kiekviename įrenginyje vieną kartą, kol dar nereikia. Įrenginys, kuriame neišbandytas visas kelias pirmyn ir atgal, nėra apsaugotas atsargine kopija, kad ir kaip sklandžiai vyktų jo siuntimai (push), o atkurti nauju pavadinimu saugu ir įrenginyje, aptarnaujančiame srautą.
+
+## 6 žingsnis: prijunkite ją
+
+<TutorialStep number={6} />
+
+## 7 žingsnis: duomenys išliko
+
+<TutorialStep number={7} />
+
+Palyginkite abu. 1 žingsnis, iš pradinės saugyklos pagrindiniame įrenginyje:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+7 žingsnis, iš saugyklos, kurios prieš dvi komandas dar nebuvo, kitoje aparatinėje įrangoje:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Tai ir visa pamoka. Ne pranešimas, kad atsarginė kopija pavyko, o pati eilutė, nuskaityta kitame įrenginyje.
+
+## 8 žingsnis: atsarginės kopijos, per kurias galima grįžti atgal
+
+<TutorialStep number={8} />
+
+Savo diegime su paskyra visa seka yra tokia:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+Momentinės kopijos, saugojimo trukmė ir patikrinimas išsamiai aprašyti [atsarginių kopijų ir atkūrimo vadove](/lt/docs/backup-restore).
+
+---
+
+Toliau: [Tinklas ir domenai](/lt/docs/tutorial-networking).

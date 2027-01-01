@@ -22,12 +22,17 @@ function buf(data: Uint8Array): ArrayBuffer {
  * @param inputKeyMaterial - The input key material (raw bytes)
  * @param salt - Salt for HKDF (raw bytes)
  * @param info - Context/application-specific info string
+ * @param extractable - Whether the subkey can be exported (default false). Only a key whose raw bytes are read
+ *   back asks for true: the CEK wrapping key (deriveWrappingKey) and the SDK epoch key (sdkDerive), in
+ *   production and in the golden tests that pin them. A subkey that only encrypts and decrypts (run tail,
+ *   AI conversation) stays non-extractable so a script in the page cannot read its bytes.
  * @returns Derived AES-256-GCM CryptoKey
  */
 export async function hkdfDeriveKey(
   inputKeyMaterial: Uint8Array,
   salt: Uint8Array,
-  info: string
+  info: string,
+  extractable = false
 ): Promise<CryptoKey> {
   const hkdfKey = await crypto.subtle.importKey('raw', buf(inputKeyMaterial), 'HKDF', false, [
     'deriveKey',
@@ -42,7 +47,7 @@ export async function hkdfDeriveKey(
     },
     hkdfKey,
     { name: 'AES-GCM', length: ENCRYPTION_CONFIG.KEY_LENGTH_BITS },
-    true, // extractable — needed for CEK wrapping
+    extractable,
     ['encrypt', 'decrypt']
   );
 }
@@ -75,5 +80,28 @@ export async function hkdfDeriveRaw(
     ENCRYPTION_CONFIG.KEY_LENGTH_BITS
   );
 
+  return new Uint8Array(derived);
+}
+
+/**
+ * Derive raw key bytes using HKDF-SHA256 from an HKDF key that is already imported, such as the
+ * non-extractable companion of a CEK (cek-companions.ts). Same output as {@link hkdfDeriveRaw} over
+ * the bytes that key was imported from.
+ */
+export async function hkdfDeriveRawFromKey(
+  ikm: CryptoKey,
+  salt: Uint8Array,
+  info: string
+): Promise<Uint8Array> {
+  const derived = await crypto.subtle.deriveBits(
+    {
+      name: 'HKDF',
+      hash: 'SHA-256',
+      salt: buf(salt),
+      info: buf(new TextEncoder().encode(info)),
+    },
+    ikm,
+    ENCRYPTION_CONFIG.KEY_LENGTH_BITS
+  );
   return new Uint8Array(derived);
 }

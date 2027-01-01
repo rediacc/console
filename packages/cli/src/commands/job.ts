@@ -15,32 +15,55 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { isMachineReadable } from '../services/core/output-format.js';
+import { areNamesHidden, currentExitCode, setExitCode } from '../services/core/request-context.js';
 import {
-  formatJobDuration,
+  isJobId,
   isTerminalState,
   JobLogCursor,
   type JobStatus,
 } from '../services/executor/job-client.js';
 import {
   cancelJob,
-  connectForJobs,
   followJobLogs,
   gcJobs,
-  type JobConnection,
   listJobs,
   readJobStatus,
   renderJobEvent,
   replayJobLogs,
 } from '../services/executor/job-remote.js';
-import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
+import type { RenetEvent } from '../services/executor/types.js';
+import {
+  isJobCovered,
+  isStartedHere,
+  jobsWithinLimits,
+  machineJobsNotCovered,
+} from '../services/jobs/covered-jobs.js';
+import { parseWaitTimeoutMs } from '../services/jobs/duration.js';
 import { type WaitOutcome, waitForJob } from '../services/jobs/job-wait.js';
+import { openEndOf } from '../services/jobs/open-end.js';
 import { openTicketStore, sshWaitDeps } from '../services/jobs/remote-deps.js';
-import { pendingStepNames } from '../services/jobs/steps.js';
+import { outstandingSteps, type StepRunReport } from '../services/jobs/run-job.js';
 import type { Ticket } from '../services/jobs/ticket-store.js';
-import type { RenetAccess } from '../services/renet/renet-execution.js';
+import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
+import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
+import { appNamer, prepareNames, repoNamesInText } from '../utils/names-at-hand.js';
+import {
+  assertTextWithinLimits,
+  printWithinLimits,
+  readWithinLimits,
+  withJobConnection,
+} from './job-reading.js';
+import {
+  printDismissed,
+  ticketStateLabel,
+  toListRow,
+  toTicketRow,
+  withAppName,
+  withSilence,
+} from './job-rows.js';
 
 /** Default GC horizon: one week, matching renet's own default. */
 const DEFAULT_GC_HOURS = 168;
@@ -64,70 +87,48 @@ const DEFAULT_STALE_MS = 24 * 3_600_000;
 /** Options once the target machine is known: required for gc, resolved from `-m` or the ticket elsewhere. */
 type MachineJobOptions = JobCommandOptions & { machine: string };
 
-/** Run a job command against a machine, always releasing the connection. */
-async function withJobConnection<T>(
-  machineName: string,
-  access: RenetAccess,
-  fn: (conn: JobConnection) => Promise<T>
-): Promise<T> {
-  const conn = await connectForJobs(machineName, access);
-  try {
-    return await fn(conn);
-  } finally {
-    conn.lease.release();
-  }
-}
-
 /**
  * The machine and job id a command acts on: `-m` wins, otherwise the local ticket
  * for that id supplies the machine. With neither the command cannot know whose
  * spool to read, and says so.
  */
 function resolveJobTarget(
-  jobId: string,
+  requested: string,
   machineOption: string | undefined
 ): { machine: string; jobId: string } {
-  const ticket = openTicketStore().find(jobId);
+  const ticket = openTicketStore().find(requested);
+  if (ticket && !ticket.jobId) throw new Error(joblessTicketMessage(ticket));
+  const jobId = ticket?.jobId ?? requested;
+  // Checked here, before any machine call: a request id typed by hand used to reach the machine and come back as "The machine returned a job id that renet could not have produced".
+  if (!isJobId(jobId)) throw new Error(t('commands.job.notAJobId', { value: requested }));
   const machine = machineOption ?? ticket?.machine;
   if (!machine) throw new Error(t('commands.job.machineRequired', { jobId }));
-  return { machine, jobId: ticket?.jobId ?? jobId };
+  return { machine, jobId };
 }
 
-/** The rows `rdc job list` prints without `-m`: this config's tickets. */
-function toTicketRow(ticket: Ticket) {
-  return {
-    id: ticket.jobId ?? ticket.requestId,
-    state: ticket.expiredReason ? `expired:${ticket.expiredReason}` : ticket.state,
-    verb: ticket.verb ?? ticket.function ?? '-',
-    repo: ticket.repo ?? '-',
+/**
+ * A ticket whose start never confirmed a job id (`rdc job list` shows its request id): the
+ * machine has no job to ask about, so the answer comes from the ticket alone.
+ */
+function joblessTicketMessage(ticket: Ticket): string {
+  return t('commands.job.noJobId', {
+    requestId: ticket.requestId,
     machine: ticket.machine ?? '-',
-    age: formatAge(ticket.startedAt),
-    stepsPending: pendingStepNames(ticket).length,
-  };
+    state: ticketStateLabel(ticket),
+  });
 }
 
 /** `rdc job list` without -m: this config's pending and unacknowledged tickets. */
 function listTickets(format: OutputFormat, all = false): void {
   const store = openTicketStore();
-  const tickets = all ? store.all() : store.pending();
+  const every = all ? store.all() : store.pending();
+  const tickets = areNamesHidden() ? every.filter(({ jobId }) => isStartedHere(jobId)) : every;
   store.compactIfNeeded();
   if (tickets.length === 0 && format === 'table') {
     outputService.info(t('commands.job.list.emptyTickets'));
     return;
   }
-  outputService.print(tickets.map(toTicketRow), format);
-}
-
-/** The rows `rdc job list -m` prints. */
-function toListRow(status: JobStatus) {
-  return {
-    id: status.job_id,
-    state: status.state,
-    function: status.function,
-    repo: status.repo_guid ?? '-',
-    started: status.started_at,
-    duration: formatJobDuration(status),
-  };
+  outputService.print(withSilence(tickets), format);
 }
 
 /**
@@ -166,6 +167,7 @@ export function registerJobCommands(program: Command): void {
 
   job
     .command('list')
+    .summary(t('commands.job.list.descriptionShort'))
     .description(t('commands.job.list.description'))
     .option('-m, --machine <name>', t('commands.job.list.machineOption'))
     .option('--all', t('commands.job.list.allOption'))
@@ -178,14 +180,18 @@ export function registerJobCommands(program: Command): void {
           return;
         }
 
-        const jobs = await withJobConnection(options.machine, 'read-only', listJobs);
+        const jobs = jobsWithinLimits(
+          await withJobConnection(options.machine, 'read-only', listJobs)
+        );
 
         if (jobs.length === 0 && format === 'table') {
           outputService.info(t('commands.job.list.empty', { machine: options.machine }));
           return;
         }
 
-        outputService.print(jobs.map(toListRow), format);
+        const nameOf = await appNamer();
+        const rows = jobs.map((status) => toListRow(status, nameOf));
+        outputService.print(rows, format);
       } catch (error) {
         handleError(error);
       }
@@ -193,17 +199,32 @@ export function registerJobCommands(program: Command): void {
 
   job
     .command('status')
+    .summary(t('commands.job.status.descriptionShort'))
     .description(t('commands.job.status.description'))
     .argument('<job-id>', t('commands.job.idOption'))
     .option('-m, --machine <name>', t('commands.job.ticketMachineOption'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        if (areNamesHidden()) {
+          await printWithinLimits(requested, options.machine);
+          return;
+        }
+        const ticket = openTicketStore().find(requested);
+        if (ticket && !ticket.jobId) {
+          // No job id was ever confirmed: report the ticket itself and make no machine call.
+          outputService.print(toTicketRow(ticket), getOutputFormat());
+          outputService.warn(joblessTicketMessage(ticket));
+          return;
+        }
         const { machine, jobId } = resolveJobTarget(requested, options.machine);
         const status = await withJobConnection(machine, 'read-only', (conn) =>
           readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine)
         );
-
-        outputService.print(status, getOutputFormat());
+        const nameOf = await appNamer();
+        // Before the print: the JSON answer carries the warnings said until then.
+        const open = openEndOf(status, ticket);
+        if (open) outputService.warn(open);
+        outputService.print(withAppName(status, nameOf), getOutputFormat());
       } catch (error) {
         handleError(error);
       }
@@ -211,6 +232,7 @@ export function registerJobCommands(program: Command): void {
 
   job
     .command('logs')
+    .summary(t('commands.job.logs.descriptionShort'))
     .description(t('commands.job.logs.description'))
     .argument('<job-id>', t('commands.job.idOption'))
     .option('-m, --machine <name>', t('commands.job.ticketMachineOption'))
@@ -219,6 +241,7 @@ export function registerJobCommands(program: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        await assertTextWithinLimits(requested, options.machine);
         const { machine, jobId } = resolveJobTarget(requested, options.machine);
         await runJobLogs(jobId, { ...options, machine });
       } catch (error) {
@@ -228,12 +251,14 @@ export function registerJobCommands(program: Command): void {
 
   job
     .command('cancel')
+    .summary(t('commands.job.cancel.descriptionShort'))
     .description(t('commands.job.cancel.description'))
     .argument('<job-id>', t('commands.job.idOption'))
     .option('-m, --machine <name>', t('commands.job.ticketMachineOption'))
     .option('-y, --yes', t('options.yes'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        await readWithinLimits(requested, options.machine, isJobCovered);
         const { machine, jobId } = resolveJobTarget(requested, options.machine);
         await runJobCancel({ ...options, machine, id: jobId }, getOutputFormat());
       } catch (error) {
@@ -243,12 +268,14 @@ export function registerJobCommands(program: Command): void {
 
   job
     .command('wait')
+    .summary(t('commands.job.wait.descriptionShort'))
     .description(t('commands.job.wait.description'))
     .argument('<job-id>', t('commands.job.idOption'))
     .option('-m, --machine <name>', t('commands.job.ticketMachineOption'))
     .option('--timeout <duration>', t('commands.job.wait.timeoutOption'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        await assertTextWithinLimits(requested, options.machine);
         await runJobWait(requested, options);
       } catch (error) {
         handleError(error);
@@ -270,9 +297,14 @@ export function registerJobCommands(program: Command): void {
         handleError(error);
       }
     });
+  rulesOn(job, 'dismiss', [
+    oneOf(['job-id', 'stale'], { required: true }),
+    requires('older-than', 'stale'),
+  ]);
 
   job
     .command('gc')
+    .summary(t('commands.job.gc.descriptionShort'))
     .description(t('commands.job.gc.description'))
     .requiredOption('-m, --machine <name>', t('commands.job.machineOption'))
     .option('--older-than <duration>', t('commands.job.gc.olderThanOption'))
@@ -295,12 +327,27 @@ export function registerJobCommands(program: Command): void {
  */
 async function runJobLogs(jobId: string, options: MachineJobOptions): Promise<void> {
   const cursor = new JobLogCursor(parseSinceLine(options.sinceLine));
+  await prepareNames();
 
   await withJobConnection(options.machine, 'read-only', async (conn) => {
     const followOptions = { onEvent: renderJobEvent, debug: options.debug };
 
     if (!options.follow) {
-      await replayJobLogs(conn, jobId, followOptions, cursor);
+      const format = getOutputFormat();
+      if (!isMachineReadable(format)) {
+        await replayJobLogs(conn, jobId, followOptions, cursor);
+        return;
+      }
+      // Under a machine-readable -o the replayed events ARE the answer, one per spool line, so a reader counts them as `--since-line` counts lines (the console's job page resumes on that count).
+      // The terminal renderer printed step text to stderr and dropped info logs, which left the job page with no log and no steps (bench-eu 2026-11-30).
+      const events: RenetEvent[] = [];
+      await replayJobLogs(
+        conn,
+        jobId,
+        { ...followOptions, onEvent: (e) => events.push(e) },
+        cursor
+      );
+      outputService.print(events, format);
       return;
     }
 
@@ -326,8 +373,30 @@ async function runJobLogs(jobId: string, options: MachineJobOptions): Promise<vo
       jobId,
       options.machine
     );
-    reportTerminalState(status);
+    await reportTerminalState(status);
   });
+}
+
+/** The ticket `job wait` follows; a job started elsewhere is adopted so the wait leaves a resumable record. */
+function findOrAdoptTicket(
+  store: ReturnType<typeof openTicketStore>,
+  requested: string,
+  machine: string | undefined
+): Ticket {
+  const found = store.find(requested);
+  if (found) return found;
+  // Adopting a non-job id would reach the machine and come back blaming it for the id.
+  if (!isJobId(requested)) throw new Error(t('commands.job.notAJobId', { value: requested }));
+  if (!machine) throw new Error(t('commands.job.machineRequired', { jobId: requested }));
+  store.append('started', `adopted-${requested}`, {
+    jobId: requested,
+    machine,
+    via: { kind: 'ssh' },
+    startedAt: new Date().toISOString(),
+  });
+  const adopted = store.find(requested);
+  if (!adopted) throw new Error(t('commands.job.machineRequired', { jobId: requested }));
+  return adopted;
 }
 
 /**
@@ -341,44 +410,57 @@ async function runJobWait(requested: string, options: JobCommandOptions): Promis
   }
 
   const store = openTicketStore();
-  let ticket = store.find(requested);
-  if (!ticket) {
-    if (!options.machine) throw new Error(t('commands.job.machineRequired', { jobId: requested }));
-    // No ticket (a job started elsewhere): adopt it so the wait leaves a resumable record.
-    store.append('started', `adopted-${requested}`, {
-      jobId: requested,
-      machine: options.machine,
-      via: { kind: 'ssh' },
-      startedAt: new Date().toISOString(),
-    });
-    ticket = store.find(requested);
-  }
-  if (!ticket) throw new Error(t('commands.job.machineRequired', { jobId: requested }));
-
+  const ticket = findOrAdoptTicket(store, requested, options.machine);
   const target = ticket.jobId ?? ticket.requestId;
+  await prepareNames();
   const outcome = await waitForJob(store, ticket, sshWaitDeps(renderJobEvent), {
     timeoutMs,
     onEvent: renderJobEvent,
   });
-  reportWaitOutcome(outcome, target, ticket.machine ?? options.machine ?? '');
+  await reportWaitOutcome(outcome, target, ticket.machine ?? options.machine ?? '');
   store.compactIfNeeded();
 }
 
-function reportWaitOutcome(outcome: WaitOutcome, jobId: string, machine: string): void {
+/**
+ * What the steps behind a job that succeeded make of the exit code. A script goes on after a 0, so one that is still owed
+ * is no 0 but the code it failed with, and neither is what a step has found out itself, such as a check that failed.
+ */
+function stepsExitCode(steps: StepRunReport, jobId: string): number {
+  // An open step has said itself what it waits for, and a job that is gone from its machine has been named too.
+  const left = [...steps.failed, ...steps.heldElsewhere, ...steps.deferred];
+  if (left.length > 0) {
+    outputService.warn(t('commands.job.wait.stepsLeft', { jobId, steps: left.join(', ') }));
+  }
+  if (outstandingSteps(steps).length > 0 || steps.abandoned) {
+    return steps.exitCode ?? EXIT_CODES.GENERAL_ERROR;
+  }
+  return currentExitCode() ?? 0;
+}
+
+/** Says how a job ended that did not succeed. A refusal that names repositories by GUID is said with the names of this config. */
+async function sayUnsuccessful(
+  jobId: string,
+  { state, error, ...more }: Pick<JobStatus, 'state' | 'error'> & Partial<JobStatus>
+): Promise<void> {
+  const reason = (await oldCopyRefusal({ error })) ?? (await repoNamesInText())(error ?? '');
+  outputService.warn(t('commands.job.finished.other', { jobId, state, error: reason }));
+  const open = openEndOf({ ...more, state }, openTicketStore().find(jobId));
+  if (open) outputService.warn(open);
+}
+
+async function reportWaitOutcome(
+  outcome: WaitOutcome,
+  jobId: string,
+  machine: string
+): Promise<void> {
   switch (outcome.kind) {
     case 'finished':
       if (outcome.status.state === 'succeeded') {
         outputService.success(t('commands.job.finished.succeeded', { jobId }));
       } else {
-        outputService.warn(
-          t('commands.job.finished.other', {
-            jobId,
-            state: outcome.status.state,
-            error: outcome.status.error ?? '',
-          })
-        );
+        await sayUnsuccessful(jobId, outcome.status);
       }
-      setExitCode(outcome.exitCode);
+      setExitCode(outcome.exitCode || stepsExitCode(outcome.steps, jobId));
       return;
     case 'timeout':
       outputService.warn(t('commands.job.wait.timedOut', { jobId, machine }));
@@ -390,25 +472,21 @@ function reportWaitOutcome(outcome: WaitOutcome, jobId: string, machine: string)
       return;
     case 'unresolved':
       throw new Error(t('commands.job.wait.startingUnresolved', { jobId }));
+    case 'never-started':
+      throw new Error(t('commands.job.wait.neverStarted', { jobId, machine }));
     case 'proxy-unsupported':
       throw new Error(t('commands.job.wait.proxyUnsupported', { jobId }));
   }
 }
 
 /** Print (and exit-code) a job's final outcome after a follow. */
-function reportTerminalState(status: JobStatus): void {
+async function reportTerminalState(status: JobStatus): Promise<void> {
   if (status.state === 'succeeded') {
     outputService.success(t('commands.job.finished.succeeded', { jobId: status.job_id }));
     return;
   }
 
-  outputService.warn(
-    t('commands.job.finished.other', {
-      jobId: status.job_id,
-      state: status.state,
-      error: status.error ?? '',
-    })
-  );
+  await sayUnsuccessful(status.job_id, status);
   setExitCode(status.exit_code ?? 1);
 }
 
@@ -489,6 +567,7 @@ async function runJobDismiss(ids: string[], options: JobCommandOptions): Promise
 
   if (targets.length === 0) {
     outputService.info(t('commands.job.dismiss.none'));
+    printDismissed([]);
     return;
   }
 
@@ -505,10 +584,13 @@ async function runJobDismiss(ids: string[], options: JobCommandOptions): Promise
   }
   store.compactIfNeeded();
   outputService.success(t('commands.job.dismiss.dismissed', { count: targets.length }));
+  printDismissed(targets);
 }
 
 /** Remove finished jobs and their logs. Running jobs are never collected. */
 async function runJobGc(options: MachineJobOptions, format: OutputFormat): Promise<void> {
+  // It removes the records of every app on the machine, so no limit covers it.
+  if (areNamesHidden()) throw machineJobsNotCovered(options.machine);
   const hours = parseOlderThanHours(options.olderThan);
 
   await withJobConnection(options.machine, 'provision', async (conn) => {

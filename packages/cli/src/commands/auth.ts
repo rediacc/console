@@ -1,0 +1,516 @@
+import { existsSync } from 'node:fs';
+import { Command } from 'commander';
+import { configFileStorage } from '../adapters/config-file-storage.js';
+import { t } from '../i18n/index.js';
+import {
+  type AccountFetchError,
+  accountServerFetch,
+  fetchServerInfo,
+} from '../services/account/account-client.js';
+import { readAccountPointer } from '../services/account/account-pointer.js';
+import { assertActiveConfigExists } from '../services/account/active-config-guard.js';
+import type { PlanMachines } from '../services/account/machine-view.js';
+import {
+  assertAgentKeepsServer,
+  logoutKeepsServer,
+} from '../services/account/server-change-guard.js';
+import {
+  deleteStoredSubscriptionToken,
+  getNamedTokenServerUrl,
+  getSubscriptionScopeMismatch,
+  getSubscriptionServerUrl,
+  getSubscriptionTokenFile,
+  getSubscriptionTokenState,
+  loadEnvSubscriptionToken,
+  normalizeServerUrl,
+  saveStoredSubscriptionToken,
+} from '../services/account/subscription-auth.js';
+import { authorizeSubscriptionViaDeviceCode } from '../services/account/subscription-device-auth.js';
+import {
+  loginWithPassword,
+  resolvePasswordLoginInput,
+  wantsPasswordLogin,
+} from '../services/account/subscription-password-auth.js';
+import { getEffectiveConfigName } from '../services/config/config-name.js';
+import { configService } from '../services/config/config-resources.js';
+import { updateConfigAtPointer } from '../services/config/synced-write.js';
+import { outputService } from '../services/core/output.js';
+import { discoverRegions } from '../services/provision/region-discovery.js';
+import { askTelemetryAtSetup } from '../services/telemetry/telemetry-question.js';
+import { handleError, setOutputFormat, ValidationError } from '../utils/errors.js';
+import { promptRegionSelection } from '../utils/region-prompt.js';
+import { withSpinner } from '../utils/spinner.js';
+import { readStdinValue } from '../utils/stdin.js';
+import { executeAuthStatus } from './auth-status.js';
+import { renderLoginSummary } from './subscription-login-summary.js';
+import { executeProxyToken } from './subscription-proxy-token.js';
+
+/** Clear session and notify when the server URL has changed. */
+function handleServerChange(currentServer: string | undefined, newServer: string): void {
+  if (currentServer && normalizeServerUrl(currentServer) !== normalizeServerUrl(newServer)) {
+    deleteStoredSubscriptionToken();
+    outputService.info(t('commands.auth.login.serverChanged'));
+  }
+}
+
+type AccountField = 'accountServer' | 'e2ePublicKey' | 'updateChannel';
+
+/**
+ * The login fields: per device (operator ruling 2026-09-25, "Logout is per device"), so they are
+ * DEVICE_LOCAL_POINTERS and `updateConfigAtPointer` writes them to this device's file only, never
+ * to a remote config's store.
+ */
+const LOGIN_FIELDS = ['accountServer', 'e2ePublicKey'] as const;
+
+/**
+ * `cfg` with `account[field]` set. A new `accountServer` drops the saved `e2ePublicKey` in the same
+ * write: a key belongs to the server it was fetched from, and getServerKeyMaterial trusts the saved
+ * key only for the saved server, so the old server's key must not survive under the new one.
+ */
+function withAccountField<C extends { account?: Record<string, unknown> }>(
+  cfg: C,
+  field: AccountField,
+  value: string
+): C {
+  const account: Record<string, unknown> = { ...(cfg.account ?? {}), [field]: value };
+  const previous = cfg.account?.accountServer;
+  if (
+    field === 'accountServer' &&
+    typeof previous === 'string' &&
+    normalizeServerUrl(previous) !== normalizeServerUrl(value)
+  ) {
+    delete account.e2ePublicKey;
+  }
+  return { ...cfg, account };
+}
+
+/** The active config's name, or undefined (with a warning when a channel write is lost) when it does not exist yet. */
+async function existingActiveConfigName(
+  fields: Partial<Record<AccountField, string>>
+): Promise<string | undefined> {
+  const configName = getEffectiveConfigName();
+  if (await configFileStorage.exists(configName)) return configName;
+  if (fields.updateChannel !== undefined) {
+    outputService.warn(`update channel not saved: config "${configName}" does not exist yet`);
+  }
+  return undefined;
+}
+
+/**
+ * Write account fields into the active config. A config that does not exist yet is skipped; any
+ * other write failure throws, because a lost `e2ePublicKey` leaves every later request to discover
+ * the key again, and to refuse when the server cannot answer (2026-10-21). Each field is
+ * routed by its pointer: the login fields stay on this device, `updateChannel` syncs, and is
+ * written only when it changes, so a login does not push an unchanged channel.
+ */
+async function patchActiveAccount(fields: Partial<Record<AccountField, string>>): Promise<boolean> {
+  const configName = await existingActiveConfigName(fields);
+  if (configName === undefined) return false;
+  let saved = true;
+  for (const [field, value] of Object.entries(fields) as [AccountField, string | undefined][]) {
+    if (value === undefined) continue;
+    if (field === 'updateChannel' && readAccountPointer(configName).updateChannel === value)
+      continue;
+    const write = updateConfigAtPointer(configName, `/account/${field}`, (cfg) =>
+      withAccountField(cfg, field, value)
+    );
+    if (field !== 'updateChannel') {
+      await write;
+      continue;
+    }
+    // The channel is a synced preference, not a login field: a remote config that cannot take the
+    // write right now keeps its old channel rather than failing the login.
+    await write.catch((error: unknown) => {
+      saved = false;
+      outputService.warn(
+        `update channel not saved: ${error instanceof Error ? error.message : String(error)}`
+      );
+    });
+  }
+  return saved;
+}
+
+/** Persist explicit --server flag and detect server changes. */
+async function persistExplicitServer(server: string): Promise<void> {
+  await assertAgentKeepsServer(getEffectiveConfigName(), server);
+  handleServerChange(readAccountPointer().accountServer, server);
+  await patchActiveAccount({ accountServer: server });
+}
+
+/** Prompt user for a data region when no server is configured yet. */
+async function promptRegionIfNeeded(): Promise<void> {
+  if (readAccountPointer().accountServer) return;
+
+  const regions = await withSpinner(
+    t('commands.auth.login.discoveringRegions'),
+    () => discoverRegions(),
+    t('commands.auth.login.regionsDiscovered')
+  );
+  const selection = await promptRegionSelection(regions);
+  const newServer = `https://${selection.domain}`;
+  handleServerChange(readAccountPointer().accountServer, newServer);
+  await patchActiveAccount({ accountServer: newServer });
+  outputService.info(
+    t('commands.auth.login.regionSelected', {
+      region: selection.region.label,
+      domain: selection.domain,
+    })
+  );
+}
+
+/**
+ * Resolve the account server URL and sync the e2e key from server-info into the active config. The
+ * update channel is NOT written here: the returned `applyChannel` writes it, and the caller picks
+ * the moment. A synced channel write of a remote config pulls the store with the stored login
+ * token, which an IP change has turned into the "enter the 6-digit code" prompt; a fresh login
+ * must not run that prompt, so `auth login` and `register` call `applyChannel` only after
+ * the new token is stored.
+ */
+async function resolveServerDeferringChannel(options: {
+  server?: string;
+}): Promise<{ serverUrl: string; applyChannel: () => Promise<void> }> {
+  // Resolve the server URL from --server / env / active config / default.
+  const serverUrl = getSubscriptionServerUrl(options.server);
+  await assertAgentKeepsServer(getEffectiveConfigName(), serverUrl);
+
+  // Pin the resolved server into the active config for per-config isolation.
+  await patchActiveAccount({ accountServer: serverUrl });
+
+  // Only the fetch is non-fatal: a server-info that cannot be read leaves the existing config, but one that was read and then could not be persisted is an error, never a silent fall back to the production key.
+  let info: Awaited<ReturnType<typeof fetchServerInfo>> | undefined;
+  try {
+    info = await fetchServerInfo(serverUrl);
+  } catch (error) {
+    info = undefined;
+    outputService.warn(
+      `server-info unreachable at ${serverUrl}; the saved channel and e2e key are kept: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+  if (info) {
+    await patchActiveAccount({ e2ePublicKey: info.e2e?.keys?.[0]?.publicKeySpki });
+  }
+  const channel = info?.updateChannel;
+  const applyChannel = async (): Promise<void> => {
+    if (!channel) return;
+    // One write, one announcement: the line says "set" only when the write landed.
+    if (await patchActiveAccount({ updateChannel: channel })) {
+      outputService.info(t('commands.auth.login.channelSynced', { channel }));
+    }
+  };
+  return { serverUrl, applyChannel };
+}
+
+/**
+ * Resolve the account server URL and auto-sync update channel + e2e key from server-info into the
+ * active config. Returns the resolved server URL for use in subsequent requests.
+ */
+export async function resolveAndSyncServer(options: { server?: string }): Promise<string> {
+  const { serverUrl, applyChannel } = await resolveServerDeferringChannel(options);
+  await applyChannel();
+  return serverUrl;
+}
+
+/** Refuses two token sources at once, and a literal `--token <value>`. */
+function assertTokenSource(options: { token?: string; tokenEnv?: string }): void {
+  if (options.token !== undefined && options.tokenEnv !== undefined) {
+    throw new ValidationError(t('commands.auth.login.tokenConflict'));
+  }
+  if (options.token !== undefined && options.token !== '-') {
+    throw new ValidationError(t('commands.auth.login.tokenOnArgv'));
+  }
+}
+
+/**
+ * The login token, never from argv (shell history, `ps` and /proc/<pid>/cmdline would show it):
+ * `--token -` reads it from stdin, `--token-env <var>` from that environment variable. A literal
+ * `--token <value>` is refused. The token is trimmed and an empty or whitespace-only one is refused;
+ * undefined means no token was asked for, which is the device-code flow.
+ */
+export async function resolveLoginToken(options: {
+  token?: string;
+  tokenEnv?: string;
+}): Promise<string | undefined> {
+  assertTokenSource(options);
+  if (options.token === undefined && options.tokenEnv === undefined) return undefined;
+  const raw = options.token === '-' ? await readStdinValue() : process.env[options.tokenEnv ?? ''];
+  const token = (raw ?? '').trim();
+  if (token.length === 0) {
+    throw new ValidationError(
+      options.token === '-'
+        ? t('commands.auth.login.emptyToken')
+        : t('commands.auth.login.tokenEnvEmpty', { name: options.tokenEnv })
+    );
+  }
+  return token;
+}
+
+/** `auth login --token -` or `--token-env`: validate the token against the server, check its scope against the current team, store it and report the plan. */
+async function loginWithToken(token: string, serverUrl: string): Promise<void> {
+  const status = await withSpinner(
+    t('commands.auth.login.validating'),
+    () =>
+      accountServerFetch<{
+        subscriptionId?: string;
+        orgId?: string;
+        orgName?: string;
+        planCode?: string;
+        status?: string;
+        machines?: PlanMachines;
+        teamId?: string;
+        teamName?: string;
+      }>('/account/api/v1/licenses/status', { token, serverUrl }),
+    t('commands.auth.login.validated')
+  );
+  const currentTeamName = await configService.getTeam();
+  const storedToken = {
+    token,
+    serverUrl,
+    subscriptionId: status.subscriptionId,
+    orgId: status.orgId,
+    orgName: status.orgName,
+    teamId: status.teamId,
+    teamName: status.teamName ?? currentTeamName,
+  };
+  const mismatch = getSubscriptionScopeMismatch(storedToken, currentTeamName);
+  if (mismatch) {
+    throw new ValidationError(mismatch);
+  }
+
+  saveStoredSubscriptionToken(storedToken);
+
+  renderLoginSummary(status, status.teamName ?? currentTeamName, serverUrl);
+}
+
+/** Headless login input: REDIACC_LOGIN_EMAIL + REDIACC_LOGIN_PASSWORD (or --password-stdin). Read before any prompt or server rewrite so a refusal leaves nothing behind. */
+function readPasswordLoginInput(options: {
+  token?: string;
+  tokenEnv?: string;
+  passwordStdin?: boolean;
+  org?: string;
+}): Promise<Awaited<ReturnType<typeof resolvePasswordLoginInput>> | undefined> {
+  const stdin = Boolean(options.passwordStdin);
+  if ((options.token !== undefined || options.tokenEnv !== undefined) && stdin) {
+    return Promise.reject(new ValidationError(t('commands.auth.login.tokenAndPassword')));
+  }
+  if (
+    (options.token !== undefined || options.tokenEnv !== undefined) &&
+    options.org !== undefined
+  ) {
+    return Promise.reject(new ValidationError(t('commands.auth.login.tokenAndOrg')));
+  }
+  if (options.token !== undefined || options.tokenEnv !== undefined || !wantsPasswordLogin(stdin))
+    return Promise.resolve(undefined);
+  return resolvePasswordLoginInput(stdin, options.org);
+}
+
+/** Revokes the CLI login whose token the request presents, and only that one. */
+const CLI_LOGOUT_PATH = '/account/api/v1/auth/logout/cli';
+/** A sign-out never waits longer than this on a server that does not answer. */
+const LOGOUT_TIMEOUT_MS = 10_000;
+
+/** The login this device stores, read before it is removed. */
+interface StoredLogin {
+  serverUrl: string;
+  /** Absent when it cannot be read here: a lost seal key, or REDIACC_TOKEN standing in front of it. */
+  token?: string;
+}
+
+function readStoredLogin(): StoredLogin | undefined {
+  if (!existsSync(getSubscriptionTokenFile())) return undefined;
+  const state = loadEnvSubscriptionToken() ? undefined : getSubscriptionTokenState();
+  if (state?.kind === 'ready') return { serverUrl: state.serverUrl, token: state.token.token };
+  return { serverUrl: getNamedTokenServerUrl() ?? getSubscriptionServerUrl() };
+}
+
+/** Have the account server revoke `login`; false when it did not, for any reason. A dead login (401) counts as revoked. */
+async function revokeLogin(login: StoredLogin): Promise<boolean> {
+  if (login.token === undefined) return false;
+  const signal = AbortSignal.timeout(LOGOUT_TIMEOUT_MS);
+  try {
+    await accountServerFetch(CLI_LOGOUT_PATH, {
+      method: 'POST',
+      token: login.token,
+      serverUrl: login.serverUrl,
+      // No prompt for a code: a login bound to another address is left to expire.
+      ipRebind: false,
+      fetchImpl: (input, init) => fetch(input, { ...init, signal }),
+    });
+    return true;
+  } catch (error) {
+    return (error as Partial<AccountFetchError> | null)?.status === 401;
+  }
+}
+
+/** Remove this device's login, then revoke it on the account server when that can be reached. */
+async function logout(): Promise<void> {
+  const login = readStoredLogin();
+  deleteStoredSubscriptionToken();
+  // Before the login fields go: the request needs the server's saved key.
+  const revoked = login !== undefined && (await revokeLogin(login));
+  await clearLoginFields();
+  outputService.success(t('commands.auth.logout.success'));
+  if (login === undefined) return;
+  const server = normalizeServerUrl(login.serverUrl);
+  if (revoked) outputService.info(t('commands.auth.logout.revoked', { server }));
+  else {
+    outputService.warn(
+      t('commands.auth.logout.notRevoked', { server, url: `${server}/account/settings` })
+    );
+  }
+}
+
+/**
+ * Clear the active config's server identity, on THIS device only (the login fields are device-local), so the next
+ * `login` asks again: for a region on a local config, while a remote config falls back to its store's server
+ * (readAccountPointer). An agent's logout keeps it in a config with a policy (logoutKeepsServer). updateChannel and releasesUrl (update preferences, not server identity) survive.
+ */
+async function clearLoginFields(): Promise<void> {
+  const configName = getEffectiveConfigName();
+  if (await logoutKeepsServer(configName)) return;
+  for (const field of LOGIN_FIELDS) {
+    try {
+      await updateConfigAtPointer(configName, `/account/${field}`, (cfg) => {
+        if (!cfg.account) return cfg;
+        const account = { ...cfg.account };
+        delete account[field];
+        return { ...cfg, account };
+      });
+    } catch {
+      /* config might not exist */
+    }
+  }
+}
+
+/** `rdc auth login|register|logout|token|status`: this device's sign-in to the account server. */
+export function registerAuthCommands(program: Command): void {
+  const auth = program
+    .command('auth')
+    .summary(t('commands.auth.descriptionShort'))
+    .description(t('commands.auth.description'));
+
+  // auth login
+  auth
+    .command('login')
+    .summary(t('commands.auth.login.descriptionShort'))
+    .description(t('commands.auth.login.description'))
+    .option('-t, --token <source>', t('options.apiToken'))
+    .option('--token-env <var>', t('commands.auth.login.optionTokenEnv'))
+    .option('--password-stdin', t('commands.auth.login.optionPasswordStdin'))
+    .option('--server <url>', t('options.serverUrl'))
+    .option('--org <id>', t('commands.auth.login.optionOrg'))
+    .action(async (options) => {
+      try {
+        await assertActiveConfigExists();
+        const passwordLogin = await readPasswordLoginInput(options);
+        // Read and validate the token FIRST: a refused token (a literal value, empty stdin or variable, whitespace) must not leave a region prompt or a server rewrite behind it. `--token ""` is a token given and refused, not the device-code flow.
+        let token = await resolveLoginToken(options);
+
+        if (options.server) {
+          await persistExplicitServer(options.server);
+        } else {
+          await promptRegionIfNeeded();
+        }
+
+        const { serverUrl, applyChannel } = await resolveServerDeferringChannel(options);
+
+        if (passwordLogin) {
+          token = await withSpinner(
+            t('commands.auth.login.passwordSigningIn'),
+            () => loginWithPassword(serverUrl, passwordLogin),
+            t('commands.auth.login.passwordSignedIn')
+          );
+        }
+
+        if (token === undefined) {
+          const { status, terms } = await authorizeSubscriptionViaDeviceCode(serverUrl, {
+            interactive: true,
+            teamName: await configService.getTeam(),
+          });
+          renderLoginSummary(status, status.teamName, serverUrl, terms);
+        } else {
+          await loginWithToken(token, serverUrl);
+        }
+        await applyChannel();
+        await askTelemetryAtSetup();
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+  // auth register --email <addr>
+  auth
+    .command('register')
+    .summary(t('commands.auth.register.descriptionShort'))
+    .description(t('commands.auth.register.description'))
+    .requiredOption('--email <address>', t('commands.auth.register.optionEmail'))
+    .option('--server <url>', t('options.serverUrl'))
+    .action(async (options) => {
+      try {
+        await assertActiveConfigExists();
+        const email = String(options.email).trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          throw new ValidationError(t('commands.auth.register.invalidEmail'));
+        }
+        if (options.server) {
+          await persistExplicitServer(options.server);
+        } else {
+          await promptRegionIfNeeded();
+        }
+        const { serverUrl, applyChannel } = await resolveServerDeferringChannel(options);
+        const { status, terms } = await authorizeSubscriptionViaDeviceCode(serverUrl, {
+          interactive: true,
+          teamName: await configService.getTeam(),
+          email,
+        });
+        renderLoginSummary(status, status.teamName, serverUrl, terms);
+        await applyChannel();
+        await askTelemetryAtSetup();
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+  // auth logout
+  auth
+    .command('logout')
+    .summary(t('commands.auth.logout.descriptionShort'))
+    .description(t('commands.auth.logout.description'))
+    .action(async () => {
+      try {
+        await logout();
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+  // auth token [--json]
+  // Mints a short-lived proxy:exec token from this device's login, for `rdc --proxy`. Stdout carries
+  // only the token (with --json, the token and its expiresAt), so `$(...)` captures it whole.
+  auth
+    .command('token')
+    .summary(t('commands.auth.token.descriptionShort'))
+    .description(t('commands.auth.token.description'))
+    .option('--json', t('commands.auth.token.jsonOption'))
+    .action(async (options: { json?: boolean }) => {
+      // Inside `$(...)` stdout is no TTY, so the root hook picks JSON output, and a JSON error envelope lands on stdout where the substitution captures it as a "token". The refusal goes to stderr as text instead, whatever the format.
+      setOutputFormat('table');
+      try {
+        await executeProxyToken(options);
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+  // auth status: identity, server and token, read locally.
+  auth
+    .command('status')
+    .summary(t('commands.auth.status.descriptionShort'))
+    .description(t('commands.auth.status.description'))
+    .action(async () => {
+      try {
+        await executeAuthStatus();
+      } catch (error) {
+        handleError(error);
+      }
+    });
+}

@@ -6,6 +6,7 @@ WHAT THIS ADDS TO THE GATE'S OWN `--selftest`. The controls prove each rule as a
 import json
 import pathlib
 import shutil
+import subprocess
 import sys
 import tomllib
 
@@ -200,3 +201,21 @@ def test_no_workflow_file_cannot_run(tmp_path):
     result = _gate(root)
     assert result.rc == 2, result.combined
     assert "CANNOT RUN" in result.err
+
+
+def test_importing_the_module_under_a_root_without_regions_json_reads_nothing(tmp_path):
+    """Review 7938d3d6.1: BENCH_REGIONS is a Lazy that reads regions.json on use, never at import, so the constants built from it must not read it at import either; the import runs under a fixture root that holds no regions.json."""
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "PYTHONPATH": str(ROOT / ".ci"),
+        paths.ROOT_ENV: str(tmp_path),
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
+    done = subprocess.run(
+        [sys.executable, "-c", "import rediacc_ci.quality.backup_credential_isolation"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr[-2000:]

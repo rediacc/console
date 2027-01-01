@@ -1,0 +1,21 @@
+{
+  "title": "Vælg en server",
+  "explain": "Vælg den Rediacc-server, hvor kontoen ligger. Eksempel: En virksomhed, der selv driver Rediacc, indtaster https://rediacc.example.com.",
+  "cloudHeading": "Rediaccs sky",
+  "savedHeading": "Gemte servere",
+  "customHeading": "Anden server",
+  "customLabel": "Serveradresse",
+  "connect": "Opret forbindelse",
+  "checking": "Kontrollerer serveren…",
+  "remove": "Fjern",
+  "errEmpty": "Indtast serverens adresse.",
+  "errInvalid": "Det er ikke en gyldig webadresse.",
+  "errInsecure": "Serveren skal bruge https.",
+  "errUnreachable": "Der kunne ikke oprettes forbindelse til serveren. Kontrollér adressen og netværket.",
+  "errNotRediacc": "Ingen Rediacc-server svarede på denne adresse.",
+  "errApiVersion": "Serveren kører en version, som appen ikke understøtter. Opdater appen eller serveren.",
+  "offlineTitle": "Ingen forbindelse",
+  "offlineBody": "Serveren kunne ikke indlæses. Kontrollér netværket, og prøv igen.",
+  "retry": "Prøv igen",
+  "changeServer": "Vælg en anden server"
+}

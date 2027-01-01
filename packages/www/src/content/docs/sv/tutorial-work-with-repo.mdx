@@ -1,0 +1,60 @@
+---
+title: "Arbeta med ditt repository"
+description: "Tunnla en port till din webbläsare, kör kommandon i sandlådan och synkronisera filer mellan din bärbara dator och repositoryt."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: sv
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: arbeta med ditt repository](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Arbeta med ditt repository
+
+Din app körs, men hittills har du bara sett den genom `docker ps`. Tre kommandon täcker det dagliga arbetet: **tunnel** för att se appen i en webbläsare, **term** för att köra kommandon i sandlådan och **sync** för att flytta filer mellan din bärbara dator och repositoryt.
+
+## Tre kommandon för varje dag
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: öppna din app i en webbläsare.
+2. **Term**: kör ett kommando i sandlådan.
+3. **Sync**: flytta filer in och ut.
+
+## Tunnel: se din app i en webbläsare
+
+Appen körs på servern, inte på din bärbara dator. Vidarebefordra en containers port över SSH:
+
+<TutorialStep number={1} />
+
+Öppna adressen som kommandot skriver ut, till exempel `localhost:3000`, i din webbläsare. Där finns din app. Tryck på `Ctrl+C` när du är klar.
+
+## Term: kör kommandon i repositoryt
+
+Du behöver inte VS Code när du bara vill ha ett skal. Gå in i repositoryts sandlåda och kör vad som helst mot dess Docker-daemon:
+
+<TutorialStep number={2} />
+
+Du ser bara containrarna i `my-app`, samma vy som du skulle se i VS Code.
+
+## Sync: flytta filer mellan datorn och repositoryt
+
+Förhandsgranska först om du är osäker. `--dry-run` visar vad som skulle ändras utan att något kopieras:
+
+<TutorialStep number={3} />
+
+När förhandsgranskningen ser rätt ut kör du uppladdningen på riktigt:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Tre kommandon täcker det dagliga arbetet.
+
+---
+
+Nästa: [VS Code i webbläsaren](/sv/docs/tutorial-vscode-browser).

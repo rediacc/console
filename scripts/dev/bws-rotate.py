@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Rotate BWS_ACCESS_TOKEN: take a new machine-account token from the operator's terminal, prove it works, then install it everywhere that already holds one.
+"""Rotate one Bitwarden machine account's token: take the new token from the operator's terminal, prove it works, then install it everywhere that already holds one.
+
+THREE ACCOUNTS, ONE PER PROJECT SET (operator ruling 2026-12-08), chosen with `--account` (default `release`): `release` reads `release` and `pr-safe` and is installed as `~/.config/rediacc/bws-release-token` plus the CI secret `BWS_RELEASE_ACCESS_TOKEN` (GitHub `release` and `release-stable` environments; the repository secret `BWS_ACCESS_TOKEN` too until the workflows are renamed); `ci-pr` reads `pr-safe` only and is installed as `bws-ci-pr-token` plus the repository secret `BWS_CI_PR_TOKEN`; `admin` reads `admin` (and `release`) and is installed as `bws-admin-token` only, never as a CI secret. Each account has its own floor, and `release` and `ci-pr` are refused when they can read a project outside their set.
 
 WHAT THIS IS FOR. `agent/plans/PLAN-bws-rotation-on-failure.md` deletes the hand-maintained expiry date and makes a non-zero `bws` the only signal there is. This is the other half of that trade: the procedure the failure points at.
 
@@ -23,6 +25,7 @@ PORTED FROM BASH 2026-09-23 (Ruling 7, 2026-09-06: these trees are Python). Port
 
 from __future__ import annotations
 
+import argparse
 import getpass
 import importlib.util
 import json
@@ -33,20 +36,16 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import NoReturn
+from typing import NamedTuple, NoReturn
 
 ROOT = Path(__file__).resolve().parents[2]
 
 BWS_BIN = os.environ.get("BWS_BIN", "bws")
 GH_BIN = os.environ.get("GH_BIN", "gh")
 # THE LOCAL TARGET IS THE TOKEN-ONLY FILE, not private/account/.env (agent/plans/PLAN-account-env-to-bws.md T3). Its default path is `rediacc_ci.core.bws_env.token_path()`'s, spelled here because this script cannot import that package before `require_fingerprint_tool` has proved the checkout is reachable.
-TOKEN_FILE = Path(
-    os.environ.get("BWS_ROTATE_TARGET_FILE")
-    or os.path.join(
-        os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"),
-        "rediacc",
-        "bws-access-token",
-    )
+TOKEN_DIR = os.path.join(
+    os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"),
+    "rediacc",
 )
 GITMODULES = Path(os.environ.get("BWS_ROTATE_GITMODULES", str(ROOT / ".gitmodules")))
 SECRET_MAP = Path(
@@ -57,8 +56,36 @@ NOTICE = ROOT / ".ci/config/bws-rotation-notice.txt"
 # The variable name, in one place. It is the one credential that cannot come out of Bitwarden, and it is spelled identically in every GitHub repo secret and in `bws`'s own environment lookup.
 VAR = "BWS_ACCESS_TOKEN"
 
-# THE FLOOR IS THE SAME 40 `scripts/ops/bws-map-refresh.py` refuses below, and for the identical reason: a scoped-down token or a wrong project returns a SHORT list rather than an error. A rotation that installed such a token would succeed here and fail in CI, one secret at a time, days later.
-MIN_SECRETS = int(os.environ.get("BWS_ROTATE_MIN_SECRETS", "40"))
+#: The id a map `projects` label holds until it is filled in. Pinned equal to `rediacc_ci.core.bws_env.MAP_PROJECT_PLACEHOLDER` by test_bws_map_projects.py; this script cannot import that package.
+PROJECT_PLACEHOLDER = "PR_SAFE_PROJECT_ID_UNSET"
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+class Account(NamedTuple):
+    """One Bitwarden machine account: the token file it is installed as, the floor its live probe must reach, the CI secrets (name, GitHub environment or "") it refreshes, and the map project labels it may read (None: any)."""
+
+    token_file: str
+    floor: int
+    gh_secrets: tuple[tuple[str, str], ...]
+    projects: tuple[str, ...] | None
+
+
+# THE FLOOR IS PER ACCOUNT, and for the reason `scripts/ops/bws-map-refresh.py` holds one per project: a scoped-down token or a wrong project returns a SHORT list rather than an error. A rotation that installed such a token would succeed here and fail in CI, one secret at a time, days later. `release` reads the bulk of the store; `ci-pr` reads only the 17 `pr-safe` names; `admin` reads at least the seven rotation admin keys.
+ACCOUNTS = {
+    # `BWS_ACCESS_TOKEN` is the repository secret the workflows read until they move to `BWS_RELEASE_ACCESS_TOKEN` in the `release` and `release-stable` environments; a rotation refreshes whichever a repository holds and never creates either.
+    "release": Account(
+        "bws-release-token",
+        40,
+        (
+            ("BWS_RELEASE_ACCESS_TOKEN", "release"),
+            ("BWS_RELEASE_ACCESS_TOKEN", "release-stable"),
+            ("BWS_ACCESS_TOKEN", ""),
+        ),
+        ("release", "pr-safe"),
+    ),
+    "ci-pr": Account("bws-ci-pr-token", 15, (("BWS_CI_PR_TOKEN", ""),), ("pr-safe",)),
+    "admin": Account("bws-admin-token", 7, (), None),
+}
 
 
 # The parent repository. Every other target is derived from .gitmodules; this one cannot be, because a repository does not list itself as its own submodule. Read when the target list is built, not at import, so a checkout without the registry still reaches the fingerprint refusal first.
@@ -126,19 +153,30 @@ def require_fingerprint_tool() -> None:
         )
 
 
-def installed_fingerprint() -> str:
-    """The client-id fingerprint of the credential installed NOW: the environment's, else the token file's.
+def target_file(account: str = "release") -> Path:
+    """Where `account`'s token is installed: BWS_ROTATE_TARGET_FILE (the test seam), else its file in the token directory."""
+    return Path(
+        os.environ.get("BWS_ROTATE_TARGET_FILE")
+        or os.path.join(TOKEN_DIR, ACCOUNTS[account].token_file)
+    )
 
-    Resolved by the fingerprint verb itself (`bws_env.read_token`: env, then BWS_ACCESS_TOKEN_FILE), pointed at THIS script's token file so a seam and the default agree. "" when neither holds one, which check 3 reports as "none".
+
+def installed_fingerprint(account: str = "release") -> str:
+    """The client-id fingerprint of `account`'s credential installed NOW: for `release` the environment's, else the token file's; for the others the token file's only.
+
+    Resolved by the fingerprint verb itself (`bws_env.read_token`: env, then BWS_RELEASE_TOKEN_FILE), pointed at the account's token file so a seam and the default agree. An exported BWS_ACCESS_TOKEN is the `release` token, so it is dropped for any other account. "" when neither holds one, which check 3 reports as "none".
     """
+    child = {
+        **os.environ,
+        "BWS_RELEASE_TOKEN_FILE": str(target_file(account)),
+        "PYTHONPATH": str(ROOT / ".ci"),
+    }
+    if account != "release":
+        child.pop(VAR, None)
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "rediacc_ci.core.bws_env", "fingerprint"],
-            env={
-                **os.environ,
-                "BWS_ACCESS_TOKEN_FILE": str(TOKEN_FILE),
-                "PYTHONPATH": str(ROOT / ".ci"),
-            },
+            env=child,
             capture_output=True,
             text=True,
             check=False,
@@ -150,25 +188,45 @@ def installed_fingerprint() -> str:
     return proc.stdout.strip()
 
 
-def project_uuid() -> str:
-    """The ci-shared project the listing must come from."""
-    doc = json.loads(SECRET_MAP.read_text(encoding="utf-8"))
-    return str(doc.get("project") or "")
+class MapError(Exception):
+    """The map's `projects` table cannot be used for the account's ceiling check (absent, or a label still holding the placeholder)."""
 
 
-def probe_count(candidate: str) -> str | None:
-    """How many secrets of the target project the candidate can actually read.
+def map_doc() -> dict:
+    return json.loads(SECRET_MAP.read_text(encoding="utf-8"))
 
-    Returns a NUMBER as a string, or None when bws failed.
+
+def foreign_projects(account: str, rows: list[dict], doc: dict) -> list[str]:
+    """The project ids among `rows` that `account` must not read, sorted. Raises MapError while a label it needs holds no UUID.
+
+    A TOKEN THAT READS TOO MUCH IS REFUSED LIKE ONE THAT READS TOO LITTLE. `ci-pr` is the pull-request credential and `release` must not reach `admin`; a token minted with an extra project grant would pass every other check here and widen exactly the boundary the reorganisation draws.
+    """
+    allowed_labels = ACCOUNTS[account].projects
+    if allowed_labels is None:
+        return []
+    projects = doc.get("projects")
+    if not isinstance(projects, dict):
+        raise MapError("%s has no `projects` table" % SECRET_MAP)
+    allowed = set()
+    for label in allowed_labels:
+        pid = str(projects.get(label) or "")
+        if not UUID_RE.match(pid):
+            raise MapError(
+                "%s: project %s holds no project id yet (%r); fill `projects` first"
+                % (SECRET_MAP, label, pid)
+            )
+        allowed.add(pid)
+    return sorted({str(r.get("projectId") or "") for r in rows} - allowed)
+
+
+def probe_rows(candidate: str) -> list[dict] | None:
+    """Every secret row the candidate can read, each projected to its projectId, or None when bws failed.
 
     STDOUT IS PARSED AND NEVER SHOWN. `bws secret list` returns each secret's decrypted VALUE alongside its key, so the bytes are handed straight to a projection that counts them and keeps nothing. `--color no` is load-bearing for the same reason it is everywhere else in this tree: bws 2.1.0 wraps `--output json` in truecolor escapes that no JSON parser survives.
     """
-    project = project_uuid()
-    if not project:
-        return None
     try:
         proc = subprocess.run(
-            [BWS_BIN, "--color", "no", "secret", "list", project, "--output", "json"],
+            [BWS_BIN, "--color", "no", "secret", "list", "--output", "json"],
             env={**os.environ, "BWS_ACCESS_TOKEN": candidate},
             capture_output=True,
             text=True,
@@ -182,7 +240,15 @@ def probe_count(candidate: str) -> str | None:
         rows = json.loads(proc.stdout)
     except ValueError:
         return None
-    return str(len([r for r in rows if isinstance(r, dict)]))
+    if not isinstance(rows, list):
+        return None
+    return [{"projectId": str(r.get("projectId") or "")} for r in rows if isinstance(r, dict)]
+
+
+def probe_count(candidate: str) -> str | None:
+    """How many secrets the candidate can actually read, as a string, or None when bws failed."""
+    rows = probe_rows(candidate)
+    return None if rows is None else str(len(rows))
 
 
 # --------------------------------------------------------------------------
@@ -215,14 +281,24 @@ def target_repos() -> list[str]:
     return sorted({_registry_gh_repo(), *submodule_repos()})
 
 
-def repo_has_secret(repo: str) -> bool:
-    """Does this repository already carry $VAR?
+def repo_has_secret(repo: str, name: str, environment: str = "") -> bool:
+    """Does this repository (or its GitHub `environment`) already carry the secret `name`?
 
     REFRESH-ONLY IS THE WHOLE POINT OF THIS QUESTION. Two of the five repositories hold the secret and have no consumer for it; two hold none at all. Adopting them would push a live credential into repositories that do not use one, which is the opposite of what a rotation is for. A repository without it is REPORTED by name so the omission is visible, never silently created.
     """
     try:
         proc = subprocess.run(
-            [GH_BIN, "secret", "list", "-R", repo], capture_output=True, text=True, check=False
+            [
+                GH_BIN,
+                "secret",
+                "list",
+                "-R",
+                repo,
+                *(["--env", environment] if environment else []),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
         )
     except (OSError, subprocess.SubprocessError):
         return False
@@ -230,19 +306,29 @@ def repo_has_secret(repo: str) -> bool:
         return False
     for line in proc.stdout.splitlines():
         parts = line.split()
-        if parts and parts[0] == VAR:
+        if parts and parts[0] == name:
             return True
     return False
 
 
-def set_repo_secret(repo: str, candidate: str) -> bool:
+def set_repo_secret(repo: str, candidate: str, name: str, environment: str = "") -> bool:
     """The write. The value reaches gh on STDIN.
 
     NEVER ON argv, and `gh secret set NAME --body <value>` is exactly the call this avoids: the value would sit in `ps` output for the life of the process and in the shell history for ever.
     """
     try:
         proc = subprocess.run(
-            [GH_BIN, "secret", "set", VAR, "-R", repo, "--body-file", "-"],
+            [
+                GH_BIN,
+                "secret",
+                "set",
+                name,
+                "-R",
+                repo,
+                *(["--env", environment] if environment else []),
+                "--body-file",
+                "-",
+            ],
             input=candidate,
             capture_output=True,
             text=True,
@@ -253,21 +339,22 @@ def set_repo_secret(repo: str, candidate: str) -> bool:
     return proc.returncode == 0
 
 
-def token_file_write(candidate: str) -> None:
+def token_file_write(candidate: str, target: Path | None = None) -> None:
     """Install the candidate as the whole content of the token-only file, mode 0600, directory 0700.
 
     WRITTEN THROUGH A TEMPORARY AND MOVED INTO PLACE. A partial write to the file every local command reads would break the working credential as well as the new one, and an in-place edit that dies halfway does exactly that. The temporary is created 0600 by `mkstemp`, so the value is never readable by anyone else, not even for the instant before the rename.
 
     UNLIKE THE OLD .env WRITER, THIS ONE CREATES THE FILE. The token file holds exactly one value, so there are no neighbours to lose and nothing a create could clobber; its directory is made 0700 when absent. `rediacc_ci.core.bws_env.read_token` refuses a wider mode, so a widened file fails loudly at the next read rather than persisting.
     """
-    TOKEN_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(TOKEN_FILE.parent, 0o700)
-    fd, tmp_name = tempfile.mkstemp(prefix=TOKEN_FILE.name + ".rotate.", dir=str(TOKEN_FILE.parent))
+    token_file = target or target_file()
+    token_file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(token_file.parent, 0o700)
+    fd, tmp_name = tempfile.mkstemp(prefix=token_file.name + ".rotate.", dir=str(token_file.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(candidate + "\n")
         os.chmod(tmp_name, 0o600)
-        os.replace(tmp_name, TOKEN_FILE)
+        os.replace(tmp_name, token_file)
     except BaseException:
         with __import__("contextlib").suppress(OSError):
             os.unlink(tmp_name)
@@ -279,7 +366,7 @@ def token_file_write(candidate: str) -> None:
 # --------------------------------------------------------------------------
 
 
-def read_candidate() -> str:
+def read_candidate(account: str = "release") -> str:
     if not sys.stdin.isatty():
         print("✗ %s refuses a non-TTY stdin." % sys.argv[0], file=sys.stderr)
         print(file=sys.stderr)
@@ -294,7 +381,10 @@ def read_candidate() -> str:
         )
         raise SystemExit(2)
     try:
-        value = getpass.getpass("Paste the NEW %s (input is hidden), then press Enter: " % VAR)
+        value = getpass.getpass(
+            "Paste the NEW `%s` machine-account token (input is hidden), then press Enter: "
+            % account
+        )
     except (EOFError, KeyboardInterrupt):
         value = ""
     return value
@@ -305,7 +395,23 @@ def read_candidate() -> str:
 # --------------------------------------------------------------------------
 
 
-def main() -> int:
+def _label(name: str, environment: str) -> str:
+    return "%s (environment %s)" % (name, environment) if environment else name
+
+
+def parse_account(argv: list[str]) -> str:
+    """`--account release|ci-pr|admin`, default `release`. The account NAME only: no flag carries a value."""
+    ap = argparse.ArgumentParser(
+        prog="bws-rotate.py", description="Rotate one Bitwarden machine account's token."
+    )
+    ap.add_argument("--account", choices=sorted(ACCOUNTS), default="release")
+    return ap.parse_args(argv).account
+
+
+def main(argv: list[str] | None = None) -> int:
+    account = parse_account(sys.argv[1:] if argv is None else argv)
+    spec = ACCOUNTS[account]
+    token_file = target_file(account)
     if shutil.which(BWS_BIN) is None:
         die(
             "the bws CLI is not on PATH (set BWS_BIN). The devcontainer installs it; "
@@ -334,7 +440,7 @@ def main() -> int:
         )
         print("   explains it to the next reader is what is absent.", file=sys.stderr)
 
-    candidate = read_candidate()
+    candidate = read_candidate(account)
 
     # ---- CHECK 1: shape.
     if not candidate:
@@ -347,25 +453,38 @@ def main() -> int:
     print("✓ 1/4 shape")
 
     # ---- CHECK 2: the live probe. A SHORT LISTING IS THE SILENT 404 OF THIS SCRIPT: exit 0, plausible output, and a credential that cannot read most of what the repository needs.
-    count = probe_count(candidate)
-    if count is None:
+    rows = probe_rows(candidate)
+    if rows is None:
         die(
             "the candidate could not read the store at all. Either it is wrong, or Bitwarden "
             "is unreachable; the two look identical from here. Nothing has been changed"
         )
-    if int(count) < MIN_SECRETS:
+    count = len(rows)
+    # BWS_ROTATE_MIN_SECRETS overrides the account's floor (a test seam, never a door around the TTY refusal).
+    floor = int(os.environ.get("BWS_ROTATE_MIN_SECRETS") or spec.floor)
+    if count < floor:
         die(
-            "the candidate reads only %s secret(s) of the project, and the floor is %d. "
+            "the candidate reads only %d secret(s), and the `%s` floor is %d. "
             "That is what a SCOPED-DOWN token looks like: exit 0, real output, and most of "
-            "the store invisible. Nothing has been changed" % (count, MIN_SECRETS)
+            "the store invisible. Nothing has been changed" % (count, account, floor)
         )
-    print("✓ 2/4 live probe: %s secret(s) readable, floor %d" % (count, MIN_SECRETS))
+    try:
+        foreign = foreign_projects(account, rows, map_doc())
+    except (MapError, OSError, ValueError) as exc:
+        die("the `%s` ceiling cannot be checked: %s. Nothing has been changed" % (account, exc))
+    if foreign:
+        die(
+            "the candidate reads project(s) the `%s` account must not reach: %s. Remove that "
+            "grant from the machine account in the web vault. Nothing has been changed"
+            % (account, ", ".join(foreign))
+        )
+    print("✓ 2/4 live probe: %d secret(s) readable, floor %d, no foreign project" % (count, floor))
 
     # ---- CHECK 3: it is actually a different credential.
     new_fp = fingerprint_of(candidate)
     if not new_fp:
         die("the candidate has no client id to fingerprint. Nothing has been changed")
-    old_fp = installed_fingerprint()
+    old_fp = installed_fingerprint(account)
     if old_fp and new_fp == old_fp:
         die(
             "the candidate is the SAME machine account as the one already installed (%s). "
@@ -381,45 +500,50 @@ def main() -> int:
     print("✓ 4/4 no part of the value has been printed, and none will be")
     print()
 
-    # ---- THE TARGET SET, derived, before anything is written.
-    repos = target_repos()
-    if not repos:
-        die(
-            "no target repository could be derived from %s. A rotation with nothing to write "
-            "to is a wiring fault, not a quiet success" % GITMODULES
-        )
-    holders: list[str] = []
-    absent: list[str] = []
-    for repo in repos:
-        (holders if repo_has_secret(repo) else absent).append(repo)
-    if not holders:
-        die(
-            "none of the %d derived repositories carries a %s secret. Either gh cannot see "
-            "them or the name has changed; both are louder problems than a stale token. "
-            "Nothing has been changed" % (len(repos), VAR)
-        )
+    # ---- THE TARGET SET, derived, before anything is written. The `admin` account has no CI secret: its token lives only in the local file.
+    holders: list[tuple[str, str, str]] = []
+    absent: list[tuple[str, str, str]] = []
+    if spec.gh_secrets:
+        repos = target_repos()
+        if not repos:
+            die(
+                "no target repository could be derived from %s. A rotation with nothing to write "
+                "to is a wiring fault, not a quiet success" % GITMODULES
+            )
+        for repo in repos:
+            for name, environment in spec.gh_secrets:
+                row = (repo, name, environment)
+                (holders if repo_has_secret(repo, name, environment) else absent).append(row)
+        if not holders:
+            die(
+                "none of the %d derived repositories carries %s. Either gh cannot see "
+                "them or the name has changed; both are louder problems than a stale token. "
+                "Nothing has been changed"
+                % (len(repos), " or ".join(_label(n, e) for n, e in spec.gh_secrets))
+            )
 
-    print("%d repository(ies) derived from %s plus the parent:" % (len(repos), GITMODULES.name))
-    for repo in holders:
-        print("    refresh  %s" % repo)
-    for repo in absent:
-        print(
-            "    SKIP     %s (carries no %s; a rotation never CREATES one, because that "
-            "would push a live credential into a repository with no consumer)" % (repo, VAR)
-        )
-    print()
+        print("%d repository(ies) derived from %s plus the parent:" % (len(repos), GITMODULES.name))
+        for repo, name, environment in holders:
+            print("    refresh  %s %s" % (repo, _label(name, environment)))
+        for repo, name, environment in absent:
+            print(
+                "    SKIP     %s (carries no %s; a rotation never CREATES one, because that "
+                "would push a live credential into a repository with no consumer)"
+                % (repo, _label(name, environment))
+            )
+        print()
 
     # ---- THE WRITES. Local first: it is the one target that can be corrected by hand in a second if anything below fails.
-    token_file_write(candidate)
-    print("✓ wrote %s to %s (mode 0600)" % (VAR, TOKEN_FILE))
+    token_file_write(candidate, token_file)
+    print("✓ wrote the `%s` token to %s (mode 0600)" % (account, token_file))
 
     failed: list[str] = []
-    for repo in holders:
-        if set_repo_secret(repo, candidate):
-            print("✓ refreshed %s" % repo)
+    for repo, name, environment in holders:
+        if set_repo_secret(repo, candidate, name, environment):
+            print("✓ refreshed %s %s" % (repo, _label(name, environment)))
         else:
             failed.append(repo)
-            print("✗ FAILED  %s" % repo, file=sys.stderr)
+            print("✗ FAILED  %s %s" % (repo, _label(name, environment)), file=sys.stderr)
 
     print()
     if failed:
@@ -434,7 +558,15 @@ def main() -> int:
         )
         return 1
 
-    print("✓ rotation complete: %s and %d repository secret(s)." % (TOKEN_FILE, len(holders)))
+    print("✓ rotation complete: %s and %d repository secret(s)." % (token_file, len(holders)))
+    if not spec.gh_secrets:
+        print()
+        print("The `%s` account is never a CI secret; only the local file was written." % account)
+        print()
+        print(
+            "The OLD token is still live. Revoke it in the web vault once a local run has used the new one."
+        )
+        return 0
     print()
     print(
         "WHAT THIS PROVES, AND WHAT IT DOES NOT. A GitHub Actions secret cannot be read back through the API, so what was verified is that each write returned success and moved the secret's updated_at. That is not the same claim as the intended value having landed. The next CI run is the only end-to-end proof there is."

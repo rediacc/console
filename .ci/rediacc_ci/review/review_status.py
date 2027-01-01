@@ -54,6 +54,7 @@ import zipfile
 from rediacc_ci import log
 from rediacc_ci.core import common, ghx, review_budget
 from rediacc_ci.core.gh_retry import retry_transient
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.review.claude_review_gate import (
     ATTEMPT_PREFIX,
     MARKER_PREFIX,
@@ -246,11 +247,11 @@ def last_marker_sha(repo: str, pr: str, prefix: str) -> str:
 def submodule_paths(cwd: str | None = None) -> list[str]:
     """Submodule paths from `.gitmodules` in `cwd`; no file means none."""
     try:
-        proc = subprocess.run(
+        proc = git_bounded.run(
             ["git", "config", "-f", ".gitmodules", "--get-regexp", GITMODULES_PATH_RE],
+            timeout=git_bounded.GIT_TIMEOUT_S,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            check=False,
             cwd=cwd,
         )
     except OSError:

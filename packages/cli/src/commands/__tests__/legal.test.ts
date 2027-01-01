@@ -1,5 +1,5 @@
 /**
- * PLAN-terms-acceptance C3: `rdc legal`. The Terms version comes from the shared manifest, the
+ * PLAN-terms-acceptance C3: `rdc legal terms`. The Terms version comes from the shared manifest, the
  * acceptance from the account server when logged in and from the config state when anonymous.
  */
 
@@ -49,12 +49,16 @@ vi.mock('../../services/telemetry/telemetry.js', () => ({
   telemetryService: { trackError: vi.fn(), shutdown: () => Promise.resolve() },
 }));
 
+import {
+  resetConsentLanguageForTests,
+  setConsentLanguage,
+} from '../../services/core/context-language.js';
 import { collectLegalInfo, registerLegalCommand, renderLegal } from '../legal.js';
 
 async function run(args: string[]): Promise<void> {
   const program = new Command().option('-o, --output <format>', 'format', 'table');
   registerLegalCommand(program);
-  await program.parseAsync(['node', 'rdc', 'legal', ...args]);
+  await program.parseAsync(['node', 'rdc', 'legal', 'terms', ...args]);
 }
 
 const realExit = process.exit;
@@ -68,9 +72,11 @@ beforeEach(() => {
   }) as typeof process.exit);
   m.tokenState.mockReturnValue({ kind: 'missing' });
   m.getCurrent.mockResolvedValue({ state: {} });
+  setConsentLanguage('en');
 });
 
 afterEach(() => {
+  resetConsentLanguageForTests();
   exitSpy.mockRestore();
 });
 
@@ -79,7 +85,18 @@ afterAll(() => {
   expect(process.exit).toBe(realExit);
 });
 
-describe('rdc legal --json', () => {
+/** The standing the account server answers for one account. */
+const STANDING = {
+  current: {
+    version: '2026-11-11',
+    sha256: 'c',
+    url: 'https://x.test/c.txt',
+    effective: '2026-11-11',
+  },
+  upcoming: null,
+};
+
+describe('rdc legal terms --json', () => {
   it('terms.version equals the manifest and accepted comes from state when anonymous', async () => {
     m.getCurrent.mockResolvedValue({
       state: {
@@ -104,6 +121,14 @@ describe('rdc legal --json', () => {
     expect(m.fetch).not.toHaveBeenCalled();
   });
 
+  it('lists a stored acceptance of a version the manifest does not declare', async () => {
+    const terms = { version: '2026-12-05', sha256: 'x', acceptedAt: '2026-12-06T10:00:00.000Z' };
+    m.getCurrent.mockResolvedValue({ state: { terms: { ...terms, method: 'cli-prompt' } } });
+    const info = await collectLegalInfo();
+    expect(info.accepted).toMatchObject({ version: '2026-12-05', source: 'config' });
+    expect(renderLegal(info)).toContain('2026-12-05');
+  });
+
   it('anonymous with nothing stored reports not accepted', async () => {
     expect((await collectLegalInfo()).accepted).toBeNull();
   });
@@ -111,6 +136,7 @@ describe('rdc legal --json', () => {
   it('logged in reads the acceptance from the account server', async () => {
     m.tokenState.mockReturnValue({ kind: 'ready', token: {}, serverUrl: 'x' });
     m.fetch.mockResolvedValue({
+      ...STANDING,
       accepted: {
         version: '2026-03-15',
         acceptedAt: '2026-11-11T09:00:00Z',
@@ -124,6 +150,28 @@ describe('rdc legal --json', () => {
       method: 'web-checkbox',
       source: 'account',
     });
+  });
+
+  it('logged in shows the version and the day that apply to this account, not the published dates', async () => {
+    m.tokenState.mockReturnValue({ kind: 'ready', token: {}, serverUrl: 'x' });
+    m.fetch.mockResolvedValue({
+      ...STANDING,
+      upcoming: {
+        version: '2099-01-01',
+        sha256: 'u',
+        url: 'https://x.test/u.txt',
+        effective: '2099-02-20',
+      },
+      accepted: null,
+    });
+    const info = await collectLegalInfo(new Date('2099-06-01T00:00:00Z'));
+    expect(info.terms).toEqual({
+      version: '2026-11-11',
+      sha256: 'c',
+      effective: '2026-11-11',
+      archiveUrl: 'https://x.test/c.txt',
+    });
+    expect(info.upcoming).toEqual({ version: '2099-01-01', effective: '2099-02-20' });
   });
 
   it('a server that cannot answer leaves the acceptance unknown, flagged unreachable', async () => {
@@ -171,7 +219,7 @@ describe('rdc legal --json', () => {
 
   it('a reachable server with no acceptance on record is plainly not accepted', async () => {
     m.tokenState.mockReturnValue({ kind: 'ready', token: {}, serverUrl: 'x' });
-    m.fetch.mockResolvedValue({ accepted: null });
+    m.fetch.mockResolvedValue({ ...STANDING, accepted: null });
     const info = await collectLegalInfo();
     expect(info.acceptedUnreachable).toBe(false);
     const out = renderLegal(info);
@@ -185,9 +233,27 @@ describe('the legal command, human-readable output', () => {
     const out = renderLegal(await collectLegalInfo());
     expect(out).toContain(LEGAL_ENTITY.legalName);
     expect(out).toContain(LEGAL_ENTITY.registryCode);
-    expect(out).toContain('rdc credits --licenses');
+    expect(out).toContain('rdc legal credits --licenses');
     expect(out).not.toMatch(/licensor/i);
     expect(out).toContain('commands.legal.notAccepted');
+  });
+
+  it.each([
+    [{ registryCode: undefined, vatNumber: undefined }, 'commands.legal.entityNoNumbers'],
+    [{ registryCode: undefined }, 'commands.legal.entityNoCode'],
+    [{ vatNumber: undefined }, 'commands.legal.entityNoVat'],
+  ])('a record without a number gets the sentence without it: %o', async (absent, key) => {
+    const info = await collectLegalInfo();
+    const out = renderLegal({ ...info, entity: { ...info.entity, ...absent } });
+    expect(out).toContain(key);
+  });
+
+  it('a document opens in the consent language, beside its English binding URL', async () => {
+    setConsentLanguage('de');
+    for (const doc of (await collectLegalInfo()).documents) {
+      expect(doc.url).toBe(doc.bindingUrl.replace('/en/', '/de/'));
+      expect(doc.bindingUrl).toContain('/en/');
+    }
   });
 
   it('every document has a page URL and an English binding URL', async () => {

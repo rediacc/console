@@ -1,0 +1,57 @@
+{
+  "command": "machine access set",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "bind-key",
+      "titleKey": "console.animations.cmd.machine-access-set.steps.bind-key.title",
+      "detailKey": "console.animations.cmd.machine-access-set.steps.bind-key.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": true
+    },
+    "sourceRanges": {
+      "from": "args",
+      "path": "ipv4"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-access-set.badge.bound",
+      "summaryKey": "console.animations.cmd.machine-access-set.end.succeeded",
+      "next": "machine access push {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-access-set.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-only edit: nothing reaches the machine, so no step events exist. The authorized_keys line changes only on `machine access push`.",
+    "No error_code on the ValidationErrors (unknown machine, unknown key, --clear-ranges with ranges)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/access.ts:34",
+      "packages/cli/src/commands/machine/access.ts:138",
+      "packages/cli/src/commands/machine/access.ts:145",
+      "packages/cli/src/services/config/config-access.ts:64"
+    ]
+  }
+}

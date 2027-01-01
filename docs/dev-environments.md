@@ -17,12 +17,12 @@ There is no global `server.json`, no mode env vars, no shared mutable state betw
 ```bash
 ./rdc.sh repo up app                  # default config 'rediacc' -> production
 ./rdc.sh --config dev repo up app     # 'dev' config -> local dev gateway
-./rdc.sh --config eu-bench repo list  # 'eu-bench' config -> bench-eu.rediacc.cloud (bench.rediacc.cloud until M4)
+./rdc.sh --config eu-bench repo list  # 'eu-bench' config -> bench-eu.rediacc.cloud
 ```
 
 Consequences by construction:
 
-- A dev-mode `subscription login` cannot poison production: it writes only `dev.json`.
+- A dev-mode `auth login` cannot poison production: it writes only `dev.json`.
 - Dev commands cannot touch production machines: the dev config has its own machine list.
 - "Where am I connected?" always has one answer: `rdc config current`.
 
@@ -60,7 +60,7 @@ Bare `./rdc.sh` behaves like an installed `rdc`: default config, real token, rea
 - `rdc config current` : active config name, file path, account server (with the
 winning source labeled: env / config / default), channel (same labeling), token state, remote-store status, and encryption mode.
 - The `rdc.sh` wrapper banner names the config it runs with.
-- `rdc subscription status` names the server it would use even when logged out.
+- `rdc auth status` names the server it would use even when logged out.
 
 ## Licensing across universes on a shared machine
 
@@ -81,7 +81,7 @@ Dev builds of renet are the one licence-enforcing build, with the production pub
 
 ## Remote config store and offline behavior
 
-A config enrolled in the account config store (`rdc config remote enable`) keeps a full local **read cache**, encrypted at rest with the same mechanism as any local config:
+A config enrolled in the account config store (`rdc vault enable`) keeps a full local **read cache**, encrypted at rest with the same mechanism as any local config:
 
 - Reads work with the account server down (cache is served with a staleness warning
 on stderr).

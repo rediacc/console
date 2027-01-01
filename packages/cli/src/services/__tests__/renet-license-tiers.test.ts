@@ -31,7 +31,8 @@ describe('renet licence tiers (generated contract)', () => {
     ['repository_resize', 'full'],
     ['repository_up', 'operate'],
     ['repository_down', 'none'],
-    ['backup_push', 'full'],
+    // A copy of the customer's own data never waits for a current license (PLAN-license-machines LM5).
+    ['backup_push', 'operate'],
     ['backup_list', 'none'],
   ])('pins %s at tier %s', (functionName, tier) => {
     expect(getRenetFunctionLicenseTier(functionName)).toBe(tier);
@@ -57,9 +58,15 @@ describe('renet licence tiers (generated contract)', () => {
         'repository_commit_meta',
         'repository_create',
         'repository_fork',
+        'repository_install',
       ]);
       const provisioning = createTier.filter(isRepoProvisioningFunction);
-      expect(provisioning).toEqual(['repository_commit', 'repository_create', 'repository_fork']);
+      expect(provisioning).toEqual([
+        'repository_commit',
+        'repository_create',
+        'repository_fork',
+        'repository_install',
+      ]);
     });
 
     it('subtracts the metadata-only create-tier verb', () => {
@@ -91,6 +98,7 @@ describe('renet licence tiers (generated contract)', () => {
         'datastore_expand',
         'datastore_fork',
         'datastore_resize',
+        'datastore_resize_named',
         'datastore_snapshot_create',
         'kube_apply',
         'kube_fork_dest_prep',
@@ -104,7 +112,7 @@ describe('renet licence tiers (generated contract)', () => {
         'kube_upgrade',
         'repository_autostart_disable',
       ];
-      expect(buildOut).toHaveLength(23);
+      expect(buildOut).toHaveLength(24);
       for (const name of buildOut) {
         expect(getRenetFunctionLicenseTier(name), name).toBe('none');
         expect(isRepoProvisioningFunction(name), name).toBe(false);

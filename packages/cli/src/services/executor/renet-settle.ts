@@ -1,3 +1,5 @@
+import { hasAppText, ownLines } from './app-output.js';
+import { codedAnswerIn } from './coded-answer.js';
 import type { JobOutputCollector } from './job-client.js';
 import { buildRenetExitError } from './renet-output.js';
 
@@ -18,17 +20,24 @@ export function settleRenetRun(input: {
   exitCode: number;
   stdout: string;
   stderr: string;
-  collector?: Pick<JobOutputCollector, 'stdout' | 'stderr'>;
+  collector?: Pick<JobOutputCollector, 'stdout' | 'stderr' | 'refusal'>;
   machineName?: string;
+  /** What is run: the words of an app are no refusal of the engine, and no sign of an old one. */
+  functionName?: string;
 }): { stdout: string; stderr: string; combined: string; error: string | undefined } {
-  const { exitCode, collector, machineName } = input;
+  const { exitCode, collector, machineName, functionName = '' } = input;
   const stdout = collector ? collector.stdout : input.stdout;
-  const stderr =
-    collector && exitCode !== 0 ? mergeEventsStderr(input.stderr, collector.stderr) : input.stderr;
+  const events = [collector?.refusal, collector?.stderr].filter(Boolean).join('\n');
+  const stderr = exitCode === 0 ? input.stderr : mergeEventsStderr(input.stderr, events);
+  const own = hasAppText(functionName) ? ownLines(stderr, functionName) : undefined;
   return {
     stdout,
     stderr,
     combined: stdout + stderr,
-    error: exitCode === 0 ? undefined : buildRenetExitError(exitCode, stderr, stdout, machineName),
+    error:
+      exitCode === 0
+        ? undefined
+        : (codedAnswerIn(own ?? stderr)?.message ??
+          buildRenetExitError(exitCode, stderr, stdout, machineName, own)),
   };
 }

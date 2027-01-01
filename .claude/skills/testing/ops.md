@@ -13,7 +13,7 @@ So the routing question is narrow: **did provisioning break, or did something on
 
 ## Running it locally
 
-`./rdc.sh ops up` (or `up --basic`) brings the fleet up; `ops status`, `ops down`. The build-first trap: ops fails before touching a VM if renet or the CLI is not built. See the `ops-vms` agent for the RAM/disk cost and which operations are agent-blocked.
+`./rdc.sh --config dev ops up` (or `up --basic`) brings the fleet up; `ops status`, `ops down`. The build-first trap: ops fails before touching a VM if renet or the CLI is not built. See the `ops-vms` agent for the RAM/disk cost and which operations are agent-blocked.
 
 ## Proof
 

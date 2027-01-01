@@ -115,6 +115,7 @@ async function runBackupRepair(
   assertHostedBackupAccount();
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
   const lineage = await resolveLineage(repoRef);
+  outputService.info(t('commands.backup.repair.starts', { name: repoKey }));
   const verdict = await runStoreVerify(lineage);
   const bad = [...new Set([...verdict.missing, ...verdict.corrupt])];
   const report: RepairReport = {
@@ -138,6 +139,7 @@ async function runBackupRepair(
   // What the machine must put back: every hash whose bad object is gone (deleted now or never there). A hash the server found good after all is left alone.
   const toUpload = [...new Set([...server.deleted, ...server.absent])];
   if (toUpload.length === 0) return { ...report, status: 'clean' };
+  outputService.info(t('commands.backup.repair.sends', { machine: machineName }));
   const record = await reuploadFromAnchor(repoKey, machineName, toUpload, options.debug);
   return {
     ...report,
@@ -149,9 +151,11 @@ async function runBackupRepair(
   };
 }
 
-/** Print the one document, then the warnings, and set the exit code: anything short of a complete repair fails. */
+/** Set the exit code, print the one document, then the warnings: anything short of a complete repair fails. */
 function renderReport(report: RepairReport): void {
   const format = getOutputFormat();
+  // Set before the print, so the JSON envelope of a failed repair says success:false.
+  if (report.status !== 'clean' && report.status !== 'repaired') setExitCode(1);
   outputService.print(report, format === 'table' ? 'json' : format);
   if (report.status === 'clean') return;
   if (report.status === 'dry-run') {
@@ -166,13 +170,13 @@ function renderReport(report: RepairReport): void {
       t('commands.backup.repair.affected', { snapshots: report.affectedSnapshots.join(', ') })
     );
   }
-  if (report.status !== 'repaired') setExitCode(1);
 }
 
 export function registerBackupRepair(backup: Command): void {
   backup
     .command('repair')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.repair.descriptionShort'))
     .description(t('commands.backup.repair.description'))
     .option('--dry-run', t('commands.backup.repair.optionDryRun'))
     .option('--debug', t('options.debug'))

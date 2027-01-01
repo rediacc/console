@@ -1,0 +1,69 @@
+---
+title: "Tinklas ir domenai"
+description: "Padarykite programą pasiekiamą internete su domenu, automatiniu TLS ir Traefik atvirkštiniu tarpiniu serveriu."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: lt
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: tinklas ir domenai](/assets/tutorials/tutorial-networking.cast)
+
+# Tinklas ir domenai
+
+Jūsų programa veikia, bet jos dar niekas nepasiekia. Šioje pamokoje gausite tikrą domeną, automatinį TLS per Let's Encrypt ir Traefik tarpinį serverį, kuris pats aptinka jūsų konteinerius. Jums reikia Cloudflare domeno ir API žetono.
+
+## Keturi žingsniai
+
+![Žetonas, konfigūravimas, siuntimas, diegimas](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Gaukite** Cloudflare API žetoną.
+2. **Sukonfigūruokite** infrastruktūrą su `rdc`.
+3. **Nusiųskite** ją į serverį.
+4. **Įdiekite** tarpinį serverį.
+
+## 1 žingsnis: Cloudflare API žetonas
+
+Cloudflare valdymo skydelyje eikite į **My Profile → API Tokens** ir sukurkite žetoną su **Zone DNS Edit** teise. Nukopijuokite žetono reikšmę. Ją matysite tik kartą.
+
+## 2 žingsnis: infrastruktūros konfigūravimas
+
+Nurodykite `rdc` savo viešąjį IP, bazinį domeną, sertifikatų el. paštą ir žetoną. `--cert-email` ir `--cf-dns-token` yra bendri visiems jūsų įrenginiams, todėl juos nustatote tik vieną kartą.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## 3 žingsnis: siuntimas į serverį
+
+<TutorialStep number={3} />
+
+Taip Cloudflare automatiškai sukuriami DNS įrašai, o serveryje paruošiama tarpinio serverio konfigūracija.
+
+## 4 žingsnis: tarpinio serverio diegimas
+
+Pats tarpinis serveris dar neveikia. Įdiekite jį iš įtaisytojo šablono `proxy` nedidelėje saugykloje pavadinimu `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Štai ir viskas. Traefik veikia. Jūsų programa pasiekiama adresu:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik kas 5 sekundes aptinka jūsų konteinerius. TLS sertifikatai automatiškai gaunami iš Let's Encrypt. Tarpinio serverio konfigūruoti rankiniu būdu nereikia.
+
+---
+
+Toliau: [Gamybinis režimas](/lt/docs/tutorial-production-mode).

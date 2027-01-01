@@ -1,0 +1,21 @@
+{
+  "title": "Pasirinkite serverį",
+  "explain": "Pasirinkite „Rediacc“ serverį, kuriame yra ši paskyra. Pavyzdys: įmonė, kuri „Rediacc“ prižiūri pati, įveda https://rediacc.example.com.",
+  "cloudHeading": "„Rediacc“ debesija",
+  "savedHeading": "Įrašyti serveriai",
+  "customHeading": "Kitas serveris",
+  "customLabel": "Serverio adresas",
+  "connect": "Prisijungti",
+  "checking": "Tikrinamas serveris…",
+  "remove": "Pašalinti",
+  "errEmpty": "Įveskite serverio adresą.",
+  "errInvalid": "Tai nėra tinkamas žiniatinklio adresas.",
+  "errInsecure": "Serveris turi naudoti https.",
+  "errUnreachable": "Nepavyko pasiekti serverio. Patikrinkite adresą ir tinklą.",
+  "errNotRediacc": "Šiuo adresu neatsakė joks „Rediacc“ serveris.",
+  "errApiVersion": "Šiame serveryje veikia versija, kurios programėlė nepalaiko. Atnaujinkite programėlę arba serverį.",
+  "offlineTitle": "Nėra ryšio",
+  "offlineBody": "Nepavyko įkelti serverio. Patikrinkite tinklą ir bandykite dar kartą.",
+  "retry": "Bandyti dar kartą",
+  "changeServer": "Pasirinkti kitą serverį"
+}

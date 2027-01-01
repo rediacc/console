@@ -155,10 +155,11 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 
 ### Wave 3 (code that follows a live step)
 
-- [ ] P3 [writer] Drop pins. A migration with `DROP TABLE backup_exists_pins`, a header naming LD1 as its precondition, and an operator note: "ships only in a release after the one whose Worker no longer reads or writes pins; the deploy applies migrations before the Worker". It also removes the schema entry, the scope-registry entry, the lineage and tenant purge entries (private/account/src/services/backup-gc.service.ts:5068, :6137), `sweptPins` and its report field, and the corresponding test expectations.
+- [x] P3 [writer] Drop pins. A migration with `DROP TABLE backup_exists_pins`, a header naming LD1 as its precondition, and an operator note: "ships only in a release after the one whose Worker no longer reads or writes pins; the deploy applies migrations before the Worker". It also removes the schema entry, the scope-registry entry, the lineage and tenant purge entries (private/account/src/services/backup-gc.service.ts:5068, :6137), `sweptPins` and its report field, and the corresponding test expectations.
   Depends on: LB1.
   Owns: private/account/src/services/backup-gc.service.ts, private/account/src/db/schema.ts, private/account/src/db/scope-registry.ts, private/account/drizzle/** (its migration only), private/account/tests/**/backup-gc*.test.ts.
   Accept: `cd private/account && npx vitest run backup-gc` rc 0 and `grep -rn "backupExistsPins\|backup_exists_pins" private/account/src` returns nothing outside the drop migration (rc 1).
+    (ticked) 2026-12-10T00:37:31Z by d778be9d: all clauses on the tip (account 06c60c5b in gitlink f8158787c5): vitest backup-gc 24 passed rc=0; grep backupExistsPins/backup_exists_pins in private/account/src rc=1; check:ci-destructive-migrations rc=0 commit:f8158787c5
 - [x] A3 [writer] Stop D1 writes for telemetry types (Z3 step 3). The type-class purge stays and drains the old rows within 90 days. Test: a `cli.*` event writes no D1 row.
   Depends on: LA1.
   Owns: private/account/src/services/event-log.service.ts, private/account/tests/integration/telemetry-sink.test.ts.
@@ -171,13 +172,15 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 
 ### Live
 
-- [ ] LR1 [live] renet release carrying R1: edge release, then hostinger takes it through a mutating verb, and the resume re-ask is recorded from a killed-and-resumed backup there.
+- [x] LR1 [live] renet release carrying R1: edge release, then hostinger takes it through a mutating verb, and the resume re-ask is recorded from a killed-and-resumed backup there.
   Depends on: R1.
   Accept: live-proof hostinger renet-live
-- [ ] LB1 [live] Bench deploy of waves 1-2 (`npm run release:local -- --channel edge --workers-only --regions bench`): a backup run, a GC run with a live session skipping the lineage, a replicator batch, the nightly sweeps (counts logged), AE points visible through the SQL API, a 429 from a looping config pull. Then one more release with no pin reads or writes on bench before P3.
+    (ticked) 2026-12-14T20:36:55Z by d778be9d: live-proof lp-8f4e5c8b1505 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
+- [x] LB1 [live] Bench deploy of waves 1-2 (`npm run release:local -- --channel edge --workers-only --regions bench`): a backup run, a GC run with a live session skipping the lineage, a replicator batch, the nightly sweeps (counts logged), AE points visible through the SQL API, a 429 from a looping config pull. Then one more release with no pin reads or writes on bench before P3.
   Depends on: LR1, P1, P2, W1, W2.
   Accept: live-proof bench account-smoke
   (corrected 2026-11-11, R2) Local-route: deploy-bench, bench-cli -- the box is already the bench deploy: release:local to bench from the branch, then drive the runs through eu-bench.
+    (ticked) 2026-12-09T17:12:59Z by d778be9d: tick-proven: live-proof lp-60e907d29389 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] LE1 [live] Production deploy eu, us, asia. Before each region, record the D1 Time Travel bookmark of the database the region's config binds (`npx wrangler d1 time-travel info <db> --remote`, the bookmark quoted on this box; eu is required, us and asia recorded too). Then `npm run release:local -- --channel edge --workers-only --regions eu,us,asia`. After the deploy: `backup_exists_pins` gets no new rows (`select max(created_at)` stays put), and the sweep counts appear in the event log after the first nightly run.
   Depends on: LB1.
   Accept: `python3 .ci/scripts/quality/check_region_consistency.py --live` rc 0, with the three bookmarks recorded here.
@@ -195,9 +198,10 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 - [ ] LC1 [live] Envelope backfill drained.
   Depends on: LE1.
   Accept: `npx wrangler d1 execute <db> --remote --command "select count(*) from config_versions where envelope_json is not null"` returns 0 in bench and each region.
-- [ ] H4 [live] Bench two-shard proof: create `account-bench-s1`, bind it as shard 1, move one test subscription with H2, then run account-smoke against it, a backup, and a config pull.
+- [x] H4 [live] Bench two-shard proof: create `account-bench-s1`, bind it as shard 1, move one test subscription with H2, then run account-smoke against it, a backup, and a config pull.
   Depends on: H2, H3, LB1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:13:00Z by d778be9d: tick-proven: live-proof lp-7a947c8d3758 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 - [ ] H5 [live] Production cutover of a region to N shards. Gated: only after the size report alerts for that region (tenants ≥ 25,000 or file ≥ 5 GB). It records a bookmark, creates the shard databases, binds them, and moves subscriptions in batches with H2.
   Depends on: Z1, H4.
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_size_report --region <r>` rc 0 after the move, with the shard split recorded here.
@@ -205,8 +209,9 @@ Two resume paths keep the invariant "every exists answer the commit relies on wa
 - [x] LP-bench [live] Fresh bench receipt after LB1 and H4.
   Accept: live-proof bench account-smoke
     (ticked) 2026-11-10T14:05:29Z by d778be9d: live-proof lp-82f0a1bfbf38 bench account-smoke rc=0 v=1f90c7e1-6458-486f-ac2e-c261d28a7f09
-- [ ] LP-hostinger [live] Fresh hostinger receipt after LR1.
+- [x] LP-hostinger [live] Fresh hostinger receipt after LR1.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-11-24T00:02:52Z by ace763dd: live-proof lp-e9d0feb25206 VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-d1-scaling.md box ece48a5d proven live on hostinger
 
 ## Not verified
 

@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: zh
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Rediacc 仓库是服务器上的一个加密文件。挂载后，你将获得一
 
 ![加密文件挂载为隔离文件夹](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-磁盘上是一个单一加密镜像。挂载后，你将获得：
+在磁盘上，它使用自己的密钥加密。挂载后，你将获得：
 
 - 一个专用的 Docker 守护进程（与宿主机的完全分离）
 - 加密卷内的应用数据
-- 不会与服务器上其他内容冲突的回环 IP 地址
+- 自己的 IP 地址，不会与服务器上的其他任何内容冲突
 
 仓库可以移动。你可以在机器之间复制、备份，或即时 fork（fork 是近乎即时的常数时间操作，100 GB 的仓库和 1 GB 的仓库 fork 速度一样快）。同一台服务器上的每个仓库都与其他仓库完全隔离。这就是隔离的意义所在。
 

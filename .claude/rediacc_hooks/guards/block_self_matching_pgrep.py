@@ -25,6 +25,9 @@ is stated rather than asserted: the differential is what pins it, and it compare
 import re
 
 from rediacc_hooks import hookio, shellscan
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_self_matching_pgrep", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 14
@@ -112,6 +115,19 @@ A one-shot listing (`pgrep -af X`, `pgrep -cf X`) is not refused, but it
 shows this shell too.
 """
 
+# 2026-11-29: a writer followed the bracket advice above and was refused again, because the command also carried the unbracketed text (`iperf3 -c ...` launched in the same command). The verdict was right, the message was not: it recommended what the writer had already done. This note is added when the pattern already holds a bracket class.
+BRACKETED_NOTE = """
+THIS PATTERN IS ALREADY BRACKETED, and the bracket is not what is refused. The
+same command carries text the pattern matches elsewhere:
+
+  matched text: %s
+
+The Bash wrapper's command line holds that text too. Bracket it where it
+appears as well, build it from parts, or move it into a script file, so the only
+literal left in this command is the bracketed one. A pattern that matches no
+other part of the command is admitted.
+"""
+
 # `pgrep`/`pkill` options that take a VALUE, so the next word (or the rest of the cluster) is that value and not the pattern.
 VALUE_SHORT = frozenset("dgGPstuUF")
 VALUE_LONG = frozenset(
@@ -134,84 +150,6 @@ VALUE_LONG = frozenset(
 )
 # A pkill signal option: `-9`, `-KILL`, `-SIGTERM`, `-HUP`. Read as a signal, never as a cluster of short options (`-HUP` would otherwise read as `-U` taking `P` as its value).
 SIGNAL_ARG = re.compile(r"^-([0-9]+|SIG[A-Z0-9+-]+|[A-Z]{2,}[0-9]*)$")
-
-EDGE_CASES = [
-    ("the self-matching loop", "until pgrep -f wl_wait.py; do sleep 5; done"),
-    ("the same with a negation", "while ! pgrep -f test-suite.sh; do sleep 5; done"),
-    ("a quoted pattern", "until pgrep -f 'test-suite.sh' >/dev/null; do sleep 5; done"),
-    ("a double-quoted pattern", 'until pgrep -f "test-suite.sh"; do sleep 5; done'),
-    # The documented remedy, which must pass BY CONSTRUCTION.
-    (
-        "the bracket-class remedy",
-        "until ! pgrep -f '[t]est-suite.sh' >/dev/null; do sleep 5; done",
-    ),
-    # SCOPE: loops only.
-    ("a one-shot diagnostic is not blocked", "pgrep -cf wl_wait"),
-    # The 2026-08-28 anchoring, in the sentence that found it.
-    (
-        "prose naming the trap is not the trap",
-        "echo 'TRAPS.md explains why until pgrep -xf never exits'",
-    ),
-    # An unparseable regex is not a verdict: allow what cannot be judged.
-    ("an unparseable pattern", "until pgrep -f '[' ; do sleep 5; done"),
-    ("a flag cluster with f in it", "until pgrep -af wl_wait.py; do sleep 5; done"),
-    ("a loop with no pgrep at all", "until [ -s out.txt ]; do sleep 5; done"),
-    # 2026-09-24, #165e1017: a one-shot bracketed pgrep after a correct loop, its literal text elsewhere in the command.
-    (
-        "a one-shot pgrep after a correct loop is not judged",
-        (
-            "until ! pgrep -f '[r]x -n auto' >/dev/null; do sleep 10; done; "
-            "setsid --wait uv-tools/bin/pytest -q t.py; pgrep -af '[u]v-tools/bin/pytest'"
-        ),
-    ),
-    (
-        "a loop in a heredoc body is text",
-        "cat <<'EOF' > w.sh\nuntil pgrep -f wl_wait.py; do sleep 5; done\nEOF",
-    ),
-    (
-        "a self-matching loop after a heredoc still fires",
-        "cat <<EOF\nx\nEOF\nuntil pgrep -f wl_wait.py; do sleep 5; done",
-    ),
-    # 2026-09-24, #23430673: the two incidents, verbatim.
-    (
-        "a self-matching pgrep whose status is used",
-        'pgrep -f "lead_run.py 10" >/dev/null && echo running',
-    ),
-    (
-        "a self-matching pkill kills its own shell",
-        'pkill -f "pytest -q -n 8 rediacc_hooks/tests" ; echo done',
-    ),
-    # The remedy the message gives, which must pass BY CONSTRUCTION.
-    (
-        "the bracket remedy for a status probe",
-        "pgrep -f '[l]ead_run.py 10' >/dev/null && echo running",
-    ),
-    ("the bracket remedy for pkill", "pkill -f '[p]ytest -q -n 8 rediacc_hooks/tests'"),
-    ("an if on a self-matching pgrep", "if pgrep -f wl_wait.py >/dev/null; then echo up; fi"),
-    ("a negated status", "! pgrep -f wl_wait.py >/dev/null || echo gone"),
-    ("the status read through $?", "pgrep -f wl_wait.py >/dev/null; echo $?"),
-    ("pids fed to kill by substitution", "kill $(pgrep -f wl_wait.py)"),
-    ("pids fed to kill through xargs", "pgrep -f wl_wait.py | xargs kill"),
-    ("options before -f", "pgrep -u developer -f wl_wait.py && echo up"),
-    ("a pkill signal before -f", "pkill -9 -f wl_wait.py"),
-    ("a named pkill signal before -f", "pkill -HUP -f wl_wait.py"),
-    ("pkill inside a shell wrapper", "bash -c 'pkill -f wl_wait.py'"),
-    ("--full is -f", "pkill --full wl_wait.py"),
-    # Not refused: no -f matches the process NAME, never a command line.
-    ("pkill without -f", "pkill wl_wait"),
-    ("pgrep without -f, status used", "pgrep wl_wait >/dev/null && echo up"),
-    # Not refused: a listing's result is not used.
-    ("a one-shot listing", "pgrep -af wl_wait.py"),
-    # Not refused: a mention is not a run.
-    ("pkill named in prose", "echo 'never pkill -f wl_wait.py here'"),
-    ("pkill in a commit message", 'git commit -m "docs: pkill -f wl_wait.py kills its shell" -- a'),
-    ("pkill in a heredoc body is text", "cat <<'EOF' > n.md\npkill -f wl_wait.py\nEOF"),
-    # Not refused: the pattern cannot match the command that carries it.
-    ("an anchored pattern", "pkill -f '^python3 lead_run'"),
-    # #503f0ba8: a command `npx` or `find -exec` LAUNCHES is judged as a run of its own.
-    ("a pkill -f launched by find -exec", r"find . -maxdepth 0 -exec pkill -f sleep \;"),
-    ("prose naming a launched pkill", "echo find . -maxdepth 0 -exec pkill -f sleep"),
-]
 
 
 def _matches(pattern, text):
@@ -290,6 +228,11 @@ def _full_pattern(base, argv):
     return full, (argv[k] if k < len(argv) else "")
 
 
+def _has_bracket_class(pat):
+    """True when PAT holds a bracket class with a member before its first `]` (the old regex test, without an unanchored regex constant); an empty `[]` holds none, and `[]]` is a class whose only member is a literal `]`, which is not the `[x]` trick of a class that keeps the text from matching itself."""
+    return any(pat.find("]", i + 1) > i + 1 for i, c in enumerate(pat) if c == "[")
+
+
 def _judge_used(ev, cmd):
     """The 2026-09-24 widening: a self-matching `pgrep -f` whose result is USED, and every self-matching `pkill -f`. See SCOPE in the module docstring."""
     # A pkill that `find -exec` or `npx -c` starts still kills the shell whose command line names its pattern (#503f0ba8), so the walk is `shellscan.every_run`.
@@ -311,6 +254,11 @@ def _judge_used(ev, cmd):
             use = "its pids feed a kill, which would kill that shell"
         else:
             use = "its exit status is used, so it always reads as found"
-        ev.warn_raw(USED_MESSAGE % (base, use, pat, base))
+        note = ""
+        if _has_bracket_class(pat):
+            found = re.search(pat, cmd)
+            if found:
+                note = BRACKETED_NOTE % found.group(0)
+        ev.warn_raw(USED_MESSAGE % (base, use, pat, base) + note)
         return hookio.DENY
     return hookio.ALLOW

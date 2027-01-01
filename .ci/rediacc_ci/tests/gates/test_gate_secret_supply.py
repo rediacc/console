@@ -27,6 +27,7 @@ CONFIGS = (
     ".ci/config/secret-supply.json",
     ".ci/config/env-manifest.json",
     ".ci/config/bws-secret-map.json",
+    ".ci/config/bao-secret-map.json",
 )
 
 
@@ -218,3 +219,20 @@ def test_deleting_the_spec_refuses_rather_than_passing(gate):
         gate.assert_exit(1, result, "a missing spec refuses")
         gate.assert_contains(result.combined, "does not exist", "says which file is gone")
     gate.log_pass("the file cannot be deleted to make every finding disappear at once")
+
+
+def test_a_name_openbao_alone_holds_counts_as_held(gate):
+    gate.log_test("a profile may bind a name that OpenBao alone holds, and only such a name")
+    name = "ANTHROPIC_API_KEY_PRODUCTION"
+    with harness.temp_dir() as tmp:
+        root = _mirror(tmp)
+        gate.assert_exit(0, _run(root), "the untouched copy binds it and is green")
+        _edit(
+            root,
+            ".ci/config/bao-secret-map.json",
+            lambda o: o["classes"]["openbao_only"].remove(name),
+        )
+        result = _run(root)
+        gate.assert_exit(1, result, "without its place in the OpenBao list it is held by nobody")
+        gate.assert_contains(result.combined, "UNRESOLVED SPEC deploy-proxy: %s" % name, "named")
+    gate.log_pass("an OpenBao-only name resolves by its own list, and by nothing else")

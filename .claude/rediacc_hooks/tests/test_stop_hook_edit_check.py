@@ -237,3 +237,35 @@ def test_a_test_suite_beside_the_hooks_is_not_smoke_imported(stop_copy):
     suite = stop_copy / "test-p26-suite.py"
     suite.write_text("print('case one   want=allowed got=allowed ok')\n" + PLANT, encoding="utf-8")
     assert drive(edit(suite)) == (0, "", "")
+
+
+# ---- a helper the guard suites import is loaded the way they load it ---------------------------
+#
+# `guards/test-*.py` run by path, so `guards/` is on their `sys.path` and a helper of theirs may `import _hookpath`. The smoke test imported it as a package module without that directory and reported `_review_file_suite.py`, unchanged in that line, as no longer loading (2026-12-22).
+
+SUITE_HELPER = "import _hookpath  # noqa: F401\n\nVALUE = 1\n"
+
+
+def test_a_suite_helper_that_imports_hookpath_is_silent(claude_copy):
+    helper = claude_copy / "rediacc_hooks" / "guards" / "_planted_suite.py"
+    helper.write_text(SUITE_HELPER, encoding="utf-8")
+    assert drive(edit(helper)) == (0, "", "")
+
+
+def test_a_broken_suite_helper_is_still_reported(claude_copy):
+    helper = claude_copy / "rediacc_hooks" / "guards" / "_planted_suite.py"
+    helper.write_text(SUITE_HELPER + "raise RuntimeError('helper plant')\n", encoding="utf-8")
+    text = context_of(drive(edit(helper))[1])
+    assert "helper plant" in text, text
+
+
+def test_a_helper_a_guard_imports_is_judged_without_the_suites_path(claude_copy):
+    """CONTROL: the dispatcher has no `guards/` on its path, so a helper a guard imports must load without it."""
+    guards_dir = claude_copy / "rediacc_hooks" / "guards"
+    helper = guards_dir / "_planted_suite.py"
+    helper.write_text(SUITE_HELPER, encoding="utf-8")
+    (guards_dir / "block_planted.py").write_text(
+        "from rediacc_hooks.guards import (\n    _planted_suite,\n)\n", encoding="utf-8"
+    )
+    text = context_of(drive(edit(helper))[1])
+    assert "_hookpath" in text, text

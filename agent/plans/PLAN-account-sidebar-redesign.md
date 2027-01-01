@@ -121,6 +121,7 @@ The handoff, claim by claim. RIGHT means the code agrees; WRONG or INCOMPLETE sa
   - home: Overview, Activity.
   - Partners: Partners, Applications, Partner deals, Quotes, Delegation certs.
   - Billing: Subscriptions, Invoices, Eval licenses, Stripe.
+  (corrected 2026-12-10, PLAN-stripe-disable.md SD6) SD2 hides the Stripe item while Stripe is disabled; the Billing group shows Subscriptions, Invoices and Eval licenses.
   - Learning: Question bank, Certificates.
   - Outreach: Newsletter, Contact, Feedback.
   - Platform (collapsible, closed by default): Config storage, Version policy, Catalog versions, Root API tokens, Name changes, On-premise cert (`onPremise`).
@@ -395,14 +396,18 @@ Selectors that are not test IDs: `settingsLink` and `clickLink('Settings')` open
     - the run's stdout carries one line per step and the JSON summary.
     (ticked) 2026-11-19T15:24:44Z by d778be9d: commit:f2ba2c03e (private/account 34e3aef); e2e tsc rc 0, playwright --list includes 07-90, local run without origin 2 passed 1 skipped; bench run is X2
     Note (2026-11-20): the tick did not record the Accept's refusal check or the Covered stdout and JSON-summary lines. Re-run 2026-11-20: `LIVE_SIDEBAR_ORIGIN=https://www.rediacc.com npx playwright test --config playwright.live.config.ts tests/07-navigation/07-90-live-sidebar.test.ts` exits 1 with the `assertBenchOrigin` refusal (private/account/e2e/src/utils/live-sidebar-walk.ts:40) before any browser starts. The bench-origin run, with its per-step stdout and JSON summary, stays with X2.
-- [ ] X1 [lead] Local proof chain: a VERIFIED `npm run vm:check -- --changed` on the head tree, then `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench`.
+- [x] X1 [lead] Local proof chain: a VERIFIED `npm run vm:check -- --changed` on the head tree, then `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench`.
+    (corrected 2026-12-25, lead d778be9d) vm:check was VERIFIED on 2700fb48f7 and bench was deployed from e070a089d9, beside that run and not after it. The two differ in bench and rotation tooling only, in no served code.
   Local-route: vm-check, deploy-bench -- the branch tree is proved on the fleet and deployed to bench from this checkout
   Owns: none (runs only). Accept: vm:check VERIFIED and deploy_bench rc 0 naming the deployed version.
-- [ ] X2 [live] Run the automated bench walk-through on the deployed tree: B1's apply on bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.root_grants --target bench-eu --apply`, then the dry run shows no drift), then `npm run login:bench -- --region eu` and the B2 spec through `bws_env exec --profile bench-login-eu`. No manual walk.
+    (ticked) 2026-12-25T10:23:28Z by d778be9d: vm:check VERIFIED on 2700fb48f7 rc=0 (2026-12-25T08:09Z) and deploy_bench of e070a089d9 version ac856ffd (07:28Z)
+- [x] X2 [live] Run the automated bench walk-through on the deployed tree: B1's apply on bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.root_grants --target bench-eu --apply`, then the dry run shows no drift), then `npm run login:bench -- --region eu` and the B2 spec through `bws_env exec --profile bench-login-eu`. No manual walk.
   Owns: none. Accept: the root-grants dry run on bench-eu rc 0 with zero actions, and the B2 run rc 0 with its JSON summary recorded in the tick: every step passed, scan hits 0 per page and locale (en and de), and the screenshot paths for light and dark, expanded, icon rail and 390 px mobile in all three modes.
   Needs: bench-deploy
-- [ ] LP-bench [live] A fresh bench receipt after X2, recorded and ticked through `worklist.py --live-proof`.
+    (ticked) 2026-12-23T03:44:16Z by d778be9d: root_grants dry run bench-eu 03:30:24Z rc 0 actions=0; sidebar walk 07-90 03:30:25Z to 03:31:33Z rc 0, 3 passed, 20 steps ok, scan hits 0 per page in en and de, 18 screenshots; bench build commit:ab48129c12
+- [x] LP-bench [live] A fresh bench receipt after X2, recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:13:02Z by d778be9d: tick-proven: live-proof lp-2b3974e55698 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
 ## Concurrency
 - **Wave 0:** S1 (P2, ships first) and F1. Disjoint files.

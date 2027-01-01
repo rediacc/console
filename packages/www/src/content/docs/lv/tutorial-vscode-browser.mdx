@@ -1,0 +1,61 @@
+---
+title: "VS Code pārlūkā"
+description: "Atveriet pilnu VS Code jebkurā repozitorijā no jebkura pārlūka bez lokālas instalēšanas un redziet, kā kodola smilškaste neļauj tam iziet ārpus repozitorija."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: lv
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: VS Code pārlūkā](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code pārlūkā
+
+Vai redaktors jums patīk labāk nekā terminālis? Ar vienu komandu jūsu repozitorija smilškastē sāk darboties pilns VS Code, kas pieejams no jebkura pārlūka: Linux, macOS, Windows, pat planšetdatorā. Lokāli nekas nav jāinstalē.
+
+## Kā tas darbojas
+
+![Redaktors atrodas smilškastē](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Redaktors nedarbojas jūsu klēpjdatorā. Tas darbojas serverī **repozitorija smilškastē**, un jūsu pārlūks tam piekļūst, izmantojot SSH tuneli. Failu koks, iebūvētais terminālis un viss, ko no tā palaižat, redz tieši to, ko redz repozitorijs, un neko vairāk.
+
+## 1. solis: savienošanās
+
+<TutorialStep number={1} />
+
+Pirmajā savienošanās reizē ierīcē tiek instalēts atvērtā pirmkoda redaktora serveris (ar kontrolsummas pārbaudi, koplietots tikai lasāmā režīmā). Pēc tam, savienojoties atkal, tiek izmantots jau strādājošais serveris.
+
+Pārvaldiet to jebkurā laikā:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## 2. solis: darbs pārlūkā
+
+Veidojiet mapes un failus, rediģējiet, saglabājiet. Viss nonāk tieši repozitorijā. Darbojas arī iebūvētais terminālis, un tas ievēro to pašu smilškasti kā `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## 3. solis: sienas ir īstas
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Aizliegumus nosaka kodols, nevis konfigurācija. Viss, kas darbojas smilškastē (redaktori, termināļi, būvēšanas rīki, MI aģenti), beidzas pie repozitorija sienām.
+
+> **Lokāls VS Code?** `rdc vscode connect my-app` (bez `--browser`) atver to pašu repozitoriju jūsu instalētajā VS Code, izmantojot Remote-SSH.
+
+---
+
+Tālāk: [Repozitorija atzarošana](/lv/docs/tutorial-forking).

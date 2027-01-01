@@ -1,0 +1,69 @@
+---
+title: "Netwerken en domeinen"
+description: "Maak uw app bereikbaar op het internet met een domein, automatische TLS en een Traefik-reverse-proxy."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: nl
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Netwerken en domeinen](/assets/tutorials/tutorial-networking.cast)
+
+# Netwerken en domeinen
+
+Uw app draait, maar niemand kan er nog bij. Met deze tutorial krijgt u een echt domein, automatische TLS via Let's Encrypt en een Traefik-proxy die uw containers zelf ontdekt. U heeft een domein bij Cloudflare en een API-token nodig.
+
+## Vier stappen
+
+![Token, configureren, pushen, deployen](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Haal** uw API-token van Cloudflare op.
+2. **Configureer** de infrastructuur in `rdc`.
+3. **Push** die naar uw server.
+4. **Deploy** de proxy.
+
+## Stap 1: API-token van Cloudflare
+
+Ga in uw Cloudflare-dashboard naar **My Profile → API Tokens** en maak een token met de machtiging **Zone DNS Edit**. Kopieer de waarde van het token. U ziet die maar één keer.
+
+## Stap 2: Configureer de infrastructuur
+
+Geef `rdc` uw openbare IP-adres, basisdomein, e-mailadres voor certificaten en het token. `--cert-email` en `--cf-dns-token` worden door al uw machines gedeeld, dus u stelt ze maar één keer in.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Stap 3: Push naar de server
+
+<TutorialStep number={3} />
+
+Dit maakt de DNS-records bij Cloudflare automatisch aan en bereidt de proxyconfiguratie op uw server voor.
+
+## Stap 4: Deploy de proxy
+
+De proxy zelf draait nog niet. Deploy die vanuit het ingebouwde sjabloon `proxy`, in een kleine repository met de naam `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Dat was het. Traefik draait nu. Uw app is bereikbaar op:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik ontdekt uw containers elke 5 seconden. TLS-certificaten komen automatisch van Let's Encrypt. U hoeft de proxy niet handmatig te configureren.
+
+---
+
+Volgende: [Productiemodus](/nl/docs/tutorial-production-mode).

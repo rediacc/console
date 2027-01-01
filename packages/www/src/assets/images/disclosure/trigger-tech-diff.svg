@@ -7,8 +7,8 @@
     <line x1="17" y1="50" x2="38" y2="50"/>
   </g>
   <!-- Right panel: the Rediacc way, drawn in the accent -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <rect x="66" y="10" width="46" height="60" rx="7" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <rect x="66" y="10" width="46" height="60" rx="7" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <line x1="75" y1="26" x2="103" y2="26"/>
     <line x1="75" y1="38" x2="95" y2="38"/>
     <path d="M75 50 L80 55 L90 43"/>

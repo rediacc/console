@@ -33,12 +33,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GATES } from '../ci-runner/manifest';
-import {
-  baselineAdditions,
-  renderRefusal,
-  writeBaselineVerdict,
-} from '../lib/shrink-only-baseline';
-import { refused } from '../lib/controls';
+import { refused, verdictRc } from '../lib/controls';
+import { shrinkOnlyRefusal } from '../lib/gate-shapes';
+import { baselineAdditions } from '../lib/shrink-only-baseline';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASELINE = path.join(ROOT, 'scripts/data/package-key-budget-baseline.json');
@@ -88,12 +85,11 @@ const selftest = (): number => {
   ];
   const bad = cases.filter((c) => !c.ok);
   for (const c of cases) console.log(`  ${c.ok ? 'ok  ' : 'FAIL'} ${c.name}`);
-  if (bad.length > 0) {
-    console.error(`✗ selftest: ${bad.length} control(s) failed`);
-    return 1;
-  }
-  console.log(`✓ selftest: ${cases.length} controls passed`);
-  return 0;
+  return verdictRc(
+    bad.length,
+    `✗ selftest: ${bad.length} control(s) failed`,
+    `✓ selftest: ${cases.length} controls passed`
+  );
 };
 
 const main = (): number => {
@@ -130,22 +126,12 @@ const main = (): number => {
     return 0;
   }
 
-  const additions = baselineAdditions(previous, current);
-  const verdict = writeBaselineVerdict({
+  const refusal = shrinkOnlyRefusal(previous, current, {
+    baselineLabel: 'scripts/data/package-key-budget-baseline.json',
+    noun: 'hand-written package.json script key',
     baselineExists: fs.existsSync(BASELINE),
-    firstSeedFlag: false,
-    additions,
   });
-  if (verdict) {
-    return refused(
-      renderRefusal(verdict, {
-        baselineLabel: 'scripts/data/package-key-budget-baseline.json',
-        noun: 'hand-written package.json script key',
-        previousCount: previous.length,
-        newCount: current.length,
-      })
-    );
-  }
+  if (refusal) return refused(refusal);
 
   const retired = previous.filter((k) => !current.includes(k));
   console.log(

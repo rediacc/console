@@ -1,4 +1,4 @@
-"""Background shell hygiene through the real Stop hook on the one-plan-per-PR loop (wl_bgsweep.findings, the `bg-orphan` key).
+"""Background shell hygiene through the real Stop hook on the PR loop (wl_bgsweep.findings, the `bg-orphan` key).
 
 2026-10-24: twelve declared `until [ -s <task output> ]; do sleep 15; done` waiters a sub-agent armed lived for hours while every stop printed "Stood down: bg-orphan x158". Two defects: `wl_bgsweep.bookkept` excused every declared shell, and the PR_LOOP stand-down parked the check. Each case here spawns a REAL process tree under a holder pid the hook is pointed at (`WORKLIST_HARNESS_PID`), with the inner shell's stdout on a `tasks/<id>.output` the event declares, exactly the shape the harness gives a background Bash call.
 
@@ -111,6 +111,9 @@ def test_a_declared_wait_loop_blocks_on_the_pr_loop_and_names_its_kill(wl):
 
 def test_the_message_names_pid_age_command_and_kill(wl):
     loop_world(wl)
+    # A round inside the hour keeps `writers-now-due` (kept by PR_LOOP, and ahead of bg-orphan on the ladder) silent, so the block quotes bg-orphan in full.
+    wn = wlfix.import_wl("wl_writersnow")
+    wn.append_round(wl.proj, wlfix.ME, "/tmp/s.md", wn.C.utcnow())
     tgt = _target(wl)
     tree = Tree(wl, POLL % (tgt, tgt), "bpoll002")
     try:

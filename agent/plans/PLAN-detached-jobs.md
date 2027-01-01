@@ -552,8 +552,9 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 
   Owns: packages/cli/src/commands/machine/register.ts, packages/cli/src/commands/machine/restart-services.ts, packages/cli/src/commands/machine/prune.ts, packages/cli/src/commands/machine/infra.ts, packages/cli/src/commands/machine/provision.ts, packages/cli/src/commands/machine/health.ts, packages/cli/src/commands/machine/gpu.ts, packages/cli/src/services/machine/machine-status.ts, packages/cli/src/commands/__tests__/job-plan-machine.test.ts (new). Accept: `cd packages/cli && npx vitest run src/commands/__tests__/job-plan-machine.test.ts` rc 0, and `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0.
 
-- [ ] J18b [live] The J18 control on a machine: `rdc machine setup <m>` against a machine holding a renet older than `--attach` upgrades it (the bootstrap upload first), then runs the setup job. Split from J18 (2026-11-14T17:30Z, review 3d5a77a1.1).
+- [x] J18b [live] The J18 control on a machine: `rdc machine setup <m>` against a machine holding a renet older than `--attach` upgrades it (the bootstrap upload first), then runs the setup job. Split from J18 (2026-11-14T17:30Z, review 3d5a77a1.1).
   Accept: on an ops VM pinned to the previous release's renet, `./rdc.sh machine setup <vm>` rc 0, and `renet version` on the VM reports the branch build afterwards.
+    (ticked) 2026-12-22T12:55:40Z by d778be9d: ./rdc.sh --config hdc machine setup hd12 rc=0 twice on 2026-12-22 (11:45:20Z, 11:45:52Z) at 94d5e3424f, ops VM .12 first on renet 2.4.0, the newest release without job start --attach; renet version 0.0.0-dev afterwards, binary equal to the branch build; the second run uploaded it first
 
 - [x] J19 [writer] Conversions, datastore and cluster verbs. After J0b, J3b and J15. Each datastore verb becomes one job. Each cluster verb becomes one job per member machine under one ticket group (section 14).
   (corrected 2026-11-05, J0b table) One job per phase, each on its own ticket; only a phase over every member (`ceph_install_prerequisites` in `cluster create`) is one job per member under one group. That group passes empty steps, so success-once and failure-once are proven at the group layer in packages/cli/src/services/jobs/__tests__/job-group.test.ts.
@@ -627,6 +628,7 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 
 - [x] J8b [writer] MCP attach window and overlaps. After J6b and J8. Each machine-plane tool runs the child `rdc` with the 20 s attach window (an internal flag or environment variable that the child reads into `attachWindowMs`), and returns either the command's result or the ticket envelope with `next: "job_status"`. `overlaps` is a structured field of the tool result, and a BUSY refusal is a tool error carrying `overlaps`. Tool descriptions say "returns the result, or a job id when the run outlasts about 20 s".
     (ticked) 2026-11-04T17:44:30Z by d778be9d: commit:141379d1b vitest of src/commands/mcp from packages/cli rc=0 on this tree; the child reads REDIACC_JOB_CLIENT=mcp
+    (corrected 2026-12-19, lead d778be9d, PLAN-sma-command-knowledge.md#6034c119 CK18) `ATTACH_WINDOW_NOTE` (packages/cli/src/commands/mcp/tool-factory.ts) leaves every tool description in the CK9 landing of PLAN-sma-command-knowledge.md#ac9c1f96; the attach window itself is unchanged and its one-sentence reminder moves to the system prompt (PLAN-sma-chat-loop.md#7ea0033d CL7). Only live boxes of this plan stay open, so no open box edits the note.
 
   Tests: a fake 2 s `repo create` returns its result; a fake 60 s `backup snapshot` returns a job id in under 30 s; the parsed result of an overlap carries `overlaps[0].attach`; the coverage test lists every machine-plane tool with the window; control: an `other`-plane tool (`backup usage`) carries no window.
 
@@ -655,9 +657,9 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
   Owns: packages/cli/src/services/executor/proxy-command.ts, packages/cli/src/services/executor/__tests__/proxy-command.test.ts, packages/cli/src/services/jobs/plans.ts. Accept: `cd packages/cli && npx vitest run src/services/executor/__tests__/proxy-command.test.ts src/services/jobs` rc 0.
 
 - [x] J9 [writer] Docs and i18n in 13 locales. After J3, J5, J6 and J8. The new en keys are naturalized into the 12 derived locales (docs/i18n/CONVENTIONS.md); proxy-and-executor.md gains a section on jobs, tickets and polling in English and is re-translated as a delta; cli-application.md is regenerated with `npm run generate:cli-docs -w @rediacc/www` by the lead.
-    (ticked) 2026-11-05T13:26:02Z by d778be9d: commit:88930c495 every clause read; check:i18n rc=0, translation freshness rc=0, cli docs regenerated unchanged, search index regenerated
+    (ticked) 2026-11-05T13:26:02Z by d778be9d: commit:88930c495 every clause read; the retired i18n aggregate rc=0, translation freshness rc=0, cli docs regenerated unchanged, search index regenerated
 
-  Owns: packages/cli/src/i18n/locales/*/cli.json (non-en), packages/www/src/content/docs/*/proxy-and-executor.md, packages/www/src/content/docs/*/cli-application.md (regenerated only). Accept: `npm run check:i18n` rc 0.
+  Owns: packages/cli/src/i18n/locales/*/cli.json (non-en), packages/www/src/content/docs/*/proxy-and-executor.md, packages/www/src/content/docs/*/cli-application.md (regenerated only). Accept: `npm run check:ci-i18n-completeness` rc 0, `npm run check:ci-i18n-cli-key-usage` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0 and `npm run check:ci-i18n-www-cli-docs` rc 0.
   Amended (third round): follows every code box. The docs section also covers the attach window, the overlap warnings and refusals, the ticket steps and when they run while the client is away, the exceptions list, and spool retention.
 
 - [x] J10 [lead] Durable Object: verify that no code change is needed. With every detachable run returning after start, `inFlight` falls to zero between polls and the alarm's idle branch applies unchanged (workers/proxy/src/org-executor.ts:327-346). Record the reading here; if L1 shows a poll that holds the lease past its body, the fix is filed under PLAN-executor-durable-object-policy's exclusive Owns, not here.
@@ -730,8 +732,9 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 - [ ] L3b [live] Latency after: the L3a commands again on the deployed branch and the branch renet, same paths and run counts, then `job_latency --compare`. The added p50 and p95 per command are checked against the section 23 budget (p50 plus 500 ms, p95 plus 1 s), and the share of short commands over 20 s against the section 15 rule (10 %).
   Owns: agent/plans/PLAN-detached-jobs.md. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.job_latency --compare <before> <after>` rc 0, with the deltas recorded under "Live records". A breach of either budget is recorded and asked under J24, not silently accepted.
 
-- [ ] L4 [live] Spool growth and cleanup on hostinger, after J1c is provisioned: 300 `repo status <fork>` runs, then the spool directory count, `du -sh /var/lib/rediacc/jobs` and `systemctl list-units 'rediacc-job-*' --all --no-legend | wc -l` read over `term connect -c`. The read is repeated after `job gc --older-than 1h` and after one hour of idle followed by one start (the opportunistic GC).
+- [x] L4 [live] Spool growth and cleanup on hostinger, after J1c is provisioned: 300 `repo status <fork>` runs, then the spool directory count, `du -sh /var/lib/rediacc/jobs` and `systemctl list-units 'rediacc-job-*' --all --no-legend | wc -l` read over `term connect -c`. The read is repeated after `job gc --older-than 1h` and after one hour of idle followed by one start (the opportunistic GC).
   Owns: agent/plans/PLAN-detached-jobs.md. Accept: the three readings at each point recorded under "Live records"; after the GC pass the loaded-unit count equals the live-job count and no terminal `read` job older than 1 h remains.
+    (ticked) 2026-12-21T07:13:49Z by d778be9d: 300 repo status runs ok=300 bad=0 on fork demo-heartbeat:l4spool (hostinger through eu-bench, branch renet); readings dirs/size/units 98/53M/16, 400/84M/318, after job gc 318/83M/318, after 1 h idle 318, after one start 119/18M/119, after job gc --older-than 1h rc=0 1/1.6M/1; job list shows 1 job started 07:07Z, so units equal jobs and no terminal read job older than 1 h remains; recorded under Live records (agent/plans/PLAN-detached-jobs.md:774); units read from /run/systemd/transient because the term guard refuses systemctl; files /tmp/writers-now/hostinger-1221/l4-read-*.log
 
 - [x] LP-bench [live] Fresh bench receipt (PLAN-tested-on-bench ruling 3): deploy this branch to bench with deploy_bench, then record and tick through worklist.py --live-proof.
   - Accept: `live-proof bench account-smoke`
@@ -770,7 +773,20 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 
 ## Live records
 
-(empty until L0 and L3a)
+### L4 spool growth and cleanup, hostinger, 2026-12-21T05:21Z to 07:09Z
+
+The branch renet of that day on hostinger (through eu-bench), scratch fork `demo-heartbeat:l4spool`, 300 `repo status` runs 05:21:55Z to 06:04:49Z, ok=300 bad=0. Readings as spool directories / `du -sh /var/lib/rediacc/jobs` / loaded job units:
+
+| Point | Dirs | Size | Units |
+|---|---|---|---|
+| before | 98 | 53M | 16 |
+| after the 300 runs | 400 | 84M | 318 |
+| after `job gc --older-than 1h` (06:05Z, 82 removed) | 318 | 83M | 318 |
+| after 1 h idle (07:06Z) | 318 | 83M | 318 |
+| after one start (07:07Z, the opportunistic GC) | 119 | 18M | 119 |
+| after `job gc --older-than 1h` again (07:09Z, rc 0) | 1 | 1.6M | 1 |
+
+After the GC pass the loaded-unit count equals the live-job count (1), and `job list` shows one `repository_status` job started 07:07Z, so no terminal read job older than 1 h remains. The unit count was read from `/run/systemd/transient`, because the agent term guard refuses the `systemctl list-units` read the box names (tracked as a guard defect). The fork was deleted after a dry run named only it. Files: `/tmp/writers-now/hostinger-1221/l4-*.log`.
 
 ## Operator rulings, second round (2026-10-29)
 

@@ -3,10 +3,10 @@ import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { registerAccessCommands } from './access.js';
 import { registerConvergeCommand } from './converge.js';
+import { registerEnrolCommand } from './enrol.js';
 import { registerGpuCommands } from './gpu.js';
 import { registerHealthCommand } from './health.js';
 import { registerInfraCommands } from './infra.js';
-import { registerProviderCommands } from './provider.js';
 import { registerCloudCommands } from './provision.js';
 import { registerPruneCommand } from './prune.js';
 import { registerMachineRegistrationCommands } from './register.js';
@@ -30,9 +30,9 @@ export function registerMachineCommands(program: Command): void {
   registerGpuCommands(machine);
   registerConvergeCommand(machine);
   registerRestartServicesCommand(machine);
-  registerProviderCommands(machine, program);
   registerInfraCommands(machine, program);
   registerAccessCommands(machine, program);
+  registerEnrolCommand(machine);
 
   machine.addHelpText(
     'after',

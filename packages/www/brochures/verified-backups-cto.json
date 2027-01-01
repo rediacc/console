@@ -1,0 +1,391 @@
+{
+  "title": "Does your backup come back?",
+  "date": "2026-12-25",
+  "language": "en",
+  "subtitle": "Backups with Rediacc: which check proves what, and how to run a full restore test.",
+  "audience": "For technical leads",
+  "cover": {
+    "picture": {
+      "file": "steps-of-proof.svg",
+      "alt": "Four steps from left to right. Step one: a copy exists, the backup job has ended well. Step two: it is whole, no stored piece is lost or changed. Step three: it comes back, it is restored and the key opens it. Step four: it works, the application does its job. Commands of Rediacc check steps one to three. Your people check step four."
+    },
+    "heading": "In short",
+    "points": [
+      "“Backup completed” says that a job has ended. It does not say that the data comes back.",
+      "Rediacc checks part of this on a schedule. These checks run on the machine, without the repository key. They do not read the backup store.",
+      "Two commands go further. `rdc backup check` opens the newest snapshot with the key and restores one file. `rdc backup verify --restore-test` restores a whole snapshot and compares it.",
+      "Rediacc does not start your application from each backup by itself. Only a drill shows that your application works again. You start the drill, and this brochure shows the commands.",
+      "A restore under a new name changes nothing in the live repository (your application with its data).",
+      "Plan the drill like any other work: with a date, a name and a written result."
+    ]
+  },
+  "pages": [
+    {
+      "title": "A green backup job can still be useless",
+      "lead": "The restore is what counts. Test it before you need it.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "What surveys say",
+          "items": [
+            {
+              "value": "98%",
+              "text": "of surveyed organizations in the UK and the US have had to recover data from a backup. [^apricorn]"
+            },
+            {
+              "value": "37%",
+              "text": "of surveyed organizations in the UK and the US recovered all of their data. [^apricorn]"
+            },
+            {
+              "value": "66%",
+              "text": "of ransomware victims with encrypted data used backups to get it back. [^sophos]"
+            }
+          ],
+          "after": "Apricorn sells encrypted drives. It asked 400 people who decide on IT security. [^apricorn] Sophos sells security products. Its number comes from 1,214 organizations. [^sophos]"
+        },
+        {
+          "type": "table",
+          "title": "A public example: the failure of GitLab.com",
+          "caption": "An engineer deleted the wrong database directory. Then the team looked for the backups",
+          "head": ["What to ask at home", "What the report says"],
+          "rows": [
+            [
+              "Does a check look into the store, or only at the job?",
+              "The backup program had the wrong version and stopped with an error. The bucket for the backups was empty. [^gitlab]"
+            ],
+            [
+              "Do we get an alert when a report does not come?",
+              "The error emails were rejected by the receiver, so nobody knew that the backups failed. [^gitlab]"
+            ],
+            [
+              "Which systems have no backup?",
+              "Disk snapshots were not on for the database servers, because the other backups seemed to be enough. [^gitlab]"
+            ],
+            [
+              "Who owns the test?",
+              "Nobody was responsible for testing the backup procedure. [^gitlab]"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": [
+            "This was in January 2017. [^gitlab] The site was down for about 18 hours. [^gitlab] The team restored a snapshot that an engineer had made by hand about 6 hours before the outage. [^gitlab] Changes to roughly 5,000 projects were lost. [^gitlab]"
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says about tests",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)(c) and (d)",
+              "Where it fits the risk: restore access to personal data in time after an incident, and test your security measures regularly. [^gdpr]"
+            ],
+            [
+              "NIS2, Article 21(2)(c), and Regulation (EU) 2024/2690, Annex, 4.2.3 and 4.2.6",
+              "Backup management is one of the measures. [^nis2] Cloud, data center and some other digital providers must also check backup copies regularly, test the recovery and write down the results. [^ir]"
+            ],
+            [
+              "DORA, Article 12(2)",
+              "Financial entities must test backup and restore procedures periodically. [^dora]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Which check proves what",
+      "lead": "Every check answers one question. Know which one, before you trust a green light.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "From the smallest check to the largest",
+          "head": ["Check", "Who starts it", "What it proves", "What stays open"],
+          "rows": [
+            [
+              "Short check after a scheduled backup",
+              "The schedule",
+              "A random sample of the anchor still matches the recorded checksums",
+              "The store, the key, the application"
+            ],
+            [
+              "Full check, one repository at a time in turn",
+              "A daily timer, or you",
+              "Every recorded piece of the anchor matches its checksum. By hand: `rdc backup verify` with `--deep`",
+              "The store, the key, the application"
+            ],
+            [
+              "`rdc backup verify --store`",
+              "You",
+              "The server reads every stored piece again. It names each one that is missing or damaged",
+              "The key, the application"
+            ],
+            [
+              "`rdc backup check`",
+              "You",
+              "The key opens the newest snapshot, and one file comes back with the right size",
+              "All other files, the application"
+            ],
+            [
+              "`rdc backup verify --restore-test`",
+              "You",
+              "The whole snapshot comes back from the store, matches the anchor, and the key opens it",
+              "The application"
+            ],
+            [
+              "Restore drill",
+              "You",
+              "The application starts, and your own tests pass",
+              "Only what you did not test"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "title": "What is the anchor?",
+          "text": "The anchor is a copy of the last state that was backed up. It lies on the machine itself, and the next backup is compared with it. So a check of the anchor does not read the store."
+        },
+        {
+          "type": "commands",
+          "title": "Run the checks",
+          "lines": [
+            "# Read every stored piece again, on the server side",
+            "rdc backup verify my-app --store",
+            "# Open the newest snapshot and restore one file that matters to you",
+            "rdc backup check my-app --path data/orders.db",
+            "# Restore the whole snapshot from the store, compare it, delete the copy",
+            "rdc backup verify my-app --restore-test"
+          ],
+          "after": "A good start: a `check` every month, a restore test every quarter. [All checks in detail](${WK_SITE_ORIGIN}/en/docs/backup-restore-verify). Without `--path`, the check takes the smallest file that is not empty. The restore test needs free disk space for the whole image and some more. Use `--restore-to server-2` to run it on another machine."
+        },
+        {
+          "type": "text",
+          "title": "The state of a snapshot",
+          "text": [
+            "A new snapshot is `unverified`. With `verified`, checksums match, but nobody has tested the key. With `proven`, the key has opened real content. With `failed`, a check found a problem."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Set up the schedule and the alerts",
+      "lead": "A machine makes the backups and the small checks by itself. You decide when.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "A backup every hour",
+          "intro": "A backup plan is called a strategy. Bind it to a machine, look at the preview, then deploy it.",
+          "lines": [
+            "rdc backup strategy set hourly --destination hosted --cron \"0 * * * *\" \\",
+            "  --mode hot --retention last=7,daily=7,weekly=4,monthly=6 --enable",
+            "rdc backup strategy bind hourly --machine server-1",
+            "rdc backup schedule -m server-1 --dry-run",
+            "rdc backup schedule -m server-1"
+          ],
+          "after": "The deploy also sets up the short check after each run and the daily timer for the full check. The first backup uploads all written data. Later ones upload only data that the store does not have yet."
+        },
+        {
+          "type": "table",
+          "title": "Hot or cold",
+          "caption": "Two ways to take a snapshot",
+          "head": ["", "Hot", "Cold"],
+          "rows": [
+            [
+              "What it does",
+              "The application goes on working",
+              "The containers stop for a short time and start again"
+            ],
+            [
+              "What you get",
+              "The state after a power cut. Many databases can recover from it, but test yours",
+              "The application was closed cleanly, so it opens the data without a recovery"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "title": "How you hear about a problem",
+          "items": [
+            "**Email.** A failed snapshot, a failed check, or a machine that no longer reports goes into a daily email. You can turn this email on and off in the portal.",
+            "**A target for data loss.** With `--repo-rpo my-app=15m` you declare how much time you can lose. First measure the changes with `rdc backup churn my-app`. You then get a separate alert if a run is overdue or the target is missed several times.",
+            "**Your own monitoring.** `rdc machine health server-1` shows a failed check and ends with an error code."
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Protect the backups against deletion",
+          "lines": [
+            "# Deleting waits 14 days and can be undone until then",
+            "rdc backup immutability set 14",
+            "# Write also to a second store, for example a bucket of your own",
+            "rdc backup strategy set hourly --destination offsite --target office-store"
+          ],
+          "after": "Deploy the schedule again after a change. A machine cannot delete its backups. Deletion happens on the server side, by the rules that you set. Rediacc also keeps the newest `verified` and the newest `proven` snapshot of each repository on each machine."
+        }
+      ]
+    },
+    {
+      "title": "The restore drill",
+      "lead": "Restore under a new name, start the application, test it, delete the copy.",
+      "blocks": [
+        {
+          "type": "picture",
+          "file": "restore-drill.svg",
+          "alt": "Three places. First server: the live application my-app, which goes on working. Backup store: encrypted copies, stored without the key. Second server: the copy my-app-drill under a new name, which you test and then delete. An arrow goes from the first server to the store, and a second arrow from the store to the second server.",
+          "caption": "The names are examples. The drill also works on one server, if it has enough free disk space."
+        },
+        {
+          "type": "commands",
+          "title": "The commands of the drill",
+          "lines": [
+            "# 1. Find the snapshot and its whole id. The list also has those of forks",
+            "rdc backup manifests my-app -o json",
+            "# 2. Restore it under a new name, with all data from the store",
+            "rdc backup restore my-app@server-1 -m server-2 --as my-app-drill \\",
+            "  --at <snapshot-id> --no-seed",
+            "# 3. Set the secrets again, because a restore does not bring them back",
+            "rdc repo secret set my-app-drill --key DB_PASSWORD --value - --current \"\"",
+            "# 4. Start the application and ask for its health",
+            "rdc repo up my-app-drill",
+            "rdc repo health my-app-drill",
+            "# 5. Delete the copy",
+            "rdc repo delete my-app-drill --yes"
+          ],
+          "after": "Before the restore puts the image in place, it tries to open it with the key. If this fails, nothing is put in place. `rdc repo health` runs the `health()` function that you write in the Rediaccfile of the application."
+        },
+        {
+          "type": "note",
+          "title": "A started copy is a real application",
+          "text": "It can send emails, take payments or run timed jobs. Give the copy test secrets, or use a machine that has no connection to these services. If the application has a web address of its own, change it in the copy."
+        },
+        {
+          "type": "list",
+          "title": "What to test, and what to write down",
+          "items": [
+            "**Log in** as a normal user, and open a record that somebody made shortly before the backup.",
+            "**Measure the time** from the first command to the working application. This is your real recovery time.",
+            "**Write down** the date, the snapshot, the person, the time it took, and what went wrong. With `-o json`, the commands print their result as JSON for your files."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What Rediacc backups do not do",
+          "items": [
+            "**No automatic test of the application.** The schedule does not hold the repository key. You or your own tool must run the restore test and the drill.",
+            "**No copy in every second.** Changes after the last snapshot can be lost, and two repositories are not captured at the same moment.",
+            "**No protection against a patient admin.** An owner or admin who waits until the end of the delay can delete backups. The account server applies the delay, not the storage itself.",
+            "**No restore without the key.** Keep a second copy of the repository key.",
+            "**No restore from your own bucket without an account.** Reading these backups needs an open Rediacc account. The Free plan has no hosted store, so there your own bucket is the only one.",
+            "**No closed key in the hosted web console.** If you start a check there, our service opens the key of the repository in its working memory until the command has ended. With `rdc` on your own computer, this does not happen.",
+            "**No law fulfilled for you.** A test is only one part."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "items": [
+            {
+              "question": "What exactly does “verified” mean in your product?",
+              "why": "Checksum, opened with the key, or application started?"
+            },
+            {
+              "question": "Does the check read the backup store?",
+              "why": "Or only data on the machine that made the backup?"
+            },
+            {
+              "question": "Can I restore next to the live system?",
+              "why": "A test that needs a pause will not happen often."
+            },
+            {
+              "question": "What tells me that a backup did not run?",
+              "why": "No news must also lead to an alert."
+            },
+            {
+              "question": "Who can delete backups, and how fast?",
+              "why": "Ask for people and for machines."
+            },
+            {
+              "question": "What does a restore not bring back?",
+              "why": "Ask about secrets and other systems."
+            }
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "apricorn",
+      "title": "Just Over a Third of U.S. Organizations Can Fully Recover Their Data from a Backup",
+      "publisher": "Apricorn, press release on its survey by Censuswide, PR Newswire",
+      "year": "2026",
+      "url": "https://www.prnewswire.com/news-releases/just-over-a-third-of-us-organizations-can-fully-recover-their-data-from-a-backup-apricorn-research-reveals-302954800.html",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "sophos",
+      "title": "The State of Ransomware 2026",
+      "publisher": "Sophos, survey by Vanson Bourne",
+      "year": "2026",
+      "place": "pages 15 and 26",
+      "url": "${WK_SOPHOS_RANSOMWARE_REPORT_URL}",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gitlab",
+      "title": "Postmortem of database outage of January 31",
+      "publisher": "GitLab",
+      "year": "2017",
+      "url": "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Article 32",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022L2555",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "ir",
+      "title": "Commission Implementing Regulation (EU) 2024/2690",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2024",
+      "place": "Article 1 and Annex, points 4.2.3 and 4.2.6",
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dora",
+      "title": "Regulation (EU) 2022/2554, Digital Operational Resilience Act",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 12",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022R2554",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

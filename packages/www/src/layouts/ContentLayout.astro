@@ -3,8 +3,11 @@ import BaseLayout from './BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import NewsletterSignup from '../components/NewsletterSignup';
 import BlogStickyBar from '../components/BlogStickyBar';
+import Sentences from '../components/Sentences.astro';
 import type { Language } from '../i18n/types';
 import { createTranslator } from '../i18n/utils';
+import { type BlogWord, makeBlogWord, postDay } from '../utils/blog-words';
+import { BLOG_LANGUAGES } from '../utils/help-pages';
 import { generateTOCFromHtml } from '../utils/sidebar-behavior';
 import '../styles/sidebar-shared.css';
 import '../styles/article-content.css';
@@ -15,8 +18,8 @@ interface Props {
     description: string;
     publishedDate?: Date;
     author?: string;
-    category?: string;
-    tags?: string[];
+    category?: BlogWord;
+    tags?: BlogWord[];
     toc?: boolean;
   };
   url: string;
@@ -33,6 +36,10 @@ const isDoc = url.includes('/docs/');
 
 // Generate breadcrumbs
 const { t } = createTranslator(currentLang || 'en');
+const nameOf = makeBlogWord(t);
+// A post that stands in for a missing translation is in English; the words around it stay in the language of the page.
+const textLang = showFallbackNotice ? 'en' : undefined;
+const textDir = showFallbackNotice ? 'ltr' : undefined;
 const breadcrumbItems = [];
 
 if (currentLang) {
@@ -75,6 +82,8 @@ const toc = frontmatter.toc !== false ? generateTOCFromHtml(articleHtml) : [];
   title={frontmatter.title}
   description={frontmatter.description}
   lang={currentLang}
+  canonical={showFallbackNotice ? new URL(Astro.url.pathname.replace(/^\/[^/]+/, '/en'), Astro.site).href : undefined}
+  translatedInto={isBlogPost ? BLOG_LANGUAGES : undefined}
 >
   <Fragment slot="head">
     <slot name="head" />
@@ -83,46 +92,47 @@ const toc = frontmatter.toc !== false ? generateTOCFromHtml(articleHtml) : [];
     {breadcrumbItems.length > 0 && (
       <Breadcrumb items={breadcrumbItems} />
     )}
+    {showFallbackNotice && (
+      <p class="english-stand-in" role="note">
+        <Sentences text={t('pages.docs.fallbackNotice.message')} lang={currentLang} />
+      </p>
+    )}
     <header class="article-header">
       <div class="article-meta">
         {isBlogPost && frontmatter.author && (
           <span class="meta-item">
-            <span class="meta-label">By</span>
+            <span class="meta-label">{t('pages.blog.post.by')}</span>
             <span class="meta-value">{frontmatter.author}</span>
           </span>
         )}
 
         {isBlogPost && frontmatter.publishedDate && (
           <span class="meta-item">
-            <span class="meta-label">Published</span>
+            <span class="meta-label">{t('pages.blog.post.published')}</span>
             <time datetime={frontmatter.publishedDate.toISOString()}>
-              {new Date(frontmatter.publishedDate).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-              })}
+              {postDay(frontmatter.publishedDate, currentLang || 'en')}
             </time>
           </span>
         )}
 
         {isBlogPost && frontmatter.category && (
           <span class="meta-item">
-            <span class="meta-label">Category</span>
-            <span class="meta-value">{frontmatter.category}</span>
+            <span class="meta-label">{t('pages.blog.post.category')}</span>
+            <span class="meta-value">{nameOf(frontmatter.category)}</span>
           </span>
         )}
       </div>
 
-      <h1 class="article-title">{frontmatter.title}</h1>
+      <h1 class="article-title" lang={textLang} dir={textDir}>{frontmatter.title}</h1>
 
       {frontmatter.description && (
-        <p class="article-description">{frontmatter.description}</p>
+        <p class="article-description" lang={textLang} dir={textDir}>{frontmatter.description}</p>
       )}
 
       {isBlogPost && frontmatter.tags && frontmatter.tags.length > 0 && (
         <div class="article-tags">
           {frontmatter.tags.map(tag => (
-            <a href={`/blog/tags/${tag}`} class="tag">#{tag}</a>
+            <span class="tag">{nameOf(tag)}</span>
           ))}
         </div>
       )}
@@ -132,7 +142,7 @@ const toc = frontmatter.toc !== false ? generateTOCFromHtml(articleHtml) : [];
       {toc.length > 0 && (
         <aside class="sidebar-base sidebar-toc toc-sidebar">
           <nav class="sidebar-nav sidebar-nav-with-accent toc-nav" role="navigation" aria-label={t('common.aria.tableOfContents')}>
-            <h3 class="sidebar-title toc-title">{t('pages.docs.tableOfContents')}</h3>
+            <h2 class="sidebar-title toc-title">{t('pages.docs.tableOfContents')}</h2>
             <ul class="sidebar-list toc-list">
               {toc.map(heading => (
                 <li class={`sidebar-item toc-item toc-level-${heading.level}`}>
@@ -149,12 +159,19 @@ const toc = frontmatter.toc !== false ? generateTOCFromHtml(articleHtml) : [];
           shipped on 1,120 of 1,842 built pages and is what axe reports as
           landmark-no-duplicate-main / landmark-main-is-top-level / landmark-unique. */}
       <div class="article-content">
-        <Fragment set:html={articleHtml} />
+        {showFallbackNotice ? (
+          <div lang="en" dir="ltr">
+            <Fragment set:html={articleHtml} />
+          </div>
+        ) : (
+          <Fragment set:html={articleHtml} />
+        )}
 
         {isBlogPost && (
           <div class="blog-newsletter-cta">
             <NewsletterSignup
               client:visible
+              lang={currentLang}
               variant="inline"
               source="blog-cta"
               title={t('newsletter.blogCta.title')}
@@ -167,10 +184,17 @@ const toc = frontmatter.toc !== false ? generateTOCFromHtml(articleHtml) : [];
   </article>
 
   {isBlogPost && (
-    <BlogStickyBar client:visible source="blog-sticky" />
+    <BlogStickyBar client:visible lang={currentLang} source="blog-sticky" />
   )}
 
   <style is:global>
+    .english-stand-in {
+      margin-block: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-inline-start: 3px solid var(--color-border);
+      background: var(--color-bg-alt);
+      color: var(--color-text-secondary);
+    }
     .content-article {
       max-width: var(--container-md);
       margin: 0 auto;
@@ -234,18 +258,7 @@ const toc = frontmatter.toc !== false ? generateTOCFromHtml(articleHtml) : [];
       background-color: var(--color-bg-light);
       color: var(--color-brand-primary);
       border-radius: var(--radius-sm);
-      text-decoration: none;
       font-size: var(--font-size-sm);
-      transition: background-color var(--transition-duration-base) ease;
-    }
-
-    .tag:hover {
-      background-color: var(--color-hover);
-    }
-
-    .tag:focus-visible {
-      outline: 2px solid var(--color-brand-primary);
-      outline-offset: 2px;
     }
 
     .article-container {

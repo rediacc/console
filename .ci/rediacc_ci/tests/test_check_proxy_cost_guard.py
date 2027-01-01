@@ -463,8 +463,9 @@ def test_a_deleted_capacity_file_fails_when_a_durable_entry_exists(tmp_path: pat
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        ("instance: 'standard-1'", "instance: 'standard-2'"),
-        ("instance: 'standard-1'", "instance: HEAVY_SIZE"),
+        ("{ vcpu: 1, memoryMib: 4096, diskMb: 8000 }", "'standard-2'"),
+        ("{ vcpu: 1, memoryMib: 4096, diskMb: 8000 }", "HEAVY_SIZE"),
+        ("vcpu: 1, memoryMib: 1024", "vcpu: 2, memoryMib: 1024"),
         ("diskMb: 4000", "diskMb: 8000"),
     ],
 )
@@ -486,7 +487,7 @@ def test_a_planted_instance_size_fails(tmp_path: pathlib.Path, old: str, new: st
     assert "workers/proxy/src/%s:" % holders[0].name in proc.stderr
 
 
-def test_a_second_custom_instance_object_fails(tmp_path: pathlib.Path) -> None:
+def test_another_custom_instance_object_fails(tmp_path: pathlib.Path) -> None:
     root = _durable(tmp_path)
     path = root.joinpath(*EXECUTOR_REL)
     path.write_text(

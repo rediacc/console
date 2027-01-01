@@ -11,8 +11,11 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { fetchWithDeleteApproval } from '../services/account/delete-approval.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { outputService } from '../services/core/output.js';
+import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 
 /** The longest window the account accepts; it bounds how long an erasure request takes. */
@@ -62,11 +65,13 @@ function reportWindow(state: ImmutabilityResponse): void {
   }
 }
 
+/** The window in force, as the account has it. */
+export const readWindow = (): Promise<ImmutabilityResponse> =>
+  accountServerFetch<ImmutabilityResponse>('/account/api/v1/backups/immutability');
+
 async function runShow(): Promise<void> {
   assertHostedBackupAccount();
-  const state = await accountServerFetch<ImmutabilityResponse>(
-    '/account/api/v1/backups/immutability'
-  );
+  const state = await readWindow();
   const format = getOutputFormat();
   if (format !== 'table') {
     outputService.print(state, format);
@@ -75,10 +80,18 @@ async function runShow(): Promise<void> {
   reportWindow(state);
 }
 
+/** A longer wait only protects. A shorter one is for whoever may delete the backups, and the account says how long it is now. */
+async function assertAgentMayShorten(days: number): Promise<void> {
+  if (!isAgentEnvironment()) return;
+  const now = await readWindow();
+  if (days < now.immutableDays) await assertAgentMayTakeBackups();
+}
+
 async function runSet(rawDays: string): Promise<void> {
   const days = parseDays(rawDays);
   assertHostedBackupAccount();
-  const state = await accountServerFetch<ImmutabilityResponse>(
+  await assertAgentMayShorten(days);
+  const state = await fetchWithDeleteApproval<ImmutabilityResponse>(
     '/account/api/v1/backups/immutability',
     { method: 'PUT', body: { immutableDays: days } }
   );
@@ -124,6 +137,7 @@ export function registerBackupImmutability(backup: Command): void {
     .description(t('commands.backup.immutability.description'));
   immutability
     .command('show')
+    .summary(t('commands.backup.immutability.show.descriptionShort'))
     .description(t('commands.backup.immutability.show.description'))
     .action(async () => {
       try {
@@ -135,6 +149,7 @@ export function registerBackupImmutability(backup: Command): void {
   immutability
     .command('set')
     .argument('<days>', t('commands.backup.immutability.set.daysArgument'))
+    .summary(t('commands.backup.immutability.set.descriptionShort'))
     .description(t('commands.backup.immutability.set.description'))
     .action(async (days: string) => {
       try {
@@ -147,6 +162,7 @@ export function registerBackupImmutability(backup: Command): void {
   backup
     .command('undelete')
     .argument('<snapshot-id>', t('commands.backup.snapshots.snapshotIdArgument'))
+    .summary(t('commands.backup.undelete.descriptionShort'))
     .description(t('commands.backup.undelete.description'))
     .action(async (snapshotId: string) => {
       try {

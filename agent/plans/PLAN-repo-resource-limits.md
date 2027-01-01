@@ -112,9 +112,9 @@ Order and shared files: one writer in one worktree, box by box, in this order: R
   - packages/cli/src/commands/repo-policy.ts gains the limit flags. They are routed to `repository_limits_set` through `executeRepoFunction`. `policy get <ref>` adds the limits table. A limit flag without a ref is refused. The agent ancestry guard applies to grand repos.
   - `machine status` (packages/cli/src/commands/machine/status.ts:182-184, :576) gains memory (current / max), oom_kills and ram (used / size), and marks repos that have no memory.max.
   - Locale keys are added in every language.
-  - Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0; `cd packages/cli && npx vitest run src/commands/__tests__/repo-policy-limits.test.ts src/commands/machine` rc 0; `npm run check:i18n` rc 0; `npm run check:ci-cli-contract` rc 0.
+  - Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0; `cd packages/cli && npx vitest run src/commands/__tests__/repo-policy-limits.test.ts src/commands/machine` rc 0; `npm run check:ci-i18n-completeness` rc 0; `npm run check:ci-i18n-cli-key-usage` rc 0; `npm run check:ci-cli-contract` rc 0.
   - CONTROL: `rdc repo policy set x --memory-max 1G` exits with commander's unknown-option error on today's tree. The new test asserts that it is accepted and routed.
-    (ticked) 2026-11-06T00:23:29Z by d778be9d: commit:8a05322a9 commit:21fb3af37; tsc rc=0; vitest repo-policy-limits.test.ts src/commands/machine rc=0; check:i18n rc=0; check:ci-cli-contract rc=0
+    (ticked) 2026-11-06T00:23:29Z by d778be9d: commit:8a05322a9 commit:21fb3af37; tsc rc=0; vitest repo-policy-limits.test.ts src/commands/machine rc=0; the retired i18n aggregate rc=0; check:ci-cli-contract rc=0
 
 ### RAM volume (M1 independent; M2 after S1, S2 and S3 of PLAN-renet-down-before-kill)
 
@@ -138,9 +138,9 @@ Order and shared files: one writer in one worktree, box by box, in this order: R
 ### Docs
 
 - [x] W2 [docs] private/renet/docs/REPO_RESOURCES.md (new) and the limits and RAM-volume section of packages/www/src/content/docs/*/repositories.md with its translations. They cover the flags, the grant and who may set it, OOM scope, fork inheritance, the loss model table, and the up()/down() restore-and-save pattern (restore only when `$REDIACC_RAM_DIR/.restored` is missing).
-  - Accept: `npm run check:i18n`, `npm run check:ci-i18n-docs-untranslated`, `npm run check:ci-docs-structure-parity` and `npm run check:ci-prose-style` rc 0.
+  - Accept: `npm run check:ci-i18n-www-translation-freshness`, `npm run check:ci-i18n-docs-untranslated`, `npm run check:ci-docs-structure-parity` and `npm run check:ci-prose-style` rc 0.
   - CONTROL: none -- docs.
-    (ticked) 2026-11-06T00:23:32Z by d778be9d: commit:3ef7cdd22 (renet 73e0aff) commit:ab266526d; check:i18n, check:ci-i18n-docs-untranslated, check:ci-docs-structure-parity, check:ci-prose-style rc=0
+    (ticked) 2026-11-06T00:23:32Z by d778be9d: commit:3ef7cdd22 (renet 73e0aff) commit:ab266526d; the retired i18n aggregate, check:ci-i18n-docs-untranslated, check:ci-docs-structure-parity, check:ci-prose-style rc=0
 
 ### Drill
 

@@ -13,7 +13,8 @@ import {
   setCanaryWeight,
 } from '../repo-release.js';
 
-vi.mock('../cluster-target.js', () => ({
+vi.mock('../cluster-target.js', async (original) => ({
+  ...(await original<typeof import('../cluster-target.js')>()),
   resolveExecutionTarget: vi.fn(() => Promise.resolve({ machineName: 'cp1', cluster: 'prod' })),
 }));
 
@@ -35,6 +36,7 @@ function execMock() {
 }
 
 beforeEach(() => {
+  vi.spyOn(configService, 'getRepository').mockResolvedValue({ repositoryGuid: 'guid-shop' });
   vi.spyOn(outputService, 'info').mockReturnValue(undefined);
   vi.spyOn(outputService, 'warn').mockReturnValue(undefined);
   vi.spyOn(outputService, 'success').mockReturnValue(undefined);
@@ -44,6 +46,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const seededCanary: CanarySet = {
   repo: 'shop',
+  repoGuid: 'guid-shop',
   cluster: 'prod',
   service: 'web',
   image: 'shop:v2',
@@ -73,6 +76,7 @@ describe('renderCanaryOverlay (rung 2 templating)', () => {
   it('renders one Deployment + one Service with the router canary contract', () => {
     const yaml = renderCanaryOverlay({
       repo: 'shop',
+      namespace: 'guid-shop',
       service: 'web',
       image: 'shop:v2',
       port: 80,
@@ -91,9 +95,36 @@ describe('renderCanaryOverlay (rung 2 templating)', () => {
     expect(yaml).toContain('rediacc.weight: "20"');
     expect(yaml).toContain('rediacc.service_port: "80"');
   });
+
+  it('satisfies the PSA restricted profile (non-root, seccomp, no escalation, no caps)', () => {
+    const yaml = renderCanaryOverlay({
+      repo: 'shop',
+      namespace: 'guid-shop',
+      service: 'web',
+      image: 'traefik/whoami:v1.10',
+      port: 80,
+      weight: 20,
+      replicas: 1,
+    });
+    const deployment = yaml.split('\n---\n')[0];
+    expect(deployment).toContain('runAsNonRoot: true');
+    expect(deployment).toMatch(/runAsUser: [1-9]\d*/);
+    expect(deployment).toContain('type: RuntimeDefault');
+    expect(deployment).toContain('allowPrivilegeEscalation: false');
+    expect(deployment).toMatch(/drop:\s+- ALL\n/);
+  });
 });
 
 describe('createCanary (create orchestrator)', () => {
+  it('starts nothing for a value that is no plain name', async () => {
+    mockState();
+    const exec = execMock();
+    const canary = { repo: 'shop', cluster: 'prod', port: 80, weight: 10 };
+    await expect(createCanary({ ...canary, image: 'shop v2' })).rejects.toThrow('--image');
+    expect(exec).not.toHaveBeenCalled();
+    expect(stored?.['shop-canary']).toBeUndefined();
+  });
+
   it('rung-0 snapshot FIRST, then applies the overlay and records state', async () => {
     mockState();
     const exec = execMock();
@@ -117,14 +148,16 @@ describe('createCanary (create orchestrator)', () => {
       machineName: 'cp1',
       params: {
         mount_path: '/mnt/rediacc-ds/ds-control-prod',
-        namespace: 'shop',
+        namespace: 'guid-shop',
         name: 'canary-shop-canary.yaml',
         cluster: 'prod',
       },
     });
     expect(calls[1].params?.manifest).toContain('rediacc.canary_of: web');
+    expect(calls[1].params?.manifest).toContain('namespace: guid-shop\n');
     expect(stored?.['shop-canary']).toMatchObject({
       repo: 'shop',
+      repoGuid: 'guid-shop',
       service: 'web',
       weight: 10,
       undoSnapshot: 'release-undo-1800000000000',
@@ -192,7 +225,7 @@ describe('removeCanary (teardown)', () => {
 
     const calls = exec.mock.calls.map((c) => c[0]);
     expect(calls.map((c) => c.functionName)).toEqual(['kube_delete']);
-    expect(calls[0].params).toMatchObject({ namespace: 'shop', replica_set: 'shop-canary' });
+    expect(calls[0].params).toMatchObject({ namespace: 'guid-shop', replica_set: 'shop-canary' });
     expect(stored).toEqual({});
   });
 

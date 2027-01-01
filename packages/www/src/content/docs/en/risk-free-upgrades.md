@@ -1,6 +1,6 @@
 ---
 title: Risk-Free Upgrades
-description: Test database upgrades without risk using instant cloning and hourly snapshots.
+description: Test database upgrades without risk using instant forks, scheduled backups and a promote.
 category: Use Cases
 tags:
   - forking
@@ -12,7 +12,7 @@ language: en
 
 > **Test Everything. Risk Nothing. Upgrade With Confidence.**
 
-Quick note: Rediacc has no production customers yet. This is a use case example showing how the architecture handles this scenario in practice, not a case study from a real deployment.
+Quick note: Rediacc has no production customers yet. This is a use case example showing how the architecture handles this scenario in practice, not a case study from a real deployment. Such a size needs an Enterprise order that allows it: without one, an app can hold up to 1 TB.
 
 **Crisis scenario:** During a database upgrade, an **unexpected error** occurred that prevented reverting to the old version or proceeding to the new one. Customers couldn't access systems, and 5000+ employees couldn't work. The only exit was a full system restore, costing hours of engineer time while the business was offline.
 
@@ -49,21 +49,22 @@ Here is what changes with Rediacc:
 * A **clone of the 100 TB database is created within seconds**
 * Upgrade tests are performed **without affecting the live system**
 
-### 2. **Hourly Snapshots**
-* It is determined **which step has been failing since when** during the upgrade process
-* Problematic operations are **identified in advance** and corrected
+### 2. **Scheduled Backups**
+* An hourly [backup strategy](/en/docs/backup-restore-schedules) keeps a restore point for every hour, and each run uploads only the cells that changed
+* A failed step in the rehearsal is repeated from a fresh fork; the backups are the restore points for the live system, not a record of which step failed
 
-### 3. **Seamless Upgrade**
-* If the upgrade fails, **the live environment is not affected**
-* If the upgrade succeeds, the new live environment becomes the latest clone
+### 3. **Promote**
+* If the upgrade fails on the fork, **the live environment is not affected**
+* If it succeeds, `rdc repo promote` swaps the fork's data in under the live repository's identity and keeps the old data as a backup fork, so a promote of that fork reverts
+* The promote stops both repositories for the swap, and writes the live system took after the fork are not in the promoted data unless the upgrade is repeated on the live repository or writes are frozen first (`rdc repo freeze`)
 
 ## Result
 
 **Time and Cost Savings:**
-* Backup time was reduced from **7 days to 10 seconds**
+* A full copy to rehearse on took **seconds instead of a multi-day backup**; the first backup of 100 TB still takes as long as the upload
 
 **Risk-Free Upgrade:**
-* Errors were detected in advance in the test environment → **No problems in the live system**
+* Errors were found on the fork first, **before the live system was touched**
 
-**Zero Downtime:**
-* Customers and employees **felt no disruption**
+**Short, Planned Downtime:**
+* The only outage is the stop and swap of the promote, instead of a weekend window

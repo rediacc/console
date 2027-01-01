@@ -1,6 +1,6 @@
 ---
 title: "Esimese serveri lisamine"
-description: "Registreeri oma esimene server rdc-s, valmista see ette ja mõista rdc + renet arhitektuuri."
+description: "Registreeri oma esimene server rdc-s, valmista see ette ja mõista, kuidas rdc töötab koos serveris oleva Rediacci agendiga."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: et
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "9564a3394dd46ae9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Esimese serveri lisamine
 
-Kaks tööriista: `rdc` sinu sülearvutis ja `renet` serveris. See on kogu Rediacc arhitektuur. Siin on kirjeldus, kuidas need enne serveri lisamist ühenduvad.
+Kaks tööriista: `rdc` sinu sülearvutis ja Rediacci agent serveris. See on kogu Rediacc arhitektuur. Siin on kirjeldus, kuidas need enne serveri lisamist ühenduvad.
 
 ## Miks kaks tööriista?
 
-![rdc on laptop, renet on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
+![rdc sülearvutis, Rediacci agent serveris, SSH nende vahel](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** on CLI sinu sülearvutis. Siin sisestad käsud.
-- **`renet`** on orkestreerimistööriist serveris. See haldab krüpteerimist, Dockerit ja isolatsiooni.
+- **Rediacci agent** töötab serveris. See tegeleb krüpteerimise, Dockeri ja isolatsiooniga.
 
-Kui käivitad käsu kohalikult, ühendub `rdc` üle SSH ja täidab `renet`-i serveris. Sa ei pea kunagi käsitsi serverisse SSH kaudu ühenduma. `rdc` teeb seda sinu eest.
+Kui käivitad käsu kohalikult, ühendub `rdc` üle SSH ja käivitab serveris vastava toimingu. Sa ei pea kunagi käsitsi serverisse SSH kaudu ühenduma. `rdc` teeb seda sinu eest.
 
 ## 1. samm: registreeri server
 

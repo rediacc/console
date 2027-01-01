@@ -20,7 +20,6 @@ For full command syntax and options, see [reference.md](reference.md).
 | Check machine health | `rdc machine health` | `rdc term connect <m> -c "systemctl status"` |
 | List repos | `rdc repo list -m <m>` | `rdc term connect <m> -c "ls /mnt/rediacc"` |
 | Backup/push repos | `rdc repo push` | `rdc term connect <m> -c "rsync ..."` |
-| Checkpoint containers | `rdc repo push --checkpoint` | `rdc term connect <m> -c "docker checkpoint"` |
 
 With `rdc repo exec`, everything after `--` is sent to the container verbatim, so the CLI's own flags (`-c`, `-i`, `-u`, `--debug`) must come **before** `--`. A `--debug` placed after `--` is passed to the remote command instead of enabling CLI debug output.
 

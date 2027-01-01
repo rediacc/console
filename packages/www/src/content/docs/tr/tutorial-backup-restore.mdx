@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 11
 language: tr
-sourceHash: "f4a28cababc60fa6"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "bfd0046dcf8f56e7"
+sourceCommit: "fe286c7079c9c0b3a496c3cb4fdba5ce49018e80"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -88,8 +88,8 @@ Kendi kurulumunuzda, bir hesapla, tam sıra şöyledir:
 
 ```bash
 rdc backup snapshot my-app
-rdc backup manifests my-app
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 ```
 
 [Yedekleme ve Geri Yükleme kılavuzu](/tr/docs/backup-restore), anlık görüntüleri (snapshot), saklama politikalarını ve doğrulamayı ayrıntılı olarak ele alır.

@@ -1,0 +1,1429 @@
+{
+  "language": "pl",
+  "name": "Polish",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English and checked against the legal texts named here. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "Second person singular (ty, twój), lowercase; buttons in the imperative singular.",
+    "legalAndOrderMail": "Państwo, capitalized, as in the model withdrawal information of the Polish consumer rights act (załącznik nr 1).",
+    "never": [
+      "Pan/Pani mixed with ty in one text",
+      "Cześć"
+    ],
+    "uncertain": "The split between ty (interface, marketing) and Państwo (legal, order mail) is a choice to confirm; the law fixes Państwo only for the model withdrawal information."
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licencja"
+      },
+      {
+        "en": "license key",
+        "term": "klucz licencyjny"
+      },
+      {
+        "en": "activation",
+        "term": "aktywacja"
+      },
+      {
+        "en": "machine",
+        "term": "maszyna"
+      },
+      {
+        "en": "server",
+        "term": "serwer"
+      },
+      {
+        "en": "repository",
+        "term": "repozytorium"
+      },
+      {
+        "en": "backup (noun)",
+        "term": "kopia zapasowa"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "utworzyć kopię zapasową"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "przywrócić"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "przywracanie"
+      },
+      {
+        "en": "clone",
+        "term": "klon"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "note": "Developers keep \"fork\"; \"rozgałęzienie\" is read as a branch.",
+        "avoid": [
+          "rozgałęzienie"
+        ]
+      },
+      {
+        "en": "snapshot",
+        "term": "migawka"
+      },
+      {
+        "en": "storage",
+        "term": "pamięć masowa",
+        "note": "Disk storage in general. For backups see \"backup storage\"."
+      },
+      {
+        "en": "encryption",
+        "term": "szyfrowanie"
+      },
+      {
+        "en": "deployment",
+        "term": "wdrożenie"
+      },
+      {
+        "en": "container",
+        "term": "kontener"
+      },
+      {
+        "en": "update",
+        "term": "aktualizacja"
+      },
+      {
+        "en": "account",
+        "term": "konto"
+      },
+      {
+        "en": "portal",
+        "term": "portal"
+      },
+      {
+        "en": "team",
+        "term": "zespół"
+      },
+      {
+        "en": "user",
+        "term": "użytkownik"
+      },
+      {
+        "en": "organization",
+        "term": "organizacja"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "plan"
+      },
+      {
+        "en": "subscription",
+        "term": "subskrypcja"
+      },
+      {
+        "en": "free plan",
+        "term": "plan bezpłatny"
+      },
+      {
+        "en": "upgrade",
+        "term": "przejście na wyższy plan"
+      },
+      {
+        "en": "downgrade",
+        "term": "przejście na niższy plan"
+      },
+      {
+        "en": "renewal",
+        "term": "odnowienie"
+      },
+      {
+        "en": "trial",
+        "term": "okres próbny"
+      },
+      {
+        "en": "order (noun)",
+        "term": "zamówienie"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "wycena",
+        "note": "The PDF with a number that the price page or the partner portal makes. The answer of Rediacc or a partner is \"oferta\".",
+        "avoid": [
+          "oferta cenowa"
+        ]
+      },
+      {
+        "en": "invoice",
+        "term": "faktura"
+      },
+      {
+        "en": "reseller",
+        "term": "reseller"
+      },
+      {
+        "en": "partner",
+        "term": "partner"
+      },
+      {
+        "en": "partner program",
+        "term": "program partnerski"
+      },
+      {
+        "en": "end customer",
+        "term": "klient końcowy"
+      },
+      {
+        "en": "customer",
+        "term": "klient"
+      },
+      {
+        "en": "invitation",
+        "term": "zaproszenie"
+      },
+      {
+        "en": "commission",
+        "term": "prowizja"
+      },
+      {
+        "en": "data location",
+        "term": "lokalizacja danych"
+      },
+      {
+        "en": "seat of the data",
+        "term": "miejsce przechowywania danych",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "kraj"
+      },
+      {
+        "en": "language",
+        "term": "język"
+      },
+      {
+        "en": "support",
+        "term": "pomoc techniczna"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentacja"
+      },
+      {
+        "en": "command line",
+        "term": "wiersz poleceń"
+      },
+      {
+        "en": "offer",
+        "term": "oferta"
+      },
+      {
+        "en": "estimate (price page)",
+        "term": "kalkulacja",
+        "note": "Kept apart from \"wycena\" (quote)."
+      },
+      {
+        "en": "backup storage, backup store",
+        "term": "magazyn kopii",
+        "avoid": [
+          "pamięć kopii zapasowych"
+        ]
+      },
+      {
+        "en": "config storage, config store",
+        "term": "magazyn konfiguracji",
+        "avoid": [
+          "pamięć konfiguracji"
+        ]
+      },
+      {
+        "en": "datastore",
+        "term": "magazyn danych"
+      },
+      {
+        "en": "vault",
+        "term": "sejf"
+      },
+      {
+        "en": "bucket",
+        "term": "zasobnik"
+      },
+      {
+        "en": "volume",
+        "term": "wolumin",
+        "avoid": [
+          "wolumen"
+        ]
+      },
+      {
+        "en": "passkey",
+        "term": "klucz dostępu"
+      },
+      {
+        "en": "token",
+        "term": "token"
+      },
+      {
+        "en": "recovery kit, recovery code",
+        "term": "zestaw odzyskiwania, kod odzyskiwania",
+        "note": "\"odzyskiwanie\" only for keys, codes, access and lost data."
+      },
+      {
+        "en": "disaster recovery",
+        "term": "odtwarzanie po awarii"
+      },
+      {
+        "en": "recovery (of a system)",
+        "term": "odtwarzanie",
+        "note": "Recovery time: czas odtworzenia. Recovery test: test odtwarzania."
+      },
+      {
+        "en": "recovery point, restore point",
+        "term": "punkt przywracania"
+      },
+      {
+        "en": "managed recovery",
+        "term": "zarządzane odtwarzanie"
+      },
+      {
+        "en": "restore drill",
+        "term": "próba przywracania"
+      },
+      {
+        "en": "drill copy, test copy",
+        "term": "kopia testowa",
+        "avoid": [
+          "kopia ćwiczebna"
+        ]
+      },
+      {
+        "en": "working copy",
+        "term": "kopia robocza"
+      },
+      {
+        "en": "health check",
+        "term": "kontrola stanu",
+        "avoid": [
+          "test kondycji"
+        ]
+      },
+      {
+        "en": "failover",
+        "term": "przełączenie awaryjne"
+      },
+      {
+        "en": "node",
+        "term": "węzeł"
+      },
+      {
+        "en": "command",
+        "term": "polecenie",
+        "avoid": [
+          "komenda"
+        ]
+      },
+      {
+        "en": "run (noun)",
+        "term": "uruchomienie"
+      },
+      {
+        "en": "dry run",
+        "term": "przebieg próbny"
+      },
+      {
+        "en": "executor",
+        "term": "moduł wykonawczy",
+        "avoid": [
+          "wykonawca"
+        ]
+      },
+      {
+        "en": "workload",
+        "term": "obciążenie"
+      },
+      {
+        "en": "approval",
+        "term": "zatwierdzenie",
+        "note": "In running text also \"zgoda\": czeka na twoją zgodę."
+      },
+      {
+        "en": "agent grant",
+        "term": "dostęp agenta",
+        "note": "przyznać, cofnąć dostęp"
+      },
+      {
+        "en": "unattended window",
+        "term": "okno pracy bez nadzoru"
+      },
+      {
+        "en": "guard",
+        "term": "zabezpieczenie"
+      },
+      {
+        "en": "attacker",
+        "term": "atakujący"
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware"
+      },
+      {
+        "en": "downtime",
+        "term": "przestój"
+      },
+      {
+        "en": "outage",
+        "term": "awaria"
+      },
+      {
+        "en": "security advisory",
+        "term": "ostrzeżenie bezpieczeństwa",
+        "avoid": [
+          "biuletyn"
+        ]
+      },
+      {
+        "en": "audit log",
+        "term": "dziennik audytu"
+      },
+      {
+        "en": "audit trail",
+        "term": "ścieżka audytu"
+      },
+      {
+        "en": "grand repository",
+        "term": "repozytorium nadrzędne"
+      },
+      {
+        "en": "member",
+        "term": "członek"
+      },
+      {
+        "en": "developer",
+        "term": "programista",
+        "note": "Environment: środowisko deweloperskie."
+      },
+      {
+        "en": "uptime commitment",
+        "term": "zobowiązanie do dostępności",
+        "note": "Not \"gwarancja\": it promises more.",
+        "avoid": [
+          "gwarancja dostępności"
+        ]
+      },
+      {
+        "en": "service credit",
+        "term": "rekompensata w usługach",
+        "note": "Not found in a Polish text of a large provider; the four editors chose it. A native speaker should confirm.",
+        "uncertain": true
+      },
+      {
+        "en": "grace period (unpaid invoice)",
+        "term": "okres karencji",
+        "uncertain": true
+      },
+      {
+        "en": "extra machine (over the plan)",
+        "term": "nadmiarowa maszyna"
+      },
+      {
+        "en": "new work",
+        "term": "nowe zadania",
+        "note": "New work waits: nowe zadania są wstrzymane."
+      },
+      {
+        "en": "list price",
+        "term": "cena katalogowa",
+        "avoid": [
+          "cena cennikowa"
+        ]
+      },
+      {
+        "en": "Professional, free if you qualify",
+        "term": "Professional, bezpłatnie dla uprawnionych",
+        "note": "In a sentence: plan Professional, bezpłatny dla uprawnionych."
+      },
+      {
+        "en": "sign-in link, magic link",
+        "term": "link do logowania"
+      },
+      {
+        "en": "create account",
+        "term": "Utwórz konto"
+      },
+      {
+        "en": "brief (PDF)",
+        "term": "opracowanie"
+      },
+      {
+        "en": "sales agent",
+        "term": "agent handlowy"
+      },
+      {
+        "en": "referral partner",
+        "term": "partner polecający"
+      },
+      {
+        "en": "introduction (of a customer)",
+        "term": "polecenie"
+      },
+      {
+        "en": "fee (of a referral partner or agent)",
+        "term": "prowizja",
+        "note": "The fixed fee for a delivered service: wynagrodzenie."
+      },
+      {
+        "en": "pay (partner)",
+        "term": "wynagrodzenie"
+      },
+      {
+        "en": "delegation certificate",
+        "term": "certyfikat delegacji"
+      },
+      {
+        "en": "hard-expired",
+        "term": "całkowicie wygasła"
+      },
+      {
+        "en": "web console",
+        "term": "konsola internetowa",
+        "avoid": [
+          "konsola webowa"
+        ]
+      },
+      {
+        "en": "free license (no account)",
+        "term": "licencja Free",
+        "note": "The name of the license. As a plain description also \"bezpłatna licencja\"."
+      },
+      {
+        "en": "vault (page of config storage)",
+        "term": "Sejf",
+        "note": "Page names: Sejf, Członkowie sejfu. The feature itself: magazyn konfiguracji."
+      },
+      {
+        "en": "Notices (page)",
+        "term": "Powiadomienia",
+        "avoid": [
+          "komunikaty"
+        ]
+      },
+      {
+        "en": "Notifications (page for emails and popups)",
+        "term": "Ustawienia powiadomień",
+        "note": "Kept apart from the page \"Powiadomienia\" (Notices).",
+        "avoid": [
+          "Komunikacja"
+        ]
+      },
+      {
+        "en": "parent (of a fork)",
+        "term": "oryginał",
+        "note": "A commit has a \"commit nadrzędny\". \"Repozytorium nadrzędne\" is only the grand repository.",
+        "avoid": [
+          "rodzic",
+          "repozytorium macierzyste"
+        ]
+      },
+      {
+        "en": "policy (permissions, retention, egress)",
+        "term": "zasady",
+        "note": "\"polityka\" only for Polityka prywatności, SELinux, restart policy, Polityka wersji and Polityka zgłaszania podatności."
+      },
+      {
+        "en": "policy ceiling",
+        "term": "górna granica zasad"
+      },
+      {
+        "en": "option, flag (command line)",
+        "term": "opcja",
+        "avoid": [
+          "flaga"
+        ]
+      },
+      {
+        "en": "finding (health check, agentic operations)",
+        "term": "wykryty problem",
+        "note": "In forensics: wykryta anomalia.",
+        "avoid": [
+          "ustalenie",
+          "znalezisko"
+        ],
+        "notIn": [
+          "records a finding",
+          "Finding or note"
+        ]
+      },
+      {
+        "en": "severity",
+        "term": "waga",
+        "avoid": [
+          "poziom ważności"
+        ]
+      },
+      {
+        "en": "affected (advisory)",
+        "term": "podatny",
+        "avoid": [
+          "dotknięty"
+        ]
+      },
+      {
+        "en": "forensics",
+        "term": "analiza śledcza",
+        "avoid": [
+          "informatyka śledcza"
+        ]
+      },
+      {
+        "en": "capture level",
+        "term": "poziom rejestrowania",
+        "avoid": [
+          "poziom przechwytywania"
+        ]
+      },
+      {
+        "en": "declare an incident",
+        "term": "ogłosić incydent"
+      },
+      {
+        "en": "incident response",
+        "term": "reagowanie na incydenty"
+      },
+      {
+        "en": "checkpoint",
+        "term": "punkt kontrolny"
+      },
+      {
+        "en": "branch",
+        "term": "gałąź"
+      },
+      {
+        "en": "delta transfer",
+        "term": "przesyłanie przyrostowe",
+        "avoid": [
+          "transfer różnicowy"
+        ]
+      },
+      {
+        "en": "push, pull (repository)",
+        "term": "push, pull",
+        "note": "As a verb: wysłać, pobrać.",
+        "avoid": [
+          "wypchnąć"
+        ]
+      },
+      {
+        "en": "account server",
+        "term": "serwer kont",
+        "avoid": [
+          "serwer konta"
+        ]
+      },
+      {
+        "en": "on-premise installation",
+        "term": "instalacja on-premise",
+        "avoid": [
+          "instalacja lokalna"
+        ]
+      },
+      {
+        "en": "chunk, chunk store",
+        "term": "fragment, magazyn fragmentów"
+      },
+      {
+        "en": "cell",
+        "term": "komórka"
+      },
+      {
+        "en": "hot / cold snapshot",
+        "term": "gorąca / zimna migawka"
+      },
+      {
+        "en": "retention, retention policy",
+        "term": "retencja, zasady retencji"
+      },
+      {
+        "en": "pruning",
+        "term": "czyszczenie",
+        "avoid": [
+          "przycinanie"
+        ]
+      },
+      {
+        "en": "maintenance window",
+        "term": "okno konserwacji"
+      },
+      {
+        "en": "reverse proxy",
+        "term": "reverse proxy",
+        "avoid": [
+          "odwrotne proxy"
+        ]
+      },
+      {
+        "en": "grace period (two-factor)",
+        "term": "okres karencji",
+        "avoid": [
+          "okres przejściowy"
+        ]
+      },
+      {
+        "en": "elevated session",
+        "term": "sesja z podwyższonymi uprawnieniami"
+      },
+      {
+        "en": "step-up",
+        "term": "dodatkowe potwierdzenie"
+      },
+      {
+        "en": "unlock key / approval key",
+        "term": "klucz odblokowujący / klucz zatwierdzający"
+      },
+      {
+        "en": "passkey tap",
+        "term": "potwierdzenie kluczem",
+        "avoid": [
+          "dotknięcie klucza"
+        ]
+      },
+      {
+        "en": "repository credential",
+        "term": "poświadczenie",
+        "note": "Credentials in general: dane uwierzytelniające; of an account: dane logowania."
+      },
+      {
+        "en": "machine pass, SSH pass",
+        "term": "przepustka do maszyny, przepustka SSH"
+      },
+      {
+        "en": "revoke (license, token)",
+        "term": "unieważnić"
+      },
+      {
+        "en": "closed country",
+        "term": "kraj objęty blokadą"
+      },
+      {
+        "en": "application (for a plan, a limit)",
+        "term": "wniosek",
+        "note": "To join the partner program: zgłoszenie."
+      },
+      {
+        "en": "cancel (a plan)",
+        "term": "wypowiedzieć plan",
+        "note": "A job or an invitation: anulować.",
+        "avoid": [
+          "anulować plan"
+        ]
+      },
+      {
+        "en": "interview (sales agent)",
+        "term": "rozmowa kwalifikacyjna"
+      },
+      {
+        "en": "AI usage",
+        "term": "użycie AI"
+      },
+      {
+        "en": "tamper-evident",
+        "term": "ujawniający manipulacje",
+        "avoid": [
+          "odporny na manipulacje"
+        ]
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Zaloguj się"
+      },
+      {
+        "en": "Sign out",
+        "term": "Wyloguj się"
+      },
+      {
+        "en": "Sign up",
+        "term": "Zarejestruj się"
+      },
+      {
+        "en": "Save",
+        "term": "Zapisz"
+      },
+      {
+        "en": "Cancel",
+        "term": "Anuluj"
+      },
+      {
+        "en": "Delete",
+        "term": "Usuń"
+      },
+      {
+        "en": "Edit",
+        "term": "Edytuj"
+      },
+      {
+        "en": "Add",
+        "term": "Dodaj"
+      },
+      {
+        "en": "Remove",
+        "term": "Usuń"
+      },
+      {
+        "en": "Create",
+        "term": "Utwórz"
+      },
+      {
+        "en": "Continue",
+        "term": "Kontynuuj"
+      },
+      {
+        "en": "Back",
+        "term": "Wstecz"
+      },
+      {
+        "en": "Next",
+        "term": "Dalej"
+      },
+      {
+        "en": "Close",
+        "term": "Zamknij"
+      },
+      {
+        "en": "Confirm",
+        "term": "Potwierdź"
+      },
+      {
+        "en": "Submit",
+        "term": "Wyślij"
+      },
+      {
+        "en": "Search",
+        "term": "Wyszukaj"
+      },
+      {
+        "en": "Settings",
+        "term": "Ustawienia"
+      },
+      {
+        "en": "Download",
+        "term": "Pobierz"
+      },
+      {
+        "en": "Upload",
+        "term": "Prześlij"
+      },
+      {
+        "en": "Copy",
+        "term": "Kopiuj"
+      },
+      {
+        "en": "Home",
+        "term": "Strona główna"
+      },
+      {
+        "en": "Menu",
+        "term": "Menu"
+      },
+      {
+        "en": "Help",
+        "term": "Pomoc"
+      },
+      {
+        "en": "Pricing",
+        "term": "Cennik"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Pulpit nawigacyjny"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Hasło"
+      },
+      {
+        "en": "Email address",
+        "term": "Adres e-mail"
+      },
+      {
+        "en": "Privacy",
+        "term": "Prywatność"
+      },
+      {
+        "en": "Learn more",
+        "term": "Dowiedz się więcej"
+      },
+      {
+        "en": "Get started",
+        "term": "Rozpocznij"
+      },
+      {
+        "en": "Contact us",
+        "term": "Skontaktuj się z nami"
+      },
+      {
+        "en": "Error",
+        "term": "Błąd"
+      },
+      {
+        "en": "Loading",
+        "term": "Ładowanie"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "cena"
+      },
+      {
+        "en": "total",
+        "term": "razem"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "kwota netto"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "kwota brutto"
+      },
+      {
+        "en": "VAT rate",
+        "term": "stawka VAT"
+      },
+      {
+        "en": "tax base",
+        "term": "podstawa opodatkowania"
+      },
+      {
+        "en": "tax",
+        "term": "podatek"
+      },
+      {
+        "en": "value added tax",
+        "term": "podatek od towarów i usług"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "numer identyfikacji podatkowej (NIP)",
+        "note": "For trade inside the Union the number with the country prefix is \"numer VAT UE\"."
+      },
+      {
+        "en": "company registration number",
+        "term": "numer KRS",
+        "note": "Polish companies only; a sole trader has no KRS number (NIP or REGON). For a company from another country: \"numer w rejestrze przedsiębiorców\"."
+      },
+      {
+        "en": "payment",
+        "term": "płatność"
+      },
+      {
+        "en": "bank transfer",
+        "term": "przelew bankowy"
+      },
+      {
+        "en": "payment card",
+        "term": "karta płatnicza"
+      },
+      {
+        "en": "due date",
+        "term": "termin płatności"
+      },
+      {
+        "en": "paid",
+        "term": "opłacona"
+      },
+      {
+        "en": "unpaid",
+        "term": "nieopłacona"
+      },
+      {
+        "en": "overdue",
+        "term": "przeterminowana"
+      },
+      {
+        "en": "refund",
+        "term": "zwrot płatności"
+      },
+      {
+        "en": "discount",
+        "term": "rabat"
+      },
+      {
+        "en": "currency",
+        "term": "waluta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "kurs wymiany"
+      },
+      {
+        "en": "per month",
+        "term": "miesięcznie"
+      },
+      {
+        "en": "per year",
+        "term": "rocznie"
+      },
+      {
+        "en": "monthly payment",
+        "term": "płatność miesięczna"
+      },
+      {
+        "en": "yearly payment",
+        "term": "płatność roczna"
+      },
+      {
+        "en": "billing details",
+        "term": "dane do faktury"
+      },
+      {
+        "en": "account statement",
+        "term": "zestawienie rozliczeń",
+        "uncertain": true,
+        "note": "A list of fees or usage, not of a bank account.",
+        "avoid": [
+          "wyciąg z konta"
+        ]
+      },
+      {
+        "en": "balance",
+        "term": "saldo"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "faktura pro forma"
+      },
+      {
+        "en": "payment reference",
+        "term": "tytuł przelewu"
+      },
+      {
+        "en": "total price (with tax)",
+        "term": "cena całkowita"
+      },
+      {
+        "en": "US dollars, euros in amounts",
+        "term": "USD, EUR",
+        "note": "Code after the amount: 4,88 mln USD."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "zamówienie z obowiązkiem zapłaty",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 17 ust. 3"
+        },
+        "note": "Exact words of the law. A capital first letter is allowed; do not shorten or paraphrase. Without these or equally clear words no contract is concluded (art. 17 ust. 4).",
+        "avoid": [
+          "Kup teraz",
+          "Zamawiam",
+          "Złóż zamówienie"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "odstąp od umowy tutaj",
+        "source": {
+          "law": "Dyrektywa (UE) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(1) as inserted into Directive 2011/83"
+        },
+        "uncertain": true,
+        "note": "Wording of the Directive. The Polish consumer rights act in the text of 2026-10-29 does not name this function or its label."
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "potwierdź odstąpienie od umowy",
+        "source": {
+          "law": "Dyrektywa (UE) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(3) as inserted into Directive 2011/83"
+        },
+        "uncertain": true,
+        "note": "Wording of the Directive; no Polish label was found in the act."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "prawo odstąpienia od umowy",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "załącznik nr 1"
+        },
+        "note": "The Directive has \"prawo do odstąpienia od umowy\"; the heading of the Polish model text has no \"do\"."
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "odstąpić od umowy",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 27, art. 30"
+        },
+        "avoid": [
+          "anulować umowę"
+        ]
+      },
+      {
+        "en": "withdrawal period",
+        "term": "termin do odstąpienia od umowy",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "załącznik nr 1"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "wzór formularza odstąpienia od umowy",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "załącznik nr 2"
+        }
+      },
+      {
+        "en": "distance contract",
+        "term": "umowa zawarta na odległość",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 2 pkt 1"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "trwały nośnik",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 2 pkt 4"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "treść cyfrowa",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 2 pkt 5"
+        },
+        "note": "Singular in the act; the plural \"treści cyfrowe\" is used for several items."
+      },
+      {
+        "en": "digital service",
+        "term": "usługa cyfrowa",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 2 pkt 5a"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "przedsiębiorca",
+        "source": {
+          "law": "Dyrektywa 2011/83/UE",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "konsument",
+        "source": {
+          "law": "Dyrektywa 2011/83/UE",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "gwarancja",
+        "source": {
+          "law": "Ustawa z dnia 23 kwietnia 1964 r. Kodeks cywilny (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/1964/93/text/U/D19640093Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 577"
+        },
+        "note": "\"gwarancja handlowa\" is the literal wording of the Directive and is not used in Polish contracts.",
+        "avoid": [
+          "gwarancja handlowa"
+        ]
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "zgodność z umową",
+        "source": {
+          "law": "Ustawa z dnia 30 maja 2014 r. o prawach konsumenta (tekst ujednolicony, 2026-10-29)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2014/827/text/U/D20140827Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 43b"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "postanowienia umowy",
+        "source": {
+          "law": "Ustawa z dnia 23 kwietnia 1964 r. Kodeks cywilny (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/1964/93/text/U/D19640093Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 385(1) § 1"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Regulamin",
+        "source": {
+          "law": "Ustawa z dnia 18 lipca 2002 r. o świadczeniu usług drogą elektroniczną (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2002/1204/text/U/D20021204Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 8"
+        },
+        "note": "The act obliges the provider of online services to have a \"regulamin\"."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "ogólne warunki umów",
+        "source": {
+          "law": "Ustawa z dnia 23 kwietnia 1964 r. Kodeks cywilny (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/1964/93/text/U/D19640093Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 384 § 1"
+        }
+      },
+      {
+        "en": "unfair terms",
+        "term": "niedozwolone postanowienia umowne",
+        "source": {
+          "law": "Ustawa z dnia 23 kwietnia 1964 r. Kodeks cywilny (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/1964/93/text/U/D19640093Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 385(1) § 1"
+        },
+        "note": "The title of Directive 93/13 has \"nieuczciwe warunki\"."
+      },
+      {
+        "en": "liability",
+        "term": "odpowiedzialność",
+        "source": {
+          "law": "Dyrektywa Rady 93/13/EWG",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "Annex 1(a)"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "wypowiedzenie umowy",
+        "source": {
+          "law": "Dyrektywa Rady 93/13/EWG",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "Annex 1(g)"
+        }
+      },
+      {
+        "en": "notice period",
+        "term": "okres wypowiedzenia",
+        "uncertain": true,
+        "note": "Customary in service contracts; the civil code writes \"termin wypowiedzenia\"."
+      },
+      {
+        "en": "VAT",
+        "term": "VAT",
+        "source": {
+          "law": "Dyrektywa 2006/112/WE",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "odwrotne obciążenie",
+        "source": {
+          "law": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2004/535/text/U/D20040535Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 106e ust. 1 pkt 18"
+        },
+        "note": "Mandatory invoice wording; also Directive 2010/45/UE, Art. 226(11a)."
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "samofakturowanie",
+        "source": {
+          "law": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2004/535/text/U/D20040535Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 106e ust. 1 pkt 17"
+        }
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "metoda kasowa",
+        "source": {
+          "law": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2004/535/text/U/D20040535Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 106e ust. 1 pkt 16"
+        }
+      },
+      {
+        "en": "credit note",
+        "term": "faktura korygująca",
+        "source": {
+          "law": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (tekst ujednolicony)",
+          "link": "https://api.sejm.gov.pl/eli/acts/DU/2004/535/text/U/D20040535Lj.pdf",
+          "day": "2026-12-24",
+          "place": "art. 106j"
+        },
+        "note": "Polish law has one correcting invoice for increases and decreases.",
+        "avoid": [
+          "nota kredytowa"
+        ]
+      },
+      {
+        "en": "taxable person",
+        "term": "podatnik",
+        "source": {
+          "law": "Dyrektywa 2006/112/WE",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "Polityka prywatności",
+        "note": "Customary title; the GDPR does not name the document."
+      },
+      {
+        "en": "personal data",
+        "term": "dane osobowe",
+        "source": {
+          "law": "Rozporządzenie (UE) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "zgoda",
+        "source": {
+          "law": "Rozporządzenie (UE) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/PL/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "potwierdzenie zamówienia",
+        "note": "Customary title of the mail. The confirmation that the act asks for is \"potwierdzenie zawarcia umowy na odległość\" (art. 21)."
+      },
+      {
+        "en": "binding language version",
+        "term": "wiążąca wersja językowa",
+        "uncertain": true
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; a case ending is never glued to a product name, a plan name or a placeholder (add a noun that carries the case). Docker and Linux take Polish endings after a preposition or a verb (z Dockerem, w Linuksie); after a noun such as \"demon\", \"obrazy\" or \"repozytorium\" they stay unchanged (demon Docker).",
+  "sameInEnglish": [
+    "AI",
+    "Acme Labs",
+    "Agent",
+    "Alert",
+    "Auto",
+    "Bank",
+    "Blog",
+    "Fork",
+    "Free",
+    "Gold",
+    "Model: {{model}}",
+    "Offline",
+    "Online",
+    "Partner",
+    "Plan",
+    "Pro",
+    "Program",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "Region",
+    "Repo",
+    "Reseller",
+    "Routing",
+    "SHA-256",
+    "System",
+    "Terminal",
+    "Test",
+    "auto",
+    "fork",
+    "{{preset}}, model {{model}}",
+    "{{rate}}/s",
+    "{{userId}} (agent)"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Twoja kopia zapasowa jest gotowa. Możesz przywrócić repozytorium na dowolnej maszynie."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Wybierz plan i sprawdź zamówienie, zanim zapłacisz."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Mają Państwo prawo odstąpić od niniejszej umowy w terminie 14 dni bez podania jakiejkolwiek przyczyny."
+    }
+  ]
+}

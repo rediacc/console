@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Every published solution video must be narrated by the CURRENT TTS engine.
+ * Every published solution video must be narrated by the CURRENT TTS engine for its language.
  *
  * WHY THIS EXISTS
  * ---------------
@@ -40,15 +40,33 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const manifestPath = path.join(scriptDir, '..', 'src', 'data', 'video-manifest.json');
 
 /**
- * The engine every published narration is expected to carry.
+ * The engine every published narration is expected to carry, per language.
  *
- * Bumping this is a DELIBERATE act that declares the whole fleet stale until it is
+ * English is narrated by Ming (the UK_Charlotte voice the operator approved on 2026-12-17);
+ * every other language by VoxCPM2 (operator ruling 2026-12-21: one rule per language, so a
+ * drift away from either engine still fails).
+ *
+ * Bumping an entry is a DELIBERATE act that declares that language's fleet stale until it is
  * re-narrated and re-published. Bump it in the same change that starts that work, never
  * ahead of it — a red gate nobody can clear teaches people to suppress the gate.
  */
-const CURRENT_ENGINE = 'voxcpm2';
+const CURRENT_ENGINE_BY_LANG: Readonly<Record<string, string>> = { en: 'ming' };
+const CURRENT_ENGINE_DEFAULT = 'voxcpm2';
 
-export type EngineFinding = { slug: string; lang: string; engine: string | null };
+/** The engine a narration in `lang` is expected to carry. */
+export function currentEngine(lang: string): string {
+  return CURRENT_ENGINE_BY_LANG[lang] ?? CURRENT_ENGINE_DEFAULT;
+}
+
+/** One line naming the expected engines, for the report. */
+const EXPECTED_LABEL = `en on ${currentEngine('en')}, other languages on ${CURRENT_ENGINE_DEFAULT}`;
+
+export type EngineFinding = {
+  slug: string;
+  lang: string;
+  engine: string | null;
+  expected: string;
+};
 
 /** Sort `[key, value]` entry pairs by key, ascending, by code unit. */
 const byKeyAsc = <T>([a]: [string, T], [b]: [string, T]): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -56,12 +74,12 @@ const byKeyAsc = <T>([a]: [string, T], [b]: [string, T]): number => (a < b ? -1 
 /** How a finding with no recorded engine is labelled in the grouped report. */
 const NO_ENGINE_LABEL = '(no engine recorded)';
 
-/** Slug x locale pairs whose narration is not on `expected`. `null` = no engine recorded. */
+/** Slug x locale pairs whose narration is not on the engine `expected` names for its locale. `null` = no engine recorded. */
 export function findStaleNarrations(
   manifest: SparseVideoManifest,
   slugs: string[],
   langs: readonly string[],
-  expected: string = CURRENT_ENGINE
+  expected: (lang: string) => string = currentEngine
 ): EngineFinding[] {
   const out: EngineFinding[] = [];
   for (const slug of slugs) {
@@ -72,7 +90,8 @@ export function findStaleNarrations(
       const mp4 = byLang[lang]?.mp4;
       if (!mp4) continue; // likewise: a missing asset is the other gate's job
       const engine = mp4.engine ?? null;
-      if (engine !== expected) out.push({ slug, lang, engine });
+      const want = expected(lang);
+      if (engine !== want) out.push({ slug, lang, engine, expected: want });
     }
   }
   return out;
@@ -102,7 +121,7 @@ function main(): number {
 
   if (stale.length === 0) {
     console.log(
-      `✓ Solution narration engine OK: ${checked} slug×locale pair(s) all on ${CURRENT_ENGINE}.`
+      `✓ Solution narration engine OK: ${checked} slug×locale pair(s), ${EXPECTED_LABEL}.`
     );
     return 0;
   }
@@ -115,7 +134,7 @@ function main(): number {
   }
 
   console.error(
-    `✗ ${stale.length} of ${checked} solution narration(s) are not on ${CURRENT_ENGINE}:\n`
+    `✗ ${stale.length} of ${checked} solution narration(s) are not on their language's engine (${EXPECTED_LABEL}):\n`
   );
   for (const [engine, list] of [...byEngine.entries()].sort(byKeyAsc)) {
     const byLang = new Map<string, string[]>();
@@ -139,28 +158,29 @@ function main(): number {
   console.error('To fix, from private/growth/video_pipeline:');
   if (en) {
     console.error('  # English first — localize refuses a slug whose English render is missing');
-    console.error('  rm processing/<slug>/{4000_voiceover.json,6000_render.json,8000_teaser.json}');
+    console.error('  rm processing/<slug>/{4000_voiceover.json,6000_render.json}');
     console.error('  ./run.sh --slug <slug>');
   }
   const others = langs.filter((l) => l !== 'en');
   if (others.length) {
-    console.error(`  rm processing/*/6000_render.{${others.join(',')}}.json \\`);
-    console.error(`     processing/*/8000_teaser.{${others.join(',')}}.json`);
+    console.error(`  rm processing/*/6000_render.{${others.join(',')}}.json`);
     console.error(`  ./run.sh --localize --batch --langs ${others.join(',')} --render-jobs 2`);
   }
   console.error('  # then publish, or the manifest keeps reporting the old engine:');
   console.error(
-    '  ./run.sh --publish-www && .ci/scripts/deploy/sync-media-to-r2.sh --solutions-only'
+    '  ./run.sh --publish-www   # uploads changed files to R2 and updates the manifest'
   );
   console.error('  PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache');
-  console.error('\nDo NOT silence this by widening CURRENT_ENGINE or by treating a missing');
+  console.error(
+    '\nDo NOT silence this by widening CURRENT_ENGINE_BY_LANG or by treating a missing'
+  );
   console.error('engine as current — that is what let the fleet drift unnoticed for months.');
   return 1;
 }
 
 /**
  * Controls matter more than cases here. This gate's failure mode is passing on a fleet it
- * should condemn, so four of the seven assertions below check that something does NOT report.
+ * should condemn, so five of the ten assertions below check that something does NOT report.
  */
 function selftest(): number {
   let fails = 0 as number;
@@ -182,6 +202,7 @@ function selftest(): number {
     ...(engine ? { engine } : {}),
   });
   const ids = (f: EngineFinding[]) => f.map((x) => `${x.slug}/${x.lang}:${x.engine}`);
+  const ming = () => 'ming';
 
   chk(
     'a stale engine is reported',
@@ -195,7 +216,28 @@ function selftest(): number {
   );
   chk(
     'the current engine is NOT reported (control)',
-    findStaleNarrations(mk({ a: { en: { mp4: asset('voxcpm2') } } }), ['a'], ['en']).length,
+    findStaleNarrations(mk({ a: { de: { mp4: asset('voxcpm2') } } }), ['a'], ['de']).length,
+    0
+  );
+  chk(
+    'English expects ming: ming is current, voxcpm2 in English is reported',
+    ids(
+      findStaleNarrations(
+        mk({ a: { en: { mp4: asset('ming') } }, b: { en: { mp4: asset('voxcpm2') } } }),
+        ['a', 'b'],
+        ['en']
+      )
+    ),
+    ['b/en:voxcpm2']
+  );
+  chk(
+    'another language expects voxcpm2: ming in German is reported',
+    ids(findStaleNarrations(mk({ a: { de: { mp4: asset('ming') } } }), ['a'], ['de'])),
+    ['a/de:ming']
+  );
+  chk(
+    'an explicit expectation overrides the per-language table',
+    findStaleNarrations(mk({ a: { de: { mp4: asset('ming') } } }), ['a'], ['de'], ming).length,
     0
   );
   chk(
@@ -218,7 +260,7 @@ function selftest(): number {
     ids(
       findStaleNarrations(
         mk({
-          a: { en: { mp4: asset('voxcpm2') }, de: { mp4: asset('qwen3-tts') } },
+          a: { en: { mp4: asset('ming') }, de: { mp4: asset('qwen3-tts') } },
           b: { en: { mp4: asset() }, de: { mp4: asset('voxcpm2') } },
         }),
         ['a', 'b'],

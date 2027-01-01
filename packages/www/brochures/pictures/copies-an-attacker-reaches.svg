@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 216">
+  <rect class="area" x="0" y="0" width="208" height="216" rx="12"/>
+  <rect class="area-plain" x="236" y="0" width="208" height="216" rx="12"/>
+  <rect class="area-plain" x="472" y="0" width="208" height="216" rx="12"/>
+  <text class="strong middle" x="104" y="28">Server under attack</text>
+  <text class="strong middle" x="340" y="28">Backup store</text>
+  <text class="strong middle" x="576" y="28">Drive in a cupboard</text>
+
+  <path class="box" d="M60 64v68c0 8 20 14 44 14s44-6 44-14V64"/>
+  <ellipse class="box" cx="104" cy="64" rx="44" ry="13"/>
+  <path class="line" d="M88 96l32 32m0-32l-32 32"/>
+  <text class="middle" x="104" y="174">The attacker can destroy</text>
+  <text class="soft middle" x="104" y="194">everything on this server</text>
+
+  <rect class="box" x="284" y="56" width="112" height="24" rx="4"/>
+  <rect class="box" x="284" y="86" width="112" height="24" rx="4"/>
+  <rect class="box" x="284" y="116" width="112" height="24" rx="4"/>
+  <text class="soft middle" x="340" y="72">today</text>
+  <text class="soft middle" x="340" y="102">yesterday</text>
+  <text class="soft middle" x="340" y="132">last week</text>
+  <text class="middle" x="340" y="174">The server can add copies,</text>
+  <text class="soft middle" x="340" y="194">but not delete old ones</text>
+
+  <rect class="box" x="536" y="58" width="80" height="80" rx="8"/>
+  <path class="line" d="M552 118h48"/>
+  <circle class="line" cx="576" cy="90" r="12"/>
+  <text class="middle" x="576" y="174">Not connected,</text>
+  <text class="soft middle" x="576" y="194">so out of reach over the network</text>
+
+  <path class="line" d="M172 98h94m-9-7 9 7-9 7"/>
+  <text class="soft middle" x="222" y="88">adds</text>
+</svg>

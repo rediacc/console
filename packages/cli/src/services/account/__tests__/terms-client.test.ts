@@ -29,11 +29,9 @@ vi.mock('../../../i18n/index.js', () => ({
     vars ? `${key} ${JSON.stringify(vars)}` : key,
 }));
 
-import {
-  type AccountFetchError,
-  accountServerFetch,
-  resetTermsNoticeForTests,
-} from '../account-client.js';
+import { setConsentLanguage } from '../../core/context-language.js';
+import { type AccountFetchError, accountServerFetch } from '../account-client.js';
+import { resetTermsNoticeForTests } from '../terms-answers.js';
 
 /** A tunnel server that answers every request with the given inner status, body and outer headers. */
 async function tunnel(status: number, body: unknown, headers: Record<string, string> = {}) {
@@ -58,6 +56,7 @@ const OPTIONS = { token: 'rdt_x', serverUrl: 'https://account.example.test' };
 beforeEach(() => {
   vi.clearAllMocks();
   resetTermsNoticeForTests();
+  setConsentLanguage('en');
 });
 
 describe('403 TERMS_ACCEPTANCE_REQUIRED', () => {
@@ -150,10 +149,23 @@ describe('x-rediacc-terms', () => {
     await expect(accountServerFetch('/x', opts)).resolves.toEqual({ ok: true });
     expect(m.stderr).toHaveBeenCalledTimes(1);
     const line = m.stderr.mock.calls[0][0] as string;
-    expect(line).toContain('errors.terms.upcoming');
+    expect(line).toMatch(/^New Terms of Service /);
     expect(line).toContain('2027-01-01');
     expect(line).toContain('2027-02-01');
     expect(line).toContain('https://example.test/t');
+  });
+
+  it('is printed in the consent language', async () => {
+    setConsentLanguage('de');
+    const t = await tunnel(
+      200,
+      { ok: true },
+      { 'x-rediacc-terms': 'upcoming=2027-01-01; effective=2027-02-01; url=https://example.test/t' }
+    );
+    await accountServerFetch('/x', { ...OPTIONS, fetchImpl: t.fetchImpl, serverKey: t.serverKey });
+    expect(m.stderr.mock.calls[0][0]).toBe(
+      'Die neuen Nutzungsbedingungen 2027-01-01 gelten ab dem 2027-02-01. Sie finden sie unter https://example.test/t.\n'
+    );
   });
 
   it('prints nothing when the header is absent', async () => {

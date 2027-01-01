@@ -1,0 +1,28 @@
+{
+  "incident status": {
+    "purpose": "Lists incidents or shows one with its deadline clocks.",
+    "for": ["show incidents", "what incidents are open"],
+    "notFor": [],
+    "questions": [
+      "show incidents",
+      "what incidents are open",
+      "incident deadline clocks",
+      "how long until the incident deadline",
+      "list security incidents"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists incidents or shows one with its deadline clocks.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/incident.ts",
+        "symbol": "commands.incident.status.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "178cc4a66fc98fab96998ba94aa39f975243eacd1e194ff16422f78fcf928d4c"
+    }
+  }
+}

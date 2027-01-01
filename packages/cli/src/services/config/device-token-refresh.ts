@@ -20,6 +20,7 @@ import { t } from '../../i18n/index.js';
 import type { RemoteConfig } from '../../types/index.js';
 import { type AccountFetchError, accountServerFetch } from '../account/account-client.js';
 import { getSubscriptionTokenState, normalizeServerUrl } from '../account/subscription-auth.js';
+import { getEffectiveConfigName, rdcCommand } from './config-name.js';
 
 export const DEVICE_TOKEN_REFRESH_PATH = '/account/api/v1/configs/device-token/refresh';
 
@@ -35,7 +36,7 @@ export const REFRESHABLE_AUTH_REASONS: ReadonlySet<string> = new Set([
   'invalid_token',
 ]);
 
-/** The login token stored for `apiUrl` (`rdc subscription login`, or REDIACC_TOKEN), if any. */
+/** The login token stored for `apiUrl` (`rdc auth login`, or REDIACC_TOKEN), if any. */
 export function loginTokenFor(apiUrl: string): string | undefined {
   const state = getSubscriptionTokenState();
   if (state.kind !== 'ready') return undefined;
@@ -71,7 +72,8 @@ export interface RefreshTransport {
 export async function refreshDeviceToken(
   remote: RemoteConfig,
   loginToken: string,
-  transport: RefreshTransport = {}
+  transport: RefreshTransport = {},
+  configName: string = getEffectiveConfigName()
 ): Promise<string> {
   let response: { deviceToken?: unknown };
   try {
@@ -83,12 +85,12 @@ export async function refreshDeviceToken(
       ...transport,
     });
   } catch (error) {
-    throw refusalFor(error, remote);
+    throw refusalFor(error, remote, configName);
   }
   if (typeof response.deviceToken !== 'string' || response.deviceToken.length === 0) {
     throw new RemoteTokenRefreshError(
       'malformed_response',
-      t('commands.config.remote.tokenRefresh.refused', {
+      t('commands.vault.tokenRefresh.refused', {
         error: 'the response carried no config token',
       })
     );
@@ -97,27 +99,33 @@ export async function refreshDeviceToken(
 }
 
 /** The error to raise for a failed refresh call; see refreshDeviceToken. */
-function refusalFor(error: unknown, remote: RemoteConfig): unknown {
+function refusalFor(error: unknown, remote: RemoteConfig, configName: string): unknown {
   const e = error as Partial<AccountFetchError> | null;
   if (typeof e?.status !== 'number') return error;
   const serverMessage = e.message ?? `HTTP ${e.status}`;
   const refused = (code: string, message: string) =>
     new RemoteTokenRefreshError(code, message, { cause: error });
+  // The commands the hints name are aimed at this config, never at the default one.
+  const loginCmd = rdcCommand('auth login', configName);
+  const enrollCmd = rdcCommand('vault enable', configName);
 
   if (e.status === 401) {
-    return refused('login_invalid', t('commands.config.remote.tokenRefresh.loginInvalid'));
+    return refused(
+      'login_invalid',
+      t('commands.vault.tokenRefresh.loginInvalid', { cmd: loginCmd })
+    );
   }
   if (e.status === 429) {
     return refused(
       'rate_limited',
-      t('commands.config.remote.tokenRefresh.rateLimited', { error: serverMessage })
+      t('commands.vault.tokenRefresh.rateLimited', { error: serverMessage })
     );
   }
   if (e.status === 404 && e.code === 'team_not_found') return error;
   if (e.status !== 403) {
     return refused(
       'refresh_failed',
-      t('commands.config.remote.tokenRefresh.refused', { error: serverMessage })
+      t('commands.vault.tokenRefresh.refused', { error: serverMessage })
     );
   }
   switch (e.code) {
@@ -125,32 +133,40 @@ function refusalFor(error: unknown, remote: RemoteConfig): unknown {
       // The rebind already ran (or could not, off a terminal) and its message names how to move the login; the other remedy is a new enrollment.
       return refused(
         'login_ip_mismatch',
-        t('commands.config.remote.tokenRefresh.loginIpMismatch', { error: serverMessage })
+        t('commands.vault.tokenRefresh.loginIpMismatch', {
+          error: serverMessage,
+          cmd: enrollCmd,
+        })
       );
     case 'team_forbidden':
       return error;
     case 'not_store_member':
       return refused(
         'not_store_member',
-        t('commands.config.remote.tokenRefresh.notStoreMember', { storeId: remote.storeId })
+        t('commands.vault.tokenRefresh.notStoreMember', {
+          storeId: remote.storeId,
+          cmd: loginCmd,
+        })
       );
     case 'store_mismatch':
+      // The server answers the same for a deleted store and for another organization's.
       return refused(
         'store_mismatch',
-        t('commands.config.remote.tokenRefresh.storeMismatch', { storeId: remote.storeId })
+        t('commands.vault.tokenRefresh.storeMismatch', {
+          storeId: remote.storeId,
+          cmd: `${loginCmd} --org <owner-org-id>`,
+          unlinkCmd: rdcCommand('vault disable --local', configName),
+        })
       );
     case 'stale_cek_generation':
       return refused(
         'stale_cek_generation',
-        t('commands.config.remote.tokenRefresh.staleGeneration')
+        t('commands.vault.tokenRefresh.staleGeneration', { cmd: enrollCmd })
       );
     case undefined:
       // A bare 403 from the api-token middleware: the login lacks `config:enroll` (a login made before the refresh route existed), or its team is gone.
-      return refused('login_scope', t('commands.config.remote.tokenRefresh.loginScope'));
+      return refused('login_scope', t('commands.vault.tokenRefresh.loginScope', { cmd: loginCmd }));
     default:
-      return refused(
-        e.code,
-        t('commands.config.remote.tokenRefresh.refused', { error: serverMessage })
-      );
+      return refused(e.code, t('commands.vault.tokenRefresh.refused', { error: serverMessage }));
   }
 }

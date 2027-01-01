@@ -1,7 +1,7 @@
 # PLAN: a local-only multi-cluster e2e suite (concurrent `cluster fork`, `cluster rehearse`, cross-site `cluster migrate`) sized for one host
 
 Status: proposed -- converted from console#521 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: PLAN-cluster-crosssite-transport.md
 Priority: P2 -- cross-site cluster migrate is designed, documented and refused at run time, and no run proves the rdc-driven fork, rehearse or migrate across two clusters
@@ -44,11 +44,16 @@ Out of scope: the transport itself (PLAN-cluster-crosssite-transport.md), same-m
 
 ## Boxes
 
-- [ ] M1 [writer] `playwright.multicluster.config.ts` and `tests/multicluster/00-topology.test.ts`: the D2 memory refusal in `globalSetup`, cluster create and destroy for `mc-a`, `mc-d`, `mc-b` through `CliRunner` with `REDIACC_ALLOW_CLUSTER_OPS=mc-a,mc-d,mc-b`, the `MULTICLUSTER_SUITE=1` gate (a red, not a skip, when unset under this config), and an `afterAll` that destroys every `mc-*` cluster it created. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
-- [ ] M2 [writer] `tests/multicluster/01-fork-concurrent.test.ts`: the D3 fork proofs on `mc-a` and `mc-d`, then the fork's teardown through `kube_uninstall` and `datastore_detach --discard`, asserting no `:<tag>` record survives. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
-- [ ] M3 [writer] `tests/multicluster/02-rehearse.test.ts`: `rdc cluster rehearse mc-a --on mc-d`, with the five legs of D3 asserted from renet state before and after the discard. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
-- [ ] M4 [writer] `tests/multicluster/03-cross-site-migrate.test.ts`: destroy `mc-d` (unless `MULTICLUSTER_CONCURRENT=1`), migrate `mc-a` to `mc-b`'s server and back, with the D3 migrate proofs. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
-- [ ] M5 [writer] Local-only marking: a `PRODUCTION_DARK_SUITES` entry per new test file with a `BLOCKER:` reason naming the two-cluster memory need and the README item; the README "Deliberately not in CI" items 1 and 2 rewritten to the truth (cross-site and rehearse are proven by this suite, not by past windows) with the run command and the D5 revisit trigger; the `ct-tests.yml` header comment names the suite; the `docs/design/03` section 4 and `04` section 3 status lines updated once M6 passes. Accept: `npm run check:ci-e2e-coverage` rc 0 and `npm run check:ci-workflows` rc 0.
+- [x] M1 [writer] `playwright.multicluster.config.ts` and `tests/multicluster/00-topology.test.ts`: the D2 memory refusal in `globalSetup`, cluster create and destroy for `mc-a`, `mc-d`, `mc-b` through `CliRunner` with `REDIACC_ALLOW_CLUSTER_OPS=mc-a,mc-d,mc-b`, the `MULTICLUSTER_SUITE=1` gate (a red, not a skip, when unset under this config), and an `afterAll` that destroys every `mc-*` cluster it created. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
+    (ticked) 2026-12-03T13:20:34Z by d778be9d: present-sweep 2026-12-03: landed in 86ea3e64f9;  packages/e2e-tests/playwright.multicluster.config.ts, tests/multicluster/{00-topology.test.ts,global-setup.ts,global-teardown.ts}
+- [x] M2 [writer] `tests/multicluster/01-fork-concurrent.test.ts`: the D3 fork proofs on `mc-a` and `mc-d`, then the fork's teardown through `kube_uninstall` and `datastore_detach --discard`, asserting no `:<tag>` record survives. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
+    (ticked) 2026-12-03T13:20:34Z by d778be9d: present-sweep 2026-12-03: landed in 86ea3e64f9;  tests/multicluster/01-fork-concurrent.test.ts
+- [x] M3 [writer] `tests/multicluster/02-rehearse.test.ts`: `rdc cluster rehearse mc-a --on mc-d`, with the five legs of D3 asserted from renet state before and after the discard. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
+    (ticked) 2026-12-03T13:20:35Z by d778be9d: present-sweep 2026-12-03: landed in 86ea3e64f9;  tests/multicluster/02-rehearse.test.ts
+- [x] M4 [writer] `tests/multicluster/03-cross-site-migrate.test.ts`: destroy `mc-d` (unless `MULTICLUSTER_CONCURRENT=1`), migrate `mc-a` to `mc-b`'s server and back, with the D3 migrate proofs. Accept: `npx tsc --noEmit -p packages/e2e-tests` rc 0.
+    (ticked) 2026-12-03T13:20:36Z by d778be9d: present-sweep 2026-12-03: landed in 86ea3e64f9;  tests/multicluster/03-cross-site-migrate.test.ts
+- [x] M5 [writer] Local-only marking: a `PRODUCTION_DARK_SUITES` entry per new test file with a `BLOCKER:` reason naming the two-cluster memory need and the README item; the README "Deliberately not in CI" items 1 and 2 rewritten to the truth (cross-site and rehearse are proven by this suite, not by past windows) with the run command and the D5 revisit trigger; the `ct-tests.yml` header comment names the suite; the `docs/design/03` section 4 and `04` section 3 status lines updated once M6 passes. Accept: `npm run check:ci-e2e-coverage` rc 0 and `npm run check:ci-workflows` rc 0.
+    (ticked) 2026-12-06T04:39:45Z by d778be9d: commit:86ea3e64f9 npm run check:ci-e2e-coverage rc 0 and npm run check:ci-workflows rc 0
 - [ ] M6 [live] Full local run after PLAN-cluster-crosssite-transport.md's T boxes and M1-M5 land and `npm run vm:check -- --changed` is VERIFIED for the tree: `MULTICLUSTER_SUITE=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --config playwright.multicluster.config.ts` from a shell with `REDIACC_ALLOW_CLUSTER_OPS=mc-a,mc-d,mc-b`. Accept: rc 0, the report path, the parent liveness gap maximum, both `Cutover downtime` figures and the peak `MemAvailable` low-water mark recorded under this box, and `virsh -c qemu:///system list --all` showing no `mc-*` VM afterwards.
 
 ## Risks

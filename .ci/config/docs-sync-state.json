@@ -1,0 +1,21 @@
+{
+  "description": "Last code-to-docs sync point, read and written by the /docs-sync command (.claude/commands/docs-sync.md). The next run lists code changed since lastSync.commit, and in each submodule since the sha pinned under lastSync.submodules (the submodule commit the console's gitlink named at lastSync.commit), to focus its scope.",
+  "lastSync": {
+    "commit": "6ec9b3d7d3",
+    "at": "2026-12-03T10:27Z",
+    "scope": "full English pass, groups backup, licensing/account, AI, repositories, infrastructure, getting started, operations/security, concepts, legal",
+    "pages": 64,
+    "findings": 0,
+    "submodules": {
+      "private/account": "2129da8b7d",
+      "private/elite": "2692f1e783",
+      "private/homebrew-tap": "9c78e63a32",
+      "private/renet": "614fa1e982"
+    }
+  },
+  "history": [],
+  "owed": [
+    "fixes for the findings the English pass reported (worklist items of 2026-12-03)",
+    "portal-screen pages of PLAN-ui-findings-docs-proof.md (A1-A4) with screenshots"
+  ]
+}

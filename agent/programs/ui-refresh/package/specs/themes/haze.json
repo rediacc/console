@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "haze",
+  "label": "Haze",
+  "mode": "dark",
+  "monochrome": false,
+  "font": "sans",
+  "radius": "0.25rem",
+  "palette": {
+    "background": "#140a04",
+    "card": "#1d0f06",
+    "muted": "#2a1709",
+    "foreground": "#ffdcb0",
+    "mutedForeground": "#c08d5c",
+    "primary": "#ff8a1f",
+    "primaryForeground": "#1a0b00",
+    "border": "#4a2a12",
+    "destructive": "#ff4a3a",
+    "success": "#9fd48b",
+    "warning": "#ffc04a",
+    "info": "#00aacc"
+  },
+  "run": {
+    "original": "#2dd4bf",
+    "fork": "#c9a0ff",
+    "partial": "#ffc04a",
+    "failed": "#ff4a3a",
+    "cancelled": "#a08670"
+  },
+  "effects": "Warm glow from the top of the page."
+}

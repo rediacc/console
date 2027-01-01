@@ -17,11 +17,15 @@ THE SMOKE. `/v1/health` must answer 200, an unauthenticated `/v1/server-info` 40
 
 THE RECORD. `--record PATH` writes JSON: target, region, worker, config, version id, the previous version id, the artifacts version, the smoke rc, the rollback command, the last `migration_tag` and `cold_start_ms` (the wait for the first `/v1/ready` on the deployed version). A deploy whose `[[migrations]]` list differs from the previous release's (`git show <previous v* tag>:<config>`; bench: its last recorded `migration_tag`) is forward-only, and its rollback reads `forward-only: Durable Object class lifecycle change (v<n>); fix forward` in place of a command wrangler would refuse. The deploy record of Design item 9 reads the rollback field. The closing lines print the worker, the version id and the rollback command. No executor token is minted, put or named: the Worker obtains one over its ISSUER binding.
 
-THE LIVE-PROOF RECORD. A plain bench deploy (no `--var`, no `--company`) whose smoke passes writes `.ci/cache/live-deploys/proxy-bench-<region>.json` (gitignored): `worker`, `config`, `version_id` (the id the smoke passed on, lowercase), the `proof.receipt.identity` of the tree the image was built from over the `proxy` and `cli` surfaces (the image ships the CLI bundle built from that tree) and `at`. `rediacc_ci.ops.live_proof` reads it for a `bench-proxy-cache` check (proxy-ready): the record must keep the identity rules, be cut from the receipt's head, and name the version wrangler reports serving 100%. The identity is taken before the build and taken again at the record; a tree that moved in between writes no record and exits 1 (the deploy itself stands). A `--var` deploy writes none and says so, because its config is not the head's, and a failing smoke, `--smoke-only` and `--rollback` write none either: the old record then names a version no longer serving, and the recorder refuses it as not live.
+THE LIVE-PROOF RECORD. A plain bench deploy (no `--var`, no `--company`) whose smoke passes writes `.ci/cache/live-deploys/proxy-bench-<region>.json` (gitignored): `worker`, `config`, `version_id` (the id the smoke passed on, lowercase), the `proof.receipt.identity` of the tree the image was built from over the `proxy` and `cli` surfaces (the image ships the CLI bundle built from that tree) and `at`. `rediacc_ci.ops.live_proof` reads it for a `bench-proxy-cache` check (proxy-ready): the record must keep the identity rules, be cut from the receipt's head or an ancestor of it whose `inputs` equals the head's digest over the same surfaces (`live_tier.admit_deploy_record`, agent/plans/PLAN-proof-tree.md D3), and name the version wrangler reports serving 100%. The identity is taken before the build and taken again at the record; a build input that changed in between (the surfaces' inputs digest, committed or in the worktree, or the checkout of a submodule they ship, which proxy and cli do not) writes no record and exits 1 (the deploy itself stands, and the closing worker, version and rollback lines still print), while HEAD, dirty state elsewhere or another submodule moving does not, and the record names the head the build started from. A `--var` deploy writes none and says so, because its config is not the head's, and a failing smoke, `--smoke-only` and `--rollback` write none either: the old record then names a version no longer serving, and the recorder refuses it as not live.
 
 A DRY RUN (`--dry-run`) runs the config refusals and `wrangler deploy --dry-run --containers-rollout none` for any target, and needs no credentials, fetch or build. The `none` rollout is load-bearing: wrangler 4.152's dry run DOES build the container image (measured 2026-10-25, it failed on the unstaged `workers/proxy/stage/`), and `none` compiles the Worker without building or updating any container. The image itself is built and booted by check:ci-proxy-image-smoke.
 
-A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m> --yes --config <config>` against the config the target deploys with (`--yes` because wrangler otherwise prompts twice), then the same cross-check (`wrangler deployments list` must name the id at 100%), the same smoke on that id, and the same record with `rolled_back: true`. A cross-check that fails still writes the record and exits 1, because wrangler has already moved the Worker: `version_id` is then the version the listing names live (null when none), never the unconfirmed target, so a later `--smoke-only` smokes what is live; the target stays in `requested_version_id`, beside `smoke_rc` null and the `failure`. The id is lowercased before wrangler, the smoke and the record. The key is `rolled_back`, not `rollback`, because `rollback` already holds the command that reverts this run, which `deploy_record` reads; here that is a rollback to the version that was live before, or the forward-only notice when the same forward-only check a deploy makes (the config's `[[migrations]]` against the previous release's, bench: against its recorded tag) says wrangler would refuse it. The id must be a full version UUID (`wrangler deployments list` prints them), checked before any credential. `migration_tag` is carried from the existing record, since a rollback undoes no Durable Object migration and wrangler names no tag per version; it is the string `unknown`, never null, when it cannot be read. Off bench, the forward-only check asks about the live version's release, the `artifacts_version` its record names, exactly as the deploy asks about `--version`. A rollback builds and fetches nothing, so `--version`, `--var`, `--dry-run` and `--smoke-only` are refused beside it: a `--dry-run` beside a rollback would read as a rehearsal while the rollback published. Every target may roll back, and a stable (shared) rollback needs no ask, exactly as a shared deploy needs none (PLAN-product-domain-rename W7).
+A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m> --yes --config <config>` against the config the target deploys with (`--yes` because wrangler otherwise prompts twice), then the same cross-check (`wrangler deployments list` must name the id at 100%), the same smoke on that id, and the same record with `rolled_back: true`. A cross-check that fails still writes the record and exits 1, because wrangler has already moved the Worker: `version_id` is then the version the listing names live (null when none), never the unconfirmed target, so a later `--smoke-only` smokes what is live; the target stays in `requested_version_id`, beside `smoke_rc` null and the `failure`. The id is lowercased before wrangler, the smoke and the record. The key is `rolled_back`, not `rollback`, because `rollback` already holds the command that reverts this run, which `deploy_record` reads; here that is a rollback to the version that was live before, or the forward-only notice when the same forward-only check a deploy makes (the config's `[[migrations]]` against the previous release's, bench: against its recorded tag) says wrangler would refuse it. The id must be a full version UUID (`wrangler deployments list` prints them), checked before any credential. `migration_tag` is carried from the existing record, since a rollback undoes no Durable Object migration and wrangler names no tag per version; it is the string `unknown`, never null, when it cannot be read. Off bench, the forward-only check asks about the live version's release, the `artifacts_version` its record names, exactly as the deploy asks about `--version`. A rollback builds and fetches nothing, so `--version`, `--var`, `--dry-run` and `--smoke-only` are refused beside it: a `--dry-run` beside a rollback would read as a rehearsal while the rollback published. A company's rollback, and the redeploy of its earlier release by `deploy_record rollback` (`--as-rollback`), goes on with a loud warning when AI variables are all that is wrong with its config file. Every target may roll back, and a stable (shared) rollback needs no ask, exactly as a shared deploy needs none (PLAN-product-domain-rename W7).
+
+THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. A deploy whose name is unbound or empty is refused before anything is built or written (`identity_refusal`): an executor whose Worker holds no key refuses every session open with EXECUTOR_IDENTITY_MISSING, and on 2026-12-24 the production eu proxy held none and no deploy had said so. CD fetches each region's key in that region's run alone. A company deploy uploads none: no key is pinned for a company target yet.
+
+THE AI SECRETS travel in the same file, so no AI secret is put by hand: OpenBao and Bitwarden are the only stores, and each deploy that has a value bound overwrites the Worker's. `AI_GATEWAY_TOKEN` is the AI gateway's run token. `AI_ANTHROPIC_KEY` is our Anthropic key for Premium, read from `ANTHROPIC_API_KEY_BENCH` on bench and from `ANTHROPIC_API_KEY_PRODUCTION` on a shared target, never from the other's name (`ai_secret_names`). The production key does not exist yet; without it the Worker answers Premium calls with `ai-unavailable`. A company's proxy, which runs in our Cloudflare account, gets both like the shared one of its environment (`CompanyTarget.profile_target`): Premium is sold to Enterprise alone, and Enterprise runs only on such proxies. A server a customer runs is never deployed from here, and a preview deploys no proxy.
 
 A VARS OVERRIDE (`--var KEY=VALUE`, repeatable) is bench only, refused on any other target. KEY must already be a `[vars]` key of the config and may be given once, and the config as the overrides leave it must pass the same `config_refusals` the toml does, so an override can change an executor knob (`EXECUTOR_CAP=2`) but never a host or anything else the gate pins (`ACCOUNT_URL`). It reaches wrangler as `wrangler deploy --var KEY:VALUE` (wrangler's own spelling, split at the first colon), so the toml is never rewritten and the override lasts for this deploy only. The record carries `var_overrides` (empty without any).
 """
@@ -37,6 +41,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 import typing
@@ -46,7 +51,9 @@ from datetime import UTC, datetime
 from rediacc_ci import log
 from rediacc_ci.core import common, https, resource_lock, wrangler
 from rediacc_ci.deploy import console_executor, proxy_configs
-from rediacc_ci.proof import receipt
+from rediacc_ci.dev import git_bounded
+from rediacc_ci.proof import live_tier, receipt
+from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.version import resolve_version
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
@@ -75,7 +82,10 @@ PROFILES_ENV = "REDIACC_BWS_PROFILES"
 
 # The live-proof record of a bench deploy (THE LIVE-PROOF RECORD): the bench Worker, the surfaces its identity covers, the path `rediacc_ci.ops.live_proof` reads, and the identity fields that must not move between the build and the record.
 BENCH_WORKER = "proxy-bench"
-BENCH_RECORD_SURFACES = ("proxy", "cli")
+# One definition with the admitting rule: `live_tier.admit_deploy_record` digests these surfaces at HEAD and compares the record's `inputs`.
+BENCH_RECORD_SURFACES = live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_PROXY_CACHE]
+# Held in `bench_identity`'s result for the comparison only; never written to the record.
+WORKTREE_INPUTS = "worktree_inputs"
 BENCH_VERSION_RECORD = (".ci", "cache", "live-deploys", "proxy-bench-%s.json" % BENCH_REGION)
 
 
@@ -84,7 +94,8 @@ def bench_version_record(region: str) -> tuple[str, ...]:
     return (*BENCH_VERSION_RECORD[:-1], "proxy-bench-%s.json" % region)
 
 
-BENCH_BUILT_KEYS = ("head", "tree", "dirty", "inputs", "submodules")
+# The identity fields that name what the image was built from: the surfaces' inputs digest at the committed tree, the same digest over the worktree bytes (`WORKTREE_INPUTS`, which sees an uncommitted edit of an input) and the checkout of each submodule a surface ships (none for proxy and cli). `head`, `tree`, `dirty` and the other submodules are not compared: another session committing or editing an unrelated path, or moving a submodule the image does not ship, during the build changes none of the image's inputs, and the record carries the head the build started from.
+BENCH_BUILT_KEYS = ("inputs", WORKTREE_INPUTS)
 
 # A fixed path in /tmp, as the bash original had it.
 DRY_RUN_OUTDIR = "/tmp/rediacc-proxy-dry-run"
@@ -258,8 +269,128 @@ def var_args(overrides: dict[str, str]) -> list[str]:
     return out
 
 
-def deploy_argv(config: str, overrides: dict[str, str] | None = None) -> list[str]:
-    return [*wrangler.ARGV, "deploy", *var_args(overrides or {}), "--config", config]
+def deploy_argv(
+    config: str, overrides: dict[str, str] | None = None, secrets_file: str | None = None
+) -> list[str]:
+    secrets = ["--secrets-file", secrets_file] if secrets_file else []
+    return [*wrangler.ARGV, "deploy", *var_args(overrides or {}), *secrets, "--config", config]
+
+
+# The Worker secret the executor's identity key is uploaded as, and the prefix of its bws names.
+IDENTITY_WORKER_VAR = "EXECUTOR_IDENTITY_KEY"
+
+
+def identity_key_name(target: str, region: str, company: bool) -> str | None:
+    """The bws name a target's executor identity key is read from, or None for a company (no pinned key)."""
+    if company:
+        return None
+    suffix = region.upper().replace("-", "_")
+    if target == BENCH_TARGET:
+        suffix = "BENCH_" + suffix
+    return "%s_%s" % (IDENTITY_WORKER_VAR, suffix)
+
+
+def identity_key_value(name: str) -> str | None:
+    """The raw value bound under one of the six identity key names, None when unbound; each name is read literally, so the env registry lists exactly these and no computed read."""
+    reads = {
+        "EXECUTOR_IDENTITY_KEY_EU": os.environ.get("EXECUTOR_IDENTITY_KEY_EU"),
+        "EXECUTOR_IDENTITY_KEY_US": os.environ.get("EXECUTOR_IDENTITY_KEY_US"),
+        "EXECUTOR_IDENTITY_KEY_ASIA": os.environ.get("EXECUTOR_IDENTITY_KEY_ASIA"),
+        "EXECUTOR_IDENTITY_KEY_BENCH_EU": os.environ.get("EXECUTOR_IDENTITY_KEY_BENCH_EU"),
+        "EXECUTOR_IDENTITY_KEY_BENCH_US": os.environ.get("EXECUTOR_IDENTITY_KEY_BENCH_US"),
+        "EXECUTOR_IDENTITY_KEY_BENCH_ASIA": os.environ.get("EXECUTOR_IDENTITY_KEY_BENCH_ASIA"),
+    }
+    if name not in reads:
+        raise RefusedError("no executor identity key is registered under the name %s" % name)
+    return reads[name]
+
+
+# The two AI secrets of the proxy Worker (workers/proxy/src/ai-egress.ts): the gateway's run token, and our Anthropic key for Premium.
+AI_GATEWAY_WORKER_VAR = "AI_GATEWAY_TOKEN"
+AI_ANTHROPIC_WORKER_VAR = "AI_ANTHROPIC_KEY"
+
+
+def ai_secret_names(target: str) -> dict[str, str]:
+    """{Worker secret: the store name it is read from} for the AI secrets of a target, a company's proxy like the shared one of its environment. Bench and production read different Anthropic names, so the bench key cannot reach production."""
+    bench = target == BENCH_TARGET
+    return {
+        AI_GATEWAY_WORKER_VAR: "AI_GATEWAY_TOKEN",
+        AI_ANTHROPIC_WORKER_VAR: "ANTHROPIC_API_KEY_BENCH"
+        if bench
+        else "ANTHROPIC_API_KEY_PRODUCTION",
+    }
+
+
+def ai_secret_value(name: str) -> str | None:
+    """The raw value bound under one of the AI secret names, None when unbound; read literally, as `identity_key_value` does."""
+    reads = {
+        "AI_GATEWAY_TOKEN": os.environ.get("AI_GATEWAY_TOKEN"),
+        "ANTHROPIC_API_KEY_BENCH": os.environ.get("ANTHROPIC_API_KEY_BENCH"),
+        "ANTHROPIC_API_KEY_PRODUCTION": os.environ.get("ANTHROPIC_API_KEY_PRODUCTION"),
+    }
+    if name not in reads:
+        raise RefusedError("no AI secret is registered under the name %s" % name)
+    return reads[name]
+
+
+def worker_secrets(target: str, region: str, company: bool) -> dict[str, str]:
+    """{Worker secret: value} this deploy uploads. Every secret it does not upload is named with the reason, and the Worker keeps what an earlier deploy put."""
+    bound: list[tuple[str, str, str | None]] = []
+    identity = identity_key_name(target, region, company)
+    if identity:
+        bound.append((IDENTITY_WORKER_VAR, identity, identity_key_value(identity)))
+    bound += [(var, name, ai_secret_value(name)) for var, name in ai_secret_names(target).items()]
+    out: dict[str, str] = {}
+    for var, name, raw in bound:
+        value = (raw or "").strip()
+        if value:
+            log.info("Uploading %s from %s with the version." % (var, name))
+            out[var] = value
+        elif raw is None:
+            log.step(
+                "%s is not bound, so %s is not uploaded and the Worker keeps the secret an earlier deploy put, if any."
+                % (name, var)
+            )
+        else:
+            log.warn(
+                "%s is bound but empty, so %s is not uploaded and the Worker keeps the secret an earlier deploy put, if any."
+                % (name, var)
+            )
+    return out
+
+
+def identity_refusal(target: str, region: str, company: bool) -> str:
+    """Why this deploy may not start for want of its executor identity key, or "". Without one every console session of the target is refused, and nothing after the deploy would say so."""
+    name = identity_key_name(target, region, company)
+    if not name:
+        return ""
+    raw = identity_key_value(name)
+    if (raw or "").strip():
+        return ""
+    return (
+        "%s is %s: the executor of %s %s could not sign a console session, so nothing was built or deployed. Bind it (the `%s` profile does, and CD fetches it per region) and run again."
+        % (
+            name,
+            "not set" if raw is None else "bound but empty",
+            target,
+            region,
+            BENCH_PROFILE if target == BENCH_TARGET else PROFILE,
+        )
+    )
+
+
+@contextlib.contextmanager
+def worker_secrets_file(secrets: dict[str, str]) -> typing.Iterator[str | None]:
+    """A 0600 `--secrets-file` carrying `secrets`, removed on exit; None when there is nothing to upload."""
+    if not secrets:
+        yield None
+        return
+    with tempfile.TemporaryDirectory(prefix="rediacc-proxy-secrets-") as tmp:
+        path = pathlib.Path(tmp) / "secrets.json"
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(secrets, fh)
+        yield str(path)
 
 
 def wrangler_rollback_argv(config: str, version_id: str) -> list[str]:
@@ -391,8 +522,12 @@ def migration_tag(migrations: list[dict[str, object]] | None) -> str | None:
 
 def _git(repo_root: pathlib.Path, *args: str) -> str | None:
     try:
-        proc = subprocess.run(
-            ["git", *args], cwd=str(repo_root), capture_output=True, text=True, check=False
+        proc = git_bounded.run(
+            ["git", *args],
+            timeout=git_bounded.bound_for(args),
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
         )
     except OSError:
         return None
@@ -908,7 +1043,14 @@ def read_record_version(path: pathlib.Path | None) -> str | None:
 
 def bench_identity(repo_root: pathlib.Path) -> dict[str, object]:
     """`proof.receipt.identity` of the checkout over the surfaces a bench image is built from."""
-    return receipt.identity(repo_root, BENCH_RECORD_SURFACES)
+    ident = receipt.identity(repo_root, BENCH_RECORD_SURFACES)
+    ident[WORKTREE_INPUTS] = proof_surfaces.inputs(repo_root, None, BENCH_RECORD_SURFACES)
+    return ident
+
+
+def _sub_entry(identity: dict[str, object], sub: str) -> object:
+    subs = identity.get("submodules")
+    return subs.get(sub) if isinstance(subs, dict) else None
 
 
 def record_bench_version(
@@ -920,9 +1062,14 @@ def record_bench_version(
     *,
     region: str = BENCH_REGION,
 ) -> dict[str, object]:
-    """Write the live-proof record of a bench deploy whose smoke passed, from `built` (the identity taken before the build), and return it. RefusedError, with nothing written, when the tree moved between the build and now."""
+    """Write the live-proof record of a bench deploy whose smoke passed, from `built` (the identity taken before the build), and return it. RefusedError, with nothing written, when an input of the build (the surfaces' inputs digest committed or in the worktree, or a checkout of a submodule they ship) changed between the build and now; HEAD, dirty state elsewhere or an unshipped submodule moving does not refuse, and the record names the head the build started from."""
     now = bench_identity(repo_root)
     moved = [key for key in BENCH_BUILT_KEYS if built.get(key) != now.get(key)]
+    moved.extend(
+        "submodules." + sub
+        for sub in proof_surfaces.selection(BENCH_RECORD_SURFACES).submodules
+        if _sub_entry(built, sub) != _sub_entry(now, sub)
+    )
     if moved:
         raise RefusedError(
             "the tree moved during the deploy (%s changed between the build and the record), "
@@ -933,7 +1080,7 @@ def record_bench_version(
         "worker": worker,
         "config": "%s/%s" % (WORKER_REL, config),
         "version_id": version_id.lower(),
-        **built,
+        **{k: v for k, v in built.items() if k != WORKTREE_INPUTS},
         "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     receipt.write_atomic(
@@ -992,6 +1139,10 @@ def closing_lines(
 # ---- main -------------------------------------------------------------------
 
 
+# The one kind of reason a rollback goes on with (`select_company`): a config from before an AI variable existed lacks it. A Worker without one refuses AI calls or sends them unlimited; one with ANOTHER value sends them on the account of somebody else, so that is refused like any other wrong config.
+MISSING_AI_VAR = re.compile(r"vars\.AI_[A-Z_]+ is None,")
+
+
 def company_refusals(text: str, company: console_executor.CompanyTarget) -> list[str]:
     """Why this text must not stand as `company`'s proxy config; empty when it may.
 
@@ -1013,6 +1164,17 @@ def company_refusals(text: str, company: console_executor.CompanyTarget) -> list
         out.append("an [env.*] table can rename the Worker or its routes; a config carries none")
     if config.get("main") != proxy_configs.MAIN:
         out.append("main is %r, not %r" % (config.get("main"), proxy_configs.MAIN))
+    # A config generated before bench had a gateway of its own still names the region's; regenerate it.
+    variables = config.get("vars") or {}
+    gateway = variables.get("AI_GATEWAY_ID")
+    want = proxy_configs.ai_gateway_id(company.region, bench=company.bench)
+    if gateway not in (None, want):
+        out.append("vars.AI_GATEWAY_ID is %r, not %r" % (gateway, want))
+    if variables.get("AI_COMPANY_ID") != company.company_id:
+        out.append(
+            "vars.AI_COMPANY_ID is %r, not the company's id %r, by which its AI calls are counted and limited; generate the config again"
+            % (variables.get("AI_COMPANY_ID"), company.company_id)
+        )
     raw = config.get("routes")
     entries = list(raw) if isinstance(raw, list) else []
     if "route" in config:
@@ -1028,10 +1190,12 @@ def select_company(
     repo_root: pathlib.Path,
     company: console_executor.CompanyTarget,
     spec: proxy_configs.Target | None = None,
+    *,
+    putting_back: bool = False,
 ) -> tuple[proxy_configs.Target, str]:
     """`select` for a company: its own proxy config, read from the path the caller named, refused before anything else runs.
 
-    `spec` is the company generator's own `Target`; without it the structural `company_refusals` apply."""
+    `spec` is the company generator's own `Target`; without it the structural `company_refusals` apply. `putting_back` (a rollback) goes on, with a warning, when all that is wrong is that AI variables are missing: a company held on a broken release is worse off than one whose AI waits for a new config. A company id or a gateway that names another one is refused all the same."""
     if company.proxy_config is None:
         raise RefusedError("--company needs --proxy-config")
     try:
@@ -1059,9 +1223,42 @@ def select_company(
             generated=True,
             own_tokens=frozenset({company.region}),
         )
-    if reasons:
-        raise RefusedError(*("--company %s refused: %s" % (company.company_id, r) for r in reasons))
+    if putting_back and reasons and all(MISSING_AI_VAR.match(r) for r in reasons):
+        for reason in reasons:
+            log.warn(
+                "ROLLBACK GOES ON WITH AN OLD CONFIG of company %s: %s"
+                % (company.company_id, reason)
+            )
+        log.warn(
+            "Its AI calls may be refused or miss the company's spending limit until its config is generated again: %s"
+            % reapply_command(company.company_id, bench=company.bench)
+        )
+    elif reasons:
+        lines = ["--company %s refused: %s" % (company.company_id, r) for r in reasons]
+        if any(r.startswith("vars.AI_") for r in reasons):
+            again = reapply_command(company.company_id, bench=company.bench)
+            lines.append("generate its config again: %s" % again)
+        raise RefusedError(*lines)
     return spec, text
+
+
+def reapply_command(company_id: str, *, bench: bool) -> str:
+    """The command that generates a company's configs again and deploys them; the label stays `<company>`."""
+    return "./run.sh enterprise reapply %s --deploy --bao-path enterprise/<company>%s" % (
+        company_id,
+        " --bench" if bench else "",
+    )
+
+
+def company_file_refusals(
+    repo_root: pathlib.Path, company: console_executor.CompanyTarget
+) -> list[str]:
+    """Why a deploy would refuse the company's proxy config file as it stands; empty when it would take it."""
+    try:
+        select_company(repo_root, company)
+    except RefusedError as exc:
+        return list(exc.lines)
+    return []
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -1089,6 +1286,12 @@ def _parser() -> argparse.ArgumentParser:
         help="company only: deploy and cross-check, then leave the smoke to a later --smoke-only run",
     )
     parser.add_argument(
+        "--as-rollback",
+        default=None,
+        metavar="BEFORE_JSON",
+        help="company only, passed by `deploy_record rollback`: the before record of the deploy being undone. --version must be the release it names for this company; a config that only lacks AI variables is then taken, with a warning",
+    )
+    parser.add_argument(
         "--rollback",
         default=None,
         metavar="VERSION_ID",
@@ -1102,6 +1305,37 @@ def _parser() -> argparse.ArgumentParser:
         help="bench only, repeatable: override one [vars] value for this deploy (wrangler --var)",
     )
     return parser
+
+
+def as_rollback_refusals(
+    before: pathlib.Path, company: console_executor.CompanyTarget, version: str | None
+) -> list[str]:
+    """Why `--as-rollback` is not taken; empty when BEFORE is the before record of a deploy of this very company and VERSION the release that was live then. The flag lets a config without AI variables through, so without the record any deploy could claim it. No reason names a path or a label."""
+    lead = "--as-rollback is refused: "
+    try:
+        record = json.loads(before.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [lead + "the before record cannot be read (%s)" % type(exc).__name__]
+    record = record if isinstance(record, dict) else {}
+    of, proxy = record.get("company"), record.get("proxy")
+    kind = (record.get("phase"), record.get("target"))
+    if kind != ("before", "company") or not isinstance(of, dict) or not isinstance(proxy, dict):
+        return [lead + "that file is not the before record of a company deploy"]
+    if (of.get("id"), record.get("region"), of.get("proxy_config")) != (
+        company.company_id,
+        company.region,
+        str(company.proxy_config),
+    ):
+        return [lead + "the before record is of another company, region or config"]
+    if not proxy.get("version_before") or not proxy.get("release_before"):
+        return [lead + "the before record names no earlier release to put back"]
+    if version != proxy["release_before"]:
+        return [
+            lead
+            + "--version is %s, and the release live before that deploy was %s"
+            % (version, proxy["release_before"])
+        ]
+    return []
 
 
 def rollback_refusals(args: argparse.Namespace) -> list[str]:
@@ -1285,7 +1519,17 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
                 raise RefusedError("--company needs --proxy-config")
             target = company.profile_target
             worker_dir = company.proxy_config.parent
-            spec, text = select_company(repo_root, company)
+            if args.as_rollback is not None:
+                reasons = as_rollback_refusals(
+                    pathlib.Path(args.as_rollback), company, args.version
+                )
+                if reasons:
+                    raise RefusedError(*reasons)
+            spec, text = select_company(
+                repo_root,
+                company,
+                putting_back=args.rollback is not None or args.as_rollback is not None,
+            )
             region = company.region
             shown = company.mask
         else:
@@ -1307,6 +1551,8 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
             )
         if args.var and args.smoke_only:
             raise RefusedError("--var is refused with --smoke-only: nothing is deployed")
+        if args.as_rollback is not None and company is None:
+            raise RefusedError("--as-rollback is refused without --company")
         if args.defer_smoke and company is None:
             raise RefusedError(
                 "--defer-smoke is refused without --company: a shared target is smoked by its own deploy"
@@ -1422,6 +1668,11 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
         log.error(MISSING_KEY)
         return 1
 
+    refusal = identity_refusal(target, region, company is not None)
+    if refusal:
+        log.error(refusal)
+        return 1
+
     # Taken before the build, so the record names the tree the image was built from (THE LIVE-PROOF RECORD).
     built = bench_identity(repo_root) if bench and company is None and not overrides else None
     status = (
@@ -1438,7 +1689,8 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     log.step(
         "Deploying %s and its container image (config: %s)..." % (shown(spec.name), shown(config))
     )
-    status, output = deploy_with_settings_retry(deploy_argv(config, overrides))
+    with worker_secrets_file(worker_secrets(target, region, company is not None)) as secrets_file:
+        status, output = deploy_with_settings_retry(deploy_argv(config, overrides, secrets_file))
     if status != 0:
         return status
     version_id = parse_version_id(output)
@@ -1503,15 +1755,14 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     elif smoke_rc != 0:
         log.error("Rollback: %s" % shown(rollback))
         return smoke_rc
+    status = 0
     if bench and company is None:
         status = _record_bench(
             repo_root, spec.name, config, version_id, built, overrides, region=region
         )
-        if status != 0:
-            return status
     for line in closing_lines(spec.name, version_id, rollback):
         log.info(shown(line))
-    return 0
+    return status
 
 
 if __name__ == "__main__":

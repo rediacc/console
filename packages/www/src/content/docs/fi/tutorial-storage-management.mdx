@@ -1,0 +1,58 @@
+---
+title: "Tallennustilan hallinta"
+description: "Kasvata säilöjä käytön aikana ilman käyttökatkoa, vapauta poistettujen tietojen tila trim-toiminnolla ja anna molemmat tehtävät automaattiselle käytännölle."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: fi
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: tallennustilan hallinta](/assets/tutorials/tutorial-storage-management.cast)
+
+# Tallennustilan hallinta
+
+Älä enää koskaan jää ilman levytilaa. Kasvata täynnä olevaa säilöä sen konttien pysyessä käynnissä, palauta poistetut lohkot varantoon ja opeta sitten kone tekemään molemmat automaattisesti.
+
+## Yksi varanto, kasvavat säilöt
+
+![Yksi varanto, kasvavat säilöt](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Jokainen säilö on tiedosto yhdessä jaetussa tietovarastovarannossa. Säilöt kasvavat käytön aikana; tietojen poistaminen säilön sisällä ei itsessään vapauta mitään. **Trim** palauttaa lohkot varantoon.
+
+## Kasvata käytön aikana ilman käyttökatkoa
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Vapauta tilaa trim-toiminnolla
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Automatisoi se
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Kone kasvattaa nyt säilöä, kun se ylittää kynnyksen (enintään asettamaasi ylärajaan asti), ja trimmaa aikataulun mukaan storage-maintain-ajastimen avulla. Omaa cronia ei tarvita.
+
+## Kuntonäkymä
+
+<TutorialStep number={8} />
+
+Säilökohtainen käyttö, varannon tila ja se, kuinka paljon haaraumien jakama data säästää, yhdellä komennolla.
+
+## Olet valmis
+
+Kahdeksantoista opetusohjelmaa: asenna, yhdistä, ota käyttöön, muokkaa mistä tahansa, haarauta pelotta, pidä salaisuudet turvassa, varmuuskopioi oikeasti, julkaise, valvo, versioi, siirrä, synkronoi, äläkä koskaan jää ilman tilaa. Palvelimesi ovat taas sinun.

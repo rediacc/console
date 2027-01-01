@@ -1,9 +1,11 @@
-import Fuse, { type FuseResultMatch } from 'fuse.js';
+// The basic build: the full one adds extended search and logical queries (`$and`, `$or`), which a plain string
+// query never uses, at 6.8 KB more on every page's first JavaScript (check:ci-client-bundle-budget).
+import Fuse, { type FuseResultMatch } from 'fuse.js/basic';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLanguage } from '../hooks/useLanguage';
-import Overlay from './Overlay';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
+import { withVisitCredit } from '../utils/partner-ref';
+import Overlay from './Overlay';
 
 interface SearchItem {
   id: string;
@@ -20,8 +22,7 @@ interface SearchItem {
 }
 
 interface SearchModalProps {
-  /** Locale from Navigation; authoritative on the server, where useLanguage() returns 'en'. */
-  lang?: Language;
+  lang: Language;
   isOpen: boolean;
   onClose: () => void;
   /**
@@ -301,7 +302,7 @@ const SearchResultsBody: React.FC<SearchResultsBodyProps> = ({
 
       {idle && results.length > 0 && (
         <div className="sr-only" role="status" aria-live="polite">
-          {results.length} {results.length === 1 ? 'result' : 'results'} found
+          {t('common.search.results')}: {results.length}
         </div>
       )}
 
@@ -309,7 +310,7 @@ const SearchResultsBody: React.FC<SearchResultsBodyProps> = ({
         categories.map(({ category, items, start }) => (
           <SearchCategory
             key={category}
-            category={category}
+            category={category === 'Blog' ? t('navigation.blog') : t('navigation.docs')}
             items={items}
             offset={start}
             query={query}
@@ -333,9 +334,7 @@ const SearchModal: React.FC<SearchModalProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const detectedLang = useLanguage();
-  const currentLang = lang ?? detectedLang;
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
 
@@ -354,8 +353,8 @@ const SearchModal: React.FC<SearchModalProps> = ({
   const [fuseByLang, setFuseByLang] = useState<Map<Language, Fuse<SearchItem>>>(() => new Map());
   const [loadingLocales, setLoadingLocales] = useState<Set<Language>>(() => new Set());
   const inFlight = useRef<Map<Language, Promise<void>>>(new Map());
-  const fuse = fuseByLang.get(currentLang) ?? null;
-  const isLoadingIndex = loadingLocales.has(currentLang);
+  const fuse = fuseByLang.get(lang) ?? null;
+  const isLoadingIndex = loadingLocales.has(lang);
 
   // Memoized on the array's CONTENTS, not its identity: a caller writing
   // `categories={['Documentation']}` inline would otherwise hand us a fresh
@@ -371,10 +370,9 @@ const SearchModal: React.FC<SearchModalProps> = ({
   // While the fetch is in flight we mark the locale as loading so the UI shows "Searching…" instead of a misleading "No results" if the user types ahead of the network round-trip.
   useEffect(() => {
     if (!isOpen) return;
-    if (fuseByLang.has(currentLang)) return;
-    if (inFlight.current.has(currentLang)) return;
+    if (fuseByLang.has(lang)) return;
+    if (inFlight.current.has(lang)) return;
 
-    const lang = currentLang;
     setLoadingLocales((prev) => withLocale(prev, lang));
     const promise = (async () => {
       try {
@@ -392,7 +390,7 @@ const SearchModal: React.FC<SearchModalProps> = ({
       }
     })();
     inFlight.current.set(lang, promise);
-  }, [isOpen, currentLang, fuseByLang]);
+  }, [isOpen, lang, fuseByLang]);
 
   // Handle search input changes
   const handleSearch = useCallback(
@@ -418,10 +416,10 @@ const SearchModal: React.FC<SearchModalProps> = ({
   );
 
   // Re-run the active query when the user switches locale OR when the locale's Fuse index lands (so a query typed during the first fetch gets results as soon as the index arrives). Uses the previous-value pattern in render so we don't trip react-hooks/set-state-in-effect, calling handleSearch during render is legitimate derived state, the cycle converges in one extra render.
-  const [prevLang, setPrevLang] = useState(currentLang);
+  const [prevLang, setPrevLang] = useState(lang);
   const [prevFuse, setPrevFuse] = useState<Fuse<SearchItem> | null>(fuse);
-  if (prevLang !== currentLang || prevFuse !== fuse) {
-    setPrevLang(currentLang);
+  if (prevLang !== lang || prevFuse !== fuse) {
+    setPrevLang(lang);
     setPrevFuse(fuse);
     if (query.trim()) handleSearch(query);
   }
@@ -449,7 +447,10 @@ const SearchModal: React.FC<SearchModalProps> = ({
         scope,
       },
     });
-    window.location.href = result.fragment ? `${result.page}#${result.fragment}` : result.page;
+    window.location.href = withVisitCredit(
+      result.fragment ? `${result.page}#${result.fragment}` : result.page,
+      window.location.search
+    );
     onClose();
   };
 

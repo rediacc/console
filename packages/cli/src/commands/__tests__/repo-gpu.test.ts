@@ -1,6 +1,11 @@
 import { WK_INFRA_DOMAIN } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  type CommandRequestContext,
+  createOutputState,
+  runInRequestContext,
+} from '../../services/core/request-context.js';
 
 const mocks = vi.hoisted(() => ({
   executeRepoFunction: vi.fn(),
@@ -66,6 +71,18 @@ async function settleJobSteps(): Promise<void> {
       output: result.stdout,
     });
   }
+}
+
+/** One served request, with the passkey of a person for this run or without it. */
+function served(approved: boolean, argv: string[]): Promise<void> {
+  const context: CommandRequestContext = {
+    output: createOutputState(),
+    stdout: [],
+    stderr: [],
+    agent: true,
+    proof: { sealed: true, approved },
+  };
+  return runInRequestContext(context, () => run(argv));
 }
 
 const GRANT_STDOUT = JSON.stringify({
@@ -140,6 +157,18 @@ describe('rdc repo gpu grant|revoke', () => {
     mocks.executeRepoFunction.mockResolvedValue({ success: false });
     await run(['grant', 'app', '--device', 'nvidia.com/gpu=all']);
     expect(mocks.setRepositoryGpuDevices).not.toHaveBeenCalled();
+  });
+
+  it('a served grant needs the passkey for this run, and taking it back does not', async () => {
+    const grant = ['grant', 'app', '--device', 'nvidia.com/gpu=all'];
+    await expect(served(false, grant)).rejects.toThrow('reachNeedsPasskey');
+    expect(mocks.executeRepoFunction).not.toHaveBeenCalled();
+    await served(true, grant);
+    await served(false, ['revoke', 'app', '--device', 'nvidia.com/gpu=all']);
+    expect(mocks.executeRepoFunction.mock.calls.map(([fn]) => fn)).toEqual([
+      'repository_gpu_grant',
+      'repository_gpu_revoke',
+    ]);
   });
 
   it('requires --device', async () => {

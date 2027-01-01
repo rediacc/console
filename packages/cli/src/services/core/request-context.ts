@@ -30,7 +30,10 @@
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';
+import type { RunAdmission } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import type { NextAction } from '../../types/errors.js';
+import type { StepListener } from '../executor/live-steps.js';
 import type { Executor, RenetEvent } from '../executor/types.js';
 
 /**
@@ -48,6 +51,8 @@ export interface OutputState {
   warnings: string[];
   operationDurationMs: number | null;
   timelineRendered: boolean;
+  /** What a command recorded with outputService.fail() or partLeft(): its exit code, what is to say, and the commands that go on. */
+  failure: { exitCode: number; message: string; code?: string; next?: NextAction } | null;
 }
 
 export function createOutputState(): OutputState {
@@ -59,7 +64,23 @@ export function createOutputState(): OutputState {
     warnings: [],
     operationDurationMs: null,
     timelineRendered: false,
+    failure: null,
   };
+}
+
+/**
+ * What the serving route proved about a request before it was dispatched. Only a route sets it, never a
+ * caller's field, and a call of the model carries none. `machine add --password` needs both.
+ */
+export interface RequestProof {
+  /** The values came over the sealed channel (serve/sealed-channel.ts). */
+  sealed: boolean;
+  /** A person approved this exact run: a tap bound to its digest, or a step-up on its section of a form. */
+  approved: boolean;
+  /** How the account server let the run in: with that passkey, by the touch for its recipe, or in an open window. */
+  admittedBy?: 'passkey' | RunAdmission;
+  /** The answers to an app's secret questions by their id, for the one install they were typed for (serve/form-install.ts). */
+  secrets?: Readonly<Record<string, string>>;
 }
 
 export interface CommandRequestContext {
@@ -87,6 +108,8 @@ export interface CommandRequestContext {
    * it, exactly as ExecuteOptions.onEvent does.
    */
   onEvent?: (event: RenetEvent, line?: number) => void;
+  /** Hears of the steps that rdc does itself while they happen (executor/live-steps.ts); absent in a terminal. */
+  steps?: StepListener;
   /**
    * The executor this request's commands must use, overriding the process
    * default. The serve layer injects the one from its deps, which is how the
@@ -100,6 +123,41 @@ export interface CommandRequestContext {
    */
   background?: boolean;
   /**
+   * Whoever asked watches the whole run (an AI chat, whose turn stays open): a job of this request is followed to its end,
+   * its last steps included, and never handed back after JOB_ATTACH_WINDOW_MS.
+   */
+  attachWhole?: boolean;
+  /** The global options of rdc that the dispatch set for this request (utils/root-options.ts). Every other one is unset in it. */
+  rootOptions?: Readonly<Record<string, unknown>>;
+  /** The id of the token of whoever asked (command-dispatch.ts): who polls with it goes on waiting for this very command. */
+  caller?: string;
+  /**
+   * The caller confirmed the command (`--yes`). Set by the root hook of this
+   * request alone, never through the environment, which every request of the
+   * process shares: one confirmed request must not confirm the next.
+   */
+  confirmed?: boolean;
+  /**
+   * Whether the caller is an AI agent, as the route that took the request knows. Absent where nobody said it, as in work that runs unattended:
+   * whatever a person has to decide takes that for no person. The executor sets it for every call of the product AI and over MCP. A plain
+   * command request says yes only when its client does, so an agent that calls the executor itself, with the token of a person, passes for that person. It stays in
+   * the executor: which caller the account server hears of is decided elsewhere (withCallerPrincipal).
+   */
+  agent?: boolean;
+  /** The limits of the connection of this request, as patterns of names. Absent: it sees the whole config. */
+  limits?: { readonly machines?: readonly string[]; readonly repos?: readonly string[] };
+  /** What the route proved about this request. Absent: nothing, so a command that needs a proof refuses. */
+  proof?: RequestProof;
+  /** The question of the prompt that refused this request, because its caller had not confirmed. */
+  confirmQuestion?: string;
+  /**
+   * Set for a run whose approval answers one question with yes: its digest, gone once it was asked. No other question is
+   * answered or handed back.
+   */
+  oneQuestion?: { digest?: string };
+  /** The jobs that the connection of this request got back from its own calls. */
+  startedJobs?: { has(jobId: string): boolean };
+  /**
    * The config this request's commands run against, overriding the disk.
    *
    * Set by the container tier, whose config exists only as the plaintext it
@@ -112,22 +170,82 @@ export interface CommandRequestContext {
 }
 
 /**
- * A config held for one request. Writes land here, in memory, and are never
- * persisted: the container has no config file to write, and the remote store
- * is not written back through the executor.
+ * Where a request-scoped config's writes are saved: the config store the
+ * executor pulled the config from (services/serve/config-writeback.ts).
+ *
+ * `write` applies `edit` to the newest copy of the stored config, pushes the
+ * result with compare-and-swap, replays `edit` on a fresh pull after a version
+ * conflict, and resolves to the document the store now holds (its `version` the
+ * store's). It throws when the change could not be saved, so a command fails
+ * before the host job its write precedes.
+ */
+export interface ConfigWriteback {
+  /** Set for a document that is a slice: the pointers it carries, those it names absent included (sliced-config.ts). */
+  readonly pointers?: ReadonlySet<string>;
+  write(edit: (config: RdcConfig) => RdcConfig): Promise<RdcConfig>;
+}
+
+/**
+ * A config held for one request.
+ *
+ * With a writeback (the container tier's session config), every write that
+ * changes the stored document is pushed through it: a spec write and a state
+ * write alike, since `state` syncs too and a network ID recorded only in memory
+ * would be lost with the request. A cache write (`updateCache`) stays here.
+ *
+ * Without one, a state write applies here, in memory, for the rest of the
+ * request, and a version-bumping (spec) write is refused with
+ * ConfigWriteUnavailableError (services/core/config-write-errors.ts): a change
+ * that lives only in this request would vanish with it while the host side
+ * effect it registered (a volume, a fork) stayed. The write precedes the
+ * command's host job, so the refusal ends the command before any machine is
+ * touched (agent/plans/PLAN-rmcp-writeback.md D6).
  */
 export interface RequestConfigScope {
   /** The current plaintext config. Replaced (not mutated) by each write. */
   config: RdcConfig;
   /** configService's memoized resource view for THIS config, per request. */
   resourceState?: unknown;
-  /** Version-bumping (spec) writes the command made; they die with the request. */
-  specWrites: number;
+  /** Where this config's writes are saved; absent when the config has no store to push to. */
+  writeback?: ConfigWriteback;
+  /**
+   * The error code of a config write this scope refused or failed to save
+   * (CONFIG_WRITE_UNAVAILABLE, or CONFIG_WRITE_FAILED). The command's
+   * own error handling flattens the thrown error into an exit, so the dispatch
+   * reads the code from here to put it on the served result.
+   */
+  writeFailure?: string;
+  /**
+   * A private copy of the config as last read or written, taken when the scope is
+   * built and after every write. A whole-document save is replayed as the edit
+   * between this copy and the document saved, so a caller that mutated `config`
+   * in place still has its edit seen.
+   */
+  readCopy: RdcConfig;
 }
 
-/** A fresh request-scoped config holder around `config`. */
+/**
+ * The writeback of each config a loader handed out, keyed by the very object.
+ *
+ * The container tier's loader binds the config it returns for a session to that
+ * session's writeback (bindConfigWriteback), and every request scope built
+ * around that object picks it up here: the command dispatch, the job routes and
+ * the policy check all build their scope from the loader's config, so none of
+ * them can run a write-capable command against a scope that silently drops it.
+ * A WeakMap, so a config nobody references any more releases its writeback.
+ */
+const writebacks = new WeakMap<RdcConfig, ConfigWriteback>();
+
+/** Make every request scope built around `config` save its writes through `writeback`. */
+export function bindConfigWriteback(config: RdcConfig, writeback: ConfigWriteback): void {
+  writebacks.set(config, writeback);
+}
+
+/** A fresh request-scoped config holder around `config`, with the writeback bound to it, if any. */
 export function createRequestConfigScope(config: RdcConfig): RequestConfigScope {
-  return { config, specWrites: 0 };
+  const writeback = writebacks.get(config);
+  const readCopy = structuredClone(config);
+  return writeback ? { config, writeback, readCopy } : { config, readCopy };
 }
 
 /**
@@ -150,16 +268,33 @@ export function currentRequestContext(): CommandRequestContext | undefined {
   return storage.getStore();
 }
 
+export const requestLimits = (): CommandRequestContext['limits'] => storage.getStore()?.limits;
+/** Whether this request comes from a connection that sees only a part of the config. */
+export const areNamesHidden = (): boolean => requestLimits() !== undefined;
+
+/**
+ * Whether the caller already said yes: `--yes` or REDIACC_YES=1 on a laptop,
+ * and only this request's own confirmation inside a dispatch.
+ */
+export function yesGiven(): boolean {
+  const context = storage.getStore();
+  return context ? context.confirmed === true : process.env.REDIACC_YES === '1';
+}
+
+/** Record `--yes` for this command: on the request inside a dispatch, in the environment otherwise. */
+export function noteYes(): void {
+  const context = storage.getStore();
+  if (context) context.confirmed = true;
+  else process.env.REDIACC_YES = '1';
+}
+
 /** The request-scoped config in force, or undefined on a laptop or a daemon. */
 export function currentRequestConfig(): RequestConfigScope | undefined {
   return storage.getStore()?.config;
 }
 
 /** Run `fn` with `context` bound to it and to everything it awaits. */
-export function runInRequestContext<T>(
-  context: CommandRequestContext,
-  fn: () => Promise<T>
-): Promise<T> {
+export function runInRequestContext<T>(context: CommandRequestContext, fn: () => T): T {
   return storage.run(context, fn);
 }
 
@@ -205,17 +340,32 @@ function stderrDecoderFor(context: CommandRequestContext): TextDecoder {
   return decoder;
 }
 
+/** Where in a request's stderr a write has left its line open. */
+const openLines = new WeakMap<CommandRequestContext, number>();
+
+/**
+ * Append a piece of raw stderr. A machine's stderr comes in reads that can end inside a word, and the entries of the buffer are joined as
+ * lines, so a piece goes on with the line that the one before it has left open.
+ */
+function pushPiece(context: CommandRequestContext, piece: string): void {
+  const { stderr } = context;
+  const open = openLines.get(context);
+  const at = open !== undefined && open < stderr.length ? open : stderr.length;
+  stderr[at] = (stderr[at] ?? '') + piece;
+  if (piece.endsWith('\n')) openLines.delete(context);
+  else openLines.set(context, at);
+}
+
 /** Append one stderr write to a request's buffer, text and bytes kept in order. */
 function bufferStderr(context: CommandRequestContext, chunk: string | Uint8Array): void {
   if (typeof chunk === 'string') {
     // A text write ends any pending byte sequence first, keeping the order.
     const pending = stderrDecoders.get(context)?.decode() ?? '';
-    if (pending) context.stderr.push(pending);
-    context.stderr.push(chunk);
+    if (pending + chunk) pushPiece(context, pending + chunk);
     return;
   }
   const text = stderrDecoderFor(context).decode(chunk, { stream: true });
-  if (text) context.stderr.push(text);
+  if (text) pushPiece(context, text);
 }
 
 let stderrListener: ((text: string) => void) | undefined;
@@ -255,6 +405,11 @@ export function writeStderr(chunk: string | Uint8Array): void {
   process.stderr.write(chunk);
 }
 
+/** One line in the log of the process that serves requests, for whoever runs it. It never reaches the person who sent the request. */
+export function writeServerLog(line: string): void {
+  process.stderr.write(`${line}\n`);
+}
+
 /**
  * Set the exit status without exiting: `process.exitCode` on a laptop, this
  * request's exit code inside a dispatch.
@@ -266,6 +421,44 @@ export function setExitCode(code: number): void {
   const context = storage.getStore();
   if (context) context.exitCode = code;
   else process.exitCode = code;
+}
+
+/** Runs work that is not the command's own, such as the steps an earlier job owes, and leaves the exit status as it was. */
+export async function keepingExitCode<T>(run: () => Promise<T>): Promise<T> {
+  const holder: { exitCode?: number | string | null } = storage.getStore() ?? process;
+  const { exitCode } = holder;
+  try {
+    return await run();
+  } finally {
+    holder.exitCode = exitCode;
+  }
+}
+
+/**
+ * The nonzero exit status the running command has set so far (setExitCode), or
+ * undefined while it would still exit 0. Inside a dispatch only the request's own
+ * code counts: the executor's process.exitCode belongs to no request.
+ */
+export function currentExitCode(): number | undefined {
+  const context = storage.getStore();
+  const raw = context ? context.exitCode : process.exitCode;
+  const code = Number(raw ?? 0);
+  if (code === 0) return undefined;
+  // A status that is nonzero but not an integer (fractional, NaN) is still a failure; it reports as the generic 1, never as success.
+  return Number.isInteger(code) ? code : 1;
+}
+
+/** The result a finished command's telemetry span records, following the exit status it set (currentExitCode). */
+export function commandOutcome(duration: number): {
+  success: boolean;
+  exitCode: number;
+  error?: string;
+  duration: number;
+} {
+  const exitCode = currentExitCode() ?? 0;
+  return exitCode === 0
+    ? { success: true, exitCode: 0, duration }
+    : { success: false, exitCode, error: `The command exited with code ${exitCode}.`, duration };
 }
 
 /**

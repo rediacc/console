@@ -1,6 +1,6 @@
 ---
-title: "VM Sperimentali"
-description: "Provisiona cluster VM locali per sviluppo e test con rdc ops. È una funzionalità sperimentale attivabile subito."
+title: "VM sperimentali"
+description: "Crea un cluster locale di VM per sviluppo e test con rdc ops."
 category: "Concepts"
 tags:
   - operations
@@ -8,200 +8,90 @@ tags:
 subcategory: platform
 order: 2
 language: it
-sourceHash: 09ece14d321dbf61
-sourceCommit: c23b70c95203ed4efb97bc26bf4fe289df0d54fb
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
-# VM Sperimentali
+# VM sperimentali
 
-Provisiona cluster VM locali sulla tua workstation per sviluppo e test, senza la necessità di provider cloud esterni.
+`rdc ops` crea su una workstation un piccolo cluster di macchine virtuali. Non richiede alcun provider cloud e usa la stessa infrastruttura dei test di integrazione in CI. Gli usi tipici sono provare la piattaforma in isolamento, fare il debug della configurazione dei repository ed eseguire test in locale.
 
-## Requisiti
+## Piattaforme supportate
 
-`rdc ops` funziona tramite l'**adattatore locale**.
+| Piattaforma | Backend | Stato |
+|---|---|---|
+| Linux x86_64 | KVM (libvirt) | Testata in CI |
+| macOS Intel | QEMU con HVF | Testata in CI |
+| Linux ARM64 | KVM (libvirt) | Supportata, non testata in CI |
+| macOS Apple Silicon | QEMU con HVF | Supportata, non testata in CI |
+| Windows | Hyper-V | Pianificata |
 
-```bash
-rdc ops check
-```
-
-## Panoramica
-
-I comandi `rdc ops` ti permettono di creare e gestire cluster VM sperimentali in locale. Questa è la stessa infrastruttura utilizzata dalla pipeline CI per i test di integrazione, ora disponibile per la sperimentazione pratica.
-
-Casi d'uso:
-- Testare i deployment Rediacc senza provider VM esterni (Linode, Vultr, ecc.)
-- Sviluppare e fare debug delle configurazioni dei repository in locale
-- Imparare la piattaforma in un ambiente completamente isolato
-- Eseguire test di integrazione sulla tua workstation
-
-## Supporto Piattaforme
-
-| Piattaforma | Architettura | Backend | Stato |
-|----------|-------------|---------|--------|
-| Linux | x86_64 | KVM (libvirt) | Testato in CI |
-| macOS | Intel | QEMU + HVF | Testato in CI |
-| Linux | ARM64 | KVM (libvirt) | Supportato (non testato in CI) |
-| macOS | ARM (Apple Silicon) | QEMU + HVF | Supportato (non testato in CI) |
-| Windows | x86_64 / ARM64 | Hyper-V | Pianificato |
-
-**Linux (KVM)** utilizza libvirt per la virtualizzazione hardware nativa con rete bridge.
-
-**macOS (QEMU)** utilizza QEMU con il framework Hypervisor di Apple (HVF) per prestazioni quasi native, con rete in modalità utente e port forwarding SSH.
-
-Il supporto **Windows (Hyper-V)** è pianificato. Vedi [issue #380](https://github.com/rediacc/console/issues/380) per i dettagli. Richiede Windows Pro/Enterprise.
-
-## Prerequisiti e Configurazione
-
-### Linux
-
-```bash
-# Installa i prerequisiti automaticamente
-rdc ops setup
-
-# Oppure manualmente:
-sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io
-sudo systemctl enable --now libvirtd
-```
-
-### macOS
-
-```bash
-# Installa i prerequisiti automaticamente
-rdc ops setup
-
-# Oppure manualmente:
-brew install qemu cdrtools
-```
-
-### Verifica la Configurazione
-
-```bash
-rdc ops check
-```
-
-Questo esegue controlli specifici per la piattaforma e riporta il risultato pass/fail per ogni prerequisito.
-
-## Avvio Rapido
-
-```bash
-# 1. Verifica i prerequisiti
-rdc ops check
-
-# 2. Provisiona un cluster minimale (bridge + 1 worker)
-rdc ops up --basic
-
-# 3. Controlla lo stato delle VM
-rdc ops status
-
-# 4. Accedi via SSH alla VM bridge
-rdc ops ssh --vm-id 1
-
-# 4b. Oppure esegui un comando direttamente
-rdc ops ssh --vm-id 1 -c hostname
-
-# 5. Smantella il cluster
-rdc ops down
-```
-
-## Composizione del Cluster
-
-Per impostazione predefinita, `rdc ops up` provisiona:
-
-| VM | ID | Ruolo |
-|----|-----|------|
-| Bridge | 1 | Nodo primario, esegue il servizio bridge Rediacc |
-| Worker 1 | 11 | Nodo worker per i deployment dei repository |
-| Worker 2 | 12 | Nodo worker per i deployment dei repository |
-
-Usa il flag `--basic` per provisiona solo il bridge e il primo worker (ID 1 e 11).
-
-Usa `--skip-orchestration` per provisiona le VM senza avviare i servizi Rediacc, utile per testare il layer VM in isolamento.
+Le VM KVM usano una rete in bridge e ottengono IP diretti su `192.168.111.x`. Su macOS, QEMU usa la rete in modalità utente e SSH passa attraverso porte localhost inoltrate.
 
 ## Configurazione
 
-La VM bridge utilizza valori predefiniti più piccoli rispetto alle VM worker:
+1. Installa i prerequisiti, oppure segui i passaggi manuali qui sotto:
 
-| Ruolo VM | CPU | RAM | Disco |
-|---------|------|-----|------|
-| Bridge | 1 | 1024 MB | 8 GB |
-| Worker | 2 | 4096 MB | 16 GB |
+   ```bash
+   rdc ops setup
+   ```
 
-Le variabili d'ambiente sovrascrivono le risorse delle VM worker:
+   A mano, su Linux: `sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io`, poi `sudo systemctl enable --now libvirtd`. Su macOS: `brew install qemu cdrtools`.
 
-| Variabile | Predefinito | Descrizione |
-|----------|---------|-------------|
-| `VM_CPU` | 2 | Core CPU per VM worker |
-| `VM_RAM` | 4096 | RAM in MB per VM worker |
-| `VM_DSK` | 16 | Dimensione disco in GB per VM worker |
-| `VM_NET_BASE` | 192.168.111 | Base di rete (solo KVM) |
-| `RENET_DATA_DIR` | ~/.renet | Directory dei dati per i dischi VM e la configurazione |
+2. Verificali. Il comando riporta esito positivo o negativo per ogni prerequisito:
 
-## Riferimento Comandi
+   ```bash
+   rdc ops check
+   ```
 
-| Comando | Descrizione |
-|---------|-------------|
-| `rdc ops setup` | Installa i prerequisiti della piattaforma (KVM o QEMU) |
-| `rdc ops check` | Verifica che i prerequisiti siano installati e funzionanti |
-| `rdc ops up [options]` | Provisiona il cluster VM |
-| `rdc ops down` | Elimina tutte le VM e pulisce |
-| `rdc ops status` | Mostra lo stato di tutte le VM |
-| `rdc ops ssh --vm-id <id> [command...]` | Accedi via SSH a una VM, o esegui un comando su di essa |
+## Creare e usare un cluster
 
-### Opzioni di `rdc ops up`
+```bash
+rdc ops up --basic                 # minimal cluster: bridge + 1 worker
+rdc ops status                     # VM status
+rdc ops ssh --vm-id 1              # shell on the bridge
+rdc ops ssh --vm-id 1 -c hostname  # run one command
+rdc ops down                       # destroy all VMs
+```
 
-| Opzione | Descrizione |
-|--------|-------------|
-| `--basic` | Cluster minimale (bridge + 1 worker) |
-| `--lite` | Salta il provisioning delle VM (solo chiavi SSH) |
-| `--force` | Forza la ricreazione delle VM esistenti |
-| `--parallel` | Provisiona le VM in parallelo |
-| `--skip-orchestration` | Solo VM, nessun servizio Rediacc |
-| `--backend <kvm\|qemu>` | Sovrascrive il backend rilevato automaticamente |
-| `--os <name>` | Immagine OS (predefinito: ubuntu-24.04) |
+Un `rdc ops up` completo crea il bridge (ID 1) e due worker (ID 11 e 12). `--basic` crea solo il bridge e il primo worker.
+
+## Opzioni di `rdc ops up`
+
+| Opzione | Effetto |
+|---|---|
+| `--basic` | Bridge e un worker |
+| `--lite` | Salta il provisioning delle VM, configura solo le chiavi SSH |
+| `--force` | Ricrea le VM esistenti |
+| `--parallel` | Esegue il provisioning delle VM in parallelo |
+| `--skip-orchestration` | Solo VM, senza i servizi Rediacc |
+| `--backend <kvm\|qemu>` | Sostituisce il backend rilevato |
+| `--os <name>` | Immagine del sistema operativo, predefinita `ubuntu-24.04` |
 | `--debug` | Output dettagliato |
 
-## Differenze tra Piattaforme
+## Dimensioni delle VM
 
-### Linux (KVM)
-- Utilizza libvirt per la gestione del ciclo di vita delle VM
-- Rete bridge, le VM ottengono IP su una rete virtuale (192.168.111.x)
-- SSH diretto agli IP delle VM
-- Richiede `/dev/kvm` e il servizio libvirtd
+Il bridge ha 1 CPU, 1024 MB di RAM e un disco da 8 GB. Per impostazione predefinita i worker hanno 2 CPU, 4096 MB e 16 GB. Queste variabili sostituiscono le dimensioni del worker:
 
-### macOS (QEMU + HVF)
-- Utilizza processi QEMU gestiti tramite file PID
-- Rete in modalità utente con port forwarding SSH (localhost:222XX)
-- SSH tramite porte inoltrate, non IP diretti
-- ISO cloud-init creati tramite `mkisofs`
+| Variabile | Predefinito | Significato |
+|---|---|---|
+| `VM_CPU` | 2 | Core CPU per worker |
+| `VM_RAM` | 4096 | RAM in MB per worker |
+| `VM_DSK` | 16 | Disco in GB per worker |
+| `VM_NET_BASE` | `192.168.111` | Prefisso di rete (solo KVM) |
+| `RENET_DATA_DIR` | Una cartella nascosta nella directory home | Posizione dei dischi e della configurazione delle VM |
 
-## Risoluzione dei Problemi
+## Risoluzione dei problemi
 
-### Modalità debug
+Aggiungi `--debug` a qualsiasi comando per un output dettagliato.
 
-Aggiungi `--debug` a qualsiasi comando per un output dettagliato:
+- **KVM non disponibile:** verifica che `/dev/kvm` esista, abilita la virtualizzazione nel firmware e carica `kvm_intel` o `kvm_amd` con `modprobe`.
+- **libvirtd non in esecuzione:** `sudo systemctl enable --now libvirtd`.
+- **QEMU mancante su macOS:** `brew install qemu cdrtools`.
+- **Le VM non si avviano:** controlla lo spazio libero sul disco che contiene i dischi delle VM (per impostazione predefinita il disco della directory home), esegui `rdc ops check`, poi `rdc ops down` e `rdc ops up --force`.
 
-```bash
-rdc ops up --basic --debug
-```
+## Correlati
 
-### Problemi comuni
-
-**KVM non disponibile (Linux)**
-- Verifica che `/dev/kvm` esista: `ls -la /dev/kvm`
-- Abilita la virtualizzazione nel BIOS/UEFI
-- Carica il modulo kernel: `sudo modprobe kvm_intel` oppure `sudo modprobe kvm_amd`
-
-**libvirtd non in esecuzione (Linux)**
-```bash
-sudo systemctl enable --now libvirtd
-```
-
-**QEMU non trovato (macOS)**
-```bash
-brew install qemu cdrtools
-```
-
-**Le VM non si avviano**
-- Controlla lo spazio su disco in `~/.renet/disks/`
-- Esegui `rdc ops check` per verificare tutti i prerequisiti
-- Prova `rdc ops down` e poi `rdc ops up --force`
+- [Requisiti](/it/docs/requirements)
+- [La CLI e l'agente server](/it/docs/cli-and-server-agent)
+- [Cluster Kubernetes](/it/docs/kubernetes-clusters)

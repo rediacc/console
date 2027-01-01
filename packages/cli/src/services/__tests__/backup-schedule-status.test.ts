@@ -82,6 +82,21 @@ describe('buildScheduleStatusRows (G6)', () => {
     expect(scheduleStatusExitCode(rows)).toBe(1);
   });
 
+  it.each([
+    ['22', 'success', 'stopped', 'last run was told to stop before its end'],
+    ['22', 'timeout', 'timeout', 'last run ended with timeout'],
+    ['0', 'success', 'success', undefined],
+  ])('exit code %s with %s is shown as %s', (code, result, shown, reason) => {
+    const ended = `${service(result)}\nExecMainStatus=${code}`;
+    const [row] = buildScheduleStatusRows(
+      [daily],
+      records(timerOk('Sun 2026-10-25 03:00:00 UTC'), ended),
+      NOW
+    );
+    expect(row).toMatchObject({ result: shown, missed: reason !== undefined });
+    expect(row.reason).toBe(reason);
+  });
+
   it('shows last run, result and next run for a healthy timer, exit 0 (control)', () => {
     const rows = buildScheduleStatusRows(
       [daily],
@@ -150,6 +165,7 @@ describe('readScheduleStatus', () => {
     };
     const rows = await readScheduleStatus(sftp as never, [daily], NOW);
     expect(calls[0]).toMatch(/^TZ=UTC systemctl show --property=/);
+    expect(calls[0]).toContain(',ExecMainStatus ');
     expect(calls[0]).toContain('rediacc-backup-daily.timer rediacc-backup-daily.service');
     expect(rows[0].result).toBe('success');
   });
@@ -359,5 +375,38 @@ describe('status from a folded job output', () => {
     expect(rows[0].unread).toBeUndefined();
     expect(rows[0].reason).toMatch(/not scheduled: no timer/);
     expect(scheduleStatusExitCode(rows)).toBe(1);
+  });
+});
+
+describe('the order of systemctl itself, without its blank lines', () => {
+  // As the VMs printed it on 2026-12-25: what belongs to a timer or a service alone comes before `Id`.
+  const timer = (unit: string, next: string, last: string) =>
+    `NextElapseUSecRealtime=Fri ${next} UTC\nLastTriggerUSec=Fri ${last} UTC\nResult=success\nId=rediacc-backup-${unit}.timer\nLoadState=loaded\nActiveState=active\nSubState=waiting`;
+  const service = (unit: string, end: string, status = 0) =>
+    `Result=success\nExecMainExitTimestamp=Fri ${end} UTC\nExecMainStatus=${status}\nId=rediacc-backup-${unit}.service\nLoadState=loaded\nActiveState=inactive\nSubState=dead`;
+  const show = [
+    timer('b', '2026-12-25 10:00:48', '2026-12-25 09:00:49'),
+    service('b', '2026-12-25 09:00:51', 22),
+    timer('e', '2026-12-25 10:00:45', '2026-12-20 09:00:46'),
+    service('e', '2026-12-20 09:00:48'),
+  ];
+
+  it.each([
+    ['folded', '\n'],
+    ['as printed', '\n\n'],
+  ])('%s: every timer keeps its next and its last run', (_name, between) => {
+    const expected = ['b', 'e'].map((unitName) => ({
+      ...{ unitName, strategyName: unitName, schedule: '0 * * * *' },
+    }));
+    const rows = buildScheduleStatusRows(
+      expected,
+      parseFoldedSystemctlShow(show.join(between)),
+      Date.parse('2026-12-25T09:30:00Z')
+    );
+    expect(rows).toMatchObject([
+      { nextRun: '2026-12-25T10:00:48Z', lastRun: '2026-12-25T09:00:49Z', result: 'stopped' },
+      // It has not run for five days, and that must not be lost with its times.
+      { nextRun: '2026-12-25T10:00:45Z', lastRun: '2026-12-20T09:00:46Z', missed: true },
+    ]);
   });
 });

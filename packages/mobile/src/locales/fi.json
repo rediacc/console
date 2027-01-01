@@ -1,0 +1,21 @@
+{
+  "title": "Valitse palvelin",
+  "explain": "Valitse Rediacc-palvelin, jolla tämä tili on. Esimerkki: yritys, joka ylläpitää Rediaccia itse, kirjoittaa https://rediacc.example.com.",
+  "cloudHeading": "Rediaccin pilvi",
+  "savedHeading": "Tallennetut palvelimet",
+  "customHeading": "Muu palvelin",
+  "customLabel": "Palvelimen osoite",
+  "connect": "Yhdistä",
+  "checking": "Tarkistetaan palvelinta…",
+  "remove": "Poista",
+  "errEmpty": "Kirjoita palvelimen osoite.",
+  "errInvalid": "Tämä ei ole kelvollinen verkko-osoite.",
+  "errInsecure": "Palvelimen on käytettävä https-yhteyttä.",
+  "errUnreachable": "Palvelimeen ei saatu yhteyttä. Tarkista osoite ja verkko.",
+  "errNotRediacc": "Tästä osoitteesta ei vastannut mikään Rediacc-palvelin.",
+  "errApiVersion": "Palvelimella on versio, jota sovellus ei tue. Päivitä sovellus tai palvelin.",
+  "offlineTitle": "Ei yhteyttä",
+  "offlineBody": "Palvelinta ei voitu ladata. Tarkista verkko ja yritä uudelleen.",
+  "retry": "Yritä uudelleen",
+  "changeServer": "Valitse toinen palvelin"
+}

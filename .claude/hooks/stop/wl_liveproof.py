@@ -169,7 +169,7 @@ def lead_transcript(me: str) -> str | None:
     import wl_core as C
     import wl_roster
 
-    sub = wl_roster.session_subagents_dir(os.getcwd(), C.resolve_session_id() or me)
+    sub = wl_roster.session_subagents_dir(str(C.project_start()), C.resolve_session_id() or me)
     return str(sub.parent.with_suffix(".jsonl")) if sub is not None else None
 
 

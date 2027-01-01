@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Overeenkomsten hier opzeggen",
+        "intro": "Hier kunt u een betaald abonnement opzeggen zonder in te loggen. Het abonnement loopt dan tot het einde van de tijd die u al heeft betaald. U krijgt direct een e-mail met de datum en de tijd.",
+        "button": "Nu opzeggen",
+        "declaration": "Ik zeg de hieronder genoemde overeenkomst op.",
+        "doneTitle": "Uw opzegging is binnengekomen",
+        "otherAsk": "Heeft u in de afgelopen 14 dagen als particulier besteld?"
+      },
+      "withdraw": {
+        "title": "Hier de overeenkomst herroepen",
+        "intro": "Heeft u als particulier besteld, dan kunt u de overeenkomst binnen 14 dagen herroepen, zonder opgave van redenen. Valt de laatste dag in een weekend of op een feestdag, dan telt de volgende werkdag. U krijgt direct een e-mail met de datum en de tijd.",
+        "button": "Herroeping bevestigen",
+        "declaration": "Ik herroep de hieronder genoemde overeenkomst.",
+        "doneTitle": "Uw herroeping is binnengekomen",
+        "otherAsk": "Wilt u een abonnement beëindigen dat al langer loopt?"
+      },
+      "fields": {
+        "name": "Naam",
+        "accountEmail": "E-mailadres van uw account",
+        "contractRef": "Factuur- of contractnummer (optioneel)",
+        "cause": "Soort opzegging",
+        "reason": "Reden",
+        "when": "Einde van de overeenkomst",
+        "day": "Dag",
+        "receiptEmail": "Ander e-mailadres voor de bevestiging (optioneel)"
+      },
+      "hints": {
+        "accountEmail": "Daarmee vinden we uw overeenkomst.",
+        "contractRef": "Het staat op uw factuur. Ook zonder dit nummer vinden we de overeenkomst.",
+        "receiptEmail": "Anders gaat de bevestiging naar het adres van uw account."
+      },
+      "cause": {
+        "ordinary": "Gewone opzegging",
+        "forCause": "Opzegging om een dringende reden"
+      },
+      "when": {
+        "earliest": "Zo snel mogelijk",
+        "day": "Op een bepaalde dag"
+      },
+      "sending": "Bezig met verzenden...",
+      "errors": {
+        "required": "Vul uw naam en het e-mailadres van uw account in.",
+        "day": "Kies de dag.",
+        "failed": "Dat is niet aangekomen. Probeer het opnieuw of stuur ons een e-mail."
+      },
+      "done": {
+        "mail": "We hebben u per e-mail een bevestiging gestuurd. U kunt die ook hier opslaan.",
+        "noMail": "We hebben het ontvangen, maar de e-mail is nog niet verzonden. Sla de bevestiging hier op.",
+        "save": "Bevestiging opslaan",
+        "received": "Ontvangen",
+        "reference": "Referentie",
+        "next": "De eigenaar van het account krijgt ook een e-mail met een knop die de verklaring direct uitvoert. Wordt de knop niet gebruikt, dan doet een van ons het. In beide gevallen telt uw verklaring vanaf het hierboven genoemde tijdstip."
+      },
+      "byMail": "U kunt ons ook schrijven:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Rediacc CLI downloaden voor alle platforms | Rediacc",
+        "description": "Download de Rediacc CLI voor Windows, macOS en Linux.",
+        "keywords": "Rediacc downloaden, CLI, opdrachtregel, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Rediacc CLI downloaden",
+        "subtitle": "Rediacc CLI",
+        "released": "Uitgebracht"
+      },
+      "sections": {
+        "cli": "Opdrachtregelinterface (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64-bits)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Downloaden"
+      },
+      "cli": {
+        "description": "Een kleine, snelle tool die u in een terminalvenster draait. Handig voor servers die u zonder scherm beheert, of om dezelfde opdracht op veel machines tegelijk uit te voeren. Verbind met servers, voer opdrachten uit, rol updates uit. Geen browser nodig."
+      },
+      "noReleases": "Er zijn nu geen releases beschikbaar. Kom later terug.",
+      "autoUpdate": {
+        "title": "Informatie over automatisch bijwerken",
+        "description": "De Rediacc CLI werkt zichzelf bij. De CLI controleert op nieuwe versies en installeert die voor u, zodat u altijd de nieuwste release draait."
+      },
+      "installation": {
+        "title": "Installatie-instructies",
+        "cli": "CLI: download het bestand voor uw systeem. Open op Linux/macOS een terminal en voer “chmod +x filename” uit om het uitvoerbaar te maken. Verplaats het daarna naar /usr/local/bin."
+      },
+      "closedPlaces": "Deze software bevat versleuteling. Het recht van de Europese Unie verbiedt de levering ervan aan, en het gebruik ervan in, Rusland, Belarus en Noord-Korea. Daar worden geen licenties uitgegeven.",
+      "requirements": {
+        "title": "Systeemvereisten",
+        "windows": "Windows 10 of nieuwer (64-bits)",
+        "macos": "macOS 11 (Big Sur) of nieuwer",
+        "linux": "Moderne Linux-distributie met glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Niet-ondertekende testbuilds",
+        "description": "Testbuilds van de mobiele app van Rediacc, gebouwd vanaf de nieuwste main branch. Ze zijn niet ondertekend en staan nog niet in de App Store of Google Play, dus vergelijk vóór het installeren de SHA-256-checksum.",
+        "checksum": "SHA-256-checksum",
+        "pending": "Nog niet gepubliceerd",
+        "androidApk": {
+          "name": "Android debug-APK",
+          "note": "Wordt direct op een Android-telefoon of emulator geïnstalleerd."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (niet ondertekend)",
+          "note": "Het formaat dat Google Play aanneemt. Gebruik het voor tests met bundletool."
+        },
+        "iosSimulator": {
+          "name": "Build voor de iOS Simulator",
+          "note": "Een gezipte .app voor de Simulator in Xcode. Hij draait niet op een iPhone."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Rediacc CLI installeren: snelle installatiegids",
+        "description": "Installeer de Rediacc CLI op Linux, macOS of Windows via APT, DNF, npm of een directe download.",
+        "keywords": "rediacc installeren, apt install, dnf install, npm install, CLI-installatie"
+      },
+      "hero": {
+        "title": "Rediacc CLI installeren",
+        "subtitle": "Kies de installatiemethode van uw voorkeur",
+        "downloadsNote": "Wilt u de CLI-binaries direct downloaden?",
+        "downloadsLink": "Ga naar de downloadpagina"
+      },
+      "methods": {
+        "quick": {
+          "title": "Snelle installatie",
+          "description": "Aanbevolen. Installeert de CLI en werkt die voor u bij."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Voor Debian, Ubuntu en afgeleiden"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Voor Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Voor Alpine Linux en afgeleiden"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Voor Arch Linux en afgeleiden"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "Voor gebruikers van macOS en Linux met Homebrew"
+        },
+        "binary": {
+          "title": "Directe download",
+          "description": "Zelfstandige binary, geen pakketbeheerder nodig"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Voor Docker-gebruikers"
+        }
+      },
+      "verify": {
+        "title": "Installatie controleren"
+      },
+      "architectures": {
+        "title": "Ondersteunde architecturen",
+        "method": "Methode",
+        "platform": "Platform"
+      },
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd!",
+      "platformFilter": {
+        "all": "Alle methoden",
+        "label": "Filteren op platform"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Naam",
+          "contactNamePlaceholder": "Voor- en achternaam",
+          "jobTitle": "Functie",
+          "jobTitlePlaceholder": "Rol",
+          "email": "Zakelijk e-mailadres",
+          "emailPlaceholder": "u@bedrijf.nl",
+          "phone": "Telefoon",
+          "phonePlaceholder": "Optioneel",
+          "company": "Bedrijfsnaam",
+          "companyPlaceholder": "Bedrijf",
+          "website": "Website",
+          "websitePlaceholder": "https://example.com",
+          "country": "Land",
+          "countryPlaceholder": "Kies een land",
+          "partnerTypes": "Hoe verkoopt u? Kies alles wat van toepassing is.",
+          "isDistributor": "We werken als distributeur en verkopen via andere partners.",
+          "howHeard": "Hoe heeft u van ons gehoord?",
+          "howHeardPlaceholder": "Kies een optie",
+          "message": "Verder nog iets?",
+          "messagePlaceholder": "Vertel ons over uw bedrijf en de klanten die u bedient.",
+          "consent": "Ik ga ermee akkoord dat er contact met mij wordt opgenomen over het partnerprogramma van Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Reseller",
+          "msp": "Managed service provider",
+          "consultant": "Consultant",
+          "distributor": "Distributeur",
+          "referral": "Verwijzingspartner"
+        },
+        "howHeardOptions": {
+          "search": "Zoekmachine",
+          "referral": "Een collega of kennis",
+          "event": "Een evenement of webinar",
+          "socialMedia": "Sociale media",
+          "blog": "Blog of artikel",
+          "other": "Iets anders"
+        },
+        "submit": "Aanvraag verzenden",
+        "sending": "Verzenden...",
+        "success": {
+          "title": "Aanvraag ontvangen",
+          "body": "Bedankt voor uw aanvraag. We lezen elke aanvraag en antwoorden snel per e-mail."
+        },
+        "errors": {
+          "requiredFields": "Vul uw naam, zakelijke e-mailadres, bedrijf, land en minstens één manier van verkopen in.",
+          "consent": "Ga ermee akkoord dat we contact opnemen, zodat we op uw aanvraag kunnen antwoorden.",
+          "captcha": "Voltooi de captcha om door te gaan.",
+          "captchaUnavailable": "De verificatie kon niet worden geladen: controleer uw verbinding of een eventuele adblocker.",
+          "captchaRetry": "Verificatie opnieuw laden",
+          "generic": "Er is iets misgegaan. Probeer het opnieuw."
+        }
+      }
+    }
+  }
+}

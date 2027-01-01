@@ -14,12 +14,6 @@ import {
   replicaPlacement,
 } from '../repo-replicate.js';
 
-// The machine-slot pre-flight reaches the account server. Stub it: a unit test must not depend on whether the box running it happens to hold a live subscription token. Its own behaviour is covered in services/__tests__/license-preflight.test.ts.
-vi.mock('../../account/license-preflight.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../account/license-preflight.js')>()),
-  assertMachineSlotsAvailable: vi.fn().mockResolvedValue(undefined),
-}));
-
 // The fork licence step: the installed-licence read, issuance and the machine lease are all stubbed.
 const licence = vi.hoisted(() => ({
   free: vi.fn().mockResolvedValue(undefined),
@@ -65,6 +59,7 @@ const renderInput: ReplicaRenderInput = {
   repo: 'sqldb',
   repoGuid: 'guid-sqldb',
   setName: 'sqldb-replicas',
+  label: 'guid-sqldb-replicas',
   datastore: 'ds-data',
   primaryApp: 'sqldb-primary',
   image: 'postgres:16',
@@ -89,16 +84,17 @@ describe('renderReplicaSet (spec 05 §1 manifest plumbing)', () => {
   it('renders one nodeAffinity-pinned local PV per replica + StatefulSet + two Services', () => {
     const yaml = renderReplicaSet(renderInput);
     // One PV per replica, each pinned to that replica's node datastore label.
-    expect(yaml).toContain('name: sqldb-replicas-1-data');
-    expect(yaml).toContain('name: sqldb-replicas-2-data');
+    expect(yaml).toContain('name: guid-sqldb-sqldb-replicas-1-data');
+    expect(yaml).toContain('name: guid-sqldb-sqldb-replicas-2-data');
     expect(yaml).toContain(`key: ${WK_INFRA_DOMAIN}/ds-ds-data-sqldb-replicas-r1`);
-    // ★ #93 (storage speaks GUID, k8s objects speak name): the PV path into the fork mount is GUID-keyed, the fork is a byte-clone of the parent, whose volumes-open/CSI mount at mounts/volumes/<guid>/<vol>. A NAME-keyed path points at a directory that does not exist and the replica comes up EMPTY, so a regression back to the name must turn this red.
+    // ★ #93: the PV path into the fork mount is GUID-keyed, the fork is a byte-clone of the parent, whose volumes-open/CSI mount at mounts/volumes/<guid>/<vol>. A NAME-keyed path points at a directory that does not exist and the replica comes up EMPTY, so a regression back to the name must turn this red.
     expect(yaml).toContain(
       'path: /mnt/rediacc-ds/ds-data-sqldb-replicas-r1/mounts/volumes/guid-sqldb/data'
     );
     expect(yaml).not.toContain('mounts/volumes/sqldb/');
-    // ...while the k8s OBJECTS keep the name: namespace + Services stay `sqldb`.
-    expect(yaml).toContain('namespace: sqldb');
+    // The engine calls the namespace of an app by its GUID; the Services have the name.
+    expect(yaml).toContain('namespace: guid-sqldb\n');
+    expect(yaml).not.toContain('namespace: sqldb');
     // StatefulSet: N replicas, anti-affinity, REDIACC_ROLE=replica.
     expect(yaml).toContain('kind: StatefulSet');
     expect(yaml).toContain('replicas: 2');
@@ -111,7 +107,9 @@ describe('renderReplicaSet (spec 05 §1 manifest plumbing)', () => {
     expect(yaml).toContain('name: sqldb-rw');
     expect(yaml).toContain('app: sqldb-primary');
     expect(yaml).toContain('name: sqldb-ro');
-    expect(yaml).toContain(`${WK_INFRA_DOMAIN}/replica-set: sqldb-replicas`);
+    expect(yaml).toContain(`${WK_INFRA_DOMAIN}/replica-set: guid-sqldb-replicas`);
+    // A volume lies in no namespace, so no object has the name of the set alone as its label.
+    expect(yaml).not.toContain('replica-set: sqldb-replicas');
   });
 
   it('--headless makes the read Service headless (clusterIP: None)', () => {
@@ -189,7 +187,7 @@ describe('ensureForkLicense', () => {
     givenRepo();
     licence.authority.mockResolvedValue('token');
     licence.token.mockResolvedValue(false);
-    await expect(run()).rejects.toThrow(/did not issue a licence/);
+    await expect(run()).rejects.toThrow(/did not issue a license/);
   });
 
   it('a valid licence already installed for this id spends nothing', async () => {

@@ -39,7 +39,6 @@ vi.mock('../../utils/spinner.js', () => ({
 vi.mock('../../utils/timeline.js', () => ({
   getActiveLabel: () => '...',
   getDoneLabel: () => 'done',
-  formatStepDuration: () => '0s',
 }));
 
 const { postPushDeploy } = await import('../../commands/repo-backup.js');

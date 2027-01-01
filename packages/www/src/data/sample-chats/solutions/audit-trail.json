@@ -1,0 +1,54 @@
+{
+  "id": "audit-trail",
+  "title": "Check the audit log for edited lines",
+  "family": null,
+  "fixture": null,
+  "source": "config audit verify: contract.json (\"Verify the integrity of the SHA-256 hash chain across all audit entries\"); docs ai-agents-safety-audit.md (one line per mutation, refusal and --reveal grant made through rdc; reports intact across N entries). No overlay exists, so no run animation.",
+  "intent": {
+    "worry": "I need to know if somebody edited our change log",
+    "result": "The hash chain checked across every entry: intact.",
+    "alternates": [
+      "An auditor asks who changed the config",
+      "Someone may have covered their tracks"
+    ],
+    "alsoWhen": "An AI agent ran commands on my behalf"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Check if somebody edited my rdc audit log after the fact"
+    },
+    {
+      "role": "assistant",
+      "text": "The audit chain is intact across 1,284 entries, so no line in it was edited. It covers what was done through rdc:\n- every config change\n- every refused command\n- every secret reveal",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-audit-trail-01",
+          "pathKey": "config audit verify",
+          "commandLine": "rdc config audit verify",
+          "ok": true,
+          "summary": "audit chain intact across 1284 entries"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "config_audit_verify",
+              "input": {},
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-audit-trail-01",
+              "output": "audit chain intact across 1284 entries"
+            }
+          ]
+        },
+        {
+          "textChars": 181
+        }
+      ]
+    }
+  ]
+}

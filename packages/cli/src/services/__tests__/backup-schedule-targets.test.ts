@@ -43,7 +43,10 @@ const config = {
       mail: {
         placement: { machine: 'm1' },
         grand: 'latest',
-        tags: { latest: { repositoryGuid: G.mail }, trial: { repositoryGuid: G.mailFork } },
+        tags: {
+          latest: { repositoryGuid: G.mail },
+          trial: { repositoryGuid: G.mailFork, grandGuid: G.mail, parentGuid: G.mail },
+        },
       },
       gitlab: {
         placement: { machine: 'm1' },
@@ -93,9 +96,13 @@ describe('scheduleDatastoresFor (G5)', () => {
 });
 
 describe('strategyUnitSpecs (G1)', () => {
-  it('a family name covers the grand and its forks, as GUIDs', () => {
-    const [spec] = strategyUnitSpecs('s', strategy({ include: ['mail'] }), config, 'm1', implicit);
-    expect(spec.scope).toEqual({ include: [G.mail, G.mailFork], exclude: [] });
+  // Turned round by the operator's order ASKED:2026-12-25T12:40Z (automatic backups cover the originals, a fork is
+  // optional), which replaces the ruling ASKED:2026-10-25T11:05Z that a bare name covers the whole family.
+  it('a bare name covers the original only, and name:* the family with its forks, as GUIDs', () => {
+    const [bare] = strategyUnitSpecs('s', strategy({ include: ['mail'] }), config, 'm1', implicit);
+    expect(bare.scope).toEqual({ include: [G.mail], exclude: [] });
+    const [all] = strategyUnitSpecs('s', strategy({ include: ['mail:*'] }), config, 'm1', implicit);
+    expect(all.scope).toEqual({ include: [G.mail, G.mailFork], exclude: [] });
   });
 
   it('name:tag covers exactly that tag', () => {
@@ -154,7 +161,13 @@ describe('strategyUnitSpecs (G1)', () => {
   });
 
   it('renders the resolved scope as GUID flags only', () => {
-    const [spec] = strategyUnitSpecs('s', strategy({ include: ['mail'] }), config, 'm1', implicit);
+    const [spec] = strategyUnitSpecs(
+      's',
+      strategy({ include: ['mail:*'] }),
+      config,
+      'm1',
+      implicit
+    );
     const { commands } = buildBackupCommands(
       spec.strategy,
       spec.strategy.destinations,
@@ -198,7 +211,7 @@ describe('per-repo cadence (G10)', () => {
       implicit
     );
     expect(specs.map((s) => [s.unitName, s.schedule, s.scope])).toEqual([
-      ['s', '0 3 * * *', { exclude: [G.gitlab] }],
+      ['s', '0 3 * * *', { exclude: [G.mailFork, G.gitlab] }],
       ['s.repo.gitlab.latest', '0 */1 * * *', { include: [G.gitlab], exclude: [] }],
     ]);
     expect(generateTimerUnit(specs[1].unitName, 'x')).toContain(
@@ -209,7 +222,7 @@ describe('per-repo cadence (G10)', () => {
   it('with an include list, the override leaves the main unit and no exclude flag is needed', () => {
     const specs = strategyUnitSpecs(
       's',
-      strategy({ include: ['mail', 'gitlab'], repoTargets: { 'mail:trial': { rpo: '15m' } } }),
+      strategy({ include: ['mail:*', 'gitlab'], repoTargets: { 'mail:trial': { rpo: '15m' } } }),
       config,
       'm1',
       implicit

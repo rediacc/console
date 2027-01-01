@@ -3,7 +3,7 @@
 
 W7P6 wave 28. The bash twin stays the LIVE registered gate ("Workflow lint (actionlint)", lane quality-code); this module is its VERIFIED-EQUIVALENT ALTERNATIVE, proved byte-for-byte on both streams by
 `.ci/rediacc_ci/tests/test_security_actionlint.py` and by the K=5 shadow ledger
-`.ci/shadow/w7p6-actionlint.observations.jsonl`. Nothing is repointed at this file. Cutover is a separate, later, driver-only step.
+the ledger (deleted in commit:936280cd35). Nothing is repointed at this file. Cutover is a separate, later, driver-only step.
 
 WHAT IT DOES. Acquires actionlint at the pin (a PATH binary at the exact pinned version wins; otherwise a checksum-verified release tarball is fetched into a cache directory whose rungs are NOT the ones the twin's line reads as; see `cache_dir`), enumerates every workflow file under `.github/workflows/` PLUS the vendorable templates under `.ci/*/workflow/`, refuses an empty corpus,
 and runs `actionlint -no-color` over the lot.
@@ -221,12 +221,15 @@ def cache_dir(version: str) -> pathlib.Path:
         CI_TEMP=/CALLER_SET TMPDIR=/TMPD    -> CI_TEMP is /TMPD   (caller ignored)
 
     A caller that exports `CI_TEMP` to steer this gate's cache is SILENTLY OVERRULED, and the `:-` fallbacks in the twin's own line are dead text: the effective rung order is `RUNNER_TEMP`, then `TMPDIR`, then `/tmp`, which is not the order the line reads as. Note that this makes the gate DISAGREE with `toolchain.sh:toolchain_cache_dir`, whose order really is `CI_TEMP`,
-    `RUNNER_TEMP`, `TMPDIR` -- so on a host with `CI_TEMP` set, actionlint and shfmt cache in two different places for reasons nobody wrote down.
+    `RUNNER_TEMP` -- so on a host with `CI_TEMP` set, actionlint and shfmt cache in two different places for reasons nobody wrote down.
 
-    Reproduced, not repaired: this function reads the rungs that actually decide, and deliberately does NOT read `CI_TEMP`.
+    `CI_TEMP` is deliberately not read. `TMPDIR` is not either: it is new for every lease and every full check, so a cache there downloaded the pinned binary each time. On a workstation it stays under `$HOME/.cache`, beside the tools of core/toolchain.py.
     """
-    base = os.environ.get("RUNNER_TEMP", "") or os.environ.get("TMPDIR", "") or "/tmp"
-    return pathlib.Path(base) / ("actionlint-%s" % version)
+    base = os.environ.get("RUNNER_TEMP", "")
+    home = os.environ.get("HOME", "")
+    if not base and home:
+        base = "%s/.cache/rediacc-toolchain" % home
+    return pathlib.Path(base or "/tmp") / ("actionlint-%s" % version)
 
 
 # --------------------------------------------------------------------------- Acquisition ---------------------------------------------------------------------------
@@ -434,4 +437,7 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("actionlint.py", sys.argv[1:])
     raise SystemExit(main(sys.argv[1:]))

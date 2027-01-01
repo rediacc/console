@@ -103,7 +103,7 @@ def traps_blocks(text):
     """
     out = []
     fence = ""
-    current = None
+    current: list | None = None
     in_trailer = False
     for number, line in enumerate(text.split("\n"), start=1):
         match = FENCE_RE.match(line)

@@ -1,0 +1,58 @@
+services:
+  prometheus:
+    image: "prom/prometheus:v3.5.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    volumes:
+      - "./data/prometheus:/prometheus"
+      - "./files/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
+    restart: "unless-stopped"
+  loki:
+    image: "grafana/loki:3.5.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    command:
+      - "-config.file=/etc/loki/loki.yml"
+    volumes:
+      - "./data/loki:/loki"
+      - "./files/loki.yml:/etc/loki/loki.yml:ro"
+    restart: "unless-stopped"
+  collector:
+    image: "otel/opentelemetry-collector:0.130.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    volumes:
+      - "./files/collector.yml:/etc/otelcol/config.yaml:ro"
+    depends_on:
+      loki:
+        condition: "service_started"
+      prometheus:
+        condition: "service_started"
+    restart: "unless-stopped"
+  grafana:
+    image: "grafana/grafana:12.1.0@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${PASSWORD_ADMIN}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - "./data/grafana:/var/lib/grafana"
+      - "./files/datasources.yml:/etc/grafana/provisioning/datasources/set.yml:ro"
+    depends_on:
+      prometheus:
+        condition: "service_started"
+      loki:
+        condition: "service_started"
+    restart: "unless-stopped"
+    labels:
+      rediacc.service_port: "3000"
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3000/api/health"
+      interval: "10s"
+      timeout: "5s"
+      retries: 3
+      start_period: "120s"

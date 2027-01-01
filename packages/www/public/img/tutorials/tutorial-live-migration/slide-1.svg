@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title">
-  <title id="title">Live migration copies the bulk while the app runs, then a brief stop carries the final delta and process state across</title>
+  <title id="title">The first copy is made while the app runs, then the app stops, the last changes follow, and it starts on machine B</title>
   <style>
     .bg { fill: #f7f7f6; }
     .machine { fill: #ffffff; stroke: #cdcdcd; stroke-width: 2; rx: 10; ry: 10; }
@@ -25,7 +25,7 @@
   <text class="label" x="750" y="152">machine B</text>
   <rect class="ghost" x="640" y="180" width="220" height="120"/>
   <text class="small" x="750" y="225">my-app</text>
-  <text class="small" x="750" y="250">arrives live</text>
+  <text class="small" x="750" y="250">arrives</text>
 
   <path class="arrow1" d="M 360 210 L 600 210"/>
   <path class="arrow1" d="M 590 203 L 600 210 L 590 217"/>
@@ -33,7 +33,7 @@
 
   <path class="arrow2" d="M 360 280 L 600 280"/>
   <path class="arrow2" d="M 590 273 L 600 280 L 590 287"/>
-  <text class="phase" fill="#b3722d" x="480" y="312">phase 2: brief stop — final delta + process state</text>
+  <text class="phase" fill="#b3722d" x="480" y="312">phase 2: stop — the last changes</text>
 
   <text class="closer" x="480" y="450">The row you wrote before the move is waiting after it.</text>
 </svg>

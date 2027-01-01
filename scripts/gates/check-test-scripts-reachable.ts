@@ -45,10 +45,10 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { refuse } from '../lib/controls';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
+import { refuse } from '../lib/controls';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
@@ -86,7 +86,12 @@ interface Pkg {
 function packagesWithTests(root: string, globs: string[]): Pkg[] {
   const out: Pkg[] = [];
   for (const pattern of globs) {
-    for (const rel of globSync(pattern, { cwd: root, absolute: false })) {
+    for (const rel of trackedGlob(pattern, {
+      root,
+      cwd: root,
+      absolute: false,
+      fixture: root !== ROOT,
+    })) {
       let json: { name?: string; scripts?: Record<string, string> };
       try {
         json = JSON.parse(readFileSync(join(root, rel), 'utf8'));
@@ -122,7 +127,12 @@ const TEST_TOKEN = /\btest\b|test:|vitest|playwright|gotestsum|drill|spec\b/i;
 function ciTestLines(root: string, globs: string[]): string[] {
   const lines: string[] = [];
   for (const pattern of globs) {
-    for (const rel of globSync(pattern, { cwd: root, absolute: false })) {
+    for (const rel of trackedGlob(pattern, {
+      root,
+      cwd: root,
+      absolute: false,
+      fixture: root !== ROOT,
+    })) {
       let text: string;
       try {
         text = readFileSync(join(root, rel), 'utf8');

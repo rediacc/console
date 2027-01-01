@@ -1,6 +1,6 @@
 """The TICK line in the writers-now brief, parsed onto the report index row (box T6 of agent/plans/PLAN-tick-tracking.md).
 
-The documented form is the tested form: the TICK example is read straight out of `.claude/commands/writers-now.md`. `wl_report.capture` stores `boxes` on the index row, the five legacy report bodies of round 1104-1 included (through the T1 prose reader).
+The documented form is the tested form: the TICK example is read straight out of `docs/agent-reference/writer-brief.md`. `wl_report.capture` stores `boxes` on the index row, the five legacy report bodies of round 1104-1 included (through the T1 prose reader).
 
 THE CONTROL is the old Report template ("one block per box signature"), which parses to zero boxes.
 """
@@ -14,7 +14,7 @@ from rediacc_hooks.tests import wlfix
 P = wlfix.import_wl("wl_planbox")
 RP = wlfix.import_wl("wl_report")
 REPO = pathlib.Path(__file__).resolve().parents[3]
-DOC = REPO / ".claude" / "commands" / "writers-now.md"
+DOC = REPO / "docs" / "agent-reference" / "writer-brief.md"
 FIX = pathlib.Path(__file__).resolve().parent / "tick_tracking_fixtures" / "planbox"
 LEGACY = {
     "live-proof-ladder": "7692f2db",
@@ -73,7 +73,7 @@ def test_the_documented_grammar_line_is_the_module_grammar():
 def test_capture_of_two_tick_lines_indexes_two_boxes(tmp_path):
     body = (
         "Both boxes done.\n\n"
-        "TICK PLAN-a.md#0123abcd done commits=abc1234 landed=all owed=-\n"
+        "FLOOR verify-changed rc=0\nRED-FIRST none -- fixture\nTICK PLAN-a.md#0123abcd done commits=abc1234 landed=all owed=-\n"
         "  close: nothing\n"
         "TICK PLAN-b.md#89abcdef partial commits=def5678,1234abc landed=C1 owed=C2:live\n"
         "  close: worklist.py --live-proof deadbeef agent/plans/PLAN-b.md 89abcdef --write\n"
@@ -101,9 +101,37 @@ def test_a_capture_with_no_tick_line_indexes_an_empty_list(tmp_path):
     assert _capture(tmp_path, "Nothing here names a box.", "none")["boxes"] == []
 
 
+def _capture_interim(store, body, agent, interim):
+    return RP.capture(
+        store,
+        "0101-1",
+        agent_id="a%s0123456789abcdef" % agent,
+        agent_type="general-purpose",
+        agent_name=agent,
+        session="deadbeef",
+        body=body,
+        transcript="",
+        interim=interim,
+    )
+
+
+def test_a_substantive_capture_with_a_shell_armed_is_indexed_armed_not_interim(tmp_path):
+    """73a0be94.1: `armed` is written for a report with substance, `interim` only for a silent capture. Controls: nothing armed writes neither key, and a silent capture writes `interim` only."""
+    body = "Waiting on the restart-services shell. " * 30
+    armed = _capture_interim(tmp_path, body, "arm", "bdy2q4ke7")
+    assert armed["armed"] == "bdy2q4ke7"
+    assert "interim" not in armed
+    plain = _capture_interim(tmp_path, body + "Second shell.", "plain", "")
+    assert "armed" not in plain
+    assert "interim" not in plain
+    silent = _capture_interim(tmp_path, "", "quiet", "bdy2q4ke7")
+    assert silent["interim"] == "bdy2q4ke7"
+    assert "armed" not in silent
+
+
 def _ticks(n, commits=1):
     return "".join(
-        "TICK PLAN-a.md#%08x done commits=%s landed=all owed=-\n  close: nothing\n"
+        "FLOOR verify-changed rc=0\nRED-FIRST none -- fixture\nTICK PLAN-a.md#%08x done commits=%s landed=all owed=-\n  close: nothing\n"
         % (0x10000000 + i, ",".join("%07x" % (0xA000000 + i * 16 + c) for c in range(commits)))
         for i in range(n)
     )

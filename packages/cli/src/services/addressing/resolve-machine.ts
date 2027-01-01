@@ -22,7 +22,11 @@
 
 import type { MachineConfig, RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import { notFound, stateMismatch } from '../../utils/cli-exit-error.js';
+import { storedGrandTag } from '../config/grand-tag.js';
+import { areNamesHidden } from '../core/request-context.js';
+import { imageMissingText } from '../repo/image-missing.js';
 import { placeConflictError } from './place-rules.js';
+import { refOfId, unknownIdRefusal } from './ref-of-id.js';
 import { parseRef } from './ref-parser.js';
 
 type DatastoreConfig = NonNullable<NonNullable<RdcConfig['resources']>['datastores']>[string];
@@ -95,10 +99,12 @@ export interface ResolvedMachine {
 
 /** Which stored tag key a parsed tag resolves to (bare/base => the grand tag). */
 function resolveStoredTag(name: string, family: RepoFamily, parsedTag: string | undefined): string {
-  if (parsedTag === undefined) return family.grand;
+  if (parsedTag === undefined) return storedGrandTag(name, family);
   if (!(parsedTag in family.tags)) {
+    const message = `repository "${name}" has no tag "${parsedTag}".`;
+    if (areNamesHidden()) throw notFound(message);
     const known = Object.keys(family.tags).sort((a, b) => Number(a > b) - Number(a < b));
-    throw notFound(`repository "${name}" has no tag "${parsedTag}".`, {
+    throw notFound(message, {
       details:
         known.length > 0
           ? [`known tags for "${name}": ${known.join(', ')}`]
@@ -121,9 +127,14 @@ function resolveFamilyTag(
 ): { family: RepoFamily; tag: string } {
   // `in` guards, not `?.`, the PlacementView maps are typed non-undefined at the value (noUncheckedIndexedAccess is off), so a membership test is the codebase's lint-clean way to detect a missing key (as resolveStoredTag does).
   if (!(name in view.families)) {
+    const noSuchId = unknownIdRefusal(name, view.families);
+    if (noSuchId) throw noSuchId;
     const known = Object.keys(view.families).sort((a, b) => Number(a > b) - Number(a < b));
     throw notFound(`repository "${name}" is not in this config.`, {
-      details: known.length > 0 ? [`known repositories: ${known.join(', ')}`] : undefined,
+      details:
+        known.length > 0 && !areNamesHidden()
+          ? [`known repositories: ${known.join(', ')}`]
+          : undefined,
     });
   }
   const family = view.families[name];
@@ -142,7 +153,7 @@ export function resolveRefLocal(
   ref: string,
   view: PlacementView
 ): { name: string; tag: string; place?: string } {
-  const { name, tag: parsedTag, place } = parseRef(ref);
+  const { name, tag: parsedTag, place } = parseRef(refOfId(ref, view.families));
   const { tag } = resolveFamilyTag(name, parsedTag, view);
   return { name, tag, ...(place !== undefined && { place }) };
 }
@@ -237,10 +248,7 @@ async function verifyBeforeExecuting(
   }
   // Converge-to-absent verbs (#45/#95) treat a definite absence as "already done" on the machine arm, the caller skips the dispatch.
   if (options.absentOk) return { imageAbsent: true };
-  throw stateMismatch(
-    `config places ${name} on ${candidate}, ` +
-      `but ${candidate} does not have its image. Run "rdc config reconcile", then retry.`
-  );
+  throw stateMismatch(imageMissingText(name, candidate));
 }
 
 /**
@@ -253,7 +261,7 @@ export async function resolveMachine(
   options: ResolveMachineOptions = {}
 ): Promise<ResolvedMachine> {
   // Step 1: parse (exit 2 on a grammar violation).
-  const { name, tag: parsedTag, place } = parseRef(ref);
+  const { name, tag: parsedTag, place } = parseRef(refOfId(ref, view.families));
 
   // Steps 2-3: family, tag, and candidate machine from placement.
   const { candidate, datastore, cluster, tag } = resolvePlacement(name, parsedTag, view);

@@ -1,4 +1,5 @@
 ---
+import { dateTag } from '@rediacc/shared/i18n/types';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import NewsletterSignup from '../../components/NewsletterSignup';
@@ -16,18 +17,51 @@ const breadcrumbItems = [
   { name: t('pages.changelog.breadcrumb.changelog'), url: `/${lang}/changelog` },
 ];
 
-// Changelog entries are date-anchored, not version-anchored — the published
-// product is on its own version track (e.g. 1.1.1+) and tying entries to a
-// specific number is more maintenance than it's worth.
+// Version entries come from `.ci/rediacc_ci/release/changelog_data.py`, run
+// by the www build script: groups from each version's `release-notes.json` on
+// the releases origin (English only) and the stable marker from the stable
+// record. Only `build` writes the file, so a glob stands in for a static import:
+// `dev` and `typecheck` on a fresh checkout see no versions instead of failing
+// to resolve the module.
+const generatedFiles = import.meta.glob<{ versions: unknown[] }>(
+  '../../../.astro/changelog.generated.json',
+  { eager: true, import: 'default' }
+);
+const generated = Object.values(generatedFiles)[0] ?? { versions: [] };
+type VersionEntry = {
+  version: string;
+  published_at: string;
+  url: string;
+  groups: Record<string, string[]> | null;
+  stable_since: string | null;
+};
+const versions = generated.versions as VersionEntry[];
+const groupTitles: Record<string, string> = {
+  Added: t('pages.changelog.groupAdded'),
+  Fixed: t('pages.changelog.groupFixed'),
+  Improved: t('pages.changelog.groupImproved'),
+};
+
+/** The two marks these notes use, a command and a link, as HTML; everything else is text. */
+const noteHtml = (note: string): string =>
+  note
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[(.+?)\]\((\/[^)\s]+)\)/g, `<a href="/${lang}$2">$1</a>`);
+
+// The entries below are the pre-trailer history. They are date-anchored, not
+// version-anchored, and render under "Earlier history".
 const releases = [
   {
     date: '2026-05-04',
     highlights: [
       'New [`rdc config prune`](/docs/pruning#config-prune) command — sweeps stale leftovers from the local config file: ACME cert-cache entries whose anchor is gone, expired archived repositories past their grace window, and dangling cross-references between machines/strategies/repos. Pure-local, no SSH calls.',
-      'New `rdc machine prune --prune-unknown` flag — surgical alternative to `--orphaned-repos`. Deletes only repos that both the local config and the renet `.interim/state` mirror fail to classify, so legitimate forks created by other tools are preserved. See [Pruning — Phase 3](/docs/pruning#phase-3---prune-unknown-surgical).',
+      'New `rdc machine prune --prune-unknown` flag, a surgical alternative to `--orphaned-repos`. Deletes only repos that both the local config and the record of forks on the machine fail to classify, so legitimate forks created by other tools are preserved. See [Pruning, Phase 3](/docs/pruning#phase-3---prune-unknown-surgical).',
       'Mount-safety preflight on `rdc storage prune` and `rdc machine prune --prune-unknown` — refuses to delete cloud backups or machine images of GUIDs currently mounted or running on the executor. Override with `--force-delete-mounted` (distinct from `--force` so the two escape hatches stay separate).',
       '`rdc repo backup list` now auto-merges hot and cold backup folders into a single table with `Mode` / `Name` / `GUID` / `Size` / `Modified` columns. `--path <hot|cold>` drills into a single mode. Names resolve from local config; sizes are human-readable; modified timestamps come from the storage backend.',
-      '`rdc repo list -m` adds a tristate `Type` column (`grand` / `fork` / `unknown`) sourced from the new [`.interim/state` mirror](/docs/repositories#type-column-and-the-state-mirror). The mirror is written at every mount and at fork-creation time, so unmounted forks are correctly identified without unlocking the LUKS volume.',
+      '`rdc repo list -m` adds a tristate `Type` column (`grand` / `fork` / `unknown`) sourced from the new [`.interim/state` mirror](/docs/repositories#check-status-and-list). The mirror is written at every mount and at fork-creation time, so unmounted forks are correctly identified without unlocking the LUKS volume.',
       'Scheduled-backup storage layout split into `hot/` and `cold/` subfolders so the two streams never mix; per-mode delete is now batched into a single rclone call regardless of how many GUIDs.',
     ],
   },
@@ -35,9 +69,9 @@ const releases = [
     date: '2026-04-21',
     highlights: [
       'Enterprise config-edit surface: pointer-addressed `rdc config field {get,set,unset,rotate,list}` plus validated `rdc config edit` with a redacted JSONC projection',
-      'AI-safety firewalls: agent detection via env vars + Linux /proc ancestry, knowledge-gate (`--current`) on sensitive writes, redaction by default, ancestry-verified REDIACC_ALLOW_CONFIG_EDIT override',
+      'AI-safety firewalls: agent detection via env vars + Linux /proc ancestry, knowledge-gate (`--current`) on sensitive writes, redaction by default, and `rdc config edit` refused for agents',
       'Hash-chained JSONL audit log of every config mutation, refusal, and `--reveal` grant — inspect with `rdc config audit {log, tail, verify}`',
-      'Server-side envelope v2 with per-field HMAC commitments — zero-knowledge preserved; precondition + anti-downgrade enforced at the config store',
+      'Server-side envelope v2 with per-field HMAC commitments: the config store compares values without reading them, and enforces the precondition and the anti-downgrade rule',
       'Config schema v2: bucketed under `resources`, `credentials`, `account`, `infra`, `encryption`; per-field encryption-at-rest replaces the coarse `encryptedResources` blob',
       'New [AI Agent Safety & Guardrails](/docs/ai-agents-safety) reference doc',
     ],
@@ -99,6 +133,7 @@ const releases = [
       <div class="changelog-subscribe">
         <NewsletterSignup
           client:visible
+          lang={lang}
           variant="inline"
           source="changelog"
           title={t('pages.changelog.subscribeTitle')}
@@ -107,6 +142,47 @@ const releases = [
       </div>
 
       <div class="changelog-timeline">
+        {versions.map((entry) => (
+          <article class="changelog-entry" id={`v${entry.version}`}>
+            <div class="changelog-entry-marker" />
+            <div class="changelog-entry-content">
+              <div class="changelog-entry-header">
+                <h2 class="changelog-date-heading">v{entry.version}</h2>
+                {entry.published_at && (
+                  <time datetime={entry.published_at}>{entry.published_at.slice(0, 10)}</time>
+                )}
+                {entry.stable_since && (
+                  <span class="changelog-stable">
+                    {t('pages.changelog.stableSince', { version: entry.stable_since })}
+                  </span>
+                )}
+              </div>
+              {entry.groups && Object.keys(entry.groups).length > 0 ? (
+                Object.entries(entry.groups).map(([name, notes]) => (
+                  <>
+                    <h3 class="changelog-group">{groupTitles[name] ?? name}</h3>
+                    <ul class="changelog-highlights" lang="en" dir="ltr">
+                      {notes.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                ))
+              ) : (
+                <p class="changelog-none">
+                  {t('pages.changelog.noNotes')}
+                  {entry.url && (
+                    <>
+                      {' '}
+                      <a href={entry.url}>{t('pages.changelog.viewRelease')}</a>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          </article>
+        ))}
+        <h2 class="changelog-earlier" id="earlier-history">{t('pages.changelog.earlierHistory')}</h2>
         {releases.map((release) => (
           <article class="changelog-entry" id={release.date}>
             <div class="changelog-entry-marker" />
@@ -114,7 +190,7 @@ const releases = [
               <div class="changelog-entry-header">
                 <h2 class="changelog-date-heading">
                   <time datetime={release.date}>
-                    {new Date(release.date).toLocaleDateString(lang === 'en' ? 'en-US' : lang, {
+                    {new Date(release.date).toLocaleDateString(dateTag(lang === 'en' ? 'en-US' : lang), {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',
@@ -122,9 +198,9 @@ const releases = [
                   </time>
                 </h2>
               </div>
-              <ul class="changelog-highlights">
+              <ul class="changelog-highlights" lang="en" dir="ltr">
                 {release.highlights.map((item) => (
-                  <li>{item}</li>
+                  <li set:html={noteHtml(item)} />
                 ))}
               </ul>
             </div>
@@ -169,8 +245,8 @@ const releases = [
   /* Timeline */
   .changelog-timeline {
     position: relative;
-    padding-left: var(--space-8);
-    border-left: 2px solid var(--color-border);
+    padding-inline-start: var(--space-8);
+    border-inline-start: 2px solid var(--color-border);
   }
 
   .changelog-entry {
@@ -184,7 +260,7 @@ const releases = [
 
   .changelog-entry-marker {
     position: absolute;
-    left: calc(-1 * var(--space-8) - 5px);
+    inset-inline-start: calc(-1 * var(--space-8) - 5px);
     top: 4px;
     width: 10px;
     height: 10px;
@@ -194,7 +270,7 @@ const releases = [
   }
 
   .changelog-entry-content {
-    padding-left: var(--space-4);
+    padding-inline-start: var(--space-4);
   }
 
   .changelog-entry-header {
@@ -212,6 +288,28 @@ const releases = [
     margin: 0;
   }
 
+  .changelog-stable {
+    font-size: var(--font-size-sm);
+    color: var(--color-brand-primary);
+  }
+
+  .changelog-group {
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+  }
+
+  .changelog-none {
+    color: var(--color-text-secondary);
+  }
+
+  .changelog-earlier {
+    margin: var(--space-6) 0 var(--space-6);
+    font-size: var(--font-size-2xl);
+    color: var(--color-text);
+  }
+
   .changelog-highlights {
     list-style: none;
     padding: 0;
@@ -222,7 +320,7 @@ const releases = [
 
   .changelog-highlights li {
     position: relative;
-    padding-left: var(--space-5);
+    padding-inline-start: var(--space-5);
     color: var(--color-text-secondary);
     line-height: var(--leading-relaxed);
   }
@@ -230,18 +328,18 @@ const releases = [
   .changelog-highlights li::before {
     content: '•';
     position: absolute;
-    left: var(--space-2);
+    inset-inline-start: var(--space-2);
     color: var(--color-brand-primary);
     font-weight: var(--font-weight-bold);
   }
 
   @media (max-width: 47.99rem) {
     .changelog-timeline {
-      padding-left: var(--space-6);
+      padding-inline-start: var(--space-6);
     }
 
     .changelog-entry-marker {
-      left: calc(-1 * var(--space-6) - 5px);
+      inset-inline-start: calc(-1 * var(--space-6) - 5px);
     }
 
     .changelog-entry-header {

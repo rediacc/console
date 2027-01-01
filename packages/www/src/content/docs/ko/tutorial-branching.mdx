@@ -1,6 +1,6 @@
 ---
 title: "브랜칭: 커밋 & 롤백"
-description: "저장소 상태를 불변 커밋으로 고정하고, 브랜치로 이름을 붙이고, 어느 커밋이든 쓰기 가능한 포크로 체크아웃합니다."
+description: "리포지터리 상태를 불변 커밋으로 고정하고, 브랜치로 이름을 붙이고, 어느 커밋이든 쓰기 가능한 포크로 체크아웃합니다."
 category: "Tutorials"
 tags:
   - forking
@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 15
 language: ko
-sourceHash: "7dfca7daef39713b"
-sourceCommit: "8727520c687ec3686ae41bed157c4c0ea1234a57"
+sourceHash: "da37382942bcc63d"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,13 +18,13 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 브랜칭: 커밋 & 롤백
 
-코드처럼 저장소를 버전 관리합니다. **커밋**은 포크를 불변 이미지로 고정하고, **브랜치**는 그것에 이름을 붙이며, **체크아웃**은 어느 커밋이든 새로운 쓰기 가능한 포크로 되돌립니다. 이 튜토리얼에서는 안정적인 상태를 커밋하고, 실제 PostgreSQL 테이블을 DROP하고, 몇 초 만에 모든 행을 복구합니다.
+코드처럼 리포지터리를 버전 관리합니다. **커밋**은 포크를 불변 이미지로 고정하고, **브랜치**는 그것에 이름을 붙이며, **체크아웃**은 어느 커밋이든 새로운 쓰기 가능한 포크로 되돌립니다. 이 튜토리얼에서는 안정적인 상태를 커밋하고, 실제 PostgreSQL 테이블을 DROP하고, 몇 초 만에 모든 행을 복구합니다.
 
 ## 모델
 
 ![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
 
-커밋은 절대 변하지 않습니다. 마운트조차 거부합니다. 포크는 절대 기다리지 않습니다. 체크아웃은 거의 즉각적인 reflink 복제입니다. 전체 개념 모델은 [브랜칭 가이드](/ko/docs/repo-branching)에 있습니다.
+커밋은 절대 변하지 않습니다. 마운트조차 거부합니다. 포크는 절대 기다리지 않습니다. 새 포크는 바뀌지 않은 데이터를 원본과 공유하므로 체크아웃은 거의 즉각적입니다. 전체 개념 모델은 [브랜칭 가이드](/ko/docs/repo-branching)에 있습니다.
 
 ## 체크포인트 만들기
 

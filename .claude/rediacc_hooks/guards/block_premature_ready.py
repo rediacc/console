@@ -1,13 +1,20 @@
 """Gate `gh pr ready` on green CI: a console PR may leave draft state ONLY when the single required check, "CI Complete", is SUCCESS on its current head. Ready means green: a non-draft PR is one that can merge, so the flip waits for the verdict.
 
-`gh pr ready --undo` (back to draft) is always allowed: it can never expose a red PR as mergeable. Network paths here are NOT covered by test-hooks.sh (only the pattern paths are); verification failures fail CLOSED.
+THE VM RECEIPT (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)): once CI Complete is SUCCESS, the PR head must carry a VERIFIED vm:check receipt on every VM side `origin/main..head` touches, read by `_vm_receipt.pr_vm_deny` in the tree holding the head; an unknown or absent head refuses.
+
+`gh pr ready --undo` (back to draft) is always allowed: it can never expose a red PR as mergeable. Network paths here are NOT covered by the cases in `.claude/rediacc_hooks/tests/hookcases.py` (only the pattern paths are); verification failures fail CLOSED.
 
 PORT NOTE ON `${CONCLUSION:-verification failed}`. `:-` fires on an EMPTY value
 as well as an unset one, and empty is precisely what the network path yields when `gh` cannot answer -- so the fail-closed message reads "got: verification failed" rather than "got: ". The Python below therefore tests for the empty string, not for None; there is no unset case to distinguish.
 """
 
-from rediacc_hooks import hookio, shellscan
-from rediacc_hooks.wellknown import GH_REPO, RENET_REPO
+from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _vm_receipt as RECEIPT
+from rediacc_hooks.guards import block_admin_merge as MERGE
+from rediacc_hooks.guards import tables
+from rediacc_hooks.wellknown import GH_REPO
+
+__getattr__ = tables("block_premature_ready", "EDGE_CASES", "ENVS")
 
 CHAIN = "pre-bash"
 ORDER = 25
@@ -20,12 +27,6 @@ DEFECT = (
 
 UNDO = r"--undo"
 
-# `gh` answering is what reaches the enforcement path at all. The suite's own `ready_case` stubs it for exactly this reason, and its comment says why the old "cannot be tested here, it is the network" claim was not a good one: "the command that would have disproved it took one minute to write".
-ENVS = [
-    ("gh-silent-failure", {}, {}),
-    ("ci-green", {}, {"gh": "#!/bin/sh\necho SUCCESS\n"}),
-    ("ci-red", {}, {"gh": "#!/bin/sh\necho FAILURE\n"}),
-]
 
 MESSAGE = (
     "❌ BLOCKED: 'gh pr ready' requires CI Complete = SUCCESS on the PR's current head (got: "
@@ -46,46 +47,6 @@ READY_GRAPHQL_MESSAGE = (
     "mutation as 'gh pr ready' and skips its CI Complete = SUCCESS check entirely. Flip "
     "through the CLI: 'gh pr ready' once CI Complete is green."
 )
-
-EDGE_CASES = [
-    ("the flip this guard gates", ("gh pr ready 42 --repo " + GH_REPO)),
-    ("the flip with no selector at all", "gh pr ready"),
-    # --undo can only push a PR back to draft, so it is always safe.
-    ("an undo is always allowed", ("gh pr ready --undo 42 --repo " + GH_REPO)),
-    # ...and it must belong to THIS invocation, not to a sibling.
-    ("an undo followed by a real flip", "gh pr ready --undo 1; gh pr ready 531"),
-    # Only console has draft PRs, so a --repo elsewhere is a no-op flip.
-    ("a flip on a private submodule repo", ("gh pr ready 42 --repo " + RENET_REPO)),
-    (
-        "a sibling view must not donate its repo",
-        ("gh pr view 1 --repo " + RENET_REPO + "; gh pr ready 531"),
-    ),
-    ("a different pr subcommand", "gh pr view 42"),
-    ("prose naming the command", "echo '; gh pr ready is hook-gated'"),
-    # GraphQL parity: the same mutation reached through `gh api graphql` instead of `gh pr ready`.
-    ("the GraphQL ready bypass", "gh api graphql -f query=markPullRequestReadyForReview"),
-    (
-        "the GraphQL ready bypass with flags reordered",
-        "gh api graphql -f o=owner -f query=markPullRequestReadyForReview",
-    ),
-    (
-        "the same endpoint querying something else is not a flip",
-        "gh api graphql -f query=someOtherQuery",
-    ),
-    (
-        "prose naming the GraphQL bypass",
-        "git commit -m '...gh api graphql markPullRequestReadyForReview...'",
-    ),
-    # RULE T (PLAN-retire-bash-oracles A4, A0 L3). The suite used to assert that a round-log heredoc mentioning `gh pr ready` in BACKTICKS was prose. With an unquoted delimiter it is not: bash expands the backticks while writing the log and really flips the PR. The quoted-delimiter spelling is the prose, and stays allowed.
-    (
-        "L3 backticks in an unquoted heredoc run",
-        "cat >> log.md <<EOF\ngreen-gated `gh pr ready` + hook-banned --admin\nEOF",
-    ),
-    (
-        "control: the same line under a quoted delimiter is prose",
-        "cat >> log.md <<'EOF'\ngreen-gated `gh pr ready` + hook-banned --admin\nEOF",
-    ),
-]
 
 
 def run(ev):
@@ -166,12 +127,25 @@ def run(ev):
                 "--repo",
                 GH_REPO,
                 "--json",
-                "statusCheckRollup",
+                "statusCheckRollup,headRefOid",
                 "--jq",
-                '[.statusCheckRollup[] | select(.name == "CI Complete")] | first | .conclusion // "ABSENT"',
+                '([.statusCheckRollup[] | select(.name == "CI Complete")] | first | .conclusion // "ABSENT") + " " + (.headRefOid // "")',
             ]
         )
+        # The verdict and the head it belongs to come from ONE read; the receipt below is checked against that head only.
+        conclusion, _, verdict_oid = conclusion.partition(" ")
         if conclusion != "SUCCESS":
             ev.warn(MESSAGE % (conclusion if conclusion != "" else "verification failed"))
+            return hookio.DENY
+
+        # The VM receipt the draft push deferred (ruling #c5ade565): the head from a second, retried read, judged in the tree holding it.
+        number, head, oid = RECEIPT.pr_head(sel)
+        if oid != verdict_oid:
+            ev.warn(
+                MESSAGE % "the PR head moved between the CI read and the head read; run it again"
+            )
+            return hookio.DENY
+        root = ev.env("CLAUDE_PROJECT_DIR") or commit_policy.toplevel(cwd) or cwd
+        if RECEIPT.pr_vm_deny(ev, "gh pr ready", number or sel, MERGE._pr_tree(root, head), oid):
             return hookio.DENY
     return hookio.ALLOW

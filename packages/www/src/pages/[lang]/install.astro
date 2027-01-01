@@ -31,7 +31,7 @@ const { t } = createTranslator(lang);
         <p class="hero-downloads-note">
           {t('pages.install.hero.downloadsNote')}{' '}
           <a href={`/${lang}/downloads`} class="hero-downloads-link">
-            {t('pages.install.hero.downloadsLink')} &rarr;
+            {t('pages.install.hero.downloadsLink')} <span class="link-arrow" aria-hidden="true">&rarr;</span>
           </a>
         </p>
       </div>
@@ -76,6 +76,7 @@ const { t } = createTranslator(lang);
     <!-- Architecture Support -->
     <section class="arch-section section-light">
       <div class="container">
+        <p><Sentences text={t('pages.downloads.closedPlaces')} lang={lang} /></p>
         <h2>{t('pages.install.architectures.title')}</h2>
         <div class="arch-table-wrapper">
           <table class="arch-table">

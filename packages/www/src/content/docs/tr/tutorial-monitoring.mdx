@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 14
 language: tr
-sourceHash: "7c50de2cdb61c8df"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "836439802a3ccefd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -46,11 +46,11 @@ Her depo; boyutu, bağlama durumu, Docker durumu ve disk kullanımıyla birlikte
 
 <TutorialStep number={4} />
 
-Sistem bilgisi, depolar, container'lar hepsi tek komutta. Filtre olmadan kullanılan `query` komutu tam görünümü döndürür; `--system`, `--containers`, `--repositories`, `--services`, `--network` veya `--block-devices` ile yalnızca ilgili bölüme odaklanılır.
+Sistem bilgisi, depolar, container'lar hepsi tek komutta. Bayraksız kullanılan `rdc machine status` komutu tam görünümü döndürür; `--system`, `--containers`, `--repositories`, `--services`, `--network` veya `--block-devices` ile yalnızca ilgili bölüme odaklanılır.
 
 ## Yerel doğruluk kontrolü
 
-`rdc doctor`, belirli bir sunucudan bağımsız olarak yerel kurulumunuzu (Node, SSH anahtarı, `renet`, Docker) kontrol eder:
+`rdc doctor`, belirli bir sunucudan bağımsız olarak yerel kurulumunuzu (Node, SSH anahtarı, Rediacc ajanı, Docker) kontrol eder:
 
 <TutorialStep number={5} />
 

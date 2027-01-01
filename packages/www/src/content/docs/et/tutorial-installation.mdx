@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: et
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "8334c6fcdc1b42d4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -24,7 +24,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 ![Three steps overview](/img/tutorials/tutorial-installation/slide-1.svg)
 
-1. Ava [paigaldusleht](/en/install).
+1. Ava [paigaldusleht](/et/install).
 2. Vali oma operatsioonisüsteem.
 3. Kopeeri paigalduskäsk ja kleebi see terminali.
 
@@ -38,8 +38,6 @@ Paigaldusleht genereerib sulle sobiva käsu automaatselt. Windowsis (PowerShell)
 iwr -useb https://www.rediacc.com/install.ps1 | iex
 ```
 
-> Eesliide `time` on shellitriks, mis näitab, kaua käsu täitmine aega võttis. Kasutame seda kogu selles sarjas, et näidata iga sammu tegelikku kiirust. See on valikuline. Jäta see välja, kui sa seda ei soovi.
-
 ## Samm 2: Paigalduse kontrollimine
 
 <TutorialStep number={2} />
@@ -48,14 +46,14 @@ Käivita `rdc doctor`, et kontrollida Node'i, SSH-d ja ülejäänud `rdc` sõltu
 
 ## Miks `rdc` asub sinu sülearvutis
 
-![rdc on your laptop, renet on the server](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc sinu sülearvutis, Rediacci agent serveris](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc` on CLI sinu sülearvutis. Server käitab eraldi komponenti nimega `renet`, mida `rdc` ettevalmistab ja juhib üle SSH. Sul ei ole kunagi vaja käsitsi serverisse SSH kaudu ühenduda. `rdc` teeb seda sinu eest. See on mudel: üks tööriist sinu masinas, midagi ei ole vaja serveri poolel otse hallata.
+`rdc` on CLI sinu sülearvutis. Server käitab Rediacci agenti, mille `rdc` paigaldab ja mida see juhib üle SSH. Sul ei ole kunagi vaja käsitsi serverisse SSH kaudu ühenduda. `rdc` teeb seda sinu eest. See on mudel: üks tööriist sinu masinas, midagi ei ole vaja serveri poolel otse hallata.
 
-Käsitleme renet-i seadistamist järgmistes kahes juhendis. See on CLI paigaldusest keerulisem, kuid teete seda iga masina kohta ainult üks kord.
+Käsitleme serveri seadistamist järgmistes kahes juhendis. See on CLI paigaldusest keerulisem, kuid teete seda iga masina kohta ainult üks kord.
 
 Iga juhend on iseseisev: see seadistab masina, konfiguratsiooni ja repositooriumid, mida ta kasutab, ning miski, mille üks juhend maha jätab, ei kandu järgmisesse üle.
 
 ---
 
-Edasi: [SSH võtme seadistamine](/en/docs/tutorial-ssh-keys).
+Edasi: [SSH võtme seadistamine](/et/docs/tutorial-ssh-keys).

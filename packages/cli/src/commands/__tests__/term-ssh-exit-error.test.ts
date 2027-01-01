@@ -45,11 +45,20 @@ describe("term connect carries the remote's own error (C11)", () => {
     tail.add('first line\n');
     tail.add('Error: unknown repo\n');
     expect(tail.read()).toBe('first line\nError: unknown repo\n');
-    tail.add('x'.repeat(5000));
-    expect(tail.read()).toHaveLength(4096);
+    tail.add('word '.repeat(1000));
+    expect(tail.read()).toHaveLength(4095);
     expect(buildSSHExitErrorMessage(1, 'first line\nError: unknown repo\n')).toContain(
       'unknown repo'
     );
+  });
+});
+
+describe('a word that is longer than the tail', () => {
+  it('is left out, and the hint of the exit code stands in its place', () => {
+    const tail = createStderrTail();
+    tail.add('x'.repeat(5000));
+    expect(tail.read()).toBe('');
+    expect(buildSSHExitErrorMessage(127, tail.read())).toBe(buildSSHExitErrorMessage(127));
   });
 });
 

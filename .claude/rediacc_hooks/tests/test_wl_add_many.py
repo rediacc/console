@@ -1,6 +1,6 @@
 """`worklist.py --add-many <me>`: one item per stdin line, one fold, one append (agent/plans/PLAN-plan-preflight.md).
 
-The verb exists because `/writers-now` tracked 34 items through 34 slow `--add` processes. Every case drives the real CLI through `wlfix`; the counts come from the real functions, wrapped in a subprocess pointed at the fixture store, and the store itself is read back through `--list`, so a refused run is proven by the fold rather than by its exit code.
+The verb exists because `/r-writers` tracked 34 items through 34 slow `--add` processes. Every case drives the real CLI through `wlfix`; the counts come from the real functions, wrapped in a subprocess pointed at the fixture store, and the store itself is read back through `--list`, so a refused run is proven by the fold rather than by its exit code.
 """
 
 from __future__ import annotations

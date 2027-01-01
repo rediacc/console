@@ -4,6 +4,9 @@ import type { APIContext } from 'astro';
 import { SITE_URL } from '../../config/constants';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import { makeBlogWord } from '../../utils/blog-words';
+import { blogPostsOf } from '../../utils/help-pages';
 import { getBaseSlug } from '../../utils/slug';
 
 export function getStaticPaths() {
@@ -13,9 +16,10 @@ export function getStaticPaths() {
 export async function GET(context: APIContext) {
   const { lang } = context.params;
   const blog = await getCollection('blog');
+  const { t } = createTranslator(lang as Language);
+  const nameOf = makeBlogWord(t);
 
-  const languagePosts = blog
-    .filter((post) => post.data.language === lang)
+  const languagePosts = blogPostsOf(lang as Language, blog)
     // Same-day posts fall back to the entry id, so the order never depends on the content loader's iteration order.
     .sort(
       (a, b) =>
@@ -24,7 +28,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: `Rediacc Blog - ${getLanguageName(lang as Language)}`,
-    description: 'Infrastructure automation, disaster recovery, and system portability insights',
+    description: t('pages.blog.subtitle'),
     site: context.site ?? SITE_URL,
     items: languagePosts.map((post) => ({
       title: post.data.title,
@@ -32,7 +36,7 @@ export async function GET(context: APIContext) {
       link: `/${lang}/blog/${getBaseSlug(post.id)}?utm_source=rss&utm_medium=feed&utm_campaign=blog`,
       pubDate: post.data.publishedDate,
       author: post.data.author,
-      categories: [...post.data.tags, post.data.category],
+      categories: [...new Set([...post.data.tags, post.data.category])].map(nameOf),
     })),
     customData: `<language>${lang}</language>`,
     stylesheet: false,

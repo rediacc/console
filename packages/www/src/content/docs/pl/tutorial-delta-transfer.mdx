@@ -1,0 +1,54 @@
+---
+title: "Przesyłanie przyrostowe"
+description: "Pierwszy push na inną maszynę kopiuje wszystko, a każdy następny automatycznie przesyła tylko zmienione bloki."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: pl
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: przesyłanie przyrostowe](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Przesyłanie przyrostowe
+
+Wyślij repozytorium na inną maszynę dwa razy. Pierwszy push przenosi wszystko. Drugi przenosi tylko to, co się zmieniło: to samo polecenie, bez dodatkowych opcji, bez prowadzenia ewidencji. I nie musisz wierzyć na słowo, bo wynik polecenia podaje dokładnie, ile przesłano.
+
+## Bloki, nie bajty
+
+![Bloki, nie bajty](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Po pierwszym push CLI przechowuje na obu maszynach identyczny, niezmienny obraz bazowy. Następny push porównuje bloki z tą bazą i wysyła tylko różnicę.
+
+## Krok 1: Push bazowy
+
+<TutorialStep number={1} />
+
+Wynik mówi to wprost: `2.0 GB transferred in 44.4s (full)`. Przesłano cały obraz, a po obu stronach zachowano identyczną bazę przyrostową.
+
+## Krok 2: Mała zmiana
+
+<TutorialStep number={2} />
+
+## Krok 3: Wysłanie różnicy
+
+<TutorialStep number={3} />
+
+To samo polecenie, zupełnie inny wiersz: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Zmieniło się pięćdziesiąt megabajtów, więc przesłano mniej więcej pięćdziesiąt megabajtów z obrazu o rozmiarze dwóch gigabajtów.
+
+## Krok 4: Synchronizacja w kilka sekund
+
+<TutorialStep number={4} />
+
+Obie maszyny mają to samo repozytorium, a koszt odświeżenia zależy od zmiany, nie od rozmiaru. Cogodzinne kopie zapasowe między maszynami przestają być drogie.
+
+> Chcesz pełnej kontroli? `--delta-base <guid>` przypina bazę porównania, a `--strategy` wybiera algorytm przyrostów blokowych. Domyślnie jedno i drugie jest dobierane automatycznie.
+
+---
+
+Dalej: [Zarządzanie pamięcią masową](/pl/docs/tutorial-storage-management).

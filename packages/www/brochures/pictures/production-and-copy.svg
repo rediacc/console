@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 236">
+  <rect class="area" x="0" y="0" width="326" height="146" rx="12"/>
+  <rect class="area-plain" x="354" y="0" width="326" height="146" rx="12"/>
+  <text class="strong middle" x="163" y="26">Production</text>
+  <text class="strong middle" x="517" y="26">Fork</text>
+
+  <rect class="box" x="16" y="42" width="140" height="40" rx="6"/>
+  <text class="middle" x="86" y="67">Own services</text>
+  <rect class="box" x="170" y="42" width="140" height="40" rx="6"/>
+  <text class="middle" x="240" y="67">Own addresses</text>
+  <rect class="box" x="16" y="92" width="140" height="40" rx="6"/>
+  <text class="middle" x="86" y="117">Own changes</text>
+  <circle class="key" cx="190" cy="112" r="7"/>
+  <path class="key" d="M197 112h20m-5 0v7m-7-7v5"/>
+  <text x="228" y="117">Has secrets</text>
+
+  <rect class="box" x="370" y="42" width="140" height="40" rx="6"/>
+  <text class="middle" x="440" y="67">Own services</text>
+  <rect class="box" x="524" y="42" width="140" height="40" rx="6"/>
+  <text class="middle" x="594" y="67">Own addresses</text>
+  <rect class="box" x="370" y="92" width="140" height="40" rx="6"/>
+  <text class="middle" x="440" y="117">Own changes</text>
+  <text class="soft middle" x="594" y="117">Starts without secrets</text>
+
+  <path class="line" d="M163 146v32M517 146v32"/>
+  <rect class="box" x="1" y="178" width="678" height="57" rx="12"/>
+  <text class="strong middle" x="340" y="203">Shared data, stored once</text>
+  <text class="soft middle" x="340" y="223">Application, files and databases at the moment of the fork</text>
+</svg>

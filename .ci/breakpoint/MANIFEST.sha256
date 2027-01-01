@@ -1,5 +1,5 @@
-# canonical: rediacc/console@0afaa8e1ba37fef0a76d1b4541bbb2a57bddda30
-# generated: 2026-10-15T18:11:55Z
+# canonical: rediacc/console@155f1c9f96ab4f2d41ccf8ea86fb5589121281b6
+# generated: 2026-12-06T18:39:46Z
 7ee12fc903b5a3da597d5a87803119e276e7ce5cc69cdfda36ffa1eb88173443  docker/Caddyfile
 9ad5bc74debb476ce74a06cdfffeafca5d14a7b551e2f27d9956844afdc2b805  lib/breakpoint-blocker.sh
 71c42665cdda20c50c479e70bc2d923cc0ef6c0fa83a5d57e7f6256832fa05ec  lib/breakpoint-common.sh
@@ -20,7 +20,7 @@ d4e7a0a6e27b58da7d499dcee866dc292698871f944bf61744931c97f1f8ccd4  scripts/resolv
 4d3aa5794823055ea17616f87d09f821c3c4b69469095ec273bf02b358452985  scripts/start-origin.sh
 baecc1ab06eda6a6399af62ca350b937cee6c213635f10458b8f22f712211d12  scripts/start-shell.sh
 27264a01d3843e71edce9181ee04a608e0df36666046cebe4cf2ef68ac0add99  scripts/start-tunnel.sh
-2c048730256f510746739782e121d86ed81c8360b4a2200f2b3d8fadea2edd92  scripts/stop-breakpoint.sh
+8b7d93d2f93afdf1d2224ab3ed0831ac45c4d4fbbe91acfe701e9c0c1a745a6c  scripts/stop-breakpoint.sh
 20598e659231403549e381ddf10dfaa9060241bcd567f100470ac64ccf02ff2d  scripts/sync-breakpoint.sh
 09c2488cd886638918e52d2d6e89470b3cca0eb0cf324298e05c65f05e0268b9  scripts/test-breakpoint-lifecycle.sh
 25f6e4cb77eee804014d077a5b58bbfd8a669586d8251f867d576ebc7033e448  versions.sh

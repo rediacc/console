@@ -69,6 +69,7 @@ export class DatastoreMethods {
   datastoreExpand(newSize: string, datastorePath?: string): Promise<ExecResult> {
     return this.testFunction({
       function: 'datastore_expand',
+      name: 'default',
       newSize,
       datastorePath,
     });
@@ -77,6 +78,7 @@ export class DatastoreMethods {
   datastoreResize(newSize: string, datastorePath?: string): Promise<ExecResult> {
     return this.testFunction({
       function: 'datastore_resize',
+      name: 'default',
       newSize,
       datastorePath,
     });
@@ -85,6 +87,7 @@ export class DatastoreMethods {
   datastoreValidate(datastorePath?: string): Promise<ExecResult> {
     return this.testFunction({
       function: 'datastore_validate',
+      name: 'default',
       datastorePath,
     });
   }

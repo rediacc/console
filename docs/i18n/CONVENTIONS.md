@@ -1,14 +1,14 @@
 # i18n conventions (read this before touching translations)
 
-This repo localizes `packages/www` into 12 languages. **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates (`npm run check:i18n`, `npm run check:lint`) enforce them.
+This repo localizes the website (`packages/www`), the portal and the mails (`private/account`) into every language of `packages/locales/site-locales.json`. rdc and renet are English only, except the consent texts of rdc (below). **English is the single source of truth**; every other locale is derived from it. These conventions exist so that AI sessions and humans keep translations aligned and cheap to maintain. The i18n CI gates enforce them: the `quality-i18n` lane and `npm run check:lint`. Replay the lane's `check:ci-i18n-*` gates locally with `npm run ci -- --only 'check:ci-i18n-*'`; `--lane` needs a sharded lane, and `quality-i18n` has no shard manifest.
 
 ## 1. English is the source — keep it natural, then lock it
 
 - English (`packages/www/src/i18n/translations/en.json`) must read as **natural, daily
 language**: grade 5-7 for marketing copy; precise and technical for docs. Clear, natural English is easier to translate well; convoluted or jargon-heavy English produces awkward translations.
 - English is optimized **first**, then **locked**: after any English value change, run
-`npm run i18n:generate-hashes` (updates `.translation-hashes.json`, the per-key English CRC32 manifest) so the freshness gates pass.
-- Every English change cascades to 12 languages. Avoid churning English after
+`npm run i18n:generate-hashes` (updates `.translation-hashes.json`, the per-key English CRC32 manifest) so the freshness gates pass. The bare form rewrites every surface's manifest; `npm run i18n:generate-hashes -- --surface <name>` (`www`, `account-web`, `account-emails`, repeatable, unknown names are an error) rewrites only that surface's manifest and prints the manifests written, which keeps parallel translators on different surfaces from colliding.
+- Every English change cascades to every other language. Avoid churning English after
 translating — it re-stales the translations of the changed keys.
 
 ## 2. Translations are NATURALIZED, not literal
@@ -28,7 +28,7 @@ naturalization pipeline at `private/growth/i18n_pipeline/` (or hand-write natura
 - Run the pipeline with **`--model haiku`**. It is the default and the cheapest
 capable model, and it produced good results for English and Turkish. The naturalization ledger records the model used per language (`$meta.models` in `.naturalized-hashes.json`).
 - Only bump to `--model sonnet` / `--model opus` for a specific language whose haiku
-output reads awkward (the judge's `naturalness` score is the signal). Do not default to the expensive models — translations run ×12 languages, so model cost compounds.
+output reads awkward (the judge's `naturalness` score is the signal). Do not default to the expensive models — translations run once for each language, so model cost compounds.
 
 ## 3. What must be preserved verbatim in a translation
 
@@ -51,9 +51,30 @@ changed since they were naturalized) and which are **never naturalized**.
 3. Re-naturalize **only the changed keys** via `private/growth/i18n_pipeline`
 (`./run.sh --lang <lang> --surface <surface>`). The pipeline reads the ledger and **skips keys whose English is unchanged**, so you never pay to redo finished work. Use `--force` only for a deliberate full re-run.
 
-`check-i18n-naturalization` is a **blocking** CI gate (part of `check:i18n`): it fails when a key that was already naturalized has gone stale. It does **not** fail keys that were never naturalized (that backlog shrinks as more languages/surfaces are done).
+`check-i18n-naturalization` is a **blocking** CI gate (`check:ci-i18n-naturalization`, its own `quality-i18n` step): it fails when a key that was already naturalized has gone stale. It does **not** fail keys that were never naturalized (that backlog shrinks as more languages/surfaces are done).
 
 Keys outside the pipeline's surfaces (legal pages, `legal.consent`, `footer.legalLinks`) are naturalized by hand, and `npx tsx scripts/gen/i18n-stamp-keys.ts --prefix <key-prefix> [--lang <l>] [--write]` records their fingerprint so `check-i18n-ledger-growth` accepts them. It lists without `--write`, appends only keys with no ledger entry (an existing entry, stale or fresh, is never rewritten), refuses an empty prefix, and refuses a key whose locale value is missing, carries a different `{{placeholder}}` set, or is identical to English outside `.id`/`.slug` anchors and letter-free values.
+
+## The consent texts of rdc
+
+rdc is English. Only a text by which a person agrees to something is translated: it lives in `legal.consent` of the website catalogs, and rdc shows it in the consent language (`--lang`, `REDIACC_LANG`, the saved setting, the system language, English). To add one:
+
+1. Add the key, for example `cliUsageQuestion`, to `legal.consent` of every `packages/www/src/i18n/translations/<locale>.json` with legal texts of its own: plain text without HTML, with the same `{{tokens}}` in every language.
+2. Add the same name to `CLI_CONSENT_TEXT_NAMES` in `scripts/gen/gen-legal.ts`. `CONSENT_KEYS` stays untouched: its keys are the acceptance methods the account server knows.
+3. Run `npx tsx scripts/gen/gen-legal.ts --write`, which renders the text into `packages/shared/src/legal/consent.generated.ts`, and build `packages/shared`.
+4. Run `npm run i18n:generate-hashes -- --surface www` and `npx tsx scripts/gen/i18n-stamp-keys.ts --prefix legal.consent.<key> --write`.
+5. Show it with `consentText('<key>', { token: value })` from `packages/cli/src/i18n/consent.ts`, never with `t()`. A token without a value throws.
+6. Store `consentLanguage()` (`packages/cli/src/services/core/context-language.ts`) beside a saved answer, and send that stored language later. An rdc from before the field drops it when it writes the same config; the language of the day is sent then.
+7. `npm run check:ci-terms-version` fails when a language with legal texts of its own lacks the text (the others show the English one), and on a different token or an HTML tag; `npm run check:ci-locale-values` and `npm run check:cli-docs` fail on a flag or an `rdc` command that differs from the English.
+
+## The command texts of the portal and the website
+
+- The console of the portal shows a translated summary of each command and the reason why a command cannot run there. These texts are the portal's own: `private/account/web/src/i18n/locales/<language>/commandTexts.json`. After a summary changes in rdc, `npx tsx scripts/sync-command-texts.ts` in `private/account` takes over the English, drops each translation of a changed text and lists what to translate; it exits 1 until every language has its text, and the hashes are regenerated after that. Option help, long descriptions and examples are English there.
+- The command reference of the website keeps its title, headings and table heads in every language (`cliReference` in the website catalogs). Its command texts come from the English `packages/cli/src/i18n/locales/en/cli.json`.
+
+## Legal texts have a register of their own
+
+`check:ci-legal-translations` knows for every part of a legal text and every language which original its translation was made from. Writing the hash manifests again does not turn it green. After a change of a legal text run `npm run legal:translations -- work --out <file>`, fill in the answers, then `npm run legal:translations -- take <file> --reader "<name>"`; `scripts/gen/legal-translations.ts` lists the other commands. The texts are in `.ci/config/legal-texts.json`.
 
 ## 5. For AI sessions specifically
 
@@ -61,7 +82,7 @@ Keys outside the pipeline's surfaces (legal pages, `legal.consent`, `footer.lega
 - Respect the ledger: if `npm run i18n:naturalize-status` shows a key as naturalized
 and not stale, leave it alone.
 - If you change English, follow the §4 workflow (regenerate hashes, run the pipeline on
-the delta) — do not hand-fix 12 locale files.
+the delta) — do not hand-fix the locale files one by one.
 - Preserve every placeholder/HTML/number/product name; keep keys and order intact.
 
 Pipeline + tooling: `private/growth/i18n_pipeline/README.md`, `npm run i18n:generate-hashes`, `npm run i18n:sync`, `npm run i18n:naturalize-status`.

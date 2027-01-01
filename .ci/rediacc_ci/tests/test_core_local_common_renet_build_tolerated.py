@@ -20,6 +20,7 @@ from rediacc_ci.core import local_common
         ["-o", "json", "machine", "status", "m1"],
         ["machine", "health", "m1"],
         ["job", "list"],
+        ["plan", "machines", "list"],
         ["--lang", "de", "status"],
         ["--config=bench", "status"],
     ],
@@ -47,6 +48,7 @@ def test_mutating_command_lines_keep_failing_on_a_broken_build(argv):
 
 
 def _world(tmp_path, monkeypatch, *, binary):
+    monkeypatch.delenv("REDIACC_NO_PROVISION", raising=False)
     monkeypatch.setenv("LOCAL_ROOT_DIR", str(tmp_path))
     monkeypatch.setattr(local_common, "prepare_node_deps_packages", lambda _env=None: True)
     monkeypatch.setattr(local_common, "ensure_cli_built", lambda _env=None: True)
@@ -73,6 +75,31 @@ def test_a_mutating_command_fails_on_a_broken_build(tmp_path, monkeypatch):
 def test_a_read_only_command_with_no_built_renet_still_fails(tmp_path, monkeypatch):
     _world(tmp_path, monkeypatch, binary=False)
     assert local_common.prepare_cli(argv=["term", "connect", "box"]) is False
+
+
+@pytest.mark.parametrize(
+    ("argv", "binary", "hold", "builds"),
+    [
+        (["plan", "machines", "list"], True, "1", False),
+        (["plan", "machines", "list"], True, "0", True),
+        (["plan", "machines", "list"], False, "1", True),
+        (["repo", "up", "box"], True, "1", True),
+    ],
+)
+def test_a_read_only_command_told_to_change_no_machine_builds_no_renet(
+    tmp_path, monkeypatch, argv, binary, hold, builds
+):
+    _world(tmp_path, monkeypatch, binary=binary)
+    built = []
+
+    def build(_env=None):
+        built.append(1)
+        return True
+
+    monkeypatch.setattr(local_common, "ensure_renet_built", build)
+    monkeypatch.setenv("REDIACC_NO_PROVISION", hold)
+    assert local_common.prepare_cli(argv=argv) is True
+    assert bool(built) is builds
 
 
 def test_a_good_build_is_unchanged(tmp_path, monkeypatch, capsys):

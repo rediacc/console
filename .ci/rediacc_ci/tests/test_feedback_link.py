@@ -1,4 +1,4 @@
-"""rediacc_ci.feedback.link, .ship and the check:ci-plan-feedback gate (PLAN-rdc-feedback R10, D5, box T3), no network: the gate fails an absent id, an empty snapshot with a plan carrying the line, and passes a present id and zero carriers with the count printed; ship maps a ticked plan's landing commit to the first containing v* tag on a fixture repository; link writes the header line and the planned verdict; the snapshot holds only id, status and fixed_in."""
+"""rediacc_ci.feedback.link, .ship and the check:ci-plan-feedback gate (PLAN-rdc-feedback R10, D5, box T3), no network: the gate fails an absent id, an empty snapshot with a plan carrying the line, and passes a present id and zero carriers with the count printed; ship maps a ticked plan's landing commit to the first containing v* tag on a fixture repository; link writes the header line and the planned verdict; the snapshot holds only id, status, fixed_in, source and first_seen."""
 
 from __future__ import annotations
 
@@ -215,12 +215,19 @@ def test_snapshot_rows_hold_only_id_status_fixed_in(tmp_path):
     row = link.snapshot_row(
         {"fingerprint": FP_A, "status": "fixed", "fixedIn": "3.0.1", "argv": "x", "triageNote": "y"}
     )
-    assert row == {"id": A, "status": "fixed", "fixed_in": "3.0.1"}
+    assert row == {
+        "id": A,
+        "status": "fixed",
+        "fixed_in": "3.0.1",
+        "source": "cli",
+        "first_seen": None,
+    }
     path = tmp_path / "s.json"
     link.write_snapshot(path, [row])
     doc = json.loads(path.read_text())
     assert set(doc) == {"version", "fingerprints"}
-    assert all(set(r) == {"id", "status", "fixed_in"} for r in doc["fingerprints"])
+    assert doc["version"] == 2
+    assert all(set(r) == set(link.SNAPSHOT_KEYS) for r in doc["fingerprints"])
 
 
 def test_snapshot_merge_keeps_unexported_rows_and_ranks_regions():
@@ -230,8 +237,107 @@ def test_snapshot_merge_keeps_unexported_rows_and_ranks_regions():
         {"id": A, "status": "fixed", "fixed_in": "3.0.0"},
     ]
     assert link.merge_rows(held, fresh) == [
-        {"id": A, "status": "fixed", "fixed_in": "3.0.0"},
-        {"id": B, "status": "planned", "fixed_in": None},
+        {"id": A, "status": "fixed", "fixed_in": "3.0.0", "source": "cli", "first_seen": None},
+        {"id": B, "status": "planned", "fixed_in": None, "source": "cli", "first_seen": None},
+    ]
+
+
+def test_snapshot_merge_keeps_the_earlier_first_seen_date():
+    held = [
+        {
+            "id": A,
+            "status": "new",
+            "fixed_in": None,
+            "source": "ai-context",
+            "first_seen": "2026-11-20",
+        }
+    ]
+    fresh = [
+        {
+            "id": A,
+            "status": "screening",
+            "fixed_in": None,
+            "source": "ai-context",
+            "first_seen": None,
+        }
+    ]
+    assert link.merge_rows(held, fresh)[0]["first_seen"] == "2026-11-20"
+
+
+def test_snapshot_row_reads_source_and_the_utc_day_of_first_seen():
+    row = link.snapshot_row(
+        {
+            "fingerprint": FP_A,
+            "status": "new",
+            "source": "ai-context",
+            "firstSeenAt": "2026-11-29T23:59:00.000Z",
+        }
+    )
+    assert (row["source"], row["first_seen"]) == ("ai-context", "2026-11-29")
+
+
+def test_a_version_1_snapshot_reads_as_cli_and_the_next_write_migrates_it(tmp_path):
+    path = tmp_path / "s.json"
+    path.write_text(_snap(A, B), encoding="utf-8")
+    rows = link.read_snapshot(path)
+    assert rows is not None
+    assert all(r["source"] == "cli" and r["first_seen"] is None for r in rows)
+    link.write_snapshot(path, [])
+    assert json.loads(path.read_text())["version"] == 2
+
+
+def test_a_sixth_key_on_a_version_2_row_is_refused(tmp_path):
+    path = tmp_path / "s.json"
+    row = {"id": A, "status": "new", "fixed_in": None, "source": "cli", "first_seen": None}
+    path.write_text(json.dumps({"version": 2, "fingerprints": [{**row, "argv": "x"}]}))
+    with pytest.raises(link.SnapshotError):
+        link.read_snapshot(path)
+
+
+def test_a_first_seen_that_is_not_a_calendar_date_is_refused_on_read(tmp_path):
+    """Review a3d9e7ce.3: 2026-02-31 has the shape of a date and is not one, so it is a SnapshotError (F4), not a crash in F5."""
+    path = tmp_path / "s.json"
+    row = {
+        "id": A,
+        "status": "new",
+        "fixed_in": None,
+        "source": "ai-context",
+        "first_seen": "2026-02-31",
+    }
+    path.write_text(json.dumps({"version": 2, "fingerprints": [row]}))
+    with pytest.raises(link.SnapshotError):
+        link.read_snapshot(path)
+
+
+def test_an_unknown_source_or_bad_date_is_named_not_silent(monkeypatch):
+    """Review a3d9e7ce.4: the fallback to cli / no date warns."""
+    seen: list[str] = []
+    monkeypatch.setattr(link.log, "warn", seen.append)
+    row = link.snapshot_row(
+        {"fingerprint": FP_A, "status": "new", "source": "voice", "firstSeenAt": "2026-02-31T00:00"}
+    )
+    assert (row["source"], row["first_seen"]) == ("cli", None)
+    assert len(seen) == 2
+
+
+def test_triage_snapshot_applies_verdicts_to_the_exported_items(tmp_path):
+    path = tmp_path / "s.json"
+    item = {
+        "fingerprint": FP_A,
+        "status": "screening",
+        "source": "ai-context",
+        "firstSeenAt": "2026-11-20T01:00:00.000Z",
+    }
+    verdicts = [{"fingerprint": FP_A, "status": "quarantined"}]
+    assert link.write_triage_snapshot(path, [item], verdicts) == 1
+    assert link.read_snapshot(path) == [
+        {
+            "id": A,
+            "status": "quarantined",
+            "fixed_in": None,
+            "source": "ai-context",
+            "first_seen": "2026-11-20",
+        }
     ]
 
 
@@ -245,7 +351,7 @@ def test_a_foreign_snapshot_is_never_overwritten(tmp_path):
 
 # The committed agent/ledgers/feedback-snapshot.json before the first link or ship run: no
 # fingerprint yet. `write_snapshot` over an absent file with no rows writes exactly these bytes.
-BOOTSTRAP_SNAPSHOT = '{\n  "version": 1,\n  "fingerprints": []\n}\n'
+BOOTSTRAP_SNAPSHOT = '{\n  "version": 2,\n  "fingerprints": []\n}\n'
 
 
 def test_bootstrap_snapshot_is_what_write_snapshot_emits_and_the_gate_reads(tmp_path):
@@ -385,8 +491,8 @@ def test_ship_maps_a_ticked_plans_landing_commits_to_the_first_containing_tag(re
     assert "eu %s fixed-in-v1.1.0" % A in out
     doc = json.loads(snap.read_text())
     assert doc["fingerprints"] == [
-        {"id": A, "status": "fixed", "fixed_in": "1.1.0"},
-        {"id": B, "status": "planned", "fixed_in": None},
+        {"id": A, "status": "fixed", "fixed_in": "1.1.0", "source": "cli", "first_seen": None},
+        {"id": B, "status": "planned", "fixed_in": None, "source": "cli", "first_seen": None},
     ]
 
 
@@ -490,7 +596,13 @@ def test_link_writes_the_line_the_planned_verdict_the_snapshot_and_the_state(rep
     ]
     doc = json.loads(snap.read_text())
     assert [r["id"] for r in doc["fingerprints"]] == [A, B, FP_C[:12]]
-    assert doc["fingerprints"][0] == {"id": A, "status": "planned", "fixed_in": None}
+    assert doc["fingerprints"][0] == {
+        "id": A,
+        "status": "planned",
+        "fixed_in": None,
+        "source": "cli",
+        "first_seen": None,
+    }
     assert json.loads(state.read_text())["head"] == _git(root, "rev-parse", "HEAD")
 
 

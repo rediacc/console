@@ -1,6 +1,6 @@
 ---
 title: Skalierung älterer Datenbanken
-description: Skalieren Sie Legacy-Datenbanken ohne Migration, indem Sie die Datenreplikation und Abfrageverteilung in Echtzeit nutzen.
+description: "Ältere Datenbanken ohne Migration skalieren: die Daten regelmäßig auf andere Server kopieren und Leseabfragen verteilen."
 category: Use Cases
 tags:
   - migration
@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 3
 language: de
-sourceHash: "7131eacdf2a43da5"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "2655892f756dd63a"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 > **Ihre alte Datenbank hält Sie zurück. Befreien Sie sich, ohne es zu zerstören.**
 
-**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Als Startup stellen diese Szenarien potenzielle Anwendungen und keine abgeschlossenen Fallstudien dar.
+**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Rediacc ist ein Startup, und diese Szenarien sind mögliche Anwendungen, keine abgeschlossenen Fallstudien.
 
 **Krisenszenario:** Trotz der zehnfachen Skalierung der Server mit Kubernetes verbesserte sich die Leistung nur um das Zweifache. Kunden beklagten sich über langsame Abfragezeiten, steigende Kosten ohne zufriedenstellende Ergebnisse und eine gefährdete Reputation.
 
@@ -44,27 +44,27 @@ Systemingenieur Yüksel nutzt die Cross-Backup-Funktion von Rediacc:
 
 ![Legacy-DB-Skalierung](/img/legacy-scaling.svg)
 
-### 1. **Datenreplikation in Echtzeit** 
+### 1. **Regelmäßige Datenkopien**
 * Änderungen in der Legacy-Datenbank wurden **in 10-15-Minuten-Intervallen** auf andere Server übertragen. 
-* **Nur geänderte Daten** wurden synchronisiert → **Bandbreitenverbrauch um 95 % reduziert**
+* **Nur geänderte Daten** werden übertragen, nicht die ganze Datenbank
 
 ### 2. **Abfrageverteilung** 
-* Leseabfragen wurden **auf mehrere Maschinen verteilt** 
+* Leseabfragen wurden **auf mehrere Maschinen verteilt**. In einem Cluster verteilt Rediacc sie. Bei einzelnen Servern muss die App sie selbst dorthin schicken
 * Schreibvorgänge wurden **in der Hauptdatenbank** gespeichert, um die Konsistenz sicherzustellen
 
-### 3. **Kostenlose Skalierung** 
-* Das Altsystem wurde **ohne Änderungen** mit zusätzlichen Servern unterstützt 
+### 3. **Kostengünstige Skalierung** 
+* Die alte Datenbank wurde **ohne Änderungen** mit zusätzlichen Servern unterstützt
 * Keine Notwendigkeit für die Anschaffung neuer Hardware → **Cloud-Server wurden stundenweise angemietet** zur Kostenoptimierung
 
 ## Ergebnis
 
 **Leistungssteigerung:** 
-* Die Abfragezeiten wurden von **55 Sekunden auf 7 Sekunden** reduziert. 
-* Systemkapazität **8-fach erhöht**
+* Leseabfragen verteilen sich auf mehrere Server, die Hauptdatenbank muss also weniger beantworten
+* Weitere Server für Leseabfragen lassen sich bei Bedarf hinzufügen
 
 **Kostenkontrolle:** 
-* Einsparungen durch die Umschreibung des Altsystems → **Finanzielle Ressourcen blieben erhalten**
+* Das Altsystem musste nicht neu geschrieben werden → **Finanzielle Ressourcen blieben erhalten**
 
 **Zeitgewinn:** 
-* Die Lösung wurde **innerhalb von 3 Wochen** implementiert 
-* Kundenbeschwerden wurden zu **99,99 % gelöst (abhängig vom Aktualisierungsverhältnis der Gesamtdaten zwischen Snapshots)**
+* Weder eine Neuentwicklung noch der Umzug auf eine andere Datenbank ist nötig
+* Die Kopien sind bis zu 15 Minuten alt. Das passt für Berichte und Suchen, nicht für Abfragen, die den neuesten Stand brauchen

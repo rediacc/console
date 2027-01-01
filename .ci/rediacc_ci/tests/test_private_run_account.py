@@ -3,7 +3,7 @@
 THE TWIN HAS BEEN DELETED. While both copies existed this file ran `.ci/scripts/private/run-account.sh` and the port over one fixture tree apiece and compared four channels: the exit code, stdout, stderr and the recorded argv of every `npm` call. Every case now compares against `goldens/run-account/`, which holds the twin's OWN recorded bytes; each golden's provenance header
 carries the blob sha, so `git cat-file -p <sha>` still yields the program that produced them.
 
-THE LEDGER IS `.ci/shadow/w7p4b-run-account.observations.jsonl`, TEN rows over ten distinct trees, every one EQUIVALENT. The older `w7p6-run-account` file exists with five rows and is deliberately not the citation: the w7p4b rows are the ones whose recorded `old.cmd` names this bash path and whose `new.cmd` names the module spec that replaced it.
+THE LEDGER IS the ledger (deleted in commit:936280cd35), TEN rows over ten distinct trees, every one EQUIVALENT. The older `w7p6-run-account` file exists with five rows and is deliberately not the citation: the w7p4b rows are the ones whose recorded `old.cmd` names this bash path and whose `new.cmd` names the module spec that replaced it.
 
 NO REAL `npm` IS EVER INVOKED. `npm ci` in `private/account` is a full clean install of that submodule's dependency tree and `npm run test` is its whole vitest suite; a case that shelled out to either would take minutes, would need the network, and would SKIP on a checkout without the submodule, which is the exact failure the CI arm exists to prevent. `npm` is a recording fake on a
 scratch PATH: it appends its cwd and full argv to a log, writes canned bytes to BOTH streams, and exits with a status chosen per subcommand.
@@ -24,10 +24,14 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
+from typing import Any, cast
 
 import pytest
+import yaml
 
 from rediacc_ci import paths
+from rediacc_ci.private import run_account
 from rediacc_ci.tests import frozen
 
 ROOT = paths.repo_root()
@@ -306,9 +310,18 @@ def recorded(name: str) -> dict[str, object]:
     }
 
 
+# DELIBERATE DEPARTURES FROM THE TWIN, on the command line only. The twin dropped every argument after the stage, and a flag in the stage's place was run as a stage name; the port's `__main__` now refuses both with exit 2 before anything runs (check:ci-gate-argv), so a typo cannot read as the gate it meant. The goldens stay as the twin's record; these cases assert the refusal instead of the twin's output.
+REFUSED_AT_THE_ARGV = ("extra-arguments-are-dropped", "a-flag-is-just-an-unknown-stage")
+
+
 def compare(tmp_path: pathlib.Path, name: str) -> dict[str, object]:
-    want = recorded(name)
     got = run(tmp_path, name)
+    if name in REFUSED_AT_THE_ARGV:
+        assert got["exit"] == 2, "%s: exit %r, wanted the argv refusal" % (name, got["exit"])
+        assert "run_account.py" in str(got["stderr"]), got["stderr"]
+        assert not got["calls"], "%s ran %r after refusing" % (name, got["calls"])
+        return got
+    want = recorded(name)
     for field in ("exit", "stdout", "stderr", "calls"):
         assert got[field] == want[field], "%s: %s diverged:\n twin: %r\n port: %r" % (
             name,
@@ -456,3 +469,262 @@ def test_a_planted_install_in_the_wrong_directory_is_caught(tmp_path):
 
     compare(tmp_path / "good", name)
     assert PORT.read_text(encoding="utf-8") == original
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    ["", "not json\n", "[]\n", '{"carried": 1}\n', '{"carried": 1, "total": 2, "run": "x"}\n'],
+)
+def test_a_planner_that_exits_zero_with_an_unusable_plan_falls_back_to_a_full_run(
+    tmp_path, monkeypatch, stdout
+):
+    """Review 2159714a.4: the docstring promises a planner failure runs every file, and an rc=0 planner with empty, non-JSON or wrongly shaped stdout is one."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: subprocess.CompletedProcess(argv, 0, stdout, ""),
+    )
+    assert run_account._carry_plan(tmp_path) is None
+
+
+def test_a_well_formed_plan_is_returned(tmp_path, monkeypatch):
+    """Control for the fallback cases: a plan of the planner's shape is used, not discarded."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    plan = {"carried": 1, "total": 2, "run": ["account-server:a.test.ts"]}
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: subprocess.CompletedProcess(argv, 0, "noise\n" + json.dumps(plan), ""),
+    )
+    assert run_account._carry_plan(tmp_path) == plan
+
+
+def test_a_traced_run_turns_the_carry_off(tmp_path, monkeypatch):
+    """A path trace exports CI_UNIT_CARRY=0 (path-trace.ts COLD_CACHE_ENV): the planner is never asked, so every unit runs and the trace sees the cold read set."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    plan = {"carried": 1, "total": 2, "run": ["account-server:a.test.ts"]}
+    asked: list[list[str]] = []
+
+    def planner(argv, **_k):
+        asked.append(argv)
+        return subprocess.CompletedProcess(argv, 0, json.dumps(plan), "")
+
+    monkeypatch.setattr(run_account.subprocess, "run", planner)
+    monkeypatch.setenv(run_account.CARRY_OFF_ENV, "0")
+    assert run_account._carry_plan(tmp_path) is None
+    assert asked == []
+    # CONTROL: any other value keeps the carry.
+    monkeypatch.setenv(run_account.CARRY_OFF_ENV, "1")
+    assert run_account._carry_plan(tmp_path) == plan
+
+
+def _drive_run_tests(tmp_path, monkeypatch, plan, rc, write_report):
+    """`_run_tests` over a fixed plan with the npm and planner calls recorded: the npm argv lists and the planner argv lists, in order. `write_report` makes the fake npm leave a JSON report where the reporter flag points."""
+    monkeypatch.setattr(run_account, "_carry_plan", lambda _root: plan)
+    npm_calls: list[list[str]] = []
+
+    def fake_npm(args):
+        npm_calls.append(list(args))
+        flag = [a for a in args if a.startswith("--outputFile.json=")]
+        if write_report and flag:
+            pathlib.Path(flag[0].split("=", 1)[1]).write_text('{"testResults": []}')
+        return rc
+
+    tool_calls: list[list[str]] = []
+    monkeypatch.setattr(run_account, "_npm", fake_npm)
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: (
+            cast("Any", tool_calls).append(list(argv)) or subprocess.CompletedProcess(argv, 0)
+        ),
+    )
+    got = run_account._run_tests(tmp_path)
+    return got, npm_calls, tool_calls
+
+
+PLAN = {"carried": 3, "total": 5, "run": ["account-server:tests/a.test.ts"]}
+
+
+def test_a_red_run_records_the_files_its_report_marks_passed(tmp_path, monkeypatch):
+    """Item 37731e01: one red file used to record nothing, so every later run re-ran all 656 files. A red run with a JSON report now hands that report to `record --report`, which keeps only the files it marks passed."""
+    rc, npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 1, True)
+    assert rc == 1, "the gate's verdict stays the suite's exit code"
+    assert any(a.startswith("--outputFile.json=") for a in npm_calls[0]), npm_calls
+    assert "--reporter=minimal" in npm_calls[0]
+    assert "--reporter=json" in npm_calls[0]
+    records = [c for c in tool_calls if "record" in c]
+    assert len(records) == 1, tool_calls
+    assert records[0][-2] == "--report", tool_calls
+
+
+def test_a_red_run_without_a_report_records_nothing(tmp_path, monkeypatch):
+    """CONTROL: a run killed before vitest wrote its report has nothing to vouch for, so no record call is made."""
+    rc, _npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 1, False)
+    assert rc == 1
+    assert [c for c in tool_calls if "record" in c] == []
+
+
+def test_a_green_run_records_every_file_it_ran(tmp_path, monkeypatch):
+    """CONTROL: rc 0 keeps the plain `record`, which stores every unit the plan ran."""
+    rc, _npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 0, True)
+    assert rc == 0
+    records = [c for c in tool_calls if "record" in c]
+    assert len(records) == 1, tool_calls
+    assert records[0][-1] == "record", tool_calls
+
+
+def test_a_stale_report_is_never_read_as_this_runs(tmp_path, monkeypatch):
+    """A report left by an earlier run must not vouch for this one: it is removed before the suite starts, so a run that writes none records nothing."""
+    report = tmp_path / run_account.REPORT_PATH
+    report.parent.mkdir(parents=True)
+    report.write_text('{"testResults": []}')
+    rc, _npm_calls, tool_calls = _drive_run_tests(tmp_path, monkeypatch, PLAN, 1, False)
+    assert rc == 1
+    assert [c for c in tool_calls if "record" in c] == []
+
+
+def _lock_mutex(gate_id: str) -> set[str]:
+    lock = json.loads(paths.from_root("scripts", "ci-runner", "gates.lock.json").read_text())
+    entry = next(g for g in lock if g["id"] == gate_id)
+    return set(entry.get("mutex", []))
+
+
+def test_the_portal_suite_never_waits_on_the_account_server_suite():
+    """Item 37731e01: the two suites run different vitest packages (private/account and private/account/web) and share no file, port or module cache, yet one `account-vitest` mutex ran them one after the other, 3,895 s of a 4,063 s batch landing."""
+    server = _lock_mutex("check:ci-account-server")
+    web = _lock_mutex("check:ci-test-account-web")
+    assert server, "the account server suite declares no mutex"
+    assert web, "the portal suite declares no mutex"
+    assert not server & web, "the account server and portal suites share %r" % (server & web)
+
+
+def test_the_portal_vitest_gates_still_exclude_each_other():
+    """CONTROL: the raw-key gate runs the portal's own vitest beside its module cache, so it keeps the portal suite's mutex; and the server suite keeps its own with the scope audit."""
+    assert _lock_mutex("check:ci-account-raw-keys") & _lock_mutex("check:ci-test-account-web")
+    assert _lock_mutex("check:ci-account-server") & _lock_mutex("check:ci-account-scope-audit")
+
+
+def test_a_shard_reaches_vitest_and_leaves_the_carry_record_alone(tmp_path, monkeypatch):
+    """A leg of `Quality / Account` runs a part of the suite: the part goes to vitest, and nothing is planned or recorded from it. Without the flag the whole suite runs, as before."""
+    npm_calls: list[list[str]] = []
+
+    def npm(args: list[str]) -> int:
+        npm_calls.append(list(args))
+        return 7
+
+    monkeypatch.setattr(run_account, "_npm", npm)
+
+    def planned(_root):
+        raise AssertionError("a shard asked for the carry plan")
+
+    monkeypatch.setattr(run_account, "_carry_plan", planned)
+    assert run_account._run_tests(tmp_path, run_account.shard_of(["test", "--shard=2/4"])) == 7
+    assert npm_calls == [["run", "test", "--", "--shard=2/4"]]
+    assert run_account.shard_of(["test"]) == ""
+    monkeypatch.setattr(run_account, "_carry_plan", lambda _root: None)
+    run_account._run_tests(tmp_path)
+    assert npm_calls[-1] == ["run", "test"]
+
+
+def test_the_entry_takes_a_shard_after_the_stage_and_nothing_else():
+    """The refusal comes before any work, so neither call reaches npm."""
+    for extra in (["--shrad=1/4"], ["deploy"]):
+        done = subprocess.run(
+            [sys.executable, str(PORT), "test", *extra],
+            capture_output=True,
+            text=True,
+            check=False,
+            env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ROOT / ".ci")},
+        )
+        assert done.returncode == 2, (extra, done.stdout, done.stderr)
+        assert "--shard=<value>" in done.stderr, done.stderr
+
+
+# job -> the one step its numbered legs run.
+SUITE_LEGS = {
+    "quality-account": "Run account integration tests",
+    "quality-packages": "Account portal unit tests",
+}
+
+
+def suite_leg_problems(job: dict, suite: str) -> list[str]:
+    """What is wrong with a job that runs its gates on the leg `gates` and the parts of `suite` on numbered legs: a part no leg runs, or a step no leg runs, would pass without a word."""
+    problems = []
+    parts = job["strategy"]["matrix"]["part"]
+    numbered = [p for p in parts if isinstance(p, int)]
+    named = [p for p in parts if not isinstance(p, int)]
+    own = ["matrix.part == '%s'" % p for p in named]
+    if "gates" not in parts:
+        problems.append("no leg runs the gates")
+    if numbered != list(range(1, len(numbered) + 1)) or not numbered:
+        problems.append("the numbered legs are %r" % numbered)
+    if job["strategy"].get("fail-fast") is not False:
+        problems.append("a red leg cancels the others")
+    if "matrix.part" not in job["name"]:
+        problems.append("the legs share one name")
+    seen = False
+    for step in job["steps"]:
+        name, cond = step.get("name", ""), str(step.get("if", ""))
+        if name == suite:
+            seen = True
+            if any("matrix.part != '%s'" % p not in cond for p in named):
+                problems.append("%s does not run on the numbered legs alone: %s" % (name, cond))
+            if not step["run"].endswith("--shard=${{ matrix.part }}/%d" % len(numbered)):
+                problems.append(
+                    "%s does not run part k of %d: %s" % (name, len(numbered), step["run"])
+                )
+        elif "steps.setup.outcome" in cond and not any(leg in cond for leg in own):
+            problems.append("%s runs on every leg: %s" % (name, cond))
+    if not seen:
+        problems.append("no step named %s" % suite)
+    conditions = [str(step.get("if", "")) for step in job["steps"]]
+    problems += [
+        "no step runs on the leg %s" % name
+        for name, leg in zip(named, own, strict=True)
+        if not any(leg in cond for cond in conditions)
+    ]
+    return problems
+
+
+def _quality_jobs() -> dict:
+    return yaml.safe_load(
+        paths.from_root(".github", "workflows", "ci-quality.yml").read_text(encoding="utf-8")
+    )["jobs"]
+
+
+@pytest.mark.parametrize("name", sorted(SUITE_LEGS))
+def test_the_legs_of_an_account_suite_cover_all_of_it_once(name):
+    assert suite_leg_problems(_quality_jobs()[name], SUITE_LEGS[name]) == []
+
+
+@pytest.mark.parametrize("name", sorted(SUITE_LEGS))
+def test_a_lost_leg_a_wrong_divisor_and_a_doubled_gate_are_each_caught(name):
+    """CONTROLS over the real job, one change each."""
+    suite = SUITE_LEGS[name]
+
+    def planted(change) -> list[str]:
+        job = _quality_jobs()[name]
+        change(job, next(s for s in job["steps"] if s.get("name") == suite))
+        return suite_leg_problems(job, suite)
+
+    assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].remove("gates"))
+    assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].pop())
+    assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].append("idle"))
+    assert planted(lambda _j, step: step.update(run=step["run"][:-1] + "9"))
+    assert planted(lambda _j, step: step.update({"if": "${{ matrix.part == 'gates' }}"}))
+    assert planted(
+        lambda job, _s: job["steps"].append(
+            {"name": "x", "if": "${{ steps.setup.outcome == 'success' }}", "run": "true"}
+        )
+    )

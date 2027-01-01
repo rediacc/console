@@ -1,0 +1,58 @@
+{
+  "command": "backup retention preview",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-preview",
+      "titleKey": "console.animations.cmd.backup-retention-preview.steps.read-preview.title",
+      "detailKey": "console.animations.cmd.backup-retention-preview.steps.read-preview.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "deleted": {
+      "from": "output",
+      "path": "deleted",
+      "required": true
+    },
+    "keptSnapshots": {
+      "from": "output",
+      "path": "keptSnapshots"
+    },
+    "freedBytes": {
+      "from": "output",
+      "path": "freedBytes"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-retention-preview.badge.preview",
+      "summaryKey": "console.animations.cmd.backup-retention-preview.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-retention-preview.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "One POST to /backups/retention/preview starts a background job on the server and GET /backups/jobs/:id polls it; a dry run, no step events and no machine leg.",
+    "freedBytes can be null when the server cannot size the sweep."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-retention-commands.ts:108",
+      "packages/cli/src/commands/backup-retention-commands.ts:198"
+    ]
+  }
+}

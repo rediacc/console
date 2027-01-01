@@ -22,6 +22,11 @@ import subprocess
 import sys
 import tempfile
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+from rediacc_hooks.tests.fixtures.guards.loader import load_table
+
 HERE = pathlib.Path(__file__).resolve().parent
 HOOKS = HERE.parent
 DISPATCH = str(HOOKS / "dispatch.py")
@@ -35,6 +40,7 @@ syspath = importlib.util.module_from_spec(_SYSPATH)
 _SYSPATH.loader.exec_module(syspath)
 syspath.on_sys_path(syspath.CLAUDE_DIR)
 scope = importlib.import_module("rediacc_hooks.guards._repo_scope")
+git_target = importlib.import_module("rediacc_hooks.guards._git_target")
 
 failures: list[str] = []
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -46,6 +52,7 @@ WORK = os.path.join(SCRATCH, "work")
 NEW = os.path.join(SCRATCH, "new")
 LINK = os.path.join(SCRATCH, "link")
 GITFILE = os.path.join(SCRATCH, "gitfile")
+INTO = os.path.join(SCRATCH, "into")
 SUB = os.path.join(ROOT, "private", "renet")
 # A tree holding an independent repository of its own (as a gitignored sibling under private/ does): built in the scratch dir, never in this checkout.
 NEST_ROOT = os.path.join(SCRATCH, "nest-root")
@@ -70,6 +77,7 @@ for i in range(30):
     pathlib.Path(WORK, "f%d.txt" % i).write_text("b\n", encoding="utf-8")
 _git("-C", WORK, "add", "-A")
 os.symlink(ROOT, LINK)
+os.symlink(os.path.join(ROOT, "packages"), INTO)
 # A directory outside the tree whose `.git` file names this checkout's git common dir: no path of it is inside the tree, so only the common-dir comparison places it as ours.
 _common = scope.common_dir(ROOT)
 os.makedirs(GITFILE)
@@ -105,6 +113,19 @@ def rows_for(stem):
                 "git init -q %s && cd %s && git %s%s" % (NEW, NEW, pre, verb),
                 ROOT,
             ),
+            # The `-C` options chain the way git applies them (class sweep of the release-guard `-C` fix, 2026-12-02), and a `-c key=val` stays no doubt.
+            (
+                "ADMITTED",
+                "scratch by a -C chain",
+                "git -C %s -C work %s%s" % (SCRATCH, pre, verb),
+                ROOT,
+            ),
+            (
+                "ADMITTED",
+                "scratch by -c and a -C chain",
+                "git -c a.b=c -C %s -C work %s%s" % (SCRATCH, pre, verb),
+                ROOT,
+            ),
         ]
     if "D" in families:
         out += [
@@ -120,6 +141,13 @@ def rows_for(stem):
             ("DOUBT", "no event cwd", "git %s%s" % (pre, verb), None),
             ("DOUBT", "a -C directory in a variable", 'git -C "$D" %s%s' % (pre, verb), ROOT),
             ("DOUBT", "a -C directory under ~", "git -C ~/nowhere %s%s" % (pre, verb), ROOT),
+            (
+                "DOUBT",
+                "--git-dir <dir>, the separate spelling",
+                "git --git-dir %s/.git %s%s" % (WORK, pre, verb),
+                WORK,
+            ),
+            ("DOUBT", "--work-tree <dir>", "git --work-tree %s %s%s" % (WORK, pre, verb), WORK),
         ]
     if "O" in families:
         out += [
@@ -134,6 +162,23 @@ def rows_for(stem):
                     "OURS",
                     "this checkout through a symlink",
                     "git -C %s %s%s" % (LINK, pre, verb),
+                    "/",
+                )
+            )
+            # Each `-C` is a chdir(2): an absolute one restarts the chain, and `<link>/..` is the link target's parent, this checkout, where text reads the scratch directory (`_git_target.place`).
+            out.append(
+                (
+                    "OURS",
+                    "a -C chain restarting at this checkout",
+                    "git -C %s -C %s %s%s" % (WORK, ROOT, pre, verb),
+                    "/",
+                )
+            )
+            out.append(
+                (
+                    "OURS",
+                    "a -C through a link into this checkout and its ..",
+                    "git -C %s/.. %s%s" % (INTO, pre, verb),
                     "/",
                 )
             )
@@ -236,7 +281,7 @@ def run_guard(stem, command, cwd, guard_pairs=None, scope_pairs=None):
             list(guard_pairs or []),
         )
         argv = [sys.executable, "-c", code]
-    proc = subprocess.run(
+    proc = _harness.run(
         argv,
         input=_payload(command, cwd),
         capture_output=True,
@@ -285,17 +330,7 @@ for stem in GUARDS:
 
 # THE PLANTS. Each must flip every row it names, or the rows are not held by the line it plants on.
 SCOPE_OFF = [("_repo_scope.elsewhere(", "False and _repo_scope.elsewhere(")]
-# Both scope checks come out together: the in-tree check (any target inside this tree is ours) and the common-dir comparison (a repository sharing this checkout's common dir is ours). Either alone still refuses this checkout and the submodule, so the plant must take both to flip those rows.
-COMPARE_OFF = [
-    (
-        "if commit_policy.is_inside(target, root):",
-        "if False and commit_policy.is_inside(target, root):",
-    ),
-    (
-        "if common and (not ours or commit_policy.is_inside(common, ours)):",
-        "if common and not ours:",
-    ),
-]
+COMPARE_OFF = load_table("_repo_scope", "COMPARE_OFF")
 # The common-dir comparison alone: a target the in-tree check does not place (a directory outside the tree whose `.git` file names this checkout's common dir) is ours only by its common dir, so only that row flips.
 COMMON_OFF = [COMPARE_OFF[1]]
 WALK_OFF = {
@@ -309,6 +344,15 @@ WALK_OFF = {
     ],
 }
 # The ADMITTED rows each guard admits ONLY through the scope: block_blanket_git_add and block_unproven_bulk_transform still admit a `-C`/`cd` outside this tree by `target_root`, and block_pathspecless_git_commit admits `-C /tmp/...`, `cd /tmp/...` and a line with `git init` by its text markers, so for those three only the event `cwd` row is the scope's alone.
+# Since c3fbe2c9d2 block_blanket_git_add places each `git add` a second way, `_repo_scope.placed_top` from the event cwd, and that call admits the scratch repository the event cwd sits in too. The scope plant takes both calls out for it; with only `elsewhere` out the row stays admitted and the plant would prove nothing.
+SCOPE_OFF_EXTRA = {
+    "block_blanket_git_add": [
+        (
+            '_target = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("add"), expected, root)',
+            '_target = ""',
+        )
+    ],
+}
 SCOPE_ONLY = {
     "block_blanket_git_add": ("scratch by the event cwd",),
     "block_unproven_bulk_transform": ("scratch by the event cwd",),
@@ -318,7 +362,14 @@ plants = 0
 for stem in GUARDS:
     rows = rows_for(stem)
     picks = [
-        ("the scope call taken out", SCOPE_OFF, None, "ADMITTED", SCOPE_ONLY.get(stem), 2),
+        (
+            "the scope call taken out",
+            SCOPE_OFF + SCOPE_OFF_EXTRA.get(stem, []),
+            None,
+            "ADMITTED",
+            SCOPE_ONLY.get(stem),
+            2,
+        ),
         ("the walk taken out", WALK_OFF.get(stem), None, "WALK", None, 0),
         (
             "the common-dir comparison taken out",
@@ -441,6 +492,32 @@ helper = [
     (
         "allow-empty-message is another option",
         not scope.walked_commit_flag("git commit --allow-empty-message -m ''", "allow-empty"),
+    ),
+    (
+        "a -C chain composes from the cwd",
+        scope.git_targets("git -C %s -C work commit -m x" % SCRATCH, ROOT, everything, 0) == [WORK],
+    ),
+    (
+        "a -C link and its .. is the kernel's step",
+        scope.git_targets("git -C into/.. commit -m x", SCRATCH, everything, 0) == [ROOT],
+    ),
+    # `_git_target`, the shared reading of git's global options.
+    (
+        "place: a -C chain restarts at an absolute one",
+        git_target.place("/a", ["-C", "b", "-c", "k=v", "-C", "/c", "-C", "d"]) == "/c/d",
+    ),
+    (
+        "place: a climbing -C resolves on disk",
+        git_target.place(SCRATCH, ["-C", "into/.."]) == os.path.realpath(ROOT),
+    ),
+    ("place: no -C keeps the start", git_target.place("x/y", ["-c", "a=b"]) == "x/y"),
+    (
+        "redirects: both spellings, joined onto the chain",
+        git_target.redirects(["-C", "/a", "--git-dir=g", "--work-tree", "w"]) == ["/a/g", "/a/w"],
+    ),
+    (
+        "redirects: a value option's value moves nothing",
+        git_target.redirects(["--namespace", "--git-dir=x"]) == [],
     ),
 ]
 for name, held in helper:

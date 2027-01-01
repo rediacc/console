@@ -14,7 +14,7 @@ A repo whose `health()` is absent (`level: none`) is reported as "no check", nev
 
 REFRESH (D-local). Runs the checks that are past their TTL (`--force` runs all): `machines`, then telemetry_delivery under bws profile `telemetry-probe`, portal_captcha, cf_usage_report under profile `cf-usage-report`, and dmarc_reports (the unread DMARC reports on the mail repo, judged against .ci/config/dmarc-known-sources.json), and root_grants under profile `root-grants` (the dry-run of the declared root-user grants on every account D1, which applies nothing; an `AMBER` line stays in the detail and the check green), each unchanged as a subprocess keeping its 0/1/2 contract; then the off-box read. It writes `.ci/cache/ops-health/state.json`, appends one row per state transition to agent/ledgers/ops-health.jsonl (an unchanged state appends nothing), and POSTs each fresh local verdict but `local-dmarc` to the Worker's `/v1/ingest` (sources `local-<check>`, and `local-machine-<name>` only when RDC_HEALTH_CONFIGS names the configs, so a default config's dev machines never reach the production alerter). A failed POST is recorded in the cache and never fails the refresh. The Stop hook (.claude/hooks/stop/wl_opshealth.py) spawns it detached, after taking `.ci/cache/ops-health/refresh.lock` with O_EXCL, and passes `--lock-held`; a hand run takes the same lock itself.
 
-OFFBOX AND GATE (D-record, D-gate). `GET <worker_url>/v1/status` with the bearer OPS_HEALTH_READ_TOKEN. Red when the verdict is red or `last_cron_at` is older than the stale limit; unreadable (exit 2) when the status cannot be read or its verdict is `unknown`. `offbox` also compares `targets_sha` with the sha256 of the `ops` repo's target file when OPS_HEALTH_TARGETS_REF is set (finding `ops.targets.drift`, red, naming the deploy command). `gate` is the CI gate's entry (.ci/scripts/quality/check_ops_health.py): the same judgement with no target comparison.
+OFFBOX AND GATE (D-record, D-gate). `GET <worker_url>/v1/status` with the bearer OPS_HEALTH_READ_TOKEN. Red when the verdict is red or `last_cron_at` is older than the stale limit; unreadable (exit 2) when the status cannot be read or its verdict is `unknown`. `offbox` also compares `targets_sha` with the sha256 of the `ops` repo's target file (the `targets` block of the config file, overridden by OPS_HEALTH_TARGETS_REF, _PATH and _CONFIG) (finding `ops.targets.drift`, red, naming the deploy command). `gate` is the CI gate's entry (.ci/scripts/quality/check_ops_health.py): the same judgement with no target comparison.
 
 CONFIG. .ci/config/ops-health.json (D-config) holds the thresholds. `DEFAULTS` below carries the same values for a key the file does not have, so a tree without the file still runs; the file wins wherever it speaks. The Worker's origin is OPS_HEALTH_URL, else `worker_url` there, else the registered WK_OPS_HEALTH_ORIGIN, and is never typed in this source.
 """
@@ -39,7 +39,7 @@ import time
 import urllib.error
 from collections.abc import Callable
 
-from rediacc_ci import well_known
+from rediacc_ci import log, well_known
 from rediacc_ci.core import bws_env, https, jsonl_append
 from rediacc_ci.core.common import repo_root
 from rediacc_ci.ops import bench_access, login_bench
@@ -76,6 +76,7 @@ DEFAULTS: dict = {
         "cf_usage": 10080,
         "dmarc": 1440,
         "root_grants": 360,
+        "ci_presence": 15,
         "offbox_read": 15,
     },
     "stale": {"last_cron_minutes": 30},
@@ -91,6 +92,8 @@ SUBPROCESS_CHECKS: dict[str, tuple[str | None, str]] = {
     "cf-usage": ("cf-usage-report", "rediacc_ci.ops.cf_usage_report"),
     "dmarc": (None, "rediacc_ci.ops.dmarc_reports"),
     "root-grants": ("root-grants", "rediacc_ci.ops.root_grants"),
+    # An open PR head with no Console CI run 30 minutes after its push (PLAN-preprod-simulation D-presence, M2): a check inside CI cannot see a missing CI run, so it runs here. Source `local-ci-presence`, in the emergency class of .ci/config/ops-health.json.
+    "ci-presence": (None, "rediacc_ci.ops.ci_run_presence"),
 }
 # Sources the cache and ledger keep but the production alerter never receives: the DMARC verdict is local only, since the alerter mails on a red and the operator ruled out every notification for it (2026-11-16).
 LOCAL_ONLY_SOURCES = frozenset({"local-dmarc"})
@@ -323,11 +326,13 @@ def failure_text(
     """Why a failed rdc call failed: the stdout envelope's errors first, else the stderr tail, else (with `stdout_tail`) the stdout tail, else `default`. A caller that already read stdout as its JSON reply passes `stdout_tail=False` for that case only, so a plain-text stdout still reports (review dcd1a513.3).
 
     A 403 from a bench `config` LEADS with `BENCH_403_HINT` and keeps the error in parentheses, so a reader cut to the first line's head still sees the fix."""
-    text = (
-        envelope_errors(res.stdout) or res.stderr or (res.stdout if stdout_tail else "") or default
-    )
+    envelope = envelope_errors(res.stdout)
+    text = envelope or res.stderr or (res.stdout if stdout_tail else "") or default
     hint = bench_hint(config, text)
-    trimmed = _trim(text, limit)
+    # An envelope error leads with its code and cause ("LOCAL_EXECUTION_FAILED: Host key mismatch for ..."), so it is cut at the tail; a stderr dump ends with its cause, so it keeps the tail. On 2026-11-29 the tail cut hid "Host key mismatch" behind "...So will a stale".
+    trimmed = (
+        (text[:limit] + "..." if len(text) > limit else text) if envelope else _trim(text, limit)
+    )
     return "%s (%s)" % (hint, trimmed) if hint else trimmed
 
 
@@ -448,7 +453,15 @@ def check_machine(config: str | None, machine: str, runner: Runner, env: dict, c
         res = call("listing", ["machine", "status", machine, "-o", "json"])
         listing = envelope_data(res.stdout) if not res.timed_out else None
         if not isinstance(listing, dict):
-            unreadable.append("machine status -o json printed no listing for the coverage check")
+            unreadable.append(
+                "machine status -o json rc %s printed no listing for the coverage check: %s"
+                % (
+                    "timeout" if res.timed_out else res.rc,
+                    "timed out after %ds" % RDC_TIMEOUT_S
+                    if res.timed_out
+                    else failure_text(res, config=config, default="no output"),
+                )
+            )
             listing = None
     if listing is not None:
         row["problems"] += coverage_problems(
@@ -672,17 +685,33 @@ def http(method: str, url: str, headers: dict, body: dict | None = None) -> Repl
         return Reply(0, "", type(exc).__name__)
 
 
-def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
-    """{rc, reasons, last_cron_at, cron_age_min, verdict} for one `/v1/status` answer."""
+def _key_part(value: object) -> str:
+    """One finding-key segment: the value with every character outside the key alphabet turned into `_`."""
+    return re.sub(r"[^A-Za-z0-9._@#-]", "_", str(value or "unnamed"))[:120]
+
+
+def judge_status(doc: object, now: datetime.datetime, limit_min: float, cfg: dict) -> dict:
+    """{rc, reasons, last_cron_at, cron_age_min, verdict} for one `/v1/status` answer; a red ingest entry is listed only while `red_ingest_counts` holds for it."""
     if not isinstance(doc, dict):
-        return {"rc": 2, "reasons": ["status is not a JSON object"], "verdict": None}
+        return {
+            "rc": 2,
+            "reasons": ["status is not a JSON object"],
+            "keys": ["status:not-json"],
+            "verdict": None,
+        }
+    if not isinstance(cfg, dict):
+        raise TypeError(
+            "judge_status needs the ops-health config dict, got %s" % type(cfg).__name__
+        )
     verdict = doc.get("verdict")
     last = parse_iso(doc.get("last_cron_at"))
     reasons: list[str] = []
+    keys: list[str] = []
     rc = 0
     age = None
     if last is None:
         reasons.append("last_cron_at is absent or unparseable")
+        keys.append("status:last-cron-missing")
         rc = 2
     else:
         age = (now - last).total_seconds() / 60.0
@@ -691,9 +720,31 @@ def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
                 "last_cron_at %s is %.0f min old (limit %.0f): the alerter is not running"
                 % (iso(last), age, limit_min)
             )
+            keys.append("stale:last-cron")
             rc = 1
+    red_ingest = [
+        e
+        for e in doc.get("ingest") or []
+        if isinstance(e, dict) and e.get("state") == "red" and red_ingest_counts(e, cfg, now)
+    ]
+    if (
+        verdict == "red"
+        and not red_ingest
+        and not any(
+            isinstance(p, dict) and p.get("state") == "red" for p in doc.get("probes") or []
+        )
+        and any(isinstance(e, dict) and e.get("state") == "red" for e in doc.get("ingest") or [])
+    ):
+        # Every red ingest entry is stale, so the Worker's verdict rule decides, not the doc's `red`.
+        verdict = recompute_verdict(doc, cfg, now)
     if verdict == "red":
         rc = 1
+        keys.extend(
+            "probe:%s" % _key_part(p.get("probe"))
+            for p in doc.get("probes") or []
+            if isinstance(p, dict) and p.get("state") == "red"
+        )
+        keys.extend("ingest:%s" % _key_part(e.get("source")) for e in red_ingest)
         reasons.extend(
             "probe %s red since %s: %s"
             % (p.get("probe"), p.get("since") or "?", _trim(str(p.get("detail") or ""), 160))
@@ -703,19 +754,21 @@ def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
         reasons.extend(
             "ingest %s red at %s: %s"
             % (e.get("source"), e.get("at") or "?", _trim(str(e.get("detail") or ""), 160))
-            for e in doc.get("ingest") or []
-            if isinstance(e, dict) and e.get("state") == "red"
+            for e in red_ingest
         )
         if not any(r.startswith(("probe ", "ingest ")) for r in reasons):
             reasons.append("verdict red")
+            keys.append("verdict:red")
     elif verdict == "green":
         pass
     else:
         reasons.append("verdict %r is not green or red" % verdict)
+        keys.append("verdict:%s" % _key_part(verdict))
         rc = 1 if rc == 1 else 2
     return {
         "rc": rc,
         "reasons": reasons,
+        "keys": keys,
         "verdict": verdict,
         "last_cron_at": iso(last) if last else None,
         "cron_age_min": round(age, 1) if age is not None else None,
@@ -752,26 +805,39 @@ def deploy_command(ref: str, path: str, config: str) -> str:
     )
 
 
-def targets_drift(served_sha: object, env: dict, runner: Runner) -> tuple[int, str]:
-    """(rc, reason) for the `ops.targets.drift` finding. (0, "") when OPS_HEALTH_TARGETS_REF is unset."""
-    ref = env.get(TARGETS_REF_ENV) or ""
+def targets_source(cfg: dict, env: dict) -> tuple[str, str, str]:
+    """(ref, path, config) of the `ops` repo's target file: the env names win, else the committed `targets` block of .ci/config/ops-health.json (not secrets, so never in bws)."""
+    block = cfg.get("targets") or {}
+    return (
+        env.get(TARGETS_REF_ENV) or str(block.get("ref") or ""),
+        env.get(TARGETS_PATH_ENV) or str(block.get("path") or ""),
+        env.get(TARGETS_CONFIG_ENV) or str(block.get("config") or ""),
+    )
+
+
+def targets_drift(
+    served_sha: object, env: dict, runner: Runner, cfg: dict | None = None
+) -> tuple[int, str]:
+    """(rc, reason) for the `ops.targets.drift` finding. (0, "") when no targets ref is configured (env or the `targets` block)."""
+    ref, path, config = targets_source(cfg or {}, env)
     if not ref:
         return 0, ""
-    path = env.get(TARGETS_PATH_ENV) or ""
-    config = env.get(TARGETS_CONFIG_ENV) or ""
     if not path:
-        return 2, "%s is set but %s is not" % (TARGETS_REF_ENV, TARGETS_PATH_ENV)
+        return 2, "a targets ref is set but no targets path (%s)" % TARGETS_PATH_ENV
     cenv = child_env(env)
+    # `repo cat` is the read-only file verb: the agent policy refuses `term connect -c`, so the drift check could not run under an agent through it.
     res = runner(
-        rdc_argv(cenv, config or None, ["term", "connect", ref, "-c", "cat %s" % path]),
+        rdc_argv(cenv, config or None, ["repo", "cat", ref, "--remote-file", path]),
         cenv,
         RDC_TIMEOUT_S,
     )
     if res.timed_out or res.rc != 0:
-        return 2, "reading %s:%s failed (rc %s)" % (
+        reason = failure_text(res, config=config or None)
+        return 2, "reading %s:%s failed (rc %s)%s" % (
             ref,
             path,
             "timeout" if res.timed_out else res.rc,
+            ": %s" % reason if reason else "",
         )
     sha = hashlib.sha256(res.stdout.encode("utf-8")).hexdigest()
     if str(served_sha or "") != sha:
@@ -840,6 +906,13 @@ def ingest_max_age_h(source: str, cfg: dict) -> float | None:
     return float(table["default"]) if "default" in table else None
 
 
+def red_ingest_counts(entry: dict, cfg: dict, now: datetime.datetime) -> bool:
+    """True when a red ingest entry still decides the verdict: no `ingest.max_age_h` limit applies to its source, or its `at` is within that limit (a missing or unparseable `at` is not fresh when a limit applies)."""
+    at = parse_iso(entry.get("at"))
+    limit = ingest_max_age_h(str(entry.get("source") or ""), cfg)
+    return limit is None or (at is not None and (now - at).total_seconds() <= limit * 3600)
+
+
 def recompute_verdict(doc: dict, cfg: dict, now: datetime.datetime) -> str:
     """The Worker's verdict rule (workers/ops-health/src/state.ts `verdict`) over the probes as the refresh has edited them: red when a probe is red or a FRESH ingest entry is red (an entry older than its `max_age_h` is ignored, and an unknown entry never decides); unknown when no cron ran, the last one is stale, there are no probes or one is unknown; green otherwise. A red entry counts as fresh when no `ingest.max_age_h` limit applies to its source (no table, or the table names neither the source nor a default); one with a missing or unparseable `at` is not fresh, as in the Worker (state.ts `ingestFresh`) when a limit applies."""
     probes = [p for p in doc.get("probes") or [] if isinstance(p, dict)]
@@ -848,9 +921,7 @@ def recompute_verdict(doc: dict, cfg: dict, now: datetime.datetime) -> str:
     for entry in doc.get("ingest") or []:
         if not isinstance(entry, dict) or entry.get("state") != RED:
             continue
-        at = parse_iso(entry.get("at"))
-        limit = ingest_max_age_h(str(entry.get("source") or ""), cfg)
-        if limit is None or (at is not None and (now - at).total_seconds() <= limit * 3600):
+        if red_ingest_counts(entry, cfg, now):
             return RED
     last = parse_iso(doc.get("last_cron_at"))
     if last is None or (now - last).total_seconds() > stale_min(cfg) * 60:
@@ -922,21 +993,31 @@ def offbox_check(
     """{rc, state, detail, last_cron_at, verdict, stale, read_at}."""
     doc, error = read_status(worker_url(cfg, env), env.get(READ_CREDENTIAL_ENV) or "", fetch)
     if error:
-        return {"rc": 2, "state": UNKNOWN, "detail": error, "read_at": iso(now), "stale": False}
+        return {
+            "rc": 2,
+            "state": UNKNOWN,
+            "detail": error,
+            "keys": ["status:unreadable"],
+            "read_at": iso(now),
+            "stale": False,
+        }
     if isinstance(doc, dict):
         refresh_tls_probes(doc, cfg, now, handshake)
-    judged = judge_status(doc, now, stale_min(cfg))
+    judged = judge_status(doc, now, stale_min(cfg), cfg)
     reasons = list(judged["reasons"])
+    keys = list(judged["keys"])
     rc = judged["rc"]
     if with_targets:
-        drc, why = targets_drift(judged.get("targets_sha"), env, runner)
+        drc, why = targets_drift(judged.get("targets_sha"), env, runner, cfg)
         if why:
             reasons.append(why)
+            keys.append("drift:targets")
         rc = worst_rc([rc, drc])
     return {
         "rc": rc,
         "state": state_of(rc),
         "detail": "\n".join(reasons) or "green",
+        "keys": keys,
         "verdict": judged.get("verdict"),
         "last_cron_at": judged.get("last_cron_at"),
         "cron_age_min": judged.get("cron_age_min"),
@@ -1205,6 +1286,8 @@ def process_start(pid: int) -> int | None:
 
 def pid_alive(pid: int, start: int | None = None) -> bool:
     """True when `pid` names a running process: not a zombie, and when `start` is given, the same process that recorded it rather than a reused pid. A pid owned by another user counts as running."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
     try:
         os.kill(pid, 0)
     except PermissionError:
@@ -1460,6 +1543,8 @@ def gate_main(*, fetch: Http = http, env: dict | None = None, now=None) -> int:
     print("✗ ops-health %s:" % word, file=sys.stderr)
     for line in str(entry.get("detail") or "").splitlines():
         print("    %s" % line, file=sys.stderr)
+    for key in entry.get("keys") or ["status:unspecified"]:
+        log.emit_finding(key)
     return entry["rc"]
 
 

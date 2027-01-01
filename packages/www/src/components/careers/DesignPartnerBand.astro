@@ -1,0 +1,33 @@
+---
+/** The short way to the design partner page, for the pages that lead there. */
+import Sentences from '../Sentences.astro';
+import { DESIGN_PARTNERS_SEGMENT } from '../../config/careers';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import './careers.css';
+
+interface Props {
+  lang: Language;
+  /** The page it stands on, for the click count. */
+  from: string;
+}
+
+const { lang, from } = Astro.props;
+const { t } = createTranslator(lang);
+---
+
+<section class="cw-section cw-section--alt">
+  <div class="container cw-center">
+    <h2>{t('pages.designPartners.band.title')}</h2>
+    <p class="cw-lede"><Sentences text={t('pages.designPartners.band.body')} lang={lang} /></p>
+    <a
+      href={`/${lang}/${DESIGN_PARTNERS_SEGMENT}`}
+      class="btn btn--secondary"
+      data-track="cta_click"
+      data-track-label={`design-partners-${from}`}
+      data-track-dest="design-partners"
+    >
+      {t('pages.designPartners.band.cta')}
+    </a>
+  </div>
+</section>

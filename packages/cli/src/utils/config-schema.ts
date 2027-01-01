@@ -58,6 +58,7 @@ export const MachineConfigSchema = z.object({
 // Single source of truth for the secret schemas + size caps is config-schema/schemas.ts in packages/shared (spec 04 §5.1: the caps must live in one place). Imported and re-exported here so the flat `RepositoryConfigSchema` below (used by `config repository add` validation) and existing importers keep working.
 import {
   BackupDestinationSchema,
+  RestoredSchema,
   SecretEntrySchema,
   SecretKeySchema,
 } from '@rediacc/shared/config-schema';
@@ -72,6 +73,9 @@ export const RepositoryConfigSchema = z.object({
   networkId: z.number().int().optional(),
   grandGuid: z.string().optional(),
   parentGuid: z.string().optional(),
+  restoredFrom: z.string().optional(),
+  restored: RestoredSchema.optional(),
+  lineage: z.enum(['original', 'fork']).optional(),
   sshPrivateKey: z.string().optional(),
   sshPublicKey: z.string().optional(),
   secrets: z.record(SecretKeySchema, SecretEntrySchema).optional(),
@@ -126,6 +130,10 @@ export const InfraConfigSchema = z.object({
   publicIPv6: z
     .string()
     .refine((v) => isIP(v) === 6, 'Must be a valid IPv6 address')
+    .optional(),
+  privateAddress: z
+    .string()
+    .refine((v) => isIP(v) !== 0, 'Must be a valid IP address')
     .optional(),
   baseDomain: domain.optional(),
   tcpPorts: z.array(port).optional(),
@@ -210,12 +218,16 @@ export const CONFIG_KEY_ORDER = [
 
   // Which universe this config is
   'account',
+  'preview',
   'defaults',
   'credentials',
 
   // What it holds
   'resources',
   'access',
+  'console',
+  'ai',
+  'leftCopies',
   'state',
 
   // Infrastructure and authorization

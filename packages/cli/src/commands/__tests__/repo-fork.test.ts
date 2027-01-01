@@ -1,7 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ERROR_CODES } from '../../types/errors.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 
 // i18n stub
 vi.mock('../../i18n/index.js', () => ({
@@ -22,6 +25,7 @@ const mockGetCurrent = vi.hoisted(() => vi.fn());
 
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listRepositories: vi.fn(() => Promise.resolve([])),
     getRepository: mockGetRepository,
     addRepository: mockAddRepository,
     allocateNetworkId: mockAllocateNetworkId,
@@ -77,8 +81,9 @@ vi.mock('../../services/core/output.js', () => ({
     setTimelineRendered: vi.fn(),
   },
 }));
+const mockRenderFailure = vi.hoisted(() => vi.fn());
 vi.mock('../../utils/local-execution-failures.js', () => ({
-  renderLocalExecutionFailure: vi.fn(),
+  renderLocalExecutionFailure: mockRenderFailure,
 }));
 vi.mock('../../utils/errors.js', async () => {
   const actual =
@@ -105,6 +110,11 @@ vi.mock('../../services/config/network-id-discovery.js', async (orig) => {
 });
 
 const { handleForkAction } = await import('../repo-fork.js');
+const { NetworkIdsUnknownError } = await import('../../services/config/network-id-discovery.js');
+const { JobDispatchedError, setCommandJobDeps } = await import(
+  '../../services/jobs/command-job.js'
+);
+const { TicketStore } = await import('../../services/jobs/ticket-store.js');
 
 const PARENT = {
   repositoryGuid: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
@@ -163,6 +173,12 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+/** Every lease the fork took is released, and it took at least one: a path that abandons the pool fails here. */
+function expectLeasesBalanced(): void {
+  expect(mockAcquire.mock.calls.length).toBeGreaterThan(0);
+  expect(mockLeaseRelease).toHaveBeenCalledTimes(mockAcquire.mock.calls.length);
+}
+
 describe('repo fork — hard-isolate of secrets', () => {
   it('runtime: forking a parent with secrets produces a fork registration with NO secrets', async () => {
     await handleForkAction('app', 'staging', {
@@ -181,6 +197,17 @@ describe('repo fork — hard-isolate of secrets', () => {
     // Fork mints fresh SSH keypair, never copies parent's
     expect(forkConfig.sshPrivateKey).toBe('mock-priv');
     expect(forkConfig.sshPrivateKey).not.toBe(PARENT.sshPrivateKey);
+  });
+
+  it('a machine that does not say its network numbers gets no fork, and nothing is written', async () => {
+    mockTargetFloor.mockRejectedValueOnce(new NetworkIdsUnknownError('hostinger'));
+    await expect(handleForkAction('app', 'staging', { machine: 'hostinger' })).rejects.toThrow(
+      NetworkIdsUnknownError
+    );
+    expect(mockAllocateNetworkId).not.toHaveBeenCalled();
+    expect(mockAddRepository).not.toHaveBeenCalled();
+    expect(mockRemoveRepository).not.toHaveBeenCalled();
+    expect(mockExecute).not.toHaveBeenCalled();
   });
 
   it('static: repo-fork.ts source must not reference parentConfig.secrets', () => {
@@ -220,6 +247,18 @@ function registeredOrParent(ref: string): unknown {
 }
 
 describe('repo fork — orchestration', () => {
+  it('refuses a fork whose slug equals an existing repo, before any registration (review c0c5bfbf.2)', async () => {
+    const { configService } = await import('../../services/config/config-resources.js');
+    vi.mocked(configService.listRepositories).mockResolvedValueOnce([
+      { name: 'app-staging' },
+    ] as never);
+    await expect(handleForkAction('app', 'staging', { machine: 'hostinger' })).rejects.toThrow(
+      /slugCollision|app-staging/
+    );
+    expect(mockAddRepository).not.toHaveBeenCalled();
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+
   it('plain fork: defers identity refresh, no up leg, no post-up tasks, lease released', async () => {
     await handleForkAction('app', 'staging', { machine: 'hostinger' });
 
@@ -238,7 +277,30 @@ describe('repo fork — orchestration', () => {
     );
     expect(mockEnsureDns).not.toHaveBeenCalled();
     expect(mockPostRepoUpTasks).not.toHaveBeenCalled();
-    expect(mockLeaseRelease).toHaveBeenCalledTimes(1);
+    expectLeasesBalanced();
+  });
+
+  it('--read-only sends read_only and the comma-joined writable list (PLAN-ai-security-fixes-mobile RV1)', async () => {
+    await handleForkAction('app', 'staging', {
+      machine: 'hostinger',
+      readOnly: true,
+      writable: ['data/cache', 'volume:tmp'],
+    });
+    const call = mockExecute.mock.calls[0][0];
+    expect(call.params.read_only).toBe(true);
+    expect(call.params.writable).toBe('data/cache,volume:tmp');
+    expectLeasesBalanced();
+  });
+
+  it('refuses --writable without --read-only and --read-only with --immutable, before any registration', async () => {
+    await expect(
+      handleForkAction('app', 'staging', { machine: 'hostinger', writable: ['data'] })
+    ).rejects.toThrow('commands.repo.fork.writableNeedsReadOnly');
+    await expect(
+      handleForkAction('app', 'staging', { machine: 'hostinger', readOnly: true, immutable: true })
+    ).rejects.toThrow('commands.repo.fork.immutableReadOnlyConflict');
+    expect(mockExecute).not.toHaveBeenCalled();
+    expect(mockAddRepository).not.toHaveBeenCalled();
   });
 
   it('compound --up: single execute with { up, grand, repo_name }, DNS fired early', async () => {
@@ -269,7 +331,7 @@ describe('repo fork — orchestration', () => {
 
     // postRepoUpTasks runs as a success step of the fork job (PLAN-detached-jobs J4)
     expect(mockPostRepoUpTasks).toHaveBeenCalledExactlyOnceWith('app:staging', 'hostinger');
-    expect(mockLeaseRelease).toHaveBeenCalledTimes(1);
+    expectLeasesBalanced();
   });
 
   it('compound --up is one job even when no up-phase step shows: a renet with jobs has fork --up', async () => {
@@ -301,6 +363,69 @@ describe('repo fork — orchestration', () => {
     expect(mockExecute.mock.calls[1][0].functionName).toBe('repository_up');
   });
 
+  it.each([[{}], [{ up: true }], [{ verb: 'repo checkout', forkBaseName: 'app' }]])(
+    'a network ID that is taken: the same fork starts with the next one, still registered (%j)',
+    async (options) => {
+      const refusal = {
+        ...{ code: 'network_id_in_use', message: 'taken', network_id: 99999 },
+        holder: { kind: 'job', name: 'j1', datastore: '' },
+      };
+      let rows: Record<string, unknown> = {};
+      const { configService } = await import('../../services/config/config-resources.js');
+      const setRepositories = vi.fn((next: Record<string, unknown>) => {
+        rows = next;
+        return Promise.resolve();
+      });
+      const state = { getRepositories: () => ({ 'app:staging': rows['app:staging'] ?? {} }) };
+      Object.assign(configService, {
+        getResourceState: () => Promise.resolve({ ...state, setRepositories }),
+        getRepositoryKey: () => Promise.resolve('app:staging'),
+      });
+      mockAllocateNetworkId.mockResolvedValueOnce(99999).mockResolvedValueOnce(100_032);
+      let starts = 0;
+      mockExecute.mockImplementation(({ functionName }: { functionName: string }) => {
+        if (functionName === 'network_used')
+          return Promise.resolve({ success: true, stdout: '[]' });
+        if (starts++ > 0) return Promise.resolve({ success: true, jobId: 'j2', allSteps: [] });
+        return Promise.resolve({ success: false, exitCode: 17, stderr: JSON.stringify(refusal) });
+      });
+
+      await handleForkAction('app', 'staging', { machine: 'hostinger', ...options });
+
+      const forks = mockExecute.mock.calls
+        .map(([call]) => call)
+        .filter((call) => call.functionName === 'repository_fork');
+      expect(forks.map((call) => call.params.network_id)).toEqual([99999, 100_032]);
+      expect(forks[1].params).toEqual({ ...forks[0].params, network_id: 100_032 });
+      expect(rows).toMatchObject({ 'app:staging': { networkId: 100_032 } });
+      expect(mockAllocateNetworkId).toHaveBeenLastCalledWith({ floor: [99999] });
+      expect(mockAddRepository).toHaveBeenCalledTimes(1);
+      expect(mockRemoveRepository).not.toHaveBeenCalled();
+      expect(mockRemoveRepoKey).not.toHaveBeenCalled();
+      expectLeasesBalanced();
+    }
+  );
+
+  it('a taken number for which there is no other one: said in words, and the registration goes', async () => {
+    mockGetRepository.mockImplementation((ref: string) => Promise.resolve(registeredOrParent(ref)));
+    const holder = { kind: 'job', name: 'j1', datastore: '' };
+    const stderr = JSON.stringify({
+      code: 'network_id_in_use',
+      message: 'x',
+      network_id: 99999,
+      holder,
+    });
+    mockExecute.mockResolvedValue({ success: false, exitCode: 17, error: stderr, stderr });
+
+    await handleForkAction('app', 'staging', { machine: 'hostinger' });
+
+    const told = mockRenderFailure.mock.calls[0][0] as { error: string };
+    expect(told.error).toContain('errors.repo.networkIdTaken');
+    expect(told.error).not.toContain('network_id_in_use');
+    expect(mockRemoveRepository).toHaveBeenCalledWith('app:staging');
+    expectLeasesBalanced();
+  });
+
   it('fork failure rolls back the registration and releases the lease', async () => {
     mockGetRepository.mockImplementation((ref: string) => Promise.resolve(registeredOrParent(ref)));
     mockExecute.mockResolvedValue({
@@ -315,7 +440,7 @@ describe('repo fork — orchestration', () => {
     expect(mockRemoveRepository).toHaveBeenCalledWith('app:staging');
     expect(mockRefreshIdentityFor).not.toHaveBeenCalled();
     expect(mockPostRepoUpTasks).not.toHaveBeenCalled();
-    expect(mockLeaseRelease).toHaveBeenCalledTimes(1);
+    expectLeasesBalanced();
   });
 
   it('fork failure after the key deploy removes the fork key by its GUID', async () => {
@@ -362,6 +487,66 @@ describe('repo fork — orchestration', () => {
   it('a successful fork leaves the key alone', async () => {
     await handleForkAction('app', 'staging', { machine: 'hostinger' });
     expect(mockRemoveRepoKey).not.toHaveBeenCalled();
+  });
+});
+
+// WB6 (PLAN-rmcp-writeback Design 6): the catch rolls the registration back only for a fork whose job never started.
+describe('repo fork: a started job keeps its registration', () => {
+  let ticketDir: string;
+  /** A ticket store whose record of the finished job cannot be written, so recording the dispatched job fails. */
+  class FinishFailsStore extends TicketStore {
+    override append(...args: Parameters<InstanceType<typeof TicketStore>['append']>) {
+      if (args[0] === 'finished') throw new Error('disk full');
+      return super.append(...args);
+    }
+  }
+
+  beforeEach(() => {
+    ticketDir = mkdtempSync(join(tmpdir(), 'repo-fork-wb6-'));
+    mockGetRepository.mockImplementation((ref: string) => Promise.resolve(registeredOrParent(ref)));
+  });
+  afterEach(() => {
+    setCommandJobDeps();
+    rmSync(ticketDir, { recursive: true, force: true });
+  });
+
+  it('keeps the registration and the deployed key when the job was dispatched and recording it failed', async () => {
+    setCommandJobDeps({ store: () => new FinishFailsStore('test', ticketDir) });
+
+    await expect(handleForkAction('app', 'staging', { machine: 'hostinger' })).rejects.toThrow(
+      JobDispatchedError
+    );
+
+    expect(mockExecute).toHaveBeenCalledTimes(1);
+    expect(mockRemoveRepository).not.toHaveBeenCalled();
+    expect(mockRemoveRepoKey).not.toHaveBeenCalled();
+    expectLeasesBalanced();
+  });
+
+  it('keeps the registration and the key when the dispatch timed out and the job state is unknown', async () => {
+    setCommandJobDeps({ store: () => new TicketStore('test', ticketDir) });
+    mockExecute.mockRejectedValueOnce(
+      new CliExitError(ERROR_CODES.NETWORK_ERROR, 'proxy timed out', { retryable: true })
+    );
+
+    await expect(handleForkAction('app', 'staging', { machine: 'hostinger' })).rejects.toThrow(
+      'proxy timed out'
+    );
+
+    expect(mockRemoveRepository).not.toHaveBeenCalled();
+    expect(mockRemoveRepoKey).not.toHaveBeenCalled();
+  });
+
+  it('still rolls back when the job never started', async () => {
+    setCommandJobDeps({ store: () => new TicketStore('test', ticketDir) });
+    mockExecute.mockRejectedValueOnce(new Error('refused before any job'));
+
+    await expect(handleForkAction('app', 'staging', { machine: 'hostinger' })).rejects.toThrow(
+      'refused before any job'
+    );
+
+    expect(mockRemoveRepository).toHaveBeenCalledWith('app:staging');
+    expect(mockRemoveRepoKey).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -498,6 +683,7 @@ describe('repo fork network ID (PLAN-config-networkid-discovery T3)', () => {
           return Promise.resolve({
             success: false,
             exitCode: 17,
+            jobId: 'j1',
             stderr: refusal,
             allSteps: [],
             steps: [],
@@ -521,7 +707,7 @@ describe('repo fork network ID (PLAN-config-networkid-discovery T3)', () => {
     expect(mockPostRepoUpTasks).toHaveBeenCalledTimes(1);
   });
 
-  it('a refusal before any fork image exists is not retried', async () => {
+  it('a job that is refused before any fork image exists is not started again', async () => {
     const refusal = JSON.stringify({
       code: 'network_id_in_use',
       message: 'held',
@@ -530,6 +716,7 @@ describe('repo fork network ID (PLAN-config-networkid-discovery T3)', () => {
     mockExecute.mockResolvedValue({
       success: false,
       exitCode: 17,
+      jobId: 'j1',
       stderr: refusal,
       allSteps: [],
       steps: [],

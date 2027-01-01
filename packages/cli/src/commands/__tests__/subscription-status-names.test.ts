@@ -1,5 +1,5 @@
 /**
- * `subscription status` (account view): a table of the repositories this config holds sorted by
+ * `plan status` (account view): a table of the repositories this config holds sorted by
  * urgency, one summary line for every other licence, `--all` for those others, and `-o json` with
  * every row and its presence.
  */
@@ -50,6 +50,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
   },
 }));
 
+import {
+  planMachine,
+  planMachines,
+} from '../../services/account/__tests__/plan-machines-fixture.js';
 import { setOutputFormat } from '../../utils/errors.js';
 import { executeSubscriptionStatus } from '../subscription-actions.js';
 
@@ -113,7 +117,7 @@ function statusReport(licenses: unknown[] | undefined) {
   return {
     planCode: 'ENTERPRISE',
     status: 'active',
-    machineSlots: { active: 0, max: 1, machines: [] as unknown[] },
+    machines: planMachines({ counted: 0, covered: 1 }),
     repoLicenseIssuances: { used: 0, limit: 10 },
     repoLicenses: {
       totalTrackedRepos: licenses?.length ?? 0,
@@ -151,7 +155,7 @@ function summaryItem(kind: 'Deleted' | 'Absent', state: string): string {
   return `elsewhere${kind}:{"count":1,"state":"commands.subscription.licenceState.${state}"}`;
 }
 
-describe('subscription status view', () => {
+describe('plan status view', () => {
   beforeEach(() => {
     reports.length = 0;
     tables.length = 0;
@@ -238,10 +242,10 @@ describe('subscription status view', () => {
     expect(summary).toHaveLength(1);
     const line = JSON.parse(summary[0].slice(summary[0].indexOf(':') + 1)) as { items: string };
     expect(line.items.split(', ')).toEqual([
-      `commands.subscription.status.${summaryItem('Deleted', 'hardExpired')}`,
-      `commands.subscription.status.${summaryItem('Absent', 'hardExpired')}`,
-      `commands.subscription.status.${summaryItem('Absent', 'refreshRecommended')}`,
-      `commands.subscription.status.${summaryItem('Absent', 'valid')}`,
+      `commands.plan.status.${summaryItem('Deleted', 'hardExpired')}`,
+      `commands.plan.status.${summaryItem('Absent', 'hardExpired')}`,
+      `commands.plan.status.${summaryItem('Absent', 'refreshRecommended')}`,
+      `commands.plan.status.${summaryItem('Absent', 'valid')}`,
     ]);
   });
 
@@ -282,11 +286,11 @@ describe('subscription status view', () => {
     ]);
     expect(others.rows[0]).toMatchObject({
       name: 'old:main',
-      where: 'commands.subscription.status.whereDeleted',
+      where: 'commands.plan.status.whereDeleted',
     });
     expect(others.rows[1]).toMatchObject({
       name: '-',
-      where: 'commands.subscription.status.whereAbsent',
+      where: 'commands.plan.status.whereAbsent',
     });
     expect(reports.join('\n')).not.toContain('listHint');
   });
@@ -309,11 +313,11 @@ describe('subscription status view', () => {
     expect(byGuid.get(GRAND)).toMatchObject({
       name: 'web',
       machine: 'box',
-      fix: 'rdc subscription refresh --repo web',
+      fix: 'rdc plan refresh --repo web',
     });
     expect(byGuid.get(DELETED)).toMatchObject({
       name: 'old:main',
-      fix: 'rdc subscription retire 33333333',
+      fix: 'rdc plan retire 33333333',
     });
     expect(byGuid.get(VALID)?.fix).toBeNull();
   });
@@ -350,24 +354,28 @@ describe('subscription status view', () => {
     expect(tables).toHaveLength(0);
   });
 
-  it('renders the machine slots as a table', async () => {
-    const report = statusReport(recent);
-    report.machineSlots = {
-      active: 2,
-      max: 1,
-      machines: [
-        { machineId: 'aaaaaaaaaaaaaaaaaaaa', lastSeenAt: '2026-11-01', overLimit: false },
-        { machineId: 'bbbbbbbbbbbbbbbbbbbb', lastSeenAt: '2026-11-02', overLimit: true },
-      ],
-    };
-    mockReport.mockResolvedValue(report);
+  it('renders the machines as a table, with the state of each', async () => {
+    const [covered, extra] = ['a'.repeat(64), 'b'.repeat(64)];
+    mockReport.mockResolvedValue({
+      ...statusReport(recent),
+      machines: planMachines({
+        overSince: '2026-12-01T10:00:00.000Z',
+        machines: [planMachine(covered), planMachine(extra, { state: 'extra', label: 'web 2' })],
+      }),
+    });
     await executeSubscriptionStatus();
     expect(tables.at(-1)?.rows).toEqual([
-      { machine: 'aaaaaaaaaaaa...', lastSeen: '2026-11-01', state: '-' },
       {
-        machine: 'bbbbbbbbbbbb...',
-        lastSeen: '2026-11-02',
-        state: 'commands.subscription.status.overLimitCell',
+        machine: 'aaaaaaaaaaaa',
+        code: 'aaaaaaaaaaaa',
+        lastSeen: '2026-12-20 08:00 UTC',
+        state: 'commands.plan.machines.stateCovered',
+      },
+      {
+        machine: 'web 2',
+        code: 'bbbbbbbbbbbb',
+        lastSeen: '2026-12-20 08:00 UTC',
+        state: expect.stringContaining('commands.plan.machines.stateExtra'),
       },
     ]);
   });

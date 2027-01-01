@@ -18,7 +18,15 @@
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { refuseNext } from './one-line.js';
 
+// What comes back is the app itself, but for a known fork. Whether it is one has tests of its own (backup-restore-lineage.test.ts).
+vi.mock('../backup-restore-lineage.js', async (actual) => ({
+  ...(await actual<typeof import('../backup-restore-lineage.js')>()),
+  isRestoredCopy: ({ source }: { source: { parentGuid?: string } }) =>
+    Promise.resolve(source.parentGuid !== undefined),
+}));
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -44,15 +52,18 @@ vi.mock('../../services/config/config-resources.js', () => ({
     addRepository: mockAddRepository,
     removeRepository: mockRemoveRepository,
     allocateNetworkId: vi.fn().mockResolvedValue(4242),
-    getRepository: mockGetRepository,
+    // The entry that the restore itself has registered, else what the test says.
+    getRepository: (ref: string) => {
+      const own = mockAddRepository.mock.calls.findLast(([key]) => key === ref)?.[1];
+      return own ? Promise.resolve(own) : mockGetRepository(ref);
+    },
     listRepositories: vi.fn().mockResolvedValue([]),
   },
 }));
-vi.mock('../../services/config/network-id-discovery.js', () => ({
+vi.mock('../../services/config/network-id-discovery.js', async (actual) => ({
+  ...(await actual<object>()),
   ensureRepositoryNetworkId: vi.fn().mockResolvedValue(4242),
   targetFloor: vi.fn().mockResolvedValue(undefined),
-  parseNetworkIdConflict: vi.fn(),
-  networkIdConflictMessage: vi.fn(),
 }));
 
 const mockExecute = vi.hoisted(() => vi.fn());
@@ -110,11 +121,10 @@ vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: mockDeployKey,
 }));
 vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
   isAgentEnvironment: () => true,
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
@@ -217,9 +227,31 @@ describe('backup restore from a repo push artifact', () => {
     expect(calls('backup_pull')).toHaveLength(1);
     expect(calls('backup_pull')[0][0].params.src).toBe(FORK_GUID);
     expect(calls('backup_pull')[0][0].params.from).toBe('obs-lab');
+    // Nobody has said what it is, so the machine is told nothing.
+    expect(calls('backup_pull')[0][0].params).not.toHaveProperty('fork');
     // The probe asked about the fork's image, not the grand's.
     expect(String(mockSftpExec.mock.calls[0][0])).toContain(`repositories/${FORK_GUID}`);
     expect(mockRelease).toHaveBeenCalled();
+  });
+
+  it.each([
+    ['backup_pull', 'present'],
+    ['backup_restore', 'absent'],
+  ])('%s says fork or app only where the config has it', async (functionName, answer) => {
+    const lab = repos['observability:lab'];
+    const known = { fork: { parentGuid: GRAND_GUID }, app: { lineage: 'original' }, nobody: {} };
+    const told = async (more: object) => {
+      mockExecute.mockClear();
+      delete repos.obsram;
+      imageProbe.answer = answer;
+      repos['observability:lab'] = { ...lab, ...more };
+      await run([...ARGS, '--any-stream']);
+      expect(calls(functionName)).toHaveLength(1);
+      return calls(functionName)[0][0].params.fork;
+    };
+    expect(await told(known.fork)).toBe('true');
+    expect(await told(known.app)).toBe('false');
+    expect(await told(known.nobody)).toBeUndefined();
   });
 
   it('quotes the probe script as one single-quoted word, so the login shell expands nothing in it', async () => {
@@ -257,8 +289,12 @@ describe('backup restore from a repo push artifact', () => {
 });
 
 describe('backup restore stream probe failure', () => {
-  it('probes the tagged source, prints the verify record, refuses, and registers nothing', async () => {
-    await expect(run(ARGS)).rejects.toThrow('commands.backup.restore.streamUnknown');
+  it('asks the tagged source for its line, prints the verify record, and registers nothing when it is refused', async () => {
+    refuseNext(async ({ askMachine }) => {
+      expect(await askMachine?.()).toBeUndefined();
+      expect(await askMachine?.()).toBeUndefined(); // asked once
+    });
+    await expect(run(ARGS)).rejects.toThrow('has no backup');
     expect(calls('backup_verify')).toHaveLength(1);
     expect(calls('backup_verify')[0][0].params.repository).toBe('observability:lab');
     // The record reaches the operator instead of renet's "see records above".

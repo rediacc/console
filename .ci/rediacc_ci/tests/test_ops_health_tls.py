@@ -5,6 +5,9 @@ from __future__ import annotations
 import datetime
 import json
 import pathlib
+from typing import Any, cast
+
+import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.ops import ops_health as oh
@@ -321,3 +324,72 @@ def test_a_red_ingest_entry_without_a_parseable_time_follows_the_workers_rule():
     assert oh.recompute_verdict(doc, {}, NOW) == oh.RED
     doc["ingest"][0]["at"] = oh.iso(NOW)
     assert oh.recompute_verdict(doc, limited, NOW) == oh.RED
+
+
+def _red_ingest_doc():
+    return {
+        "verdict": "red",
+        "last_cron_at": oh.iso(NOW),
+        "probes": [],
+        "ingest": [
+            {
+                "source": "local-fresh",
+                "state": "red",
+                "at": oh.iso(NOW - datetime.timedelta(hours=1)),
+            },
+            {
+                "source": "local-stale",
+                "state": "red",
+                "at": oh.iso(NOW - datetime.timedelta(days=9)),
+            },
+        ],
+    }
+
+
+def test_judge_status_lists_only_fresh_red_ingest_entries():
+    cfg = {"ingest": {"max_age_h": {"local-*": 24}}}
+    got = oh.judge_status(_red_ingest_doc(), NOW, 30, cfg)
+    assert "ingest:local-fresh" in got["keys"]
+    assert "ingest:local-stale" not in got["keys"]
+    assert not any("local-stale" in r for r in got["reasons"])
+
+
+def test_judge_status_lists_a_fresh_red_ingest_entry_alone():
+    cfg = {"ingest": {"max_age_h": {"local-*": 24}}}
+    doc = _red_ingest_doc()
+    doc["ingest"] = doc["ingest"][:1]
+    got = oh.judge_status(doc, NOW, 30, cfg)
+    assert got["keys"] == ["ingest:local-fresh"]
+    assert got["rc"] == 1
+
+
+def test_judge_status_requires_the_config():
+    """9a40f69e.1: no default that silently applies no max_age_h."""
+    with pytest.raises(TypeError):
+        cast("Any", oh.judge_status)(_red_ingest_doc(), NOW, 30)
+
+
+def test_judge_status_with_only_stale_red_ingest_is_not_red():
+    """9a40f69e.2: a red doc verdict whose every red ingest entry is stale is judged by the recomputed verdict."""
+    cfg = {"ingest": {"max_age_h": {"local-*": 24}}}
+    doc = _red_ingest_doc()
+    doc["ingest"] = doc["ingest"][1:]
+    doc["probes"] = [probe(state="green")]
+    got = oh.judge_status(doc, NOW, 30, cfg)
+    assert got["rc"] == 0
+    assert got["keys"] == []
+    assert got["reasons"] == []
+    assert got["verdict"] == oh.GREEN
+
+
+def test_judge_status_rejects_an_explicit_none_config():
+    """40a0ffd9.1: an explicit cfg=None must not reach the freshness rule."""
+    with pytest.raises(TypeError):
+        cast("Any", oh.judge_status)(_red_ingest_doc(), NOW, 30, None)
+
+
+def test_judge_status_reports_a_non_object_doc_before_checking_the_config():
+    """6b54c308.1: a non-dict doc is rc 2 even when the config is also not a dict."""
+    got = cast("Any", oh.judge_status)("garbage", NOW, 30, None)
+    assert got["rc"] == 2
+    assert got["keys"] == ["status:not-json"]

@@ -14,14 +14,15 @@ THE TWO SUBCOMMANDS ANSWER SEPARATELY, and that is not tidiness. A fake that ech
 case into a measurement of the fake. `FAKE_GH_ECHO=dispatch` logs only the
 uncaptured `gh workflow run` call, which is the mode the ledger uses; `none` logs nothing; `stderr` logs both, and exactly one case wants that, to prove the pollution is real rather than assumed.
 
-The `call:` line is also what makes a shadow-gate ledger possible for this pair. `shadow-gate.ts` classifies `→ ` and `✓ ` as CHATTER before any `--finding-re` is consulted, and this script reports almost entirely through `log_info`, so no message-text regex could ever produce a finding. The ledger is recorded with `--finding-re '^(call: |decision: |DRY-RUN: )'`.
+The `call:` line is also what makes a shadow gate ledger possible for this pair. the shadow gate (commit:bf054adcd4) classifies `→ ` and `✓ ` as CHATTER before any `--finding-re` is consulted, and this script reports almost entirely through `log_info`, so no message-text regex could ever produce a finding. The ledger is recorded with `--finding-re '^(call: |decision: |DRY-RUN: )'`.
 
-The K=5 ledger is `.ci/shadow/w7p6-dispatch-release.observations.jsonl`
-(`npx tsx scripts/lib/shadow-gate.ts --pair w7p6-dispatch-release --assert --k 5`).
+The K=5 ledger is the ledger (deleted in commit:936280cd35)
+(the shadow gate (commit:bf054adcd4)).
 """
 
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import stat
@@ -883,3 +884,46 @@ def test_a_failed_lookups_multiline_stderr_cannot_pose_as_a_decision(
     lines = [ln for ln in merged.splitlines() if ln.startswith("decision:")]
     assert lines == ["decision: release"], lines
     assert "(HTTP 403) | decision: skip | more" in captured.err
+
+
+# --------------------------------------------------------------------------- A direct push that says it earns no release ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("messages", "rows", "want"),
+    [
+        (["fix(ci): a limit [no release] [hotfix]\n\nbody"], "", "skip"),
+        (["ci: one [No Release]", "docs: two [no release]"], "", "skip"),
+        # CONTROLS: a commit without the word, the word in the body alone, the other word, no event, and a merged PR, where its label decides.
+        (["ci: one [no release]", "fix: two"], "", "release"),
+        (["fix: one\n\nabout [no release]"], "", "release"),
+        (["docs: one [no-review]"], "", "release"),
+        (None, "", "release"),
+        ([], "", "release"),
+        (["ci: one [no release]"] * 19, "", "skip"),
+        (["ci: one [no release]"] * 20, "", "release"),
+        (["ci: one [no release]"], "571 bug", "release"),
+    ],
+)
+def test_a_direct_push_earns_no_release_only_when_every_commit_says_so(
+    bindir: pathlib.Path,
+    tmp_path: pathlib.Path,
+    messages: list[str] | None,
+    rows: str,
+    want: str,
+) -> None:
+    event = tmp_path / "event.json"
+    if messages is not None:
+        event.write_text(json.dumps({"commits": [{"message": m} for m in messages]}), "utf-8")
+    env = diff.env_for(
+        **{**BASE, "FAKE_GH_STDOUT": rows, "GITHUB_EVENT_PATH": str(event)},
+        PATH="%s:%s" % (bindir, os.environ.get("PATH", "/usr/bin:/bin")),
+        PYTHONPATH=".ci",
+        PYTHONDONTWRITEBYTECODE="1",
+    )
+    status, out, _err = diff.bash_streams(
+        "python3 -m %s --decide-only" % MODULE, env=env, tty=None, timeout=30
+    )
+    assert status == 0
+    assert "decision: %s\n" % want in out
+    assert ("::notice title=Release skipped" in out) is (want == "skip")

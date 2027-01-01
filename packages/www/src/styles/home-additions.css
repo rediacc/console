@@ -1,0 +1,10 @@
+/* Home page additions (proof band). Prefix: ha-. */
+.ha-proof {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .ha-proof {
+    overflow-x: clip;
+  }
+}

@@ -1,7 +1,7 @@
 // Import renet-contract types from shared package
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import type { RenetVault } from '@rediacc/shared/renet-contract';
+import type { MachineSection, RenetVault } from '@rediacc/shared/renet-contract';
 // Re-export for convenience
 
 /**
@@ -153,6 +153,15 @@ export class VaultBuilder {
     // Also set source_machine param for backup_pull
     this.vault.params ??= {};
     this.vault.params.source_machine = ip;
+    return this;
+  }
+
+  /**
+   * Carry another machine under its own name, the way the CLI's vault names a cluster member.
+   */
+  withExtraMachine(name: string, machine: MachineSection): this {
+    this.vault.extra_machines ??= {};
+    this.vault.extra_machines[name] = machine;
     return this;
   }
 

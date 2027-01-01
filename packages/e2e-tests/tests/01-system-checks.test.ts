@@ -130,7 +130,7 @@ test.describe('System Functions @bridge @smoke', () => {
     // before it reaches the VM (run 39658436875 printed `os=-`), so no shell variable may carry the answer.
     const release = runner.getCombinedOutput(await runner.executeOnWorker('cat /etc/os-release'));
     const field = (name: string) =>
-      release.match(new RegExp(`^${name}="?([^"\\n]*)"?$`, 'm'))?.[1]?.trim() ?? '';
+      new RegExp(`^${name}="?([^"\\n]*)"?$`, 'm').exec(release)?.[1]?.trim() ?? '';
     const id = field('id');
     const major = field('version_id').split('.')[0];
     expect(

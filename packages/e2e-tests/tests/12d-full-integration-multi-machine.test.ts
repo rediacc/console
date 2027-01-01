@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DEFAULT_DATASTORE_PATH, TEST_PASSWORD, DEFAULT_NETWORK_ID } from '../src/constants';
+import { DEFAULT_DATASTORE_PATH, DEFAULT_NETWORK_ID, TEST_PASSWORD } from '../src/constants';
 import { e2eRepoGuid } from '../src/utils/licence';
 import { log } from '../src/utils/log';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
@@ -14,6 +14,7 @@ async function ensureDatastoreInitialized(
 ): Promise<boolean> {
   const result = await runner.testFunctionOnMachine(vm, {
     function: 'datastore_status',
+    name: 'default',
     datastorePath: DEFAULT_DATASTORE_PATH,
   });
   if (runner.isSuccess(result)) {
@@ -25,7 +26,7 @@ async function ensureDatastoreInitialized(
   // redesign; laying down the base pool is a root CLI step now.
   const initResult = await runner.executeOnVM(
     vm,
-    `sudo renet datastore init --path ${DEFAULT_DATASTORE_PATH} --size 5G --force`
+    `sudo renet datastore init --path ${DEFAULT_DATASTORE_PATH} --size 5G`
   );
   if (!runner.isSuccess(initResult)) {
     console.warn(`Failed to initialize datastore on ${vm}, skipping this VM`);

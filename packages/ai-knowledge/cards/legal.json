@@ -1,0 +1,54 @@
+{
+  "legal credits": {
+    "purpose": "Shows the third party attributions and license compliance information.",
+    "for": ["show third party licenses", "what open source is used"],
+    "notFor": [],
+    "questions": [
+      "show third party licenses",
+      "what open source is used",
+      "show attributions",
+      "license compliance info",
+      "credits for dependencies"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the third party attributions and license compliance information.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/credits.ts",
+        "symbol": "commands.credits.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "26ceb7f0356deaf1124fa1eb5f2dfcf4658357cd76cfa1b104952c5bdf7eb8b3"
+    }
+  },
+  "legal terms": {
+    "purpose": "Shows the legal documents, the Terms version and the acceptance on record.",
+    "for": ["show the terms", "which terms were accepted"],
+    "notFor": [],
+    "questions": [
+      "show the terms",
+      "which terms were accepted",
+      "what is the terms version",
+      "show legal documents",
+      "terms of service acceptance"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the legal documents, the Terms version and the acceptance on record.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/legal.ts",
+        "symbol": "commands.legal.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "2165e5263b84b0d80410226a3a0b66114cfd49e7d2877303ddf45ed169e60851"
+    }
+  }
+}

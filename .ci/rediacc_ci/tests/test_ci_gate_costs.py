@@ -191,6 +191,62 @@ def test_the_three_real_single_capture_reds_are_not_findings():
     assert _finding_keys(findings) == {"gate-costs:drift:cpu_s:check:ci-env-manifest"}
 
 
+# MEASURED 2026-12-09: the live captures, all of main sha aa829a19, newest first (48073837402, 47819044004, 47642058621), as (cpuMs, ms), and the committed figures of the 2026-12-03 refresh as (cpu_s, wall_s, eff_cores).
+SLOW_RUNNER_ACTIONLINT = {
+    "committed": (8.267, 3.832, 2.16),
+    "captures": [(8688, 3981), (11985, 5108), (7985, 3765)],
+}
+SETUP_IDEMPOTENCY = {
+    "committed": (1.712, 3.855, 0.44),
+    "captures": [(1802, 2559), (2538, 2679), (1704, 1940)],
+}
+
+
+def _real(gid: str, measured: dict[str, Any], nights: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    cpu_s, wall_s, eff = measured["committed"]
+    committed = {
+        "gates": {gid: {"cpu_s": cpu_s, "wall_s": wall_s, "eff_cores": eff, "capped": False}},
+        "unmeasured": {},
+        "source": {"cores": 4},
+    }
+    caps = [capture([gate(gid, c, w)]) for c, w in measured["captures"][:nights]]
+    return committed, gc.aggregate(caps)
+
+
+def test_one_slow_runner_in_a_two_capture_window_is_not_a_drift():
+    """LG10 control (PLAN-local-load-github-feed.md): the 2026-12-07 capture ran every gate about 40% slow on the same sha. With it and the newest one alone in the window, the median (their mean) put check:ci-actionlint 25% over its committed cpu_s, the shape of the cpu_s reds that stopped ci:quick's preflight. Red before `persists`, green after."""
+    gid = "check:ci-actionlint"
+    committed, fresh = _real(gid, SLOW_RUNNER_ACTIONLINT, nights=2)
+    # The input IS the stop: the median alone is past the limit, and by more than a cpu-second.
+    was, now = committed["gates"][gid]["cpu_s"], fresh["gates"][gid]["cpu_s"]
+    assert (now - was) / was > gc.DRIFT_THRESHOLD
+    assert now - was >= gc.MIN_DRIFT_CPU_S
+    assert gc.check_findings(committed, fresh, {gid}) == []
+
+
+def test_a_move_every_capture_shows_still_reds():
+    """The must-fire side of the same rule, on the real 2026-12-09 reading: check:ci-setup-idempotency's eff_cores is past the limit on all three captures (0.70, 0.95, 0.88 against 0.44), and stays a finding."""
+    gid = "check:ci-setup-idempotency"
+    committed, fresh = _real(gid, SETUP_IDEMPOTENCY, nights=3)
+    assert _finding_keys(gc.check_findings(committed, fresh, {gid})) == {
+        "gate-costs:drift:eff_cores:%s" % gid
+    }
+    # And on any two of them.
+    committed, fresh = _real(gid, SETUP_IDEMPOTENCY, nights=2)
+    assert _finding_keys(gc.check_findings(committed, fresh, {gid})) == {
+        "gate-costs:drift:eff_cores:%s" % gid
+    }
+
+
+def test_persistence_needs_the_newest_captures_on_the_median_side():
+    assert gc.persists(10.0, 13.0, [13.0, 13.0])
+    assert gc.persists(10.0, 7.0, [7.0, 7.0, 13.0])  # faster, the newest two agree
+    assert not gc.persists(10.0, 13.0, [13.0, 10.5])  # one capture under the limit
+    assert not gc.persists(10.0, 13.0, [13.0, 7.0])  # past, on the other side
+    assert not gc.persists(10.0, 13.0, [13.0])  # one capture is one runner
+    assert not gc.persists(0.0, 13.0, [13.0, 13.0])  # nothing committed to drift from
+
+
 def test_a_refresh_keeps_the_figures_of_a_gate_one_capture_measured():
     prior = baseline_from(twice(capture([gate("kept", 10000, 10000), gate("moved", 10000, 10000)])))
     one = capture([gate("kept", 20000, 20000), gate("new", 3000, 3000)])
@@ -900,3 +956,55 @@ def test_collect_captures_still_raises_when_every_workflow_name_is_404():
             list_artifacts=lambda *_a: [],
             download=lambda *_a: b"",
         )
+
+
+# --------------------------------------------------------------------------- LG10: an upstream outage of the captures read is named as one, a real failure is not ---------------------------------------------------------------------------
+
+_COSTS_ENTRY = fr.Entry(
+    artifact=".ci/config/gate-costs.json",
+    producers=(),
+    check=("x",),
+    network=True,
+    cadence=("pr",),
+)
+
+
+def _check_output(monkeypatch, capsys, stderr: str, failure: str) -> str:
+    """What `gate_costs --check` prints when its GitHub read raises, keyed the way `freshness --check` keys it."""
+
+    def _boom(*_a: Any, **_k: Any) -> int:
+        raise gc.ghx.GhError(["gh", "api"], 1, stderr, failure)
+
+    monkeypatch.setattr(gc, "check", _boom)
+    assert gc.main(["--check"]) == 1
+    return fr._keyed_output(_COSTS_ENTRY, 1, capsys.readouterr().err)
+
+
+@pytest.mark.parametrize(
+    ("stderr", "failure"),
+    [
+        ("gh: Server Error (HTTP 502)", gc.ghx.FAILURE_FAILED),
+        ("timed out after 60s", gc.ghx.FAILURE_TIMED_OUT),
+        ("API rate limit exceeded", gc.ghx.FAILURE_RATE_LIMITED),
+    ],
+)
+def test_a_github_outage_of_the_captures_read_is_keyed_as_an_outage(
+    monkeypatch, capsys, stderr, failure
+):
+    out = _check_output(monkeypatch, capsys, stderr, failure)
+    assert "gate_costs: " in out
+    assert "UPSTREAM REACHABILITY FAILURE" in out
+    assert "::finding::freshness:outage:gate-costs" in out
+    assert "unkeyed-failure" not in out
+
+
+def test_a_definite_gh_answer_on_the_captures_read_is_not_an_outage(monkeypatch, capsys):
+    """Control: a 401 is GitHub answering, so it keeps the key of a failure nothing explains."""
+    out = _check_output(
+        monkeypatch,
+        capsys,
+        "gh: Bad credentials (HTTP 401)",
+        gc.ghx.FAILURE_UNAUTHENTICATED,
+    )
+    assert "UPSTREAM REACHABILITY FAILURE" not in out
+    assert "::finding::freshness:unkeyed-failure:gate-costs" in out

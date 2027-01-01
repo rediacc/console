@@ -1,0 +1,247 @@
+{
+  "title": "Who holds the keys to your data?",
+  "subtitle": "Encryption in plain words: what it protects, who can open it, and what to ask before you buy.",
+  "audience": "For owners and managers",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "where-the-key-is.svg",
+      "alt": "Three places. Your side: the config with the key, kept by your company. Your machine: the encrypted application, open only while it is mounted. The backup store of your choice: encrypted copies, stored without the key. An arrow with a key goes from the config to the machine. A second arrow goes from the machine to the backup store."
+    },
+    "heading": "In short",
+    "points": [
+      "Encryption locks data. Only a person or a program with the key can read it. So the important question is who has the key.",
+      "With Rediacc, the key is kept in your config. This is the file with all your settings and secrets. Rediacc stores no readable copy of the key.",
+      "If you use the web console that Rediacc hosts, our service opens keys for a time while it works. You can also run this service yourself.",
+      "Backups leave your server encrypted. They go to our store or to a store of your own, and the key does not travel with them.",
+      "If all copies of a key are lost, nobody can open the data. Decide today who keeps the second copy."
+    ]
+  },
+  "pages": [
+    {
+      "title": "A lock is only as good as the place of its key",
+      "lead": "If your data is encrypted, the next question is who can open it.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "What companies say about their data in the cloud",
+          "items": [
+            {
+              "value": "47%",
+              "text": "of sensitive data in the cloud is encrypted, on average. [^thales]"
+            },
+            {
+              "value": "53%",
+              "text": "of organizations say that cloud providers control the keys for more than half of their applications. [^thales]"
+            },
+            {
+              "value": "11%",
+              "text": "of organizations say that they control all their encryption keys. [^thales]"
+            }
+          ],
+          "after": "The survey asked 3,120 security and IT professionals in 20 countries, all in companies with a revenue of at least US$100 million a year. [^thales] Thales sells encryption products itself."
+        },
+        {
+          "type": "text",
+          "title": "Think of a rented storage room",
+          "text": [
+            "You lock the room and keep the key. The owner of the building can carry the boxes, but cannot look into them. If the owner also has a key, the lock protects you from strangers, but not from the owner or from a thief who steals the owner's keys.",
+            "Both ways can be right. You should know which one you have."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "Who can open it",
+              "text": "Ask for names: your company, the vendor, or both."
+            },
+            {
+              "title": "When it is open",
+              "text": "A program must open data to work with it. Ask where this happens and for how long."
+            },
+            {
+              "title": "What if the key is lost",
+              "text": "A strong lock has no back door. You need a second copy of the key."
+            },
+            {
+              "title": "Can you leave",
+              "text": "Ask if you can open your backups without the vendor."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)",
+              "Protect personal data in a way that fits the risk. Encryption is named as one example. [^gdpr]"
+            ],
+            [
+              "GDPR, Article 34(3)(a)",
+              "If a breach is a high risk for people, you must tell them. This is not required if others could not read the data, for example because it was encrypted. [^gdpr]"
+            ],
+            [
+              "NIS2, Article 21(2)(h)",
+              "For essential and important companies: have rules for cryptography and, where appropriate, for encryption. [^nis2]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How it works with Rediacc",
+      "lead": "Rediacc runs your applications on servers that you choose. Each application has its own locked area on the disk.",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "From the first day to the backup",
+          "items": [
+            "**The key is made.** When your team creates an application, the program makes a random key. If your team works on its own computers, the key is made there. In the web console that we host, our service makes the key and gives it to your browser.",
+            "**The key is kept in your config.** With our config storage, the config is encrypted on your device before it is sent to us. We store it, but we cannot open it.",
+            "**The application runs.** The server opens the lock while the application works, and closes it when your team stops the application and locks it.",
+            "**The backup leaves locked.** Copies go to our store (not in the Free plan) or to a store of your own. The key does not travel with them."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "When Rediacc opens keys, and when not",
+          "caption": "Your team can choose how it works",
+          "head": ["Your team uses", "What Rediacc opens"],
+          "rows": [
+            [
+              "The web console that we host",
+              "Our service opens the keys that a command needs. For some commands this is the whole config. It works with them until the command has ended"
+            ],
+            [
+              "The AI chat in this console",
+              "The whole config, except keys of AI providers that the chat does not use. This lasts until the answer and all tasks that it started have ended"
+            ],
+            [
+              "Scheduled work and AI tools with a permission",
+              "The servers and applications that you approved. For AI tools, they can stay open until the permission ends"
+            ],
+            [
+              "The same service on your own server",
+              "Nothing. We receive no readable keys or secrets of your config"
+            ],
+            [
+              "Our program `rdc` on your own computers",
+              "Nothing. The program works directly with your servers"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Which way is right for you?",
+          "text": "With the hosted web console, your team does not have to run the service. If no other company may open your keys, let your team use `rdc` on its own computers or run the service on your own server. This is some work for your team, because it must keep these computers safe and up to date."
+        },
+        {
+          "type": "list",
+          "title": "Four tasks for your company",
+          "items": [
+            "Give at least two people access to the config, and let each of them save a recovery code.",
+            "Keep one recovery code outside the office, for example in a bank safe.",
+            "Let your team restore a backup as a test, and ask to see the result.",
+            "Write down who may use the hosted web console and the AI chat."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What this encryption does not do",
+          "items": [
+            "**It does not bring back a lost key.** If the last copy is lost, the data and its backups stay locked. We cannot open them for you.",
+            "**It does not protect a running application from everything.** While the application works, its data is open on your server. A person with full rights on that server can read it.",
+            "**It does not keep your keys closed in our hosted service.** If you use the hosted web console or the AI chat, our service opens keys while it works. You can choose another way.",
+            "**It does not hide your account data.** Names, email addresses, names of servers and the list of actions are readable at Cloudflare, a US company that runs our servers. You can run this part on your own server.",
+            "**A store of your own is not a full way out.** You need an open Rediacc account to read the backups in it. Let your team download copies before you end the contract. A downloaded copy opens on a Linux server without Rediacc.",
+            "**It does not fulfil a law for you.** Encryption is one measure of many."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "intro": "Ask for the answers in writing.",
+          "items": [
+            {
+              "question": "Who can open our data today?",
+              "why": "Ask for a list, with your own staff on it."
+            },
+            {
+              "question": "When do your systems open our keys?",
+              "why": "Ask also about support, the web console and AI."
+            },
+            {
+              "question": "Can we run that part ourselves?",
+              "why": "Ask what it costs and what is missing then."
+            },
+            {
+              "question": "What happens if we lose the key?",
+              "why": "If the vendor can bring it back, the vendor has it."
+            },
+            {
+              "question": "Can we read our backups after the contract ends?",
+              "why": "Ask how, and until when."
+            },
+            {
+              "question": "What can you still see?",
+              "why": "Names, times and sizes also tell a story."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Where to read more",
+          "items": [
+            "[What the hosted command service opens, and for how long](${WK_SITE_ORIGIN}/en/docs/security-model-console)",
+            "[How to leave Rediacc with your data and keys](${WK_SITE_ORIGIN}/en/docs/leaving-rediacc)"
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "thales",
+      "title": "2026 Data Threat Report",
+      "publisher": "Thales, survey by S&P Global Market Intelligence 451 Research",
+      "year": "2026",
+      "place": "pages 16, 17 and 25",
+      "url": "https://cpl.thalesgroup.com/sites/default/files/content/campaigns/data-threat-report/2026-thales-data-threat-report.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Articles 32 and 34",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022L2555",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

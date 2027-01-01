@@ -62,21 +62,22 @@ WHAT IS ASSERTED, one rule per planted control in `--selftest`:
       plans that depend on it. RF, RQ-DEPS and RP also run under `--rendered-only`.
   RE  THE EFFORT TABLE IS HONEST (agent/plans/PLAN-stop-hook-effort.md E1).
       `.claude/config/effort.json` gives every check key the Stop hook can
-      produce exactly one threshold: the keys are DERIVED by AST
+      produce exactly one mark: the keys are DERIVED by AST
       (`wl_effort.produced_keys`: every literal `vadd` and `outq_add` key, and
       wl_checklist's per-slug `_ckey` classes), never listed by hand, so a new
       check with no row is a finding and a row for a check that no longer
       exists is too. Every FLOOR key (`wl_floor.FLOOR`, the sealed literal) is
-      `floor` and no other key is; `block` is never below `advise`; a blocking
-      key carries `block`, an advisory-only key does not; every level's bundle
+      `floor` and no other key is; every other row is `on`, `advise` or `none`
+      (two levels since the operator ruling of 2026-12-04, the `advise` mark
+      since the ruling of 2026-12-18); every level's bundle
       sets every switch with the right type; the `tuned` section the effort
       tuner writes (agent/plans/PLAN-stop-hook-effort-tuning.md T5) names only
       table rows, never a FLOOR key, each with `tuned_at`, `review_after` and a
       direction (`wl_effort_tune.tuned_problems`). `--effort-table [<path>]`
       judges that rule alone, against the real table or a planted copy, in
       about a second; `--selftest` plants an unknown key, a missing key, a
-      demoted FLOOR key, a tuned FLOOR key and `block` below `advise`, and each
-      must red.
+      demoted FLOOR key, a tuned FLOOR key and a row of the retired
+      three-level dial, and each must red.
   R9  THE CROSS-REFERENCE HEADERS RESOLVE (W12 P3.4b). `Supersedes:`, `Extends:`
       and `Related:` were taught to PARSE by P3.4a -- `wl_planrec.HEADER_FIELD_KEYS`
       lists them so a `# PLAN: ...` heading is not read as a field -- and nothing
@@ -157,7 +158,7 @@ false, so every gate SKIPS while the job reports green. So this gate carries no 
 
 THE COMMITTED BYTES ARE JUDGED TOO (RC), because the working tree is not what CI reads. The worklist verbs re-render `agent/plans/QUEUE.md` and `agent/INDEX.md` in the WORKING TREE, and a session that commits the plans and not the renders leaves this gate green locally over files nobody pushed: PR 600's run 38381096702 went red on exactly that, on a tree whose local receipt was green (worklist #c99e9a5f, fixed for the instance by 5b84734de). So every full run exports `agent/` as HEAD holds it (a scratch index, never `git archive`, which honours the `export-ignore` on `agent/` and exports nothing) and repeats R8, RQ and RQ-SETTINGS there, and a disagreement names the files to commit. In a clean CI checkout the two readings are the same bytes and the second costs about a second. A checkout with no HEAD has no committed bytes and says so; an export that fails, or that holds fewer plans than the floor, is a finding and never a pass.
 
-`--rendered-only` RUNS R8, RQ AND RQ-SETTINGS AND NOTHING ELSE, with no selftest and no git history: the three verdicts that are a pure function of the tracked files under `agent/`. It is the commit-time check of `.ci/config/generated-artifacts.json` (entries `plan-queue` and `plan-index`), run by the git-level pre-commit hook from a checkout of the commit's index in about a second, where the whole gate takes more than a minute. It says on every run what it did not judge.
+`--rendered-only` RUNS R8, RQ AND RQ-SETTINGS AND NOTHING ELSE, with no selftest and no git history: the three verdicts that are a pure function of the tracked files under `agent/`. It is the commit-time check of `.ci/config/generated-artifacts.json` (entries `plan-queue` and `plan-index`), run by the git-level pre-commit hook from a checkout of the commit's index in about a second, where the whole gate takes more than a minute. It says on every run what it did not judge. It reads the plans from the same place the full gate does, the working tree (worklist #e01814e8); `--rendered-only --staged` reads them as the git index holds them instead.
 
 Exit 0 green, 1 findings or vacuous input, 2 instrument control failed.
 """
@@ -178,9 +179,11 @@ import sys
 import tempfile
 
 import _cipath
+import _gate_args
 from rediacc_ci import paths
 from rediacc_ci.controls import git_isolated, plant
 from rediacc_ci.quality import plan_lifecycle as PL
+from rediacc_ci.quality import plan_renames
 
 ROOT = pathlib.Path(
     os.environ.get("PLAN_RECORD_ROOT") or pathlib.Path(__file__).resolve().parents[3]
@@ -208,8 +211,8 @@ try:
     import wl_planqueue as PQ
     import wl_planrec as R
     import wl_store
-    from check_plan_citations import citations as _citations
-    from check_plan_citations import unresolved as _unresolved
+    from rediacc_ci.quality.plan_citations import citations as _citations
+    from rediacc_ci.quality.plan_citations import unresolved as _unresolved
 except ImportError as _exc:  # pragma: no cover -- exercised by `.ci/rediacc_ci/tests/gates/test_gate_gate_anti_vacuity.py`
     # A check that cannot see must SAY it cannot see. The record grammar lives in wl_planrec and there is deliberately no second copy of it here: a gate that re-implemented the parser would drift from the writer, and the first symptom would be a green run over records it was reading wrong.
     print(
@@ -953,7 +956,7 @@ def _named_by_git_history(root, rel, path):
     """Whether `path` is a git-tracked former name of `rel`.
 
     For when the stub that used to assert this on disk (`Status: moved` / `Moved-To:`) has since been deleted.
-    `git log --follow` walks the rename graph through the deletion just as reliably as through a live stub -- `agent/plans/PLAN-lint-css-ci-wiring.md`'s own history shows a `C099` copy from `agent/PLAN-lint-css-ci-wiring.md` at `fce51e202`, so this recovers exactly what the stub used to assert without needing it to still exist.
+    `plan_renames` walks the rename graph through the deletion just as reliably as through a live stub -- `agent/plans/PLAN-lint-css-ci-wiring.md`'s own history shows a `C099` copy from `agent/PLAN-lint-css-ci-wiring.md` at `fce51e202`, so this recovers exactly what the stub used to assert without needing it to still exist.
     Returns `False` on anything git cannot answer (no repo, no history, no match) rather than guessing.
     """
     return path in _follow_names(root, rel)
@@ -962,44 +965,26 @@ def _named_by_git_history(root, rel, path):
 def _former_paths_by_git_history(root, rel):
     """{str} -- every git-tracked former name of `rel`, `rel` itself excluded.
 
-    The reverse of `_named_by_git_history`'s question: instead of "was `path` once this file's name", this asks "what were ALL of this file's names". Same `--follow` walk, same fallback role -- for when the stub `attested_under_any_path` would otherwise read through has been deleted.
+    The reverse of `_named_by_git_history`'s question: instead of "was `path` once this file's name", this asks "what were ALL of this file's names". Same rename walk, same fallback role -- for when the stub `attested_under_any_path` would otherwise read through has been deleted.
     """
     return set(_follow_names(root, rel)) - {rel}
 
 
 @functools.cache
 def _follow_names(root, rel):
-    """frozenset -- every name `git log --follow` reports for `rel`, walked ONCE per path.
+    """Every name `rel` has had, itself included, and a git FAILURE ends the run instead of reading as "no former names".
 
-    The walk is the whole cost of this gate: profiled 2026-09-24 at 517s wall, 223s of it in 131 calls to `_former_paths_by_git_history` and 47s in 35 to `_named_by_git_history`, the same `--follow` walk repeated for the same plan because `problems_for` runs once in the verdict and again in `census_row`. The history cannot change during one run, so one walk per path answers every later ask.
+    An empty answer is a verdict here: R1 then reports a record's legacy Full-Text path as naming somebody else's document, which is what a failed lazy fetch did to `agent/plans/PLAN-greenlight-verify-at-read.md` on PR #591 (job 110286643458). The walk is `plan_renames.former_names`: one per run for every record, where this gate spent 140 s of quality-branch on one per record (2026-12-24).
     """
-    names = follow_walk(root, rel)
-    return frozenset(line.strip() for line in names.splitlines() if line.strip())
-
-
-def follow_walk(root, rel):
-    """`git log --follow --name-only` for `rel`, and a git FAILURE ends the run instead of reading as "no former names".
-
-    `_git` answers "" on a non-zero exit, and here "" is a verdict: R1 then reports a record's legacy Full-Text path as naming somebody else's document. CI's quality-branch job clones with `filter: blob:none`, so `--follow`'s rename detection lazily fetches blobs, and PR #591's run on 5c6b23156 (job 110286643458) reported `agent/plans/PLAN-greenlight-verify-at-read.md` red for a path the same walk names on a full clone.
-    """
-    # Three tries: the same walk answered correctly on a blobless clone of that head and from refs/pull/591/merge, so the failure is transient, and a lazy fetch that fails once is retried rather than judged.
-    for _ in range(3):
-        r = subprocess.run(
-            ["git", "-C", str(root), "log", "--follow", "--name-only", "--format=", "--", rel],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if r.returncode == 0:
-            break
-    if r.returncode != 0:
+    try:
+        return frozenset({rel, *plan_renames.former_names(root, rel)})
+    except plan_renames.RenamesUnreadableError as exc:
         print(
-            "CANNOT SEE: `git log --follow -- %s` exited %d, so this gate cannot tell a record's former paths from somebody else's: %s"
-            % (rel, r.returncode, r.stderr.strip() or "(no stderr)"),
+            "CANNOT SEE: %s, so this gate cannot tell a record's former paths (%s) from somebody else's"
+            % (exc, rel),
             file=sys.stderr,
         )
         sys.exit(1)
-    return r.stdout.strip()
 
 
 def problems_for(root, rel, text, current_ledger):
@@ -1152,6 +1137,24 @@ def problems_for(root, rel, text, current_ledger):
     return out
 
 
+def first_difference(got, want, width=160):
+    """The first line where the file on disk and the render part, both sides shown, so a refusal names the row that moved (a plan's census byte size, most often) instead of two byte totals."""
+    have, need = got.splitlines(), want.splitlines()
+    for n, (a, b) in enumerate(zip(have, need, strict=False), 1):
+        if a != b:
+            return "First difference, line %d: present `%s`, derived `%s`." % (
+                n,
+                a[:width],
+                b[:width],
+            )
+    n = min(len(have), len(need)) + 1
+    if len(have) > len(need):
+        return "First difference, line %d: present `%s`, derived ends." % (n, have[n - 1][:width])
+    if len(need) > len(have):
+        return "First difference, line %d: present ends, derived `%s`." % (n, need[n - 1][:width])
+    return "The lines agree; the two differ only in line endings."
+
+
 def index_problems(root, rows, census="", update=False):
     """R8. `agent/INDEX.md` is a second reading of the records, so it is checked
     for EQUALITY rather than for containment: a stale row is exactly as wrong as
@@ -1203,6 +1206,7 @@ def index_problems(root, rows, census="", update=False):
             f"{R.INDEX_REL} disagrees with what is on disk "
             f"({len(got)} bytes present, {len(want)} bytes derived from "
             f"{len(rows)} record(s) and {n_census} plan census row(s)). "
+            f"{first_difference(got, want)} "
             f"SessionStart reads the census section, so a stale one puts every "
             f"session on the slow fallback. Regenerate and commit it:\n"
             f"      npm run check:ci-plan-record -- --update\n"
@@ -1584,6 +1588,7 @@ def census_report(root, out=sys.stdout, err=sys.stderr):
 #
 # R8, RQ and RQ-SETTINGS are a pure function of the tracked files under `agent/`: no history, no ledger. That is what lets them run from a bare export of a tree, which is how the same three rules judge the working tree, HEAD's bytes (`committed_problems`) and a commit's index (`--rendered-only`, from the pre-commit hook).
 RENDERED_ONLY = "--rendered-only"
+STAGED = "--staged"
 EFFORT_TABLE = "--effort-table"
 
 
@@ -1621,7 +1626,8 @@ def effort_table_only(root, argv):
             print("    %s" % p, file=sys.stderr)
         return 1
     print(
-        "✓ effort table: %s; every key once, the FLOOR marked floor, no block below advise." % note
+        "✓ effort table: %s; every key once, the FLOOR marked floor, every other row on, advise or none."
+        % note
     )
     return 0
 
@@ -1649,6 +1655,20 @@ def selftest_effort():
     )
     clean = EF.table_problems(table, blocking, advisory) + TUNE.tuned_problems(table)
     ck("RE: the real table is silent", clean == [], "; ".join(clean[:3]))
+    with tempfile.TemporaryDirectory() as tmp:
+        pathlib.Path(tmp, "wl_loopkeys.py").write_text(
+            'PAIRS = (("a", "loop-key-one"), ("b", "loop-key-two"))\n'
+            "def f(w, s, d, v):\n"
+            "    for field, key in PAIRS:\n"
+            "        outq_add(w, s, d, key, v, 2)\n",
+            encoding="utf-8",
+        )
+        _b, loop_adv = EF.produced_keys(tmp)
+    ck(
+        "RE CONTROL: a key passed through a loop over a constant tuple of pairs is found",
+        {"loop-key-one", "loop-key-two"} <= loop_adv,
+        "found %s" % sorted(loop_adv),
+    )
 
     def planted(label, mutate, needle):
         copy = json.loads(json.dumps(table))
@@ -1657,12 +1677,10 @@ def selftest_effort():
         ck(label, any(needle in p for p in got), "; ".join(got[:3]) or "(silent)")
 
     floor_key = min(EF.wl_floor.FLOOR)
-    graded = next(
-        k for k, v in sorted(table["checks"].items()) if isinstance(v, dict) and "block" in v
-    )
+    graded = next(k for k, v in sorted(table["checks"].items()) if v == {"block": EF.ON_MARK})
     planted(
         "RE: an unknown key reds",
-        lambda t: t["checks"].__setitem__("no-such-check", {"block": "high", "advise": "smart"}),
+        lambda t: t["checks"].__setitem__("no-such-check", {"block": "on"}),
         "no-such-check is not a key the hook produces",
     )
     planted(
@@ -1672,7 +1690,7 @@ def selftest_effort():
     )
     planted(
         "RE: a demoted FLOOR key reds",
-        lambda t: t["checks"].__setitem__(floor_key, {"block": "smart", "advise": "low"}),
+        lambda t: t["checks"].__setitem__(floor_key, {"block": "on"}),
         "%s is a FLOOR key" % floor_key,
     )
     planted(
@@ -1688,14 +1706,61 @@ def selftest_effort():
         "tuned: %s is a FLOOR key" % floor_key,
     )
     planted(
-        "RE: block below advise reds",
-        lambda t: t["checks"].__setitem__(graded, {"block": "low", "advise": "high"}),
-        "blocks at low, below its advise level high",
+        "RE: a row value outside on|advise|none reds",
+        lambda t: t["checks"].__setitem__(graded, {"block": "sometimes"}),
+        'checks: %s: expected {"block": "%s"}' % (graded, "|".join(EF.ROW_MARKS)),
+    )
+    advised = json.loads(json.dumps(table))
+    advised["checks"][graded] = {"block": EF.ADVISE_MARK}
+    advised_got = EF.table_problems(advised, blocking, advisory) + TUNE.tuned_problems(advised)
+    ck("RE CONTROL: an `advise` row is silent", advised_got == [], "; ".join(advised_got[:3]))
+    planted(
+        "RE: a key that is not FLOOR marked floor reds",
+        lambda t: t["checks"].__setitem__(graded, {"block": "floor"}),
+        "%s is marked floor but is not in wl_floor.FLOOR" % graded,
     )
     planted(
         "RE: a bundle switch of the wrong type reds",
-        lambda t: t["bundles"]["smart"].__setitem__("turbo", "on"),
-        "bundles.smart.turbo: expected bool",
+        lambda t: t["bundles"]["on"].__setitem__("cadence", "on"),
+        "bundles.on.cadence: expected bool",
+    )
+    # THE RETIRED DIAL (operator ruling ASKED:2026-12-04, item #57610e77: the levels are off and on; quiet, smart, high and low are retired as levels; the `advise` mark of a row came back with the ruling of 2026-12-18, the per-level `advise` threshold did not). `wl_effort.verdict` answers BLOCK for a row it cannot read, so a table that still carries a threshold of the old dial would block that key at every level; each place the old table named a level reds here.
+    for retired in EF.RETIRED:
+        ck(
+            "RE CONTROL: the retired level %s is not a level" % retired,
+            retired not in EF.LEVELS,
+            repr(EF.LEVELS),
+        )
+    retired = "smart"
+    planted(
+        "RE: a row carrying thresholds of the retired dial reds",
+        lambda t: t["checks"].__setitem__(graded, {"block": "high", "advise": retired}),
+        'checks: %s: expected {"block": "%s"}' % (graded, "|".join(EF.ROW_MARKS)),
+    )
+    planted(
+        "RE: a bundle for a retired level reds",
+        lambda t: t["bundles"].__setitem__(retired, dict(t["bundles"]["off"])),
+        "bundles.%s: unknown level" % retired,
+    )
+    planted(
+        "RE: a levels list carrying the retired levels reds",
+        lambda t: t.__setitem__("levels", ["quiet", "smart", "high"]),
+        "levels: expected %s" % list(EF.LEVELS),
+    )
+    planted(
+        "RE: a tuned `from` entry of the retired dial reds",
+        lambda t: t.__setitem__(
+            "tuned",
+            {
+                graded: {
+                    "direction": "demote",
+                    "from": {"block": "high", "advise": retired},
+                    "tuned_at": "2026-10-14T00:00:00Z",
+                    "review_after": "2026-10-28T00:00:00Z",
+                }
+            },
+        ),
+        "tuned: %s: from is " % graded,
     )
     return bad
 
@@ -1981,18 +2046,18 @@ def selftest():
             ),
             "neither this record's own path",
         )
-        # R1 BLINDNESS: a `--follow` walk git cannot answer ends the run; it is never read as "no former names", which is how a transient fetch failure turned a correct record red on PR #591.
+        # R1 BLINDNESS: a rename walk git cannot answer ends the run; it is never read as "no former names", which is how a transient fetch failure turned a correct record red on PR #591.
         blind_said = io.StringIO()
         real_stderr, sys.stderr = sys.stderr, blind_said
         try:
-            follow_walk(root / "not-a-repo", rel)
+            _follow_names(root / "not-a-repo", rel)
             blind_exit = None
         except SystemExit as stop:
             blind_exit = stop.code
         finally:
             sys.stderr = real_stderr
         ck(
-            "R1: a failed --follow walk exits non-zero instead of judging, and names git's error",
+            "R1: a failed rename walk exits non-zero instead of judging, and names git's error",
             blind_exit == 1 and "CANNOT SEE" in blind_said.getvalue(),
             f"got {blind_exit!r}, {blind_said.getvalue()!r}",
         )
@@ -2270,7 +2335,7 @@ def selftest():
         # RQ-PROGRESS: the block under `## Promoted` carries the plan's real ratio, and a planted stale ratio, a missed render after a tick, and a deleted block are each a finding.
         ck(
             "RQ-PROGRESS CONTROL: the rendered block carries the overall line and the entry's 1/2 ratio",
-            "Promoted: 0 of 1 plans done, 1 of 2 boxes done (50%)."
+            "- Plans done: 0 of 1.\n- Boxes done: 1 of 2 (50%).\n"
             in (PQ.progress_text(fresh) or "")
             and "| 1 | PLAN-hand-picked.md | 1/2 | 1 open |" in (PQ.progress_text(fresh) or ""),
             f"{PQ.progress_text(fresh)!r}",
@@ -2301,7 +2366,7 @@ def selftest():
         ck(
             "RQ-PROGRESS CONTROL: --update re-renders the ratio and the queue is silent again",
             "| 1 | PLAN-hand-picked.md | 2/2 | done |" in (PQ.progress_text(ticked) or "")
-            and "Promoted: 1 of 1 plans done" in (PQ.progress_text(ticked) or "")
+            and "- Plans done: 1 of 1." in (PQ.progress_text(ticked) or "")
             and PQ.problems(root) == [],
             f"{PQ.progress_text(ticked)!r} {PQ.problems(root)}",
         )
@@ -2320,8 +2385,8 @@ def selftest():
             PQ.problems(root) != [],
             "a stale section was accepted",
         )
-        # RQ-SETTINGS: a clean block is silent, `turbo: onn` is a finding, and `--update` keeps the block byte for byte.
-        with_block = PQ.set_settings(fresh, {"turbo": "on"})
+        # RQ-SETTINGS: a clean block is silent, `effort: onn` is a finding, and `--update` keeps the block byte for byte.
+        with_block = PQ.set_settings(fresh, {"effort": "on"})
         ck("RQ-SETTINGS CONTROL: a block is created above Promoted", "```stop-hook" in with_block)
         R.write_atomic(queue_path, with_block)
         ck(
@@ -2329,21 +2394,21 @@ def selftest():
             PQ.settings_for(root)[1] == [],
             f"got {PQ.settings_for(root)[1]}",
         )
-        bad_block = with_block.replace("turbo: on", "turbo: onn", 1)
+        bad_block = with_block.replace("effort: on", "effort: onn", 1)
         ck(
             "RQ-SETTINGS CONTROL: the perturbation actually changes the file",
             bad_block != with_block,
         )
         R.write_atomic(queue_path, bad_block)
         ck(
-            "RQ-SETTINGS: `turbo: onn` is reported",
+            "RQ-SETTINGS: `effort: onn` is reported",
             PQ.settings_for(root)[1] != [],
             "a malformed value was accepted",
         )
         PQ.problems(root, update=True)
         ck(
             "RQ-SETTINGS CONTROL: --update keeps the block byte for byte",
-            "turbo: onn" in queue_path.read_text(encoding="utf-8"),
+            "effort: onn" in queue_path.read_text(encoding="utf-8"),
             f"{queue_path.read_text(encoding='utf-8')[:200]!r}",
         )
         # RQ-MOVED, red first: the same entry is silent while its plan is live, and a finding once the file is a moved stub. The live half comes first so a moved_problems that fired on everything cannot pass.
@@ -3203,22 +3268,40 @@ def selftest_committed():
 
 
 def _index_entries(root):
-    """[(path, blob sha)] of every tracked file under agent/ as the INDEX holds it, or None when `root` is not a git checkout or git cannot list it."""
+    """[(path, blob sha)] of every tracked file under agent/ as the INDEX holds it, or None when `root` is not a git checkout or git cannot list it.
+
+    An intent-to-add entry (`git add -N`) is left out: `ls-files -s` lists it with the empty blob, and the index holds no bytes for it, so neither a plain commit nor any render of the index carries it. `git diff --diff-filter=A` between the index and the working tree lists exactly those entries."""
     try:
         done = subprocess.run(
             ["git", "-C", str(root), "ls-files", "-s", "-z", "--", AGENT_DIR],
             capture_output=True,
             check=False,
         )
+        ita = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "diff",
+                "--name-only",
+                "--diff-filter=A",
+                "-z",
+                "--",
+                AGENT_DIR,
+            ],
+            capture_output=True,
+            check=False,
+        )
     except OSError:
         return None
-    if done.returncode != 0:
+    if done.returncode != 0 or ita.returncode != 0:
         return None
+    skip = {n for n in ita.stdout.split(b"\0") if n}
     out = []
     for raw in done.stdout.split(b"\0"):
         meta, _tab, name = raw.partition(b"\t")
         fields = meta.split()
-        if len(fields) == 3 and fields[0] != b"160000" and fields[2] == b"0":
+        if len(fields) == 3 and fields[0] != b"160000" and fields[2] == b"0" and name not in skip:
             out.append((name.decode("utf-8", "surrogateescape"), fields[1].decode()))
     return out
 
@@ -3275,10 +3358,14 @@ def index_view(root):
                 (root / rel).write_bytes(made.read_bytes())
 
 
-def rendered_only(root, update=False):
+def rendered_only(root, update=False, staged=False):
     """`--rendered-only`: R8, RQ, RQ-SETTINGS, RQ-MOVED, RQ-DEPS, RF and RP for `root`, no selftest, no history. With `update` the two renders are written first, which is the fast regeneration (about 3 s against the full gate's 77 s). Exit 0 or 1.
 
-    The plans are read as the git index holds them (`index_view`), so a plan another session is editing, and has not staged, does not change the render."""
+    THE SAME INPUTS AS THE FULL GATE: every tracked plan as the working tree holds it. From a838898379 to worklist #e01814e8 this mode read each plan as the git index held it while the full gate and the plan verbs read the working tree, so the named generator rendered the plan a session had just edited at its OLD size, and the `git commit -F <msg> -- <paths>` form every commit here uses (it commits the working-tree bytes of the paths it names) was refused by the commit-time `plan-renders` check until the full `--update` ran (measured twice on 2026-11-27, 93434 against 93437 bytes). An intent-to-add plan (`git add -N`) was rendered as an empty file the same way.
+
+    `staged` (`--staged`) renders the index instead (`index_view`): the escape for a tree where another session's unstaged plan edit would otherwise enter this commit's render. Stage this commit's own plans first (`git add -- <plans>`), then regenerate with it."""
+    if not staged:
+        return _rendered_only(pathlib.Path(root), update=update)
     with index_view(root) as (view, _indexed):
         return _rendered_only(view, update=update)
 
@@ -3334,8 +3421,11 @@ def main(argv):
     # A PURE READER, and it runs before anything else on purpose. `--census-report` answers "has the window elapsed" from the recorded rows and must stay usable on a tree whose R1..R8 verdict is red -- the window is about the CANDIDATE rules and has nothing to say about the enforced ones.
     if "--census-report" in argv:
         return census_report(ROOT)
+    if STAGED in argv and RENDERED_ONLY not in argv:
+        print(f"✗ {STAGED} narrows {RENDERED_ONLY} and means nothing without it", file=sys.stderr)
+        return 2
     if RENDERED_ONLY in argv:
-        return rendered_only(ROOT, update=update)
+        return rendered_only(ROOT, update=update, staged=STAGED in argv)
     if WRITE_BASELINE in argv:
         return write_rp_baseline(ROOT, CK.plan_records(ROOT, tracked_only=True))
     if EFFORT_TABLE in argv:
@@ -3490,4 +3580,19 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    _gate_args.parse(
+        "check_plan_record.py",
+        sys.argv[1:],
+        switches=(
+            "--selftest",
+            "--update",
+            "--census-report",
+            "--rendered-only",
+            "--staged",
+            "--write-baseline",
+            "--census",
+            "--effort-table",
+        ),
+        positional="<path>",
+    )
     sys.exit(main(sys.argv[1:]))

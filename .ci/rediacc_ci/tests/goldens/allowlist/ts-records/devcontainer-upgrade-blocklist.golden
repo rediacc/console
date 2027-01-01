@@ -5,5 +5,5 @@
 # source: .devcontainer-upgrade-blocklist
 # corpus: corpus/devcontainer-upgrade-blocklist.list
 # comment-char: #
-# corpus-sha256: cd5155203d95e945e609935d55a8929ca3fb896e3d68ea451649f852ed0b9671
+# corpus-sha256: 91a6b91df8c767e7fdeb423de58a5f93b31e4b4a22135c8a9d7610c6468de2c6
 # ---

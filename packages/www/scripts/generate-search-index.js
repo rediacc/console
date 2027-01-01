@@ -2,8 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { resolveEntityTokens } from '../src/plugins/entity-token-values.mjs';
 import { englishAnchorsFor, scanHeadings } from '../src/plugins/heading-anchors.mjs';
+import { resolvePlanLimits } from '../src/plugins/plan-limit-values.mjs';
 import { hasTranslationKeys, replaceTranslationKeys } from '../src/plugins/translation-keys.mjs';
+import { indexFiles, indexSources } from './lib/index-sources.js';
+import { stripProofComments } from './lib/proof-comment.js';
 import { sameDirectory } from './lib/same-directory.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -13,7 +17,7 @@ const projectRoot = path.join(__dirname, '..');
 const DEFAULT_LANG = 'en';
 
 /** The files this generator owns in its output directory: `search-index.json` and `search-index-<lang>.json`. */
-const INDEX_FILE = /^search-index(-[a-z]{2})?\.json$/;
+const INDEX_FILE = /^search-index(-[a-z]{2}(-[A-Z][a-z]{3})?)?\.json$/;
 
 /**
  * The first of `value` / `fallback` that actually has content.
@@ -27,7 +31,7 @@ const INDEX_FILE = /^search-index(-[a-z]{2})?\.json$/;
  * @returns {unknown}
  */
 /**
- * Resolve `{{t:...}}` placeholders, skipping the work when there are none.
+ * Resolve `{{t:...}}` and `{{limit:...}}` placeholders, skipping the work when there are none.
  *
  * The guard is not just speed: `replaceTranslationKeys` warns per unresolved key, and
  * running it over every one of a thousand docs files that contain no placeholder at all
@@ -39,7 +43,8 @@ const INDEX_FILE = /^search-index(-[a-z]{2})?\.json$/;
  * @returns {string}
  */
 function resolveKeys(text, lang, filePath) {
-  return hasTranslationKeys(text) ? replaceTranslationKeys(text, lang, filePath) : text;
+  const keyed = hasTranslationKeys(text) ? replaceTranslationKeys(text, lang, filePath) : text;
+  return resolveEntityTokens(resolvePlanLimits(keyed));
 }
 
 function withContent(value, fallback) {
@@ -139,24 +144,27 @@ function indexCollectionType(searchIndex, startingId, collectionDir, category, u
     }
 
     let idCounter = startingId;
-    const langDirs = fs.readdirSync(collectionDir);
+    const sources = indexSources(path.basename(collectionDir));
     let totalFiles = 0;
 
     // Check if this is a language-based structure (en/, es/, etc.) or flat structure
-    const hasLanguageDirs = langDirs.some((dir) => {
-      const fullPath = path.join(collectionDir, dir);
-      return fs.statSync(fullPath).isDirectory() && /^[a-z]{2}$/.test(dir);
-    });
+    const hasLanguageDirs = sources.some(({ folder }) =>
+      fs.existsSync(path.join(collectionDir, folder))
+    );
 
     if (hasLanguageDirs) {
       // Language-based structure: blog/en/, blog/es/, etc.
-      langDirs.forEach((langDir) => {
-        const langPath = path.join(collectionDir, langDir);
-        if (!fs.statSync(langPath).isDirectory()) return;
-        if (!/^[a-z]{2}$/.test(langDir)) return; // Only process language directories
-
-        const files = fs.readdirSync(langPath);
-        files.forEach((file) => {
+      const filesIn = (name) => {
+        const dir = path.join(collectionDir, name);
+        return fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+      };
+      // Only a help page stands in for a missing one; the posts of a language are its own.
+      const isHelp = urlPrefix === 'docs';
+      sources.forEach((source) => {
+        const { language: langDir } = source;
+        const files = indexFiles(source, filesIn, isHelp ? undefined : () => false);
+        files.forEach(({ folder, file }) => {
+          const langPath = path.join(collectionDir, folder);
           if (!file.endsWith('.md') && !file.endsWith('.mdx')) return;
 
           totalFiles++;
@@ -166,13 +174,13 @@ function indexCollectionType(searchIndex, startingId, collectionDir, category, u
 
           // Resolve `{{t:...}}` exactly as the rendered page does. This generator reads
           // the markdown itself rather than going through Astro's remark pipeline, so without this the index shipped the raw placeholders: 2,122 per locale, and a
-          // docs search returned titles reading `{{t:cli.docs.sectionTitles.backup}}`.
+          // docs search returned titles that were raw slots.
           // The built HTML was clean the whole time, which is why nobody saw it.
-          const content = resolveKeys(rawContent, langDir, filePath);
+          const content = resolveKeys(rawContent, folder, filePath);
           if (typeof frontmatter.title === 'string')
-            frontmatter.title = resolveKeys(frontmatter.title, langDir, filePath);
+            frontmatter.title = resolveKeys(frontmatter.title, folder, filePath);
           if (typeof frontmatter.description === 'string')
-            frontmatter.description = resolveKeys(frontmatter.description, langDir, filePath);
+            frontmatter.description = resolveKeys(frontmatter.description, folder, filePath);
 
           // Index frontmatter title
           if (frontmatter.title) {
@@ -234,7 +242,7 @@ function indexCollectionType(searchIndex, startingId, collectionDir, category, u
           if (sectionHeadings.length !== sectionAnchors.length) {
             // The build enforces full heading alignment with the English source (rehype-stable-heading-ids); a mismatch here means THIS script's sectioning drifted from that contract, and a silently wrong fragment is worse than a loud failure.
             throw new Error(
-              `${collection}/${langDir}/${file}: ${sectionHeadings.length} H2/H3 section(s) ` +
+              `${collection}/${folder}/${file}: ${sectionHeadings.length} H2/H3 section(s) ` +
                 `but ${sectionAnchors.length} English anchor(s); cannot assign search fragments`
             );
           }
@@ -372,7 +380,7 @@ function splitIntoSections(markdown, fallbackHeading, boundaries) {
 function stripMarkdown(text) {
   if (!text) return '';
   return (
-    text
+    stripProofComments(text)
       .replaceAll(/<!--[\s\S]*?-->/g, ' ')
       // MDX: strip top-of-file ESM imports/exports so they do not pollute the search index with module paths and identifiers.
       .replaceAll(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, ' ')

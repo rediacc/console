@@ -3,6 +3,10 @@ import {
   WK_ACCOUNT_DEV_PORT,
 } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  planMachine,
+  planMachines,
+} from '../../services/account/__tests__/plan-machines-fixture.js';
 import { installJobDeps } from './job-deps.js';
 
 const {
@@ -55,7 +59,7 @@ const {
   mockGetSubscriptionServerUrl: vi.fn(() => `http://localhost:${WK_ACCOUNT_DEV_PORT}`),
   mockGetSubscriptionScopeMismatch: vi.fn((token, configTeamName) => {
     if (configTeamName && token.teamName && configTeamName !== token.teamName) {
-      return `Stored subscription token is bound to team "${token.teamName}", but the current config team is "${configTeamName}". Run "rdc subscription login" again after selecting the correct team.`;
+      return `Stored subscription token is bound to team "${token.teamName}", but the current config team is "${configTeamName}". Run "rdc auth login" again after selecting the correct team.`;
     }
     return null;
   }),
@@ -76,6 +80,11 @@ const {
   mockRenewInstalledLicenses: vi.fn(),
 }));
 
+// These cases are a person's; what an agent is refused is in server-change-guard.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, vars?: Record<string, string | number>) => {
     return vars ? `${key}:${Object.values(vars).join(':')}` : key;
@@ -167,9 +176,8 @@ const {
   executeAccountRefresh,
   executeMachineRefresh,
   executeRepoLicenseRefresh,
-  resolveLoginToken,
-  registerSubscriptionCommands,
 } = await import('../subscription.js');
+const { resolveLoginToken, registerAuthCommands } = await import('../auth.js');
 const { Command } = await import('commander');
 
 const { renderRepoBatchRefreshSummary } = await import('../subscription-output.js');
@@ -267,11 +275,11 @@ describe('subscription command helpers', () => {
       teamName: 'Platform',
       planCode: 'COMMUNITY',
       status: 'active',
-      machineSlots: {
-        active: 1,
-        max: 2,
-        machines: [{ machineId: 'machine-1234567890ab', lastSeenAt: '2026-03-12T00:00:00Z' }],
-      },
+      machines: planMachines({
+        counted: 1,
+        covered: 2,
+        machines: [planMachine('machine-1234567890ab')],
+      }),
       repoLicenseIssuances: {
         used: 400,
         limit: 500,
@@ -289,14 +297,14 @@ describe('subscription command helpers', () => {
     await executeSubscriptionStatus();
 
     expect(mockFetchLicenseReportOrThrow).toHaveBeenCalledTimes(1);
-    expect(mockOutputReport).toHaveBeenCalledWith('commands.subscription.status.remote');
+    expect(mockOutputReport).toHaveBeenCalledWith('commands.plan.status.remote');
     expect(mockOutputReport).toHaveBeenCalledWith('Organization: Acme');
     expect(mockOutputReport).toHaveBeenCalledWith('Team: Platform');
-    expect(mockOutputWarn).toHaveBeenCalledWith('commands.subscription.status.issuanceUsageHigh80');
+    expect(mockOutputWarn).toHaveBeenCalledWith('commands.plan.status.issuanceUsageHigh80');
     expect(mockReadMachineActivationStatus).not.toHaveBeenCalled();
   });
 
-  // Regression (2026-08-26): the account view's entire output IS the remote report, so a swallowed fetch error made `subscription status` exit 0 having printed nothing at all -- hiding a real, actionable server reason such as "Token is bound to a different IP address" on a token minted elsewhere.
+  // Regression (2026-08-26): the account view's entire output IS the remote report, so a swallowed fetch error made `plan status` exit 0 having printed nothing at all -- hiding a real, actionable server reason such as "Token is bound to a different IP address" on a token minted elsewhere.
   it('status surfaces the account server error instead of exiting silently', async () => {
     mockFetchLicenseReportOrThrow.mockRejectedValue(
       new Error('Token is bound to a different IP address')
@@ -305,7 +313,7 @@ describe('subscription command helpers', () => {
     await expect(executeSubscriptionStatus()).rejects.toThrow(
       'Token is bound to a different IP address'
     );
-    expect(mockOutputReport).not.toHaveBeenCalledWith('commands.subscription.status.remote');
+    expect(mockOutputReport).not.toHaveBeenCalledWith('commands.plan.status.remote');
   });
 
   // Same swallow, same class: refresh reported a generic "could not read" string and dropped the server's own reason on the floor.
@@ -326,7 +334,7 @@ describe('subscription command helpers', () => {
     await expect(executeSubscriptionStatus()).rejects.toThrow('errors.subscription.notLoggedIn');
 
     expect(mockOutputInfo).toHaveBeenCalledWith(
-      `commands.subscription.status.serverWouldUse:http://localhost:${WK_ACCOUNT_DEV_PORT}`
+      `commands.plan.status.serverWouldUse:http://localhost:${WK_ACCOUNT_DEV_PORT}`
     );
     expect(mockFetchLicenseReportOrThrow).not.toHaveBeenCalled();
   });
@@ -341,7 +349,7 @@ describe('subscription command helpers', () => {
     await expect(run()).rejects.toThrow('errors.subscription.notLoggedIn');
 
     expect(mockOutputInfo).toHaveBeenCalledWith(
-      `commands.subscription.status.serverWouldUse:http://localhost:${WK_ACCOUNT_DEV_PORT}`
+      `commands.plan.status.serverWouldUse:http://localhost:${WK_ACCOUNT_DEV_PORT}`
     );
     expect(mockOutputInfo).not.toHaveBeenCalledWith('errors.subscription.notLoggedIn');
     expect(mockFetchLicenseReportOrThrow).not.toHaveBeenCalled();
@@ -372,15 +380,15 @@ describe('subscription command helpers', () => {
       expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
       expect(mockFetchLicenseReportOrThrow).not.toHaveBeenCalled();
       expect(mockOutputInfo).toHaveBeenCalledWith(
-        'commands.subscription.refresh.noLogin.repoRenewed:guid-a'
+        'commands.plan.refresh.noLogin.repoRenewed:guid-a'
       );
       expect(mockOutputInfo).toHaveBeenCalledWith(
-        'commands.subscription.refresh.noLogin.repoNotDue:guid-b'
+        'commands.plan.refresh.noLogin.repoNotDue:guid-b'
       );
       expect(mockOutputWarn).toHaveBeenCalledWith(
-        'commands.subscription.refresh.noLogin.repoNeedsLogin:guid-c:LOGIN_REQUIRED'
+        'commands.plan.refresh.noLogin.repoNeedsLogin:guid-c:LOGIN_REQUIRED'
       );
-      expect(mockOutputInfo).toHaveBeenCalledWith('commands.subscription.refresh.noLogin.paidNote');
+      expect(mockOutputInfo).toHaveBeenCalledWith('commands.plan.refresh.noLogin.paidNote');
     });
 
     it('still reports that login is needed when nothing could renew without one', async () => {
@@ -399,7 +407,7 @@ describe('subscription command helpers', () => {
 
       await expect(executeMachineRefresh('hostinger')).resolves.toBeUndefined();
 
-      expect(mockOutputInfo).toHaveBeenCalledWith('commands.subscription.refresh.noLogin.none');
+      expect(mockOutputInfo).toHaveBeenCalledWith('commands.plan.refresh.noLogin.none');
     });
 
     it('names a real renewal failure instead of asking for a login', async () => {
@@ -410,14 +418,12 @@ describe('subscription command helpers', () => {
 
       const error = await executeMachineRefresh('hostinger').catch((e: unknown) => e);
 
-      expect((error as Error).message).toContain('commands.subscription.refresh.noLogin.failed');
+      expect((error as Error).message).toContain('commands.plan.refresh.noLogin.failed');
       expect((error as Error).message).not.toContain('errors.subscription.notLoggedIn');
       expect(mockOutputWarn).toHaveBeenCalledWith(
-        'commands.subscription.refresh.noLogin.repoFailed:guid-e:connection reset'
+        'commands.plan.refresh.noLogin.repoFailed:guid-e:connection reset'
       );
-      expect(mockOutputInfo).not.toHaveBeenCalledWith(
-        'commands.subscription.refresh.noLogin.paidNote'
-      );
+      expect(mockOutputInfo).not.toHaveBeenCalledWith('commands.plan.refresh.noLogin.paidNote');
     });
 
     it('prints no paid-licence note beside a failure whose error says a login does not change it', async () => {
@@ -431,13 +437,11 @@ describe('subscription command helpers', () => {
 
       const error = await executeMachineRefresh('hostinger').catch((e: unknown) => e);
 
-      expect((error as Error).message).toContain('commands.subscription.refresh.noLogin.failed');
+      expect((error as Error).message).toContain('commands.plan.refresh.noLogin.failed');
       expect(mockOutputWarn).toHaveBeenCalledWith(
-        'commands.subscription.refresh.noLogin.repoNeedsLogin:paid-1:LOGIN_REQUIRED'
+        'commands.plan.refresh.noLogin.repoNeedsLogin:paid-1:LOGIN_REQUIRED'
       );
-      expect(mockOutputInfo).not.toHaveBeenCalledWith(
-        'commands.subscription.refresh.noLogin.paidNote'
-      );
+      expect(mockOutputInfo).not.toHaveBeenCalledWith('commands.plan.refresh.noLogin.paidNote');
     });
 
     it('with a token the batch refresh runs and the token-free renewal does not', async () => {
@@ -464,7 +468,7 @@ describe('subscription command helpers', () => {
     await executeMachineStatus('hostinger');
 
     expect(mockOutputInfo).toHaveBeenCalledWith(
-      `commands.subscription.status.serverWouldUse:http://localhost:${WK_ACCOUNT_DEV_PORT}`
+      `commands.plan.status.serverWouldUse:http://localhost:${WK_ACCOUNT_DEV_PORT}`
     );
     expect(mockOutputInfo).toHaveBeenCalledWith('errors.subscription.notLoggedIn');
     expect(mockReadMachineActivationStatus).not.toHaveBeenCalled();
@@ -486,7 +490,7 @@ describe('subscription command helpers', () => {
 
     await executeMachineStatus('hostinger');
 
-    expect(mockOutputWarn).toHaveBeenCalledWith('commands.subscription.status.parseFailed');
+    expect(mockOutputWarn).toHaveBeenCalledWith('commands.plan.status.parseFailed');
     expect(mockReadMachineActivationStatus).not.toHaveBeenCalled();
     expect(mockOutputReport).toHaveBeenCalledWith('commands.subscription.repo.status.empty');
   });
@@ -660,7 +664,7 @@ describe('subscription command helpers', () => {
 
     await executeMachineStatus('hostinger');
 
-    expect(mockOutputWarn).toHaveBeenCalledWith('commands.subscription.status.parseFailed');
+    expect(mockOutputWarn).toHaveBeenCalledWith('commands.plan.status.parseFailed');
     expect(mockOutputReport).toHaveBeenCalledWith(
       'commands.subscription.repo.status.header:hostinger'
     );
@@ -674,7 +678,7 @@ describe('subscription command helpers', () => {
       teamName: 'Platform',
       planCode: 'COMMUNITY',
       status: 'active',
-      machineSlots: { active: 1, max: 2, machines: [] },
+      machines: planMachines({ counted: 1, covered: 2 }),
       repoLicenseIssuances: {
         used: 1,
         limit: 500,
@@ -692,17 +696,42 @@ describe('subscription command helpers', () => {
     await executeAccountRefresh();
 
     expect(mockFetchLicenseReportOrThrow).toHaveBeenCalledTimes(1);
-    expect(mockOutputReport).toHaveBeenCalledWith('commands.subscription.status.remote');
+    expect(mockOutputReport).toHaveBeenCalledWith('commands.plan.status.remote');
     expect(mockAcquireRemoteRenet).not.toHaveBeenCalled();
     expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
+  });
+
+  it('the account status names the machines the plan covers, and warns while there are more', async () => {
+    const over = {
+      planCode: 'BUSINESS',
+      status: 'active',
+      machines: planMachines({
+        counted: 6,
+        covered: 5,
+        newMachines: 2,
+        extra: 1,
+        overSince: '2026-12-20T00:00:00.000Z',
+        allWaitFrom: '2027-01-19T00:00:00.000Z',
+      }),
+      repoLicenseIssuances: { used: 0, limit: 10 },
+      repoLicenses: { recent: [], totalTrackedRepos: 0 },
+    };
+    mockFetchLicenseReportOrThrow.mockResolvedValue(over);
+    await executeAccountRefresh();
+    expect(mockOutputReport).toHaveBeenCalledWith('commands.plan.status.machines:6:5:2');
+    expect(mockOutputWarn.mock.calls.flat().join()).toContain('warnings.machinesOverPlanFrom');
+
+    // Control: within the plan nothing is warned about.
+    mockOutputWarn.mockClear();
+    mockFetchLicenseReportOrThrow.mockResolvedValue({ ...over, machines: planMachines() });
+    await executeAccountRefresh();
+    expect(mockOutputWarn).not.toHaveBeenCalled();
   });
 
   it('refresh with no flags fails when the account report cannot be read', async () => {
     mockFetchLicenseReportOrThrow.mockResolvedValue(null);
 
-    await expect(executeAccountRefresh()).rejects.toThrow(
-      'commands.subscription.refresh.account.failed'
-    );
+    await expect(executeAccountRefresh()).rejects.toThrow('commands.plan.refresh.account.failed');
   });
 
   it('refresh -m runs repo batch refresh and prints the summary', async () => {
@@ -711,7 +740,7 @@ describe('subscription command helpers', () => {
     // Refresh writes licenses on the machine, so it may bring renet up to date.
     expect(mockAcquireRemoteRenet.mock.calls[0][0]).toBe('provision');
     expect(mockRefreshRepoLicensesBatch).toHaveBeenCalledTimes(1);
-    expect(mockOutputSuccess).toHaveBeenCalledWith('commands.subscription.refresh.success');
+    expect(mockOutputSuccess).toHaveBeenCalledWith('commands.plan.refresh.success');
     expect(mockOutputWarn).toHaveBeenCalledWith('repo-bad: quota reached');
   });
 
@@ -727,7 +756,7 @@ describe('subscription command helpers', () => {
 
   it('--adopt-origin without -m refuses before touching the account or a machine', async () => {
     await expect(executeSubscriptionRefresh({ adoptOrigin: true })).rejects.toThrow(
-      'commands.subscription.refresh.adoptOriginNeedsTarget'
+      'commands.plan.refresh.adoptOriginNeedsTarget'
     );
     expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
     expect(mockRefreshRepoLicenseIdentity).not.toHaveBeenCalled();
@@ -736,7 +765,7 @@ describe('subscription command helpers', () => {
   it('refresh with both -m and --repo refuses first, even with --adopt-origin', async () => {
     await expect(
       executeSubscriptionRefresh({ machine: 'hostinger', repo: 'shop:test', adoptOrigin: true })
-    ).rejects.toThrow('commands.subscription.refresh.targetExclusive');
+    ).rejects.toThrow('commands.plan.refresh.targetExclusive');
     expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
     expect(mockRefreshRepoLicenseIdentity).not.toHaveBeenCalled();
   });
@@ -745,11 +774,13 @@ describe('subscription command helpers', () => {
     await executeSubscriptionRefresh({ machine: 'hostinger' });
     expect(mockRefreshRepoLicensesBatch).toHaveBeenCalledTimes(1);
     expect(mockFetchLicenseReportOrThrow).not.toHaveBeenCalled();
+    // It can install a new engine, so the router has to follow it.
+    expect(mockAcquireRemoteRenet.mock.calls[0][4]).toEqual({ machineName: 'hostinger' });
     mockRefreshRepoLicensesBatch.mockClear();
     mockFetchLicenseReportOrThrow.mockResolvedValue({
       planCode: 'COMMUNITY',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: { recent: [], totalTrackedRepos: 0 },
     });
@@ -772,7 +803,7 @@ describe('subscription command helpers', () => {
   it('refresh -m --adopt-origin with no login refuses instead of renewing in place', async () => {
     mockGetSubscriptionTokenState.mockReturnValue({ kind: 'missing' });
     await expect(executeMachineRefresh('hostinger', { adoptOrigin: true })).rejects.toThrow(
-      'commands.subscription.refresh.adoptOriginNeedsLogin'
+      'commands.plan.refresh.adoptOriginNeedsLogin'
     );
     expect(mockRenewInstalledLicenses).not.toHaveBeenCalled();
   });
@@ -790,9 +821,7 @@ describe('subscription command helpers', () => {
       { repositoryGuid: 'repo-guid', grandGuid: 'grand-guid', kind: 'fork' }
     );
     expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
-    expect(mockOutputSuccess).toHaveBeenCalledWith(
-      'commands.subscription.refresh.repo.success:shop:test'
-    );
+    expect(mockOutputSuccess).toHaveBeenCalledWith('commands.plan.refresh.repo.success:shop:test');
   });
 
   // #74. This is the ONLY caller that passes no requestedSizeGb, so it is the one that reaches the size probe inside refreshRepoLicenseIdentity. Without the mount, that probe measures the machine's default datastore for a repo that lives on a named one, finds nothing, and reissues at the 1 GB floor.
@@ -843,7 +872,7 @@ describe('subscription command helpers', () => {
     mockGetRepository.mockResolvedValue(undefined);
 
     await expect(executeRepoLicenseRefresh('shop:test')).rejects.toThrow(
-      'commands.subscription.refresh.repo.notFound:shop:test'
+      'commands.plan.refresh.repo.notFound:shop:test'
     );
     expect(mockRefreshRepoLicenseIdentity).not.toHaveBeenCalled();
   });
@@ -884,53 +913,96 @@ describe('subscription command helpers', () => {
   // ─── login --token - ─────────────────────────────────────────────────
 
   describe('login token source', () => {
-    it('takes a literal --token value as given and never reads stdin', async () => {
-      await expect(resolveLoginToken('rdt_literal')).resolves.toBe('rdt_literal');
+    afterEach(() => {
+      delete process.env.LOGIN_TEST_TOKEN;
+    });
+
+    it('refuses a literal token value, never reads stdin and never echoes the token', async () => {
+      const refusal = resolveLoginToken({ token: 'rdt_literal' });
+      await expect(refusal).rejects.toThrow('commands.auth.login.tokenOnArgv');
+      await expect(refusal).rejects.not.toThrow('rdt_literal');
       expect(mockReadStdinValue).not.toHaveBeenCalled();
     });
 
     it('reads the token from stdin for `-`, so it never reaches argv', async () => {
       mockReadStdinValue.mockResolvedValue('  rdt_from_stdin\r');
-      await expect(resolveLoginToken('-')).resolves.toBe('rdt_from_stdin');
+      await expect(resolveLoginToken({ token: '-' })).resolves.toBe('rdt_from_stdin');
       expect(mockReadStdinValue).toHaveBeenCalledTimes(1);
     });
 
     it('refuses an empty stdin rather than logging in with no token', async () => {
       mockReadStdinValue.mockResolvedValue('\n');
-      await expect(resolveLoginToken('-')).rejects.toThrow(
-        'commands.subscription.login.emptyToken'
+      await expect(resolveLoginToken({ token: '-' })).rejects.toThrow(
+        'commands.auth.login.emptyToken'
       );
     });
 
-    it('trims a literal --token and refuses one that is only whitespace', async () => {
-      await expect(resolveLoginToken('  rdt_literal \t')).resolves.toBe('rdt_literal');
-      for (const blank of [' ', '\t\n', '']) {
-        await expect(resolveLoginToken(blank)).rejects.toThrow(
-          'commands.subscription.login.emptyToken'
-        );
-      }
+    it('reads and trims the variable --token-env names, without reading stdin', async () => {
+      process.env.LOGIN_TEST_TOKEN = ' rdt_from_env \n';
+      await expect(resolveLoginToken({ tokenEnv: 'LOGIN_TEST_TOKEN' })).resolves.toBe(
+        'rdt_from_env'
+      );
       expect(mockReadStdinValue).not.toHaveBeenCalled();
     });
 
+    it('refuses an unset or blank --token-env variable', async () => {
+      await expect(resolveLoginToken({ tokenEnv: 'LOGIN_TEST_TOKEN' })).rejects.toThrow(
+        'commands.auth.login.tokenEnvEmpty'
+      );
+      process.env.LOGIN_TEST_TOKEN = '  ';
+      await expect(resolveLoginToken({ tokenEnv: 'LOGIN_TEST_TOKEN' })).rejects.toThrow(
+        'commands.auth.login.tokenEnvEmpty'
+      );
+    });
+
+    it('refuses --token with --token-env', async () => {
+      process.env.LOGIN_TEST_TOKEN = 'rdt_from_env';
+      await expect(resolveLoginToken({ token: '-', tokenEnv: 'LOGIN_TEST_TOKEN' })).rejects.toThrow(
+        'commands.auth.login.tokenConflict'
+      );
+    });
+
+    it('asks for no token when neither option is given (the device-code flow)', async () => {
+      await expect(resolveLoginToken({})).resolves.toBeUndefined();
+      expect(mockReadStdinValue).not.toHaveBeenCalled();
+    });
+
+    it('declares --token-env and takes no literal --token value in its help', () => {
+      const program = new Command();
+      registerAuthCommands(program);
+      const login = program.commands
+        .find((c) => c.name() === 'auth')
+        ?.commands.find((c) => c.name() === 'login');
+      const flags = (login?.options ?? []).map((o) => o.long);
+      expect(flags).toContain('--token-env');
+      expect(login?.options.find((o) => o.long === '--token')?.flags).toBe('-t, --token <source>');
+    });
+
     // The token is read and refused before the region prompt and the server resolution run, so a bad token leaves no prompt and no rewritten server behind it.
-    for (const [label, argv, stdin] of [
-      ['an empty stdin for --token -', ['--token', '-'], '\n'],
-      ['a whitespace-only --token', ['--token', '   '], undefined],
-      ['an empty --token', ['--token', ''], undefined],
+    for (const [label, argv, stdin, reason] of [
+      ['an empty stdin for --token -', ['--token', '-'], '\n', 'emptyToken'],
+      ['a whitespace-only --token', ['--token', '   '], undefined, 'tokenOnArgv'],
+      ['an empty --token', ['--token', ''], undefined, 'tokenOnArgv'],
+      ['a literal --token', ['--token', 'rdt_literal'], undefined, 'tokenOnArgv'],
+      ['--org with --token -', ['--token', '-', '--org', 'org-1'], 'rdt_x', 'tokenAndOrg'],
+      [
+        '--org with --token-env',
+        ['--token-env', 'LOGIN_TEST_TOKEN', '--org', 'org-1'],
+        undefined,
+        'tokenAndOrg',
+      ],
     ] as const) {
       it(`login refuses ${label} before the region prompt or the server sync`, async () => {
         mockReadAccountPointer.mockReturnValue({} as { accountServer: string });
         if (stdin !== undefined) mockReadStdinValue.mockResolvedValue(stdin);
         const program = new Command();
         program.exitOverride();
-        registerSubscriptionCommands(program);
+        registerAuthCommands(program);
 
-        await program.parseAsync(['subscription', 'login', ...argv], { from: 'user' });
+        await program.parseAsync(['auth', 'login', ...argv], { from: 'user' });
 
         expect(mockHandleError).toHaveBeenCalledTimes(1);
-        expect(String(mockHandleError.mock.calls[0][0])).toContain(
-          'commands.subscription.login.emptyToken'
-        );
+        expect(String(mockHandleError.mock.calls[0][0])).toContain(`commands.auth.login.${reason}`);
         expect(mockDiscoverRegions).not.toHaveBeenCalled();
         expect(mockPromptRegionSelection).not.toHaveBeenCalled();
         expect(mockGetSubscriptionServerUrl).not.toHaveBeenCalled();

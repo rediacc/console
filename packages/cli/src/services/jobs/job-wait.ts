@@ -12,18 +12,23 @@
 
 import { isTerminalState, JobLogCursor, type JobStatus } from '../executor/job-client.js';
 import type { RenetEvent } from '../executor/types.js';
+import { createStepObservationCollector } from './observed-log.js';
 import {
-  createStepObservationCollector,
   emptyStepReport,
-  liveStepRunnerDeps,
   type ObservedJob,
   outstandingSteps,
   runTicketSteps,
   type StepRunnerDeps,
   type StepRunReport,
 } from './run-job.js';
+import { liveStepRunnerDeps } from './run-job-live.js';
 import { dueSteps, getStepDefinition } from './steps.js';
-import { isTerminalTicketState, type Ticket, type TicketStore } from './ticket-store.js';
+import {
+  followedByProxy,
+  isTerminalTicketState,
+  type Ticket,
+  type TicketStore,
+} from './ticket-store.js';
 
 /** Opaque to this module: whatever `withConnection` hands to follow and readStatus. */
 type WaitConnection = unknown;
@@ -67,6 +72,7 @@ export type WaitOutcome =
   | { kind: 'timeout' }
   | { kind: 'interrupted' }
   | { kind: 'unresolved' }
+  | { kind: 'never-started' }
   | { kind: 'proxy-unsupported' };
 
 export interface WaitOptions {
@@ -74,6 +80,8 @@ export interface WaitOptions {
   onEvent: (event: RenetEvent, line?: number) => void;
   /** Aborts the wait without touching the job (Ctrl-C). */
   signal?: AbortSignal;
+  /** The command that planned the steps was given again: they run as they do for it, and not as for a passer-by. */
+  own?: boolean;
 }
 
 /** The job's exit code: renet's own, else mirrored from the terminal state. */
@@ -87,9 +95,14 @@ async function ensureJobId(
   store: TicketStore,
   ticket: Ticket,
   deps: JobWaitDeps
-): Promise<Ticket | undefined> {
+): Promise<Ticket | 'never-started' | undefined> {
   if (ticket.jobId) return ticket;
   const resolved = await deps.resolveStarting?.(ticket);
+  if (resolved === null) {
+    // renet answered that no job carries this request id: the start never made one.
+    store.append('expired', ticket.requestId, { reason: 'never-started' });
+    return 'never-started';
+  }
   if (!resolved) return undefined;
   store.append('started', ticket.requestId, { jobId: resolved });
   return { ...ticket, jobId: resolved };
@@ -126,16 +139,17 @@ export async function waitForJob(
   options: WaitOptions
 ): Promise<WaitOutcome> {
   const current = await ensureJobId(store, ticket, deps);
+  if (current === 'never-started') return { kind: 'never-started' };
   if (!current?.jobId) return { kind: 'unresolved' };
   const jobId = current.jobId;
 
   // Already known finished: nothing to follow; run what it owes and acknowledge.
   if (isTerminalTicketState(current.state)) {
     const status = { state: current.state as JobStatus['state'], exit_code: current.exitCode };
-    const steps = await settleSteps(store, current, { state: current.state }, deps);
+    const steps = await settleSteps(store, current, { state: current.state }, deps, options.own);
     return { kind: 'finished', status, exitCode: exitCodeFor(status), steps };
   }
-  if (current.via?.kind === 'proxy' && !deps.followProxy) return { kind: 'proxy-unsupported' };
+  if (followedByProxy(current) && !deps.followProxy) return { kind: 'proxy-unsupported' };
 
   const seen = createStepObservationCollector();
   const onEvent: WaitOptions['onEvent'] = (event, line) => {
@@ -143,7 +157,7 @@ export async function waitForJob(
     options.onEvent(event, line);
   };
   const { result: status, timedOut } = await withWaitSignal(options, (signal) =>
-    current.via?.kind === 'proxy'
+    followedByProxy(current)
       ? (deps.followProxy as NonNullable<JobWaitDeps['followProxy']>)(current, signal)
       : followOverSsh(store, current, jobId, deps, onEvent, signal)
   );
@@ -152,7 +166,7 @@ export async function waitForJob(
     return timedOut ? { kind: 'timeout' } : { kind: 'interrupted' };
   }
 
-  return finishWait(store, current, status, seen, deps);
+  return finishWait(store, current, status, seen, deps, options.own);
 }
 
 /** Record the terminal state, run the steps it makes due, and build the outcome. */
@@ -161,7 +175,8 @@ async function finishWait(
   current: Ticket,
   status: JobStatus,
   seen: ReturnType<typeof createStepObservationCollector>,
-  deps: JobWaitDeps
+  deps: JobWaitDeps,
+  own?: boolean
 ): Promise<WaitOutcome> {
   const exitCode = exitCodeFor(status);
   store.append('finished', current.requestId, {
@@ -170,7 +185,7 @@ async function finishWait(
     finishedAt: status.finished_at,
   });
   // A follow that resumed past line 0 missed the earlier events, so its markers are unknown: a marker step then falls back to the terminal state (stepIsDue).
-  const sawWholeStream = current.via?.kind !== 'proxy' && current.lastSeenLine === 0;
+  const sawWholeStream = !followedByProxy(current) && current.lastSeenLine === 0;
   const steps = await settleSteps(
     store,
     { ...current, state: status.state },
@@ -181,7 +196,8 @@ async function finishWait(
       ...(sawWholeStream ? { markers: seen.markers } : {}),
       output: seen.output || undefined,
     },
-    deps
+    deps,
+    own
   );
   return { kind: 'finished', status, exitCode, steps };
 }
@@ -191,7 +207,8 @@ async function settleSteps(
   store: TicketStore,
   ticket: Ticket,
   job: ObservedJob,
-  deps: JobWaitDeps
+  deps: JobWaitDeps,
+  own?: boolean
 ): Promise<StepRunReport> {
   let report = emptyStepReport();
   const latest = store.find(ticket.requestId) ?? ticket;
@@ -199,7 +216,13 @@ async function settleSteps(
   const due = dueSteps(owed, job.state, job.markers);
   if (due.length > 0) {
     const stepDeps = deps.steps ?? (await liveStepRunnerDeps(store));
-    report = await runTicketSteps(store, owed, await withReplayedOutput(owed, job, deps), stepDeps);
+    report = await runTicketSteps(
+      store,
+      owed,
+      await withReplayedOutput(owed, job, deps),
+      stepDeps,
+      { own }
+    );
   }
   if (outstandingSteps(report).length === 0) store.append('acknowledged', ticket.requestId);
   return report;

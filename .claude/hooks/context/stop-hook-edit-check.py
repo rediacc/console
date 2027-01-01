@@ -22,6 +22,7 @@ The directory checked is the EDITED FILE'S OWN, not this checkout's, and so is t
 IT WARNS AND NEVER BLOCKS. Every path exits 0. A finding is returned as `hookSpecificOutput.additionalContext`, which reaches the writer in the same turn; a clean file produces no output at all, because a notice attached to every clean edit is noise within a minute. A check that cannot run (no ruff on PATH, a timeout) says so in the warning rather than passing silently.
 """
 
+import ast
 import importlib.util
 import json
 import os
@@ -200,9 +201,41 @@ def ruff_findings(path):
     return lines or [(proc.stdout + proc.stderr).strip() or "ruff exited %d" % proc.returncode]
 
 
-def smoke_findings(target):
-    """What the import smoke test of the edited file's hook directory reported."""
+def imports_name(source, name):
+    """Whether the python text `source` imports something called `name`."""
+    return any(
+        name in (part for alias in node.names for part in alias.name.split("."))
+        or name in (getattr(node, "module", None) or "").split(".")
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+    )
+
+
+def suite_helper_dir(path):
+    """The directory to put on `sys.path` for an edited helper of the guard suites, else None.
+
+    The suites (`guards/test-*.py`) run by path, so their own directory is on the path, and a helper only they use may `import _hookpath`. A helper is one when its name starts with `_`, it imports `_hookpath`, and no guard beside it imports it: the dispatcher has no such directory on its path, so a helper a guard imports is judged without it.
+    """
+    if not path.name.startswith("_") or path.name.startswith("__"):
+        return None
+    try:
+        if not imports_name(path.read_text(encoding="utf-8"), "_hookpath"):
+            return None
+        for guard in (*path.parent.glob("block_*.py"), *path.parent.glob("warn_*.py")):
+            source = guard.read_text(encoding="utf-8")
+            if path.stem in source and imports_name(source, path.stem):
+                return None
+    except (OSError, SyntaxError, ValueError):
+        return None
+    return str(path.parent)
+
+
+def smoke_findings(target, extra=None):
+    """What the import smoke test of the edited file's hook directory reported, with `extra` on the path when given."""
     kind, base, module, entries = target
+    env = dict(os.environ)
+    if extra:
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, (extra, env.get("PYTHONPATH"))))
     try:
         proc = subprocess.run(
             [sys.executable, "-c", SMOKE, kind, str(base), module, *entries],
@@ -210,6 +243,7 @@ def smoke_findings(target):
             text=True,
             check=False,
             cwd=str(base),
+            env=env,
             stdin=subprocess.DEVNULL,
             timeout=STEP_TIMEOUT,
         )
@@ -248,7 +282,7 @@ def main():
         return 0
     path, target = found
     lint = ruff_findings(path)
-    smoke = smoke_findings(target)
+    smoke = smoke_findings(target, suite_helper_dir(path.resolve()))
     if not lint and not smoke:
         return 0
     json.dump(

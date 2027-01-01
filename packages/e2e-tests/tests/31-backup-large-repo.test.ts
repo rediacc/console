@@ -5,11 +5,11 @@ import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import {
   accountPrereqs,
-  bothChannels,
   type CliEnvelope,
   DS,
   engineVerbPresent,
   ensureDatastore,
+  failureText,
   loginCli,
   M1,
   type ProvisionedRepo,
@@ -30,6 +30,7 @@ import {
   seedFileLimitMs,
   seedFileViolation,
 } from '../src/utils/backup/largeRepoBudget';
+import { teardownRepos } from '../src/utils/backup/repoTeardown';
 import {
   dockerSkipDetail,
   LOCAL_STORE_CONTAINER,
@@ -105,7 +106,7 @@ const verdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (one worker VM)',
       satisfied: workers.length >= 1,
-      how: 'bring the fleet up with a 100 GB worker disk: `VM_DSK=100 ./rdc.sh ops up --basic`',
+      how: 'bring the fleet up with a 100 GB worker disk: `VM_DSK=100 ./rdc.sh --config dev ops up --basic`',
     },
     {
       name: `the local renet registers \`${chunkVerbs().run}\``,
@@ -242,7 +243,7 @@ test.describe
 
       test.afterAll(async () => {
         await restoreLedger(cli, subscriptionId);
-        await cli.run(['repo', 'delete', REPO_NAME, '-y']).catch(() => undefined);
+        await teardownRepos({ cli, workers: [{ label: M1, runner: w1 }] });
       });
 
       test('1. preflight: the account quota and the worker disk admit the seed', async () => {
@@ -256,7 +257,7 @@ test.describe
         const freeGib = Number.parseInt(df.stdout.trim(), 10);
         expect(
           freeGib,
-          `the worker shows ${df.stdout.trim() || 'no'} GiB free under ${DS}; the seed needs ${FREE_GIB_NEEDED}. Start the fleet with VM_DSK=100: ${bothChannels(df).slice(-300)}`
+          `the worker shows ${df.stdout.trim() || 'no'} GiB free under ${DS}; the seed needs ${FREE_GIB_NEEDED}. Start the fleet with VM_DSK=100: ${failureText(df, 300)}`
         ).toBeGreaterThanOrEqual(FREE_GIB_NEEDED);
 
         // The backup store's own disk: a full one fails the seed's chunk PUTs only after minutes of retries.

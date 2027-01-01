@@ -10,22 +10,22 @@ tags:
 subcategory: resilience
 order: 6
 language: es
-sourceHash: "8817b7a0a9304cd0"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
 > **Cuando se apagan las luces, su negocio permanece encendido.**
 
-**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Como startup, estos escenarios representan aplicaciones potenciales en lugar de estudios de casos completos.
+**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Rediacc es una startup, y estos escenarios son aplicaciones potenciales, no estudios de casos completos.
 
-**Escenario de crisis:** Un apagón masivo afectó a España y Portugal el 28 de abril de 2025, provocado por una línea de transmisión dañada en Francia. El corte de energía derribó la infraestructura de TI crítica, lo que provocó que los principales bancos y empresas de tecnología perdieran el acceso a sus sistemas.
+**Escenario de crisis:** Un apagón masivo afectó a España y Portugal el 28 de abril de 2025, tras una subida rápida de la tensión en la red española. El corte de energía derribó la infraestructura de TI crítica, lo que provocó que los principales bancos y empresas de tecnología perdieran el acceso a sus sistemas.
 
 ## El problema
 
 La red eléctrica ibérica se enfrentó a una cascada de fallos catastróficos:
 
-* Un **incendio en el suroeste de Francia** dañó una línea de transmisión crítica 
-* Los daños provocados por la **desconexión repentina** de las interconexiones transfronterizas 
+* La **tensión de la red subió** rápidamente y sin control
+* Las centrales eléctricas, la mayoría en España, **se desconectaron una tras otra**
 * España y Portugal quedaron **aislados eléctricamente** de la red europea
 
 **Impacto en las empresas:** 
@@ -41,24 +41,24 @@ La red eléctrica ibérica se enfrentó a una cascada de fallos catastróficos:
 ## Impacto de la crisis
 
 La interrupción del servicio de TI provocó: 
-* **Colapso del sistema financiero** con retrasos en las transacciones estimados en 4.500 millones de euros 
-* Los datos comerciales críticos se vuelven inaccesibles durante más de 14 horas 
+* **Las transacciones financieras se retrasaron** en todo el país
+* Los datos críticos de las empresas quedaron inaccesibles durante horas
 * Las principales plataformas de comercio electrónico experimentan un cierre total 
 * Los sistemas de servicio al cliente fallan en múltiples industrias
 
 ## Solución Rediacc
 
-Un importante grupo bancario español que implementó la solución de replicación transcontinental de Rediacc mantuvo operaciones durante toda la crisis:
+Así podría prepararse un banco con una segunda sede en otro continente:
 
 ![Banking Continuity During Blackout](/img/blackout-continuity.svg)
 
 ### 1. **Duplicación de datos intercontinental** 
-* Las bases de datos bancarias centrales y los sistemas de transacciones se **replicarían continuamente** en centros de datos en los Estados Unidos 
-* Los datos de los clientes y los registros de transacciones se mantendrían sincronizados dentro del retraso de replicación que permitan su enlace y su volumen de datos
+* Las copias de las bases de datos bancarias centrales van a centros de datos de Estados Unidos **según un calendario**
+* Cada copia es tan antigua como su última ejecución. Los cambios posteriores no están en ella
 
 ### 2. **Transición operativa perfecta** 
-* Si los servidores españoles se quedaran sin energía, el tráfico se **redireccionaría automáticamente** a los sistemas con sede en EE. UU. 
-* Los clientes notarían solo una breve interrupción mientras se completa la redirección, en lugar de una caída tan larga como el propio apagón de la red
+* Cuando los servidores españoles se quedan sin luz, el equipo **inicia las copias** en los servidores de EE. UU. y apunta el dominio a ellos
+* Los clientes ven una interrupción hasta que las copias funcionan y el dominio ha cambiado
 
 ### 3. **Continuación del servicio remoto** 
 * Los centros de llamadas en países no afectados podrían acceder a los sistemas replicados y seguir atendiendo a los clientes 
@@ -67,11 +67,11 @@ Un importante grupo bancario español que implementó la solución de replicaci�
 ## Resultado potencial
 
 **Continuidad del negocio:** 
-* Los competidores estuvieron sin servicio más de 14 horas. Un banco con esta arquitectura seguiría operando durante toda esa ventana
+* Un banco con una copia en otra región puede volver a atender a sus clientes mientras sigue el apagón local
 
 **Continuidad del servicio:** 
 * Podría seguir procesando transacciones mientras las instituciones sin una segunda región no podrían hacerlo
 
 **Protección financiera:** 
 * Se evitarían las pérdidas por fallos de transacciones que se acumulan por cada hora que un sistema de pagos está caído 
-* No se perderían ni corromperían datos, por lo que no haría falta ninguna operación de recuperación
+* Los cambios posteriores a la última copia permanecen en los servidores españoles hasta que vuelve la luz

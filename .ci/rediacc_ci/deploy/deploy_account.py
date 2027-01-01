@@ -5,7 +5,7 @@ Deploys ONE region of the account Worker to Cloudflare: apply the D1 migrations
 for that region's database, then `wrangler deploy` against that region's config.
 The region selects a wrangler config file by NAME (`wrangler.<region>.toml`: one shared Worker set per region, so there is no target to pick), and everything else the deploy needs -- the D1 database, the R2 bucket, the routes -- lives inside that file rather than in this script.
 
-NOTHING HERE REACHES CLOUDFLARE IN A TEST. `npx` (and `npm`, on the install branch) are the only external tools, so the differential (`.ci/rediacc_ci/tests/test_deploy_deploy_account.py`) puts RECORDING FAKES for both on a scratch PATH and points both sides at a fixture repo root. `.ci/shadow/w7p5a-status.json` records this path as blocked only for the "one real run" clause and
+NOTHING HERE REACHES CLOUDFLARE IN A TEST. `npx` (and `npm`, on the install branch) are the only external tools, so the differential (`.ci/rediacc_ci/tests/test_deploy_deploy_account.py`) puts RECORDING FAKES for both on a scratch PATH and points both sides at a fixture repo root. the ledger (deleted in commit:936280cd35) records this path as blocked only for the "one real run" clause and
 says in as many words that the mocked parity ledger is a separate, achievable piece of work. This is that piece.
 
 THE DATABASE NAME IS READ WITH grep/head/sed, NOT WITH A TOML PARSER, and that is a reproduction rather than a preference. The twin's line 50 is
@@ -45,14 +45,17 @@ A STUB BOOTSTRAP (`--stub`), because account binds proxy and proxy binds account
 
 TWO MORE DIVERGENCES, ON PURPOSE: THE PORTAL CHECKS (2026-10-28, stable served a keyless portal while its Worker enforced captcha). Before any write, the dist on disk must carry the bound TURNSTILE_SITE_KEY (`portal_sitekey_refusal`). After `wrangler deploy`, the host of the config's route must SERVE a portal that renders the captcha its Worker enforces (`portal_smoke`, `rediacc_ci.ops.portal_captcha`), retried briefly for propagation; a red names the rebuild command and the rollback, and exits 1. A config with no route skips the smoke silently, which keeps the twin differential's fixture runs byte-identical.
 
+AND NO DEPLOY ACROSS A BACKUP MAINTENANCE RUN (`maintenance_window`): between the migrations and the new Worker the old one runs on the new schema, and the hourly run mails about whatever failed in between. A config that schedules no such run, as every fixture of the differential, is let through silently.
+
 `:?` IS AN UNSET-OR-EMPTY TEST, so `--region=` refuses exactly as an absent
 `--region` does. Driven; a port testing only for presence would resolve `wrangler..toml` and report it missing instead.
 
-K=5 LEDGER: `.ci/shadow/w7p6-deploy-account.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import re
@@ -67,8 +70,23 @@ import typing
 from rediacc_ci import log
 from rediacc_ci.core import common
 from rediacc_ci.core import wrangler as wrangler_cmd
-from rediacc_ci.deploy import console_executor, deploy_proxy
-from rediacc_ci.ops import portal_captcha, queues_audit, service_bindings_audit
+from rediacc_ci.deploy import (
+    console_executor,
+    deploy_proxy,
+    deploy_record,
+    maintenance_window,
+    migration_guard,
+)
+from rediacc_ci.dev import git_bounded
+from rediacc_ci.enterprise import configs
+from rediacc_ci.ops import (
+    backup_d1,
+    export_seal,
+    portal_captcha,
+    queues_audit,
+    service_bindings_audit,
+)
+from rediacc_ci.release import legal_notice
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
 SELF = "rediacc_ci.deploy.deploy_account"
@@ -81,6 +99,8 @@ MISSING_REGION = "ARG_REGION: --region is required (eu, us, asia)"
 
 # `$REPO_ROOT/workers/account` (:20), relative to the repo root `common.sh`'s own location resolves to. NOT cwd: the twin can be invoked from anywhere.
 WORKER_SUBDIR = ("workers", "account")
+# The repository whose commit a company Worker is built from: its `main` is served code of the private/account submodule, so the recorded build commit is that submodule's HEAD.
+BUILD_SOURCE_SUBDIR = ("private", "account")
 
 # The sed program at :50, byte for byte. A BRE, and both `.*` are GREEDY, which is what `THE_LAST_QUOTE_WINS` below is about.
 SED_PROGRAM = r's/.*= *"\(.*\)"/\1/'
@@ -354,9 +374,180 @@ def migrations_argv(db_name: str, config: str) -> list[str]:
     ]
 
 
-def deploy_argv(config: str) -> list[str]:
-    """`npx wrangler deploy --config "$CONFIG"` (:64)."""
-    return [*wrangler_cmd.ARGV, "deploy", "--config", config]
+def migration_refused(
+    worker_dir: pathlib.Path,
+    config: str,
+    db_name: str,
+    env: typing.Mapping[str, str],
+    shown: typing.Callable[[str], str],
+    *,
+    bench: bool = False,
+    dry_run: bool = False,
+) -> bool:
+    """True when `migration_guard` refuses: a PENDING migration whose `-- requires:` box is still open (PLAN destructive-migration guard, operator ruling ASKED:2026-12-03T11:05Z). NOT PART OF THE TWIN, and silent when no migration names an unticked box, so such a run is byte-identical to the twin's. Without Cloudflare credentials (a dry run) the applied set is unknown, which refuses.
+
+    A bench company (`--company-bench`, never production) is judged like `deploy_bench`: the guard only warns, because bench data is disposable, and a warned run takes a D1 time-travel bookmark of the database before any migration and prints the restore command; no bookmark refuses. Leniency needs credentials, so a dry run without them stays strict."""
+    try:
+        directory, table = migration_guard.d1_block(worker_dir / config)
+    except migration_guard.AppliedUnknownError as exc:
+        log.error(shown("migration guard: %s; no migration was applied" % exc))
+        return True
+
+    def applied() -> set[str]:
+        if not _has_credentials(env):
+            raise migration_guard.AppliedUnknownError("no Cloudflare credentials")
+        argv = migration_guard.applied_argv(wrangler_cmd.ARGV, db_name, config, table)
+        return migration_guard.read_applied(argv, worker_dir)
+
+    verdict = migration_guard.judge(
+        common.repo_root(),
+        directory,
+        applied,
+        target=shown(db_name),
+        bench=bench and _has_credentials(env),
+    )
+    for line in verdict.lines:
+        if line.startswith("x "):
+            log.error(shown(line[2:]))
+        else:
+            print(shown(line), flush=True)
+    if verdict.refuse:
+        return True
+    if not any(line.startswith("! ") for line in verdict.lines):
+        return False
+    if dry_run:
+        print("would take a D1 bookmark of %s before the migrations" % shown(db_name), flush=True)
+        return False
+    try:
+        bookmark = deploy_record.d1_bookmark(worker_dir, db_name, config)
+    except deploy_record.RecordError as exc:
+        log.error(shown(str(exc)))
+        return True
+    print(shown("D1 bookmark before migrations: %s" % bookmark), flush=True)
+    print(
+        "  restore: %s" % shown(deploy_record.restore_command(db_name, bookmark, config)),
+        flush=True,
+    )
+    return False
+
+
+def _report(verdict: migration_guard.Verdict, shown: typing.Callable[[str], str]) -> None:
+    for line in verdict.lines:
+        if line.startswith("x "):
+            log.error(shown(line[2:]))
+        else:
+            print(shown(line), flush=True)
+
+
+def export_refused(
+    worker_dir: pathlib.Path,
+    config: str,
+    db_name: str,
+    env: typing.Mapping[str, str],
+    shown: typing.Callable[[str], str],
+    *,
+    region: str,
+    bench: bool = False,
+    dry_run: bool = False,
+) -> bool:
+    """True when the export half of the guard refuses (PLAN-d1-recovery-readiness DR2): a pending `-- destructive-ok:` migration is admitted only after a D1 bookmark, then a sealed, uploaded export of the database taken in this run. Silent, and reads and runs nothing, when no migration in the directory is destructive. The export record is written to `deploy_record.export_record_path()` for the deploy record."""
+    try:
+        directory, table = migration_guard.d1_block(worker_dir / config)
+    except migration_guard.AppliedUnknownError:
+        return False  # `migration_refused` has already said so.
+    if not migration_guard.has_destructive(directory):
+        return False
+
+    def applied() -> set[str]:
+        if not _has_credentials(env):
+            raise migration_guard.AppliedUnknownError("no Cloudflare credentials")
+        argv = migration_guard.applied_argv(wrangler_cmd.ARGV, db_name, config, table)
+        return migration_guard.read_applied(argv, worker_dir)
+
+    try:
+        pending = migration_guard.destructive_pending(directory, applied())
+    except migration_guard.AppliedUnknownError:
+        if dry_run:
+            print(
+                "would export and seal %s if a destructive migration is pending" % shown(db_name),
+                flush=True,
+            )
+            return False
+        verdict = migration_guard.judge_export(
+            directory,
+            applied,
+            target=shown(db_name),
+            database=db_name,
+            bookmark=None,
+            record=None,
+            bench=bench,
+        )
+        _report(verdict, shown)
+        return verdict.refuse
+    if not pending:
+        return False
+    if dry_run:
+        print(
+            "would export and seal %s before the destructive migrations" % shown(db_name),
+            flush=True,
+        )
+        return False
+    root = common.repo_root()
+    if not bench and export_seal.holds_test_keys(root / export_seal.RECIPIENTS_REL):
+        log.error(
+            shown(
+                "export guard: %s holds test recipients, which only a bench target may seal to; destructive %s needs the real keys"
+                % (export_seal.RECIPIENTS_REL, ", ".join(pending))
+            )
+        )
+        return True
+    try:
+        bookmark = deploy_record.d1_bookmark(worker_dir, db_name, config)
+        rec = backup_d1.export_sealed(
+            dict(env), db_name, bookmark, root / ".backups", region=region
+        )
+    except (deploy_record.RecordError, backup_d1.ExportError, export_seal.SealError) as exc:
+        log.error(shown("export guard: no export was taken, so nothing is migrated: %s" % exc))
+        return True
+    verdict = migration_guard.judge_export(
+        directory,
+        applied,
+        target=shown(db_name),
+        database=db_name,
+        bookmark=bookmark,
+        record=rec.as_dict(),
+        bench=bench,
+    )
+    _report(verdict, shown)
+    if verdict.refuse:
+        return True
+    record_path = deploy_record.export_record_path()
+    record_path.parent.mkdir(parents=True, exist_ok=True)
+    record_path.write_text(json.dumps(rec.as_dict(), indent=2) + "\n", encoding="utf-8")
+    return False
+
+
+def deploy_argv(config: str, build: str = "") -> list[str]:
+    """`npx wrangler deploy --config "$CONFIG"` (:64). A company Worker passes the commit its code was built from, written as the deployment message `build:<sha>` so the enterprise proof can read which build a Worker runs."""
+    message = ["--message", "build:%s" % build] if build else []
+    return [*wrangler_cmd.ARGV, "deploy", "--config", config, *message]
+
+
+def build_commit(source_dir: pathlib.Path) -> str:
+    """The full commit `source_dir` (the account worker tree the build runs in) stands at, or "" when it cannot be read or `source_dir` is not the top of its own checkout (an uninitialized submodule directory sits inside the monorepo, whose HEAD is not the tree's build)."""
+    done = git_bounded.run(
+        ["git", "-C", str(source_dir), "rev-parse", "--show-toplevel", "HEAD"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
+        capture_output=True,
+        text=True,
+    )
+    lines = done.stdout.splitlines()
+    if done.returncode != 0 or len(lines) != 2:
+        return ""
+    top, sha = lines
+    if pathlib.Path(top).resolve() != pathlib.Path(source_dir).resolve():
+        return ""
+    return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else ""
 
 
 def _has_credentials(env: typing.Mapping[str, str]) -> bool:
@@ -523,6 +714,18 @@ def stub_main(
     return 0
 
 
+def notice_refused(region: str, company: object | None, *, dry_run: bool = False) -> bool:
+    """Whether the deploy would shorten the promised notice of a legal change. The shared regions only: the bench has no customers, and a company's users are told as its Order Form says. A dry run says what the real one would refuse and goes on."""
+    if company is not None or region.startswith("bench"):
+        return False
+    early = legal_notice.region_refusal(common.repo_root(), region)
+    if early and dry_run:
+        log.warn("the real deploy is refused: %s" % early)
+    elif early:
+        log.error(early)
+    return early is not None and not dry_run
+
+
 def main(argv: list[str]) -> int:
     try:
         args = common.parse_args(argv, allowed=ACCEPTED_ARGS)
@@ -543,6 +746,15 @@ def main(argv: list[str]) -> int:
     except console_executor.RefusedError as exc:
         log.error(str(exc))
         return 1
+    build = ""
+    if company is not None:
+        build = build_commit(common.repo_root().joinpath(*BUILD_SOURCE_SUBDIR))
+        # A real company deploy that cannot name its build would leave a Worker the proof can never read; a dry run and the route-less stub deploy no build.
+        if not build and not {"ARG_DRY_RUN", "ARG_STUB"} & args.keys():
+            log.error(
+                "the commit of the private/account tree cannot be read, so the deploy would not record its build"
+            )
+            return 1
     if company is not None and company.account_config is not None:
         worker_dir = company.account_config.parent
         config = company.account_config.name
@@ -556,12 +768,27 @@ def main(argv: list[str]) -> int:
         def shown(text: str) -> str:
             return text
 
+    # A bench company's guard warns instead of refusing (`migration_refused`); a production company and the shared regional Worker stay strict.
+    bench = company is not None and company.bench
     if not (worker_dir / config).is_file():
         log.error("Wrangler config not found: %s/%s" % (shown(str(worker_dir)), shown(config)))
         return 1
 
     if "ARG_STUB" in args:
         return stub_main(worker_dir, config, dry_run="ARG_DRY_RUN" in args, shown=shown)
+
+    # The stub carries no binding, so it needs none; every other deploy of a company, a dry run too, binds what its config says.
+    if company is not None and company.account_config is not None:
+        reasons = configs.account_file_refusals(
+            company.account_config,
+            company.region,
+            bench=company.bench,
+            company_id=company.company_id,
+        )
+        if reasons:
+            for reason in reasons:
+                log.error("company %s: nothing was deployed: %s" % (company.company_id, reason))
+            return 1
 
     if "ARG_DRY_RUN" in args:
         # Stops before npm install, the services audit, migrations and the deploy: nothing is written to Cloudflare. With credentials set, the queue check below lists the account's queues over the API (read-only).
@@ -571,6 +798,21 @@ def main(argv: list[str]) -> int:
             log.error("Could not read database_name from %s" % shown(config))
             return 1
         log.step("DRY RUN: %s; no command is run" % label)
+        notice_refused(region, company, dry_run=True)
+        if migration_refused(
+            worker_dir, config, db_preview, os.environ, shown, bench=bench, dry_run=True
+        ):
+            return 1
+        export_refused(
+            worker_dir,
+            config,
+            db_preview,
+            os.environ,
+            shown,
+            region=region if company is None else company.region,
+            bench=bench,
+            dry_run=True,
+        )
         try:
             bound = queues_audit.config_queues(worker_dir / config)
         except queues_audit.QueueAuditError as exc:
@@ -593,7 +835,7 @@ def main(argv: list[str]) -> int:
                 print("would create queue: %s" % shown(name), flush=True)
         print("would run: %s" % shown(" ".join(migrations_argv(db_preview, config))), flush=True)
         print(
-            "would run: %s" % " ".join([shown(part) for part in deploy_argv(config)]),
+            "would run: %s" % " ".join([shown(part) for part in deploy_argv(config, build)]),
             flush=True,
         )
         return 0
@@ -631,6 +873,24 @@ def main(argv: list[str]) -> int:
     except ServiceBindingError as exc:
         log.error(shown(str(exc)))
         return 1
+    if notice_refused(region, company):
+        return 1
+    if maintenance_window.refused(common.repo_root(), worker_dir / config, os.environ):
+        return 1
+    # After the read-only services audit (which names an unparseable config first) and before the queue check's first write.
+    if migration_refused(worker_dir, config, db_name, os.environ, shown, bench=bench):
+        return 1
+    deploy_record.export_record_path().unlink(missing_ok=True)
+    if export_refused(
+        worker_dir,
+        config,
+        db_name,
+        os.environ,
+        shown,
+        region=region if company is None else company.region,
+        bench=bench,
+    ):
+        return 1
     try:
         for name in check_queues(worker_dir / config, os.environ):
             log.info("Created queue %s" % shown(name))
@@ -643,7 +903,7 @@ def main(argv: list[str]) -> int:
         return status  # `set -e`
     log.info("Migrations applied to %s" % shown(db_name))
 
-    status = _run(deploy_argv(config))
+    status = _run(deploy_argv(config, build))
     if status != 0:
         return status  # `set -e`
     log.info("Account worker deployed: %s" % (region if company is None else label))

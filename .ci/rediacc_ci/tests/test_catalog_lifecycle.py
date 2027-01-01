@@ -456,7 +456,7 @@ def test_refuses_to_start_without_a_licensed_repo_session(
     assert time.monotonic() - started < 5
     assert "Refusing to start" in err
     assert "REDIACC_NETWORK_ID" in err
-    assert "rdc term <repo>" in err
+    assert "rdc term connect <repo>" in err
     assert not (env / "test-results.json").exists()
     assert _docker_log(env) == []
 

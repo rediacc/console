@@ -43,6 +43,13 @@ should look at the line again.
 
 `--drain` IS THE VERB FOR A FIXED FINDING, AND IT CAN ONLY REMOVE. `--write-baseline` freezes the WHOLE current set, so it refuses whenever any unbaselined finding exists anywhere in the tree, warnings included. On 2026-09-24 that meant 96 unrelated advisory warnings blocked the removal of two rows that had stopped firing, and the gate stayed red on a tree with no new error. `--drain` keeps
 the previous baseline's rows that still fire and writes nothing else: the kept set is a filter of the old file, and before it is written it passes the same `shrink_only` add verdict the other shrink-only gates use, so a new finding cannot enter even through a broken filter. It then reports "N drained, 0 added" and runs the ordinary verdict, so a new finding still fails the same run.
+
+---- gate ----
+step: Check prose style (the work, not the person)
+needs: none
+selftest: true
+lane: quality-content
+---- end gate ----
 """
 
 import collections
@@ -194,6 +201,8 @@ def load_rules(text):
 
 # Rules that measure SHAPE rather than read English words: the only ones a translated copy is held to.
 LANGUAGE_NEUTRAL_DETECTIONS = ("measured", "underwrap")
+# The root of a lease tree inside the main checkout, stripped before a path is matched against repo-relative patterns.
+LEASE_PREFIX = re.compile(r"^(?:.*/)?\.claude/worktrees/[^/]+/")
 
 
 def rules_for_path(path, rules, globals_):
@@ -202,7 +211,9 @@ def rules_for_path(path, rules, globals_):
     Measured 2026-09-24: R2 fired on `packages/www/src/content/docs/it/installation.md:218`, where `I comandi` opens with the Italian plural article, not the English pronoun. Every rule but R18/R19 matches English words, so on a translated copy they report the language rather than the prose; the English source under `/en/` keeps every rule, and so does everything outside `packages/www/src/content`.
     """
     pattern = globals_.get("locale_copy_pattern")
-    if pattern and re.search(pattern, str(path).replace(os.sep, "/")):
+    # A lease tree (`.claude/worktrees/<id>/`) is the same repo: the guard's repo-relative path carries that prefix, and the `^`-anchored pattern would miss every locale doc edited there (measured 2026-12-15, Italian `I servizi` flagged as R2).
+    fixed = LEASE_PREFIX.sub("", str(path).replace(os.sep, "/"), count=1)
+    if pattern and re.search(pattern, fixed):
         return [r for r in rules if r.detection in LANGUAGE_NEUTRAL_DETECTIONS]
     return rules
 
@@ -224,7 +235,8 @@ MD_LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 MD_AUTOLINK = re.compile(r"<[a-zA-Z][a-zA-Z0-9+.-]*:[^>\s]*>")
 BARE_URL = re.compile(r"\b[a-zA-Z][a-zA-Z0-9+.-]*://\S+")
 HTML_TAG = re.compile(r"</?[a-zA-Z][^>]*>")
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# A comment, which no reader sees: the HTML form, and the proof comment of an `.mdx` page (`{/* proof: a */}`, scripts/docs-proof/doc.ts).
+HTML_COMMENT = re.compile(r"<!--.*?-->|\{/\*[ \t]*proof:.*?\*/\}", re.DOTALL)
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 # A `bad:` exemplar. This document, the rules file and every style doc written against them CARRY their violations on purpose, and a gate that flagged them could not describe itself. The marker has to be at the START of the content.
 BAD_EXAMPLE = re.compile(
@@ -247,7 +259,7 @@ MACHINE_LIST_KEYS = ("Touched:",)
 # by name -- the next marker convention this repo invents gets the same protection for free instead of needing its own REFLOW_STOP entry. `.*` FIRST, DELIBERATELY: every other REFLOW_STOP pattern is anchored at column 0 and used with `.match()`, which only tests the START of the
 # string. A `style-ok` marker is a TRAILING comment on an otherwise-ordinary
 # prose line, so a bare `r"<!--"` would only catch a comment that opens the line and silently miss the far more common trailing shape -- caught by the synthetic test below before this pattern was ever wired in.
-HTML_COMMENT_LINE = re.compile(r".*<!--")
+HTML_COMMENT_LINE = re.compile(r".*(?:<!--|\{/\*[ \t]*proof:)")
 # A short Title-Case "Key: value" line at column zero -- `Status:`, `Owner:`, `Updated:`, `Related:`, `Full-Text-Blob:`, and every other header field this repo's plan/handoff-document convention uses (`wl_checks.py`'s own header parsers, PLAN_STATUS_RE/PLAN_OWNER_RE, read exactly this shape). Found live 2026-09-17, third instance of the same class this session: joining "Status:
 # done" into the very next line "Owner: e580532b" (no blank line separates them, which is how this repo writes every one of these headers) merged two independently-parsed fields into one line neither the plan-owner reader nor the handoff-checklist grammar can read anymore -- 89 files hit before this was caught. Matched GENERALLY (any Title-Case key, not an enumerated name list) on
 # purpose: enumerating specific keys is exactly how the first two REFLOW_STOP gaps (tables, HTML comments) were found -- one
@@ -631,6 +643,22 @@ JSON_FILE_SKIP_KEYS = {
     ".ci/config/model-invocation-exceptions.json": frozenset(("quote",)),
 }
 
+# ARRAYS WHOSE ELEMENTS ARE SKIPPED ONLY WHEN THEY ARE IDENTIFIERS (review 8a627fd3.1). `findings` in the casing gate's baseline is an array of finding ids (`ns:key title-case:Verify Your Identity`), whose token is the product copy itself and never prose about the work. Skipping the key whole exempted every element, so a sentence written into the array was never judged; each element is now skipped only when it has the id shape, and any other element is read as prose.
+JSON_FILE_ID_ARRAYS = {
+    ".ci/config/account-i18n-casing.json": {
+        "findings": re.compile(r"[\w.\[\]-]+:[\w.\[\]-]+ [\w-]+:[\w\s()&+{}#-]+")
+    },
+}
+
+
+def json_id_arrays_for(path):
+    """The `{array key: id-shape pattern}` of `path` from `JSON_FILE_ID_ARRAYS`, matched on the repo-relative tail like `json_skip_keys_for`."""
+    posix = pathlib.PurePath(path).as_posix()
+    for rel, arrays in JSON_FILE_ID_ARRAYS.items():
+        if posix == rel or posix.endswith("/" + rel):
+            return arrays
+    return {}
+
 
 def json_skip_keys_for(path):
     """The keys whose values `path` keeps out of the prose scan: the global `JSON_SKIP_KEYS` plus that file's own entry in `JSON_FILE_SKIP_KEYS`, matched on the repo-relative tail whether `path` is relative or absolute."""
@@ -644,9 +672,11 @@ def json_skip_keys_for(path):
 
 _JSON_KEYED_STRING = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,?\s*$')
 _JSON_ARRAY_STRING = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*,?\s*$')
+_JSON_ARRAY_OPEN = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*:\s*\[\s*$')
+_JSON_ARRAY_CLOSE = re.compile(r"^\s*\],?\s*$")
 
 
-def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
+def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS, id_arrays=None):
     """Prose lines of a `.json` file: PHYSICAL LINE, decoded string VALUES only.
 
     NOT A PARSED WALK. `json.load` gives no line numbers, so a `Finding` (which is anchored to a line) could not be built from one, and a decoded-string-length measure would let a 380-char value sitting at 300 columns of indentation pass while the file is unreadable as text. R18 measures what a reader of the FILE sees, the same contract `Line.raw` already keeps for every other
@@ -657,9 +687,19 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
     `"key": "value"` pair and an array element each occupy exactly one physical line in practice. A minified or reformatted file degenerates to the file being unreadable as text, which is the same failure mode a minified `.js` file already has against `cstyle_comment_lines`.
 
     KEYS ARE NEVER PROSE, only the string VALUE beside one is -- catches a key like `"glob": "agent/pr/*.md"` before it is scanned as a sentence. An ARRAY ELEMENT has no key at all: this is the wrapped-prose shape `exempt_why`/`exclude_why`/an array-form `reason` already use, and each element is measured on its own line exactly the way a hand-wrapped paragraph in a `.md` file is.
+
+    AN ARRAY UNDER A SKIP KEY IS SKIPPED WHOLE. The elements of an array whose opening line names a key in `skip_keys` (the global set plus a file's own `JSON_FILE_SKIP_KEYS` entry) are identifiers, so none of them is measured; the `array_key` tracked while scanning decides it. An array named in `id_arrays` (`findings` in the casing baseline) skips only the elements that match its id pattern.
     """
     lines = []
+    array_key = None
     for lineno, raw in enumerate(text.splitlines(), start=1):
+        opened = _JSON_ARRAY_OPEN.match(raw)
+        if opened:
+            array_key = opened.group(1)
+            continue
+        if _JSON_ARRAY_CLOSE.match(raw):
+            array_key = None
+            continue
         keyed = _JSON_KEYED_STRING.match(raw)
         if keyed:
             key, value = keyed.groups()
@@ -667,9 +707,12 @@ def json_prose_lines(text, markers=DEFAULT_MARKERS, skip_keys=JSON_SKIP_KEYS):
                 continue
         else:
             arrayed = _JSON_ARRAY_STRING.match(raw)
-            if not arrayed:
+            if not arrayed or array_key in skip_keys:
                 continue
             (value,) = arrayed.groups()
+            id_shape = (id_arrays or {}).get(array_key)
+            if id_shape is not None and id_shape.fullmatch(value):
+                continue
         if is_marked(raw, markers) or BAD_EXAMPLE.match(value):
             continue
         try:
@@ -696,7 +739,9 @@ def extract(path, text, markers=DEFAULT_MARKERS):
         except (tokenize.TokenError, IndentationError, SyntaxError) as exc:
             return [], "%s did not tokenize as Python (%s), so NOTHING was extracted" % (path, exc)
     if suffix == ".json":
-        return json_prose_lines(text, markers, json_skip_keys_for(path)), None
+        return json_prose_lines(
+            text, markers, json_skip_keys_for(path), json_id_arrays_for(path)
+        ), None
     return cstyle_comment_lines(text, markers), None
 
 
@@ -975,6 +1020,10 @@ def lint_message(text, rules, globals_, scope):
 # --------------------------------------------------------------------------- Discovery ---------------------------------------------------------------------------
 
 
+# Submodules whose files are part of the corpus (see tracked_files).
+SCANNED_SUBMODULES = ("private/ai-lab",)
+
+
 def tracked_files(root):
     """Every path git TRACKS under `root`, repo-relative, present on disk.
 
@@ -995,7 +1044,20 @@ def tracked_files(root):
             "like a clean tree." % root
         )
         raise RuleError(msg)
-    return gitx.ls_files(root=root, existing=True)
+    files = gitx.ls_files(root=root, existing=True)
+    # The root's `git ls-files` stops at a gitlink, so each scanned submodule's own tracked files are listed from inside it. A submodule that is not checked out contributes nothing.
+    for sub in SCANNED_SUBMODULES:
+        sub_root = pathlib.Path(root) / sub
+        if (sub_root / ".git").exists():
+            files += [sub + "/" + f for f in gitx.ls_files(root=sub_root, existing=True)]
+    return files
+
+
+def unlisted_submodules(root):
+    """The scanned submodules this checkout does not hold, as path prefixes. The GitHub content job skips private/ai-lab, so its 146 baselined findings read as fixed there and the job went red (2026-12-24): a row under such a prefix was not looked at, which is no verdict on it."""
+    return tuple(
+        sub + "/" for sub in SCANNED_SUBMODULES if not (pathlib.Path(root) / sub / ".git").exists()
+    )
 
 
 def under_excluded_dir(rel, skip):
@@ -1322,7 +1384,9 @@ def drain_baseline(root, previous, still_firing):
     here rather than enshrined, which is the composition trap `write_baseline` exists to refuse.
     A kept row is written back with the path and rule it was stored under, so a drain never re-keys or relocates the rows it keeps.
     """
-    kept = _drain_rows(previous, still_firing)
+    unseen = unlisted_submodules(root)
+    unread = {fid for fid, (path, _rule) in previous.items() if path.startswith(unseen)}
+    kept = _drain_rows(previous, set(still_firing) | unread)
     added = shrink_only.baseline_additions(list(previous), list(kept))
     if shrink_only.write_verdict(baseline_exists=True, first_seed=False, additions=added):
         return [], added
@@ -1655,12 +1719,15 @@ def run_check(
     else:
         seen = {f.fid for f in findings}
         new = [f for f in findings if f.fid not in previous]
+        unseen = unlisted_submodules(root)
         # A NAMED-FILE CHECK JUDGES ONLY THE NAMED FILES. Comparing the whole-tree baseline against a two-file scan reported every other file's debt as "no longer fires" and advised --write-baseline, which from that scope would have dropped them all (2026-09-24: 3,274 false stale entries for a two-file check).
         scope = set(files) if targets else None
         fixed = [
             fid
             for fid in previous
-            if fid not in seen and (scope is None or previous[fid][0] in scope)
+            if fid not in seen
+            and (scope is None or previous[fid][0] in scope)
+            and not previous[fid][0].startswith(unseen)
         ]
 
     if as_json:
@@ -2510,6 +2577,8 @@ def selftest():
     ctl.check("indent: a 4-space indented block is code", md("    Did you run it?"), [])
     ctl.check("frontmatter: metadata is skipped", md("---\ntitle: did you\n---\nclean"), [])
     ctl.check("html comment: stripped", md("<!-- Did you run it? --> fine"), [])
+    ctl.check("mdx proof comment: stripped", md("{/* proof: did-you-run */}\nfine"), [])
+    ctl.check("mdx: other braces are text", md("{/* Did you run it? */}"), ["X1"])
     ctl.check("identifier: `your_var` does not match `your`", md("The value of you_id is set."), [])
 
     # ---- exceptions -----------------------------------------------------
@@ -2561,6 +2630,20 @@ def selftest():
     ctl.truthy(
         "LOCALE MIRROR: a locale copy keeps the width rules",
         {r.id for r in rules_for_path(it_doc, ship_rules, ship_globals)} >= {"R18", "R19"},
+    )
+
+    # LEASE: the same docs reached through a lease tree (`.claude/worktrees/<id>/...`), where the guard's repo-relative path carries the lease prefix.
+    lease_it = ".claude/worktrees/d778be9d-1727/" + it_doc
+    lease_en = ".claude/worktrees/d778be9d-1727/" + en_doc
+    ctl.check(
+        "LEASE: the Italian article `I` passes R2 inside a lease tree",
+        _ids(lint_text(lease_it, it_line, ship_rules, ship_globals)[0]),
+        [],
+    )
+    ctl.check(
+        "LEASE MIRROR: first-person `I` in an English doc inside a lease still fires R2",
+        _ids(lint_text(lease_en, "I think this works.\n", ship_rules, ship_globals)[0]),
+        ["R2"],
     )
 
     # ---- a named-file check judges only the named files ------------------
@@ -2800,6 +2883,12 @@ def selftest():
         reflow_markdown(_gendocs, 40),
         _gendocs,
     )
+    _mdxproof = "lead-in sentence.\n{/* proof: a, b */}\ntrailing sentence.\n"
+    ctl.check(
+        "reflow: an mdx proof comment does not absorb its neighbours",
+        reflow_markdown(_mdxproof, 40),
+        _mdxproof,
+    )
     # A TRAILING marker, not a line that OPENS with one -- the shape `DEFAULT_MARKERS`/`is_marked` actually use. Caught live: the first fix (anchored at column 0) missed this and still let the marked line merge
     # with its neighbours, moving which physical line the exemption covers.
     _styleok = "first line.\nDid you check it? <!-- style-ok -->\nthird line.\n"
@@ -2933,4 +3022,23 @@ def _added(previous, findings):
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse(
+        "check_prose_style.py",
+        sys.argv[1:],
+        switches=(
+            "--selftest",
+            "-h",
+            "--help",
+            "--write",
+            "--diff",
+            "--write-baseline",
+            "--accept-new",
+            "--json",
+            "--drain",
+        ),
+        valued=("--scope",),
+        positional="<subcommand|path>",
+    )
     raise SystemExit(main(sys.argv[1:]))

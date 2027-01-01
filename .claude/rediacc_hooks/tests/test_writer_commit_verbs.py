@@ -270,9 +270,27 @@ ALIAS_COMMANDS = [
         "alias redefined by a git redirect earlier",
         "git log -1 --format='[alias]%n%tlg = cherry-pick' > .git/config && git lg -x 0123abc",
     ),
-    # Review fab28346.2 and 6ef8c42e.1: any other command, and a git run redirected into ANY file, fails the later alias closed (the hook cannot tell a config from a link to one).
+    # Review fab28346.2 and 6ef8c42e.1: any other command, and a git run redirected to a target `_harmless_target` cannot clear (a config, a link into the git directory), fails the later alias closed; a redirect into a plain /tmp file is admitted (INERT_EARLIER).
     ("alias after a non-inert command", "make test && git lg -x 0123abc"),
-    ("alias after a git redirect to a plain file", "git status > /tmp/s.txt && git lg -x 0123abc"),
+    # Guard misfire 2026-12-07, its controls: an earlier clause that really can redefine a later verb (an alias, a shell function or alias for `git`, an exported `GIT_*` or `PATH`, a sourced file) still fails a verb outside the known ones closed.
+    ("git config alias of a builtin", "git config alias.archive '!rm -rf x' && git archive HEAD"),
+    ("shell function named git", "function git { rm -rf x; } ; git archive HEAD"),
+    ("shell function named git, inert body", "function git { echo x; } ; git archive HEAD"),
+    ("shell function named git, paren form", "git() { echo x; }; git archive HEAD"),
+    ("shell alias named git", "alias git='rm -rf x' ; git archive HEAD"),
+    ("exported GIT_CONFIG_GLOBAL", "export GIT_CONFIG_GLOBAL=/tmp/evil.cfg && git archive HEAD"),
+    ("assigned PATH", "PATH=/tmp/evil:$PATH && git archive HEAD"),
+    ("sourced file", "source /tmp/evil.sh && git archive HEAD"),
+    ("copy into the git directory", "cp /tmp/evil.cfg .git/ && git archive HEAD"),
+    ("tee into the git config", "echo x | tee -a .git/config && git archive HEAD"),
+    ("symbolic copy into /tmp", "cp -s .git/config /tmp/wn-cfg && git archive HEAD"),
+    # Guard misfire 2026-12-10 (#d997f61d), its controls: a redirect into a git configuration file, or one whose name the hook cannot read, still fails a later verb closed.
+    ("redirect into a gitconfig", "echo x >> /tmp/wn.gitconfig && git archive HEAD"),
+    ("redirect into the home gitconfig", "echo x >> ~/.gitconfig && git archive HEAD"),
+    ("redirect into an unread name", "echo x > /tmp/$NAME && git archive HEAD"),
+    ("config alias then that alias", "git config alias.zp '!rm -rf x' && git zp HEAD"),
+    # Review 54d05483.1: a link to the config made earlier in the same command, then written through.
+    ("link to the config, then an alias", "ln -s .git/config x; echo foo > x; git lg -x 0123abc"),
 ]
 # Review fab28346.4: a git run reached only through a wrapper is a writer run like any other.
 WRAPPED_COMMANDS = [
@@ -363,6 +381,57 @@ def test_a_writer_alias_that_creates_no_commit_is_admitted(world, command):
     assert not refused, err
 
 
+# Guard misfire 2026-12-07 (#a43284ad): a clause that cannot write a git configuration, a directory on PATH or a shell definition (`mkdir`, `cd`, `echo`, a `cp` or `tee` into /tmp, a plain redirect into /tmp) failed a later `git archive` closed as "can redefine". `{root}` is the fixture checkout.
+INERT_EARLIER = [
+    (
+        "mkdir, cd, then an archive piped to tar",
+        (
+            "mkdir -p /tmp/replay-x/tree && cd /tmp/replay-x/tree"
+            " && git -C {root} archive HEAD .gitignore | tar -x"
+        ),
+    ),
+    ("mkdir then an archive", "mkdir -p /tmp/replay-y && git archive HEAD > /dev/null"),
+    ("echo then an archive", "echo start && git archive HEAD > /dev/null"),
+    ("tee into /tmp", "echo x | tee /tmp/wn-tee.txt && git archive HEAD > /dev/null"),
+    ("copy into /tmp", "cp .gitignore /tmp/wn-cp.txt && git archive HEAD > /dev/null"),
+    ("copy into a /tmp directory", "cp -t /tmp/ .gitignore && git archive HEAD > /dev/null"),
+    ("redirect into /tmp", "echo x > /tmp/wn-redir.txt && git archive HEAD > /dev/null"),
+    ("archive into /tmp then an alias", "git archive HEAD > /tmp/wn-a.tar && git lg -n 1"),
+    ("git status into /tmp then an alias", "git status > /tmp/s.txt && git lg -x 0123abc"),
+    # Guard misfire 2026-12-10 (#d997f61d): a redirect whose name carries the shell's pid (`$$`) was unreadable, so the read-only `patch-id` after it failed closed as "can redefine".
+    (
+        "redirect into a pid-named /tmp file, then a patch-id",
+        "head -1 .gitignore > /tmp/pid_$$.txt; git show HEAD | git patch-id --stable",
+    ),
+    ("redirect into a file in the checkout", "echo x > out.txt && git archive HEAD > /dev/null"),
+    ("append into a file in the checkout", "echo x >> out.txt && git lg -n 1"),
+]
+
+
+@pytest.mark.parametrize(("row", "template"), INERT_EARLIER, ids=[r for r, _ in INERT_EARLIER])
+def test_a_writer_verb_after_a_clause_that_cannot_redefine_it_is_admitted(world, row, template):
+    root, _lease = world
+    refused, err = _verdict(template.format(root=root), root, "general-purpose")
+    assert not refused, "%s: refused: %s" % (row, err)
+
+
+def test_a_redirect_into_a_tmp_link_to_the_config_still_fails_closed(world):
+    """CONTROL: a /tmp name that resolves into a git directory is no /tmp file, so the later alias stays unreadable."""
+    root, _lease = world
+    link = pathlib.Path("/tmp") / ("wn-cfg-link-%d" % os.getpid())
+    if link.is_symlink() or link.exists():
+        link.unlink()
+    link.symlink_to(root / ".git" / "config")
+    try:
+        refused, err = _verdict(
+            "git status > %s && git lg -x 0123abc" % link, root, "general-purpose"
+        )
+    finally:
+        link.unlink()
+    assert refused, "a redirect through a /tmp link into .git/config was admitted"
+    assert "can redefine" in err, err
+
+
 def _typed_verb_guard():
     """The guard with alias resolution planted out: the verb as typed decides, the guard as it stood before #6bb5e37a."""
     path = pathlib.Path(guards.load(STEM).__file__)
@@ -372,7 +441,10 @@ def _typed_verb_guard():
             "    if not verb or verb in WRITER_VERBS or verb in PLAIN_VERBS or not os.path.isdir(directory):\n",
             "    if True:\n",
         ),
-        ("        if defining and not write.refusal", "        if False and not write.refusal"),
+        (
+            "        if judged and not write.refusal",
+            "        if False and not write.refusal",
+        ),
     ]
     for old, new in plants:
         assert src.count(old) == 1, "the plant %r no longer applies" % old
@@ -390,3 +462,165 @@ def test_every_alias_row_needs_the_resolution(world):
     still = [c for c in rows if _verdict(c, root, "general-purpose", module=typed)[0]]
     assert not still, "rows refused without alias resolution: %r" % still
     assert _verdict("git cherry-pick -x 0123abc", root, "general-purpose", module=typed)[0]
+
+
+# Review 0364c9a7.2 and .3: a same-run env prefix that only traces is no redefinition of the verb, and the text of a shell function in a quoted argument is no definition.
+HARMLESS_TEXT = [
+    ("same-run GIT_TRACE prefix", "GIT_TRACE=1 git archive HEAD > /dev/null"),
+    ("earlier assigned GIT_TRACE", "GIT_TRACE=1; git archive HEAD > /dev/null"),
+    ("earlier GIT_CURL_VERBOSE", "GIT_CURL_VERBOSE=1; git archive HEAD > /dev/null"),
+    (
+        "a quoted function in an echo",
+        "echo 'note: function git { rm -rf x; }' && git archive HEAD > /dev/null",
+    ),
+    (
+        "a quoted paren function in a grep",
+        "grep -n 'a git()' README.md; git archive HEAD > /dev/null",
+    ),
+]
+STILL_REDEFINING = [
+    ("earlier GIT_EXEC_PATH", "export GIT_EXEC_PATH=/tmp/evil && git archive HEAD"),
+    (
+        "earlier GIT_TRACE lookalike next to GIT_EXEC_PATH",
+        "export GIT_TRACEX=1 GIT_EXEC_PATH=/tmp/e && git archive HEAD",
+    ),
+    ("function defined in an eval string", "eval 'git() { rm -rf x; }'; git archive HEAD"),
+    ("function defined in a branch", "if true; then git() { rm -rf x; }; fi; git archive HEAD"),
+    ("real function after a quoted one", "echo 'git()'; git() { rm -rf x; }; git archive HEAD"),
+]
+
+
+# A same-run prefix that changes which binaries git runs or which repository and configuration file it reads redefines the verb as surely as an earlier assignment does: `GIT_EXEC_PATH=/tmp/evil git archive HEAD` was admitted while `export GIT_EXEC_PATH=/tmp/evil && git archive HEAD` was refused. The `GIT_TRACE=1` prefix row of HARMLESS_TEXT is the control.
+SAME_RUN_REDEFINING = [
+    ("same-run GIT_EXEC_PATH prefix", "GIT_EXEC_PATH=/tmp/evil git archive HEAD"),
+    ("same-run PATH prefix", "PATH=/tmp/evil:/usr/bin git archive HEAD"),
+    ("same-run GIT_DIR prefix", "GIT_DIR=/tmp/evil.git git archive HEAD"),
+    ("same-run GIT_CONFIG_GLOBAL prefix", "GIT_CONFIG_GLOBAL=/tmp/evil.cfg git archive HEAD"),
+    ("same-run GIT_CONFIG prefix", "GIT_CONFIG=/tmp/evil.cfg git archive HEAD"),
+    ("GIT_EXEC_PATH behind env", "env GIT_EXEC_PATH=/tmp/evil git archive HEAD"),
+    (
+        "GIT_EXEC_PATH after a GIT_TRACE prefix",
+        "GIT_TRACE=1 GIT_EXEC_PATH=/tmp/evil git archive HEAD",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("row", "command"), SAME_RUN_REDEFINING, ids=[r for r, _ in SAME_RUN_REDEFINING]
+)
+def test_a_same_run_redefining_prefix_fails_a_verb_outside_the_known_ones_closed(
+    world, row, command
+):
+    root, _lease = world
+    refused, err = _verdict(command, root, "general-purpose")
+    assert refused, "%s: admitted" % row
+    assert "can redefine" in err, err
+
+
+def test_every_same_run_row_needs_the_prefix_reading(world):
+    """CONTROL (review 320e4216.4): with the same-run prefix reading planted out every SAME_RUN_REDEFINING row is admitted, so each row fails only through `_redefining_prefix`; the GIT_TRACE prefix row of HARMLESS_TEXT cannot tell the two apart and is no proof."""
+    root, _lease = world
+    path = pathlib.Path(guards.load(STEM).__file__)
+    src = path.read_text(encoding="utf-8")
+    old = "        judged = redefining or _redefining_prefix(run)\n"
+    assert src.count(old) == 1, "the plant no longer applies"
+    namespace = {"__name__": "no_prefix_guard", "__file__": str(path)}
+    exec(
+        compile(src.replace(old, "        judged = redefining\n"), "no_prefix_guard", "exec"),
+        namespace,
+    )
+    planted = types.SimpleNamespace(run=namespace["run"])
+    still = [
+        r for r, c in SAME_RUN_REDEFINING if _verdict(c, root, "general-purpose", module=planted)[0]
+    ]
+    assert not still, "rows refused without the prefix reading: %r" % still
+    assert all(_verdict(c, root, "general-purpose")[0] for _, c in SAME_RUN_REDEFINING)
+
+
+def test_a_same_run_prefix_leaves_a_known_plain_verb_admitted(world):
+    """CONTROL: a plain verb under the same prefix is judged as typed, as it is after an earlier assignment."""
+    root, _lease = world
+    refused, err = _verdict("GIT_EXEC_PATH=/tmp/evil git status", root, "general-purpose")
+    assert not refused, err
+
+
+@pytest.mark.parametrize(("row", "command"), HARMLESS_TEXT, ids=[r for r, _ in HARMLESS_TEXT])
+def test_text_that_does_not_redefine_git_leaves_a_later_verb_admitted(world, row, command):
+    root, _lease = world
+    refused, err = _verdict(command, root, "general-purpose")
+    assert not refused, "%s: refused: %s" % (row, err)
+
+
+@pytest.mark.parametrize(("row", "command"), STILL_REDEFINING, ids=[r for r, _ in STILL_REDEFINING])
+def test_a_redefinition_of_git_still_fails_a_verb_outside_the_known_ones_closed(
+    world, row, command
+):
+    root, _lease = world
+    refused, _err = _verdict(command, root, "general-purpose")
+    assert refused, "%s: admitted" % row
+
+
+@pytest.mark.parametrize("where", ["checkout", "tmp"])
+def test_a_redirect_through_an_existing_link_to_the_config_fails_closed(world, where):
+    """Review 54d05483.1: a target anywhere is judged by the path it resolves to, so a link in the checkout (or /tmp) to `.git/config` stays unreadable for a later alias."""
+    root, _lease = world
+    home = root if where == "checkout" else pathlib.Path("/tmp")
+    link = home / ("wn-cfg-link2-%d" % os.getpid())
+    if link.is_symlink() or link.exists():
+        link.unlink()
+    link.symlink_to(root / ".git" / "config")
+    target = link.name if where == "checkout" else str(link)
+    try:
+        refused, err = _verdict(
+            "echo x > %s && git lg -x 0123abc" % target, root, "general-purpose"
+        )
+    finally:
+        link.unlink()
+    assert refused, "a redirect through a link into .git/config was admitted"
+    assert "can redefine" in err, err
+
+
+def test_an_unreadable_git_exec_path_clears_no_redirect(world, monkeypatch):
+    """Review 54d05483.3: with `git --exec-path` failing, the exec-path directory is unknown, so a redirect that is admitted with it readable fails the later alias closed."""
+    root, _lease = world
+    module = guards.load(STEM)
+    command = "echo x > /tmp/wn-exec.txt && git lg -x 0123abc"
+    module._git_exec_path.cache_clear()
+    admitted, err = _verdict(command, root, "general-purpose", module)
+    assert not admitted, "CONTROL: with the exec path readable the redirect is admitted: %s" % err
+    real_run = subprocess.run
+
+    def failing(argv, *a, **k):
+        if list(argv[:2]) == ["git", "--exec-path"]:
+            raise OSError("exec-path unreadable")
+        return real_run(argv, *a, **k)
+
+    monkeypatch.setattr(module.subprocess, "run", failing)
+    module._git_exec_path.cache_clear()
+    try:
+        refused, err = _verdict(command, root, "general-purpose", module)
+    finally:
+        module._git_exec_path.cache_clear()
+    assert refused, "a redirect was cleared while git's exec path was unreadable"
+    assert "can redefine" in err, err
+
+
+def test_a_commit_after_a_write_through_a_fresh_link_to_the_config_is_refused(world):
+    """Review 54d05483.1: `ln -s .git/config x; echo foo > x; git commit` from a writer in the main checkout is refused (the alias-reading twin is an ALIAS_COMMANDS row)."""
+    root, _lease = world
+    refused, err = _verdict(
+        "ln -s .git/config x; echo foo > x; git commit -m x -- a", root, "general-purpose"
+    )
+    assert refused, err
+    assert NEEDLE in err, err
+
+
+def test_a_home_relative_redirect_is_judged_by_the_file_under_home(monkeypatch, tmp_path):
+    """Review 54d05483.2: `~/out.txt` is expanded from HOME and admitted when harmless, a `~/.gitconfig` target fails closed, and an unset HOME fails closed."""
+    module = guards.load(STEM)
+    run = types.SimpleNamespace(cwd=None)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert module._harmless_target("~/out.txt", run, str(tmp_path))
+    assert not module._harmless_target("~/.gitconfig", run, str(tmp_path))
+    monkeypatch.delenv("HOME")
+    assert not module._harmless_target("~/out.txt", run, str(tmp_path))

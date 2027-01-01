@@ -3,7 +3,13 @@ import {
   WK_GH_REPO,
   WK_RELEASES_ORIGIN,
 } from '@rediacc/shared/config/well-known.generated';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  importMldsaPublicKey,
+  importMldsaSeed,
+  MLDSA65_ALGORITHM,
+} from '@rediacc/shared/config-crypto/mldsa65';
+import { CLI_CONSENT_TEXTS } from '@rediacc/shared/legal';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   acquireUpdateLock,
   getPlatformKey,
@@ -11,10 +17,14 @@ import {
   isUpdateDisabled,
 } from '../../utils/platform.js';
 import { readAccountPointer } from '../account/account-pointer.js';
+import { resetConsentLanguageForTests, setConsentLanguage } from '../core/context-language.js';
+import { PINNED_RELEASE_KEYS, RELEASE_MANIFEST_CONTEXT } from '../update/manifest-signature.js';
 // Note: startupUpdateCheck was removed, replaced by background-updater
 import {
   checkForUpdate,
   compareVersions,
+  downloadFile,
+  fetchManifest,
   getManifestUrl,
   getReleasesBaseUrl,
   performUpdate,
@@ -54,6 +64,17 @@ vi.mock('../update/update-state.js', () => ({
 vi.mock('../../version.js', () => ({
   VERSION: '0.4.42',
 }));
+
+// The updater pins the production key, whose private half no test holds, so the tests pin a key of their own beside it.
+const testKeys = vi.hoisted((): Record<string, string> => ({}));
+vi.mock('../update/manifest-signature.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../update/manifest-signature.js')>();
+  return {
+    ...real,
+    verifiedManifest: (data: unknown) =>
+      real.verifiedManifest(data, { ...real.PINNED_RELEASE_KEYS, ...testKeys }),
+  };
+});
 
 const mockFs = vi.hoisted(() => ({
   open: vi.fn(),
@@ -102,6 +123,7 @@ function createMockResponse(
   const res = {
     statusCode,
     headers,
+    resume: vi.fn(),
     on(event: string, handler: EventHandler) {
       const list = handlers.get(event) ?? [];
       list.push(handler);
@@ -371,6 +393,31 @@ describe('services/updater', () => {
       expect(result.updateAvailable).toBe(false);
     });
 
+    it('says why in the consent language when the release host answers 451, and never throws', async () => {
+      setConsentLanguage('de');
+      onTestFinished(resetConsentLanguageForTests);
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(451, ''));
+          return createMockRequest();
+        }
+      );
+      const result = await checkForUpdate();
+      expect(result.updateAvailable).toBe(false);
+      expect(result.refusal).toBe(CLI_CONSENT_TEXTS.de.cliUpdateClosedPlace);
+    });
+
+    // A 403 comes from a proxy, a mirror or a missing file as well, so it never names a country.
+    it.each([403, 503])('keeps a check that failed with %i silent', async (status) => {
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(status, ''));
+          return createMockRequest();
+        }
+      );
+      expect((await checkForUpdate()).refusal).toBeUndefined();
+    });
+
     it('returns not available on network error', async () => {
       mockHttpsGet.mockImplementation((_url: string, _opts: unknown, _callback: unknown) => {
         return createErrorRequest();
@@ -390,6 +437,32 @@ describe('services/updater', () => {
       vi.mocked(acquireUpdateLock).mockResolvedValue(mockReleaseLock);
       Object.defineProperty(process, 'execPath', { value: '/usr/local/bin/rdc', writable: true });
       Object.defineProperty(process, 'platform', { value: 'linux' });
+    });
+
+    it('a forced update from a closed country ends with the message, not with a status', async () => {
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(451, ''));
+          return createMockRequest();
+        }
+      );
+      setConsentLanguage('en');
+      onTestFinished(resetConsentLanguageForTests);
+      const result = await performUpdate({ force: true });
+      expect(result.success).toBe(false);
+      expect(result.refusal).toBe(CLI_CONSENT_TEXTS.en.cliUpdateClosedPlace);
+    });
+
+    it('a forced update that gets a 403 ends as a failed download with its status, not as a refusal', async () => {
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(403, ''));
+          return createMockRequest();
+        }
+      );
+      const result = await performUpdate({ force: true });
+      expect(result).toMatchObject({ success: false, error: 'HTTP 403' });
+      expect(result.refusal).toBeUndefined();
     });
 
     it('returns error when not SEA binary', async () => {
@@ -617,6 +690,210 @@ describe('services/updater', () => {
         'update.manual.staged',
         { version: '0.5.0' }
       );
+    });
+  });
+
+  describe('the signed manifest', () => {
+    const BINARY = Buffer.from('fake-binary-content');
+    const FIELDS = {
+      version: '0.5.0',
+      releaseDate: '2026-01-01T00:00:00Z',
+      releaseNotesUrl: 'https://example.com/releases/v0.5.0',
+      binaries: {
+        'linux-x64': { url: 'https://example.com/rdc-linux-x64', sha256: 'signed_hash' },
+      },
+    };
+    const SEED = Buffer.from(Uint8Array.from({ length: 32 }, (_, i) => i)).toString('base64');
+
+    /** A manifest signed the way `rediacc_ci.release.sign_manifest` signs one. */
+    async function sign(
+      fields: Record<string, unknown> = FIELDS,
+      {
+        context = RELEASE_MANIFEST_CONTEXT,
+        payloadKeyId,
+      }: { context?: string; payloadKeyId?: string } = {}
+    ): Promise<Record<string, unknown> & { signed: Record<string, string> }> {
+      const key = await importMldsaSeed(SEED);
+      testKeys[key.keyId] = key.publicKeyBase64;
+      const payload = Buffer.from(JSON.stringify({ ...fields, keyId: payloadKeyId ?? key.keyId }));
+      const algorithm = { name: MLDSA65_ALGORITHM, context: Buffer.from(context) };
+      const signature = await crypto.subtle.sign(algorithm, key.privateKey, payload);
+      return {
+        ...fields,
+        signed: {
+          algorithm: 'ML-DSA-65',
+          keyId: key.keyId,
+          payload: payload.toString('base64'),
+          signature: Buffer.from(signature).toString('base64'),
+        },
+      };
+    }
+
+    /** Serves `manifest` for the manifest URL and the binary for every other, and makes the binary hash to `sha256`. */
+    async function serve(manifest: object, sha256: string) {
+      mockHttpsGet.mockImplementation(
+        (url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(
+            url.endsWith('/manifest.json')
+              ? createMockResponse(200, JSON.stringify(manifest))
+              : createMockResponse(url.endsWith('.delta.json') ? 404 : 200, BINARY)
+          );
+          return createMockRequest();
+        }
+      );
+      mockFs.open.mockResolvedValue({
+        write: vi.fn().mockResolvedValue(undefined),
+        close: vi.fn().mockResolvedValue(undefined),
+      });
+      mockFs.readFile.mockResolvedValue(BINARY);
+      mockFs.rename.mockReset().mockResolvedValue(undefined);
+      mockFs.unlink.mockReset().mockResolvedValue(undefined);
+      const { createHash } = await import('node:crypto');
+      const hash = { update: vi.fn(), digest: vi.fn().mockReturnValue(sha256) };
+      vi.mocked(createHash).mockReturnValue(hash as unknown as ReturnType<typeof createHash>);
+    }
+
+    async function expectRefused(manifest: object) {
+      await serve(manifest, 'signed_hash');
+      const result = await performUpdate();
+      expect(result).toMatchObject({
+        success: false,
+        error: 'commands.update.errors.badSignature',
+      });
+      expect(mockFs.rename).not.toHaveBeenCalled();
+    }
+
+    beforeEach(() => {
+      vi.mocked(isSEA).mockReturnValue(true);
+      vi.mocked(isUpdateDisabled).mockReturnValue(false);
+      vi.mocked(getPlatformKey).mockReturnValue('linux-x64');
+      vi.mocked(acquireUpdateLock).mockResolvedValue(mockReleaseLock);
+    });
+
+    it('pins the release-manifest key under its own id', async () => {
+      const [[id, key]] = Object.entries(PINNED_RELEASE_KEYS);
+      expect(id).toBe('33aae8135d84c062');
+      expect((await importMldsaPublicKey(key)).keyId).toBe(id);
+    });
+
+    it('installs from a manifest whose signature verifies', async () => {
+      await serve(await sign(), 'signed_hash');
+      expect(await performUpdate()).toMatchObject({ success: true, toVersion: '0.5.0' });
+      expect(mockFs.rename).toHaveBeenCalled();
+    });
+
+    it('refuses a bad signature although the binary matches the SHA-256', async () => {
+      const manifest = await sign();
+      const signature = Buffer.from(manifest.signed.signature, 'base64');
+      signature[0] ^= 1;
+      manifest.signed.signature = signature.toString('base64');
+      await expectRefused(manifest);
+      expect(await checkForUpdate()).toMatchObject({
+        updateAvailable: false,
+        refused: 'commands.update.errors.badSignature',
+      });
+    });
+
+    it('takes the version and the hash from the signed payload, never from the fields beside it', async () => {
+      const manifest = await sign();
+      manifest.version = '9.9.9';
+      manifest.binaries = {
+        'linux-x64': { url: 'https://evil.example/rdc', sha256: 'planted_hash' },
+      };
+      expect(await fetchedManifest(manifest)).toMatchObject({
+        version: '0.5.0',
+        binaries: FIELDS.binaries,
+      });
+
+      await serve(manifest, 'planted_hash');
+      expect(await performUpdate()).toMatchObject({
+        success: false,
+        error: 'commands.update.errors.checksumMismatch',
+      });
+    });
+
+    async function fetchedManifest(manifest: object) {
+      await serve(manifest, 'signed_hash');
+      return await fetchManifest();
+    }
+
+    it('refuses a signature made for another purpose', async () => {
+      await expectRefused(await sign(FIELDS, { context: 'rediacc/bundle/v1' }));
+    });
+
+    it('refuses a key that is not pinned, wherever the manifest came from', async () => {
+      const manifest = await sign();
+      delete testKeys[manifest.signed.keyId];
+      await expectRefused(manifest);
+    });
+
+    it('refuses a payload that names another key', async () => {
+      await expectRefused(await sign(FIELDS, { payloadKeyId: '33aae8135d84c062' }));
+    });
+
+    it('refuses a signed payload that is not a manifest', async () => {
+      await expectRefused(await sign({ version: '0.5.0' }));
+    });
+
+    it.each([null, 'x', {}, { algorithm: 'Ed25519' }])(
+      'refuses a malformed signature block: %j',
+      async (signed) => {
+        await expectRefused({ ...FIELDS, signed });
+      }
+    );
+
+    it('still reads a manifest that carries no signature at all', async () => {
+      await serve(FIELDS, 'signed_hash');
+      expect(await performUpdate()).toMatchObject({ success: true, toVersion: '0.5.0' });
+    });
+  });
+
+  describe('redirects', () => {
+    /** Answers every request with a redirect to `next(url)`, or with the manifest once `next` gives none. */
+    function redirect(next: (url: string) => string | undefined) {
+      const answer = (url: string, _opts: unknown, callback: (res: unknown) => void) => {
+        const location = next(url);
+        callback(
+          location === undefined
+            ? createMockResponse(200, JSON.stringify({ version: '0.5.0', binaries: {} }))
+            : createMockResponse(302, '', { location })
+        );
+        return createMockRequest();
+      };
+      mockHttpsGet.mockReset().mockImplementation(answer);
+      mockHttpGet.mockReset().mockImplementation(answer);
+      mockFs.open.mockResolvedValue({
+        write: vi.fn().mockResolvedValue(undefined),
+        close: vi.fn().mockResolvedValue(undefined),
+      });
+    }
+    const requested = () => mockHttpsGet.mock.calls.map(([url]) => url as string);
+
+    it.each([
+      ['the manifest', () => fetchManifest()],
+      ['a binary', () => downloadFile('https://example.com/rdc', '/tmp/rdc')],
+    ])('refuses to leave https for %s', async (_what, fetch) => {
+      redirect((url) => (url.startsWith('https:') ? 'http://mirror.example/file' : undefined));
+      await expect(fetch()).rejects.toThrow(/not https/);
+      expect(mockHttpGet).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['the manifest', () => fetchManifest()],
+      ['a binary', () => downloadFile('https://example.com/rdc', '/tmp/rdc')],
+    ])('stops following an endless chain for %s', async (_what, fetch) => {
+      redirect((url) => (requested().length > 50 ? undefined : url));
+      await expect(fetch()).rejects.toThrow(/redirects/);
+      expect(requested()).toHaveLength(6);
+    });
+
+    it('follows https redirects, a relative one included', async () => {
+      redirect((url) => {
+        if (url.endsWith('/manifest.json')) return 'https://cdn.example/a/b';
+        return url.endsWith('/a/b') ? '../c' : undefined;
+      });
+      expect((await fetchManifest()).version).toBe('0.5.0');
+      expect(requested().slice(1)).toEqual(['https://cdn.example/a/b', 'https://cdn.example/c']);
     });
   });
 });

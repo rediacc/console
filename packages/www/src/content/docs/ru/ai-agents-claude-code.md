@@ -1,8 +1,6 @@
 ---
-title: Руководство по настройке Claude Code
-description: >-
-  Пошаговое руководство по настройке Claude Code для автономного управления
-  инфраструктурой Rediacc.
+title: "Руководство по настройке Claude Code"
+description: "Пошаговая настройка Claude Code для автономного управления инфраструктурой Rediacc."
 category: Guides
 tags:
   - ai-agents
@@ -10,99 +8,72 @@ tags:
 subcategory: ai-agents
 order: 31
 language: ru
-sourceHash: "2c925f7e46d63e9a"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "3202010b720b586d"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Code нативно работает с Rediacc через CLI `rdc`. Это руководство охватывает настройку, разрешения и типичные рабочие процессы.
+Claude Code работает с Rediacc через CLI `rdc`. Файл проекта один раз сообщает ему команды и правила, а CLI распознаёт Claude Code как агента и применяет [защитные ограничения для агентов](/ru/docs/ai-agents-safety): для чувствительных изменений нужен `--current`, `rdc config edit` отклоняется, а grand-репозитории остаются закрытыми, пока человек не даст согласие.
 
-## Быстрая настройка
+## Настройка
 
-1. Установите CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. Скопируйте [шаблон AGENTS.md](/ru/docs/agents-md-template) в корень проекта как `CLAUDE.md`
-3. Запустите Claude Code в директории проекта
+1. Установите CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`.
+2. Скопируйте [шаблон AGENTS.md](/ru/docs/agents-md-template) в корень проекта под именем `CLAUDE.md`.
+3. Запустите Claude Code в каталоге проекта. При старте он читает `CLAUDE.md` и держит его в контексте.
 
-Claude Code читает `CLAUDE.md` при запуске и использует его как постоянный контекст для всех взаимодействий.
-
-## Настройка CLAUDE.md
-
-Разместите файл в корне проекта. Полную версию см. в [шаблоне AGENTS.md](/ru/docs/agents-md-template). Ключевые разделы:
+Минимальному `CLAUDE.md` нужны основные операции и три правила:
 
 ```markdown
 # Rediacc Infrastructure
 
 ## CLI Tool: rdc
-
-### Common Operations
 - Status: rdc machine status <machine> -o json
-- Deploy: rdc repo up <repo>@<machine> --yes
 - Containers: rdc machine status <machine> --containers -o json
 - Health: rdc machine health <machine> -o json
-- SSH: rdc term connect <machine> [repo]
+- Deploy: rdc repo up <repo>@<machine> --yes
+- Shell: rdc term connect <repo>@<machine>
 
-### Rules
-- Always use --output json when parsing output
-- Always use --yes for automated confirmations
+## Rules
+- Use --output json when parsing output
+- Use --yes for automated confirmations
 - Use --dry-run before destructive operations
 ```
 
-## Разрешения инструментов
+## Предварительное разрешение команд только для чтения
 
-Claude Code запрашивает разрешение на выполнение команд `rdc`. Вы можете предварительно авторизовать частые операции в настройках Claude Code:
+Перед запуском `rdc` Claude Code спрашивает разрешение. Чтобы не получать запрос для проверок только для чтения, разрешите эти шаблоны в настройках Claude Code:
 
-- Разрешить `rdc machine status *`, проверка статуса только для чтения
-- Разрешить `rdc machine status * --containers`, список контейнеров
-- Разрешить `rdc machine health *`, проверки состояния
-- Разрешить `rdc repo list`, список репозиториев
+- `rdc machine status *`
+- `rdc machine health *`
+- `rdc repo list`
 
-Для деструктивных операций (`rdc repo up`, `rdc repo delete`) Claude Code всегда запрашивает подтверждение, если вы явно их не авторизовали.
+Не добавляйте в список `rdc repo up` и `rdc repo delete`, чтобы Claude Code каждый раз спрашивал.
 
-## Примеры рабочих процессов
+## Примеры задач
 
-### Проверка статуса инфраструктуры
+Проверка машины: попросите показать статус `prod-1`. Claude Code выполнит `rdc machine status prod-1 -o json` и прочитает машину, репозитории, контейнеры и сервисы.
 
-```
-You: "What's the status of prod-1?"
+Развёртывание репозитория:
 
-Claude Code runs: rdc machine status prod-1 -o json
-→ Shows machine status, repositories, containers, services
-```
+1. Попросите развернуть `mail` на `prod-1`.
+2. Claude Code покажет предварительный результат через `rdc repo up mail@prod-1 --dry-run -o json`.
+3. После одобрения он выполнит `rdc repo up mail@prod-1 --yes`.
 
-### Развёртывание репозитория
+Диагностика неисправного контейнера:
 
-```
-You: "Deploy the mail repo to prod-1"
+1. Claude Code выводит состояния контейнеров через `rdc machine status prod-1 --containers -o json --fields name,status,repository`.
+2. Он читает свежие журналы через `rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50`.
 
-Claude Code runs: rdc repo up mail@prod-1 --dry-run -o json
-→ Shows what would happen
-Claude Code runs: rdc repo up mail@prod-1 --yes
-→ Deploys the repository
-```
-
-### Диагностика проблем с контейнерами
-
-```
-You: "Why is the nextcloud container unhealthy?"
-
-Claude Code runs: rdc machine status prod-1 --containers -o json --fields name,status,repository
-→ Lists container states
-Claude Code runs: rdc term prod-1 -c "docker logs nextcloud-app --tail 50"
-→ Checks recent logs
-```
-
-### Синхронизация файлов
-
-```
-You: "Upload the local config to the mail repo"
-
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config --dry-run
-→ Shows files that would be synced
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config
-→ Syncs the files
-```
+Синхронизация файлов: `rdc repo sync upload mail@prod-1 --local ./config --dry-run` показывает результат заранее, а та же команда без `--dry-run` выполняет передачу.
 
 ## Советы
 
-- Claude Code автоматически определяет не-TTY среду и переключается на JSON вывод, в большинстве случаев указывать `-o json` не нужно
-- Используйте `rdc --help-all`, чтобы Claude Code мог обнаружить все доступные команды
-- Флаг `--fields` помогает снизить использование контекстного окна, когда нужны только определённые данные
+- Claude Code работает без терминала, поэтому вывод уже в формате JSON, а `-o json` необязателен.
+- `rdc --help-all` позволяет Claude Code узнать каждую команду.
+- `--fields` экономит контекст, когда нужны только некоторые ключи.
+- Если предусловие не выполнено, Claude Code передаёт пользователю команду из поля `next.options[].run` ошибки.
+
+## Связанные материалы
+
+- [Безопасность ИИ-агентов](/ru/docs/ai-agents-safety)
+- [Настройка сервера MCP](/ru/docs/ai-agents-mcp)
+- [Справочник по выводу JSON](/ru/docs/ai-agents-json-output)

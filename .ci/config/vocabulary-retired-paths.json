@@ -1,0 +1,17 @@
+{
+  "_comment": [
+    "Shrink-only listed debt of check:ci-vocabulary-parity (scripts/gates/check-vocabulary-parity.ts, PLAN-cli-vocabulary.md G1).",
+    "Each entry is a file that still named a retired rdc command path when the gate landed: its path, the number of hits in it (never a line number),",
+    "the plan box that renames it (none: no box owns it yet, printed by path on every run) and the BLOCKER that holds it.",
+    "A file not listed, or a count above its entry, is red: rename the command and do not add it here. A count below its entry is red until",
+    "drained with `npx tsx scripts/gates/check-vocabulary-parity.ts --write-baseline`, which only lowers and removes, and lowers DEBT_CEILING with it."
+  ],
+  "entries": [
+    {
+      "path": ".claude/rediacc_hooks/shellscan.py",
+      "count": 1,
+      "box": "A1",
+      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
+    }
+  ]
+}

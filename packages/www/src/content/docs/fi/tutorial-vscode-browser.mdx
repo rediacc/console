@@ -1,0 +1,61 @@
+---
+title: "VS Code selaimessa"
+description: "Avaa täysi VS Code mihin tahansa säilöön millä tahansa selaimella ilman paikallista asennusta ja katso, miten ytimen hiekkalaatikko pitää sen säilön sisällä."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: fi
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: VS Code selaimessa](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code selaimessa
+
+Käytätkö mieluummin editoria kuin päätettä? Yksi komento tarjoaa täyden VS Coden säilösi hiekkalaatikon sisältä, ja siihen pääsee millä tahansa selaimella: Linux, macOS, Windows, jopa tabletti. Paikallisesti ei tarvitse asentaa mitään.
+
+## Miten se toimii
+
+![Editori on hiekkalaatikossa](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Editori ei toimi kannettavallasi. Se toimii palvelimella **säilön hiekkalaatikon sisällä**, ja selaimesi pääsee siihen SSH-tunnelin kautta. Tiedostopuu, sisäänrakennettu pääte ja kaikki siitä käynnistämäsi näkevät täsmälleen sen, mitä säilö näkee, eivätkä mitään muuta.
+
+## Vaihe 1: Yhdistä
+
+<TutorialStep number={1} />
+
+Ensimmäinen yhdistäminen asentaa avoimen lähdekoodin editoripalvelimen koneelle (tarkistussumma varmistetaan, ja palvelin jaetaan vain luku -muodossa). Sen jälkeen uudet yhdistämiset käyttävät jo käynnissä olevaa palvelinta.
+
+Hallinnoi sitä milloin tahansa:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Vaihe 2: Työskentele selaimessa
+
+Luo kansioita ja tiedostoja, muokkaa ja tallenna. Kaikki päätyy suoraan säilöön. Myös sisäänrakennettu pääte toimii, ja se noudattaa samaa hiekkalaatikkoa kuin `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Vaihe 3: Seinät ovat todelliset
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Estot tulevat ytimestä, eivät konfiguraatiosta. Mikään hiekkalaatikon sisällä ajettava (editorit, päätteet, käännöstyökalut, tekoälyagentit) ei pääse säilön seinien ulkopuolelle.
+
+> **Paikallinen VS Code?** `rdc vscode connect my-app` (ilman `--browser`-valitsinta) avaa saman säilön asennettuun VS Codeesi Remote-SSH:n kautta.
+
+---
+
+Seuraavaksi: [Säilön haarauttaminen](/fi/docs/tutorial-forking).

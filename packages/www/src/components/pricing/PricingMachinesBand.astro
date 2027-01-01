@@ -1,0 +1,45 @@
+---
+/**
+ * "One license covers 5 machines, all at the same time." (#machines-at-work): the machine rule, explained in full here
+ * only (the table, the slider and the FAQ point to it). The limits stand beside the claim that a new machine is free:
+ * how many at once, and what happens when it counts. The drawing shows the machines of one license under one bracket
+ * and a sixth, dashed one that is new. The link opens the FAQ's machine question (FAQSection gives each item an id).
+ */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { MACHINE_RULE, machineRuleParams } from './plan-table';
+import { formattersFor } from './plan-table-render';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const fmt = formattersFor(lang);
+const ns = 'pages.pricing.machinesBand';
+const params = machineRuleParams(fmt.number);
+const machines = Array.from({ length: MACHINE_RULE.perLicense }, (_, i) =>
+  t(`${ns}.machine`, { n: fmt.number(i + 1) })
+);
+---
+
+<section class="machines-band section-light" id="machines-at-work">
+  <div class="machines-band-inner">
+    <div class="machines-band-text">
+      <h2>{t(`${ns}.heading`, params)}</h2>
+      <p>{t(`${ns}.body`, params)}</p>
+      <p>{t(`${ns}.over`, params)}</p>
+      <a class="machines-band-link" href="#faq-machines">{t(`${ns}.link`)} <span class="link-arrow" aria-hidden="true">&rarr;</span></a>
+    </div>
+    <div class="machines-band-figure" role="img" aria-label={t(`${ns}.figureLabel`, params)}>
+      <div class="mb-covered">
+        <div class="mb-machines">
+          {machines.map((name) => <span class="mb-machine">{name}</span>)}
+        </div>
+        <span class="mb-license">{t(`${ns}.license`)}</span>
+      </div>
+      <span class="mb-machine mb-machine-new">{t(`${ns}.newMachine`, params)}</span>
+    </div>
+  </div>
+</section>

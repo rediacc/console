@@ -5,6 +5,8 @@ The triage run (`rediacc_ci.feedback.triage run`) is due on either of two facts,
   1. the newest ci:quick receipt (`.ci/cache/prepush-receipt.json`) is red and no triage run has happened since it finished;
   2. the newest run the cursor records (`.ci/cache/feedback/last-run.json`, the `ranAt` of every region row, written by `rediacc_ci.feedback.client.write_cursor`) is older than STALE_H hours.
 
+  3. the tracked snapshot (`agent/ledgers/feedback-snapshot.json`, written by `triage run` and `link`) holds an `ai-context` note still `new` or `screening` whose `first_seen` is more than AI_CONTEXT_VERDICT_DAYS days old (PLAN-ai-context-feedback CN8; the same fact `check:ci-plan-feedback` F5 fails on). Up to 5 ids are named.
+
 An absent cursor is no run recorded, so only fact 1 can speak; a cursor the triage module would refuse is named as unreadable rather than read as fresh. A tree without the feedback package has no command to name and is silent.
 """
 
@@ -20,6 +22,10 @@ RECEIPT_REL = (".ci", "cache", "prepush-receipt.json")
 CURSOR_REL = (".ci", "cache", "feedback", "last-run.json")
 PACKAGE_REL = (".ci", "rediacc_ci", "feedback", "triage.py")
 CURSOR_VERSION = 1
+SNAPSHOT_REL = ("agent", "ledgers", "feedback-snapshot.json")
+# Equal to `rediacc_ci.feedback.link.AI_CONTEXT_VERDICT_DAYS`; a test holds the two together.
+AI_CONTEXT_VERDICT_DAYS = 7
+NAMED_MAX = 5
 
 
 def _epoch(stamp):
@@ -70,6 +76,31 @@ def red_receipt(root):
     return (str(doc.get("head") or "")[:8] or "?"), finished
 
 
+def stale_notes(root, now_epoch):
+    """The short ids of `ai-context` snapshot rows with no verdict past AI_CONTEXT_VERDICT_DAYS, oldest first; an absent or unreadable snapshot names none (the gate owns that finding)."""
+    doc, _present = _read_json(pathlib.Path(root).joinpath(*SNAPSHOT_REL))
+    rows = doc.get("fingerprints") if isinstance(doc, dict) else None
+    if not isinstance(rows, list):
+        return []
+    found = []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("source") != "ai-context":
+            continue
+        if row.get("status") not in ("new", "screening"):
+            continue
+        # Whole calendar days, as the check:ci-plan-feedback gate counts them (plan_feedback._age_days): a row seen
+        # 7 days ago at 00:00 UTC is not past 7 days at noon (review a3d9e7ce.1).
+        try:
+            seen_day = datetime.date.fromisoformat(str(row.get("first_seen")))
+        except ValueError:
+            continue
+        today = datetime.datetime.fromtimestamp(now_epoch, datetime.UTC).date()
+        if (today - seen_day).days <= AI_CONTEXT_VERDICT_DAYS:
+            continue
+        found.append((seen_day.toordinal(), str(row.get("id"))))
+    return [i for _seen, i in sorted(found)]
+
+
 def due(root, now=None):
     """The advisory text, or None."""
     root = pathlib.Path(root)
@@ -88,6 +119,17 @@ def due(root, now=None):
     elif ran is not None and now_epoch - ran > STALE_H * 3600:
         reasons.append(
             "the last triage run was %d h ago (over %d h)" % ((now_epoch - ran) // 3600, STALE_H)
+        )
+    notes = stale_notes(root, now_epoch)
+    if notes:
+        reasons.append(
+            "%d ai-context note(s) have had no verdict for over %d days (%s%s)"
+            % (
+                len(notes),
+                AI_CONTEXT_VERDICT_DAYS,
+                ", ".join(notes[:NAMED_MAX]),
+                ", ..." if len(notes) > NAMED_MAX else "",
+            )
         )
     if not reasons:
         return None

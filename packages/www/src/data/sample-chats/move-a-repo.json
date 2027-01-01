@@ -1,0 +1,111 @@
+{
+  "id": "move-a-repo",
+  "title": "Move files to {targetCity}",
+  "family": "transfer",
+  "fixture": "succeeded",
+  "source": "No card (alignment study, move-a-repo: a restore point before the move is invented; migrate keeps the source until files starts on the target and moves forks along, packages/cli/src/commands/repo-migrate.ts). The target check is a read and runs on its own; repo migrate changes a live repo and waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13). Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo).",
+  "intent": {
+    "worry": "I have to move files. My team can't lose access for long.",
+    "result": "files runs in {targetCity} after one passkey."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Move files to {targetCity} with as little downtime as possible"
+    },
+    {
+      "role": "assistant",
+      "text": "{targetCity} is healthy and ready for files. Moving files needs your passkey, and its old copy is removed only after files starts in {targetCity}.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-move-c1",
+          "pathKey": "machine health",
+          "commandLine": "rdc machine health {target}",
+          "ok": true,
+          "summary": "{target}  healthy"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "machine_health",
+              "input": {
+                "name": "{target}"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-move-c1",
+              "output": "{target}  healthy"
+            }
+          ]
+        },
+        {
+          "textChars": 146,
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "files@{source}",
+                "to": "{target}"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo migrate",
+          "params": {
+            "to": "{target}"
+          },
+          "positionals": {
+            "ref": "files@{source}"
+          },
+          "commandLine": "rdc repo migrate files@{source} --to {target}",
+          "label": "Move files to {targetCity}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "files now runs in {targetCity}. It kept serving while the data copied, then stopped 20.5 s.",
+      "runs": [
+        {
+          "toolCallId": "c2",
+          "runId": "run-move-c2",
+          "pathKey": "repo migrate",
+          "commandLine": "rdc repo migrate files@{source} --to {target}",
+          "ok": true,
+          "summary": "migrated files@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "files@{source}",
+                "to": "{target}"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-move-c2",
+              "output": "migrated files@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+            }
+          ]
+        },
+        {
+          "textChars": 91
+        }
+      ]
+    }
+  ]
+}

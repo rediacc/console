@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: es
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Piensa en él como un USB para producción: un archivo en reposo, un servidor en
 
 ![El archivo cifrado se monta como una carpeta aislada](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-En disco es una imagen cifrada única. Al montarse, obtienes:
+En disco está cifrado con su propia clave. Al montarse, obtienes:
 
 - Un Docker daemon dedicado (separado del del host)
 - Datos de la aplicación dentro del volumen cifrado
-- IPs de loopback que no colisionan con nada más en el servidor
+- Sus propias direcciones IP, que no colisionan con nada más en el servidor
 
 Los repositorios se mueven. Copia uno entre máquinas, haz una copia de seguridad o haz un fork (los forks son casi instantáneos y de tiempo constante: un repo de 100 GB hace fork igual de rápido que uno de 1 GB). Cada repo está sellado respecto a los demás en el mismo servidor. Ese aislamiento es el punto clave.
 

@@ -1,0 +1,40 @@
+---
+/**
+ * A product picture's window: browser chrome (three dots and a pill address
+ * bar), a terminal window, or a plain card. The content is the default slot.
+ */
+import '../../styles/visual.css';
+
+interface Props {
+  variant?: 'browser' | 'terminal' | 'panel';
+  title?: string;
+  class?: string;
+}
+
+const { variant = 'browser', title, class: className } = Astro.props;
+
+// Literal class names so the dead-css gate can see each one in use.
+const variantClass = {
+  browser: 'vk-frame--browser',
+  terminal: 'vk-frame--terminal',
+  panel: 'vk-frame--panel',
+}[variant];
+---
+
+<div class:list={['vk-frame', variantClass, className]}>
+  {
+    variant !== 'panel' && (
+      <div class="vk-frame__bar" aria-hidden="true">
+        <span class="vk-frame__dots">
+          <span class="vk-frame__dot" />
+          <span class="vk-frame__dot" />
+          <span class="vk-frame__dot" />
+        </span>
+        {title && <span class="vk-frame__address">{title}</span>}
+      </div>
+    )
+  }
+  <div class="vk-frame__body">
+    <slot />
+  </div>
+</div>

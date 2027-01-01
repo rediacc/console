@@ -1,8 +1,6 @@
 ---
-title: Claude Code Kurulum Kılavuzu
-description: >-
-  Claude Code'u otonom Rediacc altyapı yönetimi için yapılandırmanın adım adım
-  kılavuzu.
+title: Claude Code Kurulum Rehberi
+description: Claude Code'u Rediacc altyapısını otonom olarak yönetecek şekilde yapılandırmak için adım adım rehber.
 category: Guides
 tags:
   - ai-agents
@@ -10,99 +8,72 @@ tags:
 subcategory: ai-agents
 order: 31
 language: tr
-sourceHash: "2c925f7e46d63e9a"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "3202010b720b586d"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Code, `rdc` CLI aracılığıyla Rediacc ile doğal olarak çalışır. Bu kılavuz kurulumu, izinleri ve yaygın iş akışlarını kapsar.
+Claude Code, Rediacc ile `rdc` CLI'ı üzerinden çalışır. Bir proje dosyası ona komutları ve kuralları bir kez verir; CLI ise Claude Code'u ajan olarak tanır ve [ajan koruma önlemlerini](/tr/docs/ai-agents-safety) uygular: hassas değişiklikler `--current` ister, `rdc config edit` reddedilir ve grand depolar bir insan izin vermedikçe kapalı kalır.
 
-## Hızlı Kurulum
+## Kurulum
 
-1. CLI'yi yükleyin: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. [AGENTS.md şablonunu](/tr/docs/agents-md-template) proje kök dizininize `CLAUDE.md` olarak kopyalayın
-3. Claude Code'u proje dizininde başlatın
+1. CLI'ı kurun: `curl -fsSL https://www.rediacc.com/install.sh | bash`.
+2. [AGENTS.md şablonunu](/tr/docs/agents-md-template) proje köküne `CLAUDE.md` olarak kopyalayın.
+3. Claude Code'u proje dizininde başlatın. `CLAUDE.md` dosyasını açılışta okur ve bağlam olarak tutar.
 
-Claude Code başlangıçta `CLAUDE.md` dosyasını okur ve tüm etkileşimler için kalıcı bağlam olarak kullanır.
-
-## CLAUDE.md Yapılandırması
-
-Bunu proje kök dizininize yerleştirin. Tam sürüm için [AGENTS.md şablonuna](/tr/docs/agents-md-template) bakın. Temel bölümler:
+Asgari bir `CLAUDE.md` için yaygın işlemler ve üç kural yeterlidir:
 
 ```markdown
 # Rediacc Infrastructure
 
 ## CLI Tool: rdc
-
-### Common Operations
 - Status: rdc machine status <machine> -o json
-- Deploy: rdc repo up <repo>@<machine> --yes
 - Containers: rdc machine status <machine> --containers -o json
 - Health: rdc machine health <machine> -o json
-- SSH: rdc term connect <machine> [repo]
+- Deploy: rdc repo up <repo>@<machine> --yes
+- Shell: rdc term connect <repo>@<machine>
 
-### Rules
-- Always use --output json when parsing output
-- Always use --yes for automated confirmations
+## Rules
+- Use --output json when parsing output
+- Use --yes for automated confirmations
 - Use --dry-run before destructive operations
 ```
 
-## Araç İzinleri
+## Salt okunur komutlara önceden izin verme
 
-Claude Code, `rdc` komutlarını çalıştırmak için izin isteyecektir. Claude Code ayarlarınıza ekleyerek yaygın işlemleri önceden yetkilendirebilirsiniz:
+Claude Code, `rdc` çalıştırmadan önce izin ister. Salt okunur kontroller için bu istemi atlamak üzere Claude Code ayarlarında şu kalıplara izin verin:
 
-- `rdc machine status *` izni verin, salt okunur durum kontrolleri
-- `rdc machine status * --containers` izni verin, konteyner listeleme
-- `rdc machine health *` izni verin, sağlık kontrolleri
-- `rdc repo list` izni verin, depo listeleme
+- `rdc machine status *`
+- `rdc machine health *`
+- `rdc repo list`
 
-Yıkıcı işlemler (`rdc repo up`, `rdc repo delete`) için, açıkça yetkilendirmediğiniz sürece Claude Code her zaman onay isteyecektir.
+`rdc repo up` ve `rdc repo delete` komutlarını listeye eklemeyin; böylece Claude Code her seferinde sorar.
 
-## Örnek İş Akışları
+## Örnek görevler
 
-### Altyapı Durumunu Kontrol Etme
+Bir makineyi kontrol etme: `prod-1` durumunu isteyin. Claude Code `rdc machine status prod-1 -o json` çalıştırır ve makineyi, depoları, konteynerleri ve servisleri okur.
 
-```
-You: "What's the status of prod-1?"
+Bir depoyu dağıtma:
 
-Claude Code runs: rdc machine status prod-1 -o json
-→ Shows machine status, repositories, containers, services
-```
+1. `mail` deposunu `prod-1` üzerine dağıtmasını isteyin.
+2. Claude Code `rdc repo up mail@prod-1 --dry-run -o json` ile önizleme yapar.
+3. Onaydan sonra `rdc repo up mail@prod-1 --yes` çalıştırır.
 
-### Depo Dağıtımı
+Sağlıksız bir konteyneri teşhis etme:
 
-```
-You: "Deploy the mail repo to prod-1"
+1. Claude Code, konteyner durumlarını `rdc machine status prod-1 --containers -o json --fields name,status,repository` ile listeler.
+2. Son günlükleri `rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50` ile okur.
 
-Claude Code runs: rdc repo up mail@prod-1 --dry-run -o json
-→ Shows what would happen
-Claude Code runs: rdc repo up mail@prod-1 --yes
-→ Deploys the repository
-```
-
-### Konteyner Sorunlarını Teşhis Etme
-
-```
-You: "Why is the nextcloud container unhealthy?"
-
-Claude Code runs: rdc machine status prod-1 --containers -o json --fields name,status,repository
-→ Lists container states
-Claude Code runs: rdc term prod-1 -c "docker logs nextcloud-app --tail 50"
-→ Checks recent logs
-```
-
-### Dosya Senkronizasyonu
-
-```
-You: "Upload the local config to the mail repo"
-
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config --dry-run
-→ Shows files that would be synced
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config
-→ Syncs the files
-```
+Dosya eşitleme: `rdc repo sync upload mail@prod-1 --local ./config --dry-run` önizleme yapar, aynı komut `--dry-run` olmadan aktarımı gerçekleştirir.
 
 ## İpuçları
 
-- Claude Code TTY olmayan ortamı otomatik algılar ve JSON çıktısına geçer, çoğu durumda `-o json` belirtmenize gerek yoktur
-- Claude Code'un tüm mevcut komutları keşfetmesi için `rdc --help-all` kullanın
-- `--fields` bayrağı, yalnızca belirli verilere ihtiyaç duyduğunuzda bağlam penceresi kullanımını düşük tutmaya yardımcı olur
+- Claude Code terminal olmadan çalışır; bu yüzden çıktı zaten JSON'dur ve `-o json` isteğe bağlıdır.
+- `rdc --help-all`, Claude Code'un tüm komutları keşfetmesini sağlar.
+- Yalnızca bazı anahtarlar gerektiğinde `--fields` bağlam kullanımını düşük tutar.
+- Bir ön koşul başarısız olduğunda Claude Code, hatanın `next.options[].run` alanındaki komutu kullanıcıya iletir.
+
+## İlgili sayfalar
+
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [MCP sunucusu kurulumu](/tr/docs/ai-agents-mcp)
+- [JSON çıktı başvurusu](/tr/docs/ai-agents-json-output)

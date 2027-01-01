@@ -62,6 +62,71 @@ def make_backup(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> back
     return backup.Backup(drill, backup.Options())
 
 
+def _answers(monkeypatch: pytest.MonkeyPatch, subject: backup.Backup, replies: list) -> list:
+    """Scripts the account's answers, one per call, and returns the calls made."""
+    calls: list[tuple[str, str, object]] = []
+
+    def api(method: str, url: str, body: object = None, headers: object = None) -> str:
+        del headers
+        calls.append((method, url.partition("/backups")[2], body))
+        status, reply = replies.pop(0)
+        subject.status = str(status)
+        return json.dumps(reply)
+
+    monkeypatch.setattr(subject, "api", api)
+    monkeypatch.setattr(backup, "JOB_POLL_SECONDS", 0)
+    return calls
+
+
+def test_the_store_pass_starts_a_job_polls_it_and_gathers_every_page_of_findings(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    subject = make_backup(tmp_path, monkeypatch)
+    first = {"step": 0, "missing": ["a"], "corrupt": []}
+    second = {"step": 7, "missing": [], "corrupt": ["b"]}
+    verify = {"checked": 9, "roots": {"checked": 1}}
+    done = {"id": "j", "status": "done", "verify": verify}
+    calls = _answers(
+        monkeypatch,
+        subject,
+        [
+            (202, {"job": {"id": "j", "status": "queued"}}),
+            (200, {"job": {"id": "j", "status": "running"}}),
+            (200, {"job": {**done, "findings": [first], "moreFindings": True}}),
+            (200, {"job": {**done, "findings": [second], "moreFindings": False}}),
+        ],
+    )
+    assert subject.store_pass("lin") == {
+        "checked": 9,
+        "missing": ["a"],
+        "corrupt": ["b"],
+        "roots": {"checked": 1},
+    }
+    assert calls == [
+        ("POST", "/verify", {"level": "chunks", "lineageGuid": "lin"}),
+        ("GET", "/jobs/j", None),
+        ("GET", "/jobs/j", None),
+        ("GET", "/jobs/j?after=0", None),
+    ]
+
+
+def test_a_failed_job_stops_the_leg_with_the_servers_own_error(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    subject = make_backup(tmp_path, monkeypatch)
+    error = {"message": "A manifest cannot be read", "code": None, "status": 409}
+    _answers(
+        monkeypatch,
+        subject,
+        [
+            (202, {"job": {"id": "j", "status": "queued"}}),
+            (200, {"job": {"id": "j", "status": "failed", "error": error}}),
+        ],
+    )
+    with pytest.raises(backup.LegStoppedError, match="A manifest cannot be read"):
+        subject.store_pass("lin")
+
+
 def test_an_empty_presigned_url_stops_the_leg_before_any_request(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

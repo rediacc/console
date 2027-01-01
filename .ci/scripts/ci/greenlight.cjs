@@ -44,11 +44,12 @@ const { createHash } = require('node:crypto');
 // The eight VM/E2E legs share ONE closure. They check out with `submodules: true`, run the same setup-workspace + build-cli + build-renet chain, and differ only in env and playwright config that live inside ct-tests.yml and packages/e2e-tests, both of which are in the closure. scope-map.cjs:243-264 already treats them as a single surface for the same reason. Sharing the list also
 // makes the candidate walk cheap: one parent listing answers all eight keys, cached per ref.
 const VM_E2E_SUBMODULES = [
-  // `submodules: true` (ct-tests.yml:259 and the seven siblings) pulls every gitlink in .gitmodules, so all four are checked out and all four are pinned. private/elite and private/homebrew-tap are not READ by these suites; they are listed because a moved pointer changes the tree the job ran against, and the safe direction is to refuse.
+  // `submodules: true` (ct-tests.yml:259 and the seven siblings) pulls every gitlink in .gitmodules, so all five are checked out and all five are pinned. private/elite, private/homebrew-tap and private/ai-lab are not READ by these suites; they are listed because a moved pointer changes the tree the job ran against, and the safe direction is to refuse.
   'private/renet',
   'private/account',
   'private/elite',
   'private/homebrew-tap',
+  'private/ai-lab',
 ];
 
 const VM_E2E_PATHS = [
@@ -78,7 +79,7 @@ const VM_E2E_PATHS = [
   '.github/actions/free-disk-space',
   '.github/actions/setup-workspace',
   '.github/actions/app-token',
-  // Added 25f90b7ac (2026-10-22): every 'Setup KVM Host' and 'Install clang' step is preceded by this composite, which, on GitHub-hosted runners only, rewrites the runner's apt sources to archive.ubuntu.com (actions/runner-images#14823). Found by test_gate_greenlight_closure_trace.py.
+  // Added 25f90b7ac (2026-10-22): every 'Setup KVM Host' step is preceded by this composite, which, on GitHub-hosted runners only, rewrites the runner's apt sources to archive.ubuntu.com (actions/runner-images#14823). Found by test_gate_greenlight_closure_trace.py.
   '.github/actions/apt-mirror',
   // Added 2fc16b442 and f39c7fbda (PLAN-free-license F2, PLAN-scope-bws-signing-key-to-consuming-step): every leg installs the run's shared renet through renet-test-binary and blanks its step-scoped signing key through bws-scrub, both local composites that resolve from the WORKSPACE. The binary itself is the renet-test-linux-amd64-<sha> artifact ci-build-renet.yml builds, so that recipe is an input to what the legs test. Found by test_gate_greenlight_closure_trace.py.
   '.github/actions/renet-test-binary',
@@ -142,9 +143,12 @@ const CLOSURES = {
       'E2E Workers (oracle-10, 7/9)',
       'E2E Workers (oracle-10, 8/9)',
       'E2E Workers (oracle-10, 9/9)',
-      // test-e2e-full-integration (operator ruling #12755b25): the suites that rode leg 1's --also, on the same closure, as legs of their own; ubuntu is two legs since suite 23 split into 23a and 23b ("Split 23, no cap").
-      'E2E Full Integration (ubuntu-24.04, 1/2)',
-      'E2E Full Integration (ubuntu-24.04, 2/2)',
+      // test-e2e-full-integration (operator ruling #12755b25): the suites that rode leg 1's --also, on the same closure, as legs of their own; ubuntu is five legs (23a, 23b, 23c, 23d and 23f each on its own, "Split 23, no cap"). The names follow ct-tests.yml's matrix `part:` values, which read 1/3 to 3/3 while this list still named 1/2 and 2/2, so no run could greenlight this key.
+      'E2E Full Integration (ubuntu-24.04, 1/5)',
+      'E2E Full Integration (ubuntu-24.04, 2/5)',
+      'E2E Full Integration (ubuntu-24.04, 3/5)',
+      'E2E Full Integration (ubuntu-24.04, 4/5)',
+      'E2E Full Integration (ubuntu-24.04, 5/5)',
       'E2E Full Integration (fedora-43, 1/1)',
     ],
     submodules: VM_E2E_SUBMODULES,
@@ -183,7 +187,7 @@ const CLOSURES = {
   },
   // ct-tests.yml `test-e2e-backup-browse-at`, suite 27 under playwright.backup-browse-at.config.ts. Its own lane so a scope decision about K8s Multinode cannot skip it. Over-inclusive on purpose: VM_E2E_PATHS already names .ci/rediacc_ci (start_backup_plane.py, start_account.py, account_lifecycle.py), packages/e2e-tests (the suite, the config, src/utils/backup) and the renet/cli build chain.
   // The job is gated on `(inputs.full_suite == 'true' && inputs.run_e2e_backup_browse_at != 'false') || inputs.backup_changed == 'true'`
-  // (J6: a push or PR that changes a backup path runs it too, and ct-backup-nightly.yml runs it nightly). The closure is unchanged: a run where it was skipped
+  // (J6: a push or PR that changes a backup path runs it too, and the weekly full suite runs it). The closure is unchanged: a run where it was skipped
   // under the scope engine still has no evidence for it, and one where backup_changed ran it has.
   e2e_backup_browse_at: {
     jobNames: ['E2E Backup Browse-At'],
@@ -206,12 +210,13 @@ const CLOSURES = {
   // `(inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true'`
   // (J9: a push that moves the private/renet pointer runs them too).
   renet: {
-    // The API job name is the CALLER's job name plus the callee's, joined by " / ": a live run shows "Tests + Infra / Renet (go, 1/2)". Matching is on the last segment, which is the only part ct-tests.yml controls. Exactness matters here: the same run also carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker", and a prefix or substring match would accept either as evidence for a suite neither of them runs.
+    // The API job name is the CALLER's job name plus the callee's, joined by " / ": a live run shows "Tests + Infra / Renet (go, 1/3)". Matching is on the last segment, which is the only part ct-tests.yml controls. Exactness matters here: the same run also carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker", and a prefix or substring match would accept either as evidence for a suite neither of them runs.
     //
-    // FIVE LEGS, NOT ONE (PLAN-ci-time-budget T2.14 split `test-renet` into `test-renet-go` (2 legs) and `test-renet-integration` (3 legs), ct-tests.yml's own comment on that job names this file as needing the update). Every name below must match exactly one job and every one of them must be `success` -- a five-leg matrix with four green legs and one skipped leg proves nothing about the fifth, same as every other multi-leg closure here.
+    // SIX LEGS, NOT ONE (PLAN-ci-time-budget T2.14 split `test-renet` into `test-renet-go` (3 legs) and `test-renet-integration` (3 legs), ct-tests.yml's own comment on that job names this file as needing the update). Every name below must match exactly one job and every one of them must be `success` -- a five-leg matrix with four green legs and one skipped leg proves nothing about the fifth, same as every other multi-leg closure here.
     jobNames: [
-      'Renet (go, 1/2)',
-      'Renet (go, 2/2)',
+      'Renet (go, 1/3)',
+      'Renet (go, 2/3)',
+      'Renet (go, 3/3)',
       'Renet (integration, 1/3)',
       'Renet (integration, 2/3)',
       'Renet (integration, 3/3)',
@@ -331,8 +336,17 @@ const CLOSURES = {
   // ct-tests.yml:1636 `test-account-e2e`, gate at :1638.
   account_e2e: {
     // Live run shows "Tests + Infra / Account E2E".
-    // PLAN-ci-time-budget T2.13 shards Account E2E four ways (ct-tests.yml `Account E2E (<i>/4)`).
-    jobNames: ['Account E2E (1/4)', 'Account E2E (2/4)', 'Account E2E (3/4)', 'Account E2E (4/4)'],
+    // PLAN-ci-time-budget T2.13: ct-tests.yml runs `Account E2E (<leg>/5)`, five shards and one leg for each portal crawl. test_account_crawl_lane.py holds this list to that matrix.
+    jobNames: [
+      'Account E2E (1/5)',
+      'Account E2E (2/5)',
+      'Account E2E (3/5)',
+      'Account E2E (4/5)',
+      'Account E2E (5/5)',
+      'Account E2E (crawl-customer/5)',
+      'Account E2E (crawl-admin/5)',
+      'Account E2E (crawl-partner/5)',
+    ],
     submodules: ['private/account'],
     // Steps: setup-workspace with account: 'true', `npm run build:packages`, and `python3 -m rediacc_ci.testrun.account_e2e` (the port of run-account-e2e.sh, which no job invokes any more).
     //
@@ -342,7 +356,7 @@ const CLOSURES = {
       '.github/actions/bws-secrets',
       // The runner, `python3 -m rediacc_ci.testrun.account_e2e`, and everything it imports. The package is declared whole because its imports are not derivable from workflow text.
       '.ci/rediacc_ci',
-      // 348e25fcb (spec W T2.13) shards this job four ways off this manifest (ct-tests.yml:1965). Found by test_gate_greenlight_closure_trace.py.
+      // 348e25fcb (spec W T2.13) shards this job off this manifest (ct-tests.yml:1965). Found by test_gate_greenlight_closure_trace.py.
       '.ci/config/shards/test-account-e2e.json',
       // The composite action that restores node_modules and runs rediacc_ci.setup.install_deps (the Python port of the retired install-deps.sh).
       '.github/actions/setup-workspace',

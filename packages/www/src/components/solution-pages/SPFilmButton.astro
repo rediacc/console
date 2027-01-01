@@ -1,0 +1,90 @@
+---
+/**
+ * A quiet button that opens a film in the site's video theater (scripts/video-theater.ts), large and with sound.
+ *
+ * Nothing of the film loads before the press: no player, no video, no poster. Without JavaScript it is a plain link to
+ * the film; with it, a press before the theater has loaded is kept (film-button-boot.ts). Until the film is in the video manifest nothing is rendered (utils/film-video.ts).
+ */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { resolveFilm } from '../../utils/film-video';
+import { bootScript } from '../pricing/size-it-boot';
+import { filmButtonBoot } from './film-button-boot';
+import '../../styles/video-theater.css';
+
+interface Props {
+  lang: Language;
+  /** The name of the film in the video manifest. */
+  film: string;
+  label: string;
+  /** Said after the label while the film speaks English on a page in another language. */
+  englishNote: string;
+  trackLabel: string;
+}
+
+const { lang, film, label, englishNote, trackLabel } = Astro.props as Props;
+const { t } = createTranslator(lang);
+const source = resolveFilm(film, lang);
+---
+
+{
+  source && (
+    <a
+      class="btn btn--secondary sp-film-button"
+      href={source.mp4}
+      data-film-button
+      data-video-src={source.mp4}
+      data-poster-src={source.poster}
+      data-vertical-src={source.vertical}
+      data-subtitles-src={source.vtt}
+      data-captions={source.captions}
+      data-title={label}
+      data-close-label={t('common.buttons.close')}
+      data-lang={lang}
+      data-track="cta_click"
+      data-track-label={trackLabel}
+      data-track-dest="film"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+      <span>
+        {label}
+        {source.english && <span class="sp-film-button-note">{englishNote}</span>}
+      </span>
+    </a>
+  )
+}
+{source && <script is:inline set:html={bootScript(filmButtonBoot)} />}
+
+<script>
+  import { openTheater } from '../../scripts/video-theater';
+  import type { FilmButton } from './film-button-boot';
+
+  for (const link of document.querySelectorAll<FilmButton>('[data-film-button]'))
+    link.filmReady?.(() => openTheater(link));
+</script>
+
+<style>
+  .sp-film-button[aria-busy='true'] {
+    cursor: progress;
+  }
+
+  .sp-film-button-note {
+    font-weight: 400;
+  }
+
+  /* On a narrow window a line of its own, so the button is as wide as its label. */
+  @media (max-width: 640px) {
+    .sp-film-button-note {
+      display: block;
+    }
+  }
+
+  .sp-film-button svg {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: currentColor;
+  }
+</style>

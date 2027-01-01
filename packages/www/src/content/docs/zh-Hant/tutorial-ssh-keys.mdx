@@ -1,0 +1,51 @@
+---
+title: "SSH 金鑰設定"
+description: "設定 SSH 金鑰，讓 rdc 不需要密碼即可連線到您的伺服器。"
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: zh-Hant
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: SSH key configuration](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# SSH 金鑰設定
+
+SSH 金鑰讓您不需密碼即可連到伺服器。這是一般的 SSH，與 `rdc` 無關：您在筆電上產生一把金鑰，再到每台伺服器授權它。
+
+## 運作方式
+
+![產生金鑰，然後在每台伺服器授權](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. 在筆電上**產生** SSH 金鑰。只需做一次。
+2. 以 `ssh-copy-id` 在每台伺服器**授權**它。每台伺服器都要重複。
+
+## 步驟 1：產生金鑰
+
+若您已有想使用的金鑰，請略過此步驟。如果沒有，請執行：
+
+<TutorialStep number={1} />
+
+`ed25519` 是現代的預設選擇：小巧、快速，且支援良好。
+
+## 步驟 2：授權第一台伺服器
+
+<TutorialStep number={2} />
+
+將 `<user>` 與 `<server-ip>` 換成您伺服器的 SSH 使用者與 IP。系統會最後一次要求輸入伺服器密碼。之後不再需要密碼驗證。
+
+## 步驟 3：授權其他伺服器
+
+<TutorialStep number={3} />
+
+對您管理的每台機器重複執行 `ssh-copy-id`。SSH 的設定就這樣完成了。在下一篇教學中，`rdc` 會自動使用這把金鑰。
+
+---
+
+下一篇：[新增您的第一台伺服器](/zh-Hant/docs/tutorial-add-server)。

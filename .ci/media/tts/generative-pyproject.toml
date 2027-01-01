@@ -21,8 +21,30 @@ tts = [
   "qwen-asr",
   # VoxCPM2 backs the DEFAULT engine (audio.py::get_engine, engine_voxcpm.py:75).
   # It was declared in no dependency file and no run.sh pip line until 2026-08-27, so a
-  # clean venv could not import the engine it defaults to.
-  "voxcpm",
+  # clean venv could not import the engine it defaults to. voxcpm 2.0 is the first release
+  # that loads VoxCPM2 (1.5.0 reports the 16 kHz input rate and fails the 48 kHz check in
+  # engine_voxcpm.py); an unpinned image build picked 1.5.0 on 2026-12-15.
+  "voxcpm>=2.0.3,<3",
+  # Ming-3.0-tts backs the ENGLISH engine (config.DEFAULT_ENGINE_BY_LANG, engine_ming.py).
+  # Its runtime is not a package: it is the GitHub repository inclusionAI/Ming-3.0-tts at
+  # commit c88c023ea6ccc08fd1e7a1d289cb6246c21deff1 (config.MING_RUNTIME_COMMIT), cloned to
+  # /opt/ming-tts by the TTS image. These are the requirements.txt entries of that commit
+  # that the VoxCPM2/Qwen stack does not already bring, at the versions the 2026-12-16
+  # proof narration ran with on torch 2.15 / transformers 4.57.6 (the runtime's own
+  # torch==2.6 / transformers==4.46.3 pins are not followed; it runs on the image's stack).
+  # The TTS image does not resolve this list: it installs the exact set in the console
+  # repository's .ci/media/tts/tts-lock.txt with --no-deps (a resolve of this extra died with
+  # resolution-too-deep), then fails its build if any requirement here disagrees with it.
+  # Change a pin here and in that lock together.
+  "x-transformers==2.9.2",
+  "diffusers==0.33.0",
+  "pynini==2.1.7",
+  "loguru>=0.7",
+  "einx>=0.3",
+  "onnxruntime>=1.20",
+  "inflect>=7",
+  "einops>=0.8",
+  "accelerate>=1.3",
 ]
 thumbnail = [
   "diffusers>=0.30",

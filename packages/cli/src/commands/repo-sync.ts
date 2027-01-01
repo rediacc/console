@@ -1,28 +1,24 @@
-import { createHash } from 'node:crypto';
+import { posix } from 'node:path';
 import type { Command } from 'commander';
 import ora from 'ora';
 import { t } from '../i18n/index.js';
 import {
-  createTempKnownHostsFile,
-  createTempSSHKeyFile,
-  removeTempKnownHostsFile,
-  removeTempSSHKeyFile,
-} from '../remote/ssh/index.js';
-import {
   executeRsync,
   type RsyncExecutorOptions,
+  rsyncUnusableReason,
+  rsyncUserHost,
   type SftpUploadSource,
   sftpDownloadDirectory,
   sftpDownloadFile,
   sftpUploadFile,
   sftpUploadPaths,
-  warnSkippedEntries,
 } from '../remote/sync/index.js';
+import { displayName } from '../remote/sync/rsync-skipped.js';
 import type { SyncProgress } from '../remote/types/index.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { auditService } from '../services/core/audit.js';
-import { setExitCode, writeStderr, writeStdout } from '../services/core/request-context.js';
+import { writeStderr } from '../services/core/request-context.js';
 import { withPooledSftp } from '../services/machine/machine-connection.js';
 import { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
 import {
@@ -32,13 +28,20 @@ import {
 } from '../services/renet/renet-execution.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
-import { assertCommandPolicy, CMD, validateRemotePath } from '../utils/command-policy.js';
+import { assertTransferCommand, transferCommand } from '../services/repo/repo-transfer-command.js';
+import { validateRemotePath } from '../utils/command-policy.js';
 import { handleError } from '../utils/errors.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { oraOptions, withSpinner } from '../utils/spinner.js';
 import {
+  displaySftpDryRunResult,
+  displaySyncResult,
+  SSH_KEY_FAILURE_PATTERN,
+  sshKeyDiagnostic,
+} from './repo-sync-display.js';
+import {
+  assertLocalDeletionsAgreed,
   buildSyncRemotePaths,
-  formatBytes,
   handleConfirmMode,
   handleDryRun,
   isRsyncNotFoundError,
@@ -50,68 +53,26 @@ import {
   withTrailingSlash,
 } from './repo-sync-helpers.js';
 import { ensureUploadParents } from './repo-sync-parents.js';
+import { buildSshOptions, withTempSshFiles } from './repo-sync-ssh-files.js';
 
-async function ensureRenetProvisioned(machineName: string, access: RenetAccess): Promise<void> {
+/** Returns the path of the engine on the machine. */
+async function ensureRenetProvisioned(machineName: string, access: RenetAccess): Promise<string> {
   try {
     const localConfig = await configService.getLocalConfig();
     const machine = localConfig.machines[machineName];
-    if (!machine) return;
-    const teamKey = localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
-    await acquireRemoteRenet(access, localConfig, machine, teamKey, { machineName });
+    if (machine) {
+      const teamKey =
+        localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
+      const { remotePath } = await acquireRemoteRenet(access, localConfig, machine, teamKey, {
+        machineName,
+      });
+      return remotePath;
+    }
   } catch {
     // Non-fatal, sync may still work with existing renet on remote
   }
+  return 'renet';
 }
-
-function displaySyncResult(
-  result: {
-    success: boolean;
-    filesTransferred: number;
-    bytesTransferred: number;
-    duration: number;
-    errors: string[];
-    skipped?: string[];
-  },
-  spinner: ReturnType<typeof ora>,
-  mode: 'upload' | 'download'
-): void {
-  if (result.success) {
-    spinner.succeed(t(`commands.sync.${mode}.completed`, { count: result.filesTransferred }));
-    if (result.bytesTransferred > 0) {
-      writeStdout(
-        `${t('commands.sync.totalSize', { size: formatBytes(result.bytesTransferred) })}\n`
-      );
-    }
-    writeStdout(
-      `${t('commands.sync.duration', { seconds: (result.duration / 1000).toFixed(1) })}\n`
-    );
-    warnSkippedEntries(result.skipped ?? [], t, writeStderr);
-  } else {
-    spinner.fail(t(`commands.sync.${mode}.failed`));
-    if (result.errors.length > 0) {
-      writeStderr(`${t('commands.sync.errors')}\n`);
-      for (const err of result.errors) {
-        writeStderr(`  ${err}\n`);
-      }
-    }
-    setExitCode(1);
-  }
-}
-
-/**
- * Non-secret shape summary of the SSH key the rsync leg will write to its temp
- * file: PEM header line, byte length, and a hash prefix. Appended to the error
- * output when the ssh client rejects the key ("Load key … error in libcrypto",
- * observed once in CI with no local reproduction) so the next occurrence
- * identifies WHICH key content was written without leaking any material.
- */
-function sshKeyDiagnostic(privateKey: string): string {
-  const header = privateKey.trimStart().split('\n', 1)[0] ?? '';
-  const digest = createHash('sha256').update(privateKey).digest('hex').slice(0, 12);
-  return `ssh key diagnostic: header="${header}" length=${privateKey.length} sha256=${digest}`;
-}
-
-const SSH_KEY_FAILURE_PATTERN = /load key|libcrypto|permission denied \(publickey/i;
 
 async function executeSyncWithProgress(
   rsyncOptions: RsyncExecutorOptions,
@@ -161,7 +122,6 @@ interface ValidatedSyncOptions {
 async function validateSyncOptions(
   ref: string,
   options: SyncUploadOptions | SyncDownloadOptions,
-  command: typeof CMD.REPO_SYNC_UPLOAD | typeof CMD.REPO_SYNC_DOWNLOAD,
   resolveOptions: Parameters<typeof resolveRepoRef>[1] = {}
 ): Promise<ValidatedSyncOptions> {
   // Sync is a plain SSH/rsync/SFTP transfer against a machine's filesystem: no renet function call, so there is no executor sink to thread a kubeCluster marker into (and no control-node rerouting, the executor's kubeCluster override does not apply here). resolveRepoRef derives the machine that actually HOLDS the data (the datastore's attach machine), which is exactly the host
@@ -171,7 +131,6 @@ async function validateSyncOptions(
     resolveOptions
   );
 
-  await assertCommandPolicy(command, repoKey);
   if (options.remote) validateRemotePath(options.remote);
   if (options.remoteFile) validateRemotePath(options.remoteFile);
 
@@ -188,7 +147,7 @@ async function prepareSyncConnection(
   remoteSubPath: string | undefined,
   opts: { isFile?: boolean; access: RenetAccess }
 ): Promise<SyncConnectionContext> {
-  await ensureRenetProvisioned(validated.machine, opts.access);
+  const renetPath = await ensureRenetProvisioned(validated.machine, opts.access);
 
   const repoConfig = await configService.getRepository(validated.repository);
 
@@ -201,7 +160,9 @@ async function prepareSyncConnection(
   // whole setup because Promise.all rejects.
   const [details] = await Promise.all([
     withSpinner(t('commands.sync.fetchingDetails'), () =>
-      getSSHConnectionDetails('', validated.machine, validated.repository)
+      getSSHConnectionDetails('', validated.machine, validated.repository, {
+        withMachineKey: kubeArm,
+      })
     ),
     repoConfig && !kubeArm
       ? assertRepoMountedOnMachine(
@@ -210,7 +171,10 @@ async function prepareSyncConnection(
           validated.machine
         )
       : Promise.resolve(),
-    kubeArm ? Promise.resolve() : deployRepoKeyIfNeeded(validated.repository, validated.machine),
+    // No key is made here: the details beside it are read at the same time, and a transfer without one is confined too.
+    kubeArm
+      ? Promise.resolve()
+      : deployRepoKeyIfNeeded(validated.repository, validated.machine, { make: false }),
   ]);
 
   // Kube arm: a cluster repo's files (its manifests, and anything else it keeps) live at <named-datastore-mount>/repos/<name>/ on the machine that holds the datastore, NOT in a docker GUID mount. Targeting the GUID mount is what made an anchor manifest never reach where `repo up` reads it (bug B1 hit).
@@ -232,50 +196,66 @@ async function prepareSyncConnection(
     knownHosts: details.known_hosts,
   };
 
-  return { details, remotePath, sftpRemotePath, baseRemotePath, sftpConfig };
-}
+  const ctx = { details, remotePath, sftpRemotePath, baseRemotePath, sftpConfig };
+  if (details.ownKey) return ctx;
 
-function displaySftpDryRunResult(result: {
-  filesTransferred: number;
-  bytesTransferred: number;
-}): void {
-  writeStdout(
-    `\nSFTP fallback (rsync not available):\n  Files to transfer: ${result.filesTransferred}\n  Total size: ${formatBytes(result.bytesTransferred)}\n`
+  await withPooledSftp(sftpConfig, (sftp) =>
+    assertTransferCommand(sftp, renetPath, validated.machine, opts.access)
   );
+  // The parent of the parent: <datastore>/mounts/<guid> and <datastore>/repos/<name>.
+  const remoteRsyncPath = transferCommand(
+    renetPath,
+    kubeArm ? { clusterFolder: validated.repoName } : { guid: posix.basename(baseRemotePath) },
+    posix.dirname(posix.dirname(baseRemotePath))
+  );
+  return { ...ctx, remoteRsyncPath };
 }
 
-async function withTempSshFiles<T>(
-  details: { privateKey: string; known_hosts: string },
-  fn: (keyFilePath: string, knownHostsPath: string) => Promise<T>
-): Promise<T> {
-  const keyFilePath = await createTempSSHKeyFile(details.privateKey);
-  const knownHostsPath = await createTempKnownHostsFile(details.known_hosts);
-  try {
-    return await fn(keyFilePath, knownHostsPath);
-  } finally {
-    await removeTempSSHKeyFile(keyFilePath);
-    await removeTempKnownHostsFile(knownHostsPath);
-  }
-}
-
-function buildSshOptions(knownHostsPath: string, port: number, keyFilePath: string): string {
-  return `-o StrictHostKeyChecking=yes -o UserKnownHostsFile="${knownHostsPath}" -p ${port} -i "${keyFilePath}"`;
-}
-
-async function handleDryRunWithSftpFallback(
+export async function handleDryRunWithSftpFallback(
   rsyncOptions: RsyncExecutorOptions,
-  sftpTransfer: () => Promise<{ filesTransferred: number; bytesTransferred: number }>
+  sftpTransfer: () => Promise<{ filesTransferred: number; bytesTransferred: number }>,
+  localOnly = false
 ): Promise<void> {
   try {
-    await handleDryRun(rsyncOptions);
+    if (await warnIfRsyncUnusable(rsyncOptions.remoteRsyncPath === undefined)) {
+      assertSftpIsConfined(rsyncOptions);
+      displaySftpDryRunResult(await sftpTransfer());
+      noteLocalOnlyUnavailable(localOnly);
+      return;
+    }
+    await handleDryRun(rsyncOptions, { localOnly });
   } catch (err: unknown) {
     if (!isRsyncNotFoundError(err)) throw err;
+    assertSftpIsConfined(rsyncOptions);
     const result = await sftpTransfer();
     displaySftpDryRunResult(result);
+    noteLocalOnlyUnavailable(localOnly);
   }
 }
 
-async function executeSyncWithSftpFallback(
+/** An SFTP session is confined by the line of the repository's key, so it is opened with that key only. */
+function assertSftpIsConfined(rsyncOptions: RsyncExecutorOptions): void {
+  if (rsyncOptions.remoteRsyncPath !== undefined) throw new Error(t('errors.sync.noKeyNeedsRsync'));
+}
+
+/** True (after warning on stderr with the reason) when rsync is installed but cannot start, so the transfer takes the SFTP path. */
+async function warnIfRsyncUnusable(sftpFallback = true): Promise<boolean> {
+  const reason = await rsyncUnusableReason();
+  if (reason === undefined) return false;
+  // A run that refuses instead of falling back must not announce an SFTP transfer (4f037bc9.3).
+  const key = sftpFallback
+    ? 'commands.sync.rsyncUnusable'
+    : 'commands.sync.rsyncUnusableNoFallback';
+  writeStderr(`${t(key, { reason })}\n`);
+  return true;
+}
+
+/** The SFTP dry run has no local-only comparison, so `status` says so rather than reporting a clean sync (4f037bc9.1). */
+function noteLocalOnlyUnavailable(localOnly: boolean): void {
+  if (localOnly) writeStderr(`${t('commands.sync.status.localOnlyNeedsRsync')}\n`);
+}
+
+export async function executeSyncWithSftpFallback(
   rsyncOptions: RsyncExecutorOptions,
   mode: 'upload' | 'download',
   sftpTransfer: (spinner: ReturnType<typeof ora>) => Promise<{
@@ -288,11 +268,10 @@ async function executeSyncWithSftpFallback(
   keyDiagnostic?: string,
   beforeRsync?: () => Promise<void>
 ): Promise<{ filesTransferred: number; bytesTransferred: number }> {
-  try {
-    await beforeRsync?.();
-    return await executeSyncWithProgress(rsyncOptions, mode, keyDiagnostic);
-  } catch (err: unknown) {
-    if (!isRsyncNotFoundError(err)) throw err;
+  const runSftp = async (): Promise<{ filesTransferred: number; bytesTransferred: number }> => {
+    // The SFTP path has no delete step: running it for a mirror would leave the extra files and report a clean sync.
+    if (rsyncOptions.mirror) throw new Error(t('errors.sync.mirrorNeedsRsync'));
+    assertSftpIsConfined(rsyncOptions);
     const spinner = ora(
       oraOptions('rsync not available, using SFTP transfer (no delta sync)...')
     ).start();
@@ -302,6 +281,15 @@ async function executeSyncWithSftpFallback(
       filesTransferred: result.filesTransferred,
       bytesTransferred: result.bytesTransferred,
     };
+  };
+  try {
+    await beforeRsync?.();
+    const mayFallBack = rsyncOptions.mirror !== true && rsyncOptions.remoteRsyncPath === undefined;
+    if (await warnIfRsyncUnusable(mayFallBack)) return await runSftp();
+    return await executeSyncWithProgress(rsyncOptions, mode, keyDiagnostic);
+  } catch (err: unknown) {
+    if (!isRsyncNotFoundError(err)) throw err;
+    return await runSftp();
   }
 }
 
@@ -324,7 +312,7 @@ export function sftpUploadTransfer(
 
 async function syncUpload(ref: string, options: SyncUploadOptions): Promise<void> {
   const startTime = Date.now();
-  const validated = await validateSyncOptions(ref, options, CMD.REPO_SYNC_UPLOAD);
+  const validated = await validateSyncOptions(ref, options);
   const { isFileMode, sources } = validateUploadOptions(options);
   const ctx = await prepareSyncConnection(validated, options.remoteFile ?? options.remote, {
     isFile: isFileMode,
@@ -346,13 +334,19 @@ async function syncUpload(ref: string, options: SyncUploadOptions): Promise<void
   try {
     await withTempSshFiles(ctx.details, async (keyFilePath, knownHostsPath) => {
       const rsyncOptions: RsyncExecutorOptions = {
-        sshOptions: buildSshOptions(knownHostsPath, ctx.details.port, keyFilePath),
+        sshOptions: buildSshOptions(
+          knownHostsPath,
+          ctx.details.port,
+          keyFilePath,
+          ctx.details.ownKey
+        ),
         source: rsyncSource,
-        destination: `${ctx.details.user}@${ctx.details.host}:${ctx.remotePath}`,
+        destination: `${rsyncUserHost(ctx.details.user, ctx.details.host)}:${ctx.remotePath}`,
         mirror: options.mirror,
         verify: options.verify,
         exclude: options.exclude,
         universalUser: ctx.details.universalUser,
+        remoteRsyncPath: ctx.remoteRsyncPath,
         isUpload: true,
         mkpath: isFileMode,
       };
@@ -379,7 +373,7 @@ async function syncUpload(ref: string, options: SyncUploadOptions): Promise<void
             exclude: options.exclude,
             verify: options.verify,
             onProgress: (file) => {
-              spinner.text = `Uploading: ${file}`;
+              spinner.text = `Uploading: ${displayName(file)}`;
             },
           }),
         sshKeyDiagnostic(ctx.details.privateKey),
@@ -432,7 +426,7 @@ async function syncDownload(
   resolveOptions: Parameters<typeof resolveRepoRef>[1] = {}
 ): Promise<void> {
   const startTime = Date.now();
-  const validated = await validateSyncOptions(ref, options, CMD.REPO_SYNC_DOWNLOAD, resolveOptions);
+  const validated = await validateSyncOptions(ref, options, resolveOptions);
   const { localPath, isFileMode } = validateDownloadOptions(options);
   // Download (and `sync status`, its dry run) only reads: never replace the machine's renet.
   const ctx = await prepareSyncConnection(validated, options.remoteFile ?? options.remote, {
@@ -448,24 +442,35 @@ async function syncDownload(
   try {
     await withTempSshFiles(ctx.details, async (keyFilePath, knownHostsPath) => {
       const rsyncOptions: RsyncExecutorOptions = {
-        sshOptions: buildSshOptions(knownHostsPath, ctx.details.port, keyFilePath),
-        source: `${ctx.details.user}@${ctx.details.host}:${ctx.remotePath}`,
+        sshOptions: buildSshOptions(
+          knownHostsPath,
+          ctx.details.port,
+          keyFilePath,
+          ctx.details.ownKey
+        ),
+        source: `${rsyncUserHost(ctx.details.user, ctx.details.host)}:${ctx.remotePath}`,
         destination,
-        mirror: options.mirror,
+        // status lists what only the local side holds, which rsync reports only as a deletion of a mirror run.
+        mirror: options.mirror === true || (options.dryRun === true && options.localOnly === true),
         verify: options.verify,
         exclude: options.exclude,
         universalUser: ctx.details.universalUser,
+        remoteRsyncPath: ctx.remoteRsyncPath,
       };
 
       const shouldContinue = await handleConfirmMode(rsyncOptions, options);
       if (!shouldContinue) return;
+      await assertLocalDeletionsAgreed(rsyncOptions, options, localPath);
 
       if (options.dryRun) {
-        await handleDryRunWithSftpFallback(rsyncOptions, () =>
-          sftpDownloadTransfer(isFileMode, ctx, localPath, {
-            verify: options.verify,
-            dryRun: true,
-          })
+        await handleDryRunWithSftpFallback(
+          rsyncOptions,
+          () =>
+            sftpDownloadTransfer(isFileMode, ctx, localPath, {
+              verify: options.verify,
+              dryRun: true,
+            }),
+          options.localOnly === true
         );
         return;
       }
@@ -477,7 +482,7 @@ async function syncDownload(
           sftpDownloadTransfer(isFileMode, ctx, localPath, {
             verify: options.verify,
             onProgress: (file) => {
-              spinner.text = `Downloading: ${file}`;
+              spinner.text = `Downloading: ${displayName(file)}`;
             },
           }),
         sshKeyDiagnostic(ctx.details.privateKey)
@@ -558,6 +563,7 @@ ${t('help.examples')}
     .option('--remote <path>', t('options.remotePath'))
     .option('--remote-file <path>', t('options.remoteFile'))
     .option('--mirror', t('options.mirrorDownload'))
+    .option('--force', t('options.forceMirror'))
     .option('--verify', t('options.verifyChecksum'))
     .option('--confirm', t('options.confirmSync'))
     .option('--exclude <patterns...>', t('options.excludePatterns'))
@@ -582,7 +588,7 @@ ${t('help.examples')}
     .action(async (ref: string, options: SyncDownloadOptions) => {
       try {
         // Read-only: derive the machine, skip the mutating remote round-trip.
-        await syncDownload(ref, { ...options, dryRun: true }, { readOnly: true });
+        await syncDownload(ref, { ...options, dryRun: true, localOnly: true }, { readOnly: true });
       } catch (error) {
         handleError(error);
       }

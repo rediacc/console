@@ -15,8 +15,13 @@ THREE ENTRY POINTS. `ensure_tag` (the CLI default) creates and pushes in one cal
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
+from typing import TYPE_CHECKING
+
+from rediacc_ci.dev import git_bounded
+
+if TYPE_CHECKING:
+    import subprocess
 
 DEFAULT_REMOTE = "origin"
 
@@ -29,7 +34,9 @@ def _git(
     args: list[str], cwd: str | None, env_cfg: list[str] | None = None
 ) -> subprocess.CompletedProcess[str]:
     cmd = ["git", *(env_cfg or []), *args]
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
+    return git_bounded.run(
+        cmd, timeout=git_bounded.bound_for(args), cwd=cwd, capture_output=True, text=True
+    )
 
 
 def remote_tag(version: str, remote: str, cwd: str | None) -> tuple[str, str] | None:

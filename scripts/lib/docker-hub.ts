@@ -80,6 +80,19 @@ export function hubRepo(image: string): string | null {
   return bare.includes('/') ? bare : `library/${bare}`;
 }
 
+/**
+ * Is `tag` of `repo` a development image that its distribution has not released yet? Docker Hub lists the next Ubuntu under its release number months ahead
+ * (`ubuntu:27.04` reads "Ubuntu Tenacious T-Rex (development branch)" in its os-release on 2026-12-06), so the tag list alone cannot tell a release from a development image.
+ * An Ubuntu tag `YY.MM` names its release month, so it counts as released only from the first day of the month after it, a fixed calendar rule that needs no network. Every other repo answers false. Pure.
+ */
+export function isUnreleasedDistroTag(repo: string, tag: string, nowMs: number): boolean {
+  if (repo !== 'library/ubuntu') return false;
+  const m = /^(\d{2})\.(\d{2})(?:\.\d+)?$/.exec(tag);
+  if (!m) return false;
+  const releasedFrom = Date.UTC(2000 + Number(m[1]), Number(m[2]), 1);
+  return nowMs < releasedFrom;
+}
+
 /** The per-tag endpoint, whose answer carries the tag's index `digest`. Pure. */
 export function hubTagUrl(base: string, repo: string, tag: string): string {
   return `${base.replace(/\/+$/, '')}/v2/repositories/${repo}/tags/${encodeURIComponent(tag)}`;
@@ -104,12 +117,12 @@ export const HUB_WAIT_BUDGET_MS = 60_000;
 /** The cache directory: gitignored scratch (`.ci/cache/` in .gitignore). */
 export const HUB_CACHE_DIR = path.join(REPO_ROOT, '.ci', 'cache', 'registry');
 const HTTP_TIMEOUT_MS = 15_000;
-/** A lock older than this is a dead holder's: a read that holds one makes a few bounded requests. */
-const LOCK_STALE_MS = 90_000;
 const LOCK_POLL_MS = 100;
-/** Tries for a network error, a timeout or a 5xx, with BACKOFF_MS between them. */
+/** Tries for a network error, a timeout, a 5xx or a 200 whose body is not JSON, with BACKOFF_MS between them. */
 const TRANSIENT_TRIES = 3;
 const BACKOFF_MS = [2_000, 4_000];
+/** A lock older than this is a dead holder's. A live holder can sleep the whole wait budget and then spend a request timeout on every try, so the bound sits above that worst case, never at a guess of "a few requests". */
+export const LOCK_STALE_MS = HUB_WAIT_BUDGET_MS + TRANSIENT_TRIES * HTTP_TIMEOUT_MS + 30_000;
 /** A JWT is not used within this long of its `exp`. */
 const TOKEN_MARGIN_MS = 60_000;
 /** The life assumed for a JWT whose `exp` cannot be read. */
@@ -285,10 +298,12 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
     const d = ensureDir();
     if (d === null) return fn();
     const lock = path.join(d, `${key}.lock`);
+    // The pid, for the dead-holder test, and a token of this hold, so the release below removes only its own lock.
+    const token = `${process.pid} ${randomBytes(8).toString('hex')}`;
     for (;;) {
       try {
         const fd = openSync(lock, 'wx');
-        writeSync(fd, String(process.pid));
+        writeSync(fd, token);
         closeSync(fd);
         break;
       } catch (e) {
@@ -298,7 +313,7 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
       if (got !== null) return got;
       let stale: boolean;
       try {
-        const pid = Number(readFileSync(lock, 'utf8'));
+        const pid = Number(readFileSync(lock, 'utf8').split(' ')[0]);
         stale =
           // The file system's clock, never the injected one: a lock's mtime is a real instant.
           Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS ||
@@ -321,8 +336,9 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
       const got = early();
       return got !== null ? got : await fn();
     } finally {
+      // A lock broken as stale may already be a successor's: it is released only while it still holds this hold's token.
       try {
-        unlinkSync(lock);
+        if (readFileSync(lock, 'utf8') === token) unlinkSync(lock);
       } catch {
         // Broken as stale by a waiter; nothing to release.
       }
@@ -467,6 +483,12 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
         try {
           return { ok: true, json: await r.json(), source: 'network' };
         } catch {
+          // A cut-off or garbled body is a transient, asked again like a 5xx (PLAN-local-load-github-feed.md LG10).
+          const b = BACKOFF_MS[transient] ?? 0;
+          if (++transient < TRANSIENT_TRIES && b <= budget) {
+            await sleepFor(b);
+            continue;
+          }
           return {
             ok: false,
             why: `HTTP ${r.status} with a body that is not JSON (${label})`,

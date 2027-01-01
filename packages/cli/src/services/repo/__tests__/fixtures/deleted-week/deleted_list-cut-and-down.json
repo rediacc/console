@@ -1,0 +1,76 @@
+{
+  "deleted": [
+    {
+      "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "name": "shop",
+      "datastore": "/mnt/rediacc",
+      "size": 44023414784,
+      "deletedAt": "2026-12-25T20:15:00Z",
+      "until": "2027-01-01T20:15:00Z",
+      "earliestEnd": "2027-01-03T09:15:00Z",
+      "runs": 12,
+      "runsNeeded": 168,
+      "step": "aside",
+      "reason": null,
+      "movedTo": "box2",
+      "move": {
+        "to": "box2",
+        "step": "started",
+        "keepSource": false,
+        "family": [
+          {
+            "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+            "name": "shop",
+            "place": "there",
+            "command": null
+          },
+          {
+            "guid": "33333333-3333-4333-8333-333333333333",
+            "name": "shop:test",
+            "place": "here",
+            "command": "rdc repo migrate shop --to box2"
+          }
+        ],
+        "needs": ["autostart"],
+        "ran": true
+      },
+      "endless": false,
+      "livesHere": false,
+      "livesHereText": null,
+      "lastWriteHere": null,
+      "lastWriteAside": null,
+      "problem": null,
+      "problemText": null,
+      "reservedPorts": [],
+      "reservedPortsText": null
+    }
+  ],
+  "arriving": [],
+  "stopped": [
+    {
+      "guid": "33333333-3333-4333-8333-333333333333",
+      "name": "shop:test",
+      "datastore": "/mnt/rediacc",
+      "networkId": 2880,
+      "to": "box2",
+      "family": [
+        {
+          "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+          "name": "shop"
+        },
+        {
+          "guid": "33333333-3333-4333-8333-333333333333",
+          "name": "shop:test"
+        }
+      ],
+      "since": "2026-12-25T20:31:00Z",
+      "byOrder": false,
+      "fact": "shop:test was stopped for its move to box2, and the move was cut off before it was decided. The app has been down since 2026-12-25 20:31:00 UTC, and its disk here is the valid one",
+      "start": "",
+      "goOn": "rdc repo migrate shop --to box2",
+      "text": "shop:test was stopped for its move to box2, and the move was cut off before it was decided. The app has been down since 2026-12-25 20:31:00 UTC, and its disk here is the valid one. Go on with the move: rdc repo migrate shop --to box2"
+    }
+  ],
+  "error": null,
+  "lives": null
+}

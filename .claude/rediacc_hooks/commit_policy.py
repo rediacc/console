@@ -119,12 +119,17 @@ REPO_ENV = (
 )
 
 
-def git(args: list[str], cwd: str | None = None, foreign: bool = False) -> str | None:
+def git(
+    args: list[str], cwd: str | None = None, foreign: bool = False, lazy: bool = False
+) -> str | None:
     """`git <args>` stdout with trailing newlines removed, or None on a non-zero exit or a missing git.
 
     `foreign=True` runs it with `REPO_ENV` removed, for a question about a repository other than the one git is running a hook in.
+    `lazy=True` lets git fetch a blob this partial clone lacks, for a read of a historical file's CONTENT (`show <rev>:<path>`, `cat-file -e <rev>:<path>`): the hook runners set GIT_NO_LAZY_FETCH=1 for every child (#1198cd5a), under which such a read answers "no such file".
     """
     env = {k: v for k, v in os.environ.items() if k not in REPO_ENV} if foreign else None
+    if lazy:
+        env = dict(os.environ if env is None else env, GIT_NO_LAZY_FETCH="0")
     try:
         proc = subprocess.run(
             ["git", *args], cwd=cwd or None, capture_output=True, check=False, timeout=30, env=env
@@ -626,11 +631,14 @@ def runs(cmd: str) -> list:
 
 
 def run_dir(run, base: str) -> str:
-    """The absolute directory a walked command runs in, from `base`."""
+    """The absolute directory a walked command runs in, from `base`. A kept `<name>/..` pair of a physical change (`git -C <link>/..`, `cd -P`) is resolved on disk (`_git_target.land`): normalised as text it named the link's own directory, and block_rebase_over_foreign_dirt admitted `git -C <link>/.. rebase` over this checkout's dirt (2026-12-02)."""
+    from rediacc_hooks.guards import _git_target
+
     rel = run.git_dir if run.git_sub is not None else run.cwd
-    if rel in (None, "", "."):
+    if rel is None:
         return base
-    return os.path.normpath(rel if rel.startswith("/") else os.path.join(base, rel))
+    # `<link>/..` from the walk's root is the text "." and a pair kept on disk, so the pair is read before "." can mean `base`.
+    return _git_target.land(base, rel) if rel not in ("", ".") or hasattr(rel, "physical") else base
 
 
 def git_runs(cmd: str, sub: str | None = None) -> list:
@@ -667,8 +675,9 @@ def effective_dir(run, base: str, created=frozenset()) -> str:
     if run.git_sub is None:
         return base
     from rediacc_hooks import shellscan
+    from rediacc_hooks.guards import _git_target
 
-    return os.path.normpath(shellscan._git_invocation(run.argv, base)[1])
+    return _git_target.land(base, shellscan._git_invocation(run.argv, base)[1])
 
 
 def run_repo(run, base: str, created=frozenset(), root: str = "") -> str:
@@ -977,7 +986,10 @@ def push_destinations(args: list[str]) -> list[tuple[str, str]]:
 
 def _creation_repo(run, start: str, root: str, created=frozenset(), cmd: str | None = None) -> str:
     """`scoped_repo` for a creation, with a doubt placed in this checkout rather than in "": block_second_branch skips a creation whose repository is "" (a directory git refuses), so `GIT_DIR=<this checkout>/.git git -C <scratch> branch x` and a scratch clone's push to this checkout's `origin` were let through (#f2e3507a)."""
-    return scoped_repo(run, start, root, created, cmd, judged=toplevel(root) or root)
+    # The bound trees are passed (box LT11): a push typed in the landing tree, or in one of its submodule trees, is that tree's push, judged against its own branch; without them it resolved to this checkout's toplevel and was refused as naming a remote branch other than this tree's live one (2026-11-21, `git -C <landing>/private/renet push origin 1104-1`).
+    return scoped_repo(
+        run, start, root, created, cmd, judged=toplevel(root) or root, trees=bound_trees(root)
+    )
 
 
 def _git_creations(
@@ -1275,6 +1287,7 @@ def written_message_files(cmd: str, commit, base: str) -> list[tuple[str, typing
                     m.target if m.target.startswith("/") else os.path.join(base, m.target)
                 )
                 == path
+                or shellscan.may_open(m.target, path)
             )
         ]
         if not hits and shellscan.writes_file(cmd, name):

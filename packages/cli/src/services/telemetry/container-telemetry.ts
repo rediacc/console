@@ -8,8 +8,10 @@
 import type { Command } from 'commander';
 import { VERSION } from '../../version.js';
 import { getSubscriptionServerUrl } from '../account/subscription-auth.js';
-import { fetchOtlpCredentials } from './otlp-credentials.js';
-import { isTelemetryDisabled, type TelemetryInitConfig, telemetryService } from './telemetry.js';
+import { EXECUTOR_TARGET_ENV } from '../serve/identity.js';
+import { fetchOtlpCredentials, plainTelemetryLogin } from './otlp-credentials.js';
+import { type TelemetryInitConfig, telemetryService } from './telemetry.js';
+import { isTelemetryDisabled, setOwnContainer } from './telemetry-switch.js';
 
 const CONTAINER_EXECUTOR_SERVICE_NAME = 'rediacc-proxy-executor';
 
@@ -33,14 +35,27 @@ export function containerTelemetryConfig(): TelemetryInitConfig {
   };
 }
 
+/** The target of a company that runs the console on systems of its own (workers/proxy/src/org-executor-support.ts). */
+const COMPANY_TARGET = 'company';
+
+/**
+ * Whether this container runs on Rediacc's own systems: the proxy Worker names a target, and not a company's. Any other
+ * container is equipment of a customer, where nothing is sent without the yes of a person.
+ */
+function onOwnSystems(env: NodeJS.ProcessEnv = process.env): boolean {
+  const target = env[EXECUTOR_TARGET_ENV]?.trim();
+  return !!target && target !== COMPANY_TARGET;
+}
+
 /**
  * Start the container's telemetry. The credential is fetched from the container's
- * own account server, and only when telemetry is enabled: CI and
- * REDIACC_TELEMETRY_DISABLED=1 must not cost a network call or start the SDK.
+ * own account server, and only when telemetry is enabled: a switched-off process
+ * (telemetry-switch.ts) must not cost a network call or start the SDK.
  */
 export async function initContainerTelemetry(): Promise<void> {
+  setOwnContainer(onOwnSystems());
   if (isTelemetryDisabled()) return;
-  const otlpCreds = await fetchOtlpCredentials(getSubscriptionServerUrl());
+  const otlpCreds = await fetchOtlpCredentials(getSubscriptionServerUrl(), plainTelemetryLogin);
   telemetryService.setRuntimeOtlpCredentials(otlpCreds);
   await telemetryService.initialize(containerTelemetryConfig());
 }

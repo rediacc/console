@@ -7,11 +7,13 @@ import inspect
 import shutil
 import subprocess
 import textwrap
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
+from rediacc_ci.drills import lib, vm_check
 from rediacc_ci.drills import repo_resources as r
-from rediacc_ci.drills import vm_check
 
 MOUNT = r.MOUNTS + "/0f0e0d0c-1111-2222-3333-444455556666"
 TARGET = r.ram_dir(MOUNT)
@@ -318,3 +320,44 @@ def test_k3_records_no_skip_row_that_would_void_the_renet_phase() -> None:
     skips = _k3_6_skip_records(src)
     assert not skips, "no row anywhere in k3 may record the K3.6 skip: %s" % skips
     assert "K3.6" in r.K3_6_NOTE
+
+
+class _RdcCtx:
+    """The slice of VmCheck `_Live`'s reads use: `rdc` records each call with its extra environment."""
+
+    def __init__(self, rc: int = 0, out: str = "") -> None:
+        self.run_id = "vmc-12071538-d68932"
+        self.tags = vm_check.fork_tags("12071538", "d68932")
+        self.calls: list[tuple[tuple[str, ...], dict[str, str]]] = []
+        self.rc, self.out = rc, out
+
+    def ref(self, tag: str) -> str:
+        return "vmcheck-base:%s" % tag
+
+    def rdc(self, *args: str, extra_env: Any = None, **_kw: Any) -> Any:
+        self.calls.append((args, dict(extra_env or {})))
+        return SimpleNamespace(rc=self.rc, out=self.out, err="")
+
+
+def test_k2_started_at_read_names_itself() -> None:
+    """vmc-12071538-d68932: the CLI's dedicated-wrapper guard refused K2's `docker ps -q | xargs docker inspect`; every StartedAt is the point of the read, so it names itself by its sha256."""
+    ctx = _RdcCtx(out="/web 2026-12-07T16:00:00Z\n")
+    live = r._Live(ctx, "K2")
+    assert live.starts(live.tag_c) == {"web": "2026-12-07T16:00:00Z"}
+    ((args, env),) = ctx.calls
+    assert args[:2] == ("term", "connect")
+    assert args[-1] == r.started_at_command()
+    assert env == lib.raw_read_env(r.started_at_command())
+
+
+@pytest.mark.parametrize(("rc", "want"), [(0, "findmnt line\n"), (1, "")])
+def test_k3_probe_logs_are_read_with_repo_cat(rc: int, want: str) -> None:
+    """vmc-12071538-d68932: `cat .ram-probe-up.log` through `term connect` was refused naming `rdc repo cat`, so K3.1, K3.3 and K3.5 judged an empty log."""
+    ctx = _RdcCtx(rc=rc, out="findmnt line\n")
+    live = r._Live(ctx, "K3")
+    assert live.cat(live.tag_e, r.PROBE_UP_LOG) == want
+    ((args, env),) = ctx.calls
+    assert args == ("repo", "cat", ctx.ref(live.tag_e), "--remote-file", r.PROBE_UP_LOG)
+    assert env == {}
+    src = inspect.getsource(r._Live)
+    assert '"cat %s" % PROBE' not in src

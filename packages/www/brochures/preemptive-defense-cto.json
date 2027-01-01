@@ -1,0 +1,404 @@
+{
+  "title": "Test your security on a copy",
+  "subtitle": "How to give a security tester a real target, and keep the attack away from production.",
+  "audience": "For technical leads",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "test-on-a-copy.svg",
+      "alt": "One server with two applications next to each other. A tester, who is a person or a tool, attacks the test copy. The test copy has the same code and data, without the secrets that Rediacc manages. The users work with production, which keeps running with its own network and its own writes. Below both is a bar: the hardware and the Linux kernel are shared."
+    },
+    "heading": "In short",
+    "points": [
+      "A penetration test is a planned attack on your own system. On production, it can stop the service. On an old test system, it can miss what is wrong in production.",
+      "A fork is a fast copy of a repository, which is an application with its data. It has the files, databases and service definitions of the moment you make it.",
+      "A fork has its own network and its own Docker daemon. It starts without the secrets that Rediacc manages, and at first its containers can contact only container registries and name servers outside the server.",
+      "The fork holds real data. Treat it with the same care as production, and delete it after the test.",
+      "A fork on the same server shares the hardware and the Linux kernel with production. For attacks on the kernel or with heavy load, use a second server."
+    ]
+  },
+  "pages": [
+    {
+      "title": "Production or a test system?",
+      "lead": "A fresh copy of production is a third way.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "Why it is worth testing",
+          "items": [
+            {
+              "value": "31%",
+              "text": "of breaches began with an attack on a weakness in software. No other first step was more common. [^dbir]"
+            },
+            {
+              "value": "43 days",
+              "text": "was the median time in 2025 to fully fix a weakness that attackers are known to use. [^dbir]"
+            },
+            {
+              "value": "13%",
+              "text": "of businesses in the United Kingdom did penetration testing in the 12 months before the survey. [^uk]"
+            }
+          ],
+          "after": "The first number is from 19,905 breaches and leaves out breaches by mistake or by misuse. [^dbir] The third is from a government survey of 2,112 businesses. [^uk]"
+        },
+        {
+          "type": "text",
+          "title": "What the US standards institute NIST says",
+          "text": [
+            "The NIST guide to security testing says that a penetration test can damage systems or stop them, and that this risk never goes away fully. It names tests on duplicates of production systems as one way to lower it. The guide also names the weak point: test and production systems are usually not the same, so a test there can miss weaknesses. [^nist]"
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters for a good copy",
+          "items": [
+            {
+              "title": "It is fresh",
+              "text": "It has the versions, settings and data of today."
+            },
+            {
+              "title": "It is separate",
+              "text": "What the tester breaks or changes stays in the copy."
+            },
+            {
+              "title": "It cannot act as you",
+              "text": "It has no working passwords for other services."
+            },
+            {
+              "title": "It goes away",
+              "text": "A forgotten copy is a new risk."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)(d)",
+              "Where appropriate, regularly test how well you protect personal data. [^gdpr]"
+            ],
+            [
+              "NIS2, Article 21(2)(f)",
+              "EU countries must make sure that essential and important entities have procedures to assess how well their security measures work. [^nis2]"
+            ],
+            [
+              "DORA, Article 24(6)",
+              "Financial companies, except very small ones, test systems for critical or important functions at least once a year. [^dora]"
+            ],
+            [
+              "DORA, Article 26(1) and (2)",
+              "Selected financial companies test live production systems at least every 3 years. A copy does not replace this. [^dora]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What a fork copies, and what it does not",
+      "lead": "The fork shares unchanged data with its parent on the disk. This makes it fast, and it takes space only for what changes.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "A fork on the same server",
+          "head": ["Part", "In the fork", "What this means for a test"],
+          "rows": [
+            [
+              "Files, databases, Docker images",
+              "The same as in the parent at the moment of the fork",
+              "The tester finds the same versions and settings"
+            ],
+            [
+              "Passwords in files, such as `.env`",
+              "Copied with the data",
+              "They still work. Move them to repository secrets before the test"
+            ],
+            [
+              "Repository secrets",
+              "Not copied. You can set a test value for each",
+              "A service that needs one fails until you set it"
+            ],
+            [
+              "Network inside the server",
+              "Its own addresses",
+              "A call to an address of the parent reaches the fork itself"
+            ],
+            [
+              "Network to the outside",
+              "Only container registries and name servers, until you change it",
+              "A database or an interface outside does not answer"
+            ],
+            [
+              "Limits for memory, CPU and disk",
+              "The same as the parent. No limit there means no limit here",
+              "Set limits before you start the fork"
+            ],
+            [
+              "Root rights and extra paths",
+              "Not copied",
+              "Steps that need them fail until you grant them"
+            ],
+            [
+              "Repository key",
+              "The same as the parent",
+              "Give testers access to the fork, but never your config"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "title": "The state of the data",
+          "text": [
+            "Production can keep running while you make the fork. The fork then holds what a sudden power cut would leave on the disk. Most databases recover from this when they start. Data that was only in memory is missing."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "Two places for the fork",
+          "items": [
+            {
+              "title": "On the same server",
+              "text": "Fast and simple. Good for tests of the application, its services and its access rights."
+            },
+            {
+              "title": "On a second server",
+              "text": "Better for attacks on the kernel, for heavy load and for testers that you do not know well."
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Personal data",
+          "text": "The fork holds the personal data of production. A script in your Rediaccfile, the file that starts your services, can remove or replace this data in a fork. Rediacc does not do this for you."
+        }
+      ]
+    },
+    {
+      "title": "Prepare the test",
+      "lead": "Make the fork first, set its limits, and start it only then.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "Make and limit the fork",
+          "lines": [
+            "# Copy the application. Production keeps running",
+            "rdc repo fork my-app --tag pentest",
+            "# Block all outgoing traffic of the fork",
+            "rdc repo policy set my-app:pentest --egress none",
+            "# Leave enough memory and CPU for production",
+            "rdc repo policy set my-app:pentest --memory-max 8G --cpu-max 2",
+            "# Give the fork a test password. The value comes from standard input",
+            "rdc repo secret set my-app:pentest --key PAYMENT_KEY --value - --current \"\""
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Start it and check the rule",
+          "lines": [
+            "rdc repo up my-app:pentest",
+            "# The line \"Egress\" must show the rule and the word \"enforced\"",
+            "rdc repo policy get my-app:pentest"
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Which rule for outgoing traffic?",
+          "caption": "The values of `--egress`",
+          "head": ["Value", "What the fork can contact", "When to use it"],
+          "rows": [
+            [
+              "`none`",
+              "Nothing outside the server",
+              "Forks with personal data. Docker cannot download images then"
+            ],
+            [
+              "`registry`",
+              "Public container registries, the registry mirrors of the server, and its name servers. A new fork has this rule",
+              "When the start needs new images. Data could still leave through a registry"
+            ],
+            [
+              "A list of hosts",
+              "The same as `registry`, and the hosts in your list",
+              "When the application needs one test service"
+            ],
+            ["`open`", "Everything", "Not for a security test"]
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Before you begin",
+          "text": "Get written permission from the owner of the system, and from the hosting company if its rules ask for it. Agree on the target, the time and a person to call. Tell the team that watches your alarms. **Look at your backup plan too.** It leaves out the forks that your config knows, unless you ask for them. A fork that this config does not know is still saved. A plan from an older version of `rdc`, such as `4.0.1`, saves all forks until you run `rdc backup schedule -m server-1` once after the update."
+        }
+      ]
+    },
+    {
+      "title": "Attack, collect, delete",
+      "lead": "The tester works with the fork. Your team keeps the config and the control.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "Give the tester a way in",
+          "lines": [
+            "# From outside: open the service of the fork on this computer",
+            "rdc repo tunnel my-app:pentest --container web --port 8080",
+            "# From inside: a shell that is limited to the fork",
+            "rdc term connect my-app:pentest"
+          ],
+          "after": "Both commands need your config, so your own team runs them. An outside tester can use the web address of the fork, if the service has one. This address runs through the web proxy that production uses, and on a public server it is public."
+        },
+        {
+          "type": "list",
+          "title": "If the tester is an AI agent",
+          "items": [
+            "**Run the agent outside the fork** and let it attack through the tunnel or the web address. Inside, the rule `none` also blocks its AI model.",
+            "**Run it as another user, without access to your config.** `rdc` refuses an AI agent changes to production unless a person allows them. But a program with your user rights can read the config file itself.",
+            "**Check each finding by hand.** A tool can report a weakness that does not exist, and miss one that does."
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Collect the results and delete the copy",
+          "lines": [
+            "# Which files are different from production now?",
+            "rdc repo diff my-app:pentest --stat",
+            "# Who ran which change with rdc on this computer?",
+            "rdc config audit log --since 24h",
+            "# Stop the fork, then delete it",
+            "rdc repo down my-app:pentest --unmount",
+            "rdc repo delete my-app:pentest"
+          ],
+          "after": "The list of files also shows what changed in production since the fork. Backups of the fork, reports, screenshots and copies that the tester made are not deleted. Agree on this with the tester."
+        },
+        {
+          "type": "commands",
+          "title": "On a second server",
+          "lines": [
+            "rdc repo push my-app:pentest --to test-server",
+            "# Wait until no push of it runs any more, then restore",
+            "rdc backup restore my-app:pentest@test-server --as pentest-copy \\",
+            "  --machine test-server"
+          ],
+          "after": "Make the fork first, as before. The rule for outgoing traffic does not move with it. Block this traffic in the firewall of the second server, set new limits, and then start the copy with `rdc repo up pentest-copy`. A backup plan for that server can save the copy. After the test, delete it there too. `rdc repo list -m test-server` shows what is left."
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What this does not do",
+          "items": [
+            "**It is not a security test.** Rediacc makes the target. You need a skilled tester or a tool, and must fix the findings.",
+            "**It does not test everything.** A fork is one application. Your firewall, cloud accounts, staff, login service and other servers are not in it. Neither is a mistake in a cloud store outside the server.",
+            "**It is not a separate machine.** Containers share the Linux kernel. A weakness in the kernel or in the isolation could open a way to production.",
+            "**It can slow down production.** Limits help with memory, CPU and disk, but the network connection of the server is shared.",
+            "**It gets old.** The fork does not follow later changes in production. Make a new one for each test.",
+            "**It does not fulfil a law for you.** Some rules ask for independent testers or a test on live systems."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "items": [
+            {
+              "question": "How old is the test target, and what is different?",
+              "why": "Ask for a list of the differences."
+            },
+            {
+              "question": "What does the test share with production?",
+              "why": "Hardware, kernel, network, passwords and keys."
+            },
+            {
+              "question": "What can the copy contact?",
+              "why": "Ask how you can check it while the test runs."
+            },
+            {
+              "question": "Which real data is in the copy?",
+              "why": "Ask who can read it, and when it is deleted."
+            },
+            {
+              "question": "What does your tool do without asking?",
+              "why": "This is most important for AI agents."
+            },
+            {
+              "question": "What did the test not cover?",
+              "why": "A good report has a page about this."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Where to read more",
+          "text": [
+            "[Limits and outgoing traffic](${WK_SITE_ORIGIN}/en/docs/repositories-limits), [secrets and forks](${WK_SITE_ORIGIN}/en/docs/repositories-secrets), [AI agents](${WK_SITE_ORIGIN}/en/docs/ai-agents-safety)"
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "dbir",
+      "title": "2026 Data Breach Investigations Report, Executive Summary",
+      "publisher": "Verizon",
+      "year": "2026",
+      "place": "page 9",
+      "url": "https://www.verizon.com/business/resources/executivebriefs/dbir-2026-executive-summary.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "uk",
+      "title": "Cyber security breaches survey 2025/2026",
+      "publisher": "UK Department for Science, Innovation and Technology, and Home Office",
+      "year": "2026",
+      "place": "Figure 3.1",
+      "url": "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026/cyber-security-breaches-survey-20252026",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nist",
+      "title": "SP 800-115, Technical Guide to Information Security Testing and Assessment",
+      "publisher": "US National Institute of Standards and Technology",
+      "year": "2008",
+      "place": "pages ES-2, 5-2 and 6-3",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "Publications Office of the European Union",
+      "year": "2016",
+      "place": "Article 32",
+      "url": "https://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.03/DOC_1",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "Publications Office of the European Union",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "https://publications.europa.eu/resource/cellar/9b84d482-85bd-11ed-9887-01aa75ed71a1.0006.03/DOC_1",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dora",
+      "title": "Regulation (EU) 2022/2554, Digital Operational Resilience Act (DORA)",
+      "publisher": "Publications Office of the European Union",
+      "year": "2022",
+      "place": "Articles 24 and 26",
+      "url": "https://publications.europa.eu/resource/cellar/0caf473a-85bd-11ed-9887-01aa75ed71a1.0006.03/DOC_1",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

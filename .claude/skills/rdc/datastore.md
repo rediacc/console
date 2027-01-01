@@ -154,7 +154,7 @@ rdc datastore create ds-prod -m rediacc11 --backend rbd --size 100G --pool redia
 rdc datastore attach ds-prod --to rediacc11
 
 # 3. Deploy repos into it
-rdc repo create my-app -m rediacc11 --datastore ds-prod --size 5G
+rdc repo create my-app --datastore ds-prod --size 5G
 rdc repo up my-app
 
 # 4. Instant fork for testing (zero data transfer), handed to a second machine

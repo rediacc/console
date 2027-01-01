@@ -1,0 +1,58 @@
+---
+title: "Upravljanje pohranom"
+description: "Povećavajte repozitorije tijekom rada bez zastoja, oslobodite prostor izbrisanih podataka pomoću trima i oba posla prepustite automatskom pravilu."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: hr
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: upravljanje pohranom](/assets/tutorials/tutorial-storage-management.cast)
+
+# Upravljanje pohranom
+
+Neka vam više nikada ne ponestane prostora na disku. Povećajte puni repozitorij dok njegovi spremnici i dalje rade, vratite izbrisane blokove u skup, a zatim naučite stroj da oboje radi automatski.
+
+## Jedan skup, repozitoriji koji rastu
+
+![Jedan skup, repozitoriji koji rastu](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Svaki je repozitorij datoteka u jednom zajedničkom skupu spremišta podataka. Repozitoriji rastu tijekom rada; brisanje podataka unutar repozitorija samo po sebi ne oslobađa ništa. **Trim** je ono što blokove vraća u skup.
+
+## Povećanje tijekom rada, bez zastoja
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Oslobađanje prostora pomoću trima
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Prepustite to autopilotu
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Stroj sada povećava repozitorij kada prijeđe prag (do gornje granice koju ste izričito zadali) i radi trim po rasporedu, što izvodi mjerač vremena storage-maintain. Vlastiti cron nije potreban.
+
+## Pregled stanja
+
+<TutorialStep number={8} />
+
+Potrošnja po repozitoriju, stanje skupa i koliko vam štede podaci dijeljeni među forkovima, sve jednom naredbom.
+
+## To je sve
+
+Osamnaest vodiča: instalirajte, povežite, postavite, uređujte odakle god želite, forkajte bez straha, čuvajte tajne, radite prave sigurnosne kopije, krenite u produkciju, nadzirite, verzionirajte, premještajte, sinkronizirajte i nikada ne ostanite bez prostora. Vaši su poslužitelji opet vaši.

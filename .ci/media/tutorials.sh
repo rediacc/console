@@ -57,6 +57,75 @@ _tutorial_script_hash() {
 TUTORIAL_COLS=107
 TUTORIAL_ROWS=32
 
+# Write the recorder's licence environment to the 0600 file "$1": REDIACC_TOKEN,
+# REDIACC_ACCOUNT_SERVER and TUTORIAL_LICENCE_REQUIRED=1. renet enforces licensing,
+# so every `rdc repo create` and `fork` on the bridge needs a subscription token.
+# The token comes from the local dev gateway the way `npm run vm:check` P4 gets
+# one (rediacc_ci.drills.vm_check.DrillAccount.mint): the dev gateway signs with
+# the production key the bridge renet bakes (bridge.sh), so no bench and no
+# production account is involved. A gateway this worktree does not run yet is
+# started and left running, as vm:check's A0 does. The server is named at this
+# host's address on the VM network (wire.bridge_host), since the bridge sends its
+# licence requests there and each licence's renewalUrl is stamped from it. The
+# token is never printed and never on an argv; the token's first use, and with
+# it its IP binding, is the bridge's rdc.
+_tutorial_licence_env() {
+    local out="$1"
+    (umask 077 && : >"$out")
+    PYTHONPATH="$ROOT_DIR/.ci${PYTHONPATH:+:$PYTHONPATH}" python3 - "$out" <<'PY'
+import os
+import secrets
+import sys
+
+from rediacc_ci.drills import lib, vm_check, wire
+
+out = sys.argv[1]
+drill = lib.Drill("tutorial-licence", stdout=sys.stderr)
+if not drill.gateway_alive():
+    log_path = drill.root / ".ci" / "cache" / "tutorials" / "gateway.log"
+    drill.restart_gateway(log_path=log_path)
+    drill.detach_gateway()
+host = wire.bridge_host(os.environ.get("VM_NET_BASE") or vm_check.DEFAULT_NET_BASE)
+if not host:
+    sys.exit("no interface on the ops VM network, so the bridge cannot reach the dev gateway")
+account = vm_check.DrillAccount(drill)
+token = account.mint(secrets.token_urlsafe(24))
+server = account.server_url(host)
+if not token or not server:
+    sys.exit("the dev gateway minted no token")
+with open(out, "w", encoding="utf-8") as fh:
+    fh.write("REDIACC_TOKEN=%s\nREDIACC_ACCOUNT_SERVER=%s\nTUTORIAL_LICENCE_REQUIRED=1\n" % (token, server))
+print("licence: dev gateway %s, %s" % (server, account.subscription_note()), file=sys.stderr)
+PY
+}
+
+# Removes both copies of the recording licence environment: the host temp file named by
+# _TUTORIAL_LICENCE_HOST_FILE and the bridge file. Idempotent; the EXIT trap _tutorial_licence_stage arms runs it.
+_TUTORIAL_LICENCE_HOST_FILE=""
+_tutorial_licence_cleanup() {
+    [[ -n "$_TUTORIAL_LICENCE_HOST_FILE" ]] && rm -f "$_TUTORIAL_LICENCE_HOST_FILE"
+    _bridge_ssh 'rm -f /tmp/rec/.licence.env' || true
+}
+
+# Mints the recording licence environment into a 0600 host temp file and copies it over
+# stdin to /tmp/rec/.licence.env on the bridge, then deletes the host copy. The EXIT trap is
+# armed before the mint: under errexit a failed copy, or any later failure before the
+# caller runs `trap - EXIT`, exits the shell, and _tutorial_licence_cleanup then removes
+# both copies at shell exit.
+_tutorial_licence_stage() {
+    local licence_env
+    licence_env="$(mktemp "${TMPDIR:-/tmp}/tutorial-licence-XXXXXXXX")"
+    _TUTORIAL_LICENCE_HOST_FILE="$licence_env"
+    trap _tutorial_licence_cleanup EXIT
+    if ! _tutorial_licence_env "$licence_env"; then
+        rm -f "$licence_env"
+        log_error "No subscription token from the local dev gateway (./run.sh account dev); every repo create would refuse"
+        exit 1
+    fi
+    _bridge_ssh 'mkdir -p /tmp/rec && umask 077 && cat >/tmp/rec/.licence.env' <"$licence_env"
+    rm -f "$licence_env"
+}
+
 www_tutorials_record() {
     local force=false
     local keep_vms=false
@@ -196,7 +265,11 @@ www_tutorials_record() {
 
     # Provision the cluster (bridge + workers) and prepare host->bridge SSH.
     log_step "Provisioning VMs for tutorial recording..."
-    provision_start
+    # No Ceph: no tutorial touches it, and `ops up` re-bootstraps the cluster on every
+    # run, which on a running fleet leaves the first worker's RBD client mapped to the
+    # old cluster and fails the whole provision ("RBD client on rediacc11 is stuck:
+    # stale mapped device(s) /dev/rbd0", 2026-12-01).
+    PROVISION_CEPH_CLUSTER=false provision_start
 
     # Recording runs INSIDE the bridge VM so the local host's ~/.config/rediacc is
     # never touched and the cast captures a pristine machine. Bootstrap the bridge
@@ -232,15 +305,30 @@ TEOF
     vm_home="$(_bridge_ssh 'echo $HOME')"
     log_info "Recording on bridge $bridge as $vm_user → worker $worker1 (backup ${worker2:-none})"
 
+    # The licence environment rides a 0600 file on the bridge (_tutorial_licence_stage),
+    # read by each record command, so the token never lands on an argv, in the log
+    # or in a cast. The host copy is deleted once copied. The bridge copy is deleted
+    # after the last recording below; on a failure the shell exits and the EXIT trap
+    # deletes both copies.
+    _tutorial_licence_stage
+
     # Record each changed tutorial on the bridge, then pull the cast back. The
     # cast is the only handoff artifact; downstream stages read it unchanged.
     for script in "${scripts_to_record[@]}"; do
         local base
         base="$(basename "$script" .sh)"
         log_step "Recording on bridge: $base"
+        # Each recording starts with no executor daemon left by the one before it. The
+        # bridge has 1 GiB (renet opsconfig membudget.go bridgeMemoryMB) and every
+        # daemon holds about 150 MB for its five-minute idle window, so two left over
+        # from tutorial-monitoring got tutorial-backup-restore's two parallel
+        # `rdc machine setup` runs OOM-killed (2026-12-01). A CI shard starts clean.
+        # The bracket keeps the pattern from matching the remote shell running it.
+        _bridge_ssh 'pkill -u "$(id -un)" -f "[r]dc executor-daemon run" || true'
         # No TUTORIAL_RDC_CMD: use the real rdc in the bridge PATH (setting it to
         # "rdc" would self-recurse — guarded in tutorial-helpers.sh regardless).
-        _bridge_ssh "cd /tmp/rec && \
+        # The licence file is read by rediacc_ci.core.env (staged by bridge.sh), never sourced: the shell wins over the file.
+        if ! _bridge_ssh "cd /tmp/rec && out=\"\$(PYTHONPATH=/tmp/rec/.ci python3 -m rediacc_ci.core.env export /tmp/rec/.licence.env)\" && eval \"\$out\" && unset out && \
             TUTORIAL_MACHINE_IP='$worker1' \
             TUTORIAL_MACHINE_USER='$vm_user' \
             TUTORIAL_SSH_KEY='$vm_home/.ssh/id_rsa' \
@@ -250,13 +338,20 @@ TEOF
             MAX_IDLE_MS='${MAX_IDLE_MS:-800}' \
             bash /tmp/rec/.ci/tutorials/record.sh \
                 /tmp/rec/.ci/tutorials/${base}.sh \
-                /tmp/rec/out/${base}.cast $TUTORIAL_COLS $TUTORIAL_ROWS"
+                /tmp/rec/out/${base}.cast $TUTORIAL_COLS $TUTORIAL_ROWS"; then
+            _bridge_ssh 'rm -f /tmp/rec/.licence.env' || true
+            log_error "Recording failed: $base"
+            exit 1
+        fi
         _bridge_rsync "${bridge}:/tmp/rec/out/${base}.cast" "$output_dir/${base}.cast"
         log_info "Pulled cast → $output_dir/${base}.cast"
 
         # Update stored hash
         stored_hashes["$base"]="$(_tutorial_script_hash "$script")"
     done
+
+    _bridge_ssh 'rm -f /tmp/rec/.licence.env'
+    trap - EXIT
 
     # Teardown VMs (skip with --keep-vms when the video render stage needs
     # the cluster + staged repos right after recording).
@@ -447,6 +542,18 @@ _tutorial_media_producer() {
     done
 }
 
+# The render's encoder is chosen per render process by packages/www/scripts/lib/video-encoder.ts
+# from .ci/media/encoder.json: MEDIA_VIDEO_ENCODER=nvenc (default) uses h264_nvenc only while
+# holding the shared GPU lease, so while narration holds the card a render takes qsv instead
+# of contending for it. That lease is what used to require forcing RDC_TUTORIAL_HWENC=0 here.
+# RDC_TUTORIAL_HWENC is a deprecated alias for one release (1 -> nvenc, 0 -> cpu).
+_tutorial_encoder_note() {
+    if [[ -n "${RDC_TUTORIAL_HWENC:-}" ]]; then
+        log_warn "RDC_TUTORIAL_HWENC is deprecated; use MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu (.ci/media/encoder.json)"
+    fi
+    log_info "video encoder: MEDIA_VIDEO_ENCODER=${MEDIA_VIDEO_ENCODER:-nvenc} (nvenc only under the GPU lease, else qsv, else cpu)"
+}
+
 # Narrate on the GPU and render on the CPU AT THE SAME TIME.
 #
 # The two halves of tutorial media production use disjoint hardware: narration is a
@@ -454,7 +561,8 @@ _tutorial_media_producer() {
 # x264 encode. Running them in sequence leaves one of the two idle throughout, so the
 # wall clock is sum(narrate) + sum(render). Overlapping makes it
 # sum(narrate) + render(last language) -- roughly 45% off across 13 languages when the
-# two halves cost about the same.
+# two halves cost about the same. A render encodes on NVENC only when the GPU lease is
+# free (see _tutorial_encoder_note), so overlapping never puts two jobs on the card.
 #
 # Correctness rests on three things that are enforced elsewhere, not on scheduling luck:
 # the GPU lease in tutorial_tts/gpu_lock.py means a second narration can never co-reside
@@ -519,12 +627,7 @@ www_tutorials_media() {
         return 1
     fi
 
-    # Hardware encoding stays OFF. h264_nvenc would put the render back on the very
-    # device the narration job needs, which is the entire premise of overlapping them.
-    if [[ "${RDC_TUTORIAL_HWENC:-0}" == "1" ]]; then
-        log_warn "RDC_TUTORIAL_HWENC=1 was set; forcing it to 0 so renders stay off the GPU"
-    fi
-    export RDC_TUTORIAL_HWENC=0
+    _tutorial_encoder_note
 
     # Deliberately NOT calling www_tutorial_audio_restore. It pulls published narration
     # from R2 and would overwrite exactly what this run is about to generate.
@@ -731,12 +834,7 @@ www_tutorials_watch() {
     # work queue: under --dry-run the pair list must stay clean enough to diff.
     exec 2> >(tee -a "$log_file" >&2)
 
-    # Hardware encoding stays OFF: h264_nvenc would put the render back on the very
-    # device the narration needs, which is the entire premise of overlapping them.
-    if [[ "${RDC_TUTORIAL_HWENC:-0}" == "1" ]]; then
-        log_warn "RDC_TUTORIAL_HWENC=1 was set; forcing it to 0 so renders stay off the GPU"
-    fi
-    export RDC_TUTORIAL_HWENC=0
+    _tutorial_encoder_note
 
     local failure_prefix="$watch_dir/failures.$$"
     rm -f "${failure_prefix}".*

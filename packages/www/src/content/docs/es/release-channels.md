@@ -1,77 +1,60 @@
 ---
-title: "Canales de Release"
-description: "Cómo difieren Edge y Stable, y qué canal usar."
-category: "Concepts"
+title: Canales de versiones
+description: "En qué se diferencian Edge y Stable, y qué canal usar."
+category: Concepts
 tags:
   - cli
   - operations
 subcategory: platform
 order: 2
 language: es
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "ae269d80d87b7991"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc distribuye las actualizaciones del CLI a través de dos canales: **Stable** y **Edge**. Ambos se conectan al mismo producto, así que la cuenta, el plan y los límites son idénticos en cualquiera de los dos. Los canales solo se diferencian en lo pronto que te llega una versión.
+Rediacc distribuye las actualizaciones de la CLI a través de dos canales, **Stable** y **Edge**. Ambos se conectan al mismo producto, así que una cuenta, su plan y sus límites son idénticos en cualquiera de los dos. Los canales se diferencian solo en lo pronto que una versión llega a una instalación.
 
-## Canal Stable
-
-Stable es el canal predeterminado. Un release solo llega a él tras permanecer en Edge durante 7 días sin problemas reportados.
-
-- Recomendado cuando prefieres una cadencia de actualización conservadora
-- Desplegado después de 7 días de pruebas en Edge
-- Las correcciones críticas pueden enviarse directamente cuando sea necesario
-
-## Canal Edge
-
-Edge incorpora cada cambio en el momento en que se fusiona a main. Es la versión en vivo del software, desplegada de forma continua.
-
-- Publicado en cada fusión a main
-- Las mismas cuentas, planes y límites que Stable
-- Ideal para probar las novedades cuanto antes
-
-## Un producto, dos canales
-
-Tu cuenta vive en tu región de datos, en `eu.rediacc.cloud`, `us.rediacc.cloud` o `asia.rediacc.cloud`, sea cual sea el canal que uses. Cambiar de canal no afecta a tu cuenta, tus datos ni tu suscripción. Para las regiones, consulta [Regiones de Datos](/es/docs/data-regions).
-
-## Comparación
+## Comparar los canales
 
 | | Stable | Edge |
 |---|---|---|
-| **Cadencia de despliegue** | Tras 7 días de prueba | Cada fusión a main |
-| **Estabilidad** | Probado durante 7 días | Código más reciente, menos tiempo de prueba |
-| **Planes y límites** | Iguales | Iguales |
-| **Cuenta y datos** | Compartidos | Compartidos |
-| **Ideal para** | Producción, cargas de pago | Acceso anticipado, evaluación |
+| **Cadencia de despliegue** | Tras 7 días de maduración en Edge | Cada fusión en main |
+| **Ideal para** | Producción y cargas de pago | Acceso anticipado y evaluación |
+| **Contrapartida** | Las funciones más nuevas llegan hasta 7 días después | Código más reciente y menos probado |
+| **Planes, límites, cuenta y datos** | Iguales | Iguales |
 
-## Cómo Funcionan las Promociones
+Edge es el canal predeterminado: los scripts de instalación y `rdc update` lo usan salvo que se elija un canal o ya esté guardado en la configuración. La producción y las cargas de pago seleccionan Stable. Las correcciones críticas urgentes pueden publicarse en Stable sin esperar a la maduración.
 
-1. Cada fusión a la rama main se despliega en Edge inmediatamente.
-2. Después de 7 días sin problemas, Edge se promueve a Stable automáticamente.
-3. Las correcciones críticas pueden enviarse a ambos canales simultáneamente.
+## Cómo funciona la promoción
 
-Así que Stable va como máximo 7 días por detrás de Edge. La ventana de prueba detecta regresiones en Edge antes de que lleguen a Stable.
+1. Cada fusión en main se publica de inmediato en Edge.
+2. Tras 7 días en Edge, la versión se promueve a Stable.
+3. Una corrección crítica urgente puede ir a ambos canales a la vez.
 
-## ¿Qué Canal Debo Elegir?
+Así, Stable va como máximo 7 días por detrás de Edge, y la maduración detecta las regresiones antes de que lleguen a él.
 
-**Elige Stable si:**
-- Prefieres una cadencia de actualización conservadora con una ventana de prueba de 7 días
-- Prefieres máxima fiabilidad sobre las últimas funcionalidades
+## Un producto, dos canales
 
-**Elige Edge si:**
-- Quieres probar nuevas funcionalidades anticipadamente
-- Estás evaluando la plataforma
-- Te sientes cómodo con código más reciente y menos probado
+Una cuenta vive en su región de datos (`eu.rediacc.cloud`, `us.rediacc.cloud` o `asia.rediacc.cloud`) sea cual sea el canal que se use. Cambiar de canal nunca afecta a la cuenta, a sus datos ni a su suscripción. Consulta [Regiones de datos](/es/docs/data-regions).
 
-## Instalación
+## Cambiar de canal
 
-Consulta [Instalación](/es/docs/installation) para los comandos de instalación, la configuración del gestor de paquetes y las etiquetas de Docker de cada canal.
-
-## Gestión del Canal en el CLI
-
-El CLI usa el canal que configuraste en la instalación. Para cambiar:
+La CLI usa el canal elegido en la instalación. Los comandos de instalación, la configuración de los gestores de paquetes y las etiquetas de Docker de cada canal están en [Instalación](/es/docs/installation). Para cambiar una CLI ya instalada:
 
 ```bash
-rdc update --channel edge      # Cambiar a Edge
-rdc update --channel stable    # Cambiar a Stable
+rdc update --channel edge
+rdc update --channel stable
 ```
+
+## Política de versiones
+
+El administrador root de un despliegue fija en **/account/admin/version-policy** las versiones de cliente más antiguas que acepta el servicio, de modo que una versión se puede retirar sin esperar a que se actualicen todas las instalaciones. Cada tipo de cliente (CLI, escritorio y web) tiene su propia fila.
+
+1. **Añadir** con el nombre del tipo de cliente, junto a **Añadir política para:**, abre una fila nueva para un tipo de cliente que no la tiene.
+2. **Edit** define la **Min Version**, por debajo de la cual el servicio rechaza al cliente, y la **Warn Version**, por debajo de la cual se avisa al cliente de que actualice.
+3. **Guardar**, o **Añadir** en una fila nueva, registra el cambio con la hora y el administrador que lo hizo.
+
+## Relacionado
+
+- [Instalación](/es/docs/installation)
+- [Regiones de datos](/es/docs/data-regions)

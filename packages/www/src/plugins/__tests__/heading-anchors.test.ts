@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import Slugger from 'github-slugger';
+import { describe, expect, it } from 'vitest';
 import { contentFileInfo, englishAnchorsFor, scanHeadings } from '../heading-anchors.mjs';
 
 describe('scanHeadings', () => {
@@ -45,13 +45,13 @@ describe('englishAnchorsFor', () => {
 
   it('resolves {{t:...}} heading placeholders to their English values', () => {
     const anchors = englishAnchorsFor('docs', 'cli-application.md');
-    // First heading is {{t:cli.docs.pageTitle}} = "Rediacc CLI Reference".
+    // First heading is {{t:cliReference.pageTitle}} = "Rediacc CLI Reference".
     expect(anchors[0].id).toBe('rediacc-cli-reference');
   });
 
   it('slugs an ampersand heading the way github-slugger does', () => {
-    const anchors = englishAnchorsFor('docs', 'account-management.md');
-    expect(anchors.map((a) => a.id)).toContain('members--roles');
+    const anchors = englishAnchorsFor('docs', 'limits.md');
+    expect(anchors.map((a) => a.id)).toContain('limits--quotas');
   });
 
   it('throws for a document with no English source', () => {

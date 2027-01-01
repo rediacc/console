@@ -1,0 +1,336 @@
+{
+  "$comment": [
+    "The wanted configuration of Cloudflare's tag management (Zaraz) for rediacc.com, written and compared by `python3 -m rediacc_ci.ops.zaraz_config`.",
+    "Names only, no value: a string `$NAME` is read from the environment (OpenBao profile `zaraz-config`). `$tool` is the tool's name in packages/www/src/config/consent-tools.json, which says whether it is on. A tool that is on and has no `$when` identifier here is left out of a write and reported; `check` is red for it. An action whose `$when` name is unset is left out.",
+    "Every tool carries `defaultPurpose`. Zaraz runs a tool without one BEFORE the visitor agrees, so the script refuses it.",
+    "`autoInjectScript` stays false: the site loads the script itself after a yes (packages/www/src/scripts/consent.ts), and automatic injection would also add a nonce to the Content-Security-Policy, which switches off every inline script of the site.",
+    "The purpose names Statistics and Advertising are what the site looks for; a renamed purpose runs no tool. The tools here and in packages/www/src/config/consent-tools.json are held equal: another purpose is refused.",
+    "Meta runs on Cloudflare's servers (Conversions API), never in the page. `hideClientIP` is off because it would also drop the browser's name, which Meta requires for website events; `hideIPAddress` shortens the address before any tool gets it."
+  ],
+  "settings": {
+    "autoInjectScript": false,
+    "injectIframes": false,
+    "cookieDomain": "www.rediacc.com",
+    "ecommerce": false,
+    "hideIPAddress": true,
+    "hideUserAgent": true,
+    "hideExternalReferer": false,
+    "hideQueryParams": false
+  },
+  "dataLayer": false,
+  "historyChange": false,
+  "analytics": {
+    "enabled": false
+  },
+  "consent": {
+    "enabled": true,
+    "hideModal": true,
+    "cookieName": "cf_consent",
+    "tcfCompliant": false,
+    "defaultLanguage": "en",
+    "purposes": {
+      "stat": {
+        "name": "Statistics",
+        "description": "Counts visits and shows how the website is used."
+      },
+      "advt": {
+        "name": "Advertising",
+        "description": "Shows which advertisement led to a visit or a sign-up."
+      }
+    }
+  },
+  "triggers": {
+    "Pageview": {
+      "name": "Pageview",
+      "description": "All page loads",
+      "system": "pageload",
+      "loadRules": [
+        {
+          "id": "Pgvw",
+          "match": "{{ client.__zarazTrack }}",
+          "op": "EQUALS",
+          "value": "Pageview"
+        }
+      ],
+      "excludeRules": []
+    },
+    "sgnp": {
+      "name": "Click to sign up",
+      "description": "The site calls zaraz.track('signup_click')",
+      "loadRules": [
+        {
+          "id": "sgnr",
+          "match": "{{ client.__zarazTrack }}",
+          "op": "EQUALS",
+          "value": "signup_click"
+        }
+      ],
+      "excludeRules": []
+    },
+    "qute": {
+      "name": "Quote requested",
+      "description": "The site calls zaraz.track('quote_request')",
+      "loadRules": [
+        {
+          "id": "qutr",
+          "match": "{{ client.__zarazTrack }}",
+          "op": "EQUALS",
+          "value": "quote_request"
+        }
+      ],
+      "excludeRules": []
+    },
+    "prtn": {
+      "name": "Partner link",
+      "description": "The site calls zaraz.track('partner_link')",
+      "loadRules": [
+        {
+          "id": "prtr",
+          "match": "{{ client.__zarazTrack }}",
+          "op": "EQUALS",
+          "value": "partner_link"
+        }
+      ],
+      "excludeRules": []
+    }
+  },
+  "tools": {
+    "gaFo": {
+      "$tool": "ga4",
+      "$when": "PUBLIC_GA4_MEASUREMENT_ID",
+      "name": "Google Analytics 4",
+      "component": "google-analytics_v4",
+      "type": "component",
+      "enabled": true,
+      "defaultPurpose": "stat",
+      "blockingTriggers": [],
+      "defaultFields": {},
+      "permissions": [
+        "access_client_kv",
+        "server_network_requests"
+      ],
+      "settings": {
+        "tid": "$PUBLIC_GA4_MEASUREMENT_ID",
+        "hideOriginalIP": true,
+        "ga-audiences": false
+      },
+      "actions": {
+        "gapv": {
+          "actionType": "pageview",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "Pageview"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Page view"
+          }
+        },
+        "gasu": {
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "sgnp"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Click to sign up",
+            "en": "signup_click"
+          }
+        },
+        "gaqu": {
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "qute"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Quote requested",
+            "en": "quote_request"
+          }
+        },
+        "gapl": {
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "prtn"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Partner link",
+            "en": "partner_link"
+          }
+        }
+      }
+    },
+    "gAds": {
+      "$tool": "googleAds",
+      "$when": "PUBLIC_GOOGLE_ADS_ID",
+      "name": "Google Ads",
+      "component": "google-ads",
+      "type": "component",
+      "enabled": true,
+      "defaultPurpose": "advt",
+      "blockingTriggers": [],
+      "defaultFields": {},
+      "permissions": [
+        "access_client_kv",
+        "client_network_requests"
+      ],
+      "settings": {
+        "conversionId": "$PUBLIC_GOOGLE_ADS_ID"
+      },
+      "actions": {
+        "adpv": {
+          "actionType": "pageview",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "Pageview"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Page view"
+          }
+        },
+        "adsu": {
+          "actionType": "conversion",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "sgnp"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Click to sign up",
+            "label": "$GOOGLE_ADS_SIGNUP_LABEL"
+          }
+        },
+        "adrm": {
+          "actionType": "remarketing",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "Pageview"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Remarketing"
+          }
+        },
+        "adqu": {
+          "$when": "GOOGLE_ADS_QUOTE_LABEL",
+          "actionType": "conversion",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "qute"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Quote requested",
+            "label": "$GOOGLE_ADS_QUOTE_LABEL"
+          }
+        }
+      }
+    },
+    "lkIn": {
+      "$tool": "linkedin",
+      "$when": "PUBLIC_LINKEDIN_PARTNER_ID",
+      "name": "LinkedIn Insight Tag",
+      "component": "linkedin",
+      "type": "component",
+      "enabled": true,
+      "defaultPurpose": "advt",
+      "blockingTriggers": [],
+      "defaultFields": {},
+      "permissions": [
+        "access_client_kv",
+        "client_network_requests"
+      ],
+      "settings": {
+        "pid": "$PUBLIC_LINKEDIN_PARTNER_ID"
+      },
+      "actions": {
+        "lipv": {
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "Pageview"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Page view"
+          }
+        },
+        "lisu": {
+          "$when": "LINKEDIN_SIGNUP_CONVERSION_ID",
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "sgnp"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Click to sign up",
+            "conversionId": "$LINKEDIN_SIGNUP_CONVERSION_ID"
+          }
+        },
+        "liqu": {
+          "$when": "LINKEDIN_QUOTE_CONVERSION_ID",
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "qute"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Quote requested",
+            "conversionId": "$LINKEDIN_QUOTE_CONVERSION_ID"
+          }
+        }
+      }
+    },
+    "mePx": {
+      "$tool": "meta",
+      "$when": "PUBLIC_META_PIXEL_ID",
+      "name": "Meta Pixel",
+      "component": "facebook-pixel",
+      "type": "component",
+      "enabled": true,
+      "defaultPurpose": "advt",
+      "blockingTriggers": [],
+      "defaultFields": {},
+      "permissions": [
+        "access_client_kv",
+        "server_network_requests"
+      ],
+      "settings": {
+        "property": "$PUBLIC_META_PIXEL_ID",
+        "accessToken": "$META_CONVERSIONS_ACCESS_TOKEN",
+        "hideClientIP": false
+      },
+      "actions": {
+        "mepv": {
+          "actionType": "pageview",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "Pageview"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Page view",
+            "ev": "PageView"
+          }
+        },
+        "mesu": {
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "sgnp"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Click to sign up",
+            "ev": "SignUpClick"
+          }
+        },
+        "mequ": {
+          "actionType": "event",
+          "blockingTriggers": [],
+          "firingTriggers": [
+            "qute"
+          ],
+          "data": {
+            "__zaraz_setting_name": "Quote requested",
+            "ev": "Lead"
+          }
+        }
+      }
+    }
+  }
+}

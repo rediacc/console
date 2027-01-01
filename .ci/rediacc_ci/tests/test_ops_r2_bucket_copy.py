@@ -679,3 +679,126 @@ def test_fetch_and_put_failures_are_labelled_bucket_slash_key(
     err = capsys.readouterr().err
     assert "fetch of b1/k/one" in err
     assert "put of b1/k/two" in err
+
+
+# --- the stored checksums, and the rate limit ----------------------------------------------------
+
+MD5_A, MD5_B = "a" * 32, "b" * 32
+
+
+def stored_fixture(monkeypatch: pytest.MonkeyPatch, src: tuple[str, str], dst: tuple[str, str]):
+    """Two keys on each side with the given ETags; any download fails the test."""
+
+    def side(tags: tuple[str, str]) -> dict[str, tuple]:
+        return {"a.json": (b"{}", HEAD, T, tags[0]), "dir/b.bin": (b"\x00", {}, T, tags[1])}
+
+    FakeEndpoints({(BASE, "configs-bench"): side(src), (EU, "configs-bench"): side(dst)}).install(
+        monkeypatch
+    )
+
+    def no_download(*_a: object) -> dict:
+        raise AssertionError("the stored-checksum comparison must not download")
+
+    monkeypatch.setattr(bc, "fetch_object", no_download)
+    api = FakeSettingsApi({})
+    return ["--verify", *RELOCATE_ARGV[1:], "--stored-md5"], api
+
+
+ENV = {"CLOUDFLARE_API_TOKEN": "tok", "CLOUDFLARE_ACCOUNT_ID": "acct"}
+
+
+def test_stored_md5_passes_without_a_download(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    argv, api = stored_fixture(monkeypatch, (MD5_A, MD5_B), (MD5_A, MD5_B))
+    assert bc.main(argv, env=ENV, transport=api) == 0
+    assert "stored MD5 equal for all 2 object(s)" in capsys.readouterr().out
+
+
+def test_stored_md5_catches_a_difference(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    argv, api = stored_fixture(monkeypatch, (MD5_A, MD5_B), (MD5_A, MD5_A))
+    assert bc.main(argv, env=ENV, transport=api) == 1
+    assert "etag differs: dir/b.bin" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("src", "dst"),
+    [
+        ((MD5_A, MD5_B + "-2"), (MD5_A, MD5_B + "-2")),
+        ((MD5_A, MD5_B), (MD5_A, MD5_B + "-3")),
+        ((MD5_A, ""), (MD5_A, MD5_B)),
+    ],
+)
+def test_stored_md5_refuses_an_object_without_a_plain_md5_on_both_sides(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    src: tuple[str, str],
+    dst: tuple[str, str],
+) -> None:
+    argv, api = stored_fixture(monkeypatch, src, dst)
+    assert bc.main(argv, env=ENV, transport=api) == 2
+    done = capsys.readouterr()
+    assert "no plain MD5 on both sides: dir/b.bin" in done.err
+    assert "parity" not in done.out, "a comparison that was refused never reads as a pass"
+
+
+def test_stored_md5_and_deep_exclude_each_other() -> None:
+    with pytest.raises(SystemExit) as exc:
+        bc.main(["--verify", *RELOCATE_ARGV[1:], "--stored-md5", "--deep"], env=ENV)
+    assert exc.value.code == 2
+
+
+class FakeTime:
+    def __init__(self) -> None:
+        self.now = 0.0
+        self.slept: list[float] = []
+
+    def clock(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.slept.append(seconds)
+        self.now += seconds
+
+
+def test_the_pacer_holds_the_average_download_rate() -> None:
+    time = FakeTime()
+    pacer = bc.Pacer(5.0, clock=time.clock, sleep=time.sleep)
+    with pacer.paced() as spent:
+        time.now += 1.0
+        spent.append(10_000_000)
+    assert time.slept == [pytest.approx(1.0)], "10 MB at 5 MB/s take 2 s, 1 s of it already passed"
+    with pacer.paced() as spent:
+        time.now += 9.0
+        spent.append(10_000_000)
+    assert len(time.slept) == 1, "a transfer slower than the limit is not slowed further"
+
+
+def test_relocate_and_deep_verify_download_through_the_pacer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fake, api, _settings = relocate_fixture(monkeypatch)
+    time, rates = FakeTime(), []
+    real = bc.Pacer
+
+    def pacer(rate: float) -> bc.Pacer:
+        rates.append(rate)
+        return real(rate, clock=time.clock, sleep=time.sleep)
+
+    monkeypatch.setattr(bc, "Pacer", pacer)
+    assert bc.main([*RELOCATE_ARGV, "--write"], env=ENV, transport=api) == 0
+    assert len(time.slept) == 2
+    assert bc.main(["--verify", *RELOCATE_ARGV[1:], "--deep"], env=ENV, transport=api) == 0
+    assert len(time.slept) == 2 + 4, "both sides of each key are paced"
+    argv = [*RELOCATE_ARGV, "--write", "--max-down-mb-s", "2"]
+    assert bc.main(argv, env=ENV, transport=api) == 0
+    assert rates == [bc.MAX_DOWN_MB_S, bc.MAX_DOWN_MB_S, 2.0]
+
+
+@pytest.mark.parametrize("rate", ["0", "-1", "5.1", "nan"])
+def test_the_rate_cannot_be_raised_or_switched_off(rate: str) -> None:
+    with pytest.raises(SystemExit) as exc:
+        bc.main([*RELOCATE_ARGV, "--max-down-mb-s", rate], env=ENV)
+    assert exc.value.code == 2

@@ -25,11 +25,20 @@ THE LOAD PROBE'S EXIT 3 IS LOAD-BEARING AND IS CARRIED AS A CONSTANT. An import 
 THE THREE ASSERTIONS ARE INDEPENDENT AND ALL THREE RUN, because a run that stopped at assertion 1 would hide whether the CONTROL could still fire.
 
 THE LISTENER IS `python3 -m http.server`, spawned as a child rather than served in-process: the control demonstrates that a REAL socket on a REAL port answers curl, and a same-process server shares the interpreter with the code asserting about it. The readiness loop is `curl`, 50 attempts, 0.1s apart, because the probe under test speaks HTTP through curl and the readiness check has to prove HTTP is being answered, not merely that a port is open.
+
+---- gate ----
+lane: quality-static
+step: Dev-stack liveness probes
+needs: none
+selftest: true
+---- end gate ----
 """
 
+import atexit
 import os
 import pathlib
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -160,12 +169,22 @@ def start_listener(port: int) -> subprocess.Popen:
     """`python3 -m http.server <port> --bind 127.0.0.1`, both streams discarded.
 
     A CHILD PROCESS, not an in-process server. See the port notes: the control is worth something only if it demonstrates a real socket answering real HTTP, and a thread inside this interpreter shares its fate with the code asserting about it.
+
+    IT SERVES AN EMPTY DIRECTORY OF ITS OWN, never the working directory. Started in the checkout, a probe of `/` made http.server list the repository root and stat every entry in it, so the gate's traced reads moved with local untracked files (the kept ci:quick clone's audit-report.json, ci:quick run 9) and the root listing was served on loopback for the probe's lifetime. The directory is removed when the interpreter exits, never when the process object is collected: a caller that drops the object while the listener runs must not leave it serving a missing directory (review d7d143dd.2).
     """
-    return subprocess.Popen(
-        [sys.executable, "-c", _LISTENER_BOOT, str(port)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    served = tempfile.mkdtemp(prefix="account-probes-listener-")
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, "-c", _LISTENER_BOOT, str(port), served],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except BaseException:
+        # No process, so nothing can outlive the directory (review d7d143dd.3).
+        shutil.rmtree(served, ignore_errors=True)
+        raise
+    atexit.register(shutil.rmtree, served, ignore_errors=True)
+    return proc
 
 
 # PR_SET_PDEATHSIG: KILL THIS CHILD WHEN ITS PARENT DIES.
@@ -181,7 +200,7 @@ import contextlib, ctypes, runpy, signal, sys
 # Best effort, never fatal: a platform without libc or without prctl keeps the old behaviour. 1 is PR_SET_PDEATHSIG; Python has no binding for it and the number is part of the kernel ABI.
 with contextlib.suppress(Exception):
     ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGKILL)
-sys.argv = ["http.server", sys.argv[1], "--bind", "127.0.0.1"]
+sys.argv = ["http.server", sys.argv[1], "--bind", "127.0.0.1", "--directory", sys.argv[2]]
 runpy.run_module("http.server", run_name="__main__", alter_sys=True)
 """
 
@@ -467,4 +486,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("check_account_probes.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

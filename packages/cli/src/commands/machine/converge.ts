@@ -12,17 +12,26 @@ import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { outputService } from '../../services/core/output.js';
+import { isMachineReadable } from '../../services/core/output-format.js';
+import { reasonWithinLimits } from '../../services/core/outside-names.js';
 import { setExitCode } from '../../services/core/request-context.js';
 import { getExecutor } from '../../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
+import {
+  after,
+  endingOfPass,
+  endingUnknown,
+  endWith,
+  inOneText,
+  type PassEnding,
+} from '../../services/renet/converge-ending.js';
 import { renetProvisioner } from '../../services/renet/renet-provisioner.js';
 import {
   buildConvergeParams,
   CONVERGE_FUNCTION,
   type ConvergeOptions,
   type ConvergeReport,
-  convergeResumeCommand,
   countConvergeResults,
   isRuntimeConvergeOptedOut,
   parseConvergeReport,
@@ -52,19 +61,33 @@ interface ConvergeOutcome {
   stdout?: string;
 }
 
+/** Print the report, and end with the apps that are not back when the pass has failed. */
+async function settleReport(
+  machineName: string,
+  report: ConvergeReport,
+  { success, exitCode }: ConvergeOutcome,
+  format: OutputFormat
+): Promise<void> {
+  const code = exitCode > 0 ? exitCode : 1;
+  // A failed pass sets its code before the report prints, so the JSON envelope says success:false.
+  if (!success) setExitCode(code);
+  if (format === 'table') renderConvergeReport(report, machineName);
+  const ending = success ? null : await endingOfPass(machineName, report);
+  if (ending) endWith(ending, code, format);
+  if (format !== 'table') outputService.print(report, format);
+}
+
 /** Print the report and settle the exit code; true when the pass succeeded. */
-function settleConvergeOutcome(
+async function settleConvergeOutcome(
   machineName: string,
   result: ConvergeOutcome,
   format: OutputFormat
-): boolean {
+): Promise<boolean> {
   const report = parseConvergeReport(result.stdout);
-  if (report && format === 'table') renderConvergeReport(report, machineName);
-  else if (report) outputService.print(report, format);
+  if (report) await settleReport(machineName, report, result, format);
   if (result.success) return true;
   // Without a report nothing explained the failure yet; with one, its lines named each failed repo.
-  if (report) setExitCode(result.exitCode > 0 ? result.exitCode : 1);
-  else
+  if (!report)
     renderLocalExecutionFailure(
       result,
       t('commands.machine.converge.failed', { machine: machineName })
@@ -77,22 +100,21 @@ function stepFormat(params: Record<string, unknown>): OutputFormat {
   return params.json === true ? 'json' : getOutputFormat();
 }
 
-bindStepHandler('settleConverge', ({ machine, output, params }) => {
+bindStepHandler('settleConverge', async ({ machine, output, params }) => {
   const format = stepFormat(params);
-  const ok = settleConvergeOutcome(machine, { success: true, exitCode: 0, stdout: output }, format);
+  const passed = { success: true, exitCode: 0, stdout: output };
+  const ok = await settleConvergeOutcome(machine, passed, format);
   if (ok && format === 'table') {
     outputService.success(t('commands.machine.converge.completed', { machine }));
   }
-  return Promise.resolve();
 });
 
-bindStepHandler('settleConvergeFailed', ({ machine, output, exitCode, params }) => {
-  settleConvergeOutcome(
+bindStepHandler('settleConvergeFailed', async ({ machine, output, exitCode, params }) => {
+  await settleConvergeOutcome(
     machine,
     { success: false, exitCode: exitCode ?? 1, stdout: output },
     stepFormat(params)
   );
-  return Promise.resolve();
 });
 
 async function runConverge(machineName: string, options: ConvergeCommandOptions): Promise<void> {
@@ -158,8 +180,9 @@ export function registerConvergeCommand(machine: Command): void {
  * is moved onto the current layout, then the router refresh the renet upload
  * owed runs. Unlike the executor's pass this one does not wait for an upload in
  * this run: setup is the explicit place to repair a machine an earlier upload
- * left stale. A failure is a warning naming the resume command; setup itself
- * already succeeded.
+ * left stale. The answer is how the pass ended when an app that ran before does
+ * not run now, or when nobody can say so; setup itself already succeeded, and
+ * the caller says both ({@link endSetup}).
  */
 export async function convergeAfterSetup(
   machineName: string,
@@ -168,21 +191,42 @@ export async function convergeAfterSetup(
     remoteRenetPath: string;
     datastore?: string;
     routerRefreshDue: boolean;
+    /** Its host and port. */
+    host: string;
   },
   options: { converge?: boolean; debug?: boolean }
-): Promise<void> {
+): Promise<PassEnding | null> {
   let report: ConvergeReport | null = null;
+  let ending: PassEnding | null = null;
   if (options.converge !== false && !isRuntimeConvergeOptedOut()) {
-    report = await runSetupPass(machineName, session, options.debug);
+    ({ report, ending } = await runSetupPass(machineName, session, options.debug));
   }
   // A pass that moved a repo already refreshed the router (the executor does it after converge).
   const executorRefreshed = report !== null && countConvergeResults(report).converged > 0;
   const refresh = routerRefreshAfterPass({ due: session.routerRefreshDue, summary: null });
   if (refresh && !executorRefreshed) {
-    if (await renetProvisioner.refreshRouter(session.sftp, session.remoteRenetPath)) {
+    // The job of the setup can have restarted it already, in this process or in another.
+    const { sftp, remoteRenetPath, host } = session;
+    const named = { name: machineName, host };
+    if (await renetProvisioner.refreshRouter(sftp, remoteRenetPath, named, true)) {
       outputService.info(t('commands.machine.converge.routerRefreshed', { machine: machineName }));
     }
   }
+  return ending;
+}
+
+/**
+ * End `machine setup` with an app that is not back: the machine is set up, and the exit code is 1. A later command that only
+ * found the step on its ticket says it as a warning and keeps its own exit code.
+ */
+export function endSetup(machine: string, ending: PassEnding, own: boolean): void {
+  const whole = after(t('commands.machine.setup.isSetUp', { machine }), ending);
+  if (!own) {
+    outputService.warn(inOneText(whole));
+    return;
+  }
+  endWith(whole);
+  if (isMachineReadable()) outputService.print({ machine, setUp: true }, getOutputFormat());
 }
 
 /** The count of repos still on an older runtime layout, or null (after a warning) when the status cannot be read. */
@@ -203,7 +247,7 @@ async function readStaleCount(
     outputService.warn(
       t('commands.machine.converge.statusUnreadable', {
         machine: machineName,
-        error: error instanceof Error ? error.message : String(error),
+        error: reasonWithinLimits(error instanceof Error ? error.message : String(error)),
       })
     );
     return null;
@@ -214,19 +258,11 @@ async function runSetupPass(
   machineName: string,
   session: { sftp: Pick<SFTPClient, 'exec'>; remoteRenetPath: string; datastore?: string },
   debug: boolean | undefined
-): Promise<ConvergeReport | null> {
+): Promise<{ report: ConvergeReport | null; ending: PassEnding | null }> {
   const stale = await readStaleCount(machineName, session);
-  if (stale === null || stale === 0) return null;
+  if (stale === null || stale === 0) return { report: null, ending: null };
 
   outputService.info(t('commands.machine.converge.setupStarting', { machine: machineName, stale }));
-  const warnFailed = (error: string) =>
-    outputService.warn(
-      t('commands.machine.converge.autoFailed', {
-        machine: machineName,
-        error,
-        command: convergeResumeCommand(machineName),
-      })
-    );
   let result: Awaited<ReturnType<ReturnType<typeof getExecutor>['execute']>>;
   try {
     result = await getExecutor().execute({
@@ -238,12 +274,12 @@ async function runSetupPass(
       quietSpinners: true,
     });
   } catch (error) {
-    // Setup already succeeded: a thrown pass still gets the resume command and the router refresh.
-    warnFailed(error instanceof Error ? error.message : String(error));
-    return null;
+    // Setup already succeeded, and the router refresh still comes.
+    const reason = error instanceof Error ? error.message : String(error);
+    return { report: null, ending: endingUnknown(machineName, reason) };
   }
   const report = parseConvergeReport(result.stdout);
-  if (report) renderConvergeReport(report, machineName);
-  else if (!result.success) warnFailed(result.error ?? '');
-  return report;
+  if (!report) return { report, ending: endingUnknown(machineName, result.error) };
+  renderConvergeReport(report, machineName);
+  return { report, ending: await endingOfPass(machineName, report) };
 }

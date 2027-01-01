@@ -37,7 +37,10 @@ export function tapExecutor(inner: Executor): Executor {
   return {
     execute(options: ExecuteOptions): Promise<ExecuteResult> {
       // Renet's raw `output` is the caller's answer only for the call that asked for it live (`passthroughOutput`: repo exec, repo logs) or under --debug; every other call's output is dropped, as a local run drops it, and its `result.stdout` still travels on the wire. The decision is per CALL: it used to be one flag per dispatch, so `repo up --debug` turned it on and the later machine-wide `list-all` read of postRepoUpTasks streamed every repository's containers and labels into the fork's output (bench, 2026-11-05).
-      const forwardOutput = options.passthroughOutput === true || options.debug === true;
+      // The output of a call that names its answer (`answerLines`) comes with its result.
+      const forwardOutput =
+        options.answerLines === undefined &&
+        (options.passthroughOutput === true || options.debug === true);
       return inner.execute({
         ...options,
         eventsMode: true,

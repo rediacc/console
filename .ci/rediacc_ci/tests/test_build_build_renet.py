@@ -24,10 +24,10 @@ FOUR KINDS OF EVIDENCE ARE COMPARED, because no one of them is sufficient:
 THE FILESYSTEM'S SHARE: the recorded listing came off tmpfs, where a directory's size is its entry count times 20 (`60`, `80`) under a `total 8`; ext4, which is what GitHub's runner hands pytest, prints `4096` under a `total 16` and so pads every size in the column two wider. `diff.mask_ls_filesystem` removes exactly that (the `total` number, a DIRECTORY's size, the column padding) from both sides, and `test_the_ls_mask_hides_only_what_the_filesystem_owns` pins it in both directions. Twelve tests here failed on run 38389205702 for that reason alone.
 
 RECORDING FAKES WRITE TO `$FAKE_CALL_LOG`, NEVER TO STDOUT. This script's stdout IS an artifact (the `ls` listing and the checksum file), and a fake that logged to stdout would corrupt the very output under comparison. The `FAKEBIN ` prefix
-is also what the K=5 ledger scopes `--finding-re` to, because `shadow-gate.ts`
+is also what the K=5 ledger scopes `--finding-re` to, because the shadow gate (commit:bf054adcd4)
 classifies every line starting `-> ` or `ok ` as CHATTER before any message regex runs, and this script reports almost entirely through those.
 
-K=5 LEDGER: `.ci/shadow/w7p6-build-renet-full.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -38,6 +38,8 @@ import shutil
 import subprocess
 import sys
 import typing
+
+import yaml
 
 from rediacc_ci import paths
 from rediacc_ci.build import build_renet as port
@@ -1055,3 +1057,49 @@ def test_a_planted_defect_is_caught(tmp_path) -> None:
     assert old_t[2] != new_t[2], "the tree MUST diverge, or this suite proves nothing"
     assert old_t[2]["private/bin/criu-linux-amd64"].startswith("755 ")
     assert new_t[2]["private/bin/criu-linux-amd64"].startswith("644 ")
+
+
+# ---------------------------------------------------------------------------
+# The artifact the CLI builds read
+# ---------------------------------------------------------------------------
+
+GO_REPORT = "renet-go-licenses.csv"
+RENET_ARTIFACT = "renet-binaries-${{ github.sha }}"
+
+
+def _artifact_without_the_go_report(text: str) -> tuple[int, list[str]]:
+    """`(jobs that upload the renet artifact, those of them that do not both write the Go licence report and upload it)`."""
+    uploads, lacking = 0, []
+    for name, job in (yaml.safe_load(text).get("jobs") or {}).items():
+        steps = job.get("steps") or []
+        written = any(GO_REPORT in str(step.get("run") or "") for step in steps)
+        for step in steps:
+            with_ = step.get("with") or {}
+            if "upload-artifact" not in str(step.get("uses") or ""):
+                continue
+            if with_.get("name") != RENET_ARTIFACT:
+                continue
+            uploads += 1
+            if not written or GO_REPORT not in str(with_.get("path")):
+                lacking.append(name)
+    return uploads, lacking
+
+
+def test_both_renet_artifacts_carry_the_go_licence_report() -> None:
+    """The CLI builds check out no renet source, so an artifact without the report is a notice with no Go section, which a release build refuses. The artifact rebuilt from a cached renet image left it out."""
+    text = (ROOT / ".github" / "workflows" / "ci-build-renet.yml").read_text(encoding="utf-8")
+    assert _artifact_without_the_go_report(text) == (2, [])
+
+
+def test_an_upload_that_lists_a_report_nobody_wrote_is_named() -> None:
+    """`if-no-files-found: error` stays quiet when any other pattern matched."""
+    text = """
+jobs:
+  build:
+    steps:
+      - run: %s
+      - uses: actions/upload-artifact@v7
+        with: {name: "renet-binaries-${{ github.sha }}", path: "private/bin/renet-go-licenses.csv"}
+"""
+    assert _artifact_without_the_go_report(text % "build") == (1, ["build"])
+    assert _artifact_without_the_go_report(text % ("build " + GO_REPORT)) == (1, [])

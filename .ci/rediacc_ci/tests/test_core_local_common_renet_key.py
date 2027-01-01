@@ -221,8 +221,8 @@ def test_bitwarden_is_read_under_the_callers_environment(tmp_path, monkeypatch) 
     envs: list = []
     answer = {KEY: "prod-ed-pub", X_KEY: "prod-x-pub"}
     monkeypatch.setattr(bws_env, "load", _load_answering(calls, answer, envs))
-    env = _env(root, BWS_ACCESS_TOKEN_FILE=str(tmp_path / "caller-token"))
+    env = _env(root, BWS_RELEASE_TOKEN_FILE=str(tmp_path / "caller-token"))
     assert local_common.ensure_renet_built(env) is True
     assert len(envs) == 1
-    assert envs[0]["BWS_ACCESS_TOKEN_FILE"] == str(tmp_path / "caller-token")
+    assert envs[0]["BWS_RELEASE_TOKEN_FILE"] == str(tmp_path / "caller-token")
     assert envs[0]["LOCAL_ROOT_DIR"] == str(root)

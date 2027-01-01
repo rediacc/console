@@ -33,14 +33,11 @@
  *
  * THE CORPUS, one root per German catalog in the repo:
  *   packages/www/src/i18n/translations/de.json         (flat)
- *   packages/cli/src/i18n/locales/de/*.json            (dir)
  *   private/account/web/src/i18n/locales/de/*.json     (dir, submodule)
  *   private/account/src/i18n/locales/de/*.json         (dir, submodule)
- *   private/renet/pkg/i18n/locales/de.go               (go: message.SetString literals)
- * The first four are the LOCALE_ROOTS of check-locale-de-contamination.ts,
+ * They are the LOCALE_ROOTS of check-locale-de-contamination.ts,
  * check-i18n-cross-locale.ts and check-locale-config-divergence.ts; none exports them
- * (each runs main() on import), so the list is repeated here as a fourth copy. renet has no JSON source for German: de.go IS the catalog and
- * is edited directly.
+ * (each runs main() on import), so the list is repeated here as a fourth copy.
  *
  * EXIT CODES
  *   0  clean; the success line prints how many strings and roots were read
@@ -77,19 +74,17 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
  */
 export const MIN_GERMAN_STRINGS = 2000;
 
-export type Layout = 'flat' | 'dir' | 'go';
+export type Layout = 'flat' | 'dir';
 export interface GermanRoot {
-  /** Repo-relative path: the de.json file, the de/ directory, or the de.go file. */
+  /** Repo-relative path: the de.json file or the de/ directory. */
   rel: string;
   layout: Layout;
 }
 
 export const GERMAN_ROOTS: readonly GermanRoot[] = [
   { rel: 'packages/www/src/i18n/translations/de.json', layout: 'flat' },
-  { rel: 'packages/cli/src/i18n/locales/de', layout: 'dir' },
   { rel: 'private/account/web/src/i18n/locales/de', layout: 'dir' },
   { rel: 'private/account/src/i18n/locales/de', layout: 'dir' },
-  { rel: 'private/renet/pkg/i18n/locales/de.go', layout: 'go' },
 ];
 
 /**
@@ -106,7 +101,7 @@ const T = (group: Transliteration['group'], pairs: [string, string][]): Translit
   pairs.map(([stem, fix]) => ({ stem, fix, group }));
 
 /**
- * The strict list. Every stem was checked against the five catalogs and the English
+ * The strict list. Every stem was checked against the German catalogs and the English
  * vocabulary for a legitimate reading before it was added. Order matters only for
  * suggestions: longer stems sharing a prefix come first so "ausschliess" is not
  * half-rewritten by "schliess" (both produce the same text, but the finding names the
@@ -261,48 +256,6 @@ function flatten(node: unknown, prefix: string, out: Record<string, string>): vo
   }
 }
 
-/** Decode one Go interpreted string literal body (the bytes between the quotes). */
-function goUnquote(body: string): string {
-  return JSON.parse(`"${body.replace(/\\x([0-9a-fA-F]{2})/g, '\\u00$1')}"`) as string;
-}
-
-/** A Go string literal: interpreted ("...", groups 1) or raw (`...`, group 2). */
-const GO_LIT = '(?:"((?:[^"\\\\]|\\\\.)*)"|`([^`]*)`)';
-/** Tag is a bare identifier or a dotted one (language.German). */
-const SET_STRING = new RegExp(
-  `message\\.SetString\\(\\s*[\\w.]+\\s*,\\s*${GO_LIT}\\s*,\\s*${GO_LIT}\\s*\\)`,
-  'g'
-);
-const SET_STRING_CALL = /message\.SetString\(/g;
-
-/**
- * Read every SetString pair of a de.go text. Refuses (NoVerdict, VACUOUS-style) when the
- * file holds more `message.SetString(` call sites than the pattern matched: a call in a
- * shape the pattern does not know is an unread string, and a green over it means nothing.
- */
-export function readGoCatalog(text: string, label: string): Record<string, string> {
-  const flat: Record<string, string> = {};
-  let matched = 0;
-  for (const m of text.matchAll(SET_STRING)) {
-    matched += 1;
-    try {
-      const key = m[1] !== undefined ? goUnquote(m[1]) : m[2];
-      flat[key] = m[3] !== undefined ? goUnquote(m[3]) : m[4];
-    } catch (e) {
-      throw new NoVerdict(
-        `${label}: cannot decode the literal for ${m[1] ?? m[2]}: ${(e as Error).message}`
-      );
-    }
-  }
-  const calls = [...text.matchAll(SET_STRING_CALL)].length;
-  if (calls > matched) {
-    throw new NoVerdict(
-      `VACUOUS: ${label} has ${calls} message.SetString( call sites but only ${matched} were read; ${calls - matched} are in a shape this gate does not parse, so their German is unread. Teach SET_STRING the new shape.`
-    );
-  }
-  return flat;
-}
-
 /** Thrown when a catalog exists but cannot be read; main() turns it into exit 2. */
 export class NoVerdict extends Error {}
 
@@ -320,9 +273,6 @@ export function readRoot(abs: string, layout: Layout): Record<string, Record<str
     return flat;
   };
   if (layout === 'flat') return { [abs]: parseJson(abs) };
-  if (layout === 'go') {
-    return { [abs]: readGoCatalog(fs.readFileSync(abs, 'utf8'), abs) };
-  }
   const out: Record<string, Record<string, string>> = {};
   for (const name of fs.readdirSync(abs).sort()) {
     if (name.endsWith('.json')) out[path.join(abs, name)] = parseJson(path.join(abs, name));
@@ -481,25 +431,6 @@ function controls(): ControlCase[] {
     words('see machine.fuer ok'),
     []
   );
-  {
-    const body = (rows: string): Record<string, string> => readGoCatalog(rows, 'fixture');
-    eq(
-      'SetString accepts a dotted tag and a backtick raw literal',
-      body('message.SetString(language.German, "k", `Schluessel ungueltig`)\n'),
-      { k: 'Schluessel ungueltig' }
-    );
-    let refusal = '';
-    try {
-      body('message.SetString(tag, "k", "ok")\nmessage.SetString(tag, key, "x")\n');
-    } catch (e) {
-      refusal = e instanceof NoVerdict ? e.message : '';
-    }
-    eq(
-      'a SetString call the pattern cannot read is refused as VACUOUS',
-      refusal.startsWith('VACUOUS:'),
-      true
-    );
-  }
 
   // CORPUS: the reader and the empty-corpus verdict, on a temporary tree.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'de-ortho-'));
@@ -515,18 +446,6 @@ function controls(): ControlCase[] {
       'a dir catalog is read, nested and array keys included',
       [r.strings, r.findings.map((f) => `${f.key}:${f.word}`)],
       [2, ['a.b:Groesse', 'a.b:aendern']]
-    );
-
-    const go = path.join(tmp, 'de.go');
-    fs.writeFileSync(
-      go,
-      'message.SetString(tag, "k.one", "Schluessel \\"x\\" ungueltig")\nmessage.SetString(tag, "k.two", "neue Steuer")\n'
-    );
-    const g = scanCatalogs(readRoot(go, 'go'), tmp);
-    eq(
-      'a Go catalog is read through its SetString literals',
-      [g.strings, g.findings.map((f) => f.word)],
-      [2, ['Schluessel', 'ungueltig']]
     );
 
     const empty = path.join(tmp, 'empty');
@@ -630,7 +549,7 @@ function main(argv: string[]): number {
     remedy: [
       '',
       'German catalogs are de-DE: write ä, ö, ü and ß, never ae, oe, ue or ss.',
-      'Fix the value in the catalog named on each line (renet: edit de.go directly).',
+      'Fix the value in the catalog named on each line.',
       'If a word is a legitimate spelling the list does not know, narrow the stem in',
       'TRANSLITERATIONS (scripts/gates/check-de-orthography.ts) and add the word to the',
       'must-not-fire control; never exempt a catalog key.',

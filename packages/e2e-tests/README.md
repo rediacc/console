@@ -16,8 +16,8 @@ Suites are selected per CI job by the `playwright.*.config.ts` files. Which conf
 
 ## Leg-gated suites (run in CI, but not on every leg)
 
-- **12a/12b/12d (full-integration composition) + 13b (live CRIU fork)** run only on
-the `FULL_INTEGRATION` legs of E2E Workers (`ubuntu-24.04` + `fedora-43`; `ct-tests.yml` matrix `include`). Composition logic is distro-agnostic, so two legs — one apt-family, one rpm-family — are the honest floor. On those legs `CRIU_EXPECTED=1` turns 13b's "CRIU absent" guard from a silent skip into a hard failure. **Locally (no `CI`) all of these always run**, so they can never
+- **12a/12b/12d (full-integration composition) + 13b (live fork)** run only on
+the `FULL_INTEGRATION` legs of E2E Workers (`ubuntu-24.04` + `fedora-43`; `ct-tests.yml` matrix `include`). Composition logic is distro-agnostic, so two legs — one apt-family, one rpm-family — are the honest floor. On those legs `CRIU_EXPECTED=1` makes a worker without CRIU a failure of 13b. The memory of containers is refused in this version, so no suite needs CRIU and none skips without it. **Locally (no `CI`) all of these always run**, so they can never
 go dark on a developer machine.
 
 ## Deliberately not in CI
@@ -25,10 +25,10 @@ go dark on a developer machine.
 These are intentionally omitted from the pipeline, with the reason recorded here so whoever reads the tests or the workflow hits it (rediacc/console#521 CI-visibility requirement). `ct-tests.yml`'s header points here.
 
 1. **Cross-site / concurrent multi-cluster migrate; parent + fork concurrent
-clusters.** Two concurrent KVM clusters exceed the 16 GB runner ceiling (rediacc/console#521 class). Proven live in the P3 batteries and the B1 window; re-verify locally per release. The single-cluster migrate IS in CI (E2E Migrate, suite 18).
+clusters.** Two concurrent KVM clusters exceed the 16 GB runner ceiling (rediacc/console#521 class). Proven by `tests/multicluster/` (`01-fork-concurrent`, `03-cross-site-migrate`), the local-only suite of agent/plans/PLAN-multicluster-local-suite.md, once its live run (box M6) has passed; nothing earlier proved the cross-site pipeline, which was designed and not live-validated. The single-cluster migrate IS in CI (E2E Migrate, suite 18). Run: `MULTICLUSTER_SUITE=1 REDIACC_ALLOW_CLUSTER_OPS=mc-a,mc-d,mc-b PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --config playwright.multicluster.config.ts` (about 24 GiB of VMs, 28 GiB with `MULTICLUSTER_CONCURRENT=1`; the config's globalSetup refuses a phase that would leave under 3 GiB available). Revisit when a runner with at least 32 GB is budgeted, or when the scaled-down topology (one Ceph VM per site) keeps phase X under 14 GB: either one moves the suite into a workflow and out of `PRODUCTION_DARK_SUITES` in the same commit.
 
 2. **`cluster rehearse` e2e.** Needs a second concurrent bare KVM dest cluster
-(≈ +5 GB over the ~11.3 GB single-cluster budget) — over the 16 GB runner ceiling (rediacc/console#521 class). Proven live in the B1 window; re-verify locally per release via the B1 recipe.
+(about +5 GB over the ~11.3 GB single-cluster budget), over the 16 GB runner ceiling (rediacc/console#521 class). Proven by `tests/multicluster/02-rehearse.test.ts` in the same local-only run (the five legs of PLAN-cluster-live-proofs.md B1, asserted from cluster state); no earlier window ran its fork, PKI, health, discard and #43 legs.
 
 3. **Suite 20 (image-build).** 35-min-per-test VM image builds; the surface changes
 rarely and only deliberately. Run locally when touching image-build code: `npx playwright test --config=playwright.image.config.ts`.
@@ -61,7 +61,7 @@ predates the verb skips loudly rather than going green on a variable. The projec
 
 All four tiers fail CLOSED: absent prerequisites with no declaration are a RED, not a skip. Declare an intentional omission with `E2E_EXPECT_NO_ACCOUNT_SERVER`, `E2E_EXPECT_NO_CHUNK_ENGINE`, `E2E_EXPECT_NO_CHUNK_RESTORE` or `E2E_EXPECT_NO_CHUNK_BROWSE_AT` (the BROWSE-AT tier: a snapshot's sealed listing read back with `rdc backup browse --at`).
 
-8. **Suites 23a and 23b (CLI migrate routing and ordering).** Run with `CLI_SUITE=1` on the two `ubuntu-24.04` legs of E2E Full Integration, one suite per leg: both write the e2e-cli config and 23a asserts that an unfiltered `config reconcile` reports no conflict, so they never share a fleet at the same time. Locally: `npm run vm:check -- --only cli-migrate-23` runs both in turn.
+8. **Suites 23a to 23d (CLI migrate routing, ordering, family moves and extent sharing).** Run with `CLI_SUITE=1` on the `ubuntu-24.04` legs of E2E Full Integration, one suite per leg: all four write the e2e-cli config and 23a asserts that an unfiltered `config reconcile` reports no conflict, so they never share a fleet at the same time. Locally: `npm run vm:check -- --only cli-migrate-23` runs the four in turn.
 
 9. **`packages/json`'s Rediaccfile template suite** (`packages/json/test-templates.sh`,
 28 templates). Not an e2e suite, listed here because this is the repo's one discoverable index of "runs nowhere in CI, and here is why" — leaving it undocumented is how an unrun suite reads as a passing one.

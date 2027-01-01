@@ -10,12 +10,13 @@ const SUPPORTED_KEYS: ReadonlySet<string> = new Set([
   'password',
   'size',
   'newSize',
+  'grand',
   'timeout',
 ]);
 
 /**
  * Build the vault a `renet functions once --vault-file` run reads in place of the flags
- * `--repository/--network-id/--size/--new-size/--password`, so the repository passphrase
+ * `--repository/--network-id/--size/--new-size/--password` (and the `grand` param no flag carries), so the repository passphrase
  * travels in a file (uploaded over stdin) and never on a command line.
  * Throws for any option the vault does not carry, so a flag is never dropped silently.
  */
@@ -41,5 +42,6 @@ export function buildPasswordVault(opts: TestFunctionOptions, defaultNetworkId: 
   if (opts.datastorePath) builder.withDatastore(opts.datastorePath);
   if (opts.size) builder.withParams({ size: opts.size });
   if (opts.newSize) builder.withParams({ new_size: opts.newSize });
+  if (opts.grand) builder.withParams({ grand: opts.grand });
   return builder.toJSON();
 }

@@ -37,7 +37,7 @@
  *
  * --refresh writes the merged clause-named PRs into the ledger and stamps
  * refreshed_at. It refuses to write anything when any query went unanswered, so
- * a refreshed_at is only ever a claim it earned. /pr-merge runs it when it cuts the
+ * a refreshed_at is only ever a claim it earned. /r-land runs it when it cuts the
  * next branch. A refresh that records a clause's PR turns check:ci-suppression-liveness
  * red on that clause, which is the point.
  *

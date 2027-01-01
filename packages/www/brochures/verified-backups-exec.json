@@ -1,0 +1,259 @@
+{
+  "title": "Does your backup come back?",
+  "date": "2026-12-25",
+  "language": "en",
+  "subtitle": "Backups in plain words: why a green light is not enough, and what to ask your team this month.",
+  "audience": "For owners and managers",
+  "cover": {
+    "picture": {
+      "file": "steps-of-proof.svg",
+      "alt": "Four steps from left to right. Step one: a copy exists, the backup job has ended well. Step two: it is whole, no stored piece is lost or changed. Step three: it comes back, it is restored and the key opens it. Step four: it works, the application does its job. Commands of Rediacc check steps one to three. Your people check step four."
+    },
+    "heading": "In short",
+    "points": [
+      "A backup is useful only if you can bring the data back. The message “backup completed” does not tell you this.",
+      "There are four steps from a copy to a working application. Ask your team which step it has really tested.",
+      "Rediacc makes the backups on a schedule and checks part of them by itself. With one command, your team can bring back a whole backup as a test.",
+      "Rediacc does not start your application from each backup to test it. The last step, a test with the real application, needs a person.",
+      "The test uses a copy under another name. The live application goes on working.",
+      "Name one person who is responsible for this test, and ask to see the result."
+    ]
+  },
+  "pages": [
+    {
+      "title": "A copy is not yet a way back",
+      "lead": "A backup is made for one day: the day when you need it.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "What surveys say",
+          "items": [
+            {
+              "value": "98%",
+              "text": "of surveyed organizations in the UK and the US have had to recover data from a backup. [^apricorn]"
+            },
+            {
+              "value": "37%",
+              "text": "of surveyed organizations in the UK and the US recovered all of their data. [^apricorn]"
+            },
+            {
+              "value": "66%",
+              "text": "of ransomware victims with encrypted data used backups to get it back. [^sophos]"
+            }
+          ],
+          "after": "Apricorn sells encrypted drives. It asked 400 people who decide on IT security. [^apricorn] Sophos sells security products. Its number comes from 1,214 organizations. [^sophos]"
+        },
+        {
+          "type": "text",
+          "title": "A public example",
+          "text": [
+            "In January 2017, an engineer at GitLab.com deleted the wrong database directory. [^gitlab] The team then looked for the daily backup and found an empty store. [^gitlab] The backup had failed, and the warning emails had not arrived. [^gitlab]",
+            "The best copy left was one that an engineer had made by hand about 6 hours before. [^gitlab] The site was down for about 18 hours. [^gitlab] Nobody was responsible for testing the backups, says the public report. [^gitlab]"
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "Bring it back, not only store it",
+              "text": "You know that a spare key fits only after you have tried it in the door."
+            },
+            {
+              "title": "One name",
+              "text": "A test that belongs to everybody belongs to nobody. One person should own it."
+            },
+            {
+              "title": "The time it takes",
+              "text": "How long can your company work without the system? Compare this with your last test."
+            },
+            {
+              "title": "Silence is a warning too",
+              "text": "Somebody must hear when a backup did not run."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)(c) and (d)",
+              "Where it fits the risk: be able to restore access to personal data in time after an incident, and test your security measures regularly. [^gdpr]"
+            ],
+            [
+              "NIS2, Article 21(2)(c)",
+              "Essential and important companies must take measures for business continuity, such as backup management. [^nis2]"
+            ],
+            [
+              "DORA, Article 12(2)",
+              "Banks, insurers and other financial companies must test backup and restore procedures periodically. [^dora]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How it works with Rediacc",
+      "lead": "Rediacc runs your applications on servers that you choose, and makes encrypted backups of them.",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "From the backup to the proof",
+          "items": [
+            "**The backup runs by itself.** The copies go to our store, to a store of your own, or to both. The Free plan does not include our store.",
+            "**Small checks run by themselves.** After each backup, the server compares a sample of its own copy with the recorded checksums. This does not read the backup store. A failed backup or check goes into a daily email.",
+            "**Your team starts the restore test.** One command brings back a whole backup under another name, compares it and deletes it again.",
+            "**Your team does a drill.** It starts the copy, logs in and looks at real data."
+          ]
+        },
+        {
+          "type": "picture",
+          "file": "restore-drill.svg",
+          "alt": "Three places. First server: the live application my-app, which goes on working. Backup store: encrypted copies, stored without the key. Second server: the copy my-app-drill under a new name, which you test and then delete. An arrow goes from the first server to the store, and a second arrow from the store to the second server.",
+          "title": "The drill does not stop your business",
+          "caption": "The live application goes on working while your team tests the copy."
+        },
+        {
+          "type": "table",
+          "title": "Who does what",
+          "caption": "One green light says nothing about the next line",
+          "head": ["Who answers", "Question"],
+          "rows": [
+            [
+              "Rediacc, on a schedule",
+              "Did the backup run, and is a sample of the server's own copy correct?"
+            ],
+            ["Rediacc, when your team asks", "Is every piece in the backup store still whole?"],
+            [
+              "Rediacc, when your team asks",
+              "Does the whole backup come back, and does the key open it?"
+            ],
+            ["Your team, in a drill", "Does the application work with the restored data?"]
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Three tasks for this month",
+          "items": [
+            "Name one person who is responsible for the restore test.",
+            "Let the team do one drill with your most important application, and ask for a short report.",
+            "Put the next tests in the calendar: a small check every month, a restore test every quarter."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What Rediacc backups do not do",
+          "items": [
+            "**They do not test your application by themselves.** A person or a tool of yours must start the restore test and the drill.",
+            "**They do not bring back passwords.** Secrets that are kept in Rediacc must be set again after a restore.",
+            "**They do not hold the last minutes.** What changed after the last backup can be lost.",
+            "**They do not open without the key.** If all copies of the key are lost, we cannot help.",
+            "**They do not stop every person.** You can set a waiting time before a backup is really deleted. An owner or admin who waits that long can still delete it.",
+            "**They do not fulfil a law for you.** A test is only one part."
+          ]
+        },
+        {
+          "type": "note",
+          "title": "If your team uses the web console that we host",
+          "text": "A restore test needs the key of the application. In this console, our service opens the key while it works. With our program `rdc` on your own computers, this does not happen. [Read what our service opens](${WK_SITE_ORIGIN}/en/docs/security-model-console)."
+        },
+        {
+          "type": "questions",
+          "title": "Ask your team, every vendor, and us too",
+          "items": [
+            {
+              "question": "When did we last bring back a real system?",
+              "why": "Ask for the date, the system and the time it took."
+            },
+            {
+              "question": "What does your word “verified” mean?",
+              "why": "Copied, compared, opened, or started?"
+            },
+            {
+              "question": "Who hears it when a backup does not run?",
+              "why": "Ask for a name."
+            },
+            {
+              "question": "Who can delete our backups?",
+              "why": "Ask also how fast, and who is told."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Where to read more",
+          "items": [
+            "[How to check backups and test a restore](${WK_SITE_ORIGIN}/en/docs/backup-restore-verify)"
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "apricorn",
+      "title": "Just Over a Third of U.S. Organizations Can Fully Recover Their Data from a Backup",
+      "publisher": "Apricorn, press release on its survey by Censuswide, PR Newswire",
+      "year": "2026",
+      "url": "https://www.prnewswire.com/news-releases/just-over-a-third-of-us-organizations-can-fully-recover-their-data-from-a-backup-apricorn-research-reveals-302954800.html",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "sophos",
+      "title": "The State of Ransomware 2026",
+      "publisher": "Sophos, survey by Vanson Bourne",
+      "year": "2026",
+      "place": "pages 15 and 26",
+      "url": "${WK_SOPHOS_RANSOMWARE_REPORT_URL}",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gitlab",
+      "title": "Postmortem of database outage of January 31",
+      "publisher": "GitLab",
+      "year": "2017",
+      "url": "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Article 32",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022L2555",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dora",
+      "title": "Regulation (EU) 2022/2554, Digital Operational Resilience Act",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 12",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022R2554",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

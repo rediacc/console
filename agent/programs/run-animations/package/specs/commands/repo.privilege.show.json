@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo privilege show",
+  "status": "predicted",
+  "family": "inspect",
+  "priority": "P3",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Show a repo's lifecycle grant",
+  "animationIdea": "Result view: the current grant.",
+  "docs": "§6.36 (as permission)",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Inspect family: no action animation. Show the step list while loading, then a clear result view."
+  ]
+}

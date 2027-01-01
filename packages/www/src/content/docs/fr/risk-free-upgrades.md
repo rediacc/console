@@ -1,6 +1,6 @@
 ---
 title: Mises à niveau sans risque
-description: Testez les mises à niveau des bases de données sans risque grâce au clonage instantané et aux instantanés horaires.
+description: "Testez les mises à niveau de base de données sans risque grâce aux forks instantanés, aux sauvegardes planifiées et à une promotion."
 category: Use Cases
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 4
 language: fr
-sourceHash: "852e967b9d505861"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Testez tout. Ne risquez rien. Mettez à niveau en toute confiance.**
 
-Remarque rapide : Rediacc n'a pas encore de clients en production. Il s'agit d'un exemple de cas d'utilisation montrant comment l'architecture gère ce scénario en pratique, et non d'une étude de cas d'un déploiement réel.
+Remarque rapide : Rediacc n'a pas encore de clients en production. Il s'agit d'un exemple de cas d'utilisation montrant comment l'architecture gère ce scénario en pratique, et non d'une étude de cas d'un déploiement réel. Une telle taille exige une commande Enterprise qui l'autorise : sans elle, une application peut contenir jusqu'à 1 To.
 
 **Scénario de crise :** lors d'une mise à niveau de la base de données, une **erreur inattendue** s'est produite et a empêché de revenir à l'ancienne version ou de passer à la nouvelle. Les clients ne pouvaient pas accéder aux systèmes et plus de 5 000 employés ne pouvaient pas travailler. La seule solution a été une restauration complète du système, coûtant des heures de travail d'ingénierie tandis que l'entreprise était hors ligne.
 
@@ -51,21 +51,22 @@ Voici ce qui change avec Rediacc :
 * Un **clone de la base de données de 100 To est créé en quelques secondes**
 * Les tests de mise à niveau sont effectués **sans affecter le système live**
 
-### 2. **Instantanés horaires**
-* Il est déterminé **quelle étape a échoué depuis quand** au cours du processus de mise à niveau
-* Les opérations problématiques sont **identifiées à l'avance** et corrigées
+### 2. **Sauvegardes planifiées**
+* Une [stratégie de sauvegarde](/fr/docs/backup-restore-schedules) horaire conserve un point de restauration pour chaque heure, et chaque exécution ne téléverse que les cellules modifiées
+* Une étape échouée de la répétition est refaite à partir d'un fork neuf ; les sauvegardes sont les points de restauration du système live, et non un relevé de l'étape qui a échoué
 
-### 3. **Mise à niveau transparente**
-* Si la mise à niveau échoue, **l'environnement live n'est pas affecté**
-* Si la mise à niveau réussit, le nouvel environnement live devient le dernier clone
+### 3. **Promotion**
+* Si la mise à niveau échoue sur le fork, **l'environnement live n'est pas affecté**
+* Si elle réussit, `rdc repo promote` échange les données du fork sous l'identité du dépôt live et conserve les anciennes données comme fork de sauvegarde, de sorte qu'une promotion de ce fork annule l'opération
+* La promotion arrête les deux dépôts pour l'échange, et les écritures reçues par le système live après le fork ne figurent pas dans les données promues, sauf si la mise à niveau est refaite sur le dépôt live ou si les écritures sont d'abord gelées (`rdc repo freeze`)
 
 ## Résultat
 
 **Économies de temps et d'argent :**
-* Le temps de sauvegarde a été réduit de **7 jours à 10 secondes**
+* Une copie complète pour répéter a pris **quelques secondes au lieu d'une sauvegarde de plusieurs jours** ; la première sauvegarde de 100 To prend toujours autant de temps que le téléversement
 
 **Mise à niveau sans risque :**
-* Des erreurs ont été détectées à l'avance dans l'environnement de test → **Aucun problème dans le système live**
+* Les erreurs ont d'abord été trouvées sur le fork, **avant de toucher au système en production**
 
-**Zéro temps d'arrêt :**
-* Les clients et les employés **n'ont ressenti aucune perturbation**
+**Interruption courte et planifiée :**
+* La seule interruption est l'arrêt et l'échange de la promotion, au lieu d'une fenêtre de week-end

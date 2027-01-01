@@ -1,0 +1,69 @@
+---
+title: "Umrežavanje i domene"
+description: "Učinite svoju aplikaciju dostupnom na internetu uz domenu, automatski TLS i Traefik obrnuti proxy."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: hr
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: umrežavanje i domene](/assets/tutorials/tutorial-networking.cast)
+
+# Umrežavanje i domene
+
+Vaša aplikacija radi, ali joj još nitko ne može pristupiti. U ovom vodiču dobivate pravu domenu, automatski TLS putem Let's Encrypta i Traefik proxy koji sam otkriva vaše spremnike. Trebate domenu na Cloudflareu i API token.
+
+## Četiri koraka
+
+![Token, konfiguracija, slanje, postavljanje](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Nabavite** svoj Cloudflare API token.
+2. **Konfigurirajte** infrastrukturu u `rdc`.
+3. **Pošaljite** je na svoj poslužitelj.
+4. **Postavite** proxy.
+
+## 1. korak: Cloudflare API token
+
+Na svojoj Cloudflare nadzornoj ploči otvorite **My Profile → API Tokens** i stvorite token s dopuštenjem **Zone DNS Edit**. Kopirajte vrijednost tokena. Vidjet ćete je samo jednom.
+
+## 2. korak: konfiguriranje infrastrukture
+
+U `rdc` zadajte svoju javnu IP adresu, osnovnu domenu, adresu e-pošte za certifikat i token. `--cert-email` i `--cf-dns-token` zajednički su za sve vaše strojeve, pa ih postavljate samo jednom.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## 3. korak: slanje na poslužitelj
+
+<TutorialStep number={3} />
+
+Time se automatski stvaraju DNS zapisi na Cloudflareu i priprema konfiguracija proxyja na vašem poslužitelju.
+
+## 4. korak: postavljanje proxyja
+
+Sam proxy još ne radi. Postavite ga iz ugrađenog predloška `proxy`, unutar malog repozitorija pod nazivom `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+To je sve. Traefik sada radi. Vaša je aplikacija dostupna na:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik otkriva vaše spremnike svakih 5 sekundi. TLS certifikati automatski stižu od Let's Encrypta. Ručno konfiguriranje proxyja nije potrebno.
+
+---
+
+Dalje: [Produkcijski način](/hr/docs/tutorial-production-mode).

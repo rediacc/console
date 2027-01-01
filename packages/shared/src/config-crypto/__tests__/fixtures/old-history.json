@@ -1,0 +1,411 @@
+{
+  "about": "Versions as the clients of 2026-11-22 (envelope v3) and 2026-12-01 (envelope v4) sealed them: made by their own code, at the parent commits of 9d2e9c5487 and 3b0a9eb4bd. The keys are counted bytes and belong to no vault.",
+  "storeId": "store-old-forms",
+  "configId": "00000000-0000-4000-8000-00000000a1d0",
+  "cek": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+  "sdk": {
+    "5913166": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=",
+    "5913167": "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp8="
+  },
+  "versions": [
+    {
+      "sealedBy": "v3",
+      "teamId": null,
+      "document": {
+        "schemaVersion": 3,
+        "id": "00000000-0000-4000-8000-00000000a1d0",
+        "version": 1,
+        "resources": {
+          "machines": {
+            "alpha": {
+              "ip": "10.0.0.1",
+              "user": "root",
+              "port": 22
+            }
+          },
+          "repositories": {
+            "mail": {
+              "tags": {
+                "latest": {
+                  "repositoryGuid": "1a2b3c4d-5e6f-4a8b-9c0d-e1f2a3b4c5d6",
+                  "networkId": 2816,
+                  "credential": "disk-key-1"
+                }
+              }
+            }
+          },
+          "storages": {
+            "off": {
+              "provider": "local",
+              "vaultContent": {
+                "path": "/x"
+              }
+            }
+          }
+        },
+        "credentials": {
+          "ssh": {
+            "privateKey": "key-of-version-1",
+            "publicKey": "ssh-ed25519 AAAA"
+          }
+        },
+        "ai": {
+          "providers": {
+            "local": {
+              "kind": "openai-compatible",
+              "apiKey": "ai-1"
+            }
+          }
+        },
+        "somethingNew": {
+          "kept": 1
+        },
+        "encryption": {
+          "mode": "plaintext"
+        },
+        "policy": {
+          "rules": ["old"]
+        }
+      },
+      "payload": {
+        "envelope": {
+          "envelopeVersion": 3,
+          "id": "00000000-0000-4000-8000-00000000a1d0",
+          "version": 1,
+          "sdkEpoch": 5913166,
+          "commitments": {
+            "alg": "HMAC-SHA256",
+            "fckSalt": "xzUaq8Hrc8dJq4sM+eKByQ==",
+            "fields": {
+              "EYDglfQA3xzFWqJk10rjYRVzffGaDGTZgftJEaFPUWM=": {
+                "hmac": "X95wDbI2sNr7turaQIPtVP6aH/1Z41p6fdgFw/cMz9g=",
+                "kind": "string"
+              },
+              "pIzDSmtulTAAeZk8tBaVsFKx2lqOSUZjXxNoFviwSs0=": {
+                "hmac": "FQOhlwRoCnm3pGm0gxT0Sbq0z+zEocFNeOERCqp9WkY=",
+                "kind": "object"
+              },
+              "oCU0MOGnczFdaSTmDpicmllKYE96IIXErrA61JqI2ew=": {
+                "hmac": "3dm/eo2WK5uLODhsfWs3Wk/vHVrBthNxZ5sjJ7UJGNI=",
+                "kind": "string"
+              },
+              "ok9ag+QYll1CWvHFTGGm+pGL65gw7uFeRDbDfs25eLI=": {
+                "hmac": "W1hSvhVuWvjNqqhpNs0jbvmmgGalaBz/H8oNx1/12nM=",
+                "kind": "string"
+              },
+              "D42oWaS+OFF4QsYRL4sUIw+Y2avRI9DKIciuw8Bas/M=": {
+                "hmac": "XZvDs/7dG8KaIkDtgwx43LUZNe+wpRtC15fspmLONsA=",
+                "kind": "string"
+              },
+              "o22rZApMT3ddrimhGuSSe2g5rIHEkEvWQJuSpGRq/20=": {
+                "hmac": "C4lr8jyrKw3ik6VSEYTcGCudwwu/ncw5QFihQjp9FBo=",
+                "kind": "string"
+              },
+              "zvxUt7pX69aNMB8yT02XhbVYlLXay0VF7DekC84QOdw=": {
+                "hmac": "DoPY+opBjnvozt2hy1Oo+cDMmUex1e1H/4fTgeJMlMo=",
+                "kind": "object"
+              }
+            }
+          }
+        },
+        "encryptedBlob": "MkQyWaE4e7SqmKJsj5hwCoisp5z9h4vfDLco1mqXkeea7jCbPJK3rtAUN1ARuUmAL3zDsTyYNyHJUzRqCqhtHLV5au9KQOzdJqip1KD5QCRFRQuXZI9/bJxXRV0SF/Bbs9/A/HkZSwefhGicFmcxuZjtAG1SCF8lqXhTg+Xsm7vVKjedlRrGqrbEOYs/6xRd/AKYcBpKSDphOMI0yMtGFvdTbxyAiF3W/NSO8JG1/XsBOi91Ea3WVeEIHRj7KuqPoPNt4raG2OnqZ301eMfMpOZX+q09+7VQ16QwRWk96ll7zsCXLLsoZ8n1CYFetRWP+KnU2bCHUbOO2EDmHQrjzJipuvtRdmM+MHJPO8Ip0k/BFVboBKGzx3NoSx6CYyYmD0fW0vxUTDxz7PJlAaikivsWuoJcrDvfaDzrMJRAC85u/wmYndZtgglfmAgrH9unXziFll+Ezc2qbqCJHFek4t//yiqnBJRHwXa9QHBQVhdC0S1jMp0mXxgKq4+eNrxUhJRvcXI3QtnoKzm3unQzcwg04k7HbMBQQzQ8euC7XjEuDUvYnEO8/xNsPrwBPIxJBVynOMwThHOOp6YRp9Yqfs480dvbtIafwwWOA1YOaz9iqQtzarCE6H+dRag9xYe/OWhP2EGKjz+I6/Aj/0+81i6YFU3r5bfnB18Qovi7jK+lDzeCq7Fv1RIQJKTqtwiQYKguvM2LBkju8aNn5sugwahO5VKFTYXITYuodhJELQLRWt309e97cVQPtHpGI7n6JctWAs6vIiguUsXoLQQFMkLcPP9uHPWYa9pZmyrGI5OGoNubIZhq83x6O+Dcu/1+aS9hsUxSaJ+x+W47arHOr3nyPnueb7jzjlrkP0IMStKtFFi3Mq2P3hRLLssNKqlafiW2MaBdl5Fnb2DXJyKzWWrylRkNByzJ67Q4Cg=="
+      }
+    },
+    {
+      "sealedBy": "v3",
+      "teamId": "team-old-forms",
+      "document": {
+        "schemaVersion": 3,
+        "id": "00000000-0000-4000-8000-00000000a1d0",
+        "version": 2,
+        "resources": {
+          "machines": {
+            "alpha": {
+              "ip": "10.0.0.2",
+              "user": "root",
+              "port": 22
+            }
+          },
+          "repositories": {
+            "mail": {
+              "tags": {
+                "latest": {
+                  "repositoryGuid": "1a2b3c4d-5e6f-4a8b-9c0d-e1f2a3b4c5d6",
+                  "networkId": 2816,
+                  "credential": "disk-key-2"
+                }
+              }
+            }
+          },
+          "storages": {
+            "off": {
+              "provider": "local",
+              "vaultContent": {
+                "path": "/x"
+              }
+            }
+          }
+        },
+        "credentials": {
+          "ssh": {
+            "privateKey": "key-of-version-2",
+            "publicKey": "ssh-ed25519 AAAA"
+          }
+        },
+        "ai": {
+          "providers": {
+            "local": {
+              "kind": "openai-compatible",
+              "apiKey": "ai-2"
+            }
+          }
+        },
+        "somethingNew": {
+          "kept": 2
+        },
+        "encryption": {
+          "mode": "plaintext"
+        }
+      },
+      "payload": {
+        "envelope": {
+          "envelopeVersion": 3,
+          "id": "00000000-0000-4000-8000-00000000a1d0",
+          "version": 2,
+          "sdkEpoch": 5913166,
+          "commitments": {
+            "alg": "HMAC-SHA256",
+            "fckSalt": "1SE7+8J537PN3o2RHsOr3g==",
+            "fields": {
+              "EYDglfQA3xzFWqJk10rjYRVzffGaDGTZgftJEaFPUWM=": {
+                "hmac": "/FLzqpYsoj2gc/fgOltXCJIT4BQsk9bFzisljHUkaQY=",
+                "kind": "string"
+              },
+              "oCU0MOGnczFdaSTmDpicmllKYE96IIXErrA61JqI2ew=": {
+                "hmac": "L4HhreTAvzhoSgmk5ccK+HCVg4+4ZYRe7Yp6JU6Rwfg=",
+                "kind": "string"
+              },
+              "ok9ag+QYll1CWvHFTGGm+pGL65gw7uFeRDbDfs25eLI=": {
+                "hmac": "UwCTMEYRVBp3l+xAteuxT8YJ0cI/n2zss0g5Rp5otIo=",
+                "kind": "string"
+              },
+              "D42oWaS+OFF4QsYRL4sUIw+Y2avRI9DKIciuw8Bas/M=": {
+                "hmac": "mWtfsiEDkqrreTUoOmH5dizhM7B8LwoCdi9YlQzaYmQ=",
+                "kind": "string"
+              },
+              "o22rZApMT3ddrimhGuSSe2g5rIHEkEvWQJuSpGRq/20=": {
+                "hmac": "Ajhf5HK5NkerIAtlgXivp90mom51BuuAAv2CGTQ3tQU=",
+                "kind": "string"
+              },
+              "zvxUt7pX69aNMB8yT02XhbVYlLXay0VF7DekC84QOdw=": {
+                "hmac": "adMv2znzbEvFSMKuKOJWZtwD8f1uwSNb7m4lHC1bfh4=",
+                "kind": "object"
+              }
+            }
+          },
+          "teamId": "team-old-forms"
+        },
+        "encryptedBlob": "t/DZgm6B6NvbIhCZkb22gpedxyUm+PffH2j6Ul/d7kZt3wCXUKybX9u7tD4bRz17bY1ZBmSYk5ci8p/rH4XeZYA/+V1r+UYNB/5K3+G72yRrLyD8iTGTNjK7BfyfeMKknieDp5pXNGSmMHteNW51r3lE03DI1DTvbs9MMjG9VZawU75OB8qCiV1F6/zSDOuXrR11ll50NzQrJfKhdpq6vWgAHeHRMqf+Nd/n3IHtemFfJAQrWsdyPiKwRgVYrcxgkGdgQIdaIgL8cfheZv7iohLaFpaHBqZy79eFwiJkNJhpQyWNGnK/lXtSD7d3FESpiIRMGK2GFpSZNrcJs6e/M4F8YZp9CZbuoeDUviBjmG53PhasMiLXg7wXvqDn6zToQZA1q3aRI+TwYtLY7lNma/QGxF30ETmfNoGY7QauwqNIUcOYTdYQ2qL+xdcQgsJY2NdQLnn6c8CYkgfypFdlWP6RinjWCe8nWBDQUIPWRuut6yWp5VBI7/k2MX1etBNtVKMM66k9tmOr+vXGcCz0se7XeF/dhojWL1ymB4R1/CcCfSQ8KlcuHpNmExdQPjJBPI8R5c/ecuQay2bkBaoISK8sORcyuF4NCLT4XEyOPm7nXGoRLq71CC/P7hA8NuHnkXyegop+M08DfVD9k8PjDhkGUPv0lzuhg7FohthYoJLFFibHJXXOuUXMHmIWXYk3ByOXezrTQmPCE2YZKaGelAZJ3LWmVadgm+MztYH1I9AnvYJ945jYYI8QB9IqX20H5VKHZ0UARS2HesgkTwfJyOnG9NMuIARWyLs5P0dXBMpNM9+T8jJJdDfu5hxDjYWp+B+FvPcP5SiTpH3WSCqzxHHkDWfS5jUoGoNIGVmkifUogxzSH6pIvw=="
+      }
+    },
+    {
+      "sealedBy": "v4",
+      "teamId": null,
+      "document": {
+        "schemaVersion": 3,
+        "id": "00000000-0000-4000-8000-00000000a1d0",
+        "version": 3,
+        "resources": {
+          "machines": {
+            "alpha": {
+              "ip": "10.0.0.3",
+              "user": "root",
+              "port": 22
+            }
+          },
+          "repositories": {
+            "mail": {
+              "tags": {
+                "latest": {
+                  "repositoryGuid": "1a2b3c4d-5e6f-4a8b-9c0d-e1f2a3b4c5d6",
+                  "networkId": 2816,
+                  "credential": "disk-key-3"
+                }
+              }
+            }
+          },
+          "storages": {
+            "off": {
+              "provider": "local",
+              "vaultContent": {
+                "path": "/x"
+              }
+            }
+          }
+        },
+        "credentials": {
+          "ssh": {
+            "privateKey": "key-of-version-3",
+            "publicKey": "ssh-ed25519 AAAA"
+          }
+        },
+        "ai": {
+          "providers": {
+            "local": {
+              "kind": "openai-compatible",
+              "apiKey": "ai-3"
+            }
+          }
+        },
+        "somethingNew": {
+          "kept": 3
+        },
+        "encryption": {
+          "mode": "plaintext"
+        }
+      },
+      "payload": {
+        "envelope": {
+          "envelopeVersion": 4,
+          "id": "00000000-0000-4000-8000-00000000a1d0",
+          "version": 3,
+          "sdkEpoch": 5913167,
+          "commitments": {
+            "alg": "HMAC-SHA256",
+            "fckSalt": "W1ZaAbSFvi/bH6n6xrt40Q==",
+            "fields": {
+              "c+prtpsHXl/DNvYCf4F8cOvitocW99pZ9lhXP0OvYEo=": {
+                "hmac": "2cRziYX7QBQHonUR9mM8Ek9YBrzndTFweZ+5dcK0lhQ=",
+                "kind": "string"
+              },
+              "eHtQLDyFuocH35u8kqXZECrYcddzHXjSHVyxtBt2aAc=": {
+                "hmac": "s5KW+3I27icSYTjMgUOdw17ldv88LK5R+fXHC/8IDos=",
+                "kind": "string"
+              },
+              "Pw7Ivi7mMl1Ejw8iCMXNtznrG5EIivJTspjDJXLn1/s=": {
+                "hmac": "3s1UnjScQ+kALfXJ4HinVFqLjfL/7S/V+NL6WdtHtAk=",
+                "kind": "string"
+              },
+              "6x3lP+kP7S444TEjjoLpGvbT9FsfYpi4op1aIsvNw5g=": {
+                "hmac": "RzXplWM6dTS6t1lfhPrPDL+6YTRD1eHQAThl+TtSKoM=",
+                "kind": "string"
+              },
+              "fCs8Gu8MRQg5Le63ROOas3HcYT6Yh0qv2Acw3N+Rowo=": {
+                "hmac": "LIhHcCIRXePM51Uf+3+FTl8Dktt17ZF320VdGBrKkcs=",
+                "kind": "string"
+              },
+              "bbMKe78W3WMLrAQfXe3tVWMDNOgJhNodsv4+17aBGjQ=": {
+                "hmac": "1+EAcc95QK0JLrctEwhVQ40M9DQmJX3J7GAdxHcsn6g=",
+                "kind": "object"
+              }
+            }
+          },
+          "configKeyVersion": 3,
+          "cekGeneration": 1,
+          "wrappedConfigKey": "f89vEs6Dtegzci47m60vGa8dcmVk3EirCjajTfCs3rR2f13UVKcB1mjesIB/rH59nxfIvV36ICrRFeQY"
+        },
+        "encryptedBlob": "6OZyyjIW/JihmgTlxvm9npS2elv8KFuOCDf4SCAed3uNrLjcBOA9dqFTe3WWe2d6LEnu8cAWH9YteRIbqDzGsoyW7I6ZxhKMQWGqpJmyBX180Rxf5xtxbsqCwtP0yGJLjQuCeWWp70PKg9ky/9hfqtCk08UQ3f4hdDX3zDEQQ1NB240EwGjrbZe4D8nsj3e5frKc3f6lh2VR9SwK0biOwIVK0YBdMYFko5zwrrAcOUqNoyVKrS2j4e/meEYzlpQB3JRKfZeP+caC/UzhCcMpjNY/qTTIyWHGCWqTILQZPRC3C5WEnm6j6noicBxdTi04aa5atG+Aek/CqTYXi0LO26s+WUosGtVHrZMef8GwqagOVxKVG52QCGF0TJ/fSD9+F9Xld5K9GSy9d33B3w+8OBmk0gfaLPrmWehWa7L8yQ2+MSTq79u42ASPj3jaRMOhb6n0P5qrm/p8Yxp+vaJWY7fo4xUHSHgAL4SkPO+CKI3nv+Yt5Oe9QrSzQLMS1Bl2Elkit4Wz2pzFvLWz8UOfWuqUI6dvGl1o1BkM1P0RVDCHb4nZB2RwJC7GPx0fyLkPVtdtDW1jhDP8D1PAiKhzf9AuHe53OLJbPM7jIeFNiz0NKUq3l8h3zmcFfScgF8OjX6yPNaPuf8e+8J0hp97AiDOqyx2+Y1eW2gaDwzTGPwlqJxRpU32WpyWX4KGpg1T8g+0ZhW0nsNxkVax3NaucJ5ApLP2pW6cxfsW9LqKWlvfisJBdEtqqiE2ALmfXtLHHM6LIycVXYcXSSjlH0z+IBhGZj5y3nQUogIaMY6MKgnBfKL2s2z0nxguDmanhpaV834REwyatW8ua//XJo4Kbf53Fl8o8yZD7tonsQImfQ2rem09DnmkAlw=="
+      }
+    },
+    {
+      "sealedBy": "v4",
+      "teamId": "team-old-forms",
+      "document": {
+        "schemaVersion": 3,
+        "id": "00000000-0000-4000-8000-00000000a1d0",
+        "version": 4,
+        "resources": {
+          "machines": {
+            "alpha": {
+              "ip": "10.0.0.4",
+              "user": "root",
+              "port": 22
+            }
+          },
+          "repositories": {
+            "mail": {
+              "tags": {
+                "latest": {
+                  "repositoryGuid": "1a2b3c4d-5e6f-4a8b-9c0d-e1f2a3b4c5d6",
+                  "networkId": 2816,
+                  "credential": "disk-key-4"
+                }
+              }
+            }
+          },
+          "storages": {
+            "off": {
+              "provider": "local",
+              "vaultContent": {
+                "path": "/x"
+              }
+            }
+          }
+        },
+        "credentials": {
+          "ssh": {
+            "privateKey": "key-of-version-4",
+            "publicKey": "ssh-ed25519 AAAA"
+          }
+        },
+        "ai": {
+          "providers": {
+            "local": {
+              "kind": "openai-compatible",
+              "apiKey": "ai-4"
+            }
+          }
+        },
+        "somethingNew": {
+          "kept": 4
+        },
+        "encryption": {
+          "mode": "plaintext"
+        }
+      },
+      "payload": {
+        "envelope": {
+          "envelopeVersion": 4,
+          "id": "00000000-0000-4000-8000-00000000a1d0",
+          "version": 4,
+          "sdkEpoch": 5913167,
+          "commitments": {
+            "alg": "HMAC-SHA256",
+            "fckSalt": "Mm5g9v7JErpvyo6uC8wjBQ==",
+            "fields": {
+              "c+prtpsHXl/DNvYCf4F8cOvitocW99pZ9lhXP0OvYEo=": {
+                "hmac": "cjby85r+07iLyntRka/x3vFS6E6u7DgfQYPYxZiFq5M=",
+                "kind": "string"
+              },
+              "eHtQLDyFuocH35u8kqXZECrYcddzHXjSHVyxtBt2aAc=": {
+                "hmac": "eLs+1gl7uDsC10sc0aMQucf/90tig18yZ2BAjxc9X4E=",
+                "kind": "string"
+              },
+              "Pw7Ivi7mMl1Ejw8iCMXNtznrG5EIivJTspjDJXLn1/s=": {
+                "hmac": "1RkBKkvw0eWzw36eTW3ahLmyjzWwkjlE8auRl1+v28k=",
+                "kind": "string"
+              },
+              "6x3lP+kP7S444TEjjoLpGvbT9FsfYpi4op1aIsvNw5g=": {
+                "hmac": "3NA6ID6+aR+VhqcG86jJ3l2+a5AJ6AUovyHYVtpL4ic=",
+                "kind": "string"
+              },
+              "fCs8Gu8MRQg5Le63ROOas3HcYT6Yh0qv2Acw3N+Rowo=": {
+                "hmac": "fjrYHKHg3WPnRg03K3ZEQTG2ecUAY6N9ivouuYSfCZ8=",
+                "kind": "string"
+              },
+              "bbMKe78W3WMLrAQfXe3tVWMDNOgJhNodsv4+17aBGjQ=": {
+                "hmac": "kgiucpDcqd54XXDMkGWO6vDb1cBAHW5zTLQotz16AR8=",
+                "kind": "object"
+              }
+            }
+          },
+          "teamId": "team-old-forms",
+          "configKeyVersion": 3,
+          "cekGeneration": 1,
+          "wrappedConfigKey": "ecbdmMSgqrds0oFgZPT2mbgmNfQPpU0LLglnf8TxWkrFGvR3yYrftyFqI9Z4hGxtGROo0UmvC6IhqPWB"
+        },
+        "encryptedBlob": "uvh8qwXuT1084GvnuXdD2FqK5AK9kUBha8e/NGV6Q8zB6yc/bWlkCus/7AUiumTTAHwnjiIpzl8gus64fh8QQJx41jNIWMs0oizRXPWa7TLEVJdHDoSUYHjx7xJgrwuDLro+7pwPQ80yOoyf5wxDO43lLnxPsx20wJ+XFthaeF0qGiT8s6JQLh7gsHfCGmtkz1DR55hA7SS2c1q+y9DZnnOkyn6McHrEpM2qu7c5ailSnZzzOg07/yJfSlP8omGXRL1CrV9oKBh2TeE/jv+MiRTqM6vbob2gMRua98g/fQArapgK7i86xfb8PZhe6QJHJpuHuOTnf6qjD9K1vByUoQn8QBr6JERtH47wVwGN/2DRpLVgX4RxOpoDGnGoZs4VXi/RCaU+Ba0DoG9+g3MNeQX4zGjd7guZEOg6TpsmEESzXfCP1U5iEtXamc9/YP9XOqsSxhyZ0VzDY9KDj3vZP7ju/yxiDf5azsZfCfwmn+O//Yjd1oQtFNiEPOYyulyFz+pc7fEw/Bv6YQ6ALxD6Co/mpgvQbIH7cNavue/nLtl17b/H5EM80Ed2kO2fKPX1gCcrMT303aYsstoY6iKxJWrFzeWS1fo/OiEtvS29Vt4C6MK2zIFDrp+MPEzW1xRZ5b+/qlVe7G2T1KoMQOkEV1rU/069/ybvbn0id1iZSSsXVWtE4wyt7k51j3HFvAEQS1PY2NCvC/9JgUmB1rl1a3O1TkyJFbYqIYlLsYG/0bm6kRlTqijzsDPWpxWZbKOIcT3fr/UQLTMOvwWTUdR01f+Ni+aEb7dF2dF3xdjf1owj+9R85fYDW8vuEVNkMDNRkSBite/92FcpuKj2WoZN6o/8KE7aU2YWTJ1EEbY3qF/iMFg/gAhe6g=="
+      }
+    }
+  ]
+}

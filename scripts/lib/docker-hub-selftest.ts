@@ -8,14 +8,16 @@
  * check:ci-docker-image-freshness runs these with its own controls (every run, before it reads
  * the tree); `npx tsx scripts/lib/docker-hub-selftest.ts` runs them alone.
  */
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import {
   createHubReader,
+  HUB_WAIT_BUDGET_MS,
   type HubReaderOptions,
   jwtExpiryMs,
+  LOCK_STALE_MS,
   limitClearsAt,
 } from './docker-hub.js';
 import { isEntryPoint } from './entry-point.js';
@@ -28,6 +30,8 @@ const T0 = Date.parse('2026-11-21T12:00:00Z');
 interface Answer {
   status: number;
   body?: unknown;
+  /** A body sent as is, not JSON-encoded: a 200 whose body is cut off or is not JSON. */
+  raw?: string;
   headers?: Record<string, string>;
 }
 
@@ -49,7 +53,7 @@ function fakeHub(script: Record<string, Answer[]>, opts: { throws?: boolean } = 
     const list = script[url] ?? [{ status: 404, body: {} }];
     const n = calls.filter((c) => c.url === url).length;
     const a = list[Math.min(n - 1, list.length - 1)];
-    return new Response(a.body === undefined ? '' : JSON.stringify(a.body), {
+    return new Response(a.raw ?? (a.body === undefined ? '' : JSON.stringify(a.body)), {
       status: a.status,
       headers: a.headers,
     });
@@ -97,8 +101,27 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
         'two readers (two gates) over one cache directory fetch a URL once between them, and both get the answer',
         hub.gets(A) === 1 && r1.ok && r2.ok && g1.stats.disk + g2.stats.disk === 1
       );
-      const left = readdirSync(dir).filter((f) => f.endsWith('.lock') || f.endsWith('.tmp'));
-      check('no lock or temp file is left behind', left.length === 0);
+      // Review a33009c0.1: the judgement is a function the controls below drive, so the non-empty guard is exercised by logic and not named in a label.
+      const cleanAndNonEmpty = (d: string): boolean => {
+        const present = readdirSync(d);
+        return (
+          present.length > 0 &&
+          present.filter((f) => f.endsWith('.lock') || f.endsWith('.tmp')).length === 0
+        );
+      };
+      check(
+        'no lock or temp file is left behind in a non-empty cache directory',
+        cleanAndNonEmpty(dir)
+      );
+      const emptyDir = tmp();
+      check(
+        'CONTROL: an empty cache directory is refused as a vacuous scan, not passed as clean',
+        !cleanAndNonEmpty(emptyDir)
+      );
+      const dirtyDir = tmp();
+      writeFileSync(path.join(dirtyDir, 'k.json'), '{}');
+      writeFileSync(path.join(dirtyDir, 'k.lock'), 'x');
+      check('CONTROL: a leftover lock file is refused', !cleanAndNonEmpty(dirtyDir));
       // A fresh cached value is reused without the network.
       const g3 = reader({ fetch: hub.fetchImpl, cacheDir: dir, now: k.now, sleep: k.sleep });
       const r3 = await g3.read(A);
@@ -138,6 +161,31 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
       check(
         'three concurrent reads of one URL in one process share a single GET',
         hub.gets(A) === 3 && g.stats.memory === 2
+      );
+    }
+    // LG10: a 200 whose body is not JSON (a cut-off read) is a transient, asked again like a 5xx. Seen once as `template:mysql.mariadb ... HTTP 200 with a body that is not JSON`.
+    {
+      const hub = fakeHub({
+        [A]: [
+          { status: 200, raw: '<html>' },
+          { status: 200, raw: '{"res' },
+          ...ok200({ results: [] }),
+        ],
+      });
+      const k = clock();
+      const g = reader({ fetch: hub.fetchImpl, cacheDir: tmp(), now: k.now, sleep: k.sleep });
+      const r = await g.read(A);
+      check(
+        'a 200 with a body that is not JSON is asked again and a good answer on the third try is read',
+        r.ok && hub.gets(A) === 3 && k.c.slept.join() === '2000,4000'
+      );
+      const always = fakeHub({ [A]: [{ status: 200, raw: '<html>' }] });
+      const k2 = clock();
+      const g2 = reader({ fetch: always.fetchImpl, cacheDir: tmp(), now: k2.now, sleep: k2.sleep });
+      const r2 = await g2.read(A);
+      check(
+        'CONTROL: a 200 that is never JSON stops after the transient tries and names the unreadable body',
+        !r2.ok && r2.why.includes('not JSON') && always.gets(A) === 3
       );
     }
     // 429 with Retry-After: one bounded wait, then unknown; and never cached.
@@ -372,6 +420,32 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
     check(
       'a JWT `exp` is read, and a token with none reads null',
       jwtExpiryMs(jwt(100)) === 100_000 && jwtExpiryMs('opaque') === null
+    );
+    // A holder whose lock was broken as stale and taken by a successor releases only its own lock (review a2414d8b.2): unlinking by name would delete the successor's, letting a third reader fetch beside it.
+    {
+      const hub = fakeHub({ [A]: ok200({ results: [] }) });
+      const dir = tmp();
+      const k = clock();
+      const SUCCESSOR = '1 successor-token';
+      const stolen = (async (input: string | URL | Request, init?: RequestInit) => {
+        for (const f of readdirSync(dir).filter((n) => n.endsWith('.lock')))
+          writeFileSync(path.join(dir, f), SUCCESSOR);
+        return hub.fetchImpl(input, init);
+      }) as typeof fetch;
+      const g = reader({ fetch: stolen, cacheDir: dir, now: k.now, sleep: k.sleep });
+      const r = await g.read(A);
+      const locks = readdirSync(dir).filter((f) => f.endsWith('.lock'));
+      check(
+        "a holder whose lock a successor took leaves the successor's lock in place",
+        r.ok &&
+          locks.length === 1 &&
+          readFileSync(path.join(dir, locks[0] as string), 'utf8') === SUCCESSOR
+      );
+    }
+    // A live holder can sleep the whole wait budget and then spend three 15 s request timeouts, so a lock younger than that is never a dead holder's (review 0b9643fc.3). The literals are the bound's own inputs, spelled out so a later edit back to a smaller number goes red.
+    check(
+      "a lock goes stale only after a live holder's worst case: the wait budget plus three request timeouts",
+      LOCK_STALE_MS > HUB_WAIT_BUDGET_MS + 3 * 15_000 && LOCK_STALE_MS > 90_000
     );
   } finally {
     for (const d of dirs) rmSync(d, { recursive: true, force: true });

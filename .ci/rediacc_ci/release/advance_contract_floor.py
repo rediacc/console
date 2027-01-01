@@ -23,15 +23,7 @@ this caller:
     already-`sort -uV`-ed list. `list_sentinels` returns that same sorted unique
     list, so `[0]` is the same element.
 
-THE DEFECT THIS PORT REPRODUCES, AND IT IS THE VACUITY CLASS.
-`rsv_list_sentinels` swallows aws's stderr (`2>/dev/null`) and wraps its whole
-pipeline in `{ ... } || true`, so A FAILED PROBE IS INDISTINGUISHABLE FROM AN
-EMPTY BUCKET. Driven against the real twin on 2026-09-13 with an `aws` that exits 255: stdout is
-
-    ::notice::no cli sentinels on R2; skipping ratchet advance
-
-and the exit code is 0. So expired credentials, a DNS fault and a genuinely scrubbed bucket all read as a green no-op on the script whose entire reason for existing is to defend against a scrub. It is reproduced rather than repaired because the acceptance rule for this wave is agreement with the live twin, and `release_state_validator.py` already records the same defect at the
-library level (its DEFECT 2). `PROBE_FAILURE_READS_AS_EMPTY_BUCKET` names it and the differential pins it in both directions.
+A FAILED SENTINEL LISTING IS AN ERROR, NOT AN EMPTY BUCKET. The twin's `rsv_list_sentinels` swallowed aws's stderr (`2>/dev/null`) and wrapped its pipeline in `{ ... } || true`, so expired credentials, a DNS fault and a genuinely scrubbed bucket all printed `::notice::no cli sentinels on R2; skipping ratchet advance` and exited 0, on the script whose entire reason for existing is to defend against a scrub. `core.release_state_validator.list_sentinels` now raises `ListingError` when aws exits non-zero; `main` prints aws's stderr and one error line and exits 1, with the floor file untouched. An aws that answers with no sentinel keys is still the genuine no-op.
 
 TWO DIVERGENCES, BOTH IN REFUSAL TEXT NOBODY PARSES, plus one deliberate change (no git, so `GIT_BOT_NAME` / `GIT_BOT_EMAIL` are no longer demanded):
 
@@ -44,7 +36,7 @@ TWO DIVERGENCES, BOTH IN REFUSAL TEXT NOBODY PARSES, plus one deliberate change 
      same order. Identical ruling to `release/tag_submodules.py`.
   2. `${VAR:?}` fires on set-but-EMPTY as well as unset, and so does this.
 
-K=5 LEDGER: `.ci/shadow/w7p6-advance-contract-floor.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -80,9 +72,6 @@ REQUIRED_ENV = (
     "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
     "CLOUDFLARE_R2_ENDPOINT",
 )
-
-# The defect named in the module docstring, as a constant so a test can assert it by name instead of restating the sentence.
-PROBE_FAILURE_READS_AS_EMPTY_BUCKET = True
 
 
 def console_root() -> pathlib.Path:
@@ -120,9 +109,8 @@ def decide(current: str, oldest: str) -> tuple[bool, str]:
     THE WHOLE SAFETY PROPERTY IS HERE, so it is a pure function rather than four branches tangled with I/O:
 
       no observed sentinel  -> never advance, and say so with the ::notice::
-                               that this run saw nothing. (Which, per the
-                               module docstring, is ALSO what a failed probe
-                               looks like.)
+                               that this run saw nothing. (A failed probe never
+                               reaches here: `main` exits 1 first.)
       observed <= current   -> never advance. The ratchet only goes up, which
                                is what a scrub cannot walk backwards.
       observed >  current   -> advance.
@@ -177,7 +165,13 @@ def main(argv: list[str]) -> int:
         return 0
 
     current = read_floor(floor_path.read_text(encoding="utf-8"))
-    sentinels = rsv.list_sentinels(PRODUCT)
+    try:
+        sentinels = rsv.list_sentinels(PRODUCT)
+    except rsv.ListingError as exc:
+        # A failed listing is not an empty bucket: the ratchet is left untouched and the run fails.
+        print(exc.stderr, end="", file=sys.stderr)
+        log.error("%s: %s; the floor file is untouched" % (SELF, exc))
+        return 1
     oldest = sentinels[0] if sentinels else ""
 
     advance, message = decide(current, oldest)

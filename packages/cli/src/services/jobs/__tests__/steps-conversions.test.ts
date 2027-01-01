@@ -142,6 +142,17 @@ describe('conversion step handlers', () => {
       'app:latest',
       expect.objectContaining({ headCommit: 'c-2' })
     );
+
+    // Run late, after another commit: the commit object is registered, and the newer tip stays.
+    add.mockClear();
+    vi.spyOn(configService, 'getRepository').mockResolvedValue({
+      repositoryGuid: 'g',
+      headCommit: 'c-9',
+    } as never);
+    await (await resolveStepHandler('recordRepoCommit'))(
+      ctx({ params: { repo: 'app', commit: 'c-2', message: 'm', parent: 'old' } })
+    );
+    expect(add.mock.calls.map(([key]) => key)).toEqual(['c-2']);
   });
 
   it('setDatastoreState stamps attachedAt from the job finish when the plan leaves it out', async () => {

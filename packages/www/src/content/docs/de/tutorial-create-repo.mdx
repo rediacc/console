@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: de
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ Stellen Sie es sich wie einen USB-Stick für die Produktion vor: eine ruhende Da
 
 ![Verschlüsselte Datei wird als isolierter Ordner eingehängt](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-Auf dem Datenträger ist es ein einzelnes verschlüsseltes Image. Wenn es eingehängt wird, erhalten Sie:
+Auf dem Datenträger ist es mit einem eigenen Schlüssel verschlüsselt. Wenn es eingehängt wird, erhalten Sie:
 
 - Einen dedizierten Docker-Daemon (getrennt vom Host-Daemon)
 - Anwendungsdaten innerhalb des verschlüsselten Volumes
-- Loopback-IPs, die mit nichts anderem auf dem Server kollidieren
+- Eigene IP-Adressen, die mit nichts anderem auf dem Server kollidieren
 
 Repositories lassen sich bewegen. Kopieren Sie eines zwischen Maschinen, sichern Sie es oder forken Sie es (Forks sind nahezu sofort und zeitkonstant, ein 100-GB-Repo forkt genauso schnell wie ein 1-GB-Repo). Jedes Repo ist vom Rest des Servers vollständig abgeschottet. Diese Isolierung ist das Entscheidende.
 

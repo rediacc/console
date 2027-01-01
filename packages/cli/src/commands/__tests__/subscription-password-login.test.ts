@@ -1,7 +1,7 @@
 /**
- * Headless account login (`rdc subscription login` with REDIACC_LOGIN_EMAIL + REDIACC_LOGIN_PASSWORD
- * or --password-stdin) and `rdc config remote enable --master-password-stdin`: the secrets come from the
- * environment or stdin, and no secret appears in anything printed.
+ * Headless account login (`rdc auth login` with REDIACC_LOGIN_EMAIL + REDIACC_LOGIN_PASSWORD
+ * or --password-stdin): the secrets come from the environment or stdin, and no secret appears in anything
+ * printed.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,7 +84,7 @@ function stubServer(opts: Opts) {
   return calls;
 }
 
-describe('headless subscription login', () => {
+describe('headless auth login', () => {
   const saved: Record<string, string | undefined> = {};
   beforeEach(() => {
     vi.clearAllMocks();
@@ -161,7 +161,7 @@ describe('headless subscription login', () => {
     expect(mints[1].body?.scopes).not.toContain('backup:manage');
     expect(mints[1].body?.scopes).toContain('audit:write');
     expect(warn).toHaveBeenCalledWith(
-      `commands.subscription.login.backupNeedsTwoFactor:${SERVER}/account/settings`
+      `commands.auth.login.backupNeedsTwoFactor:${SERVER}/account/settings`
     );
   });
 

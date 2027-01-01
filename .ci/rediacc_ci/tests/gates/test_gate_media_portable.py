@@ -352,7 +352,7 @@ def test_the_unseamed_scan_can_fail(gate):
 
         # THE OTHER DIRECTION, and the one an added pattern breaks. Every spelling below is POSIX and works on both platforms, and three of them sit one character away
         # from a pattern above: `date -u` next to `date -d`, `sed -n` next to `sed -i`,
-        # `readlink` bare next to `readlink -f`. A regex widened carelessly starts refusing these, the folder goes red for code that is already correct, and the next person's fix is to delete the scan. `.ci/media/tutorials.sh` really does call `date -u +%Y...` and `.ci/media/teaser.sh` really does call `sed -n`, so this is not hypothetical.
+        # `readlink` bare next to `readlink -f`. A regex widened carelessly starts refusing these, the folder goes red for code that is already correct, and the next person's fix is to delete the scan. `.ci/media/tutorials.sh` really does call `date -u +%Y...` and `.ci/media/growth.sh` really does call `sed -n`, so this is not hypothetical.
         for near in (
             'stamp="$(date -u +%Y%m%dT%H%M%SZ)"',
             'now="$(date +%s)"',

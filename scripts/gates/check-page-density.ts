@@ -23,6 +23,12 @@
  *   3. COLUMN IDENTITY. At <=768px the tech-diff grid collapsed to one column and its two
  *      headers stayed at the top, so ten cells carried no indication of which side they
  *      belonged to. The only surviving cue was a 20%-alpha tint.
+ *   4. LAYOUT SHIFT. The pricing page moved its plan table by 566px at 390 when its script
+ *      arrived, a shift of 0.515 against the 0.1 that counts as good (scripts/lib/layout-shift.ts).
+ *   5. PAGE FRAME. Skip links off the screen with focus or shown without it, and a footer wider
+ *      than the window (scripts/lib/page-frame.ts).
+ *   5. PRICING ROOM. On a phone on its side the plan table's sticky header left 38px for the rows, and on a phone
+ *      neither the price nor its bar showed for 150px of scrolling (scripts/lib/pricing-room.ts).
  *
  * It runs against `packages/www/dist`, never a dev server: a long-lived dev server in a
  * busy tree goes stale and reports failures that are not in the shipped site.
@@ -33,6 +39,27 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import {
+  judgeShift,
+  judgeStorage,
+  measureShift,
+  SHIFT_VISITS,
+  withoutBoot,
+} from '../lib/layout-shift.ts';
+import {
+  FRAME_CONTROLS,
+  FRAME_ROUTES,
+  FRAME_WIDTHS,
+  judgeFrame,
+  measureFrame,
+} from '../lib/page-frame.ts';
+import {
+  judgeRoom,
+  LATE_BAR,
+  measureRoom,
+  ROOM_CONTROLS,
+  ROOM_VISITS,
+} from '../lib/pricing-room.ts';
 import { serveDist } from '../lib/serve-dist.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -196,8 +223,8 @@ const PROBE_SRC = String.raw`(() => {
   // /en/solutions/instant-recovery at 1024x768: right=1251 against a 1024 client width,
   // 227px of horizontal overflow with nothing visible on screen to explain it.
   //
-  // The repo carries FOUR more rules in the same shape (.cf-feature-info::after,
-  // .docs-card-description, .tvp-caption, .tvp-chapter-tooltip). None reproduces today,
+  // The repo carries THREE more rules in the same shape (.docs-card-description,
+  // .tvp-caption, .tvp-chapter-tooltip). None reproduces today,
   // which is exactly why this is an assertion and not a note: the next one to drift is
   // invisible to a reader and to every static check, because the element renders nothing.
   //
@@ -259,15 +286,15 @@ const PROBE_SRC = String.raw`(() => {
   // exists only once a browser has resolved a containing block.
   //
   // SCOPED TO THE OVERLAYS THAT MEAN TO BE VIEWPORT-CENTRED, which is not every popover.
-  // Measured on /en/solutions/environment-cloning at 1440: .learn-menu-panel (224px) and
-  // .nav-cta-menu (192px) are anchored under their triggers at 608px and 536px off
-  // centre, and .cx-pop positions itself deliberately (SolutionConstellation.astro). All
-  // three are correct; asserting on them would make this gate red on working code.
+  // The header's panels (.nav-panel, SiteNav.astro) are anchored under their triggers or
+  // span the nav container, and .cx-pop positions itself deliberately
+  // (SolutionConstellation.astro). Both are correct; asserting on them would make this gate
+  // red on working code.
   //
   // Every popover in scope is OPENED to measure it, because a closed one has no box.
   var overlayCentring = [];
   var vpCentre = window.innerWidth / 2;
-  Array.prototype.slice.call(document.querySelectorAll('.sp-disclosure-pop, .overlay-panel, .overlay-backdrop, .persona-menu-panel')).forEach(function (el) {
+  Array.prototype.slice.call(document.querySelectorAll('.sp-disclosure-pop, .overlay-panel, .overlay-backdrop')).forEach(function (el) {
     var pop = el.matches('[popover]') ? el : el.closest('[popover]');
     if (pop && pop.showPopover && !pop.matches(':popover-open')) {
       try { pop.showPopover(); } catch (e) { /* already open, or unsupported */ }
@@ -288,7 +315,7 @@ const PROBE_SRC = String.raw`(() => {
     overlayCentring: overlayCentring,
     hiddenOverflow: hiddenOverflow,
     domNodes: document.querySelectorAll('*').length,
-    navHydrated: !!document.querySelector('.nav-translate'),
+    navHydrated: !!document.querySelector('[data-site-nav][data-ready]'),
     ctaInFold: ctaInFold,
     ctaLabel: ctaLabel,
     ctaDepthPct: ctaDepthPct,
@@ -310,7 +337,7 @@ function judge(route: string, viewport: string, width: number, p: Probe): Findin
     return out;
   }
   if (!p.navHydrated) {
-    add('floor', 'no .nav-translate, so the Navigation island never hydrated');
+    add('floor', 'no [data-site-nav][data-ready], so the header script never ran');
     return out;
   }
 
@@ -412,6 +439,53 @@ async function main(): Promise<void> {
         await page.close();
         measured += 1;
         findings.push(...judge(route, vp.label, vp.width, probe));
+      }
+    }
+
+    // The pricing page, each way it opens, on a phone and a desktop.
+    if (!routeArg) {
+      for (const visit of SHIFT_VISITS) {
+        for (const vp of VIEWPORTS.filter((v) => v.label === 'mobile' || v.label === 'desktop')) {
+          const shift = await measureShift(browser, base, visit, vp);
+          const detail = judgeShift(visit, shift);
+          const left = judgeStorage(visit, shift);
+          if (left) {
+            findings.push({
+              route: visit.route,
+              viewport: vp.label,
+              kind: 'storage',
+              detail: left,
+            });
+          }
+          measured += 1;
+          if (detail) {
+            findings.push({ route: visit.route, viewport: vp.label, kind: 'layout-shift', detail });
+          }
+        }
+      }
+    }
+
+    // The frame every page shares, in the languages that strain it.
+    if (!routeArg) {
+      for (const route of FRAME_ROUTES) {
+        for (const width of FRAME_WIDTHS) {
+          const frame = await measureFrame(browser, `${base}${route}`, width);
+          measured += 1;
+          for (const detail of judgeFrame(frame)) {
+            findings.push({ route, viewport: `${width}px`, kind: 'page-frame', detail });
+          }
+        }
+      }
+    }
+
+    // The pricing page on small screens: rows under the pinned header, a price or its bar, whole plan names.
+    if (!routeArg) {
+      for (const { route, width, height } of ROOM_VISITS) {
+        const room = await measureRoom(browser, `${base}${route}`, { width, height });
+        measured += 1;
+        for (const detail of judgeRoom(room)) {
+          findings.push({ route, viewport: `${width}x${height}`, kind: 'pricing-room', detail });
+        }
       }
     }
 
@@ -538,6 +612,46 @@ async function main(): Promise<void> {
         },
       ];
       let allFired = true;
+      // The real defect, planted in the real page: without its inline scripts the block opens late and the table jumps.
+      const [first] = SHIFT_VISITS;
+      const planted = await measureShift(browser, base, first, VIEWPORTS[0], withoutBoot);
+      const caught = planted.paintedFirst && judgeShift(first, planted) !== '';
+      allFired &&= caught;
+      console.log(
+        `  ${caught ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: a block that opens only when its script runs is reported (${planted.total.toFixed(3)})`
+      );
+      // What an earlier visit stored is seen, so an empty answer means nothing was stored.
+      const remembered = SHIFT_VISITS.find(
+        (visit) => visit.stored
+      ) as (typeof SHIFT_VISITS)[number];
+      const seen = await measureShift(browser, base, remembered, VIEWPORTS[0]);
+      const told = judgeStorage({ route: remembered.route, name: 'a planted visit' }, seen) !== '';
+      allFired &&= told;
+      console.log(
+        `  ${told ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: a visit that stores its size is reported (${seen.stored.join(', ')})`
+      );
+      for (const c of FRAME_CONTROLS) {
+        const frame = await measureFrame(browser, `${base}${c.route}`, c.width, c.css);
+        const fired = judgeFrame(frame).some((detail) => detail.includes(c.expect));
+        allFired &&= fired;
+        console.log(
+          `  ${fired ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: ${c.name} is reported`
+        );
+      }
+      const rooms = [
+        { name: 'a bar that comes up late', expect: 'neither the price', room: LATE_BAR },
+      ];
+      for (const { name, expect, visit, css } of ROOM_CONTROLS) {
+        const room = await measureRoom(browser, `${base}${visit.route}`, visit, css);
+        rooms.push({ name, expect, room });
+      }
+      for (const { name, expect, room } of rooms) {
+        const fired = judgeRoom(room).some((detail) => detail.includes(expect));
+        allFired &&= fired;
+        console.log(
+          `  ${fired ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: ${name} is reported`
+        );
+      }
       for (const c of controls) {
         const got = judge('control', 'control', c.width, c.probe);
         // An empty `expect` is the INVERSE control: this shape must produce nothing. Without it a tolerance can be tightened to zero and every run becomes a finding.
@@ -591,7 +705,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing.`
+    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing, nothing moving while the pricing page loads, skip links and footer in place, room for the plan table's rows and the price on small screens.`
   );
 }
 

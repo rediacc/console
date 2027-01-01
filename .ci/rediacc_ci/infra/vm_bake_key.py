@@ -28,7 +28,7 @@ WHAT IS HASHED. The files that decide what `renet ops image build` leaves on the
 
 Test files (`*_test.go`) are never hashed: they do not reach the image.
 
-WHAT IS EXCLUDED, BY NAME, and why each one does not shape the guest disk: pkg/datastore (the bake runs no datastore work that the quick path does not redo), pkg/repository and cmd/renet/helpers.go (setup's state-record mode repair, which finds no record on a fresh bake), pkg/i18n (message text), pkg/infra/vm, vm/kvm and vm/imagedl (they drive the builder VM and fetch the pinned base image; the pin itself is hashed), opsconfig's config.go and parallel.go (fleet plumbing), cmd/renet/main.go and version.go (entry wiring and the build-time version), datastore_readme.go, backup_pull.go (system_commands.go names its methodRsync constant only in the `system check tools` list), pkg/infra/cephpkg/cephpkg.go (gpu_drivers.go uses only that package's fingerprint.go; the Ceph pins and plans reach no image), and the Windows-only process-group file.
+WHAT IS EXCLUDED, BY NAME, and why each one does not shape the guest disk: pkg/datastore (the bake runs no datastore work that the quick path does not redo), pkg/repository and cmd/renet/helpers.go (setup's state-record mode repair, which finds no record on a fresh bake), pkg/i18n (message text), pkg/infra/sshexec/capture.go (output capture only; sshexec.go and remote.go shape how the bake's commands are sent and quoted, so they are hashed), pkg/infra/vm, vm/kvm and vm/imagedl (they drive the builder VM and fetch the pinned base image; the pin itself is hashed), opsconfig's config.go and parallel.go (fleet plumbing), cmd/renet/main.go and version.go (entry wiring and the build-time version), datastore_readme.go, backup_pull.go (system_commands.go names its methodRsync constant only in the `system check tools` list), pkg/infra/cephpkg/cephpkg.go (gpu_drivers.go uses only that package's fingerprint.go; the Ceph pins and plans reach no image), and the Windows-only process-group file.
 
 COMPLETENESS IS COMPUTED, NOT TRUSTED. `findings()` walks every hashed Go file and follows two kinds of edge: an internal import (and the `pkg.Ident` references through it), and an unqualified reference to a top-level name another file of the same package declares. Every file or package the walk reaches must be classified HASH or EXCLUDE, or it is a finding, and `compute_key()` refuses to produce a key while any finding stands. A new internal import in setup_command.go therefore fails the key rather than silently leaving the new package out of it. The walk is lexical, not type-checked: a method reached only through a value is not followed, and a local variable that shares a top-level name makes the walk reach further than it needs to, never less far.
 """
@@ -65,6 +65,8 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "literals.go": HASH,
         "system_commands.go": HASH,
         "ceph_root.go": HASH,
+        # The shell and URL templates setup_command.go renders onto the baked disk: aptMirrorSedFormat rewrites the apt sources, dockerGPGFetchScript and dockerGPGURLFormat fetch the Docker apt key, dockerRepoFileURLFormat names the dnf repo file. httpStatusFormat is only an error label but shares the file, so the file is hashed whole.
+        "command_templates.go": HASH,
         "pkg_install_procgroup_unix.go": HASH,
         # GPU driver installs are part of setup (--install-amd-driver, --install-nvidia-driver); hostRunner is the runner they use.
         "gpu_drivers.go": HASH,
@@ -79,6 +81,10 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "ceph_host_runner.go": HASH,
         # tailBuffer: hostRunner keeps the tail of a failed command's stderr with it for the error it returns (renet ed944b1).
         "backup_stderr.go": HASH,
+        # setupPortRules installs nft only on a machine set up before nft was among the essentials (pkgset, hashed), and lists the ports of repositories, of which a fresh disk has none.
+        "port_rules.go": EXCLUDE,
+        # keepRuntimeRootAtBoot writes the tmpfiles.d line that brings the runtime directory back at each boot.
+        "runtime_root_boot.go": HASH,
         "pkg_install_procgroup_windows.go": EXCLUDE,
         "main.go": EXCLUDE,
         "version.go": EXCLUDE,
@@ -87,6 +93,14 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "backup_pull.go": EXCLUDE,
         # DefaultDatastore, the fallback path of setup's state-record mode repair (repairStateMirrorModes, renet 7faf671).
         "helpers.go": EXCLUDE,
+        # Two names that hashed files use for something of their own: `Write` is the method of tailBuffer (backup_stderr.go) and here the type of a report on an app's containers, `install` is a package manager's word and here the verb that installs an app.
+        "repo_writes.go": EXCLUDE,
+        "repository_install.go": EXCLUDE,
+        # reconcileSSHD writes the sshd drop-in that setup leaves on the disk; reconcileAppKeys finds no key of an app there.
+        "repository_app_keys.go": HASH,
+        # Its lock, and how it finds the network of an app: both for apps that a machine has, and a fresh image has none.
+        "runtime_commands.go": EXCLUDE,
+        "sandbox_gateway.go": EXCLUDE,
     },
     "pkg/config": HASH,
     # setup's createSystemDirectories makes /var/run/rediacc, /var/lib/rediacc and /var/log/rediacc through runpaths.EnsureDir, forcing mode 0755 whatever the umask; those directories and their modes stay on the baked disk.
@@ -101,6 +115,10 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "cephpkg.go": EXCLUDE,
     },
     "pkg/embed": HASH,
+    # How pkg/embed writes the JSON files that setup leaves on the disk (temp file, mode, rename).
+    "pkg/atomicjson": HASH,
+    # Every program of setup and of the image builder starts through it, so what it does to a command line reaches the baked disk.
+    "pkg/infra/hostcmd": HASH,
     "pkg/infra/image": HASH,
     "pkg/infra/opsconfig": {
         "images.go": HASH,
@@ -115,7 +133,19 @@ PACKAGES: dict[str, str | dict[str, str]] = {
     # setup uses daemon.GetInstalledNetworks and CleanupLegacyPlugins only to clean up legacy existing networks; a fresh bake has none.
     "pkg/daemon": EXCLUDE,
     "pkg/i18n": EXCLUDE,
+    # The lines of the apps' keys in authorized_keys: a fresh image has no app and no such line.
+    "pkg/appkeys": EXCLUDE,
+    # The lines in authorized_keys by which a machine trusts a signer: a fresh image is enrolled with none.
+    "pkg/sshca": EXCLUDE,
+    # setup asks it to keep the router of a machine that serves apps while Docker restarts or its files are replaced; a fresh bake has no router. The files themselves come from pkg/embed, which is hashed.
+    "pkg/proxy": EXCLUDE,
     "pkg/infra/vm": EXCLUDE,
+    # The ssh/scp transport the builder reaches its VM through. sshexec.go (SSHArgs, SCPArgs, the call deadlines) and remote.go (ShellQuote, RemoteDir) decide how the bake's disk-building commands are sent and quoted, so a change there can alter the image; capture.go only collects the output.
+    "pkg/infra/sshexec": {
+        "sshexec.go": HASH,
+        "remote.go": HASH,
+        "capture.go": EXCLUDE,
+    },
     "pkg/infra/vm/kvm": EXCLUDE,
     "pkg/infra/vm/imagedl": EXCLUDE,
 }

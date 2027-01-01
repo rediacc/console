@@ -198,7 +198,7 @@ def test_tick_lines_parse_with_close():
         "Prose first.\n\n"
         "TICK PLAN-detached-jobs.md#3d256594 partial commits=ae15f7cba,40972d8dd landed=C6 owed=C1:live,C4:operator\n"
         "  close: ./rdc.sh --config eu-bench repo up fork --debug\n"
-        "TICK PLAN-backup-local-image.md#339bf791 done commits=d93cb2901 landed=all owed=-\n"
+        "FLOOR verify-changed rc=0\nRED-FIRST none -- fixture\nTICK PLAN-backup-local-image.md#339bf791 done commits=d93cb2901 landed=all owed=-\n"
     )
     rows = P.parse_tick(body)
     assert [(r.plan, r.sig, r.state, r.commits, r.landed, r.owed, r.legacy) for r in rows] == [
@@ -487,3 +487,96 @@ def test_progress_cli_box_progress_writes_a_row(wl):
     got = wl.cli("--box-progress", wlfix.ME, rel, OPEN_SIG, "all", "proved", "lp-x1", "--write")
     assert got.rc == 0, got.err
     assert "box progress: 1 row(s)" in wl.cli("--box-progress", wlfix.ME).out
+
+
+# ---- the verification floor lines of a writer report (PLAN-writer-chains-and-floor.md WC1) ----
+
+_TICK_DONE = "TICK PLAN-x.md#0123abcd done commits=abc1234 landed=all owed=-\n  close: nothing\n"
+_FLOOR = "FLOOR verify-changed rc=0\n"
+_RED = "RED-FIRST test_a rc=1 at abc1234\nGREEN rc=0 at def5678\n"
+
+
+def test_a_done_report_without_floor_is_read_as_partial() -> None:
+    rows = P.parse_tick(_RED + _TICK_DONE)
+    assert [r.state for r in rows] == ["partial"]
+
+
+def test_a_done_report_without_red_first_is_read_as_partial() -> None:
+    assert [r.state for r in P.parse_tick(_FLOOR + _TICK_DONE)] == ["partial"]
+
+
+def test_a_done_report_with_floor_and_red_first_and_green_still_ticks() -> None:
+    assert [r.state for r in P.parse_tick(_FLOOR + _RED + _TICK_DONE)] == ["done"]
+
+
+def test_red_first_none_with_a_reason_counts_and_needs_no_green() -> None:
+    body = _FLOOR + "RED-FIRST none -- wording of a role\n" + _TICK_DONE
+    assert [r.state for r in P.parse_tick(body)] == ["done"]
+
+
+def test_a_seen_red_first_without_green_or_a_red_floor_is_partial() -> None:
+    assert [
+        r.state for r in P.parse_tick(_FLOOR + "RED-FIRST test_a rc=1 at abc1234\n" + _TICK_DONE)
+    ] == ["partial"]
+    assert [r.state for r in P.parse_tick("FLOOR verify-changed rc=1\n" + _RED + _TICK_DONE)] == [
+        "partial"
+    ]
+
+
+def test_the_template_placeholders_are_no_evidence_and_present_rows_are_left_alone() -> None:
+    template = "FLOOR verify-changed rc=<n>\nRED-FIRST <test> rc=<n> at <sha>\n" + _TICK_DONE
+    assert [r.state for r in P.parse_tick(template)] == ["partial"]
+    assert [r.state for r in P.parse_tick(_TICK_DONE.replace(" done ", " present "))] == ["present"]
+
+
+def test_parse_floor_reads_context_and_next_ok() -> None:
+    got = P.parse_floor(_FLOOR + _RED + "CONTEXT 95k\nNEXT-OK yes\n")
+    assert got == {
+        "floor_rc": 0,
+        "red_first": "seen",
+        "green": True,
+        "context": 95000,
+        "next_ok": "yes",
+    }
+    assert P.parse_floor("CONTEXT 120000\nNEXT-OK no\n")["context"] == 120000
+
+
+def test_a_red_first_at_rc_zero_is_not_a_seen_red() -> None:
+    body = _FLOOR + "RED-FIRST test_a rc=0 at abc1234\nGREEN rc=0 at def5678\n" + _TICK_DONE
+    assert P.parse_floor(body)["red_first"] == "passed"
+    assert any("never red" in m for m in P.floor_missing(body))
+    assert [r.state for r in P.parse_tick(body)] == ["partial"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "FLOOR verify-changed rc=0 verify: OK (bounded: 30 files left to the landing floor)",
+        "FLOOR verify-changed rc=0 (verify: OK (bounded: 30 files left to the landing floor))",
+        "FLOOR verify-changed rc=0 -- verify: OK, 372 deferred to the batch gate",
+        "FLOOR verify-changed rc=0 verify: OK, 372 deferred to the batch gate",
+        "FLOOR verify-changed rc=0 verify: OK",
+    ],
+)
+def test_a_floor_line_quoting_the_bounded_or_deferred_closing_reads_green(line) -> None:
+    """Operator ruling 2026-12-17 ("Uncap in queue, defer huge ones"): both new closing lines are rc 0 and green."""
+    body = line + "\n" + _RED + _TICK_DONE
+    assert P.parse_floor(body)["floor_rc"] == 0
+    assert P.floor_verdict(body)[1] is False
+    assert P.floor_missing(body) == []
+    assert [r.state for r in P.parse_tick(body)] == ["done"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "FLOOR verify-changed rc=0 verify: PARTIAL (1 step(s) ran a bounded part of their selection, the rest SKIPPED past the cap; name the unit's own acceptance check)",
+        "FLOOR verify-changed rc=0 verify: NOTHING RAN (all 1 step(s) skipped); name the unit's own acceptance check",
+        "FLOOR verify-changed rc=0 verify: FAILED (1 step(s))",
+    ],
+)
+def test_control_a_floor_line_quoting_a_red_closing_is_not_green(line) -> None:
+    body = line + "\n" + _RED + _TICK_DONE
+    assert P.floor_verdict(body)[1] is True
+    assert any("red closing line" in m for m in P.floor_missing(body))
+    assert [r.state for r in P.parse_tick(body)] == ["partial"]

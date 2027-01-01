@@ -22,6 +22,9 @@ def _root(tmp_path):
     (root / "private" / "account").mkdir(parents=True)
     (root / "private" / "account" / "package.json").write_text("{}\n", encoding="utf-8")
     (root / ".ci" / "config").mkdir(parents=True)
+    (root / ".ci" / "config" / "secret-store.json").write_text(
+        '{"store": "bitwarden"}', encoding="utf-8"
+    )
     (root / ".ci" / "config" / "bws-secret-map.json").write_text(
         '{"project": "p", "secrets": {"ACCOUNT_ED25519_PUBLIC_KEY": {"id": "1"}}}',
         encoding="utf-8",
@@ -39,7 +42,9 @@ def _root(tmp_path):
 
 
 def _env(root, tmp_path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in (BOOTSTRAP_ENV, "BWS_ACCESS_TOKEN_FILE")}
+    env = {
+        k: v for k, v in os.environ.items() if k not in (BOOTSTRAP_ENV, "BWS_RELEASE_TOKEN_FILE")
+    }
     env.update(
         {
             "XDG_CONFIG_HOME": str(tmp_path / "xdg"),
@@ -52,7 +57,7 @@ def _env(root, tmp_path) -> dict[str, str]:
 
 
 def _token(tmp_path, mode: int = 0o600) -> None:
-    target = tmp_path / "xdg" / "rediacc" / "bws-access-token"
+    target = tmp_path / "xdg" / "rediacc" / "bws-release-token"
     target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     target.write_text("fixture-token-not-a-credential\n", encoding="utf-8")
     target.chmod(mode)
@@ -60,6 +65,25 @@ def _token(tmp_path, mode: int = 0o600) -> None:
 
 def _run(root, env) -> int:
     return machine._account_bws_bootstrap(Ctx(root=root, env=env))
+
+
+def test_the_token_of_the_store_in_force_is_the_one_checked(tmp_path, capsys) -> None:
+    root = _root(tmp_path)
+    (root / ".ci" / "config" / "secret-store.json").write_text(
+        '{"store": "openbao"}', encoding="utf-8"
+    )
+    _token(tmp_path)
+    assert _run(root, _env(root, tmp_path)) == 1
+    err = capsys.readouterr().err
+    assert "bao-release-token" in err
+    assert "bws-rotate" not in err
+    bao = tmp_path / "xdg" / "rediacc" / "bao-release-token"
+    bao.write_text("fixture-token-not-a-credential\n", encoding="utf-8")
+    bao.chmod(0o600)
+    (tmp_path / "xdg" / "rediacc" / "bws-release-token").unlink()
+    assert _run(root, _env(root, tmp_path)) == 0
+    said = capsys.readouterr()
+    assert str(bao) in said.out + said.err
 
 
 def test_no_token_file_blocks_setup(tmp_path, capsys) -> None:
@@ -129,8 +153,8 @@ def test_a_store_holding_only_the_retired_dev_entries_writes_no_cache(tmp_path, 
     root = _root(tmp_path)
     _token(tmp_path)
     listing = [
-        {"key": "ACCOUNT_ED25519_PUBLIC_KEY_DEV", "value": "ed-pub-dev"},
-        {"key": "ACCOUNT_X25519_PUBLIC_KEY_DEV", "value": "x-pub-dev"},
+        {"key": "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV", "value": "ed-pub-dev"},
+        {"key": "ACCOUNT_X25519_PUBLIC_KEY" + "_DEV", "value": "x-pub-dev"},
     ]
     (root / "listing.json").write_text(json.dumps(listing), encoding="utf-8")
     assert _run(root, _env(root, tmp_path)) == 0

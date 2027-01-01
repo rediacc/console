@@ -1,6 +1,6 @@
 ---
-title: 账户安全与API
-description: 身份验证、API令牌、会话管理和权限模型。
+title: 账户安全与 API
+description: 登录方式、API 令牌、会话、权限模型和 CLI 认证。
 category: Guides
 tags:
   - account
@@ -8,115 +8,88 @@ tags:
 subcategory: account
 order: 13
 language: zh
-sourceHash: "55c979711279a92e"
-sourceCommit: "b39f3ac8c45abda7c2352e34ec9c3305eda9e946"
+sourceHash: "a28aac8898e51ee2"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
-### 身份验证
+# 账户安全与 API
 
-Rediacc支持多种身份验证方法：
+Rediacc 在门户中对用户进行认证，脚本和代理使用 API 令牌，CLI 则使用设备码流程。三层权限决定它们各自能做什么。
+
+## 登录方式
 
 ![Auth Flow](/img/account-auth-flow.svg)
 
-- **密码**：传统的电子邮件加密码登录
-- **Magic Link**：通过电子邮件链接进行无密码登录（15分钟过期）
-- **双因素认证（2FA）**：基于TOTP，附带备用码
+- **密码。** 邮箱加密码。
+- **魔法链接。** 通过邮件发送的免密码链接，有效期 15 分钟。
+- **双因素认证。** 身份验证器应用（TOTP）加备用码。开启 2FA 后，登录需要密码或魔法链接，外加 6 位验证码。
+- **关联账号。** 在**设置**中关联的 Google、GitHub、Microsoft 或 GitLab 账号可免密码登录。以这种方式开始的会话，在更改凭据之前必须先证明一个本地因素，例如身份验证器代码。参见[单点登录与关联账号](/zh/docs/single-sign-on)。
 
-启用2FA后，登录需要密码（或Magic Link）和6位TOTP码。
+个人资料、密码和 2FA 在[活动、会话与设置](/zh/docs/account-security-activity)中管理。
 
-### API令牌
+2FA 设置显示备份码后，`我已保存备用码` 按钮会记录备份码已保存。之后也可以用账户设置中的**确认备用码**按钮完成同样的操作。重新生成备份码会清除该确认，安全检查清单中的“备份码已保存”一行也随之变化。组织所有者和管理员可在[组织安全](/zh/docs/organization-security)查看成员的双因素状态。
 
-API令牌用于验证机器间操作（CLI许可证激活、状态检查）。
+## API 令牌
+
+API 令牌用于机器之间的操作认证，例如许可激活和状态检查。
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-**作用域：**
-- `license:read` -- 查询订阅和许可证状态
-- `license:activate` -- 激活机器并颁发仓库许可证
-- `subscription:read` -- 读取订阅详情
+1. 在门户中打开**令牌**并选择 **+ 创建令牌**。
+2. 选择权限范围，也可以选择指定一个团队。
+3. 复制令牌。令牌值只显示一次。
 
-**安全功能：**
-- IP绑定：令牌只在首次请求的IP地址上有效；换了新地址需要TOTP验证或重新登录（见下文）
-- 团队范围限定：令牌可限制为特定团队
-- 自动撤销：当创建者从组织中被移除时，令牌会被撤销
+令牌会绑定到其首次请求的 IP 地址，可限定在某一个团队内使用，并在创建者离开组织时被吊销。
 
-创建令牌：
-```bash
-# Via the portal: API Tokens > Create
-# Token value is shown once -- save it securely
-```
+### IP 地址变化时
 
-#### IP地址变化时
+令牌来自其绑定地址之外的任何地址时都会被拒绝，例如运营商分配了新地址之后。
 
-绑定到某个IP地址的令牌，从其他任何地址访问都会被拒绝，例如网络运营商分配了新地址时。迁移由CLI处理：
+- **开启 2FA 的交互式终端。** CLI 会询问 6 位验证码，把令牌迁移到新地址，然后重新执行命令。迁移时不接受备用码。
+- **脚本和 CI。** 命令会失败，并给出两种解决办法：在交互式终端中随便运行一次 `rdc` 命令（例如 `rdc auth status`）并输入验证码，或者运行 `rdc auth login`。
+- **未开启 2FA。** 令牌无法迁移。`rdc auth login` 会签发新令牌。
+- **验证码错误。** 15 分钟内输错 5 次验证码会锁定迁移，首次锁定 5 分钟，之后每次时长翻倍，最长 1 小时。锁定 4 次后，令牌在下一次 `rdc auth login` 之前无法迁移。
 
-- **交互式终端，已开启2FA**：CLI会询问身份验证器应用中的6位验证码，把令牌迁移到新地址，然后重新运行命令。迁移不接受备用码。
-- **脚本和CI（无终端）**：命令会失败，并给出两种解决方法：在交互式终端中运行一次任意 `rdc` 命令（例如 `rdc subscription status`）并输入验证码，或运行 `rdc subscription login`。
-- **未开启2FA**：令牌无法迁移。运行 `rdc subscription login` 获取新令牌；开启2FA后，下次迁移只需一个验证码。
-- **验证码错误**：15分钟内输错5次会锁定迁移，第一次锁定5分钟，之后每次加倍，最长1小时。被锁定4次后，该令牌的迁移将被禁用，直到下一次运行 `rdc subscription login`。
-- IP绑定为 `unbound` 或 `cloudflare` 的**executor令牌**不受影响。
+每次迁移都会连同旧地址和新地址记录在门户的活动日志中。
 
-每次迁移都会记录在门户的活动日志中，包括旧地址和新地址。
-
-### 设备码流程
-
-CLI可以使用设备码流程在无界面机器上进行身份验证：
-
-![Device Code Flow](/img/account-device-code-flow.svg)
+## 在 CLI 中登录
 
 ```bash
-rdc subscription login
-# Displays: Enter code XXXX-XXXX-XX at https://www.rediacc.com/account/authorize
-# After approval, CLI receives credentials automatically
+rdc auth login
 ```
 
-将配置关联到[Config Storage](/en/docs/config-storage)时，会使用另一个同样经由账户服务器的请求。该请求绑定到CLI当前登录的账户；链接把密钥放在 `#` 之后，因此不会进入服务器日志；用户则在批准页面输入终端中显示的配对码。请求在10分钟后过期。
+该命令会打印一个验证码和一个地址，例如 `/account/authorize`。在浏览器中批准该验证码即可完成登录，无界面的机器上同样适用。自动化场景下，用 `rdc auth login --token -` 传入令牌，或设置 `REDIACC_TOKEN`。
 
-### Config Storage
+[配置存储](/zh/docs/config-storage)使用单独的批准流程，它绑定到已登录的账户，并在 10 分钟后过期。[安全模型](/zh/docs/security-model)说明了谁能看到什么。
 
-有关加密的服务器同步配置，请参阅[Config Storage](/en/docs/config-storage)完整指南。Config Storage使用：
-- 零知识加密（服务器永远看不到明文）
-- 基于Passkey的密钥派生（WebAuthn + PRF）
-- 按请求轮换的轮换令牌
+## 会话
 
-### 会话安全
+| 会话 | 有效期 | 续期 |
+|---|---|---|
+| 访问 | 15 分钟 | 通过刷新会话自动续期 |
+| 刷新 | 7 天 | 每次使用时轮换 |
+| 提升 | 10 分钟 | 需要重新认证 |
 
-| 令牌类型 | 有效期 | 存储 | 刷新 |
-|----------|--------|------|------|
-| Access Token (JWT) | 15分钟 | HttpOnly cookie | 通过refresh token自动刷新 |
-| Refresh Token | 7天 | HttpOnly cookie | 每次使用时轮换 |
-| Elevated Session | 10分钟 | 服务器端 | 通过重新认证触发 |
+提升会话用于保护敏感操作：密码和邮箱更改、2FA 设置、所有权转让以及具有破坏性的管理操作。
 
-敏感操作需要提升会话：密码更改、电子邮件更改、2FA设置、所有权转让和管理员破坏性操作。
-
-### 权限模型
-
-Rediacc使用三个独立的权限层：
+## 权限层级
 
 ![Permission Flow](/img/account-permission-flow.svg)
 
-**第1层：系统角色** -- 决定对系统管理端点的访问权限。
+1. **系统角色。** 系统管理的访问权限。
+2. **组织角色。** 所有者、管理员或成员。
+3. **团队角色。** 团队管理员或成员。组织所有者和管理员跳过团队检查。
 
-**第2层：组织角色** -- 控制用户在其组织内可以执行的操作（owner、admin、member）。
+对团队资源的请求必须通过所有适用的层级。
 
-**第3层：团队角色** -- 将访问范围限定为特定团队资源（team_admin、member）。组织所有者和管理员可绕过团队角色检查。
+## AI 代理
 
-每个API请求按顺序通过所有适用的层。对团队范围端点的请求必须满足会话认证、组织成员资格和团队访问权限。
+`rdc` 会根据环境信号和进程祖先关系，把每次调用归类为人工或代理。代理获得的是缩减后的权限集，每个决定都会写入 CLI 的本地审计日志，即运行 `rdc` 的机器上的一个文件。用 `rdc config audit verify` 检查日志。完整的权限矩阵见 [AI 代理安全与防护措施](/zh/docs/ai-agents-safety)。
 
-### 更新渠道
+## 相关内容
 
-CLI支持两个发布渠道：
-- **edge**（默认）：最新功能，每次发布时更新
-- **stable**：经过 7 天浸泡期后从 edge 升级而来；若偏好保守的升级节奏请选择此通道
-
-```bash
-rdc update --channel stable    # 切换到 stable
-rdc update --channel edge      # 切回 edge
-rdc update --status            # Show current channel
-```
-
-### AI 智能体的 CLI 安全态势
-
-调用 `rdc` 的编程智能体是一个真实的威胁面，因此我们将其视为独立的主体。每次 `rdc` 调用在启动时基于环境信号（CLAUDECODE、GEMINI_CLI、COPILOT_CLI、CURSOR_TRACE_ID、REDIACC_AGENT）以及 Linux `/proc` 进程树遍历，被分类为**人类**或**智能体**。检测是尽力而为的，有意为之的包装器可以伪造环境变量，这正是进程树遍历重要的原因。智能体获得缩减后的权限集：敏感的配置变更需要知识门控（`--current <旧值>`），交互式编辑器在没有经过进程树验证的 `REDIACC_ALLOW_CONFIG_EDIT` 覆盖的情况下会被拒绝，任何显示命令上的 `--reveal` 都会被屏蔽。每一个决策（允许、拒绝或授予 `--reveal`）都会向 `~/.config/rediacc/audit.log.jsonl` 写入一条哈希链式 JSONL 记录。运行 `rdc config audit verify` 可检查链的完整性。
-
-请参阅 [AI 智能体安全与防护](/zh/docs/ai-agents-safety)，了解智能体能做和不能做的完整矩阵、知识门控的示例以及范围覆盖机制。
+- [账户管理](/zh/docs/account-management)
+- [活动、会话与设置](/zh/docs/account-security-activity)
+- [单点登录与关联账号](/zh/docs/single-sign-on)
+- [安全模型](/zh/docs/security-model)
+- [发布渠道](/zh/docs/release-channels)

@@ -1,12 +1,13 @@
 """The bench refusal hint (`.claude/hooks/stop/wl_benchblock.py`), a member of the post-bash pattern.
 
-EVERY FIRE CASE HAS A CONTROL that must stay silent: the same 403 from eu-remote, from GitHub, a bench command printing an unrelated 403, a document that quotes the block page, and output that already names the fix. The hosts come from `rediacc_hooks.wellknown`, never typed here, and the fix texts are pinned equal to their owners in `.ci`.
+EVERY FIRE CASE HAS A CONTROL that must stay silent: the same 403 from rediacc, from GitHub, a bench command printing an unrelated 403, a document that quotes the block page, and output that already names the fix. The hosts come from `rediacc_hooks.wellknown`, never typed here, and the fix texts are pinned equal to their owners in `.ci`.
 """
 
 from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 import urllib.parse
@@ -77,10 +78,17 @@ def payload(command, stdout="", stderr="", tool="Bash"):
     }
 
 
-def context(doc):
+@pytest.fixture(autouse=True)
+def _no_network_probe(monkeypatch):
+    """The egress probe reaches the real bench; every test starts with it unprobeable (None) and sets a verdict itself."""
+    real = B.sources
+    monkeypatch.setattr(B, "sources", lambda: real()._replace(egress=lambda: None))
+
+
+def context(doc, src=None):
     """The additionalContext the member injects for `doc`, or "" when it says nothing."""
     out = io.StringIO()
-    assert B.main(stdin=io.StringIO(json.dumps(doc)), stdout=out) == 0
+    assert B.main(stdin=io.StringIO(json.dumps(doc)), stdout=out, src=src) == 0
     text = out.getvalue()
     if not text:
         return ""
@@ -131,7 +139,7 @@ def test_is_bench_command_both_directions():
     ):
         assert B.is_bench_command(cmd, hosts, configs), cmd
     for cmd in (
-        "./rdc.sh --config eu-remote machine list",
+        "./rdc.sh --config rediacc machine list",
         "./rdc.sh --config eu-bench-old machine list",
         "./rdc.sh --config bench2 machine list",
         "gh api repos/o/r --jq .bench",
@@ -224,7 +232,7 @@ def test_the_note_is_said_once_per_output():
     ("command", "stdout"),
     [
         # the same envelope from another config
-        ("./rdc.sh --config eu-remote machine list", CLI_STDOUT),
+        ("./rdc.sh --config rediacc machine list", CLI_STDOUT),
         # GitHub's own 403
         (
             "gh api repos/o/r/actions/secrets",
@@ -243,7 +251,7 @@ def test_the_note_is_said_once_per_output():
         ("./rdc.sh --config eu-bench machine list", CLI_STDOUT + B.sources().preflight),
     ],
     ids=[
-        "eu-remote",
+        "rediacc",
         "github",
         "plain-403",
         "success",
@@ -298,11 +306,11 @@ def test_the_eu_bench_ip_changed_refusal_names_login_bench():
 @pytest.mark.parametrize(
     ("command", "stdout"),
     [
-        ("./rdc.sh --config eu-remote machine status m1", LOGIN_REFUSAL),  # human login there
+        ("./rdc.sh --config rediacc machine status m1", LOGIN_REFUSAL),  # human login there
         ("npm run login:bench", LOGIN_REFUSAL + "\nrun npm run login:bench"),  # already told
         ("./rdc.sh --config eu-bench machine status m1", "Your IP is 192.0.2.1"),  # no marker
     ],
-    ids=["eu-remote", "already-told", "no-marker"],
+    ids=["rediacc", "already-told", "no-marker"],
 )
 def test_control_no_login_note(command, stdout):
     assert context(payload(command, stdout)) == ""
@@ -320,6 +328,7 @@ def test_the_member_script_reads_the_harness_payload_on_stdin():
         text=True,
         check=False,
         timeout=30,
+        env={**os.environ, "WL_BENCHBLOCK_NO_PROBE": "1"},
     )
     assert proc.returncode == 0, proc.stderr
     assert proc.stderr == ""
@@ -399,3 +408,26 @@ def test_an_unloadable_source_stays_silent_off_a_bench_command(monkeypatch):
 def test_the_member_is_wired_into_post_bash():
     commands = [m["command"] for m in lifecycle.PATTERNS["post-bash"]["members"]]
     assert any("hooks/stop/wl_benchblock.py" in c for c in commands)
+
+
+def _with_egress(verdict):
+    return B.sources()._replace(egress=lambda: verdict)
+
+
+def test_a_bare_403_says_outright_when_this_ip_is_off_the_allowlist():
+    text = context(
+        payload("./rdc.sh --config eu-bench machine list", CLI_STDOUT, CLI_STDERR),
+        _with_egress(True),
+    )
+    assert "this machine's IP is not on the bench allowlist" in text
+    assert "if this 403" not in text
+    assert B.sources().command in text
+
+
+def test_a_bare_403_says_it_is_not_the_allowlist_when_this_ip_is_allowed():
+    text = context(
+        payload("./rdc.sh --config eu-bench machine list", CLI_STDOUT, CLI_STDERR),
+        _with_egress(False),
+    )
+    assert "NOT the bench IP allowlist" in text
+    assert B.sources().command not in text

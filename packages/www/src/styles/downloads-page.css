@@ -166,7 +166,12 @@
   margin: 0 auto;
   font-size: var(--font-size-base);
   line-height: var(--leading-relaxed);
-  color: rgba(255, 255, 255, var(--opacity-90));
+  color: var(--color-text-secondary);
+}
+
+/* The band stays dark in both themes, so the description keeps the band's own light text. */
+.auto-update-section .auto-update-description {
+  color: inherit;
 }
 
 /* Installation Instructions */

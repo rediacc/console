@@ -8,10 +8,10 @@
 // ESM, NOT CommonJS, and not by preference. The runner executes this file with plain `node`, which resolves the nearest package.json -- and the repo root's declares "type": "module". A `require()` here dies with "require is not defined in ES module scope" on the runner exactly as it does locally, before a single sample is taken. Caught by driving a real main->post cycle; reading
 // the file could not have shown it.
 
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

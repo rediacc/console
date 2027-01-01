@@ -6,12 +6,18 @@ import {
   storeCellsRootLine,
   storeFetchJson,
 } from '../services/backup-image/store-fetch.js';
+import {
+  assertUpdatable,
+  newestStoreImage,
+  storeImageName,
+} from '../services/backup-image/store-image-files.js';
 import { runDownload, runUpload } from '../services/backup-image/transfer.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode, writeStdout } from '../services/core/request-context.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
-import { resolveRepoRefLocal } from '../utils/repo-target.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import {
   kibps,
   parseRetries,
@@ -20,13 +26,13 @@ import {
   realUploadDeps,
   withInterrupt,
 } from './backup-image-deps.js';
+import { assertNamesTheApp } from './backup-named.js';
 
 export { hashFile, selectAllTargets } from './backup-image-deps.js';
 export { runDownload, runUpload };
 
 function assertStoreSelection(refs: string[], options: DownloadCliOptions): void {
   if (options.machine) throw new ValidationError(t('errors.backupImage.storeRefusesMachine'));
-  if (options.checkpoint) throw new ValidationError(t('errors.backupImage.storeRefusesCheckpoint'));
   if (options.includeForks || options.all) {
     throw new ValidationError(t('errors.backupImage.storeRefusesForks'));
   }
@@ -58,6 +64,8 @@ interface DownloadCliOptions {
   /** With --store, the backup store to read (`--from <storeId>`). */
   from?: string;
   at?: string;
+  /** The older image to turn into the snapshot fetched: a file, or true for the newest one there. */
+  update?: string | true;
 }
 
 /** Repositories by name, or `--all -m <machine>`; never both, never neither. */
@@ -68,32 +76,62 @@ function assertDownloadSelection(refs: string[], options: DownloadCliOptions): v
   if (options.all && !options.machine) {
     throw new ValidationError(t('errors.backupImage.allNeedsMachine'));
   }
+  if (typeof options.update === 'string' && (options.all || refs.length !== 1)) {
+    throw new ValidationError(t('errors.backupImage.updateOneRepo'));
+  }
   if (!options.all && refs.length === 0) {
     throw new ValidationError(t('errors.backupImage.refsRequired'));
   }
+}
+
+/** The older image `--update` names, or the newest one there; none is no error, since nothing would be used up. */
+function storeUpdate(
+  update: string | true | undefined,
+  dir: string,
+  name: string,
+  tag: string
+): string | undefined {
+  if (update === undefined) return undefined;
+  return update === true ? newestStoreImage(dir, name, tag) : resolvePath(update);
 }
 
 /** The --store branch: no machine, so the machine-path options are refused by name. */
 async function runStoreDownloadCommand(refs: string[], options: DownloadCliOptions): Promise<void> {
   assertStoreSelection(refs, options);
   const json = getOutputFormat() === 'json';
-  const { name, tag, repoKey } = await resolveRepoRefLocal(refs[0]);
-  const dest = join(resolvePath(options.to), `${name}.${tag}.img`);
+  await assertNamesTheApp(refs[0], { reads: true });
+  const { name, tag, repoKey, place } = await resolveRepoRefLocal(refs[0]);
+  const dir = resolvePath(options.to);
+  const update = storeUpdate(options.update, dir, name, tag);
+  if (update !== undefined) assertUpdatable(update, dir, name, tag);
   const result = await withInterrupt((signal) =>
     runStoreFetch(
-      { ref: repoKey, dest, at: options.at, store: options.from, signal },
+      {
+        // The machine whose backups are meant, where one is named: it need not run, nor be the one of the config.
+        ref: place === undefined ? repoKey : `${repoKey}@${place}`,
+        dest: (snapshotId) => join(dir, storeImageName(name, tag, snapshotId)),
+        update,
+        at: options.at,
+        store: options.from,
+        signal,
+      },
       realStoreFetchDeps()
     )
   );
-  const { record } = result;
+  const { record, dest, updatedFrom } = result;
   outputService.info(t('commands.backup.restore.storeServed', { store: result.store }));
   if (json) {
-    writeStdout(`${JSON.stringify(storeFetchJson({ ...result, dest }))}\n`);
+    writeStdout(`${JSON.stringify(storeFetchJson(result))}\n`);
     return;
   }
   writeStdout(
     `${t('commands.backup.download.storeDone', { repo: repoKey, snapshot: result.snapshotId, image: dest, bytes: String(record.bytesFetched ?? 0) })}\n`
   );
+  if (updatedFrom) {
+    writeStdout(
+      `${t('commands.backup.download.updatedFrom', { old: updatedFrom.image, from: updatedFrom.snapshot ?? t('commands.backup.download.snapshotUnknown'), snapshot: result.snapshotId })}\n`
+    );
+  }
   const rootLine = storeCellsRootLine(record);
   if (rootLine) writeStdout(`${rootLine}\n`);
   if (process.platform !== 'linux') {
@@ -119,8 +157,10 @@ function registerDownload(backup: Command): void {
     .option('--store', t('commands.backup.download.optionStore'))
     .option('--at <time|snapshot>', t('commands.backup.download.optionAt'))
     .option('--from <storeId>', t('commands.backup.download.optionFrom'))
+    .option('--update [file]', t('commands.backup.download.optionUpdate'))
     .action(async (refs: string[], options: DownloadCliOptions) => {
       try {
+        assertNoCheckpoint(options.checkpoint);
         if (options.store) {
           await runStoreDownloadCommand(refs, options);
           return;
@@ -144,6 +184,10 @@ function registerDownload(backup: Command): void {
               retries: parseRetries(options.retries),
               skipVerify: options.skipVerify,
               skipSpaceCheck: options.skipSpaceCheck,
+              update:
+                options.update === true || !options.update
+                  ? options.update
+                  : resolvePath(options.update),
               output: json ? 'json' : 'human',
             },
             realDownloadDeps(signal, { checkpoint: options.checkpoint, json })

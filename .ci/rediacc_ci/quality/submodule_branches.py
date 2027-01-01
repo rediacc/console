@@ -141,12 +141,16 @@ from rediacc_ci.well_known import (
 
 GH_HOST = GH_ORIGIN.removeprefix("https://")
 
-# Submodule to repo mapping. The four submodules this repository carries.
+# The repository behind private/ai-lab. Not in well_known.py: the well-known table is generated from .ci/config/well-known.env and is outside the box that registered this submodule.
+AI_LAB_REPO = "rediacc/ai-lab"
+
+# Submodule to repo mapping. The five submodules this repository carries.
 SUBMODULE_REPOS = {
     "private/renet": RENET_REPO,
     "private/homebrew-tap": HOMEBREW_TAP_REPO,
     "private/account": ACCOUNT_REPO,
     "private/elite": ELITE_REPO,
+    "private/ai-lab": AI_LAB_REPO,
 }
 
 # The iteration ORDER the twin uses in both of its loops, written out rather than taken from the mapping above. Bash's associative-array order is a hash order and is NOT this list; the two loops both hard-code this sequence, so a port that iterated the mapping would print its findings in a different order.
@@ -155,6 +159,7 @@ SUBMODULE_ORDER = (
     "private/homebrew-tap",
     "private/account",
     "private/elite",
+    "private/ai-lab",
 )
 
 # Patterns for low-effort replies that don't count as real responses. These are case-insensitive and match the entire reply (with optional punctuation).
@@ -1048,4 +1053,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("submodule_branches.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

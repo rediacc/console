@@ -46,6 +46,7 @@ from typing import NoReturn
 from rediacc_ci import log
 from rediacc_ci.core import common, review_budget
 from rediacc_ci.core.gh_retry import retry_transient
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.review import pr_labels
 
 # --- the frozen API: review_status, the workflow and wl_prreview read these --------------------
@@ -271,11 +272,11 @@ def render_prompt(template: pathlib.Path, fields: dict[str, str]) -> str:
 def submodule_paths() -> list[str]:
     """Submodule paths from `.gitmodules` in the current directory (the PR checkout); [] when there are none."""
     try:
-        proc = subprocess.run(
+        proc = git_bounded.run(
             ["git", "config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$"],
+            timeout=git_bounded.GIT_TIMEOUT_S,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            check=False,
         )
     except OSError:
         return []

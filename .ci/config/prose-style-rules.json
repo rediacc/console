@@ -78,7 +78,16 @@
       "node_modules",
       "__pycache__",
       ".ci/cache",
-      "private",
+      ".ci/rediacc_ci/private",
+      ".ci/scripts/private",
+      "private/account",
+      "private/bin",
+      "private/concierge",
+      "private/elite",
+      "private/generative",
+      "private/growth",
+      "private/homebrew-tap",
+      "private/renet",
       "dist",
       "build",
       ".venv",
@@ -86,6 +95,10 @@
       ".artifacts"
     ],
     "exempt_paths": [
+      {
+        "glob": ".ci/config/preview-words.txt",
+        "reason": "BLOCKER: the preview-name word list (2048 lowercase words, one per line, read by rediacc_ci.deploy.preview_name), a data list rather than prose: markdown_lines() reads its consecutive single-word lines as one hard-wrapped paragraph (R19) and one first-person pronoun in the list as first-person prose (R2); swapping a word would change derived preview names, so the file is exempted like the two allowlists above."
+      },
       {
         "glob": ".ci/config/content-quality-allowlist.txt",
         "reason": "BLOCKER: a one-path-per-line data list, not prose. markdown_lines() reads consecutive short lines as a hard-wrapped paragraph and flags R19, but reflowing a path list would corrupt it -- one path per line is the format, not a wrapping accident."
@@ -97,6 +110,18 @@
       {
         "glob": "agent/programs/*/state/reports/**",
         "reason": "BLOCKER: sub-agent working reports kept verbatim as program state (agent/plans/PLAN-program-state-in-repo.md D1); each is a writer's own report quoted as written, first person included, not repository prose. Rewriting one would falsify the record it exists to keep. Exempt rather than excluded, so the files are still counted on every run."
+      },
+      {
+        "glob": "agent/programs/*/package/**",
+        "reason": "BLOCKER: an external design package kept byte-for-byte as a plan's reference (agent/plans/PLAN-run-animations.md, operator 2026-12-03: the package's artifacts are the design the plan follows); its prose is the other author's, and rewriting it would break the diff against the source archive. Exempt rather than excluded, so the files are still counted on every run."
+      },
+      {
+        "glob": ".ci/config/docs-proof-coverage.json",
+        "reason": "BLOCKER: the docs-proof map keys each entry by page and H2 heading, quoting the published docs headings verbatim; check:ci-docs-proofs matches those keys against the pages, so a heading reworded here would orphan its proof. The second person in the docs is judged in the docs, not in this index of them. Exempt rather than excluded, so the file is still counted on every run."
+      },
+      {
+        "glob": ".ci/config/account-i18n-casing.json",
+        "reason": "BLOCKER: the shrink-only baseline of check-account-i18n-casing.ts. Each finding id quotes the portal's English copy verbatim (`auth:reauth.title title-case:Verify Your Identity`), and the gate matches the id against the live en.json value, so rewording an id to satisfy R1 would orphan the entry and fail the casing gate; the copy itself drains through the settings-ui batches, which delete the id."
       },
       {
         "glob": "agent/reviews/**",
@@ -162,7 +187,7 @@
       "until it turned out to be generated, not authored -- see its own entry above."
     ],
     "exclude_why": [
-      "private/ holds four GIT SUBMODULES (account, elite, homebrew-tap, renet), which are",
+      "private/ holds GIT SUBMODULES (account, elite, homebrew-tap, renet) and other separate trees, which are",
       "separate repositories. Measured 2026-09-16: they carried 27,015 of the 38,040 findings",
       "on the first full sweep, 71 percent of the total, and not one of those files is this",
       "repository's to rewrite. A gate whose baseline is mostly another repo's debt reports on",

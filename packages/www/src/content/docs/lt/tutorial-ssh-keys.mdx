@@ -1,0 +1,51 @@
+---
+title: "SSH rakto konfigūravimas"
+description: "Sukonfigūruokite savo SSH raktą, kad rdc galėtų jungtis prie jūsų serverių be slaptažodžių."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: lt
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: SSH rakto konfigūravimas](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# SSH rakto konfigūravimas
+
+SSH raktai leidžia pasiekti serverius be slaptažodžių. Tai įprastas SSH, nepriklausomas nuo `rdc`: nešiojamajame kompiuteryje sugeneruojate vieną raktą, tada jį patvirtinate kiekviename serveryje.
+
+## Kaip tai veikia
+
+![Sugeneruokite raktą ir patvirtinkite jį kiekviename serveryje](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Sugeneruokite** SSH raktą savo nešiojamajame kompiuteryje. Tik kartą.
+2. **Patvirtinkite** jį kiekviename serveryje su `ssh-copy-id`. Pakartokite kiekvienam serveriui.
+
+## 1 žingsnis: sugeneruokite raktą
+
+Jei jau turite raktą, kurį norite naudoti, praleiskite šį žingsnį. Kitu atveju:
+
+<TutorialStep number={1} />
+
+`ed25519` yra šiuolaikinis numatytasis pasirinkimas: mažas, greitas ir plačiai palaikomas.
+
+## 2 žingsnis: patvirtinkite raktą pirmame serveryje
+
+<TutorialStep number={2} />
+
+Vietoj `<user>` ir `<server-ip>` įrašykite savo serverio SSH naudotoją ir IP adresą. Paskutinį kartą reikės įvesti serverio slaptažodį. Po to slaptažodžio nebereikia.
+
+## 3 žingsnis: patvirtinkite kituose serveriuose
+
+<TutorialStep number={3} />
+
+Pakartokite `ssh-copy-id` kiekvienam valdomam įrenginiui. Daugiau SSH nieko nereikia. Kitoje pamokoje `rdc` šį raktą naudoja automatiškai.
+
+---
+
+Toliau: [Pirmojo serverio pridėjimas](/lt/docs/tutorial-add-server).

@@ -1,6 +1,6 @@
 ---
 title: JSON-väljundi viide
-description: Täielik viide rdc CLI JSON-väljundi formaadi, ümbriku skeemi, veakäsitluse ja agendi avastamiskäskude jaoks.
+description: Viide rdc JSON-väljundi ümbrikule, veaväljadele, järgmise sammu vihjetele ja kuivkäivituse väljundile.
 category: Reference
 tags:
   - ai-agents
@@ -8,222 +8,125 @@ tags:
 subcategory: ai-agents
 order: 51
 language: et
-sourceHash: "fa5406e6f4dcdd08"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
-Kõik `rdc` käsud väljustavad struktureeritud JSON-i. Suunake see skripti või edastage otse agendile.
+Iga `rdc` käsk võib oma tulemuse printida ühe JSON-ümbrikuna, nii et skript või AI agent parsib fikseeritud kuju teksti asemel. Väljund lülitub ise JSON-ile, kui `rdc` töötab ilma terminalita (toru, alamkest või agendi käivitatud). Lisa `--output json` (või `-o json`), et seda sundida.
 
-## JSON-väljundi lubamine
-
-### Sõnaselge lipp
-
-```bash
-rdc machine status prod-1 --output json
-rdc machine status prod-1 -o json
-```
-
-### Automaatne tuvastamine
-
-Kui `rdc` töötab mitte-TTY-keskkonnas (torustatud, alamkest või AI-agendi poolt käivitatud), lülitub väljund automaatselt JSON-ile. Lippu pole vaja.
-
-```bash
-# Toodab automaatselt JSON-i
-result=$(rdc machine status prod-1)
-```
-
-## JSON-ümbrik
-
-Iga JSON-vastus kasutab ühtset ümbrikut:
+## Ümbrik
 
 ```json
 {
   "success": true,
-  "command": "machine query",
-  "data": {
-    "name": "prod-1",
-    "status": "running",
-    "repositories": []
-  },
+  "command": "machine status",
+  "data": { "name": "prod-1" },
   "errors": null,
   "warnings": [],
-  "metrics": {
-    "duration_ms": 142
-  }
+  "metrics": { "duration_ms": 142 }
 }
 ```
 
 | Väli | Tüüp | Kirjeldus |
-|------|------|-----------|
-| `success` | `boolean` | Kas käsk lõpetati edukalt |
-| `command` | `string` | Täielik käsu tee (nt `"machine query"`, `"repo up"`) |
-| `data` | `object \| array \| null` | Käsupõhine kasulik koormus eduka täitmise korral, `null` vea korral |
-| `errors` | `array \| null` | Veaobjektid ebaõnnestumise korral, `null` eduka täitmise korral |
-| `warnings` | `string[]` | Täitmise ajal kogutud mittekriitilised hoiatused |
-| `metrics` | `object` | Täitmise metaandmed |
+|-------|------|-------------|
+| `success` | boolean | Kas käsk lõppes |
+| `command` | string | Käsu täielik tee, näiteks `repo up` |
+| `data` | object, array või null | Andmed õnnestumisel, `null` veal |
+| `errors` | array või null | Veaobjektid tõrkel, `null` õnnestumisel |
+| `warnings` | string[] | Mittekatastroofilised hoiatused |
+| `metrics` | object | Täitmise metaandmed, näiteks `duration_ms` |
 
-## Vearesponssid
+Tokenikasutuse vähendamiseks piira andmed valitud võtmetega lipuga `--fields`:
 
-Ebaõnnestunud käsud tagastavad struktureeritud vead koos taastumisvihjete:
-
-```json
-{
-  "success": false,
-  "command": "machine query",
-  "data": null,
-  "errors": [
-    {
-      "code": "NOT_FOUND",
-      "message": "Machine \"prod-2\" not found",
-      "retryable": false,
-      "guidance": "Verify the resource name with \"rdc machine status\" or \"rdc repo list\""
-    }
-  ],
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 12
-  }
-}
+```bash
+rdc machine status prod-1 --containers -o json --fields name,status,repository
 ```
 
-### Veaväljad
+## Vead
+
+Ebaõnnestunud käsk tagastab `success: false`, `data: null` ja ühe või mitu veaobjekti.
 
 | Väli | Tüüp | Kirjeldus |
-|------|------|-----------|
-| `code` | `string` | Masinloetav veakood (kanonilise loendi jaoks vaadake `ERROR_CODES` konstante) |
-| `message` | `string` | Inimloetav kirjeldus |
-| `retryable` | `boolean` | Kas sama käsu uuesti proovimine võib õnnestuda |
-| `guidance` | `string` | Vabatekstiline vihje (pärand. Struktureeritud toiminguandmete jaoks eelistage `next`) |
-| `next` | `object?` | Struktureeritud järgmise toimingu vihje (kui on olemas). Vaadake allpool |
+|-------|------|-------------|
+| `code` | string | Stabiilne masinloetav kood, näiteks `NOT_FOUND` |
+| `message` | string | Inimloetav kirjeldus |
+| `retryable` | boolean | Kas sama käsk võib kordamisel õnnestuda |
+| `guidance` | string | Vabatekstiline vihje (vana; eelista `next`) |
+| `next` | object | Struktureeritud järgmise sammu vihje, olemas ainult vigade puhul, millel on määratud taaste |
 
-### Struktureeritud `next` toiminguvihjed
+Korduskatset lubavad ainult `NETWORK_ERROR`, `RATE_LIMITED` ja `API_ERROR`, ning samuti hostitud MCP-serveri `REDIACC_RATE_LIMITED` pärast teates nimetatud sekundeid. Autentimise, mitteleidmise ja vigase argumendi vead vajavad esmalt parandust.
 
-Kõrge väärtusega veakoodide jaoks (nt `PRECONDITION_MISMATCH`) sisaldab vea objekt välja `next`, kus on täpselt need käsud, mida kasutajale pakkuda. Mitte iga veakood ei sisalda seda välja. Ainult need, millel on määratletud taastumistee. **Agendid peaksid edastama `next.options[].run` sõna-sõnalt inimesele, mitte sünteesima oma käsku.** See väldib ebaõnnestumise mustrit, kus agent leiutab käsu, mida pole olemas. See juhtub sagedamini, kui arvata võiks.
+### MCP tööriistakutsete koodid
+
+MCP tööriista tulemus kannab sama veakoodi väljal `structuredContent.code`. Lisaks CLI lepingu koodidele annab MCP kiht viis oma koodi ning hostitud server lisab koodi `REDIACC_RATE_LIMITED`.
+
+| Kood | Tähendus |
+|------|----------|
+| `REDIACC_GRANT_EXPIRED` | Loa kehtivus on lõppenud. Tulemus sisaldab uue loa saamiseks `reauthUrl`-i. |
+| `REDIACC_GRANT_REVOKED` | Luba tühistati kontol. |
+| `REDIACC_KEY_ROTATED` | Seadistuse võtit on pärast loa loomist vahetatud, seega tuleb luba uuesti autoriseerida. |
+| `POLICY_DENIED` | Kasutaja nõusolek või organisatsiooni poliitika ülempiir ei luba seda tööriista. |
+| `NEEDS_CONFIRMATION` | Kutse vajab enne täitmist kasutaja kinnitust. |
+| `REDIACC_RATE_LIMITED` | Ühe loa kohta tehti üle 60 kutse minutis või on korraga käimas üle 5 kutse. Teade nimetab ooteaja sekundites. |
+
+Seadistust muutvat käsku täitev käitaja võib vastata ka koodidega `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` või `AUDIT_UNAVAILABLE` ning käitaja kaotatud seansile vastatakse koodiga `EXECUTOR_SESSION_UNKNOWN`. Vaata [Proxy ja käitaja](/et/docs/proxy-and-executor).
+
+### Struktureeritud järgmise sammu vihjed
+
+Vigade, näiteks `PRECONDITION_MISMATCH`, puhul loetleb `next` täpsed käsud, mida kasutajale pakkuda. Agent edastab `next.options[].run` sõna-sõnalt ega mõtle kunagi ise käsku välja.
 
 ```json
 {
   "errors": [{
     "code": "PRECONDITION_MISMATCH",
-    "message": "--current digest mismatch (expected 3264f8ee…, got 611dfd8a…)",
+    "message": "--current digest mismatch",
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        {
-          "description": "Re-read current digest, then retry with --current",
-          "run": "rdc repo secret get mail --key STRIPE_KEY"
-        },
-        {
-          "description": "Skip the precondition (rotation, audited)",
-          "run": "rdc repo secret set mail --key STRIPE_KEY --value <new> --mode file --rotate-secret"
-        }
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
+          "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }
   }]
 }
 ```
 
-Skeem:
+`next.summary` on ühe rea otsus, `next.options[]` hoiab alternatiive ja igal valikul on `description` ning käsk `run`.
 
-| Väli | Tüüp | Kirjeldus |
-|------|------|-----------|
-| `next.summary` | `string` | Üherealine kirjeldus sellest, mida kasutaja otsustama peab |
-| `next.options[]` | `array` | Konkreetsed toimingud; iga on alternatiiv, mille kasutaja saab valida |
-| `next.options[].description` | `string` | Selle valiku inimloetav selgitus |
-| `next.options[].run` | `string` | Täpne CLI-käsk. Edastage sõna-sõnalt kasutajale |
+### Tõrkevihje ja tagasiside
 
-### Tõrkevihje ja tagasisidevalik
+Pärast ebaõnnestunud käsku (mis tahes nullist erinev väljumine peale kasutusvea) prindib `rdc` stderr'i `Unexpected? rdc feedback report --last`. JSON-väljundis liitub sama viide `next.options[]`-ga. Vihjet pole kasutusvigade ja ebaõnnestuvate `rdc feedback` käskude puhul. `REDIACC_FEEDBACK_HINT=0` seadmine lülitab selle välja.
 
-Pärast ebaõnnestunud käsku (mis tahes nullist erinev väljumiskood peale kasutusvea) trükib `rdc` stderr-i rea `Unexpected? rdc feedback report --last`. JSON-väljundis lisatakse sama viide valikuna, mis käivitab `rdc feedback report --last`, kirjele `next.options[]`; veale, millel puudub `next`, lisatakse see koos kokkuvõttega, mis küsib, kas tõrge oli ootamatu. Vihjet ei ole kasutusvigade, ebaõnnestuvate `rdc feedback` käskude ega `rdc serve` teenindatavate päringute puhul. `REDIACC_FEEDBACK_HINT=0` lülitab selle välja.
+`rdc feedback report` prindib täpselt, mis saadetaks. Midagi ei saadeta enne, kui antakse `--yes` või inimene kinnitab.
 
-Käsk report trükib täpselt selle, mis saadetaks. Ilma `--yes`-ita saab agent selle eelvaate ja saatmiskäsu; midagi ei saadeta enne, kui `--yes` on antud või inimene on kinnitanud.
+## Kuivkäivitus
 
-### Korduskatseid väärivad vead
-
-Need veatüübid on märgitud `retryable: true`:
-
-- **NETWORK_ERROR**, SSH-ühenduse või võrgu tõrge
-- **RATE_LIMITED**, Liiga palju päringuid, oodake ja proovige uuesti
-- **API_ERROR**, Mööduv taustaprogrammi tõrge
-
-Mittekorduskatseid väärivad vead (autentimine, ei leitud, valed argumendid) nõuavad enne korduskatset parandusmeetmeid.
-
-## Väljundi filtreerimine
-
-Kasutage `--fields`, et piirata väljundit konkreetsete võtmetega ja vähendada tokenikasutust:
-
-```bash
-rdc machine status prod-1 --containers -o json --fields name,status,repository
-```
-
-## Kuivkäituse väljund
-
-Hävitavad käsud toetavad `--dry-run`, et eelvaadata, mis juhtuks:
+Need käsud aktsepteerivad `--dry-run` ja teatavad, mis juhtuks, väljaga `"dryRun": true` kohas `data`: `repo up`, `repo down`, `repo delete`, `repo sync upload` ja `repo sync download`. Muud käsud, mis seda aktsepteerivad, on loetletud käsus `rdc <command> --help`.
 
 ```bash
 rdc repo delete mail@prod-1 --dry-run -o json
 ```
 
-```json
-{
-  "success": true,
-  "command": "repo delete",
-  "data": {
-    "dryRun": true,
-    "repository": "mail",
-    "machine": "prod-1",
-    "guid": "a1b2c3d4-..."
-  },
-  "errors": null,
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 8
-  }
-}
-```
-
-Käsud koos `--dry-run` toetusega: `repo up`, `repo down`, `repo delete`, `snapshot delete`, `sync upload`, `sync download`.
-
-## Sõelumise näited
-
-### Shell (jq)
+## Ümbriku parsimine
 
 ```bash
-status=$(rdc machine status prod-1 -o json | jq -r '.data.status')
+status=$(rdc machine status prod-1 -o json | jq -r '.data.name')
 ```
-
-### Python
 
 ```python
 import subprocess, json
 
-result = subprocess.run(
-    ["rdc", "machine", "query", "--name", "prod-1", "-o", "json"],
-    capture_output=True, text=True
-)
-envelope = json.loads(result.stdout)
-
-if envelope["success"]:
-    print(envelope["data"]["status"])
-else:
+out = subprocess.run(["rdc", "machine", "status", "prod-1", "-o", "json"],
+                     capture_output=True, text=True).stdout
+envelope = json.loads(out)
+if not envelope["success"]:
     error = envelope["errors"][0]
-    if error["retryable"]:
-        # korduskatsete loogika
-        pass
-    else:
-        print(f"Error: {error['message']}")
-        print(f"Fix: {error['guidance']}")
+    print(error["message"], error["retryable"])
 ```
 
-### Node.js
+## Seotud
 
-```javascript
-import { execFileSync } from 'child_process';
-
-const raw = execFileSync('rdc', ['machine', 'query', '--name', 'prod-1', '-o', 'json'], { encoding: 'utf-8' });
-const { success, data, errors } = JSON.parse(raw);
-
-if (!success) {
-  const { message, retryable, guidance } = errors[0];
-  throw new Error(`${message} (retryable: ${retryable}, fix: ${guidance})`);
-}
-```
+- [AI agendi ohutus](/et/docs/ai-agents-safety)
+- [AGENTS.md mall](/et/docs/agents-md-template)
+- [MCP serveri seadistus](/et/docs/ai-agents-mcp)
+- [Kaug-MCP server](/et/docs/ai-agents-mcp-remote)

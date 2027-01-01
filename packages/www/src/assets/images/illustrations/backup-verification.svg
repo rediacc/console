@@ -10,11 +10,11 @@
     <line x1="240" y1="160" x2="360" y2="160"/>
   </g>
   <!-- Verify cycle -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="4">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="4">
     <path d="M560 140 A75 75 0 1 1 485 215"/>
     <path d="M542 118 L564 142 L538 158"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <path d="M528 210 L552 234 L594 182" stroke-width="6"/>
   </g>
 </svg>

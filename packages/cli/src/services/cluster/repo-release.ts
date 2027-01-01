@@ -38,8 +38,10 @@ import type { CanarySet } from '@rediacc/shared/config-schema';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { controlDatastoreMount } from './cluster-kube.js';
-import { resolveExecutionTarget } from './cluster-target.js';
+import { namespaceOfApp, resolveExecutionTarget } from './cluster-target.js';
+import { assertManifestValues, manifestText } from './manifest-values.js';
 import { dispatch, repoKeySlug } from './repo-replicate.js';
+import { setsOfApp } from './sets-of-app.js';
 
 /** Overlay-set label (shared with replicate; kube_delete scopes to it). */
 const REPLICA_LABEL = `${WK_INFRA_DOMAIN}/replica-set`;
@@ -85,9 +87,9 @@ export interface CanaryOptions {
 }
 
 /**
- * The canary set name (and Deployment/Service name) for a repo. There is exactly
- * ONE canary per repo (spec §4.4), so the name is DERIVED from the ref, not
- * passed in: `--service` chooses which stable Service the canary splits traffic
+ * The name of a new canary set (and its Deployment and Service). A repo gets ONE
+ * canary (spec §4.4), so the name is DERIVED from the ref, not passed in, and a
+ * recorded one is looked up with {@link canariesOf}: `--service` chooses which stable Service the canary splits traffic
  * with, it does not name the canary. For an untagged repo splitting its own
  * Service this is the same `<repo>-canary` key the old default produced.
  */
@@ -95,10 +97,20 @@ export function canarySetNameFor(repoKey: string): string {
   return `${repoKeySlug(repoKey)}-canary`;
 }
 
-/** The repo's managed canary set, or undefined when it has none. */
-export function getCanaryForRepo(repoKey: string): Promise<CanarySet | undefined> {
-  return getCanary(canarySetNameFor(repoKey));
+/** The canaries of a repo with their names, the one under the typed name first: a repo can be typed in two ways. */
+export async function canariesOf(repoKey: string): Promise<[name: string, set: CanarySet][]> {
+  return setsOfApp(await listCanaries(), repoKey, canarySetNameFor);
 }
+
+/** The namespace a canary was made in: its record says it, and is never asked of the app again, whose name can mean another one by now. */
+export const namespaceOfCanary = (set: CanarySet): string => set.repoGuid ?? set.repo;
+
+/**
+ * Non-root uid the canary pod runs as. A namespace enforcing the PSA `restricted`
+ * profile rejects a pod that may run as root, and the default canary image
+ * (traefik/whoami) declares no USER, so the uid is set explicitly.
+ */
+const CANARY_RUN_AS_USER = 65532;
 
 /**
  * Render the canary overlay: one Deployment running the new image + one
@@ -107,59 +119,71 @@ export function getCanaryForRepo(repoKey: string): Promise<CanarySet | undefined
  */
 export function renderCanaryOverlay(input: {
   repo: string;
+  /** `namespaceOfCanary(set)`. */
+  namespace: string;
   service: string;
   image: string;
   port: number;
   weight: number;
   replicas: number;
 }): string {
+  assertManifestValues(input);
   const name = canarySetNameFor(input.repo);
-  return `apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: ${name}
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${name}
-spec:
-  replicas: ${input.replicas}
-  selector:
-    matchLabels:
-      app: ${name}
-  template:
-    metadata:
-      labels:
-        app: ${name}
-        ${REPLICA_LABEL}: ${name}
-    spec:
-      containers:
-        - name: canary
-          image: ${input.image}
-          ports:
-            - containerPort: ${input.port}
-          env:
-            - { name: REDIACC_ROLE, value: canary }
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: ${name}
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${name}
-  annotations:
-    rediacc.service_name: ${name}
-    rediacc.service_port: "${input.port}"
-    rediacc.canary_of: ${input.service}
-    rediacc.weight: "${input.weight}"
-spec:
-  selector:
-    app: ${name}
-  ports:
-    - { port: ${input.port}, targetPort: ${input.port} }
-`;
+  const labels = { [INJECTED_LABEL]: 'true', [REPLICA_LABEL]: name };
+  const user = {
+    runAsNonRoot: true,
+    runAsUser: CANARY_RUN_AS_USER,
+  };
+  return manifestText([
+    {
+      apiVersion: 'apps/v1',
+      kind: 'Deployment',
+      metadata: { name, namespace: input.namespace, labels },
+      spec: {
+        replicas: input.replicas,
+        selector: { matchLabels: { app: name } },
+        template: {
+          metadata: { labels: { app: name, [REPLICA_LABEL]: name } },
+          spec: {
+            securityContext: {
+              ...user,
+              runAsGroup: CANARY_RUN_AS_USER,
+              seccompProfile: { type: 'RuntimeDefault' },
+            },
+            containers: [
+              {
+                name: 'canary',
+                image: input.image,
+                securityContext: {
+                  allowPrivilegeEscalation: false,
+                  ...user,
+                  capabilities: { drop: ['ALL'] },
+                },
+                ports: [{ containerPort: input.port }],
+                env: [{ name: 'REDIACC_ROLE', value: 'canary' }],
+              },
+            ],
+          },
+        },
+      },
+    },
+    {
+      apiVersion: 'v1',
+      kind: 'Service',
+      metadata: {
+        name,
+        namespace: input.namespace,
+        labels,
+        annotations: {
+          'rediacc.service_name': name,
+          'rediacc.service_port': String(input.port),
+          'rediacc.canary_of': input.service,
+          'rediacc.weight': String(input.weight),
+        },
+      },
+      spec: { selector: { app: name }, ports: [{ port: input.port, targetPort: input.port }] },
+    },
+  ]);
 }
 
 /**
@@ -170,16 +194,19 @@ export async function createCanary(options: CanaryOptions): Promise<void> {
   const service = options.service ?? options.repo;
   const setName = canarySetNameFor(options.repo);
   assertWeight(options.weight);
+  assertManifestValues(options);
   if (await getCanary(setName)) {
     throw new Error(
       `Repository "${options.repo}" already has a canary. Change its split with ` +
         `"rdc repo canary weight ${options.repo} --weight <n>", or remove it first.`
     );
   }
+  const repoGuid = await namespaceOfApp(options.repo);
   const { machineName: control } = await resolveExecutionTarget({ cluster: options.cluster });
   const undoSnapshot = await releaseUndoSnapshot(options.cluster, control, options.debug);
   const set: CanarySet = {
     repo: options.repo,
+    repoGuid,
     cluster: options.cluster,
     service,
     image: options.image,
@@ -250,7 +277,7 @@ export async function removeCanary(repoKey: string, debug?: boolean): Promise<vo
       control,
       {
         mount_path: controlDatastoreMount(set.cluster),
-        namespace: set.repo,
+        namespace: namespaceOfCanary(set),
         replica_set: setName,
       },
       debug
@@ -271,8 +298,10 @@ async function applyCanary(
   control: string,
   debug?: boolean
 ): Promise<void> {
+  const namespace = namespaceOfCanary(set);
   const manifest = renderCanaryOverlay({
     repo: set.repo,
+    namespace,
     service: set.service,
     image: set.image,
     port: set.port,
@@ -284,7 +313,7 @@ async function applyCanary(
     control,
     {
       mount_path: controlDatastoreMount(set.cluster),
-      namespace: set.repo,
+      namespace,
       manifest,
       name: `canary-${setName}.yaml`,
       cluster: set.cluster,

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "phosphor",
+  "label": "Phosphor",
+  "mode": "dark",
+  "monochrome": true,
+  "font": "mono",
+  "radius": "0rem",
+  "palette": {
+    "background": "#030803",
+    "card": "#061006",
+    "muted": "#0a1a0a",
+    "foreground": "#39ff6a",
+    "mutedForeground": "#1fae48",
+    "primary": "#39ff6a",
+    "primaryForeground": "#021004",
+    "border": "#0f4a1e",
+    "destructive": "#ff6b4a",
+    "success": "#39ff6a",
+    "warning": "#e8ff5a",
+    "info": "#7dffb0"
+  },
+  "run": {
+    "original": "#39ff6a",
+    "fork": "#39ff6a",
+    "partial": "#b8ff5a",
+    "failed": "#ff6b4a",
+    "cancelled": "#1fae48"
+  },
+  "effects": "Soft text glow; static scanlines (no flicker)."
+}

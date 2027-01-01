@@ -6,8 +6,8 @@
  * the rendered page and nothing else. `scripts/generate-search-index.js` reads the same
  * markdown files independently, and it had no idea the placeholders existed, so every
  * locale's search index shipped the raw pattern to readers: 2,122 of them per index,
- * identical in all 13, a docs search for "backup" returning a title reading literally
- * `{{t:cli.docs.sectionTitles.backup}}`. Built HTML carried ZERO, which is exactly why it
+ * identical in all 13, a docs search for "backup" returning a title that was
+ * a raw slot. Built HTML carried ZERO, which is exactly why it
  * survived: the surface everyone looks at was clean and the one nobody looks at was not.
  *
  * So the resolution is now in one place and both consumers import it. `.mjs` rather than
@@ -20,87 +20,158 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALE_FORM } from '@rediacc/locales';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+/** True when `dir` holds a readable package.json that declares `workspaces`. */
+function declaresWorkspaces(dir) {
+  try {
+    return Boolean(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces);
+  } catch {
+    return false; // no readable package.json here
+  }
+}
 
 /**
- * CLI locales. The retired `packages/web` locale tree used to be probed first; it no
- * longer exists, so this is the only source.
+ * The monorepo root: the nearest ancestor whose package.json declares `workspaces`. Found by walking up
+ * from this module and then from the working directory, because once Astro bundles the module
+ * `import.meta.url` points into `dist/.prerender/chunks` and a fixed `../../..` lands in the wrong place.
  */
-const CLI_LOCALES_PATH = path.resolve(__dirname, '../../../cli/src/i18n/locales');
+function findRepoRoot() {
+  for (const start of [path.dirname(fileURLToPath(import.meta.url)), process.cwd()]) {
+    for (let dir = start; ; dir = path.dirname(dir)) {
+      if (declaresWorkspaces(dir)) return dir;
+      if (path.dirname(dir) === dir) break;
+    }
+  }
+  throw new Error('repo root not found: no ancestor package.json declares workspaces');
+}
 
 /**
- * Digest of every CLI locale catalog. Astro's content store caches a doc's rendered body by the
+ * @typedef {object} CatalogRoots
+ * @property {string} cli the English catalog of rdc, one file
+ * @property {string} site the directory of the website catalogs, one `<lang>.json` per language
+ */
+
+/** @type {Readonly<CatalogRoots>} */
+export const CATALOG_ROOTS = Object.freeze({
+  cli: path.join(findRepoRoot(), 'packages/cli/src/i18n/locales/en/cli.json'),
+  site: path.join(findRepoRoot(), 'packages/www/src/i18n/translations'),
+});
+
+/** Language assumed when a document declares none. */
+export const DEFAULT_LANGUAGE = 'en';
+
+/**
+ * The one place that says where the text of a slot comes from, per namespace.
+ *
+ * `cli` holds the texts of rdc itself. rdc is English, so these are English on the page of every language.
+ * `cliReference` holds the frame of the command reference page (title, headings, table heads, labels, notes). It is a section of the website catalogs, so it follows the language of the page.
+ *
+ * `section` is the top-level key of the file that the slot key starts from; null means the file itself.
+ *
+ * @type {Record<string, (lang: string, roots: Readonly<CatalogRoots>) => { file: string, section: string | null }>}
+ */
+const NAMESPACES = {
+  cli: (_lang, roots) => ({ file: roots.cli, section: null }),
+  cliReference: (lang, roots) => ({
+    file: path.join(roots.site, `${lang}.json`),
+    section: 'cliReference',
+  }),
+};
+
+/**
+ * The catalog that fills the slots of one namespace on a page in `lang`, or null for an unknown namespace.
+ *
+ * @param {string} namespace
+ * @param {string} lang
+ * @param {Readonly<CatalogRoots>} [roots]
+ * @returns {{ file: string, section: string | null } | null}
+ */
+export function slotSource(namespace, lang, roots = CATALOG_ROOTS) {
+  return Object.hasOwn(NAMESPACES, namespace) ? NAMESPACES[namespace](lang, roots) : null;
+}
+
+/** file -> parsed catalog, or null when the file does not exist. */
+const catalogCache = new Map();
+
+/**
+ * One parsed catalog. A missing file is null; a file that is not JSON throws, naming the file.
+ *
+ * @param {string} file
+ * @returns {Record<string, unknown> | null}
+ */
+function loadCatalog(file) {
+  if (!catalogCache.has(file)) catalogCache.set(file, readCatalog(file));
+  return catalogCache.get(file);
+}
+
+/**
+ * @param {string} file
+ * @returns {Record<string, unknown> | null}
+ */
+function readCatalog(file) {
+  // A dangling symlink has no stat either, so it reads as a missing file.
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new Error(`[translation-keys] cannot read the catalog ${file}`, { cause: error });
+  }
+}
+
+const CATALOG_FILE = new RegExp(String.raw`^${LOCALE_FORM}\.json$`);
+
+/**
+ * The languages with a website catalog in `dir`, sorted; none when the directory is missing.
+ *
+ * @param {string} dir
+ * @returns {string[]}
+ */
+function siteLanguages(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const files = fs.readdirSync(dir).filter((file) => CATALOG_FILE.test(file));
+  return files.map((file) => file.slice(0, -'.json'.length)).sort();
+}
+
+/**
+ * Every text one namespace can show in `lang`, with the name of its catalog; empty when nothing holds any.
+ *
+ * @param {string} namespace
+ * @param {string} lang
+ * @param {Readonly<CatalogRoots>} roots
+ * @returns {string}
+ */
+function namespaceTexts(namespace, lang, roots) {
+  const { file, section } = NAMESPACES[namespace](lang, roots);
+  const catalog = readCatalog(file);
+  const texts = section === null ? catalog : catalog?.[section];
+  return texts ? `${namespace}/${path.basename(file)}\0${JSON.stringify(texts)}\0` : '';
+}
+
+/**
+ * Digest of every catalog text a slot can show. Astro's content store caches a doc's rendered body by the
  * markdown file's own digest, so a catalog key added AFTER the page was first built never reached
  * a kept build cache: the page stayed rendered with its raw `{{t:...}}` placeholder (13 locales of
  * cli-application, 2026-11-19, in the kept ci:quick clone). `astro.config.mjs` passes this digest
  * to the remark plugin as an option, Astro hashes the config, and a changed catalog clears the store.
  *
- * A missing locales directory digests as empty (the catalogs resolve to nothing then too), and an entry
- * that is not a readable directory, a dangling symlink included, is skipped.
+ * Only the sections named in NAMESPACES count: another text of a website catalog never reaches a slot and leaves the store alone.
+ * A missing catalog adds nothing, and so does a missing section.
  *
- * @param {string} [root] the locales directory; a parameter so a test can point it at a fixture
+ * @param {Readonly<CatalogRoots>} [roots] a parameter so a test can point it at a fixture
  * @returns {string}
  */
-export function catalogDigest(root = CLI_LOCALES_PATH) {
+export function catalogDigest(roots = CATALOG_ROOTS) {
+  const languages = [DEFAULT_LANGUAGE, ...siteLanguages(roots.site)];
+  // A set, because a namespace that reads one file for every language gives the same texts each time.
+  const texts = new Set(
+    Object.keys(NAMESPACES).flatMap((namespace) =>
+      languages.map((lang) => namespaceTexts(namespace, lang, roots))
+    )
+  );
   const hash = crypto.createHash('sha256');
-  if (!fs.existsSync(root)) return hash.digest('hex');
-  for (const lang of fs.readdirSync(root).sort()) {
-    const dir = path.join(root, lang);
-    if (!isDirectory(dir)) continue;
-    for (const file of fs.readdirSync(dir).sort()) {
-      if (file.endsWith('.json'))
-        hash.update(`${lang}/${file}\0`).update(fs.readFileSync(path.join(dir, file)));
-    }
-  }
+  for (const text of texts) hash.update(text);
   return hash.digest('hex');
-}
-
-/**
- * @param {string} target
- * @returns {boolean} false for a file, and for a dangling symlink that statSync cannot follow.
- */
-function isDirectory(target) {
-  try {
-    return fs.statSync(target).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-/** Language assumed when a document declares none. */
-export const DEFAULT_LANGUAGE = 'en';
-
-/** The placeholder shape. Built fresh per call, never shared: see `hasTranslationKeys`. */
-const pattern = () => /\{\{t:([a-zA-Z]+)\.([a-zA-Z0-9_.]+)\}\}/g;
-
-/** namespace+lang -> parsed catalog, or null when the file does not exist. */
-const translationCache = new Map();
-
-/**
- * Load one namespace catalog for a language.
- *
- * @param {string} namespace
- * @param {string} lang
- * @returns {Record<string, unknown> | null}
- */
-export function loadTranslationFile(namespace, lang) {
-  const cacheKey = `${lang}/${namespace}`;
-  if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
-
-  const filePath = path.join(CLI_LOCALES_PATH, lang, `${namespace}.json`);
-  if (fs.existsSync(filePath)) {
-    try {
-      const translations = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-      translationCache.set(cacheKey, translations);
-      return translations;
-    } catch {
-      console.error(`Failed to load translation file: ${filePath}`);
-    }
-  }
-  // Cache the miss too, so a docs tree full of one bad namespace does not re-stat per hit.
-  translationCache.set(cacheKey, null);
-  return null;
 }
 
 /**
@@ -113,63 +184,73 @@ export function loadTranslationFile(namespace, lang) {
 export function resolveKeyPath(translations, keyPath) {
   let current = translations;
   for (const key of keyPath.split('.')) {
-    if (current === null || current === undefined || typeof current !== 'object') return null;
+    if (current === null || typeof current !== 'object' || !Object.hasOwn(current, key))
+      return null;
     current = current[key];
   }
   return typeof current === 'string' ? current : null;
 }
 
 /**
- * @param {string} namespace
- * @param {string} keyPath
+ * The text of one slot key (`namespace.key.path`) on a page in `lang`, or null when nothing holds it.
+ *
+ * @param {string} slotKey
  * @param {string} lang
+ * @param {Readonly<CatalogRoots>} [roots]
  * @returns {string | null}
  */
-export function getTranslation(namespace, keyPath, lang) {
-  const translations = loadTranslationFile(namespace, lang);
-  return translations ? resolveKeyPath(translations, keyPath) : null;
+export function slotText(slotKey, lang, roots = CATALOG_ROOTS) {
+  const [namespace, ...rest] = slotKey.split('.');
+  const source = slotSource(namespace, lang, roots);
+  const catalog = source && loadCatalog(source.file);
+  if (!catalog || rest.length === 0) return null;
+  const keyPath = source.section === null ? rest : [source.section, ...rest];
+  return resolveKeyPath(catalog, keyPath.join('.'));
 }
 
+/** A slot, whatever stands in it: a key in a wrong form must reach the error below, not the reader. */
+const SLOT = /\{\{t:([^{}]*)\}\}/;
+
 /**
- * Does this text contain a placeholder?
+ * Does this text contain a slot?
  *
- * Uses a NON-global regex on purpose. The caller-side `TRANSLATION_KEY_PATTERN.test(...)`
- * this replaces was a shared `/g` regex, so every `.test()` advanced `lastIndex` and the
- * old code had to reset it by hand at four call sites. A missed reset makes `.test()`
- * return false on a string that plainly matches, which is a silent skip, not an error.
+ * The regex has no `g` flag, because a shared `g` regex keeps `lastIndex` between calls and `.test()` then skips a text that matches.
  *
  * @param {string} text
  * @returns {boolean}
  */
 export function hasTranslationKeys(text) {
-  return /\{\{t:[a-zA-Z]+\.[a-zA-Z0-9_.]+\}\}/.test(text);
+  return SLOT.test(text);
 }
 
 /**
- * Replace every placeholder in `text`.
+ * Fill every slot in `text`.
  *
- * An unresolvable key is left VISIBLE rather than blanked, and warned about. Blanking
- * would turn a broken key into missing prose, which reads as intentional and is far harder
- * to notice than an ugly literal.
+ * A slot without a text throws, and so stops the build: the reader of the page would see either the raw slot or a gap that looks intended.
  *
  * @param {string} text
  * @param {string} lang
- * @param {string} [filePath] for the warning only
+ * @param {string} [filePath] for the error message only
+ * @param {Readonly<CatalogRoots>} [roots]
  * @returns {string}
  */
-export function replaceTranslationKeys(text, lang, filePath) {
-  return text.replace(pattern(), (match, namespace, keyPath) => {
-    const resolved = getTranslation(namespace, keyPath, lang);
-    if (resolved === null) {
-      const location = filePath ? ` in ${filePath}` : '';
-      console.warn(
-        `[translation-keys] Translation key not found: ${namespace}.${keyPath} for language '${lang}'${location}`
-      );
-      return match;
-    }
-    return resolved;
+export function replaceTranslationKeys(text, lang, filePath, roots = CATALOG_ROOTS) {
+  const missing = new Set();
+  const filled = text.replaceAll(new RegExp(SLOT, 'g'), (match, slotKey) => {
+    const value = slotText(slotKey, lang, roots);
+    if (value === null) missing.add(match);
+    return value ?? match;
   });
+  if (missing.size > 0) {
+    throw new Error(
+      `[translation-keys] no text for ${[...missing].join(', ')} in language '${lang}'` +
+        (filePath ? ` (${filePath})` : '')
+    );
+  }
+  return filled;
 }
+
+const LANGUAGE_LINE = new RegExp(String.raw`^language:\s*['"]?(${LOCALE_FORM})['"]?\s*$`, 'm');
 
 /**
  * Pull `language:` out of a frontmatter block.
@@ -180,6 +261,6 @@ export function replaceTranslationKeys(text, lang, filePath) {
 export function extractLanguageFromContent(content) {
   const frontmatterMatch = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content);
   if (!frontmatterMatch) return DEFAULT_LANGUAGE;
-  const languageMatch = /^language:\s*['"]?([a-z]{2})['"]?\s*$/m.exec(frontmatterMatch[1]);
+  const languageMatch = LANGUAGE_LINE.exec(frontmatterMatch[1]);
   return languageMatch ? languageMatch[1] : DEFAULT_LANGUAGE;
 }

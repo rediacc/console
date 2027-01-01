@@ -6,11 +6,13 @@ Fixture repositories are real: a console repo with `private/renet` and `private/
 from __future__ import annotations
 
 import fnmatch
+import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import types
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -138,12 +140,22 @@ def _admit(world: World, rev: str = "HEAD") -> bct.Verdict:
         (bct.renet_hit, "cmd/renet/datastore_init.go", True),
         (bct.renet_hit, "pkg/chunkstore/toccrypt/toc.go", True),
         (bct.renet_hit, "go.mod", True),
+        (bct.renet_hit, "pkg/snapshot/snap.go", True),
+        (bct.renet_hit, "pkg/restorepath/walk.go", True),
+        (bct.renet_hit, "pkg/snapshot/snap_test.go", False),
         (bct.renet_hit, "pkg/chunkstore/store_test.go", False),
         (bct.renet_hit, "pkg/license/x.go", False),
         (bct.renet_hit, "cmd/renet/sandbox_exec.go", False),
         (bct.account_hit, "src/services/backup-gc.service.ts", True),
         (bct.account_hit, "src/entry/on-premise.ts", True),
         (bct.account_hit, "src/routes/test.ts", True),
+        (bct.account_hit, "src/routes/backup-stores.ts", True),
+        (bct.account_hit, "src/dto/backup-replication.dto.ts", True),
+        (bct.account_hit, "src/entry/on-premise-env.ts", True),
+        (bct.account_hit, "src/routes/on-premise-index.ts", True),
+        (bct.account_hit, "src/entry/dev-gateway.ts", True),
+        (bct.account_hit, "tests/integration/sales-digest.test.ts", False),
+        (bct.account_hit, "web/src/build/__tests__/asset-guard.test.ts", False),
         (bct.account_hit, "drizzle/0049_backup_storage.sql", True),
         (bct.account_hit, "src/routes/licenses.ts", False),
         (bct.account_hit, "tests/integration/backup-lifecycle.test.ts", False),
@@ -295,22 +307,98 @@ def test_a_console_trigger_edit_after_the_run_is_other_inputs(tmp_path):
     assert _admit(w).code == "other-inputs"
 
 
-def test_a_renet_move_after_the_run_is_a_stale_gitlink(tmp_path):
+def test_a_renet_backup_change_after_the_run_is_a_stale_gitlink(tmp_path):
     w = World(tmp_path / "c")
     _record(w)
-    w.sub_commit(bct.RENET_SUBMODULE, {"README.md": "unrelated\n"})
+    w.sub_commit(bct.RENET_SUBMODULE, {RENET_FILE: "package chunkstore // changed\n"})
     w.commit("pointer")
     verdict = _admit(w)
     assert verdict.code == "stale-gitlink"
     assert "private/renet" in verdict.message
+    assert "backup paths differ" in verdict.message
 
 
-def test_an_account_move_after_the_run_is_a_stale_gitlink(tmp_path):
+def test_a_renet_change_in_the_vm_backup_area_alone_is_a_stale_gitlink(tmp_path):
+    """`pkg/snapshot/` is in the proof-tiers `backup` area and in no `RENET_PATHS` entry: vm:check reads this receipt for it, so the key must cover it."""
+    assert not bct.watched("pkg/snapshot/snap.go", bct.RENET_PATHS)
     w = World(tmp_path / "c")
     _record(w)
-    w.sub_commit(bct.ACCOUNT_SUBMODULE, {"README.md": "unrelated\n"})
+    w.sub_commit(bct.RENET_SUBMODULE, {"pkg/snapshot/snap.go": "package snapshot\n"})
     w.commit("pointer")
     assert _admit(w).code == "stale-gitlink"
+
+
+def test_an_unrelated_renet_move_after_the_run_keeps_the_key(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(
+        bct.RENET_SUBMODULE,
+        {"README.md": "unrelated\n", "pkg/chunkstore/store_test.go": "package chunkstore\n"},
+    )
+    w.commit("pointer")
+    verdict = _admit(w)
+    assert (verdict.ok, verdict.code) == (True, "ok")
+
+
+def test_an_account_backup_route_change_after_the_run_is_a_stale_gitlink(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, {"src/routes/backups.ts": "export const r = 2;\n"})
+    w.commit("pointer")
+    verdict = _admit(w)
+    assert verdict.code == "stale-gitlink"
+    assert "private/account" in verdict.message
+
+
+# The two files of account e86c4f2d, the commit whose gitlink voided a VERIFIED receipt under the old exact-gitlink key (worklist #ed0350bf).
+ACCOUNT_TEST_ONLY = {
+    "tests/integration/sales-digest.test.ts": "it('pins a date', () => {});\n",
+    "web/src/build/__tests__/asset-guard.test.ts": "it('guards', () => {});\n",
+}
+
+
+def test_a_test_only_account_change_after_the_run_keeps_the_key(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, ACCOUNT_TEST_ONLY)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, {"src/routes/licenses.ts": "export const l = 1;\n"})
+    w.commit("pointer")
+    verdict = _admit(w)
+    assert (verdict.ok, verdict.code) == (True, "ok")
+
+
+def test_the_submodule_key_reads_the_trigger_table(tmp_path, monkeypatch):
+    """The control on the control: with a table that watches every account file, the same test-only move must void the receipt, so the green above comes from the table and not from a digest that ignores the submodule."""
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, ACCOUNT_TEST_ONLY)
+    w.commit("pointer")
+    monkeypatch.setitem(bct._SUBMODULE_HIT, bct.ACCOUNT_SUBMODULE, lambda _p: True)
+    assert _admit(w).code == "stale-gitlink"
+
+
+def test_a_receipt_gitlink_missing_from_the_submodule_is_unchecked(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    latest = bct.read_latest(w.root)
+    assert latest is not None
+    latest["renet"]["pointer"] = latest["renet"]["checkout"] = (
+        "0123456789abcdef0123456789abcdef01234567"
+    )
+    latest["tree"] = "f" * 40
+    bct.write(w.root, latest)
+    (w.root / bct.CACHE_DIR / ("%s.json" % w.tree())).unlink()
+    verdict = _admit(w)
+    assert verdict.code == "stale-gitlink"
+    assert "UNCHECKED" in verdict.message
+
+
+def test_a_none_receipt_gitlink_renders_as_none_in_the_unchecked_message(tmp_path, monkeypatch):
+    """Review 5f99e9e8.1: an absent receipt gitlink reads 'none', not 'None'."""
+    monkeypatch.setattr(bct, "submodule_inputs", lambda *_a: None)
+    why = bct._stale_pointer(tmp_path, "private/renet", None, "abcdef0123456789")
+    assert "at none, abcdef012345" in why
+    assert "None" not in why
 
 
 def test_a_checkout_off_the_pointer_is_refused(tmp_path):
@@ -816,6 +904,8 @@ def test_the_runners_take_a_commit_flag(monkeypatch):
     monkeypatch.setattr(backup.Backup, "run_all", _passing_run_all)
     monkeypatch.setattr(backup.Backup, "teardown_hook", lambda _self: None)
     monkeypatch.setattr(bct, "record_drill", lambda *args: seen.append(args[0].commit))
+    # The checkout sits at the commit, so both run in place.
+    monkeypatch.setattr(bct, "pinned_run", lambda *_args: None)
     assert backup.main(["--legs", "a", "--commit", "abc123"]) == 0
     monkeypatch.setattr(
         backup_onprem.OnPrem, "__init__", lambda self, drill: setattr(self, "d", drill)
@@ -823,3 +913,130 @@ def test_the_runners_take_a_commit_flag(monkeypatch):
     monkeypatch.setattr(backup_onprem.OnPrem, "run_all", _passing_run_all)
     assert backup_onprem.main(["--commit", "def456"]) == 0
     assert seen == ["abc123", "def456"]
+
+
+# --- `--commit` runs the drill at the commit it names (2026-12-23) --------------------------------------------------
+
+
+def _pinned_world(tmp_path):
+    """A live checkout one commit past `pin`, and the kept clone sitting at `pin`."""
+    w = World(tmp_path / "live")
+    pin = w.commit("tested")
+    _write(w.root, CONSOLE_FILE, "export const a = 2;\n")
+    w.commit("later")
+    clone = tmp_path / "clone"
+    _git(tmp_path, "clone", "-q", str(w.root), str(clone))
+    _git(clone, "checkout", "-q", "--detach", pin)
+    env = {**ENV, "CI_QUICK_CLONE_DIR": str(clone), "SEEN": str(w.root / "x")}
+    return w, pin, clone, env
+
+
+def _clone_drill(
+    world, clone, tree, calls, *, rc=0, finished="2999-01-01T00:00:00Z", failed=False, build_rc=0
+):
+    """A stand-in for the clone's `run.sh drill`: it notes the call and leaves the receipt a run would leave, a real one but for its tree, time and status."""
+    body = json.loads(_record(world).read_text(encoding="utf-8"))
+    shutil.rmtree(bct.receipt_dir(world.root))
+    body.update(tree=tree, finishedAt=finished)
+    if failed:
+        body.update(status=bct.FAILED, reason={"class": "assertions-failed", "detail": "1 of 2"})
+
+    def run(argv, **kw):
+        calls.append((argv, kw))
+        if argv[0] == "npm":
+            return types.SimpleNamespace(returncode=build_rc)
+        out = bct.receipt_dir(clone)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / bct.LATEST).write_text(json.dumps(body), encoding="utf-8")
+        return types.SimpleNamespace(returncode=rc)
+
+    return run
+
+
+def test_a_pinned_drill_runs_in_the_clone_and_files_its_receipt_in_the_live_checkout(tmp_path):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    _write(w.root, bct.PUBLIC_KEYS, "ACCOUNT_ED25519_PUBLIC_KEY=public\n")
+    calls: list[Any] = []
+    rc = bct.pinned_run(
+        w.root,
+        "backup",
+        ["--legs", "a,p", "--commit", pin[:10], "--keep-work"],
+        pin[:10],
+        environ=env,
+        run=_clone_drill(w, clone, w.tree(pin), calls),
+    )
+    assert rc == 0
+    assert calls[0][0] == ["npm", "run", "-s", "build:packages"]
+    assert calls[0][1]["cwd"] == str(clone)
+    (argv, kw) = calls[1]
+    assert argv == [str(clone / "run.sh"), "drill", "backup", "--legs", "a,p", "--keep-work"]
+    assert kw["cwd"] == str(clone)
+    assert (clone / bct.PUBLIC_KEYS).read_text(encoding="utf-8").endswith("=public\n")
+    assert kw["env"]["SEEN"] == str(clone / "x"), "no variable may name the live checkout"
+    filed = bct.read_latest(w.root)
+    assert filed is not None
+    assert filed["tree"] == w.tree(pin) != w.tree()
+    assert filed["status"] == bct.VERIFIED
+    assert (bct.receipt_dir(w.root) / f"{w.tree(pin)}.json").is_file()
+
+
+def test_a_red_pinned_drill_keeps_its_exit_and_files_the_red_receipt(tmp_path):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    run = _clone_drill(w, clone, w.tree(pin), [], rc=1, failed=True)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    filed = bct.read_latest(w.root)
+    assert filed is not None
+    assert filed["status"] == bct.FAILED
+
+
+@pytest.mark.parametrize("fault", ["another-tree", "older"])
+def test_a_receipt_that_is_not_this_runs_is_never_filed(tmp_path, capsys, fault):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    tree = w.tree() if fault == "another-tree" else w.tree(pin)
+    finished = "2000-01-01T00:00:00Z" if fault == "older" else "2999-01-01T00:00:00Z"
+    run = _clone_drill(w, clone, tree, [], finished=finished)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    assert bct.read_latest(w.root) is None
+    assert "no receipt was filed here" in capsys.readouterr().err
+
+
+def test_a_clone_at_another_commit_is_refused_and_runs_nothing(tmp_path, capsys):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    _git(clone, "checkout", "-q", "--detach", w.seed)
+    calls: list[Any] = []
+    run = _clone_drill(w, clone, w.tree(pin), calls)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    assert calls == []
+    assert "REFUSED" in capsys.readouterr().err
+
+
+def test_packages_that_do_not_build_stop_the_run_before_the_drill(tmp_path, capsys):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    calls: list[Any] = []
+    run = _clone_drill(w, clone, w.tree(pin), calls, build_rc=2)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    assert len(calls) == 1
+    assert bct.read_latest(w.root) is None
+    assert "build:packages exited 2" in capsys.readouterr().err
+
+
+def test_a_checkout_at_the_commit_runs_in_place(tmp_path):
+    w, _pin, clone, env = _pinned_world(tmp_path)
+    head = _git(w.root, "rev-parse", "HEAD")
+    calls: list[Any] = []
+    run = _clone_drill(w, clone, w.tree(), calls)
+    assert bct.pinned_run(w.root, "backup", ["--commit", head], head, environ=env, run=run) is None
+    assert calls == []
+
+
+@pytest.mark.parametrize(("module", "name"), [(backup, "backup"), (backup_onprem, "backup-onprem")])
+def test_both_drills_hand_a_pinned_run_over(monkeypatch, module, name):
+    seen = []
+
+    def pinned(_root, drill, argv, commit):
+        seen.append((drill, list(argv), commit))
+        return 7
+
+    monkeypatch.setattr(bct, "pinned_run", pinned)
+    assert module.main(["--commit", "abc1234"]) == 7
+    assert seen == [(name, ["--commit", "abc1234"], "abc1234")]

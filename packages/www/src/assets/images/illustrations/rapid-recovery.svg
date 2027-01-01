@@ -14,12 +14,12 @@
     <line x1="700" y1="162" x2="660" y2="202"/>
   </g>
   <!-- The short one -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <rect x="280" y="250" width="110" height="44" rx="22" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <rect x="280" y="250" width="110" height="44" rx="22" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M310 272 L322 284 L344 260" stroke-width="4"/>
   </g>
   <!-- Bolt -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <path d="M448 236 L410 298 L440 298 L418 356 L480 284 L448 284 L472 236 Z"/>
   </g>
 </svg>

@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.backup_d1 [--dry-run] [--self-destruct] [shared|bench|production|edge]
 
-Writes `.backups/shared/account-<region>-<UTC stamp>.sql` (the default: the one shared database of each region), `.backups/bench/account-bench-<UTC stamp>.sql` (`bench`), and, for archiving the databases the rename retired before they are deleted, `.backups/production/account-db-<region>-<UTC stamp>.sql` (`production`) and `.backups/edge/edge-account-db-<region>-<UTC stamp>.sql` (`edge`), one `wrangler d1 export --remote` per region. One timestamp covers the whole run so a regional set groups as a unit. Auth is `cf_auth` (a ready `CF_MANAGEMENT_TOKEN`, or the Global API Key pair from which a scoped token is minted).
+Writes `.backups/shared/account-<region>-<UTC stamp>.sql` (the default: the one shared database of each region), `.backups/bench/account-bench-<UTC stamp>.sql` (`bench`), and, for archiving the databases the rename retired before they are deleted, `.backups/production/account-db-<region>-<UTC stamp>.sql` (`production`) and `.backups/edge/edge-account-db-<region>-<UTC stamp>.sql` (`edge`), one `wrangler d1 export --remote` per region. One timestamp covers the whole run so a regional set groups as a unit. Auth is `cf_auth.resolve_scoped("backup-d1")`: the per-job token the `backup-d1` profile binds as `CF_JOB_TOKEN` (used as supplied, never deleted), else a supplied `CF_MANAGEMENT_TOKEN`, else a token minted from the Global API Key pair carrying D1 Write only (break-glass, `CF_BREAK_GLASS=1`). Run it under its own profile: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile backup-d1 -- env PYTHONPATH=.ci python3 -m rediacc_ci.ops.backup_d1 [--dry-run] [shared|bench|production|edge]`.
 
 RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in `tests/test_ops_backup_d1.py` that fails on the bash behaviour).
 
@@ -16,18 +16,26 @@ THE PRE-SIGNED URL FILTER IS KEPT. Wrangler prints a pre-signed R2 URL valid for
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
-import json
+import os
+import pathlib
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import typing
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
-from rediacc_ci.ops import bench_preflight, cf_auth
+from rediacc_ci.deploy import set_account_worker_secrets
+from rediacc_ci.drills import wire
+from rediacc_ci.ops import bench_preflight, cf_auth, export_seal
 
 ACCOUNT_ID = cf_auth.DEFAULT_ACCOUNT_ID
-REGIONS = ("eu", "us", "asia")
+REGIONS = region_reader.Lazy(region_reader.region_ids)
 # The shared set and bench are the live databases; the production and edge prefixes name the databases the rename retired, kept only so each can be archived before it is deleted.
 PROD_DB_PREFIX = "account-db"
 EDGE_DB_PREFIX = "edge-account-db"
@@ -37,9 +45,7 @@ FILTERED = ("r2.cloudflarestorage.com", "valid for one hour")
 
 def shared_databases() -> list[str]:
     """The live database of each region, as regions.json names it (`d1.name`: `account-<r>`, with `-j` once the database was created under a jurisdiction)."""
-    with open(paths.repo_root() / "regions.json", encoding="utf-8") as fh:
-        rows = {r["id"]: r for r in json.load(fh)["regions"]}
-    return [rows[r]["d1"]["name"] for r in REGIONS]
+    return region_reader.database_names()
 
 
 def bench_database() -> str:
@@ -70,8 +76,8 @@ def _human_size(size: int) -> str:
     return "%dB" % size
 
 
-def _export(env: dict[str, str], db_name: str, out_file: str) -> int:
-    """Run the wrangler export, echoing its output minus the pre-signed URL lines; return its exit status. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea)."""
+def _export(env: dict[str, str], db_name: str, out_file: str, *, quiet: bool = False) -> int:
+    """Run the wrangler export, echoing its output minus the pre-signed URL lines (none at all with `quiet`, the sealed path's mode); return its exit status. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea)."""
     proc = subprocess.Popen(
         [*wrangler.ARGV, "d1", "export", db_name, "--remote", "--output=%s" % out_file],
         env=env,
@@ -83,7 +89,7 @@ def _export(env: dict[str, str], db_name: str, out_file: str) -> int:
     if proc.stdout is None:
         return proc.wait()
     for line in proc.stdout:
-        if not any(marker in line for marker in FILTERED):
+        if not quiet and not any(marker in line for marker in FILTERED):
             sys.stdout.write(line)
     sys.stdout.flush()
     return proc.wait()
@@ -109,6 +115,182 @@ def _backup_database(
     data = out_file.read_bytes()
     log.info("Exported %d lines (%s) -> %s" % (data.count(b"\n"), _human_size(len(data)), out_file))
     return True
+
+
+# ---------------------------------------------------------------- sealed export (PLAN-d1-recovery-readiness Design 3-4, box DR2)
+
+# The private export bucket per region; EU data stays in the EU jurisdiction (ruling R4). The buckets are created by box DR4.
+EXPORT_BUCKETS = {
+    "eu": ("d1-exports-eu", "eu"),
+    "us": ("d1-exports-us", None),
+    "asia": ("d1-exports-asia", None),
+}
+STAGE_ROOT = pathlib.Path("/dev/shm")
+S3_TIMEOUT_S = 600.0
+# (method, url, body, headers) -> (status, body bytes); raises OSError on a transport failure.
+Transport = typing.Callable[[str, str, bytes | None, dict[str, str]], tuple[int, bytes]]
+
+
+class ExportError(Exception):
+    pass
+
+
+@dataclasses.dataclass(frozen=True)
+class ExportRecord:
+    """What the deploy record and the migration guard read about one sealed export: never a row value, never a key."""
+
+    database: str
+    bookmark: str
+    region: str
+    bucket: str
+    object_key: str
+    sha256: str
+    recipients: tuple[str, ...]
+    stamp: str
+    local_path: str
+    uploaded: bool
+
+    def as_dict(self) -> dict:
+        return {**dataclasses.asdict(self), "recipients": list(self.recipients)}
+
+
+def export_bucket(region: str) -> tuple[str, str | None]:
+    """(bucket, jurisdiction) of the export bucket for `region`."""
+    try:
+        return EXPORT_BUCKETS[region]
+    except KeyError:
+        raise ExportError("no export bucket for region %r" % region) from None
+
+
+def _send(method: str, url: str, body: bytes | None, headers: dict[str, str]) -> tuple[int, bytes]:
+    return wire.http_bytes(method, url, body, headers, json_body=False, timeout=S3_TIMEOUT_S)
+
+
+def s3_request(
+    method: str,
+    bucket: str,
+    path: str,
+    pair: tuple[str, str],
+    body: bytes | None = None,
+    *,
+    transport: Transport = _send,
+) -> bytes:
+    """One signed request to an export bucket on R2's S3 endpoint, the only API that takes a token limited to buckets. `path` is an object key or a `?query`; `pair` is (access key id, secret). One attempt: the buckets are locked, so a repeat of an upload whose answer was lost would be refused as an overwrite. A failure names the status and R2's error code, never the key pair."""
+    jurisdiction = next((j for b, j in EXPORT_BUCKETS.values() if b == bucket), None)
+    base = set_account_worker_secrets.apply_jurisdiction(
+        "https://%s%s" % (ACCOUNT_ID, set_account_worker_secrets.R2_HOST), jurisdiction or ""
+    )
+    url = "%s/%s%s" % (base, bucket, path if path.startswith("?") else "/" + path)
+    headers = wire.sigv4_headers(method, url, body or b"", "auto", *pair)
+    if body is not None:
+        headers["Content-Type"] = "application/octet-stream"
+    try:
+        status, answer = transport(method, url, body, headers)
+    except OSError as exc:
+        raise ExportError(
+            "%s on %s got no answer (%s)" % (method, bucket, type(exc).__name__)
+        ) from None
+    if not 200 <= status < 300:
+        code = re.search(rb"<Code>(\w+)</Code>", answer)
+        raise ExportError(
+            "%s on %s answered HTTP %d%s"
+            % (method, bucket, status, " " + code.group(1).decode() if code else "")
+        )
+    return answer
+
+
+def write_pair() -> tuple[str, str] | None:
+    """The key pair of the token limited to the export buckets (`cf-job-d1-export-write`), or None when this process has none. Half a pair is an error: falling back would hide a broken binding."""
+    key_id = os.environ.get("CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID", "")
+    secret = os.environ.get("CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY", "")
+    if bool(key_id) != bool(secret):
+        raise ExportError(
+            "only one of CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID and CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY is set"
+        )
+    return (key_id, secret) if key_id else None
+
+
+def upload_export(
+    bucket: str,
+    object_key: str,
+    path: pathlib.Path,
+    env: dict[str, str],
+    *,
+    transport: Transport = _send,
+) -> None:
+    """Upload one sealed file into its private bucket: over S3 with the token limited to the export buckets when this process has its key pair, else `wrangler r2 object put` with the token of `env`, which needs R2 rights on the whole account. Wrangler's output is not echoed; a failure names the status only."""
+    pair = write_pair()
+    if pair:
+        s3_request("PUT", bucket, object_key, pair, path.read_bytes(), transport=transport)
+        return
+    jurisdiction = next((j for b, j in EXPORT_BUCKETS.values() if b == bucket), None)
+    argv = [*wrangler.ARGV, "r2", "object", "put", "%s/%s" % (bucket, object_key)]
+    argv += ["--file=%s" % path, "--remote", "--content-type=application/octet-stream"]
+    if jurisdiction:
+        argv.append("--jurisdiction=%s" % jurisdiction)
+    proc = subprocess.run(
+        argv,
+        env=env,
+        cwd=paths.repo_root() / "workers" / "account",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise ExportError("upload of %s to %s exited %d" % (object_key, bucket, proc.returncode))
+
+
+def export_sealed(
+    env: dict[str, str],
+    db_name: str,
+    bookmark: str,
+    backup_dir: pathlib.Path,
+    *,
+    region: str,
+    recipients: pathlib.Path | None = None,
+    stage_root: pathlib.Path = STAGE_ROOT,
+    export: typing.Callable[..., int] = _export,
+    upload: typing.Callable[[str, str, pathlib.Path], None] | None = None,
+) -> ExportRecord:
+    """Export `db_name` into a 0700 directory under `stage_root` (tmpfs), seal it to `.rdx` under `backup_dir/sealed/`, unlink the plaintext in a `finally`, and upload the `.rdx` to the region's private bucket. Only the `.rdx` ever reaches `backup_dir`; wrangler's output is never echoed. Raises ExportError (or export_seal.SealError) on any failure, leaving no plaintext behind."""
+    bucket, _ = export_bucket(region)
+    recipients = recipients or paths.repo_root() / export_seal.RECIPIENTS_REL
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
+    object_key = "%s/%s-%s.rdx" % (db_name, db_name, stamp)
+    out_dir = backup_dir / "sealed"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rdx = out_dir / ("%s-%s.rdx" % (db_name, stamp))
+    stage_root.mkdir(parents=True, exist_ok=True)
+    stage = pathlib.Path(tempfile.mkdtemp(prefix="d1-export-", dir=stage_root))
+    try:
+        os.chmod(stage, 0o700)
+        plain = stage / "export.sql"
+        rc = export(env, db_name, str(plain), quiet=True)
+        if rc != 0:
+            raise ExportError("wrangler d1 export of %s failed (exit %d)" % (db_name, rc))
+        if not plain.is_file():
+            raise ExportError("wrangler reported success but wrote no export of %s" % db_name)
+        sealed = export_seal.seal(plain, rdx, recipients, database=db_name, bookmark=bookmark)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    log.info(
+        "Sealed %s (%s plaintext) -> %s, sha256 %s"
+        % (db_name, _human_size(sealed.bytes_in), rdx, sealed.sha256[:16])
+    )
+    put = upload or (lambda b, k, p: upload_export(b, k, p, env))
+    put(bucket, object_key, rdx)
+    return ExportRecord(
+        database=db_name,
+        bookmark=bookmark,
+        region=region,
+        bucket=bucket,
+        object_key=object_key,
+        sha256=sealed.sha256,
+        recipients=sealed.recipients,
+        stamp=sealed.stamp,
+        local_path=str(rdx),
+        uploaded=True,
+    )
 
 
 def main(argv: list[str]) -> int:
@@ -138,7 +320,7 @@ def main(argv: list[str]) -> int:
         return 1
 
     try:
-        auth = cf_auth.resolve(ACCOUNT_ID)
+        auth = cf_auth.resolve_scoped("backup-d1", ACCOUNT_ID)
     except cf_auth.CfAuthError as exc:
         log.error(str(exc))
         return 1

@@ -1,0 +1,60 @@
+---
+title: "Práca s repozitárom"
+description: "Prepojte port tunelom do prehliadača, spúšťajte príkazy v sandboxe a synchronizujte súbory medzi notebookom a repozitárom."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: sk
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Práca s repozitárom](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Práca s repozitárom
+
+Vaša aplikácia beží, no zatiaľ ste ju videli iba cez `docker ps`. Každodennú prácu pokrývajú tri príkazy: **tunnel** na zobrazenie aplikácie v prehliadači, **term** na spúšťanie príkazov v sandboxe a **sync** na presúvanie súborov medzi notebookom a repozitárom.
+
+## Denná trojica
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: otvorte aplikáciu v prehliadači.
+2. **Term**: spustite príkaz v sandboxe.
+3. **Sync**: presúvajte súbory dnu a von.
+
+## Tunnel: aplikácia v prehliadači
+
+Aplikácia beží na serveri, nie na vašom notebooku. Presmerujte port kontajnera cez SSH:
+
+<TutorialStep number={1} />
+
+Otvorte v prehliadači adresu, ktorú príkaz vypíše, napríklad `localhost:3000`. Vaša aplikácia je tam. Keď skončíte, stlačte `Ctrl+C`.
+
+## Term: príkazy v repozitári
+
+Keď potrebujete iba shell, VS Code vynechajte. Vstúpte do sandboxu repozitára a spustite čokoľvek voči jeho démonovi Docker:
+
+<TutorialStep number={2} />
+
+Vidíte iba kontajnery aplikácie `my-app`, rovnaký pohľad ako vo VS Code.
+
+## Sync: presun súborov medzi notebookom a repozitárom
+
+Ak si nie ste istí, najprv si pozrite náhľad. `--dry-run` ukáže, čo by sa zmenilo, bez toho, aby niečo skopíroval:
+
+<TutorialStep number={3} />
+
+Keď náhľad vyzerá správne, spustite nahratie naostro:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Tri príkazy pokryjú každodenný kolobeh.
+
+---
+
+Ďalej: [VS Code v prehliadači](/sk/docs/tutorial-vscode-browser).

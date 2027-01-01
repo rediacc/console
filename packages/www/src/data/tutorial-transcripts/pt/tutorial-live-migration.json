@@ -18,8 +18,8 @@
       "at": 8.337429,
       "text": "Um comando move tudo, ao vivo. A fase um transfere o grosso, dois gigabytes em cerca de meio minuto, enquanto a origem continua rodando. Depois a virada: ele faz o checkpoint dos processos em execução, carrega os últimos megabytes e imprime o tempo de inatividade ali mesmo. Cerca de vinte segundos, para uma migração de dois gigabytes.",
       "afterText": "Dois gigabytes movidos enquanto o app continuava rodando. A linha de inatividade mostra o que a migração realmente custou.",
-      "cardLabel": "Migrar ao Vivo",
-      "prose": "Migre com checkpoint: a fase um transfere os 2 GB principais enquanto a origem permanece online, depois uma breve virada faz o checkpoint dos processos em execução e carrega o delta final. A saída imprime cada fase e o tempo de inatividade real."
+      "cardLabel": "Migrar",
+      "prose": "A primeira cópia dos 2 GB é feita enquanto o app roda. Depois o app para, as alterações feitas desde então são transferidas e ele inicia na nova máquina. A saída imprime cada fase e o tempo desde a parada do app até os últimos dados chegarem."
     },
     {
       "id": "tutorial-live-migration-03",
@@ -37,7 +37,7 @@
       "text": "E a origem? O repositório ainda está listado, mas olhe a linha: não montado, sem Docker, zero containers. Nada roda aqui mais. A imagem fica para trás de propósito, como base para a próxima transferência delta.",
       "afterText": "Parado e desmontado. A imagem restante é uma base delta, não um app em execução.",
       "cardLabel": "Origem Parada",
-      "prose": "Na origem, o repositório está parado e desmontado: sem Docker, zero containers. A imagem é mantida como base para futuras transferências delta."
+      "prose": "Na origem, o repositório está parado e desmontado: sem Docker, zero containers. O que fica lá é a base para futuras transferências delta."
     },
     {
       "id": "tutorial-live-migration-05",
@@ -45,8 +45,8 @@
       "at": 111.315305,
       "text": "Agora o ponto principal. O contador mostra dezessete, dezoito, dezenove, ainda subindo. Ele retomou exatamente de onde o checkpoint o congelou, em vez de começar de novo no um. O processo nunca percebeu que mudou de máquina.",
       "afterText": "O contador continuou contando. A memória do processo fez a viagem.",
-      "cardLabel": "Contador Continuou",
-      "prose": "Os logs na nova máquina mostram o contador continuando de onde o checkpoint o congelou, sem resetar para um. A memória do processo fez a viagem."
+      "cardLabel": "Nova máquina",
+      "prose": "Na gravação o contador continua, porque essa versão também movia a memória. Agora a aplicação arranca a partir do seu disco: o contador volta a começar em um, e a base de dados tem todos os batimentos anteriores à migração."
     }
   ],
   "title": "Migração ao Vivo",
@@ -54,10 +54,10 @@
     "intro": "Migração ao Vivo",
     "how-it-moves": "Duas fases, downtime mínimo",
     "cast-step-0": "Passo 1: Gravar dados reais",
-    "cast-step-1": "Passo 2: Migrar ao vivo",
+    "cast-step-1": "Passo 2: Migrar o repositório",
     "cast-step-2": "Passo 3: Em execução na nova máquina",
     "cast-step-3": "Passo 4: Os dados fizeram a viagem",
-    "cast-step-4": "Passo 5: O contador continuou contando",
+    "cast-step-4": "Passo 5: A aplicação na nova máquina",
     "outro": "A seguir: Delta Transfer"
   },
   "narrations": [

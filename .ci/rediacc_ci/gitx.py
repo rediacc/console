@@ -55,9 +55,9 @@ TRAP 5: A PROBE THAT FAILED IS NOT AN ANSWER OF "NO".
 already returns tri-state and says so in its own words: "None is NOT False". This module generalises that: every probe that can be BLIND returns None for blind.
 
 ------------------------------------------------------------------------------
-TRAP 6: A HARDCODED SUBMODULE LIST GOES BLIND TO THE FIFTH SUBMODULE.
+TRAP 6: A HARDCODED SUBMODULE LIST GOES BLIND TO THE NEXT SUBMODULE.
 ------------------------------------------------------------------------------
-`.gitmodules` declares four (`private/renet`, `private/homebrew-tap`, `private/elite`, `private/account`) and three independent hardcoded copies exist -- `check-submodule-branches.sh:418` and `:457`, `.ci/scripts/ci/scope-map.cjs:123`, `.ci/scripts/ci/greenlight.cjs:270` -- plus a repo-name list at `linked_sub_prs.SUB_REPOS`. They all AGREE today; two of the files
+`.gitmodules` declares five (`private/renet`, `private/homebrew-tap`, `private/elite`, `private/account`, `private/ai-lab`) and three independent hardcoded copies exist -- `submodule_branches.SUBMODULE_REPOS` and `SUBMODULE_ORDER` (the port of the retired `check-submodule-branches.sh`), `VM_E2E_SUBMODULES` in `.ci/scripts/ci/greenlight.cjs` and the path-to-module map in `.ci/scripts/ci/scope-map.cjs`. They all AGREE today, and `test_gitx.py` fails the day one of them stops mentioning a declared path; two of the files
 already document that as a live defect rather than a state of grace (`wl_git.py:115-119`: "READ, NEVER HARDCODE"; `linked_sub_prs.py`: "A submodule missing here is invisible to this scan"). `submodules()` reads `.gitmodules`, and `test_gitx.py` asserts the hardcoded lists still match it, so the day one of them drifts is the day something says so.
 
 AND ITS BLIND SPOT, stated because reading `.gitmodules` does not remove it: `private/growth` and `private/generative` are independent git repositories under `private/` that are gitignored and are NOT submodules, so no enumeration of any kind sees them. `.claude/hooks/stop/wl_git.py:149` `sibling_repos()` exists for that, and `sibling_repos()` here is its counterpart.
@@ -73,6 +73,7 @@ nobody is watching, and the symptom is a CI job that hangs to its own cap having
 import os
 import pathlib
 import re
+from collections.abc import Iterable
 
 from rediacc_ci import proc
 
@@ -209,7 +210,7 @@ def status_entries(root: os.PathLike[str] | str | None = None) -> list[tuple[str
 
     None, NOT [], when git failed. An empty list means "clean"; a failed probe means "I do not know", and collapsing the two is TRAP 5 in the dirt-check's clothing.
     """
-    result = git(["status", "--porcelain=v1", "-z"], root=root)
+    result = git(["--no-optional-locks", "status", "--porcelain=v1", "-z"], root=root)
     if not result.ok:
         return None
     fields = result.stdout.split("\0")
@@ -256,7 +257,7 @@ def has_staged_changes(root: os.PathLike[str] | str | None = None) -> bool | Non
 
     Separate from `is_dirty` because they are genuinely different questions, and because the retired `scripts/dev/worktree.sh` needed both at all four of its sites (its port, `rediacc_ci.dev.worktree`, asks `git status --porcelain` instead).
     """
-    result = git(["diff", "--cached", "--quiet"], root=root)
+    result = git(["--no-optional-locks", "diff", "--cached", "--quiet"], root=root)
     if result.returncode in (0, 1):
         return result.returncode == 1
     return None
@@ -267,7 +268,7 @@ def has_unstaged_changes(root: os.PathLike[str] | str | None = None) -> bool | N
 
     This is the one that surprises people. A tree whose every change is staged answers False here and True from `is_dirty`, and both are correct.
     """
-    result = git(["diff", "--quiet"], root=root)
+    result = git(["--no-optional-locks", "diff", "--quiet"], root=root)
     if result.returncode in (0, 1):
         return result.returncode == 1
     return None
@@ -320,6 +321,7 @@ def ls_files(
     untracked: bool = False,
     existing: bool = False,
     recurse_submodules: bool = False,
+    untracked_excludes: Iterable[str] = (),
 ) -> list[str]:
     """Repo-relative paths from `git ls-files`. TRAPS 1 and 2.
 
@@ -333,6 +335,8 @@ def ls_files(
 
     `recurse_submodules` cannot be combined with `untracked`: git itself rejects `--others` with `--recurse-submodules`, and the error it gives names neither option clearly, so it is refused here with a sentence instead.
 
+    `untracked_excludes` adds one `--exclude=<pattern>` per entry, which git applies to the untracked half only; `rediacc_ci.record_dirs.UNTRACKED_EXCLUDES` keeps the `--others` walk out of agent/.
+
     RETURNS A SORTED, DEDUPLICATED LIST. `--cached` and `--others` are one invocation so nothing is double-listed, but a pathspec set can still overlap, and a caller comparing two enumerations wants a stable order rather than git's.
     """
     if recurse_submodules and untracked:
@@ -343,6 +347,7 @@ def ls_files(
     args = ["ls-files", "-z"]
     if untracked:
         args += ["--cached", "--others", "--exclude-standard"]
+        args += ["--exclude=" + pattern for pattern in untracked_excludes]
     if recurse_submodules:
         args.append("--recurse-submodules")
     if pathspecs:
@@ -469,6 +474,42 @@ def submodules(root: os.PathLike[str] | str | None = None) -> list[Submodule]:
         return parse_gitmodules(path.read_text(encoding="utf-8"))
     except OSError:
         return []
+
+
+# The submodules CI checks out only in an allow-list of jobs (`workflow_submodule_deps.RESTRICTED`, PLAN-sma-foundation SF3); every other job skips them. A gate whose corpus is "what CI's checkout holds" must leave them out locally too, or its local verdict reads a suite its CI job never sees and its traced inputs name the restricted path. `workflow_submodule_deps` refuses a RESTRICTED key missing here, and `.ci/scripts/quality/lint-rule-liveness.mjs` carries the same list, pinned by test_gitx.
+RESTRICTED_SUBMODULES: tuple[str, ...] = ("private/ai-lab",)
+
+
+def tracked_cached(
+    root: os.PathLike[str] | str,
+    *,
+    skip_submodules: Iterable[str] = RESTRICTED_SUBMODULES,
+) -> list[str] | None:
+    """`git ls-files --cached --recurse-submodules` minus the submodules in `skip_submodules`, sorted. None when git cannot list the superproject.
+
+    WHY NOT `--recurse-submodules` WITH AN EXCLUDE PATHSPEC. git opens EVERY submodule's index under `--recurse-submodules`, whatever the pathspec names (git 2.53, under strace; scripts/lib/tracked-glob.ts records the same measurement), so a skipped submodule is still read. The superproject is listed name-only with its modes instead, and each gitlink outside `skip_submodules` is listed in its own repository. A gitlink that is not checked out lists nothing, as under `--recurse-submodules`.
+    """
+    base = pathlib.Path(str(root))
+    result = git(["ls-files", "-z", "--cached", "--format=%(objectmode) %(path)"], root=base)
+    if not result.ok:
+        return None
+    skip = {p.rstrip("/") for p in skip_submodules}
+    out: set[str] = set()
+    for entry in result.stdout.split("\0"):
+        if not entry:
+            continue
+        mode, _, path = entry.partition(" ")
+        if mode != "160000":
+            out.add(path)
+            continue
+        if path in skip or not (base / path / ".git").exists():
+            continue
+        # One level, with no `--recurse-submodules`: no submodule here nests another, and the flag alone makes path-trace.ts count every gitlink, the skipped ones included, as read.
+        sub = git(["ls-files", "-z", "--cached"], root=base / path)
+        if not sub.ok:
+            return None
+        out.update(path + "/" + p for p in sub.stdout.split("\0") if p)
+    return sorted(out)
 
 
 def sibling_repos(root: os.PathLike[str] | str | None = None) -> list[str]:

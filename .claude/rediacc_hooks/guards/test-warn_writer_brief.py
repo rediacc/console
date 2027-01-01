@@ -3,7 +3,7 @@
 
 WHY THIS FILE IS LOAD-BEARING. The guard declares `OWN_SUITE = True` (it was never bash), so it has no golden and `test_guards_differential.py` REQUIRES a `test-<stem>.py` beside it.
 
-CONTROLS FIRST, each the half that must stay SILENT: not a spawn, a read-only type, `Owns: none`, no Owns line, an Owns on a file no review touched, a universal `**`, two fixed findings, a broken payload, and an Owns of `packages/www/src/**` for the gen-docs half. Then the firing half: three fixed findings on the Owns earn one review line, and an Owns on `.ci/config/env-manifest.json` earns the gen-docs line.
+CONTROLS FIRST. Silent: not a spawn, a read-only type, `Owns: none`, no Owns line, a malformed one, a broken payload. Carrying only the allowed-forms line (every writer spawn with a declared Owns gets it): an Owns on a file no review touched, a universal `**`, two fixed findings, and an Owns of www translated docs, components and pages for the gen-docs half. Then the firing half: three fixed findings on the Owns earn one review line, and an Owns on `.ci/config/env-manifest.json` earns the gen-docs line, which says the landing regenerates and orders no lease commit of generated output.
 
 EVERY CASE ASSERTS rc 0 (the guard never refuses), stdout empty or exactly ONE JSON document, and under 3 s. The whole pre-agent chain is run once on a firing spawn, because the chain's stdout is the concatenation of every guard's and a second stdout speaker would break the document. Both delivery encodings are rendered and checked, the `updatedInput` one end to end with the constant flipped in process.
 
@@ -22,6 +22,10 @@ import sys
 import tempfile
 import time
 import types
+
+import _hookpath
+
+from rediacc_hooks.guards import _harness
 
 HERE = pathlib.Path(__file__).resolve().parent
 HOOKS = HERE.parent
@@ -48,6 +52,21 @@ FIXED = "fixed %s | abcdef01 %s" % ("f" * 40, AT)
 DOC = "The docstring says the guard refuses, but it returns ALLOW on that path."
 REVIEW_NEEDLE = "'doc-contradicts-code'"
 GEN_NEEDLE = "gen-docs.ts --write"
+# The 1103 gap: the gen-docs line once ordered the lease to regenerate and commit generated output, which the landing does.
+LEASE_COMMIT_NEEDLE = "in the lease and commit"
+LANDING_NEEDLE = "the lease commits no generated output"
+# Hole 6: the allowed forms of the four most-refused shell commands, one line on every writer spawn with Owns. The needles avoid the refused phrase itself, since the pre-bash guard against it refuses running a changed script by path that spells it.
+ALLOWED_NEEDLES = (
+    "A second tree is a lease",
+    "configured author identity",
+    "commit on the detached HEAD",
+    "No clone of this origin",
+)
+# The docs locales beside English; check-locale-sources reports a hard-coded locale list, so this is derived from the single source.
+_SITE_LOCALES = json.loads((HERE.parents[2] / "packages/locales/site-locales.json").read_text())
+WWW_TRANSLATED_LOCALES = [
+    c for c in _SITE_LOCALES["siteLocales"] if c != _SITE_LOCALES["defaultLocale"]
+]
 NOT_RUN = "did not run"
 
 
@@ -83,7 +102,7 @@ def drive(payload, root, argv=(STEM,), extra_env=None):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
     env.update(extra_env or {})
     started = time.monotonic()
-    proc = subprocess.run(
+    proc = _harness.run(
         [sys.executable, DISPATCH, *argv],
         input=payload if isinstance(payload, str) else json.dumps(payload),
         capture_output=True,
@@ -182,7 +201,7 @@ def encodings():
     tool_input = {
         "subagent_type": "general-purpose",
         "prompt": "do it\nOwns: a/**",
-        "isolation": "worktree",
+        "isolation": "remote",
     }
     spec = json.loads(
         module.render(["L1", "L2"], "general-purpose", tool_input, module.ADDITIONAL_CONTEXT)
@@ -216,6 +235,16 @@ def encodings():
         "encoding updatedInput: the lead is still told what was appended",
         "appended 2 line(s)" in spec.get("additionalContext", ""),
         spec,
+    )
+    check(
+        "1103: the gen-docs line orders no regenerate-and-commit in the lease",
+        LEASE_COMMIT_NEEDLE not in module.GEN_DOCS_LINE and LANDING_NEEDLE in module.GEN_DOCS_LINE,
+        module.GEN_DOCS_LINE,
+    )
+    check(
+        "hole 6: the allowed-forms line names each of the four refused commands' allowed form",
+        all(n in getattr(module, "ALLOWED_FORMS_LINE", "") for n in ALLOWED_NEEDLES),
+        getattr(module, "ALLOWED_FORMS_LINE", "(absent)"),
     )
     check(
         "the shipped switch is additionalContext until E0 settles",
@@ -279,8 +308,8 @@ def planted_defect(module, hot):
     _, real_out, _ = real.result(real_rc)
     _, out, _ = event.result(rc)
     check(
-        "planted DEFECT: the same firing spawn goes silent (and the real guard, in process, speaks)",
-        rc == 0 and out == "" and REVIEW_NEEDLE in real_out,
+        "planted DEFECT: the same firing spawn loses its review line (and the real guard, in process, carries it)",
+        rc == 0 and REVIEW_NEEDLE not in out and REVIEW_NEEDLE in real_out,
         (rc, out[:200], real_out[:200]),
     )
 
@@ -336,6 +365,19 @@ def _run_fake(module, stub, deadline, fake):
             os.environ["CLAUDE_PROJECT_DIR"] = saved[3]
 
 
+def _only_allowed_forms(out):
+    """True when `out` is one document whose one line is the allowed-forms line: no review and no gen-docs line."""
+    context = ((one_document(out) or {}).get("hookSpecificOutput") or {}).get(
+        "additionalContext"
+    ) or ""
+    return (
+        all(n in context for n in ALLOWED_NEEDLES)
+        and "writer-brief: 1 line(s)" in context
+        and GEN_NEEDLE not in context
+        and REVIEW_NEEDLE not in context
+    )
+
+
 def deadline_cases(base):
     """The guard's own 2.5 s deadline, which the in-process cases deliberately do not exercise."""
     module = guards.load(STEM)
@@ -345,6 +387,8 @@ def deadline_cases(base):
     (stub / "scripts" / "gen").mkdir(parents=True)
     (stub / ".git").mkdir()
     (stub / module.GEN_DOCS_REL).write_text("setTimeout(() => {}, 30000);\n", encoding="utf-8")
+    # The guard loads tsx from its checkout, so the stub borrows this one's node_modules.
+    os.symlink(module.REPO / "node_modules", stub / "node_modules")
     # A real node child that never answers, under the real constant: the guard must stay in budget and say so.
     hookio = importlib.import_module("rediacc_hooks.hookio")
     saved = (module.REPO, module._tracked, os.environ.get("CLAUDE_PROJECT_DIR"))
@@ -362,8 +406,12 @@ def deadline_cases(base):
             os.environ["CLAUDE_PROJECT_DIR"] = saved[2]
     took = time.monotonic() - started
     check(
-        "real deadline: a gen-docs child that never answers is cut at 2.5 s, rc 0, silent, one note",
-        rc == 0 and out == "" and NOT_RUN in err and TIMED_OUT in err and took < BUDGET_S + 1.0,
+        "real deadline: a gen-docs child that never answers is cut at 2.5 s, rc 0, no gen-docs line, one note",
+        rc == 0
+        and _only_allowed_forms(out)
+        and NOT_RUN in err
+        and TIMED_OUT in err
+        and took < BUDGET_S + 1.0,
         (rc, out[:100], err[:200], took),
     )
 
@@ -387,8 +435,8 @@ def deadline_cases(base):
     )
     rc, out, err = _run_fake(module, stub, 60.0, _Fake(_Clock()))
     check(
-        "budget control: a roomy budget asks gen-docs and stays silent on an empty verdict",
-        rc == 0 and out == "" and NOT_RUN not in err,
+        "budget control: a roomy budget asks gen-docs and adds no gen-docs line on an empty verdict",
+        rc == 0 and _only_allowed_forms(out) and NOT_RUN not in err,
         (rc, out[:100], err[:200]),
     )
 
@@ -410,23 +458,42 @@ def main():
         case("control: no Owns line", spawn("fix the docstring in a/x.py", root=hot), hot, [])
         case("control: a malformed Owns line", spawn("x\nOwns: some prose here", root=hot), hot, [])
         case(
-            "control: an Owns on an untouched file",
+            "control: an Owns on an untouched file carries only the allowed forms",
             spawn("x\nOwns: b/untouched.py", root=hot),
             hot,
-            [],
+            list(ALLOWED_NEEDLES),
+            refuse_needles=(REVIEW_NEEDLE, GEN_NEEDLE, NOT_RUN),
         )
-        case("control: a universal Owns", spawn("x\nOwns: **", root=hot), hot, [])
         case(
-            "control: two fixed findings stay silent",
+            "control: a universal Owns carries only the allowed forms",
+            spawn("x\nOwns: **", root=hot),
+            hot,
+            list(ALLOWED_NEEDLES),
+            refuse_needles=(REVIEW_NEEDLE, GEN_NEEDLE),
+        )
+        case(
+            "control: two fixed findings earn no review line",
             spawn("x\nOwns: a/**", root=lukewarm),
             lukewarm,
-            [],
+            list(ALLOWED_NEEDLES),
+            refuse_needles=(REVIEW_NEEDLE,),
+        )
+        # Not packages/www/src/components/scenario-replay/** either: render.ts names .ci/config/scenario-replay-not-shown.json in its doc comment, so json-inventory reads it as an input (a named, exempt namer in gen-docs.ts, but a real --could-affect hit). # Not packages/www/src/** as a whole: the English MCP page (content/docs/en/ai-agents-mcp.md) carries a generated region, so that Owns rightly fires. The 12 other locales plus components and pages are ~1,150 paths with no gen-docs input or target, still large enough for the pipe case.
+        www_no_target = ", ".join(
+            ["packages/www/src/content/docs/%s/**" % lang for lang in WWW_TRANSLATED_LOCALES]
+            + [
+                "packages/www/src/components/*.tsx",
+                "packages/www/src/components/*.astro",
+                "packages/www/src/components/docs/**",
+                "packages/www/src/components/icons/**",
+                "packages/www/src/pages/**",
+            ]
         )
         case(
-            "control (A3): Owns packages/www/src/** names no gen-docs step",
-            spawn("x\nOwns: packages/www/src/**", root=empty),
+            "control (A3): Owns of www translated docs, components and pages names no gen-docs step",
+            spawn("x\nOwns: %s" % www_no_target, root=empty),
             empty,
-            [],
+            list(ALLOWED_NEEDLES),
             refuse_needles=(GEN_NEEDLE, NOT_RUN),
             inproc=True,
         )
@@ -436,15 +503,15 @@ def main():
             "fires: three fixed doc findings on a/x.py earn the review line",
             spawn("x\nOwns: a/**", root=hot),
             hot,
-            [REVIEW_NEEDLE, "a/x.py", "paste them into the brief"],
+            [REVIEW_NEEDLE, "a/x.py", "paste them into the brief", *ALLOWED_NEEDLES],
             refuse_needles=(GEN_NEEDLE, NOT_RUN),
         )
         case(
             "fires (A3): Owns .ci/config/env-manifest.json earns the gen-docs line",
             spawn("x\nOwns: .ci/config/env-manifest.json", root=empty),
             empty,
-            [GEN_NEEDLE, "env-manifest"],
-            refuse_needles=(REVIEW_NEEDLE, NOT_RUN),
+            [GEN_NEEDLE, "env-manifest", LANDING_NEEDLE, *ALLOWED_NEEDLES],
+            refuse_needles=(REVIEW_NEEDLE, NOT_RUN, LEASE_COMMIT_NEEDLE),
             inproc=True,
         )
         case(
@@ -463,7 +530,11 @@ def main():
         tmp.mkdir()
         case(
             "the pre-agent chain's stdout is one JSON document on a firing spawn",
-            spawn("x\nOwns: a/**", root=hot),
+            # A whole brief, so block_writer_brief (ORDER 3) admits it and this guard speaks.
+            spawn(
+                "x\nOwns: a/**\nAccept: `true`\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture spawn of this suite",
+                root=hot,
+            ),
             hot,
             [REVIEW_NEEDLE],
             argv=("--chain", "pre-agent"),

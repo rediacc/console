@@ -13,6 +13,7 @@ import { currentRequestContext } from '../core/request-context.js';
  * which a laptop's `rdc` and the local daemon never have. An executor never replaces a machine's
  * renet: its binary is whatever its image was built with, and the image outlives the machine's upgrades
  * (2026-11-04: a six-day-old bench image replaced hostinger's renet during a proxied `repo up`).
+ * The first renet of a new machine is no replacement: {@link mayInstallFirst}.
  */
 export function inExecutor(): boolean {
   return currentRequestContext() !== undefined;
@@ -60,6 +61,18 @@ export function renetMayUpload(
 ): boolean {
   const held = provisionHeld() && explicitSetup !== true;
   return access !== 'read-only' && !inExecutor() && !held;
+}
+
+/**
+ * True when a served request may put the first renet on a machine that has none: an explicit setup only
+ * (`rdc machine setup`). Whether the machine has one is decided on the machine, right before the upload
+ * (`firstInstallOnly` of the provisioner), where a probe that cannot run stops the install.
+ */
+export function mayInstallFirst(
+  access: 'read-only' | 'provision',
+  explicitSetup?: boolean
+): boolean {
+  return access === 'provision' && explicitSetup === true && inExecutor();
 }
 
 /**

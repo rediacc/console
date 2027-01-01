@@ -1,0 +1,76 @@
+---
+title: "Branching: Commit & Rollback"
+description: "Bekukan keadaan repositori menjadi commit yang tidak dapat diubah, beri nama dengan branch, dan checkout commit mana pun kembali sebagai fork yang dapat ditulisi."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: id
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Branching, commit, dan rollback](/assets/tutorials/tutorial-branching.cast)
+
+# Branching: Commit & Rollback
+
+Kelola versi repositori Anda seperti kode. **Commit** membekukan fork menjadi image yang tidak dapat diubah; **branch** memberinya nama; **checkout** mengubah commit mana pun menjadi fork baru yang dapat ditulisi. Dalam tutorial ini kita membuat commit atas keadaan yang diketahui baik, menghapus sebuah tabel PostgreSQL sungguhan, dan mendapatkan kembali setiap baris dalam hitungan detik.
+
+## Modelnya
+
+![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commit tidak pernah berubah: bahkan dipasang pun ditolak. Fork tidak perlu menunggu: checkout nyaris instan, karena fork baru berbagi data yang tidak berubah dengan sumbernya. Penjelasan lengkap modelnya ada di [panduan branching](/id/docs/repo-branching).
+
+## Membuat titik simpan
+
+Sebuah file penanda membuat versinya terlihat, dan database sungguhan membuat rollback-nya bermakna: tabel `customers` berisi tiga baris.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commit menangkap semuanya: file *dan* direktori data PostgreSQL. Branch `stable` kini menamai keadaan beku tersebut.
+
+## Lanjutkan bekerja
+
+<TutorialStep number={5} />
+
+## Bencana
+
+Sebuah perubahan berisiko menghapus tabel. Lalu kueri memastikan kerusakannya nyata.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Tiga baris, hilang. Di dunia nyata, inilah saat jantung Anda serasa berhenti; di sini, ini persiapan untuk bagian serunya.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Riwayat mencatat apa yang sebenarnya terjadi, termasuk keadaan rusak: `v2 risky change` di atas, `v1 baseline` di bawahnya.
+
+## Rollback dalam hitungan detik
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Fork hasil rollback membaca `v1`, dan tabel `customers` kembali dengan ketiga barisnya. Rollback memulihkan database, bukan hanya file. Tidak ada yang ditimpa: fork kerja masih berisi versi dua, dan video membuka keduanya di VS Code untuk membuktikannya.
+
+---
+
+Berikutnya: [Migrasi Langsung](/id/docs/tutorial-live-migration).

@@ -6,12 +6,13 @@ import type { Language } from './types';
 /**
  * Translations for islands that hydrate on ONE route: `src/i18n/client-route/<locale>.json`.
  *
- * Three components qualify today, and between them they wanted 58,578 bytes across the
+ * Four components qualify today, and between them they wanted 58,578 bytes across the
  * thirteen locales:
  *
  *   InstallMethods            /[lang]/install     pages.install, hero.install.tabs
  *   DownloadsList             /[lang]/downloads   pages.downloads, and the shared platform filter label
  *   PartnerApplicationForm    /[lang]/partners    pages.partners.form
+ *   ContractNoticeForm        /[lang]/cancel-contract and /withdraw-contract    pages.contractNotice
  *
  * This module exists so those bytes ride the chunks of the components that import it,
  * instead of the vendor chunk BaseLayout loads on all 1,814 pages. Nothing that runs on

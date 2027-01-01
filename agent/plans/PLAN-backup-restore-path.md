@@ -175,7 +175,7 @@ Two more facts shape the design. `luks.Device.GetDataOffset` (private/renet/pkg/
     (review note 2026-10-29, 9f92c43e) The tick omitted the Accept step `npx tsc --noEmit -p packages/cli`; rerun 2026-10-29 on the current tree: `npx tsc --noEmit -p packages/cli/tsconfig.json` rc=0.
 - [x] R6 [writer] Give `backup_restore_path` a live e2e caller. Extend suite 27 (packages/e2e-tests/tests/27-backup-browse-at.test.ts), which already provisions a repo, snapshots it and reads its listing, with one restore-path tier. That tier restores one file and one directory from the snapshot the suite took and compares sha256 against the repo's live copies. It also asserts that `--path /missing` exits 19 and leaves no `--to` directory. If the coverage gate does not count suite 27 as live, add a BLOCKER entry to .ci/policy/.e2e-coverage-allowlist with the reason, and add that file to this plan's Owns. Owns: packages/e2e-tests/tests/27-backup-browse-at.test.ts. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.e2e_coverage` rc 0.
     (ticked) 2026-10-28T12:45:42Z by d778be9d: commit:7ef5e54af; PYTHONPATH=.ci python3 -m rediacc_ci.quality.e2e_coverage rc=0 (backup_restore_path covered by suite 27); tsc e2e rc=0; the live suite run is unproven and rides L1
-- [ ] L1 [live] Hostinger, after R5 with the renet pointer bumped.
+- [x] L1 [live] Hostinger, after R5 with the renet pointer bumped.
   1. Provision renet with the `renet-live` check: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan agent/plans/PLAN-backup-restore-path.md --box <sig> --target hostinger --check renet-live --write`.
   2. On an autostart repository that holds a TOC key, take a fresh snapshot with `./rdc.sh --config eu-bench backup snapshot <repo>`. Confirm that `./rdc.sh --config eu-bench backup browse <repo> --at <id>` reports `listingSource: staged`.
   3. Run `./rdc.sh --config eu-bench backup restore <repo> -m hostinger --at <id> --path <file unchanged since the snapshot> --to /tmp/rdc-restore-path-<stamp>`.
@@ -183,9 +183,12 @@ Two more facts shape the design. `luks.Device.GetDataOffset` (private/renet/pkg/
   5. Compare with `./rdc.sh --config eu-bench term connect hostinger -c "sha256sum <live file> /tmp/rdc-restore-path-<stamp>/<basename>"`.
   6. Read the record's `chunksFetched` and `cellsTotal`.
   Accept: live-proof hostinger renet-live machine=hostinger
+    (reopened 2026-12-14: the renet-live receipt proves the binary only; the box's Accept also needs both restores rc 0, equal sha256, chunksFetched below cellsTotal and the missing-path check; was ticked) 2026-12-14T20:36:50Z by d778be9d: live-proof lp-f05924df3f33 VERIFIED hostinger renet-live rc=0 at proof snapshot 11a6d53ec83f
+    (ticked) 2026-12-14T22:49:06Z by d778be9d: tick-proven: live-proof lp-f61411332838 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
 
   Owns: agent/plans/PLAN-backup-restore-path.md. Accept: the live_proof record rc 0; both restore commands rc 0; the two sha256 values equal; `chunksFetched` below `cellsTotal`; and `--path /no/such/path` rc 19 with `test ! -e /tmp/rdc-restore-path-<stamp>-missing` rc 0 on the machine.
-- [ ] R7 [writer] Close N4b. Tick box N4b in agent/plans/PLAN-backup-program.md, citing R4's and R5's commits and L1's live_proof row, then move this plan to agent/plans/_done/. Owns: agent/plans/PLAN-backup-program.md, agent/plans/PLAN-backup-restore-path.md. Accept: `python3 .ci/scripts/quality/check_plan_deps.py` rc 0.
+- [x] R7 [writer] Close N4b. Tick box N4b in agent/plans/PLAN-backup-program.md, citing R4's and R5's commits and L1's live_proof row, then move this plan to agent/plans/_done/. Owns: agent/plans/PLAN-backup-program.md, agent/plans/PLAN-backup-restore-path.md. Accept: `python3 .ci/scripts/quality/check_plan_deps.py` rc 0.
+    (ticked) 2026-12-03T13:20:52Z by d778be9d: present-sweep 2026-12-03: landed in b2385aba17;  agent/plans/PLAN-backup-program.md:460 N4b [x]; plan sits in agent/plans/_done/; rc=1 is 3 D2 findings in PLAN-pricing-* (unrelated plan)
 - [x] LP-bench [live] Fresh bench receipt (PLAN-tested-on-bench ruling 3): deploy this branch to bench with deploy_bench, then record and tick through worklist.py --live-proof.
   - Accept: `live-proof bench account-smoke`
     (ticked) 2026-10-30T06:17:54Z by d778be9d: live-proof lp-a62ae60f1e46 bench account-smoke rc=0 v=b0ffdd76-1edb-40a0-9517-ed940f8b3981

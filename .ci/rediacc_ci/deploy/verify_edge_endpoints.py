@@ -39,6 +39,7 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
 from rediacc_ci.core import common
+from rediacc_ci.deploy import account_api_smoke
 from rediacc_ci.well_known import RELEASES_ORIGIN, SITE_ORIGIN
 from rediacc_ci.well_known import RELEASES_ORIGIN as WK_RELEASES_ORIGIN
 
@@ -284,9 +285,9 @@ def main(argv: list[str]) -> int:
 
     # -- Footer version ----------------------------------------------------
     # `sed 's/<!--[^>]*-->//g'` then `grep -qE "footer-version[^<]*>v${VERSION}<"`.
-    # VERSION IS INTERPOLATED RAW INTO AN ERE, exactly as the twin does it, so a version containing a `.` matches any character. Escaping it here would be a behaviour change, not a fix.
+    # The version is a literal: a branch-release version such as `4.0.1+1121-1.d1b604d8` carries a `+` that an unescaped pattern reads as a quantifier, so the footer never matched. The comment stripper above already removes the `<!-- -->` marker between `v` and the version.
     comment = re.compile(r"<!--[^>]*-->")
-    footer_re = re.compile("footer-version[^<]*>v%s<" % version)
+    footer_re = re.compile("footer-version[^<]*>v%s<" % re.escape(version))
     footer_diag = re.compile("footer-version[^<]*>[^<]*<[^>]*>[^<]*<")
 
     if workers_only != "true":
@@ -398,6 +399,15 @@ def _region_domains() -> list[str]:
     return [line.strip(" \t") for line in out.split("\n")[:-1]]
 
 
+def api_smoke_failures(domain: str) -> list[str]:
+    """D-smoke (`account_api_smoke`) on one region's host: one line per red route, none when green.
+
+    The server-info probe above answers 200 on a Worker whose every API route answers 500 (the 2026-11-28 incident), so each region also takes the routes behind the per-request middleware. Silent when green, so a healthy run prints what it always printed. The fetch is looked up at call time, which is the seam the tests use.
+    """
+    outcomes = account_api_smoke.run("https://%s" % domain, fetch=account_api_smoke.http_fetch)
+    return account_api_smoke.failures(outcomes)
+
+
 def _region_health() -> int:
     failed = False
     for domain in _region_domains():
@@ -411,6 +421,12 @@ def _region_health() -> int:
             print("::error::%s health check failed (HTTP %s)" % (domain, http_code), flush=True)
             failed = True
             continue
+        smoke_red = api_smoke_failures(domain)
+        if smoke_red:
+            for line in smoke_red:
+                print("::error::%s API smoke: %s" % (domain, line), flush=True)
+            failed = True
+            # No `continue`: a red API smoke must not hide a header finding of the same region.
         header_lines = lines(headers(info_url))
         if any(HSTS.search(line) for line in header_lines):
             if not any(NOSNIFF.search(line) for line in header_lines):

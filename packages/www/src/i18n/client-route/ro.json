@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Reziliați contracte aici",
+        "intro": "Aici puteți rezilia un plan plătit fără să vă conectați. Planul continuă apoi până la sfârșitul perioadei pe care ați plătit-o deja. Primiți imediat un e-mail cu data și ora.",
+        "button": "Reziliați acum",
+        "declaration": "Reziliez contractul numit mai jos.",
+        "doneTitle": "Rezilierea dumneavoastră a ajuns la noi",
+        "otherAsk": "Ați comandat ca persoană fizică în ultimele 14 zile?"
+      },
+      "withdraw": {
+        "title": "Retrageți-vă din contract",
+        "intro": "Dacă ați comandat ca persoană fizică, vă puteți retrage în termen de 14 zile, fără a preciza motivele. Dacă ultima zi cade într-un weekend sau într-o zi de sărbătoare legală, contează următoarea zi lucrătoare. Primiți imediat un e-mail cu data și ora.",
+        "button": "Confirmați retragerea",
+        "declaration": "Mă retrag din contractul numit mai jos.",
+        "doneTitle": "Retragerea dumneavoastră a ajuns la noi",
+        "otherAsk": "Doriți să reziliați un plan care este în derulare de mai mult timp?"
+      },
+      "fields": {
+        "name": "Nume",
+        "accountEmail": "Adresa de e-mail a contului dumneavoastră",
+        "contractRef": "Număr de factură sau de contract (opțional)",
+        "cause": "Tipul rezilierii",
+        "reason": "Motiv",
+        "when": "Încetarea contractului",
+        "day": "Ziua",
+        "receiptEmail": "O altă adresă de e-mail pentru confirmare (opțional)"
+      },
+      "hints": {
+        "accountEmail": "Cu ea găsim contractul dumneavoastră.",
+        "contractRef": "Se află pe factura dumneavoastră. Găsim contractul și fără el.",
+        "receiptEmail": "Altfel, confirmarea ajunge la adresa contului dumneavoastră."
+      },
+      "cause": {
+        "ordinary": "Reziliere ordinară",
+        "forCause": "Reziliere dintr-un motiv grav"
+      },
+      "when": {
+        "earliest": "Cât mai curând posibil",
+        "day": "Într-o anumită zi"
+      },
+      "sending": "Se trimite...",
+      "errors": {
+        "required": "Vă rugăm să introduceți numele dumneavoastră și adresa de e-mail a contului.",
+        "day": "Vă rugăm să alegeți ziua.",
+        "failed": "Mesajul nu a ajuns. Vă rugăm să încercați din nou sau să ne trimiteți un e-mail."
+      },
+      "done": {
+        "mail": "V-am trimis o confirmare prin e-mail. O puteți salva și aici.",
+        "noMail": "Am primit mesajul, dar e-mailul nu a fost încă trimis. Vă rugăm să salvați confirmarea aici.",
+        "save": "Salvare confirmare",
+        "received": "Primit",
+        "reference": "Referință",
+        "next": "Proprietarul contului primește și el un e-mail cu un buton care pune imediat în aplicare declarația. Dacă butonul nu este folosit, unul dintre noi face acest lucru. În ambele cazuri, declarația dumneavoastră produce efecte de la momentul indicat mai sus."
+      },
+      "byMail": "Ne puteți și scrie:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Descărcați Rediacc CLI pentru toate platformele | Rediacc",
+        "description": "Descărcați Rediacc CLI pentru Windows, macOS și Linux.",
+        "keywords": "descărcare Rediacc, CLI, linie de comandă, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Descărcați Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Lansat"
+      },
+      "sections": {
+        "cli": "Interfață în linie de comandă (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64 de biți)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Descărcare"
+      },
+      "cli": {
+        "description": "Un instrument mic și rapid pe care îl rulați într-o fereastră de terminal. Bun pentru serverele administrate fără ecran sau pentru rularea aceleiași comenzi pe mai multe sisteme deodată. Vă conectați la servere, rulați comenzi, trimiteți actualizări. Fără browser."
+      },
+      "noReleases": "Nu există versiuni disponibile momentan. Reveniți mai târziu.",
+      "autoUpdate": {
+        "title": "Informații despre actualizarea automată",
+        "description": "Rediacc CLI se actualizează singur. Caută versiuni noi și le instalează pentru dumneavoastră, așa că rulați mereu ultima versiune."
+      },
+      "installation": {
+        "title": "Instrucțiuni de instalare",
+        "cli": "CLI: Descărcați fișierul pentru sistemul dumneavoastră. Pe Linux/macOS, deschideți un terminal și rulați 'chmod +x filename' ca să îl faceți executabil. Apoi mutați-l în /usr/local/bin."
+      },
+      "closedPlaces": "Acest software conține criptare. Legislația Uniunii Europene interzice furnizarea lui către Rusia, Belarus și Coreea de Nord, precum și utilizarea lui în aceste țări. Acolo nu se emit licențe.",
+      "requirements": {
+        "title": "Cerințe de sistem",
+        "windows": "Windows 10 sau mai nou (64 de biți)",
+        "macos": "macOS 11 (Big Sur) sau mai nou",
+        "linux": "Distribuție Linux modernă cu glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Versiuni de test nesemnate",
+        "description": "Versiuni de test ale aplicației mobile Rediacc, compilate din cea mai recentă ramură main. Nu sunt semnate și nu se află încă în App Store sau Google Play, așa că verificați suma de control SHA-256 înainte de instalare.",
+        "checksum": "Sumă de control SHA-256",
+        "pending": "Încă nepublicată",
+        "androidApk": {
+          "name": "APK de depanare Android",
+          "note": "Se instalează direct pe un telefon sau emulator Android."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (nesemnat)",
+          "note": "Formatul acceptat de Google Play. Pentru testare, folosiți-l cu bundletool."
+        },
+        "iosSimulator": {
+          "name": "Versiune pentru iOS Simulator",
+          "note": "Un fișier .app arhivat zip pentru Simulator din Xcode. Nu rulează pe iPhone."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Instalați Rediacc CLI: Ghid de configurare rapidă",
+        "description": "Instalați Rediacc CLI pe Linux, macOS sau Windows prin APT, DNF, npm sau descărcare directă.",
+        "keywords": "instalare rediacc, apt install, dnf install, npm install, instalare CLI"
+      },
+      "hero": {
+        "title": "Instalați Rediacc CLI",
+        "subtitle": "Alegeți metoda de instalare preferată",
+        "downloadsNote": "Căutați fișierele binare CLI?",
+        "downloadsLink": "Vizitați pagina Descărcări"
+      },
+      "methods": {
+        "quick": {
+          "title": "Instalare rapidă",
+          "description": "Recomandată. Instalează și actualizează CLI pentru dumneavoastră."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Pentru Debian, Ubuntu și derivate"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Pentru Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Pentru Alpine Linux și derivate"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Pentru Arch Linux și derivate"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "Pentru utilizatorii macOS și Linux cu Homebrew"
+        },
+        "binary": {
+          "title": "Descărcare directă",
+          "description": "Fișier binar independent, fără manager de pachete"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Pentru utilizatorii Docker"
+        }
+      },
+      "verify": {
+        "title": "Verificați instalarea"
+      },
+      "architectures": {
+        "title": "Arhitecturi acceptate",
+        "method": "Metodă",
+        "platform": "Platformă"
+      },
+      "copy": "Copiere",
+      "copied": "Copiat!",
+      "platformFilter": {
+        "all": "Toate metodele",
+        "label": "Filtrare după platformă"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Nume",
+          "contactNamePlaceholder": "Prenume și nume",
+          "jobTitle": "Funcția",
+          "jobTitlePlaceholder": "Funcția",
+          "email": "E-mail de serviciu",
+          "emailPlaceholder": "nume@firma.ro",
+          "phone": "Telefon",
+          "phonePlaceholder": "Opțional",
+          "company": "Denumirea companiei",
+          "companyPlaceholder": "Companie",
+          "website": "Site web",
+          "websitePlaceholder": "https://example.com",
+          "country": "Țara",
+          "countryPlaceholder": "Alegeți o țară",
+          "partnerTypes": "Cum vindeți? Alegeți tot ce se potrivește.",
+          "isDistributor": "Lucrăm ca distribuitor și revindem prin alți parteneri.",
+          "howHeard": "Cum ați aflat de noi?",
+          "howHeardPlaceholder": "Alegeți o opțiune",
+          "message": "Altceva de adăugat?",
+          "messagePlaceholder": "Spuneți-ne despre afacerea dumneavoastră și clienții pe care îi deserviți.",
+          "consent": "Sunt de acord să mă contactați în legătură cu programul de parteneriat Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Revânzător",
+          "msp": "Furnizor de servicii administrate",
+          "consultant": "Consultant",
+          "distributor": "Distribuitor",
+          "referral": "Partener de recomandare"
+        },
+        "howHeardOptions": {
+          "search": "Motor de căutare",
+          "referral": "Un coleg sau un prieten",
+          "event": "Un eveniment sau webinar",
+          "socialMedia": "Rețele sociale",
+          "blog": "Blog sau articol",
+          "other": "Altceva"
+        },
+        "submit": "Trimitere cerere",
+        "sending": "Se trimite...",
+        "success": {
+          "title": "Cerere primită",
+          "body": "Vă mulțumim pentru cerere. Citim fiecare cerere și vă răspundem în curând prin e-mail."
+        },
+        "errors": {
+          "requiredFields": "Completați numele, e-mailul de serviciu, compania, țara și cel puțin un mod în care vindeți.",
+          "consent": "Confirmați că sunteți de acord să vă contactăm, ca să putem răspunde la cerere.",
+          "captcha": "Completați verificarea captcha pentru a continua.",
+          "captchaUnavailable": "Verificarea nu s-a putut încărca: verificați conexiunea sau un eventual blocator de reclame.",
+          "captchaRetry": "Reîncărcare verificare",
+          "generic": "A apărut o problemă. Încercați din nou."
+        }
+      }
+    }
+  }
+}

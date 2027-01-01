@@ -32,6 +32,7 @@ import {
 } from '../../core/request-context.js';
 import { AmbiguousRepoTargetError, configService } from '../config-resources.js';
 import { resolveRepoKey } from '../config-resources-resolve.js';
+import { grandTagFor } from '../grand-tag.js';
 
 const GRAND_GUID = '11111111-1111-4111-8111-111111111111';
 const FORK_GUID = '22222222-2222-4222-8222-222222222222';
@@ -145,5 +146,33 @@ describe('resolveRepoKey', () => {
   it('never resolves an unknown tag or an unknown family', () => {
     expect(resolveRepoKey(repos, 'shop:nope', { shop: 'prod' })).toBeUndefined();
     expect(resolveRepoKey(repos, 'cart', { shop: 'prod' })).toBeUndefined();
+  });
+});
+
+describe('grandTagFor with several grands in one family', () => {
+  const two = { latest: { repositoryGuid: GRAND_GUID }, prod: { repositoryGuid: FORK_GUID } };
+
+  it('keeps a recorded pointer that names another grand', () => {
+    expect(grandTagFor('shop', two, 'prod')).toBe('prod');
+  });
+
+  it('takes latest first, else the first by name, when no grand is recorded (control)', () => {
+    expect(grandTagFor('shop', two)).toBe('latest');
+    expect(grandTagFor('shop', two, 'gone')).toBe('latest');
+    const named = { z: { repositoryGuid: GRAND_GUID }, b: { repositoryGuid: FORK_GUID } };
+    expect(grandTagFor('shop', named)).toBe('b');
+  });
+
+  it('moves a recorded pointer off a fork to the grand (control)', () => {
+    const withFork = { ...two, trial: { repositoryGuid: 'trial', grandGuid: GRAND_GUID } };
+    expect(grandTagFor('shop', withFork, 'trial')).toBe('latest');
+  });
+
+  it('always means latest for a commit family, whatever is recorded (control)', () => {
+    const commit = {
+      latest: { repositoryGuid: GRAND_GUID, grandGuid: FORK_GUID, immutable: true },
+      other: { repositoryGuid: 'other' },
+    };
+    expect(grandTagFor(GRAND_GUID, commit, 'other')).toBe('latest');
   });
 });

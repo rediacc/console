@@ -11,7 +11,9 @@
 import { isEntryPoint } from '../../entry-point.js';
 import '../driver.js';
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
 import {
@@ -20,6 +22,7 @@ import {
 } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { type ControlCase, runControls } from '../../controls.js';
 import { keyOf, type PinPlan, PlanRefused } from '../driver.js';
+import { type PinEntry, registryProblems } from '../registry.js';
 import { createToolchainDriver, TOOLCHAIN_MUTANTS, type ToolchainMutant } from './toolchain.js';
 import {
   ctxOf,
@@ -32,6 +35,7 @@ import {
   removeRoots,
   stubUpstream,
 } from './toolchain-fixture.js';
+import { hashOnce } from './toolchain-upstream.js';
 
 const GH = WK_GH_API_BASE;
 const ENV = '.devcontainer/toolchain.env';
@@ -325,7 +329,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       [`uv-aarch64-apple-darwin.tar.gz`]: hex('4'),
     };
     const u = await plan('toolchain:uv', uvn, {
-      [`${GH}/repos/astral-sh/uv/releases?per_page=100`]: [
+      [`${GH}/repos/astral-sh/uv/releases?per_page=25`]: [
         release(uvn, '2026-10-01T00:00:00Z', sums),
       ],
     });
@@ -345,7 +349,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
     const aw = envVal(env, 'AWSCLI_VERSION');
     const awn = patchOf(aw);
     const awsAnswers = (withDarwin: boolean): Record<string, string | object> => ({
-      [`${GH}/repos/aws/aws-cli/releases?per_page=100`]: [],
+      [`${GH}/repos/aws/aws-cli/releases?per_page=25`]: [],
       [`${GH}/repos/aws/aws-cli/tags?per_page=100`]: [{ name: awn }, { name: aw }],
       [`${GH}/repos/aws/aws-cli/commits/${awn}`]: {
         commit: { committer: { date: '2026-10-01T00:00:00Z' } },
@@ -382,7 +386,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       [`shfmt_v${n}_darwin_arm64`]: hex('9'),
     });
     const s = await plan('toolchain:shfmt', sfn, {
-      [`${GH}/repos/mvdan/sh/releases?per_page=100`]: [
+      [`${GH}/repos/mvdan/sh/releases?per_page=25`]: [
         release(`v${sfn}`, '2026-10-01T00:00:00Z', shfmt(sfn, '5')),
       ],
     });
@@ -396,7 +400,7 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
     );
     const sc = envVal(env, 'SHELLCHECK_VERSION');
     const sk = await plan('toolchain:shellcheck', patchOf(sc), {
-      [`${GH}/repos/koalaman/shellcheck/releases?per_page=100`]: [
+      [`${GH}/repos/koalaman/shellcheck/releases?per_page=25`]: [
         release(`v${patchOf(sc)}`, '2026-10-01T00:00:00Z'),
       ],
     });
@@ -463,6 +467,215 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       (noNpm.refused ?? '').includes('NPM_VERSION is missing'),
       noNpm.refused ?? 'a plan was returned'
     );
+
+    // ---- the engine pins of PLAN-sma-foundation SF7: a ghcr image source and a Hugging Face file source ----
+    const COMPOSE = 'engine/compose.yml';
+    const FETCH = 'engine/fetch.env';
+    const IMG = 'ggml-org/llama.cpp';
+    const sha = (t: string): string => crypto.createHash('sha256').update(t).digest('hex');
+    const aiTree = (): string =>
+      makeTree(
+        [],
+        {
+          [COMPOSE]: `image: ghcr.io/${IMG}:server-cuda-b100@sha256:${hex('a')}\n`,
+          [FETCH]: `GEMMA_REVISION=${hex('b', 40)}\nGEMMA_SHA256=${hex('c')}\n`,
+        },
+        []
+      );
+    const ghcrEntry: PinEntry = {
+      id: 'image:fixture-engine',
+      kind: 'leaf',
+      name: 'fixture engine image',
+      driver: 'toolchain',
+      source: {
+        type: 'ghcr-image',
+        image: IMG,
+        imageTagPrefix: 'server-cuda-b',
+      },
+      safety: { mode: 'release-age', major: 'assisted' },
+      holds: [],
+      gates: [],
+      sites: [
+        {
+          repo: '.',
+          file: COMPOSE,
+          role: 'version',
+          match: 'server-cuda-b(?<value>\\d+)@sha256:',
+          expect: 1,
+        },
+        {
+          repo: '.',
+          file: COMPOSE,
+          role: 'sha256:image',
+          match: '@sha256:(?<value>[0-9a-f]{64})',
+          asset: 'server-cuda-b{version}',
+          expect: 1,
+        },
+      ],
+      derive: [],
+      literals: [],
+    };
+    const hfEntry: PinEntry = {
+      ...ghcrEntry,
+      id: 'model:fixture-gemma',
+      source: { type: 'hf-file', repo: 'fixture/gemma-GGUF', file: 'gemma-q4.gguf' },
+      sites: [
+        { repo: '.', file: FETCH, role: 'version', env: 'GEMMA_REVISION', expect: 1 },
+        {
+          repo: '.',
+          file: FETCH,
+          role: 'sha256:file',
+          env: 'GEMMA_SHA256',
+          asset: 'gemma-q4.gguf',
+          expect: 1,
+        },
+      ],
+    };
+    const index = (created: string | null): string =>
+      `${JSON.stringify({
+        schemaVersion: 2,
+        manifests: [],
+        ...(created ? { annotations: { 'org.opencontainers.image.created': created } } : {}),
+      })}\n`;
+    const MANIFEST = index('2026-12-02T06:00:00Z');
+    const TAGS = `https://ghcr.io/v2/${IMG}/tags/list?n=1000`;
+    // The registry lists tags in push order after `last`: other variants, an older build pushed late,
+    // and two newer server-cuda builds, b103 with no `created` annotation. No GitHub release is read.
+    const ghcrAnswers = (
+      extra: Record<string, string | object> = {}
+    ): Record<string, string | object> => ({
+      [`${TAGS}&last=server-cuda-b100`]: {
+        tags: [
+          'full-cuda-b100',
+          'server-cuda-b99',
+          'server-cuda-b101',
+          'light-b101',
+          'server-cuda-b103',
+        ],
+      },
+      [`https://ghcr.io/v2/${IMG}/manifests/server-cuda-b101`]: MANIFEST,
+      [`https://ghcr.io/v2/${IMG}/manifests/server-cuda-b103`]: index(null),
+      ...extra,
+    });
+    const aiCtx = (root: string) => ctxOf(root);
+    const gi = await createToolchainDriver(stubUpstream(ghcrAnswers()), mutant).inspect(
+      ghcrEntry,
+      aiCtx(aiTree())
+    );
+    add(
+      'ghcr-image: the builds pushed after the pinned tag are offered newest first, each dated by its index created annotation (none when it has none); an older build and other variants are not',
+      gi.current === '100' &&
+        gi.releases.map((r) => r.version).join(',') === '103,101' &&
+        gi.releases[0].publishedMs === null &&
+        gi.releases[1].publishedMs === Date.parse('2026-12-02T06:00:00Z'),
+      JSON.stringify(gi)
+    );
+    const gp = await createToolchainDriver(stubUpstream(ghcrAnswers()), mutant).plan(
+      ghcrEntry,
+      gi.releases[1],
+      aiCtx(aiTree())
+    );
+    add(
+      'ghcr-image: the plan moves the tag and the manifest digest (the sha256 of the served manifest bytes) in one write, with no floating tag',
+      (textOf(gp, COMPOSE) ?? '') ===
+        `image: ghcr.io/${IMG}:server-cuda-b101@sha256:${sha(MANIFEST)}\n`,
+      textOf(gp, COMPOSE)
+    );
+    const fullPage = Array.from({ length: 1000 }, (_, i) => `light-b${i}`);
+    const gm = await createToolchainDriver(
+      stubUpstream(
+        ghcrAnswers({
+          [`${TAGS}&last=server-cuda-b100`]: { tags: fullPage },
+          [`${TAGS}&last=light-b999`]: { tags: ['server-cuda-b101'] },
+        })
+      ),
+      mutant
+    ).inspect(ghcrEntry, aiCtx(aiTree()));
+    add(
+      'ghcr-image: a full tag-list page is followed from its last tag, so a build on the second page is offered',
+      gm.releases.map((r) => r.version).join(',') === '101',
+      JSON.stringify(gm)
+    );
+    const gn = await createToolchainDriver(
+      stubUpstream(
+        ghcrAnswers({ [`${TAGS}&last=server-cuda-b100`]: { tags: ['full-cuda-b101'] } })
+      ),
+      mutant
+    ).inspect(ghcrEntry, aiCtx(aiTree()));
+    add(
+      'ghcr-image: a build with no image of the pinned variant is never offered',
+      gn.releases.length === 0,
+      JSON.stringify(gn)
+    );
+    let noList = '';
+    try {
+      await createToolchainDriver(
+        stubUpstream(ghcrAnswers({ [`${TAGS}&last=server-cuda-b100`]: { errors: [] } })),
+        mutant
+      ).inspect(ghcrEntry, aiCtx(aiTree()));
+    } catch (err) {
+      noList = (err as Error).message;
+    }
+    add(
+      'ghcr-image: a tag list with no tags array is refused, never read as current',
+      noList.includes('no `tags` array'),
+      noList || 'inspect returned'
+    );
+    const HF = 'https://huggingface.co/api/models/fixture/gemma-GGUF';
+    const newRev = hex('d', 40);
+    const hfAnswers = (lfs: object | null): Record<string, string | object> => ({
+      [`${HF}/commits/main`]: [{ id: newRev, date: '2026-12-03T00:00:00.000Z' }],
+      [`${HF}/tree/${newRev}`]: [
+        { path: 'README.md', type: 'file' },
+        { path: 'gemma-q4.gguf', type: 'file', ...(lfs ? { lfs } : {}) },
+      ],
+    });
+    const hi = await createToolchainDriver(
+      stubUpstream(hfAnswers({ oid: hex('e') })),
+      mutant
+    ).inspect(hfEntry, aiCtx(aiTree()));
+    add(
+      'hf-file: a new main revision is offered as the one candidate, dated by its commit',
+      hi.releases.length === 1 &&
+        hi.releases[0].version === newRev &&
+        hi.releases[0].publishedMs === Date.parse('2026-12-03T00:00:00.000Z'),
+      JSON.stringify(hi)
+    );
+    const hp = await createToolchainDriver(stubUpstream(hfAnswers({ oid: hex('e') })), mutant).plan(
+      hfEntry,
+      hi.releases[0],
+      aiCtx(aiTree())
+    );
+    add(
+      'hf-file: the plan writes the revision and the LFS sha256 the tree records, fetching no weights',
+      (textOf(hp, FETCH) ?? '') === `GEMMA_REVISION=${newRev}\nGEMMA_SHA256=${hex('e')}\n`,
+      textOf(hp, FETCH)
+    );
+    let noLfs = '';
+    try {
+      await createToolchainDriver(stubUpstream(hfAnswers(null)), mutant).inspect(
+        hfEntry,
+        aiCtx(aiTree())
+      );
+    } catch (err) {
+      noLfs = (err as Error).message;
+    }
+    add(
+      'hf-file: a file the tree records without an LFS sha256 is refused, not pinned',
+      noLfs.includes('no LFS sha256'),
+      noLfs || 'inspect returned'
+    );
+    const wholeReg = (src: Record<string, unknown>): string[] => {
+      const reg = JSON.parse(live('.ci/config/pins.json'));
+      reg.entries.push({ ...ghcrEntry, source: src });
+      return registryProblems(reg);
+    };
+    add(
+      'registry: a ghcr-image source without imageTagPrefix and an hf-file source without file are refused',
+      wholeReg({ type: 'ghcr-image', image: IMG }).some((p) => p.includes('imageTagPrefix')) &&
+        wholeReg({ type: 'hf-file', repo: 'fixture/gemma-GGUF' }).some((p) => p.includes('file')),
+      'no problem named the missing field'
+    );
     const node = createToolchainDriver(stubUpstream({}), mutant);
     let why = '';
     try {
@@ -475,6 +688,45 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       why.startsWith('BLOCKER:'),
       why
     );
+  }
+  {
+    // An asset download that answers 5xx is an outage, not a definite answer: it is asked again and reads as unreachable;
+    // a 404 is definite (asked once, not an outage). A 200 hashes the body.
+    const server = http.createServer((req, res) => {
+      const code = Number(req.url?.slice(1)) || 200;
+      res.writeHead(code);
+      res.end(code === 200 ? 'abc' : 'x');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    try {
+      const f = async (code: number) =>
+        (await hashOnce(`${base}/${code}`, 'asset')) as Record<string, unknown>;
+      const [s503, s504, s429, s404, ok] = [
+        await f(503),
+        await f(504),
+        await f(429),
+        await f(404),
+        await f(200),
+      ];
+      add(
+        'asset download: a 5xx or 429 is retried and reads as an outage, not a definite answer',
+        [s503, s504, s429].every((x) => x.retry === true && x.unreachable === true),
+        JSON.stringify([s503, s504, s429])
+      );
+      add(
+        'asset download: a 404 is a definite answer (not retried, not an outage)',
+        s404.retry === false && s404.unreachable === false,
+        JSON.stringify(s404)
+      );
+      add(
+        'asset download: a 200 is hashed',
+        ok.value === crypto.createHash('sha256').update('abc').digest('hex'),
+        JSON.stringify(ok)
+      );
+    } finally {
+      server.close();
+    }
   }
   return cases;
 }

@@ -92,7 +92,6 @@ describe('resolveSnapshotAt through the resolve route', () => {
     // THE DEFECT: with the anchor older than the page, the listing holds no anchor row and the resolver refuses with streamUnknown.
     await expect(
       resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', {
-        anyStream: false,
         anchorSnapshotId: ANCHOR,
       })
     ).resolves.toBe('old-snap');
@@ -102,28 +101,6 @@ describe('resolveSnapshotAt through the resolve route', () => {
     expect(q.get('anchorSnapshotId')).toBe(ANCHOR);
     expect(q.get('at')).toBe('2026-01-02T12:00:00.000Z');
     expect(q.get('anyStream')).toBeNull();
-  });
-
-  it('--any-stream sends anyStream=1 and no anchor', async () => {
-    mockAccountServerFetch.mockResolvedValue(row('snap-any', '2026-01-02T00:00:00.000Z'));
-    const { resolveSnapshotAt } = await import('../backup.js');
-    await expect(
-      resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', { anyStream: true })
-    ).resolves.toBe('snap-any');
-    const q = queryOf(resolveCalls()[0]);
-    expect(q.get('anyStream')).toBe('1');
-    expect(q.get('anchorSnapshotId')).toBeNull();
-  });
-
-  it('refuses without a call when the source machine reports no anchor', async () => {
-    const { resolveSnapshotAt } = await import('../backup.js');
-    await expect(
-      resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', {
-        anyStream: false,
-        anchorSnapshotId: undefined,
-      })
-    ).rejects.toThrow(/commands.backup.restore.streamUnknown/);
-    expect(mockAccountServerFetch).not.toHaveBeenCalled();
   });
 
   it('a 404 for a time with an anchor that exists says no snapshot, not streamUnknown', async () => {
@@ -137,7 +114,6 @@ describe('resolveSnapshotAt through the resolve route', () => {
     const { resolveSnapshotAt } = await import('../backup.js');
     await expect(
       resolveSnapshotAt(LINEAGE, '2025-12-01T00:00:00Z', {
-        anyStream: false,
         anchorSnapshotId: ANCHOR,
       })
     ).rejects.toThrow(/commands.backup.restore.atNoSnapshot/);
@@ -148,7 +124,6 @@ describe('resolveSnapshotAt through the resolve route', () => {
     const { resolveSnapshotAt } = await import('../backup.js');
     await expect(
       resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', {
-        anyStream: false,
         anchorSnapshotId: ANCHOR,
       })
     ).rejects.toThrow(/commands.backup.restore.streamUnknown/);
@@ -158,7 +133,7 @@ describe('resolveSnapshotAt through the resolve route', () => {
     mockAccountServerFetch.mockRejectedValue(Object.assign(new Error('boom'), { status: 500 }));
     const { resolveSnapshotAt } = await import('../backup.js');
     await expect(
-      resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', { anyStream: true })
+      resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', { anchorSnapshotId: ANCHOR })
     ).rejects.toThrow('boom');
   });
 });
@@ -168,7 +143,12 @@ describe('resolveSnapshotAt for a listing (browse, restore --path)', () => {
     mockAccountServerFetch.mockResolvedValue(row('snap-a', '2026-01-02T00:00:00.000Z', true));
     const { resolveSnapshotAt } = await import('../backup.js');
     await expect(
-      resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', { anyStream: true }, { indexed: true })
+      resolveSnapshotAt(
+        LINEAGE,
+        '2026-01-02T12:00:00Z',
+        { anchorSnapshotId: ANCHOR },
+        { indexed: true }
+      )
     ).resolves.toBe('snap-a');
     expect(resolveCalls()).toHaveLength(1);
     expect(mockWarn).not.toHaveBeenCalled();
@@ -184,7 +164,12 @@ describe('resolveSnapshotAt for a listing (browse, restore --path)', () => {
     );
     const { resolveSnapshotAt } = await import('../backup.js');
     await expect(
-      resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', { anyStream: true }, { indexed: true })
+      resolveSnapshotAt(
+        LINEAGE,
+        '2026-01-02T12:00:00Z',
+        { anchorSnapshotId: ANCHOR },
+        { indexed: true }
+      )
     ).resolves.toBe('snap-indexed');
     const warned = mockWarn.mock.calls.map((c) => String(c[0])).join('\n');
     expect(warned).toContain('commands.backup.restore.atIndexGap');
@@ -200,7 +185,12 @@ describe('resolveSnapshotAt for a listing (browse, restore --path)', () => {
     );
     const { resolveSnapshotAt } = await import('../backup.js');
     await expect(
-      resolveSnapshotAt(LINEAGE, '2026-01-02T12:00:00Z', { anyStream: true }, { indexed: true })
+      resolveSnapshotAt(
+        LINEAGE,
+        '2026-01-02T12:00:00Z',
+        { anchorSnapshotId: ANCHOR },
+        { indexed: true }
+      )
     ).resolves.toBe('snap-bare');
   });
 });

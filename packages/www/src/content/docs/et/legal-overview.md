@@ -1,60 +1,58 @@
 ---
 title: "Vastavuse ülevaade"
-description: "Rediacc töötab teie infrastruktuuril. Te kontrolliite oma andmeid. Kuidas see vastab peamiste vastavusraamistike nõuetele."
+description: "Kuidas Rediacci isehostitud arhitektuur vastab peamistele vastavusraamistikele ja kus vastutus jääb kliendile."
 category: "Legal"
 tags:
   - compliance
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "f3c999aa355997c6"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-Rediacc töötab täielikult teie infrastruktuuril. Keskkonna kloonimise, varundamise ja juurutamise toimingute ajal ei lahku andmed teie masinast. Teie ollete nii andmete kontrollija kui ka töötleja. Kolmandate osapoolte SaaS-teenuseid pole, välist juurdepääsu pole.
+Rediacc töötab kliendi enda masinatel. Hoidla andmed jäävad nendesse masinatesse hargnemiste ja juurutuste ajal ning klient on nende nii vastutav kui volitatud töötleja. Selle puhul, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad, kui klient neid kasutab, on volitatud töötleja Rediacc. Majutatud varukoopiaid hoitakse krüptituna ja võtmed on kliendi käes. Selle jaotise lehed vastendavad Rediacci tehnilisi võimekusi konkreetsetele regulatsioonidele, koos linkidega ametlikule tekstile.
 
-See jaotis seob Rediacc tehnilised võimalused peamiste vastavusraamistike nõuetega. Iga leht käsitleb konkreetset määrust koos viidetega ametlike õigustekstide asjakohastele artiklitele.
+Need lehed kirjeldavad, kuidas arhitektuur nõuet toetab. Ükski neist pole õigusnõu ega sertifikaat. Poliitikad, protseduurid, koolitus ja kolmanda osapoole auditid jäävad kliendi tööks.
 
-## Vastavusmaatriks
+## Raamistikud
 
-| Raamistik | Ulatus | Rediacc peamised võimalused |
-|-----------|--------|--------------------------|
-| [GDPR](/en/docs/legal-gdpr) | EL-i andmekaitse ja privaatsus | CoW kloonimine samal masinal, LUKS2 krüptimine, zero-knowledge konfiguratsioonihoidla, auditilogi, kustutamisõigus `rdc repo delete` kaudu |
-| [SOC 2](/en/docs/legal-soc2) | Usaldusteenuse kriteeriumid teenuseorganisatsioonidele | Puhkeoleku krüptimine, zero-knowledge konfiguratsiooni sünkroonimine, võrgueraldus, auditijälg, varundamine ja taastamine |
-| [HIPAA](/en/docs/legal-hipaa) | USA terviseteabe kaitse | LUKS2 krüptimine, zero-knowledge konfiguratsioonihoidla, ainult SSH juurdepääs, eraldatud Dockeri deemonid, edastusturvalisus |
-| [CCPA](/en/docs/legal-ccpa) | California tarbijate privaatsusõigused | Isehallatav (andmemüüki/jagamist ei toimu), zero-knowledge krüptimine, krüptograafiline kustutamine, andmete inventuur hoidla kaupa |
-| [ISO 27001](/en/docs/legal-iso27001) | Infoturbe halduse kontrollid | Varahaldus, krüptograafilised kontrollid, zero-knowledge konfiguratsioonihoidla, juurdepääsukontroll, operatsiooniturvalisus |
-| [PCI DSS](/en/docs/legal-pci-dss) | Maksekaardi andmete kaitse | Võrgusegmenteerimine arhitektuuri tasandil, kohustuslik krüptimine, auditilogi, ulatuse vähendamine isehallatava lahenduse kaudu |
-| [NIS2 ja DORA](/en/docs/legal-nis2-dora) | EL-i küberturvalisus ja finantsresilients | Tarneahela riski kõrvaldamine, resilientsi testimine CoW kloonimisega, krüptimine, intsidentide tuvastamine |
-| [Andmesuveren](/en/docs/legal-data-sovereignty) | Globaalsed andmete asukohaseadused (PIPL, LGPD, KVKK, PIPA jm) | Isehallatav = andmed ei lahku kunagi teie jurisdiktsioonist. Piiriüleseid edastusi ega piisavushinnanguid ei toimu |
+| Raamistik | Ulatus | Leht |
+|-----------|-------|------|
+| GDPR | EL-i andmekaitse | [GDPR](/et/docs/legal-gdpr) |
+| SOC 2 | Usaldusteenuste kriteeriumid | [SOC 2](/et/docs/legal-soc2) |
+| HIPAA | USA terviseandmed | [HIPAA](/et/docs/legal-hipaa) |
+| CCPA | California privaatsusõigused | [CCPA](/et/docs/legal-ccpa) |
+| ISO 27001 | Infoturbe kontrollid | [ISO 27001](/et/docs/legal-iso27001) |
+| PCI DSS | Maksekaardi andmed | [PCI DSS](/et/docs/legal-pci-dss) |
+| NIS2 ja DORA | EL-i küberturvalisus ja finantsvastupidavus | [NIS2 ja DORA](/et/docs/legal-nis2-dora) |
+| Andmete asukoha seadused | PIPL, LGPD, KVKK, PIPA ja teised | [Andmesuveräänsus](/et/docs/legal-data-sovereignty) |
 
-## Arhitektuurilised alused
+## Ühised alused
 
-Iga selles jaotises käsitletav vastavusraamistik põhineb samadel tehnilistel omadustel:
+Iga raamistiku leht vastendub tagasi samadele võimekustele.
 
-- **Puhkeoleku krüptimine**: iga hoidla on LUKS2 AES-256 krüptitud. Mandaadid talletatakse ainult operaatori kohalikus konfiguratsioonis, mitte serveris.
-- **Võrgueraldus**: igal hoidlal on oma Dockeri deemon, loopback-IP-alamvõrk (/26) ja iptables-reeglid. Eri hoidlate konteinerid ei saa omavahel suhelda.
-- **Kirjutamisel kopeeriv kloonimine**: `rdc repo fork` kasutab failisüsteemi reflinke (`cp --reflink=always`). Andmed dubleeritakse samal masinal ilma võrguedastuseta.
-- **Auditilogi**: 70+ sündmusetüüpi, mis hõlmavad autentimist (sisselogimine, 2FA, paroolimuutused, seansi tühistamine), API-tokeni elutsüklit, konfiguratsioonihoidla toiminguid, tellimuse/litsentsimise tegevust ning CLI masina toiminguid (hoidla elutsükkel, varundamine, sünkroonimine, terminaliseanssid). Juurdepääs haldusarmatuurlaua ja portaali tegevuslehe kaudu (organisatsioonipõhise filtreerimise ja JSON-ekspordiga). Masina toimingud salvestatakse ka teie süsteemilogidesse kaitsesügavuse eesmärgil.
-- **Krüpteeritud varundamine**: `rdc repo push/pull` edastab andmeid üle SSH. Varukoopia sihtkoht saab LUKS-krüpteeritud mahud.
-- **Zero-knowledge konfiguratsioonihoidla**: valikuline krüpteeritud konfiguratsiooni sünkroonimine seadmete vahel. Konfiguratsioonid krüpteeritakse kliendipoolselt AES-256-GCM-iga enne üleslaadimist. Server salvestab ainult läbipaistmatuid plokke. Server ei saa lugeda SSH-võtmeid, mandaate, IP-aadresse ega ühtegi konfiguratsioonitekstiandmet. Võtme tuletamine kasutab pääsvõtme PRF-laiendust koos HKDF-iga ja domeenieraldusega. Liikmete juurdepääsu haldab X25519 võtmevahetus ning tühistamine on kohene.
+- **Krüptimine puhkeolekus.** Iga hoidla on puhkeolekus krüptitud oma võtmega. Hoidla mandaate hoitakse kliendi konfiguratsioonis.
+- **Eraldatus.** Iga hoidla töötab oma Dockeri deemonis oma võrguga, seega erinevate hoidlate konteinerid omavahel ei suhtle.
+- **Kohalikud hargnemised.** `rdc repo fork` teeb sekunditega koopia samas masinas, ilma võrguedastuseta.
+- **Krüptitud varukoopia.** `rdc repo push` ja `rdc repo pull` liigutavad krüptitud köiteid SSH kaudu. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations).
+- **Auditilogi.** Autentimine, API tokenid, konfiguratsioonisalve toimingud, litsentsimine ja CLI masinatoimingud salvestatakse. Organisatsiooni administraatorid loevad neid portaali tegevuslehelt; eksport antakse taotluse korral toe kaudu.
+- **Valikuline konfiguratsioonisalv.** Konfiguratsioonid krüptitakse kliendis enne üleslaadimist ja server hoiab ainult šifritesti. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).
+- **Intsidenditõendid.** Tasulised paketid lisavad intsidendikellad. Hoidlapõhised võrguvoo kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Vaata [Intsidentidele reageerimine](/et/docs/incident-response).
 
-Nende võimaluste kohta vt [Arhitektuur](/en/docs/architecture), [Hoidlad](/en/docs/repositories), [Konfiguratsioonihoidla](/en/docs/config-storage) ja [Konto turvalisus](/en/docs/account-security).
+## Mis ei ole kaetud
 
-## Miks see on oluline
+Kontoteenust (portaal, litsentsimine, auditilogi, konfiguratsioonisalv) käitab Rediacc Cloudflare'is, mis on USA ettevõte, ja see töötleb konto andmeid, näiteks liikmete e-poste ja auditisündmusi. Valitud regioon otsustab, kus need andmed asuvad: vaata [Andmeregioonid](/et/docs/data-regions).
 
-Vastavusrikkumised on väga kulukad. Järgmised juhtumid näitavad probleeme, mida Rediacc arhitektuur struktuuriliselt ennetab:
+## Tingimustega nõustumine
 
-| Juhtum | Trahv | Mis läks valesti |
-|--------|-------|----------------|
-| [Meta: EL-USA andmeedastused](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland) | 1,2 mld EUR | Isikuandmeid edastati piiriüleselt ilma piisavate kaitsemeetmeteta. Isehallatav lahendus tähendab, et edastust ei toimu. |
-| [Equifax: krüpteerimata andmed](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach) | 700 mln $ | 147 miljonit kirjet talletati krüpteerimata koos nõrga võrgusegmenteerimisega. LUKS2 on kohustuslik, mitte valikuline. |
-| [Target: külgsuunaline liikumine](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data) | 18,5 mln $ | Ründajad liikusid HVAC-tarnija kaudu maksesüsteemidesse läbi tasase võrgu. Hoidlapõhine eraldus ennetab seda. |
-| [Anthem: krüpteerimata PHI](https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html) | 16 mln $ | 79 miljonit terviseandmete kirjet talletati ilma krüptimiseta. LUKS2 AES-256 on alati sisse lülitatud. |
-| [Blackbaud: SaaS-rikkumise kaskaad](https://www.sec.gov/newsroom/press-releases/2023-48) | 49,5 mln $ | Lunavara ühes SaaS-tarnijas paljastas andmeid 13 000+ kliendiorganisatsioonist. Isehallatav lahendus tähendab, et tarnija rikkumine ei saa jõuda teie andmeteni. |
-| [British Airways: nõrk segmenteerimine](https://www.edpb.europa.eu/news/national-news/2019/ico-statement-intention-fine-british-airways-ps18339m-under-gdpr-data_en) | 20 mln GBP | Ründajad süstisid pahatahtliku koodi ebapiisavate võrgukontrollide tõttu. Eraldatud Dockeri deemonid ja iptables ennetavad külgsuunalist juurdepääsu. |
-| [Google: kustutamisõigus](https://www.edpb.europa.eu/news/national-news/2019/cnils-restricted-committee-imposes-financial-penalty-50-million-euros_en) | 50 mln EUR | Raskused andmete täielikul kustutamisel hajutatud süsteemides. Krüptograafiline kustutamine LUKS-i hävitamise kaudu on kohene ja täielik. |
+Kasutustingimuste leht aadressil **/account/terms** salvestab, et liige nõustus kehtivate kasutustingimustega. See ilmub, kui jõustub uus versioon. Konto, mis on juba nõustunud, näeb nõustutud versiooni koos juhtelemendiga **Jätka**.
 
-## Oluline teadaanne
+- **Nõustun ja jätkan** salvestab kehtiva versiooniga nõustumise ja naaseb soovitud lehele.
+- **Vaata** avab avaldatud kasutustingimused ja privaatsuspoliitika, uuendusteatest ja konto seadete kaardilt Legal. Kaart loetleb ka iga avaldatud versiooni ja liikme nõustumise kuupäeva.
 
-Need lehed kirjeldavad, kuidas Rediacc arhitektuur vastavusnõuetega ühtib. Kuid tegelikkus on selline: vastavus on rohkem kui tarkvara. Te vajate poliitikaid, protseduure, koolitust ja tõenäoliselt kolmanda osapoole auditeid. Rediacc käsitleb infrastruktuuri osa. Ülejäänud osaga töötage koos oma juriidilise ja vastavusmeeskonnaga.
+## Seotud
+
+- [Arhitektuur](/et/docs/architecture)
+- [Repositooriumid](/et/docs/repositories)
+- [Konto turvalisus ja API ülevaade](/et/docs/account-security)

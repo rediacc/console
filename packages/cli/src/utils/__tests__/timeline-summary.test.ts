@@ -178,7 +178,7 @@ describe('a failed step', () => {
 
   it('names a failed step without its own label after its active label', () => {
     expect(formatStepDoneLine('luks_mount', 10, STEP_FAILED_DETAIL)).toBe(
-      '\r✖ Mounting LUKS failed (10ms)\n'
+      '\r✖ Mounting LUKS failed (10 ms)\n'
     );
   });
 

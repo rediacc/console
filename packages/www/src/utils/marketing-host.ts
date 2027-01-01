@@ -1,3 +1,4 @@
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 
 /**
@@ -9,9 +10,10 @@ import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
  *   Host                          Kind        /account/* CTA behavior
  *   ---------------------------   ---------   -------------------------------------
  *   www.rediacc.com               marketing   region picker -> <region>.rediacc.cloud
- *   *.rediacc.workers.dev         preview     direct navigation: PR previews serve a
+ *   *.<PREVIEW_WORKERS_HOST>      preview     direct navigation: PR previews serve a
  *                                             fully functional portal at /account/
  *                                             backed by a per-PR D1
+ *   *.rediacc.workers.dev         preview     release previews, in the main account
  *   localhost                     localhost   region picker (astro dev serves no portal)
  *   everything else               portal      direct navigation (regional cloud, bench,
  *                                             on-prem), open-ended so customer
@@ -32,6 +34,7 @@ const SITE_HOST = new URL(WK_SITE_ORIGIN).hostname;
 
 export function getHostKind(hostname: string): HostKind {
   if (hostname === SITE_HOST) return 'marketing';
+  if (hostname.endsWith(`.${PREVIEW_WORKERS_HOST}`)) return 'preview';
   if (hostname.endsWith('.rediacc.workers.dev')) return 'preview';
   if (hostname === 'localhost') return 'localhost';
   return 'portal';
@@ -46,6 +49,29 @@ export function getHostKind(hostname: string): HostKind {
 export function isMarketingHost(hostname: string): boolean {
   const kind = getHostKind(hostname);
   return kind === 'marketing' || kind === 'localhost';
+}
+
+/**
+ * True only for the one production marketing host (the `WK_SITE_ORIGIN` host).
+ * Sandbox and console `rediacc.com` hosts, PR previews and localhost would count
+ * their own visits in Plausible, so only this host loads the analytics script.
+ * BaseLayout's inline loader mirrors this rule.
+ */
+export function isAnalyticsHost(hostname: string): boolean {
+  return hostname === SITE_HOST;
+}
+
+/**
+ * The site section a path belongs to, sent as the Plausible `section` property so
+ * a conversion segment can exclude `docs` and `blog`. A leading language segment
+ * is ignored. BaseLayout's inline `plausible.init` mirrors this rule.
+ */
+export function sectionForPath(pathname: string): 'docs' | 'blog' | 'home' | 'marketing' {
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length > 0 && /^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(segments[0])) segments.shift();
+  const first = segments[0];
+  if (first === 'docs' || first === 'blog') return first;
+  return first === undefined ? 'home' : 'marketing';
 }
 
 /**

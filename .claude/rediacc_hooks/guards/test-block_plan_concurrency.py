@@ -11,12 +11,13 @@ THE X FIELDS ARE MANDATORY (PLAN-plan-priority-concurrency.md T11). A plan with 
 
 THE DEFECT IS PROVEN HERE TOO. The guard's declared `DEFECT` is planted in-process and run on the same payloads; at least one answer must change.
 
-ISOLATION (W12 of the lease plan). An overlap from a spawn the harness isolates is a stderr note naming the witness; every other refusal stands. The value is read from the guard's `ISOLATED_SPAWN`: this file's event rows sit beside that word's verb on a pre-bash arm that refuses a dirty script naming both. i0 pins the value against /writers-now.
+ISOLATION (W12 of the lease plan). An overlap from a spawn the harness isolates is a stderr note naming the witness; every other refusal stands. The value is read from the guard's `ISOLATED_SPAWN`: this file's event rows sit beside that word's verb on a pre-bash arm that refuses a dirty script naming both. i0 pins the value against /r-writers.
+
+THE BOX RULE (rule 8, PLAN-box-lease-binding D5, BB8). `BOX_CASES` run in-process with a fake `wl_boxaudit.bindings` in `sys.modules`, so the binding states are fixed facts rather than a git world; `BOX_RULE_DEFECT` removes the reader and the in-flight refusal must turn into an admission.
 
 SAME-MESSAGE SPAWNS (W13, #105d59a7). `SEQUENCES` drives several spawns against one world with nothing between them, so only the claim file can carry a sibling. `CLAIM_READ_DEFECT` removes the read and the 2026-11-04 shape must stop being refused.
 """
 
-import ast
 import atexit
 import datetime
 import fcntl
@@ -31,7 +32,12 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import typing
+
+import _hookpath
+
+from rediacc_hooks.guards import _edit_suite, _harness
 
 HERE = pathlib.Path(__file__).resolve().parent
 GUARD = HERE / "block_plan_concurrency.py"
@@ -46,7 +52,7 @@ _ISOLATED = re.search(r'^ISOLATED_SPAWN = "([^"]+)"$', SOURCE, re.MULTILINE)
 if _ISOLATED is None:
     raise SystemExit("*** FAIL *** the guard declares no ISOLATED_SPAWN")
 ISOLATED = _ISOLATED.group(1)
-WRITERS_NOW = HERE.parents[1] / "commands" / "writers-now.md"
+WRITERS_NOW = HERE.parents[1] / "commands" / "r-writers.md"
 
 PLAN = "# PLAN: {n}\n\nStatus: in-progress\nOwner: cafe0000\nDepends-On: no-dep -- a fixture plan for the concurrency suite\nPriority: P2\n{x}\n## Tasks\n\n- [ ] T1 a box\n"
 
@@ -60,8 +66,23 @@ def stamp(minutes):
     return t.strftime("%Y-%m-%dT%H:%MZ")
 
 
-def world(plans, writers=(), finished=(), items=(), leases=(), cap=None, editors=()):
-    """A fresh fixture. `plans` maps a name to its X lines (without Priority); `writers`/`finished`/`editors` are first prompts of this session's live/finished/live-and-editing general-purpose agents (an editor's last record is an in-flight Edit call); `items` are (id, owner, text); `leases` are (id, owner, worker, minutes ahead)."""
+# Thirty planless live writers, past the old writer cap of 25 that agent/plans/PLAN-unlimited-writers.md removed: they claim no file, so no rule here may refuse a spawn beside them.
+CROWD = 30
+FILL = tuple("idle writer %d, no plan" % i for i in range(CROWD))
+
+
+def world(
+    plans,
+    writers=(),
+    finished=(),
+    items=(),
+    leases=(),
+    editors=(),
+    handovers=(),
+    records=(),
+    sides=(),
+):
+    """A fresh fixture. `sides` are (name, area globs) claims of `./run.sh side start`, written where `side_session.store_path` reads a main checkout's. `plans` maps a name to its X lines (without Priority); `writers`/`finished`/`editors` are first prompts of this session's live/finished/live-and-editing general-purpose agents (an editor's last record is an in-flight Edit call); `items` are (id, owner, text); `leases` are (id, owner, worker, minutes ahead)."""
     if BASE.exists():
         shutil.rmtree(BASE)
     proj = BASE / "proj"
@@ -69,12 +90,6 @@ def world(plans, writers=(), finished=(), items=(), leases=(), cap=None, editors
     (proj / "agent" / "plans").mkdir(parents=True)
     (BASE / "tmp").mkdir()
     (BASE / "store").mkdir()
-    if cap is not None:
-        (proj / "agent" / "plans" / "QUEUE.md").write_text(
-            "# Plan queue\n\n## Settings\n\n```stop-hook\nwriter_cap: %d\n```\n\n## Promoted\n"
-            % cap,
-            encoding="utf-8",
-        )
     for name, x in plans.items():
         (proj / "agent" / "plans" / ("PLAN-%s.md" % name)).write_text(
             PLAN.format(n=name, x=x), encoding="utf-8"
@@ -130,9 +145,33 @@ def world(plans, writers=(), finished=(), items=(), leases=(), cap=None, editors
         }
         for i, o, w, m in leases
     ]
+    # B7: handover events as `worklist.py --handover` and `--handover-answer` write them, and lease records as the `lease` verb writes them, `tree` included.
+    rows += list(handovers)
     (BASE / "store" / "fixture.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
     )
+    if sides:
+        (proj / ".git" / "rediacc-side-sessions.json").write_text(
+            json.dumps({name: {"name": name, "areas": list(globs)} for name, globs in sides}),
+            encoding="utf-8",
+        )
+    store = proj / ".git" / "rediacc-worktrees"
+    for lease_id, tree in records:
+        store.mkdir(exist_ok=True)
+        (store / ("%s.json" % lease_id)).write_text(
+            json.dumps(
+                {
+                    "id": lease_id,
+                    "path": str(proj / ".claude" / "worktrees" / lease_id),
+                    "owner": SID[:8],
+                    "agent": "",
+                    "base": {},
+                    "tree": tree,
+                    "created_at": at,
+                }
+            ),
+            encoding="utf-8",
+        )
     return proj
 
 
@@ -167,8 +206,21 @@ GUARD_ARGV = [sys.executable, DISPATCH, "block_plan_concurrency"]
 CHAIN_ARGV = [sys.executable, DISPATCH, "--chain", "pre-agent"]
 
 
+# The lines `block_writer_brief` (ORDER 3, ahead of this guard on the chain) needs before a writer starts: a CHAIN_ARGV case carries them, so the chain judges plan concurrency and not a missing brief line. `Owns: tbd` declares nothing, as the cases' own prompts do, and follows any Owns line a case writes.
+CHAIN_BRIEF = (
+    "\nOwns: tbd -- the concurrency fixture\nAccept: `true`\nPR-TASK: 29d3123a"
+    "\nPlan-Box: none -- a fixture spawn of the concurrency suite"
+)
+
+
 def run_case(proj, doc, argv=None):
-    proc = subprocess.run(
+    if argv == CHAIN_ARGV and isinstance(doc.get("tool_input"), dict):
+        tool_input = doc["tool_input"]
+        doc = dict(
+            doc,
+            tool_input=dict(tool_input, prompt=str(tool_input.get("prompt") or "") + CHAIN_BRIEF),
+        )
+    proc = _harness.run(
         argv or GUARD_ARGV,
         input=json.dumps(doc),
         capture_output=True,
@@ -197,7 +249,103 @@ P_ITEM = ("a0a0a0a0", PEER, "edit a PLAN-p.md [a1a1a1a1]")
 
 # (name, world kwargs, payload, want_rc, stderr needles)
 # (name, world kwargs, spawn payload, expected rc, stderr needles)
+HID = "abcd1234"
+
+
+def handover_rows(answer):
+    """One stuck handover, answered `answer` (None leaves it unanswered)."""
+    at = "2026-11-23T08:00:00Z"
+    rows = [
+        {
+            "ev": "handover",
+            "id": HID,
+            "at": at,
+            "by": PEER[:8],
+            "kind": "stuck",
+            "check": "Quality / lint",
+            "evidence": "red after 3 fix rounds",
+        }
+    ]
+    if answer is not None:
+        rows.append({"ev": "handover", "id": HID, "at": at, "by": SID[:8], "answer": answer})
+    return rows
+
+
+HANDOVER_BRIEF = "fix the handed-over red\nHandover: #%s\nOwns: docs/e/**" % HID
+HANDOVER_WORLD = {"plans": BASIC, "writers": ["Plan: PLAN-e.md"]}
+
 CASES: list[tuple[str, dict[str, typing.Any], typing.Any, int, typing.Any]] = [
+    (
+        "h1 a Handover brief for a landing-cut lease is admitted beside a live exclusive overlap (B7)",
+        {
+            **HANDOVER_WORLD,
+            "handovers": handover_rows("lease:hx1"),
+            "records": [("hx1", "landing")],
+        },
+        payload(HANDOVER_BRIEF),
+        0,
+        ["serves a handover in lease hx1"],
+    ),
+    (
+        "h1c CONTROL: the same overlapping spawn with no Handover line is refused",
+        {
+            **HANDOVER_WORLD,
+            "handovers": handover_rows("lease:hx1"),
+            "records": [("hx1", "landing")],
+        },
+        payload("fix the handed-over red\nOwns: docs/e/**"),
+        2,
+        ["PLAN-e.md is exclusive"],
+    ),
+    (
+        "h1d CONTROL: a landing-cut Handover brief that also serves an exclusive plan through an item ref keeps that refusal (not a file rule)",
+        {
+            **HANDOVER_WORLD,
+            "writers": ["Plan: PLAN-f.md"],
+            "items": [E_ITEM],
+            "handovers": handover_rows("lease:hx1"),
+            "records": [("hx1", "landing")],
+        },
+        payload(HANDOVER_BRIEF + "\nwork #e0e0e0e0"),
+        2,
+        ["PLAN-e.md is exclusive", "cannot start while other plans are live"],
+    ),
+    (
+        "h2 a Handover brief whose lease was cut from the development tree is judged by the plan rules",
+        {
+            **HANDOVER_WORLD,
+            "handovers": handover_rows("lease:hx1"),
+            "records": [("hx1", "development")],
+        },
+        payload(HANDOVER_BRIEF),
+        2,
+        ["PLAN-e.md is exclusive", "was not cut with `--tree landing`"],
+    ),
+    (
+        "h3 a Handover brief naming an unknown handover is judged by the plan rules",
+        {**HANDOVER_WORLD, "records": [("hx1", "landing")]},
+        payload(HANDOVER_BRIEF),
+        2,
+        ["PLAN-e.md is exclusive", "is not in the store"],
+    ),
+    (
+        "h4 a Handover brief whose handover names no lease is judged by the plan rules",
+        {**HANDOVER_WORLD, "handovers": handover_rows("keep"), "records": [("hx1", "landing")]},
+        payload(HANDOVER_BRIEF),
+        2,
+        ["PLAN-e.md is exclusive", "names no lease"],
+    ),
+    (
+        "h5 a Handover brief that also names a plan is judged by the plan rules",
+        {
+            **HANDOVER_WORLD,
+            "handovers": handover_rows("lease:hx1"),
+            "records": [("hx1", "landing")],
+        },
+        payload(HANDOVER_BRIEF + "\nPlan: PLAN-o.md"),
+        2,
+        ["PLAN-e.md is exclusive", "also names a plan"],
+    ),
     (
         "m1 a live exclusive writer refuses a plan whose Owns overlap its own",
         {"plans": BASIC, "writers": ["Plan: PLAN-e.md"]},
@@ -355,6 +503,27 @@ CASES: list[tuple[str, dict[str, typing.Any], typing.Any, int, typing.Any]] = [
         payload("fix a typo"),
         0,
         ["declares no `Owns:` line"],
+    ),
+    (
+        "s1 a spawn whose Owns overlap a side session's claimed area is refused",
+        {"plans": {"f": PAR_F}, "sides": [("cyber", ["packages/www/**"])]},
+        payload("fix the header\nOwns: packages/www/src/**"),
+        2,
+        ["side session cyber", "packages/www/**", "/r-side-finish cyber"],
+    ),
+    (
+        "s1c CONTROL: disjoint Owns beside the same side claim are admitted",
+        {"plans": {"f": PAR_F}, "sides": [("cyber", ["packages/www/**"])]},
+        payload("fix the parser\nOwns: packages/cli/**"),
+        0,
+        [],
+    ),
+    (
+        "s2 an Owns glob wider than the side area is refused too",
+        {"plans": {"f": PAR_F}, "sides": [("cyber", ["packages/www/**"])]},
+        payload("sweep the packages\nOwns: packages/**"),
+        2,
+        ["side session cyber"],
     ),
     (
         "i1 an isolated spawn overlapping a live plan is admitted with a note",
@@ -706,49 +875,53 @@ SEQUENCES: list[tuple[str, dict[str, typing.Any], list[str], list[tuple[dict, in
         ],
     ),
     (
-        "c1 a cap of 1 refuses the second same-message writer",
-        {"plans": {"p": PAR_A, "q": PAR_C}, "cap": 1},
-        CHAIN_ARGV,
-        [
-            (payload("Plan: PLAN-p.md"), 0, []),
-            (payload("Plan: PLAN-q.md"), 2, ["writer_cap 1", "1 same-message"]),
-        ],
-    ),
-    (
-        "c1b a planless writer counts toward the cap too",
-        {"plans": {}, "cap": 1},
-        CHAIN_ARGV,
-        [
-            (payload("fix a typo"), 0, ["declares no `Owns:` line"]),
-            (payload("fix a typo"), 2, ["writer_cap 1"]),
-        ],
-    ),
-    (
-        "c2 a cap of 2 admits the second and refuses the third",
-        {"plans": {"p": PAR_A, "q": PAR_C, "z": PAR_Z}, "cap": 2},
+        "c1 thirty live writers refuse no disjoint spawn, nor its same-message siblings",
+        {"plans": {"p": PAR_A, "q": PAR_C, "z": PAR_Z}, "writers": FILL},
         CHAIN_ARGV,
         [
             (payload("Plan: PLAN-p.md"), 0, []),
             (payload("Plan: PLAN-q.md"), 0, []),
-            (payload("Plan: PLAN-z.md"), 2, ["writer_cap 2", "2 same-message"]),
+            (payload("Plan: PLAN-z.md"), 0, []),
         ],
     ),
     (
-        "c3 a reader never reaches the cap",
-        {"plans": {"p": PAR_A}, "cap": 1},
+        "c1c CONTROL: the same crowd still refuses a spawn whose Owns overlap a live writer's plan",
+        {"plans": {"p": PAR_A, "az": PAR_AZ}, "writers": ["Plan: PLAN-p.md", *FILL]},
+        CHAIN_ARGV,
+        [
+            (payload("Plan: PLAN-az.md"), 2, ["both claim `a/b.py`"]),
+        ],
+    ),
+    (
+        "c1h a landing-cut Handover writer beside thirty live writers is admitted twice",
+        {
+            **HANDOVER_WORLD,
+            "writers": ["Plan: PLAN-e.md", *FILL],
+            "handovers": handover_rows("lease:hx1"),
+            "records": [("hx1", "landing")],
+        },
+        CHAIN_ARGV,
+        [
+            (payload(HANDOVER_BRIEF), 0, ["serves a handover in lease hx1"]),
+            (payload(HANDOVER_BRIEF), 0, ["serves a handover in lease hx1"]),
+        ],
+    ),
+    (
+        "c1b planless writers beside thirty live writers are admitted",
+        {"plans": {}, "writers": FILL},
+        CHAIN_ARGV,
+        [
+            (payload("fix a typo"), 0, ["declares no `Owns:` line"]),
+            (payload("fix a typo"), 0, ["declares no `Owns:` line"]),
+        ],
+    ),
+    (
+        "c3 a reader is never refused",
+        {"plans": {"p": PAR_A}},
         CHAIN_ARGV,
         [
             (payload("Plan: PLAN-p.md"), 0, []),
             (payload("Plan: PLAN-p.md", kind="Explore"), 0, []),
-        ],
-    ),
-    (
-        "c4 the cap is per session, as the roster's count is",
-        {"plans": {"p": PAR_A, "q": PAR_C}, "cap": 1},
-        CHAIN_ARGV,
-        [
-            (payload("Plan: PLAN-p.md"), 0, []),
-            (payload("Plan: PLAN-q.md", session=PEER_SID), 0, []),
         ],
     ),
 ]
@@ -804,8 +977,8 @@ def c_expired():
 
 
 def c_started(sibling="the sibling"):
-    """A sibling whose meta now exists is the roster's to count: its claim stops holding, and a finished one frees the slot. A sibling spawned with no description is claimed with an empty one and stops holding the same way."""
-    proj = world(plans={"p": PAR_A, "q": PAR_AB}, cap=1)
+    """A sibling whose meta now exists is the roster's to count: its claim stops holding, and a finished one holds nothing. A sibling spawned with no description is claimed with an empty one and stops holding the same way."""
+    proj = world(plans={"p": PAR_A, "q": PAR_AB})
     rc1, _ = run_case(proj, payload("Plan: PLAN-p.md", desc=sibling), CHAIN_ARGV)
     sub = BASE / "claude" / "projects" / munged(proj.resolve()) / SID / "subagents"
     (sub / "agent-a0000000000000099.meta.json").write_text(
@@ -942,23 +1115,227 @@ CLAIM_READ_DEFECT = ("pending = X.unconsumed(claims, metas, session_id)", "pendi
 LOCK_BUDGET_PLANT = ("LOCK_WAIT_S = 30", "LOCK_WAIT_S = 0.2")
 
 
-def _outside_defect(src: str, *names: str) -> str:
-    """`src` with every top-level `DEFECT` (or named) assignment removed, so a needle search cannot be satisfied by the declaration that names it.
+# Rule 8's reader, planted away: the guard must then admit the brief naming an in-flight box.
+BOX_RULE_DEFECT = (
+    "box_read = None if runner else X.box_reader(root)",
+    "box_read = None",
+)
 
-    `old in src` alone stays true after the guarded line is deleted, because the declaration itself contains the text it plants (measured 2026-10-05).
-    """
-    wanted = names or ("DEFECT",)
-    cut = [
-        n
-        for n in ast.parse(src).body
-        if isinstance(n, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id in wanted for t in n.targets)
-    ]
-    return "\n".join(
-        line
-        for i, line in enumerate(src.split("\n"), 1)
-        if not any(n.lineno <= i <= (n.end_lineno or n.lineno) for n in cut)
-    )
+# Rule 8 is never waived by a handover (review e060ab94.1): planting `box-bound` among the kinds a landing-cut handover waives must turn the refusal below into an admission.
+HANDOVER_WAIVES_BOX_DEFECT = (
+    'HANDOVER_WAIVED_KINDS = frozenset(("mutex", "overlap"))',
+    'HANDOVER_WAIVED_KINDS = frozenset(("mutex", "overlap", "box-bound"))',
+)
+HANDOVER_BOX_BRIEF = (
+    "Plan-Box: PLAN-p.md#aaaa1111 clauses=all\nHandover: #%s\nOwns: docs/e/**" % HID
+)
+HANDOVER_BOX_WORLD = {
+    "plans": {"p": PAR_A, "q": PAR_C},
+    "handovers": handover_rows("lease:hx1"),
+    "records": [("hx1", "landing")],
+}
+
+# The binding states the fake `wl_boxaudit.bindings` answers, keyed as the plan's D1 names them: (plan rel, sig) -> row.
+BOUND_ROWS: dict[tuple[str, str], dict[str, typing.Any]] = {
+    ("agent/plans/PLAN-p.md", "aaaa1111"): {
+        "state": "IN-FLIGHT",
+        "lease": "cafe0000-9",
+        "commits": 1,
+    },
+    ("agent/plans/PLAN-p.md", "bbbb2222"): {
+        "state": "LANDED-AWAITING-TICK",
+        "landed": ["fedcba9876543210fedc"],
+    },
+    ("agent/plans/PLAN-p.md", "cccc3333"): {"state": "JUDGED-PARTIAL", "owed": "code"},
+}
+
+
+def _bound(_root):
+    return BOUND_ROWS
+
+
+def _bound_held(_root):
+    """The in-flight box with its lease held `do not land`."""
+    row = dict(BOUND_ROWS[("agent/plans/PLAN-p.md", "aaaa1111")])
+    row["hold"] = {"item": "abcd1234", "reason": "do not land -- waits on the writer sent into it"}
+    return {("agent/plans/PLAN-p.md", "aaaa1111"): row}
+
+
+def _unreadable(_root):
+    raise OSError("lease store unreadable")
+
+
+def fake_boxaudit(read):
+    mod = types.ModuleType("wl_boxaudit")
+    mod.__dict__["bindings"] = read
+    return mod
+
+
+# (name, bindings reader, payload, expected rc, stderr needles, "guard" or "defect"[, world kwargs])
+BOX_CASES: list[tuple[typing.Any, ...]] = [
+    (
+        "k8 a landing-cut Handover brief naming an in-flight box is still refused",
+        _bound,
+        payload(HANDOVER_BOX_BRIEF),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight"],
+        "guard",
+        HANDOVER_BOX_WORLD,
+    ),
+    (
+        "k8c CONTROL: the handover admitting a brief that names no bound box",
+        _bound,
+        payload("serve PLAN-p.md#cccc3333\nHandover: #%s\nOwns: docs/e/**" % HID),
+        0,
+        ["serves a handover in lease hx1"],
+        "guard",
+        HANDOVER_BOX_WORLD,
+    ),
+    (
+        "k8d CONTROL: box-bound among the waived kinds admits the same brief",
+        _bound,
+        payload(HANDOVER_BOX_BRIEF),
+        0,
+        [],
+        "waive",
+        HANDOVER_BOX_WORLD,
+    ),
+    (
+        "k1 a writer brief naming a box in an unlanded lease is refused with the land command",
+        _bound,
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#aaaa1111 clauses=all"),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight", "./run.sh worktree land cafe0000-9 --all --me <me>"],
+        "guard",
+    ),
+    (
+        "k1c CONTROL: the rule off admits the same brief",
+        _bound,
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#aaaa1111 clauses=all"),
+        0,
+        [],
+        "defect",
+    ),
+    (
+        "k2 a planless brief naming a landed unticked box is refused with the judge command",
+        _bound,
+        payload("Plan-Box: PLAN-p.md [bbbb2222]\nOwns: a/x.py"),
+        2,
+        [
+            "--plan-tick <me> agent/plans/PLAN-p.md bbbb2222 <evidence> --investigate present <kind>:<token> <kind>:<token> --write",
+            "--plan-investigate <me> agent/plans/PLAN-p.md bbbb2222 partial --owed code <kind>:<token> <kind>:<token> -- <note> --write",
+            "fedcba987654",
+        ],
+        "guard",
+    ),
+    (
+        "k1d a brief working in the lease holding the box, held do not land, is admitted (item 755df452)",
+        _bound_held,
+        payload(
+            "Plan-Box: PLAN-p.md#aaaa1111 clauses=all\nWorks-In-Lease: cafe0000-9\nOwns: a/x.py"
+        ),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k1e CONTROL: the same box in a lease the brief does not work in is refused",
+        _bound_held,
+        payload(
+            "Plan-Box: PLAN-p.md#aaaa1111 clauses=all\nWorks-In-Lease: cafe0000-8\nOwns: a/x.py"
+        ),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight"],
+        "guard",
+    ),
+    (
+        "k1f a Plan-Box none brief quoting the bound box in its reason is admitted (item 755df452)",
+        _bound,
+        payload("Plan-Box: none -- quotes PLAN-p.md#aaaa1111 only\nOwns: a/x.py"),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k1g a brief whose prose sets out to serve the bound box is refused (review 26b19d00.1)",
+        _bound,
+        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight", "./run.sh worktree land cafe0000-9 --all --me <me>"],
+        "guard",
+    ),
+    (
+        "k1h a Plan-Box none brief whose body says implement the bound box is refused",
+        _bound,
+        payload(
+            "Plan-Box: none -- follow-up\nImplement the box PLAN-p.md#aaaa1111 here.\nOwns: a/x.py"
+        ),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight"],
+        "guard",
+    ),
+    (
+        "k1i CONTROL: prose citing the bound box without a serving verb is admitted",
+        _bound,
+        payload(
+            "Plan-Box: none -- reviews\nsee PLAN-p.md#aaaa1111 for context; do not serve PLAN-p.md#aaaa1111\nOwns: a/x.py"
+        ),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k2b an isolated spawn naming the landed box is refused too",
+        _bound,
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#bbbb2222 clauses=all", isolation=ISOLATED),
+        2,
+        ["landed, awaiting tick"],
+        "guard",
+    ),
+    (
+        "k3 a brief naming only the plan is admitted with the bound boxes noted",
+        _bound,
+        payload("Plan: PLAN-p.md"),
+        0,
+        ["names its plan but no box", "PLAN-p.md#aaaa1111 IN-FLIGHT"],
+        "guard",
+    ),
+    (
+        "k4 a read-only spawn naming the in-flight box is admitted",
+        _bound,
+        payload("Plan: PLAN-p.md\nread PLAN-p.md#aaaa1111", kind="Explore"),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k5 a JUDGED-PARTIAL box is admitted",
+        _bound,
+        payload("Plan: PLAN-p.md\nserve PLAN-p.md#cccc3333"),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k6 a reader that raises admits, with a stderr line naming the error",
+        _unreadable,
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#aaaa1111 clauses=all"),
+        0,
+        ["box bindings could not be read (OSError: lease store unreadable)"],
+        "guard",
+    ),
+    (
+        "k7 a runner briefed Owns: none naming the in-flight box is admitted",
+        _bound,
+        payload("Plan: PLAN-p.md\nrecord PLAN-p.md#aaaa1111\n" + RUNNER_OWNS),
+        0,
+        [],
+        "guard",
+    ),
+]
+
+
+_outside_defect = _edit_suite.outside_defect
 
 
 def main():
@@ -988,7 +1365,7 @@ def main():
     print(
         "%-72s %s"
         % (
-            "i0 the isolation value is the one /writers-now names",
+            "i0 the isolation value is the one /r-writers names",
             "ok" if ok else "*** FAIL *** %r" % ISOLATED,
         )
     )
@@ -1166,6 +1543,36 @@ def main():
                 "ok" if ok else "*** FAIL *** %d %r" % (rc, err),
             )
         )
+
+    # ---- rule 8, the box rule (PLAN-box-lease-binding D5, BB8), in-process on a fake `wl_boxaudit` ----
+    old, new = BOX_RULE_DEFECT
+    if old not in SOURCE:
+        print("*** FAIL *** BOX_RULE_DEFECT no longer applies to the guard: %r" % old)
+        fails += 1
+    else:
+        for name, read, doc, want, needles, source, *more in BOX_CASES:
+            saved_mod = sys.modules.get("wl_boxaudit")
+            sys.modules["wl_boxaudit"] = fake_boxaudit(read)
+            try:
+                src = SOURCE
+                if source == "defect":
+                    src = SOURCE.replace(old, new)
+                elif source == "waive":
+                    src = SOURCE.replace(*HANDOVER_WAIVES_BOX_DEFECT)
+                answers = in_process(
+                    src, more[0] if more else {"plans": {"p": PAR_A, "q": PAR_C}}, [doc]
+                )
+            finally:
+                if saved_mod is None:
+                    sys.modules.pop("wl_boxaudit", None)
+                else:
+                    sys.modules["wl_boxaudit"] = saved_mod
+            rc, err = answers[0]
+            ok = rc == want and all(n in err for n in needles)
+            fails += not ok
+            print("%-72s want=%d got=%d %s" % (name, want, rc, "ok" if ok else "*** FAIL ***"))
+            if not ok:
+                print("    stderr: %s" % err.strip()[:600])
 
     print()
     if refused in (0, len(CASES)):

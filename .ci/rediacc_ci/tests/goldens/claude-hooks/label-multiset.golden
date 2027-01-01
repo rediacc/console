@@ -97,7 +97,7 @@ ok   [0] force-push: --tags ok
 ok   [0] force-push: a flag past a pipe is a different command
 ok   [0] force-push: a plus inside a branch name is not a force refspec
 ok   [0] force-push: plain push ok
-ok   [0] force-push: the /pr-merge GitLab refspec push is NOT blocked
+ok   [0] force-push: the /r-land GitLab refspec push is NOT blocked
 ok   [0] git-amend CONTROL: quoting the rule is not amending
 ok   [0] git-empty-commit CONTROL: echoing it is not committing
 ok   [0] git-empty-commit CONTROL: unquoted prose is not a command

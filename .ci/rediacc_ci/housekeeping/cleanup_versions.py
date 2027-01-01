@@ -4,6 +4,9 @@
 The nightly reaper. It deletes GitHub releases, git tags, GHCR package versions, deployment records, Cloudflare Pages preview deployments, per-PR preview Workers, GitHub environments, D1 preview databases, per-PR Turnstile widgets, R2 orphans, stale branches, workflow runs, workflow artifacts and Actions cache entries, in that order, under one global delete budget.
 
 Usage: cleanup_versions.py [--days N] [--versions N] [--dry-run]
+       cleanup_versions.py --audit-packages    (read-only GHCR package survey; see `audit_packages`)
+
+Phase 3 keeps every GHCR version a channel tag, a release tag inside the window, or a kept image index names, whatever its age (`ghcr_keep_set`, PLAN-ghcr-registry-cleanup G2); an incomplete keep set deletes nothing from the package and latches the run failed.
 
 -----------------------------------------------------------------------------
 THIS PORT IS WHAT RUNS NIGHTLY; THE BASH TWIN IS THE PARITY REFERENCE.
@@ -11,7 +14,7 @@ THIS PORT IS WHAT RUNS NIGHTLY; THE BASH TWIN IS THE PARITY REFERENCE.
 `.github/workflows/ops-housekeeping.yml` runs `python3 -m rediacc_ci.housekeeping.cleanup_versions`. The bash twin `cleanup-versions.sh` is kept for the differential test below, which pins this port's behaviour against it.
 
     differential: `.ci/rediacc_ci/tests/test_housekeeping_cleanup_versions.py`
-    K=5 ledger:   `.ci/shadow/w7p6-cleanup-versions.observations.jsonl`
+    K=5 ledger:   the ledger (deleted in commit:936280cd35)
 
 -----------------------------------------------------------------------------
 THE SEAM THAT MAKES ONE PHASE DRIVABLE, AND WHY IT IS SHAPED LIKE THIS
@@ -109,6 +112,7 @@ Exit: 0 on every path except a latched failure (1, from `run_all_phases` after e
 
 from __future__ import annotations
 
+import base64
 import datetime
 import json
 import os
@@ -119,6 +123,7 @@ import sys
 from rediacc_ci import log
 from rediacc_ci.core import awscli, common, curl_stdin, gh_retry
 from rediacc_ci.core import release_state_validator as rsv
+from rediacc_ci.deploy import preview_name
 from rediacc_ci.housekeeping.cleanup_pr_environments import PrStateReader
 from rediacc_ci.release import check_stable_manifest, retention_contract
 from rediacc_ci.well_known import CF_API_BASE, GH_REPO, RELEASES_BUCKET
@@ -136,6 +141,21 @@ GITHUB_ORG = "rediacc"
 TAG_REPOS = ("console", "renet")
 # `ci-vm-bake` is the private package `ci-vm-bake.yml` pushes every baked VM image to (one tag per distro and bake key). It takes the same keep-newest-N-and-14-days window as the release images: a pruned key is only re-baked by the next run that probes it.
 GHCR_PACKAGES = ("renet", "rdc", "server", "ci-vm-bake")
+# Phase 3's keep set (PLAN-ghcr-registry-cleanup G2). A version carrying one of these tags is what a release channel pulls, so it is kept whatever its age or index.
+GHCR_CHANNEL_TAGS = ("stable", "edge", "latest")
+# An image's release tag is the bare `X.Y.Z` (`rdc:3.0.1`); a `v` prefix is read the same way. Counted through `retention_contract.tag_retention_plan`, the window Phases 1 and 2 share.
+_IMAGE_SEMVER_RE = re.compile(r"^v?[0-9]+\.[0-9]+\.[0-9]+$")
+# The registry a kept index's children are read from (the manifest API; the GitHub packages API does not say which versions an index names).
+GHCR_REGISTRY = "https://ghcr.io"
+GHCR_MANIFEST_ACCEPT = (
+    "application/vnd.oci.image.index.v1+json, "
+    "application/vnd.docker.distribution.manifest.list.v2+json, "
+    "application/vnd.oci.image.manifest.v1+json, "
+    "application/vnd.docker.distribution.manifest.v2+json"
+)
+# `--audit-packages` names a `staging-*` tag older than this as a leftover: a staged image is promoted or abandoned within a release run.
+STAGING_TAG_PREFIX = "staging-"
+STAGING_TAG_MAX_AGE_DAYS = 7
 DEPLOYMENT_REPOS = ("console",)
 BRANCH_REPOS = ("console", "renet", "account", "elite", "homebrew-tap", "sql")
 
@@ -785,6 +805,8 @@ _INT_RE = re.compile(r"^[+-]?[0-9]+$")
 # The three awk line filters in Phase 8. `[[:space:]]` and the literal `PRE` are the twin's; `aws s3 ls` prints ` PRE <name>/`.
 _PRE_DRYRUN_RE = re.compile(r"^[ \t]*PRE[ \t]dryrun-")
 _PRE_PR_RE = re.compile(r"^[ \t]*PRE[ \t]pr-[0-9]+/")
+# A word-named preview channel `pv-<w>-<w>-<w>/` (PLAN-preview-signer D5); no twin counterpart.
+_PRE_PV_RE = re.compile(r"^[ \t]*PRE[ \t]pv-[a-z]+-[a-z]+-[a-z]+/")
 _PRE_VERSION_RE = re.compile(r"^[ \t]*PRE[ \t]v[0-9]+\.")
 
 # `if (fname !~ /^rediacc-cli[-_]/)` and the semver match in the 8f awk program.
@@ -1175,6 +1197,12 @@ def _whole_number(name: str, value: str) -> str:
     return str(int(value, 10))
 
 
+def _version_tags(version: dict) -> list[str]:
+    """A GHCR version's tags as text (`.tags // []`), from Phase 3's trimmed row."""
+    raw = version.get("tags")
+    return [jq_text(t) for t in raw if t is not None] if isinstance(raw, list) else []
+
+
 class Housekeeping:
     """The twin's SOURCE-TIME state: parsed args, config, guards, counters.
 
@@ -1220,6 +1248,11 @@ class Housekeeping:
         self.housekeeping_failed = 0
         # Every PR-state read goes through this one fail-safe reader (PLAN-gh-retry G10).
         self.pr_states = PrStateReader()
+        # The preview-name key and the open-PR list, read once and only when a word-named preview is seen (PLAN-preview-signer N3), so a run with no such preview makes no extra call and needs no key.
+        self._preview_key: bytes | None = None
+        self._preview_key_error = ""
+        self._open_pr_text: str | None = None
+        self._open_pr_read = False
 
     # -- shared helpers -----------------------------------------------------
 
@@ -1241,6 +1274,83 @@ class Housekeeping:
     def record_delete(self) -> None:
         """`DELETES_THIS_RUN=$((DELETES_THIS_RUN + 1))` (:157-159)."""
         self.deletes_this_run += 1
+
+    # -- word-named previews (PLAN-preview-signer N3) -------------------------
+
+    def preview_key(self) -> bytes | None:
+        """`PREVIEW_NAME_KEY`, read once. None when it is missing or malformed; the reason is kept for the KEEP line."""
+        if self._preview_key is None and not self._preview_key_error:
+            try:
+                self._preview_key = preview_name.load_key()
+            except preview_name.PreviewNameError as exc:
+                self._preview_key_error = str(exc)
+        return self._preview_key
+
+    def open_pr_text(self) -> str | None:
+        """The open PR numbers, one per line, listed once; None when the list could not be read."""
+        if not self._open_pr_read:
+            self._open_pr_read = True
+            code, text = gh_read(
+                [
+                    "pr",
+                    "list",
+                    "--repo",
+                    RELEASE_REPO,
+                    "--state",
+                    "open",
+                    "--limit",
+                    "200",
+                    "--json",
+                    "number",
+                    "--jq",
+                    ".[].number",
+                ]
+            )
+            self._open_pr_text = text if code == 0 else None
+        return self._open_pr_text
+
+    def preview_orphan(self, name: str, open_prs: str | None, what: str = "Worker") -> str | None:
+        """Whether the word-named preview `name` (`pv-<w>-<w>-<w>`, its `-signer`, or an R2 channel of that name) is an orphan: the delete reason, or None to keep it.
+
+        FAILS CLOSED, as Phase 5b does for an unreadable PR list: without the key or the open-PR list no name can be proved an orphan, so it is kept and the line says why. Only a name no open PR derives is an orphan; `signer-<r>` and `signer-bench-<r>` never have the preview shape and never reach this.
+        """
+        if open_prs is None:
+            log.warn("  KEEP %s %s: the open PR list is unreadable" % (what, name))
+            return None
+        key = self.preview_key()
+        if key is None:
+            log.warn("  KEEP %s %s: %s" % (what, name, self._preview_key_error))
+            return None
+        numbers = [int(line) for line in records(open_prs) if line.isdigit()]
+        try:
+            pr = preview_name.match_worker(name, numbers, key)
+        except preview_name.PreviewNameError as exc:
+            log.warn("  KEEP %s %s: %s" % (what, name, exc))
+            return None
+        if pr is not None:
+            return None
+        return "no open PR derives it"
+
+    def reap_preview_channel(self, prefix: str, name: str, now_epoch: int, max_age: int) -> bool:
+        """Phase 8b for one word-named channel prefix: deleted when older than the PR-channel age limit or when no open PR derives its name. True when it was (or would be) deleted.
+
+        The age branch is deliberately not fail-closed: a channel idle past `R2_PR_MAX_AGE_DAYS` is deleted whatever PR derives it, as every `pr-N` channel is, so a missing key or an unreadable PR list cannot keep it. Only the orphan branch needs the key and the list, and keeps the channel without them (`preview_orphan`)."""
+        last = self.r2_prefix_last_modified(prefix)
+        if last == "":
+            return False
+        last_epoch = arith(date_epoch_utc(last))
+        if last_epoch == 0:
+            return False
+        age = now_epoch - last_epoch
+        if age > max_age:
+            reason = "stale %dd" % bash_div(age, 86400)
+        else:
+            verdict = self.preview_orphan(name, self.open_pr_text(), "R2 prefix")
+            if verdict is None:
+                return False
+            reason = verdict
+        self.r2_rm_recursive(prefix, reason)
+        return True
 
     def housekeeping_fail(self, title: str, message: str) -> None:
         """The run-spanning failure latch (:179-189). ALWAYS RETURNS NONE.
@@ -1728,6 +1838,137 @@ class Housekeeping:
 
     # -- PHASE 3: GHCR PACKAGE VERSIONS ------------------------------------
 
+    # -- PHASE 3's KEEP SET (PLAN-ghcr-registry-cleanup G2) -------------------
+
+    def ghcr_tag_keep(self, versions: list) -> dict[str, str]:
+        """{version id: why} for every version a TAG keeps, whatever its age or index: a channel tag (`GHCR_CHANNEL_TAGS`), or a release tag (`X.Y.Z`) inside the newest `--versions` release tags of the package, counted by `retention_contract.tag_retention_plan` (the window Phases 1 and 2 use). `versions` is newest first."""
+        keep: dict[str, str] = {}
+        rows: list[tuple[str, str]] = []
+        for version in versions:
+            version_id = jq_text(version.get("id"))
+            tags = _version_tags(version)
+            channel = [t for t in tags if t in GHCR_CHANNEL_TAGS]
+            if channel:
+                keep[version_id] = "channel tag %s" % ", ".join(channel)
+            rows.extend((version_id, t) for t in tags if _IMAGE_SEMVER_RE.match(t))
+        plan = retention_contract.tag_retention_plan(
+            ["v" + t.removeprefix("v") for _vid, t in rows],
+            stable="",
+            keep=int(self.keep_versions),
+            contract=False,
+        )
+        for (version_id, tag), verdict in zip(rows, plan.verdicts, strict=True):
+            if verdict.kind == retention_contract.KEEP:
+                keep.setdefault(version_id, "release tag %s is %s" % (tag, verdict.reason))
+        return keep
+
+    def ghcr_registry_token(self, package_name: str) -> str | None:
+        """A pull token for `ghcr.io/<org>/<package>`, from the registry's token endpoint with GH_TOKEN as the password, or None when it cannot be had. The credential reaches curl on its stdin (`curl_stdin`), never on argv."""
+        basic = base64.b64encode(
+            ("x-access-token:%s" % os.environ.get("GH_TOKEN", "")).encode("utf-8")
+        ).decode("ascii")
+        argv, config = curl_stdin.stdin_headers(
+            [
+                "curl",
+                "-s",
+                "-f",
+                "%s/token?scope=repository:%s/%s:pull&service=ghcr.io"
+                % (GHCR_REGISTRY, GITHUB_ORG, package_name),
+                "-H",
+                "Authorization: Basic %s" % basic,
+            ]
+        )
+        code, text = capture_quiet(argv, stdin=config)
+        if code != 0:
+            return None
+        try:
+            token = json.loads(text).get("token")
+        except (ValueError, AttributeError):
+            return None
+        return token if isinstance(token, str) and token else None
+
+    def ghcr_children(self, package_name: str, token: str, digest: str) -> list[str] | None:
+        """The digests an image index (multi-arch manifest list) names, [] for a single image manifest, None when the manifest cannot be read or is neither."""
+        argv, config = curl_stdin.stdin_headers(
+            [
+                "curl",
+                "-s",
+                "-f",
+                "%s/v2/%s/%s/manifests/%s" % (GHCR_REGISTRY, GITHUB_ORG, package_name, digest),
+                "-H",
+                "Accept: %s" % GHCR_MANIFEST_ACCEPT,
+                "-H",
+                "Authorization: Bearer %s" % token,
+            ]
+        )
+        code, text = capture_quiet(argv, stdin=config)
+        if code != 0:
+            return None
+        try:
+            manifest = json.loads(text)
+        except ValueError:
+            return None
+        if not isinstance(manifest, dict):
+            return None
+        children = manifest.get("manifests")
+        if isinstance(children, list):
+            digests = [c.get("digest") for c in children if isinstance(c, dict)]
+            named = [d for d in digests if isinstance(d, str) and d]
+            if len(named) != len(digests):
+                return None
+            return named
+        if "config" in manifest or "layers" in manifest:
+            return []
+        return None
+
+    def ghcr_keep_set(
+        self, package_name: str, versions: list, retained: list[bool]
+    ) -> dict[str, str] | None:
+        """{version id: why} for every version Phase 3 must not delete beyond `should_retain`, or None when the set cannot be completed (the caller then deletes nothing from the package).
+
+        Computed before any delete: the tag keeps (`ghcr_tag_keep`), then every child digest named by the manifest of a version that is kept (by a tag, inside the count window, or inside the retention window), so deleting an old untagged child never breaks a kept multi-arch index. Children are read only when the package has a version to delete at all. A kept version whose manifest cannot be read (no digest, no registry token, a failed or unrecognised read) fails closed: the package is kept whole this run, and a real run latches as failed (a dry run says so without latching).
+        """
+        keep = self.ghcr_tag_keep(versions)
+        ids = [jq_text(v.get("id")) for v in versions]
+        if all(retained[i] or ids[i] in keep for i in range(len(versions))):
+            return keep
+        by_digest = {
+            v.get("name"): ids[i] for i, v in enumerate(versions) if isinstance(v.get("name"), str)
+        }
+        token: str | None = None
+        problem = ""
+        for i, version in enumerate(versions):
+            if ids[i] not in keep and not retained[i]:
+                continue
+            digest = version.get("name")
+            if not isinstance(digest, str) or not digest.startswith("sha256:"):
+                problem = "version %s has no digest to read its manifest by" % ids[i]
+                break
+            if token is None:
+                token = self.ghcr_registry_token(package_name)
+                if token is None:
+                    problem = "no registry token for %s/%s" % (GITHUB_ORG, package_name)
+                    break
+            children = self.ghcr_children(package_name, token, digest)
+            if children is None:
+                problem = "the manifest of version %s (%s) could not be read" % (ids[i], digest)
+                break
+            for child in children:
+                child_id = by_digest.get(child)
+                if child_id is not None:
+                    keep.setdefault(child_id, "named by kept index %s" % ids[i])
+        if not problem:
+            return keep
+        message = (
+            "%s: kept every version this run, because %s, so the children of a kept image "
+            "index are unknown" % (package_name, problem)
+        )
+        if self.dry_run:
+            log.warn("  [DRY-RUN] %s" % message)
+        else:
+            self.housekeeping_fail("GHCR keep set unreadable", message)
+        return None
+
     def cleanup_packages(self) -> None:
         """`cleanup_packages` (:398-522).
 
@@ -1768,6 +2009,8 @@ class Housekeeping:
                         "id": jq_get(v, "id"),
                         "tags": jq_get(v, "metadata", "container", "tags"),
                         "created": jq_get(v, "created_at"),
+                        # The version's digest, which the keep set reads a kept index's children by.
+                        "name": jq_get(v, "name"),
                     }
                     for v in parsed[0]
                 ]
@@ -1805,6 +2048,14 @@ class Housekeeping:
             deleted = 0
             consecutive_failures = 0
 
+            # The keep set is computed BEFORE the first delete (PLAN-ghcr-registry-cleanup G2): a channel tag, a release tag inside the window, or a child digest of a kept index keeps a version `should_retain` would let go. An incomplete set deletes nothing from the package.
+            retained = [
+                self.should_retain(jq_text(v.get("created")), i) for i, v in enumerate(versions)
+            ]
+            keep = self.ghcr_keep_set(package_name, versions, retained)
+            if keep is None:
+                continue
+
             for index, version in enumerate(versions):
                 version_id = jq_text(version.get("id"))
                 created_at = jq_text(version.get("created"))
@@ -1813,8 +2064,13 @@ class Housekeeping:
                 tag_list = raw_tags if isinstance(raw_tags, list) else []
                 tags = ", ".join("" if t is None else jq_text(t) for t in tag_list)
 
-                if self.should_retain(created_at, index):
+                if retained[index]:
                     log.debug("  Keeping version: %s (tags: %s)" % (version_id, tags))
+                elif version_id in keep:
+                    log.info(
+                        "  Keeping version: %s (tags: %s): %s"
+                        % (version_id, tags, keep[version_id])
+                    )
                 else:
                     if not self.deletes_budget_ok():
                         log.warn(
@@ -2135,6 +2391,8 @@ class Housekeeping:
         FAILS CLOSED. An unreadable open-PR list SKIPS the phase, because the worst case here is deleting a live preview and that cannot be undone by the next run. The twin's banner says so at length, and names the run that made it necessary: `Cleanup PR Preview` 32903006150 died on GitHub's own internal DNS before checkout, leaking a Worker with nothing to notice.
 
         HAZARD 3 IS HERE: no `record_delete` on the success arm, so Workers are deleted without being charged to the global budget.
+
+        WORD-NAMED PREVIEWS (PLAN-preview-signer N3, no twin counterpart): a `pv-<w>-<w>-<w>` Worker or its `-signer` is deleted only when no open PR derives its name (`preview_orphan`); without `PREVIEW_NAME_KEY` each one is kept with a KEEP line. `signer-<r>` and `signer-bench-<r>` never have that shape. The `pr-<n>` arm stays for leftovers of the old naming.
         """
         log.step("Phase 5b: Cleaning up orphaned per-PR preview Workers")
 
@@ -2192,10 +2450,18 @@ class Housekeeping:
                 continue
             seen += 1
             match = _PR_ENV_RE.match(name)
-            if not match:
-                continue
-            pr_number = match.group(1)
-            if _grep_qx(pr_number, open_prs):
+            if match:
+                pr_number = match.group(1)
+                if _grep_qx(pr_number, open_prs):
+                    continue
+                why = "PR #%s closed" % pr_number
+            elif preview_name.is_preview_worker(name):
+                # A word-named preview (`pv-<w>-<w>-<w>`) or its signer: an orphan only when no open PR derives the name.
+                verdict = self.preview_orphan(name, open_prs)
+                if verdict is None:
+                    continue
+                why = verdict
+            else:
                 continue
 
             if not self.deletes_budget_ok():
@@ -2206,7 +2472,7 @@ class Housekeeping:
                 break
 
             if self.dry_run:
-                log.warn("  [DRY-RUN] Would delete Worker: %s (PR #%s closed)" % (name, pr_number))
+                log.warn("  [DRY-RUN] Would delete Worker: %s (%s)" % (name, why))
                 deleted += 1
                 continue
 
@@ -2216,7 +2482,7 @@ class Housekeeping:
             if code != 0:
                 delete_response = '{"success":false}'
             if _success_text(delete_response) == "true":
-                log.info("  Deleted Worker: %s (PR #%s closed)" % (name, pr_number))
+                log.info("  Deleted Worker: %s (%s)" % (name, why))
                 deleted += 1
             else:
                 log.warn("  Failed to delete Worker: %s" % name)
@@ -2726,6 +2992,14 @@ class Housekeeping:
                     break
                 sub = _awk_pre_field(line, _PRE_PR_RE)
                 if sub == "":
+                    pv_sub = _awk_pre_field(line, _PRE_PV_RE)
+                    if pv_sub != "" and self.reap_preview_channel(
+                        "%s/%s" % (directory, pv_sub),
+                        pv_sub.removesuffix("/"),
+                        now_epoch,
+                        pr_age_max,
+                    ):
+                        pr_deleted += 1
                     continue
                 pr_num = sub.removeprefix("pr-")
                 pr_num = pr_num.removesuffix("/")
@@ -2780,9 +3054,21 @@ class Housekeeping:
         if tags_unreadable:
             log.warn("  8d: could not list git tags; skipping orphan deletion and drift checks")
 
-        cli_sentinels_list = rsv.list_sentinels("cli")
+        # An unreadable sentinel listing is not an empty bucket: every sentinel-less prefix would read as an orphan. The orphan sweep and the drift checks are skipped this run and the run is latched failed.
+        sentinels_unreadable = False
+        cli_sentinels_list: list[str] = []
+        try:
+            cli_sentinels_list = rsv.list_sentinels("cli")
+        except rsv.ListingError as exc:
+            sentinels_unreadable = True
+            self.housekeeping_fail(
+                "Sentinel listing failed",
+                "8d: orphan sweep and drift checks skipped: %s" % exc,
+            )
         pre_contract_floor = rsv.pre_contract_floor(cli_sentinels_list)
-        if pre_contract_floor != "":
+        if sentinels_unreadable:
+            pass  # already latched and logged above; no floor line to print
+        elif pre_contract_floor != "":
             log.info(
                 "  8d: pre-contract floor = %s (versions below this are grandfathered)"
                 % pre_contract_floor
@@ -2795,7 +3081,16 @@ class Housekeeping:
 
         directory = "cli"
         # The twin calls `rsv_list_sentinels "$dir"` a SECOND time here rather than reusing the list it just fetched, which is a second aws call per run. Reproduced: the call log is part of the comparison.
-        sentinel_set = {s for s in rsv.list_sentinels(directory) if s != ""}
+        sentinel_set: set[str] = set()
+        if not sentinels_unreadable:
+            try:
+                sentinel_set = {s for s in rsv.list_sentinels(directory) if s != ""}
+            except rsv.ListingError as exc:
+                sentinels_unreadable = True
+                self.housekeeping_fail(
+                    "Sentinel listing failed",
+                    "8d: orphan sweep and drift checks skipped: %s" % exc,
+                )
 
         for line in _stream_lines(self.r2_ls_prefix("%s/" % directory)):
             sub = _awk_pre_field(line, _PRE_VERSION_RE)
@@ -2816,7 +3111,7 @@ class Housekeeping:
             if in_flight != "" and ver == in_flight:
                 continue
 
-            if tags_unreadable:
+            if tags_unreadable or sentinels_unreadable:
                 continue
 
             has_sentinel = ver in sentinel_set
@@ -3915,8 +4210,120 @@ class Housekeeping:
         return result if isinstance(result, int) else 0
 
 
+_AUDIT_STAGING_JQ = (
+    '.[] | select((.metadata.container.tags // []) | any(startswith("%s"))) '
+    "| [(.id | tostring), .created_at, ((.metadata.container.tags // []) "
+    '| map(select(startswith("%s"))) | join(","))] | @tsv'
+) % (STAGING_TAG_PREFIX, STAGING_TAG_PREFIX)
+
+
+def _audit_gh(args: list[str]):
+    """One read-only `gh` call for `--audit-packages`, retried on a transient fault; the whole result, so a 404 can be told from an unreadable answer."""
+    sys.stdout.flush()
+    sys.stderr.flush()
+    return gh_retry.gh(args, timeout=GH_READ_TIMEOUT_S, sleep=_nap)
+
+
+def audit_packages(now: datetime.datetime | None = None) -> int:
+    """`--audit-packages`: the GHCR package survey of PLAN-ghcr-registry-cleanup, read-only and reproducible.
+
+    The org listing (`/orgs/<org>/packages?package_type=container`) OMITS private packages (measured 2026-11-16: `ci-vm-bake` is absent from it while a direct GET answers), so each `GHCR_PACKAGES` name is also read directly, and the two sets are compared both ways. Then every package either read found is scanned for `staging-*` tags older than `STAGING_TAG_MAX_AGE_DAYS`, the leftovers a release run should have promoted or removed. Prints the findings to stdout; exit 0 when every read answered, 1 when one did not (an unread package is not a clean one). Deletes nothing.
+    """
+    now = now or datetime.datetime.now(datetime.UTC)
+    failed = False
+    print("GHCR package audit (org %s)" % GITHUB_ORG)
+
+    listing = _audit_gh(
+        [
+            "api",
+            "--paginate",
+            "orgs/%s/packages?package_type=container&per_page=100" % GITHUB_ORG,
+            "--jq",
+            ".[].name",
+        ]
+    )
+    if not listing.ok:
+        print("  UNREADABLE: the org package listing failed: %s" % listing.stderr.strip())
+        return 1
+    listed = sorted({line.strip() for line in listing.stdout_raw.splitlines() if line.strip()})
+
+    by_get: list[str] = []
+    for name in GHCR_PACKAGES:
+        got = _audit_gh(["api", "orgs/%s/packages/container/%s" % (GITHUB_ORG, name)])
+        if got.ok:
+            by_get.append(name)
+        elif "404" in got.stderr:
+            print("  missing: %s (GHCR_PACKAGES names it, a direct GET answers 404)" % name)
+        else:
+            failed = True
+            print("  UNREADABLE: GET %s failed: %s" % (name, got.stderr.strip()))
+
+    for name in by_get:
+        if name not in listed:
+            print(
+                "  listed-by-GET-only: %s (a direct GET answers, the org listing omits it)" % name
+            )
+    for name in listed:
+        if name not in GHCR_PACKAGES:
+            print(
+                "  listed-only: %s (in the org listing, not a GHCR_PACKAGES retention target)"
+                % name
+            )
+
+    stale = 0
+    for name in sorted(set(by_get) | set(listed)):
+        rows = _audit_gh(
+            [
+                "api",
+                "--paginate",
+                "orgs/%s/packages/container/%s/versions?per_page=100" % (GITHUB_ORG, name),
+                "--jq",
+                _AUDIT_STAGING_JQ,
+            ]
+        )
+        if not rows.ok:
+            failed = True
+            print(
+                "  UNREADABLE: the versions of %s could not be listed: %s"
+                % (name, rows.stderr.strip())
+            )
+            continue
+        for line in rows.stdout_raw.splitlines():
+            fields = line.split("\t")
+            if len(fields) != 3:
+                continue
+            version_id, created_at, tags = fields
+            try:
+                created = datetime.datetime.fromisoformat(created_at)
+            except ValueError:
+                failed = True
+                print(
+                    "  UNREADABLE: %s version %s has an undatable created_at %r"
+                    % (name, version_id, created_at)
+                )
+                continue
+            age_days = (now - created).total_seconds() / 86400
+            if age_days > STAGING_TAG_MAX_AGE_DAYS:
+                stale += 1
+                for tag in tags.split(","):
+                    print(
+                        "  stale: %s version %s tag %s created %s (%d days old)"
+                        % (name, version_id, tag, created_at, int(age_days))
+                    )
+    print(
+        "  %d package(s) listed, %d of %d GHCR_PACKAGES read directly, %d stale staging version(s)"
+        % (len(listed), len(by_get), len(GHCR_PACKAGES), stale)
+    )
+    return 1 if failed else 0
+
+
 def main(argv: list[str]) -> int:
-    """`if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then run_all_phases; fi`."""
+    """`if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then run_all_phases; fi`; `--audit-packages` runs the read-only package survey instead, before any guard, since it needs only `gh`."""
+    if "--audit-packages" in argv:
+        if argv != ["--audit-packages"]:
+            sys.stderr.write("cleanup_versions.py: --audit-packages takes no other argument\n")
+            return 2
+        return audit_packages()
     try:
         housekeeping = Housekeeping(argv)
     except common.RefusalError as exc:

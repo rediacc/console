@@ -7,14 +7,35 @@ THE PLANTED DEFECT: make `slow_ratchet` return 0 unconditionally (the wiring dis
 
 import json
 import pathlib
+import time
 import types
 
 import pytest
 
 from rediacc_ci import check_pytest, log
 from rediacc_ci.policy_paths import policy_path
+from rediacc_ci.quality import pytest_slow_quiet
 
 SLOW = "slow.module::test_sleeps_eleven"
+
+
+@pytest.fixture(autouse=True)
+def _off_a_hosted_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests judge by the plain threshold, wherever they run: a hosted runner has a wider one (HOSTED_SLACK)."""
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+
+
+def _machine(monkeypatch, busy_per_tick: int, cpus: int = 8) -> None:
+    """A fake `/proc/stat` whose other processes keep `busy_per_tick` of `cpus` cores busy, and no poll sleep, so no test here reads the real machine or waits on it."""
+    ticks = iter(range(1, 10**6))
+
+    def read() -> pytest_slow_quiet.Sample:
+        n = next(ticks)
+        return pytest_slow_quiet.Sample(busy=n * busy_per_tick, total=n * cpus, cpus=cpus)
+
+    monkeypatch.setattr(pytest_slow_quiet, "read_sample", read)
+    monkeypatch.setattr(pytest_slow_quiet, "POLL_S", 0.0)
+    monkeypatch.setattr(pytest_slow_quiet, "WAIT_BUDGET_S", 0.0)
 
 
 @pytest.fixture
@@ -28,6 +49,7 @@ def gate(tmp_path: pathlib.Path, monkeypatch):
     monkeypatch.setattr(check_pytest, "resolve_pytest", lambda _root: "pytest")
     monkeypatch.setattr(check_pytest, "selftest", lambda *_a, **_k: True)
     monkeypatch.setattr(check_pytest, "verdict", lambda **_k: None)
+    _machine(monkeypatch, busy_per_tick=0)
     emitted: list[str] = []
     monkeypatch.setattr(log, "emit_finding", lambda key, *_a, **_k: emitted.append(key))
     allow = policy_path("pytest-slow-allow.json", tmp_path)
@@ -187,14 +209,14 @@ def _run_two(gate, serials: list[dict[str, float]]) -> tuple[int, list[list[str]
 def test_the_second_re_time_takes_only_the_test_the_first_left_over_the_threshold(gate) -> None:
     rc, calls = _run_two(gate, [{ON_DISK: 2.0, TWO: 12.0}, {TWO: 3.0}])
     assert rc == check_pytest.EXIT_OK
-    assert len(calls) == 1 + check_pytest.SLOW_CONFIRM_RUNS
+    assert len(calls) == 3, "a third round ran after every test was decided"
     assert calls[1][-2:] == ["t/test_one.py::test_one", "t/test_two.py::test_two"]
     assert calls[2][-1] == "t/test_two.py::test_two"
     assert "t/test_one.py::test_one" not in calls[2], "a decided test was re-timed again"
 
 
 def test_control_a_test_slow_in_both_re_times_still_fails_after_the_narrowing(gate) -> None:
-    rc, calls = _run_two(gate, [{ON_DISK: 2.0, TWO: 12.0}, {TWO: 11.5}])
+    rc, calls = _run_two(gate, [{ON_DISK: 2.0, TWO: 12.0}, {TWO: 11.5}, {TWO: 10.8}])
     assert rc == check_pytest.EXIT_FAIL
     assert gate[2] == ["pytest-slow:%s" % TWO]
     assert len(calls) == 1 + check_pytest.SLOW_CONFIRM_RUNS
@@ -339,7 +361,9 @@ def test_control_a_fast_parallel_run_re_times_nothing(gate) -> None:
     assert len(calls) == 1
 
 
-def _run_retimed_phased(gate, parallel: float, serials: list[float]) -> tuple[int, list[list[str]]]:
+def _run_retimed_phased(
+    gate, parallel: float, serials: list[float], cpu: bool = False
+) -> tuple[int, list[list[str]]]:
     """The full-run path as `ci:quick` drives it: every run writes its junit and the phase file beside it, the parallel run `parallel` s of own call for ON_DISK and the n-th serial re-time `serials[n]`."""
     _root, monkeypatch, _emitted, _allow = gate
     calls: list[list[str]] = []
@@ -357,6 +381,8 @@ def _run_retimed_phased(gate, parallel: float, serials: list[float]) -> tuple[in
             encoding="utf-8",
         )
         phases = {"setup": 0.0, "call": own, "teardown": 0.0, "shared_setup": 0.0}
+        if cpu:
+            phases["call_cpu"] = own
         pathlib.Path(args[args.index("--phase-timing") + 1]).write_text(
             json.dumps({"version": 1, "tests": {ON_DISK: phases}}), encoding="utf-8"
         )
@@ -369,12 +395,121 @@ def _run_retimed_phased(gate, parallel: float, serials: list[float]) -> tuple[in
 def test_one_re_time_slowed_by_the_machine_does_not_fail_a_fast_test(gate) -> None:
     """THE BEHAVIOUR (ciquick-23, 2026-11-18): own call 33.5 s in the parallel run, 12.3 s and 5.4 s in the two serial re-times. The median of all three runs was the slower re-time, 12.3 s, and failed the gate on one re-time the gates running beside it had slowed; the fastest re-time, 5.4 s, is the test's own cost."""
     rc, calls = _run_retimed_phased(gate, 33.5, [12.3, 5.4])
-    assert len(calls) == 1 + check_pytest.SLOW_CONFIRM_RUNS
+    assert len(calls) == 3
     assert rc == check_pytest.EXIT_OK
     assert gate[2] == []
 
 
 def test_control_a_call_slow_in_every_re_time_still_fails(gate) -> None:
-    rc, _calls = _run_retimed_phased(gate, 33.5, [12.3, 10.6])
+    rc, _calls = _run_retimed_phased(gate, 33.5, [12.3, 10.6, 11.0])
     assert rc == check_pytest.EXIT_FAIL
     assert gate[2] == ["pytest-slow:%s" % ON_DISK]
+
+
+def test_every_re_time_waits_for_a_quiet_machine_before_it_runs(gate) -> None:
+    """#c48ffcf5: the re-times ran while the rest of ci:quick still loaded the machine, and CPU seconds stretch under load, so each round waits for quiet first. THE PLANTED DEFECT: drop the wait from `slow_ratchet` and the event order loses its `wait` before each `run`."""
+    _root, monkeypatch, _emitted, _allow = gate
+    events: list[str] = []
+    real_wait = pytest_slow_quiet.wait_for_quiet
+
+    def recording_wait(budget_s, **kw):
+        events.append("wait")
+        return real_wait(budget_s, **kw)
+
+    monkeypatch.setattr(pytest_slow_quiet, "wait_for_quiet", recording_wait)
+    rc, calls = _run_retimed_phased(gate, 33.5, [12.3, 11.0, 10.8])
+    events_runs = len(calls) - 1
+    assert rc == check_pytest.EXIT_FAIL
+    assert events == ["wait"] * events_runs
+    assert events_runs == check_pytest.SLOW_CONFIRM_RUNS
+
+
+def test_a_re_time_on_a_busy_machine_is_named_as_read_under_load(gate, capsys) -> None:
+    """Every re-time ran with 6 of 8 cores busy elsewhere: the slow reading still fails (unchecked is not a pass) and names the load."""
+    _root, monkeypatch, emitted, _allow = gate
+    _machine(monkeypatch, busy_per_tick=6)
+    rc, _calls = _run_retimed_phased(gate, 33.5, [16.3, 15.0, 14.8])
+    out = capsys.readouterr()
+    assert rc == check_pytest.EXIT_FAIL
+    assert emitted == ["pytest-slow:%s" % ON_DISK]
+    assert "did not go quiet within 0 s (others busy 6.0 core(s), quiet is <= 2.0)" in out.out
+    assert (
+        "every re-time ran on a busy machine (others busy at least 6.0 core(s), quiet is <= 2.0)"
+        in out.err
+    )
+
+
+def test_control_a_re_time_on_a_quiet_machine_is_named_confirmed(gate, capsys) -> None:
+    rc, _calls = _run_retimed_phased(gate, 33.5, [12.3, 11.0, 10.8])
+    out = capsys.readouterr()
+    assert rc == check_pytest.EXIT_FAIL
+    assert "the machine is quiet after 0 s (others busy 0.0 core(s), quiet is <= 2.0)" in out.out
+    assert "confirmed by a re-time on a quiet machine" in out.err
+
+
+@pytest.mark.parametrize(("share", "rounds", "rc"), [(0.6, 1, 0), (1.0, 3, 1), (None, 3, 1)])
+def test_a_re_time_on_a_throttled_clock_is_decided_in_its_first_round(
+    gate, share, rounds, rc
+) -> None:
+    """12.9 s of CPU at 3.0 of 5.0 GHz is 7.7 s of work: the test passes, and no further round is spent on it. At the full clock, or with the clock unread, it is slow."""
+    gate[1].setattr(pytest_slow_quiet, "clock_share", lambda: share)
+    got, calls = _run_retimed_phased(gate, 33.5, [12.9, 12.9, 12.9], cpu=True)
+    assert (got, len(calls)) == (rc, 1 + rounds)
+
+
+def test_a_re_time_gets_the_whole_corpus_timer(gate) -> None:
+    """On 2026-12-23 the 840 s of one leg killed a re-time of 72 tests, and a killed run writes no junit: every reading of the round was lost."""
+    # A hosted runner has the time of its leg instead (the tests below).
+    gate[1].delenv("CI", raising=False)
+    given: list[int | None] = []
+    _run_retimed_phased(gate, 33.5, [5.0, 5.0])
+    writes = check_pytest.run_pytest
+
+    def seen(pytest_bin, cwd, args=None, **kw):
+        if any("slow-confirm" in str(a) for a in args or []):
+            given.append(kw.get("timeout_s"))
+        return writes(pytest_bin, cwd, args, **kw)
+
+    gate[1].setattr(check_pytest, "run_pytest", seen)
+    check_pytest.slow_ratchet(check_pytest.junit_xml_path(gate[0]), "pytest", gate[0])
+    assert given
+    assert set(given) == {check_pytest.RUN_TIMEOUT_S * check_pytest.WHOLE_CORPUS_LEGS}
+
+
+def _judge_on_a_runner(gate, spent: float, writes_junit: bool = True) -> tuple[int, list[int]]:
+    """The ratchet over one slow test on a hosted runner whose leg has `spent` seconds behind it: the exit code, and the timer each re-time was given."""
+    given: list[int] = []
+    _run_retimed_phased(gate, 33.5, [12.3, 11.0, 10.8] * 2)
+    writes = check_pytest.run_pytest
+
+    def seen(pytest_bin, cwd, args=None, **kw):
+        given.append(kw["timeout_s"])
+        return writes(pytest_bin, cwd, args, **kw) if writes_junit else (1, "killed")
+
+    gate[1].setattr(check_pytest, "run_pytest", seen)
+    gate[1].setenv("CI", "true")
+    gate[1].setattr(check_pytest, "STARTED", time.monotonic() - spent)
+    junit = check_pytest.junit_xml_path(gate[0])
+    return check_pytest.slow_ratchet(junit, "pytest", gate[0]), given
+
+
+def test_a_leg_whose_time_is_over_names_the_slow_tests_and_keeps_its_verdict(gate, capsys) -> None:
+    """Run 52767197253: the re-times of Pytest 4/8 went on until the job was cancelled, and the verdict of the suite was lost."""
+    rc, given = _judge_on_a_runner(gate, spent=check_pytest.RUN_TIMEOUT_S - 10)
+    assert (rc, given) == (check_pytest.EXIT_OK, [])
+    out = capsys.readouterr().out
+    assert "1 test(s) NOT JUDGED, the time of this leg is over: t/test_one.py::" in out
+
+
+def test_a_re_time_on_a_runner_ends_with_the_time_of_its_leg(gate, capsys) -> None:
+    rc, given = _judge_on_a_runner(gate, spent=700, writes_junit=False)
+    assert rc == check_pytest.EXIT_OK
+    assert len(given) == 1
+    assert 0 < given[0] <= check_pytest.RUN_TIMEOUT_S - 700
+    assert "NOT JUDGED" in capsys.readouterr().out
+
+
+def test_control_a_runner_with_time_left_still_fails_a_slow_test(gate) -> None:
+    rc, given = _judge_on_a_runner(gate, spent=60)
+    assert rc == check_pytest.EXIT_FAIL
+    assert len(given) == check_pytest.SLOW_CONFIRM_RUNS

@@ -5,7 +5,7 @@
  * still repays a deferred router refresh without one). Split out of local-executor.ts, which owns
  * the session itself.
  */
-import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
+import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { renetProvisioner } from '../renet/renet-provisioner.js';
 import {
@@ -17,6 +17,7 @@ import {
   readRuntimeStatus,
   shouldCheckRuntimeAfterUpload,
 } from '../renet/runtime-converge.js';
+import { sealForksAfterUpload } from '../renet/seal-forks.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
 
 /** The datastore renet resolves for this run: the caller's, else the machine's, else the default. */
@@ -28,12 +29,14 @@ function sessionDatastore(options: ExecuteOptions, machine: { datastore?: string
 export function sessionConvergeDeps(session: {
   sftp: SFTPClient;
   remoteRenetPath: string;
-  machine: { datastore?: string };
+  machine: { datastore?: string; ip: string; port?: number };
   options: ExecuteOptions;
   buildVault: (params: Record<string, unknown>) => string;
   runRemote: (vault: string, options: ExecuteOptions) => Promise<ExecuteResult>;
 }): AutoConvergeDeps {
-  const { sftp, remoteRenetPath, options } = session;
+  const { sftp, remoteRenetPath, options, machine } = session;
+  const host = `${machine.ip}:${machine.port ?? DEFAULTS.SSH.PORT}`;
+  const named = { name: options.machineName, host };
   return {
     sftp,
     remoteRenetPath,
@@ -49,7 +52,8 @@ export function sessionConvergeDeps(session: {
         debug: options.debug,
         captureOutput: true,
       }),
-    refreshRouter: () => renetProvisioner.refreshRouter(sftp, remoteRenetPath),
+    refreshRouter: (onlyIfOlder) =>
+      renetProvisioner.refreshRouter(sftp, remoteRenetPath, named, onlyIfOlder),
   };
 }
 
@@ -97,6 +101,9 @@ export async function prepareSessionVault(
   vault: string,
   upload: { renetUploaded: boolean; routerRefreshDue: boolean }
 ): Promise<string> {
+  if (upload.renetUploaded && options.functionName !== 'machine_uninstall') {
+    await sealForksAfterUpload(sftp, deps.remoteRenetPath, deps.machineName);
+  }
   if (options.functionName === CONVERGE_FUNCTION) {
     const status = await readConvergeStatus(sftp, deps, options.params?.dry_run === true);
     return prepareConvergeVault(vault, status);

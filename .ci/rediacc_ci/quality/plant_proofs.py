@@ -135,7 +135,7 @@ ANTI-VACUITY, and every clause is written for the FINISH LINE as well as today
     gate is not seeing the tree.
   * zero PLANTS discovered across the whole shell corpus: REFUSE. The day
     `sed -i` stops being the spelling, every file looks compliant.
-  * the Python delegate's entry point missing, or not named in package.json:
+  * the Python delegate's entry point missing, or not registered in the gate lock:
     REFUSE. A third of the class would be unscanned with nothing said.
   * zero UNPROVEN plants with a NON-EMPTY baseline: not a refusal, a FINDING --
     every baseline row reports as drainable, which is the correct and loud
@@ -143,6 +143,21 @@ ANTI-VACUITY, and every clause is written for the FINISH LINE as well as today
     this gate is aiming at, and it passes, printing zero.
 
 There is deliberately NO `> 0` floor on the unproven count. That is the clause that reds at the finish line, and three of them shipped in this repo in three days.
+
+---- gate ----
+step: Control plant proofs
+needs: none
+lane: quality-static
+selftest: true
+why: a control proves a gate can fail by feeding it a MUTATED fixture, and a
+     mutation whose needle has gone changes nothing -- so the control scans the
+     clean text, asserts the opposite verdict about identical input, and passes
+     for free. Python already refuses this via `rediacc_ci.controls.plant`
+     (check:ci-python-control-plants) and bash GATE SCRIPTS via
+     check:ci-control-vacuity; this closes the other two thirds, every tracked
+     .sh and every tracked .ts, and REFUSES if the Python delegate stops being
+     registered rather than leaving that third silently unscanned
+---- end gate ----
 """
 
 import hashlib
@@ -159,9 +174,11 @@ from rediacc_ci.controls import Checker, controls_first, git_isolated, plant
 BASELINE_REL = ".ci/config/plant-proof-baseline.json"
 KEY = "plants"
 
-# The Python arm, delegated and ASSERTED. Both halves are checked: the entry point must exist, and package.json must still run it.
-PYTHON_DELEGATE = ".ci/scripts/quality/check_python_control_plants.py"
+# The Python arm, delegated and ASSERTED. Both halves are checked: the module must exist, and the gate registry (the generated lock of the manifest) must still run it under the delegate's id.
+PYTHON_DELEGATE = ".ci/rediacc_ci/quality/python_control_plants.py"
 PYTHON_DELEGATE_ID = "check:ci-python-control-plants"
+PYTHON_DELEGATE_MODULE = "rediacc_ci.quality.python_control_plants"
+REGISTRY_REL = "scripts/ci-runner/gates.lock.json"
 
 # How far from a plant a proof may sit, in LOGICAL lines. Eight covers every real shape here (the widest genuine gap measured is four) without letting an unrelated grep two controls away launder a plant.
 PROOF_WINDOW = 8
@@ -764,6 +781,15 @@ def tracked_files(root):
     return [p for p in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
 
 
+# RECORDS ARE NOT CONTROLS, so the scan never opens them. agent/** holds the records (plans, program packages, reviews, worklists, ledgers, STATE.md), and the .ts under agent/programs/*/package/reference/ is reference code a plan quotes, not a control any gate runs. Reading it made this gate a reader of the record set (.ci/policy/record-paths.json): path-trace.ts judged the gate whole-tree on 2026-12-07 because its read set reached agent/*/STATE.md's prefix, so a record-only commit could no longer advance a receipt past it. Printed with its count on every run, so the boundary is never silent; scripts/gates/check-vocabulary-parity.ts NOT_SCANNED draws the same line for the same reason.
+RECORD_PREFIXES = ("agent/",)
+
+
+def is_record(rel):
+    """True for a tracked path under RECORD_PREFIXES, which the scan skips before reading it."""
+    return rel.startswith(RECORD_PREFIXES)
+
+
 def scan(root):
     """(plants, stats). `plants` is a list of dicts; every one carries its id."""
     root = pathlib.Path(root)
@@ -775,8 +801,20 @@ def scan(root):
         )
     plants = []
     unreadable = []
-    stats = {"sh": 0, "ts": 0, "degraded": 0, "sh_total": 0, "ts_total": 0, "regions": 0}
+    stats = {
+        "sh": 0,
+        "ts": 0,
+        "degraded": 0,
+        "sh_total": 0,
+        "ts_total": 0,
+        "regions": 0,
+        "records": 0,
+    }
     for rel in files:
+        if is_record(rel):
+            if rel.endswith(".sh") or (rel.endswith(".ts") and not rel.endswith(".d.ts")):
+                stats["records"] += 1
+            continue
         if rel.endswith(".sh"):
             source = _read(root / rel)
             if source is None:
@@ -878,15 +916,24 @@ def python_delegate_state(root):
     """(exists, registered). Both must be true or the Python arm is a hole."""
     root = pathlib.Path(root)
     exists = (root / PYTHON_DELEGATE).is_file()
-    manifest = root / "package.json"
+    registry = root / REGISTRY_REL
     registered = False
-    if manifest.is_file():
+    if registry.is_file():
         try:
-            scripts = json.loads(manifest.read_text(encoding="utf-8")).get("scripts", {})
-        except (OSError, ValueError):
-            scripts = {}
-        name = PYTHON_DELEGATE_ID.split(":", 1)[1]
-        registered = PYTHON_DELEGATE in str(scripts.get("check:%s" % name, ""))
+            entries = json.loads(registry.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as err:
+            raise RefusalError(
+                "%s is unreadable (%s); the delegate's registration cannot be checked"
+                % (REGISTRY_REL, err)
+            ) from err
+        registered = any(
+            isinstance(e, dict)
+            and e.get("id") == PYTHON_DELEGATE_ID
+            and re.search(
+                r"-m\s+%s(?![\w.])" % re.escape(PYTHON_DELEGATE_MODULE), str(e.get("run", ""))
+            )
+            for e in entries
+        )
     return exists, registered
 
 
@@ -1127,8 +1174,9 @@ def run(root=None):
         )
     if not registered:
         raise RefusalError(
-            "%s exists but package.json no longer runs it as `%s`. A delegate nothing "
-            "invokes is a hole with a file in it." % (PYTHON_DELEGATE, PYTHON_DELEGATE_ID)
+            "%s exists but %s no longer runs it as `%s`. A delegate nothing "
+            "invokes is a hole with a file in it."
+            % (PYTHON_DELEGATE, REGISTRY_REL, PYTHON_DELEGATE_ID)
         )
     plants, stats = scan(root)
     baseline = read_baseline(baseline_path(root))
@@ -1174,7 +1222,8 @@ def main(argv=None):
     log.success(
         "plant proofs: %d plant(s) across %d tracked .sh + %d tracked .ts "
         "(%d TS control region(s)); %d prove the plant landed, %d frozen in %s, "
-        "%d shell file(s) scanned degraded; python delegated to %s"
+        "%d shell file(s) scanned degraded; python delegated to %s; "
+        "%d tracked .sh/.ts under %s not read (records, not controls)"
         % (
             stats["sh_total"] + stats["ts_total"],
             stats["sh"],
@@ -1185,6 +1234,8 @@ def main(argv=None):
             BASELINE_REL,
             stats["degraded"],
             PYTHON_DELEGATE_ID,
+            stats["records"],
+            " ".join(RECORD_PREFIXES),
         )
     )
     return 0
@@ -1258,8 +1309,12 @@ def _fixture(tmp, *, sh=_SH_PLAIN, ts=_TS_PLAIN, baseline=None, delegate=True, s
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(_STUB_DELEGATE, encoding="utf-8")
     if scripts is None:
-        scripts = {PYTHON_DELEGATE_ID: PYTHON_DELEGATE}
-    (root / "package.json").write_text(json.dumps({"scripts": scripts}), encoding="utf-8")
+        scripts = {PYTHON_DELEGATE_ID: "PYTHONPATH=.ci python3 -m " + PYTHON_DELEGATE_MODULE}
+    registry = root / REGISTRY_REL
+    registry.parent.mkdir(parents=True, exist_ok=True)
+    registry.write_text(
+        json.dumps([{"id": k, "run": v} for k, v in scripts.items()]), encoding="utf-8"
+    )
     if baseline is not None:
         path = root / BASELINE_REL
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1459,6 +1514,32 @@ def selftest():
             and len({r["id"] for r in plants}) == len(plants),
         )
 
+    # -- the record boundary, both directions ---------------------------------
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _fixture(tmp)
+        for rel in ("agent/p/package/reference/plant.sh", "agentx/plant.sh"):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(_SH_PLAIN, encoding="utf-8")
+        subprocess.run(
+            ["git", "-C", str(root), "add", "-A", "-f"], check=False, capture_output=True
+        )
+        plants, stats = scan(root)
+        files = {row["file"] for row in plants}
+        check(
+            "RECORDS: an unproven plant under agent/ is not read, and is counted as a skipped record",
+            "agent/p/package/reference/plant.sh" not in files and stats["records"] == 1,
+        )
+        check(
+            "RECORDS CONTROL: the same plant in agentx/ (a sibling, not a record) IS a finding",
+            "agentx/plant.sh" in files and stats["sh"] == 2,
+        )
+        check(
+            "RECORDS: is_record matches the prefix only, never a lookalike directory",
+            is_record("agent/x.ts")
+            and not is_record("agentx/x.ts")
+            and not is_record("s/agent/x.ts"),
+        )
+
     # -- the corpus, the baseline and the refusals ---------------------------
     with tempfile.TemporaryDirectory() as tmp:
         root = _fixture(tmp)
@@ -1561,7 +1642,7 @@ def selftest():
         root = _fixture(tmp, scripts={})
         check(
             "VACUITY: the delegate present but UNREGISTERED is a refusal too",
-            "package.json no longer runs it" in _refuses(root),
+            "no longer runs it" in _refuses(root),
         )
     with tempfile.TemporaryDirectory() as tmp:
         root = _fixture(tmp, sh="#!/usr/bin/env bash\necho hi\n")
@@ -1584,3 +1665,17 @@ def selftest():
         )
 
     return not check.ok
+
+
+if __name__ == "__main__":
+    import sys
+
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse(
+        "check_plant_proofs.py",
+        sys.argv[1:],
+        switches=("--selftest", "--write-baseline", "--first-seed"),
+        valued=("--allow-new",),
+    )
+    raise SystemExit(main(sys.argv[1:]))

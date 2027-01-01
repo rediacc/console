@@ -16,6 +16,7 @@ fail closed, because the only thing this object can do is turn a stop into a con
 NOT DUPLICATED, REUSED. `validate_search`, `names_destructive` and the Demand class already live behind `wl_classsweep`/`wl_rules` and are called here rather than copied, which is the discipline `agent/plans/PLAN-consolidation-pressure.md` argues for: a rule of this shape belongs in one place, consulted by every caller, not re-derived by each one that needs it.
 """
 
+import fnmatch
 import os
 import re
 import shlex
@@ -176,21 +177,252 @@ def _runs_proof_on(scope_list, command):
             # The same path, a directory above it, or a path inside it: each runs the proof over the scope's files.
             if have == want or want.startswith(have + "/") or have.startswith(want + "/"):
                 return True
+            # A scope written as a glob (`search-index*.json`) is covered by each path it matches.
+            if any(c in want for c in "*?[") and fnmatch.fnmatchcase(have, want):
+                return True
     return False
 
 
+# What names a gate in a proof instruction: a `check:<id>` registry id, or a script path (`.ci/scripts/quality/check_x.py`, `scripts/gen/y.ts`).
+_GATE_ID_RE = re.compile(r"(?<![\w:-])check:[A-Za-z0-9][\w.:-]*")
+_GATE_SCRIPT_RE = re.compile(r"[\w./-]*/[\w.-]+\.(?:py|ts|sh|mjs)\b")
+# The worklist verbs whose text can carry a proof sentence.
+_NOTE_VERBS = ("--update", "--tick")
+
+
+def gate_names(instruction):
+    """The gates a demand's `instruction` runs (R20261202.3): every `check:<id>` token and every script path in it, in order, without repeats."""
+    out = []
+    for tok in [
+        *_GATE_ID_RE.findall(instruction or ""),
+        *_GATE_SCRIPT_RE.findall(instruction or ""),
+    ]:
+        name = tok.strip().removeprefix("./").rstrip(".,;:")
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
+def instruction_paths(instruction, gates=()):
+    """The path-shaped words of `instruction` that are not one of its `gates` (R20261202.3): the files the proof reads."""
+    return [p for p in scope_paths(instruction) if p not in set(gates)]
+
+
+def demand_record(payload):
+    """The fields a proof demand banks: the transform and scope as before, plus the instruction's gate names and paths (R20261202.3)."""
+    gates = gate_names(payload.get("instruction"))
+    return {
+        "transform_kind": payload["transform_kind"],
+        "scope": payload["scope"],
+        "gates": gates,
+        "paths": instruction_paths(payload.get("instruction"), gates),
+    }
+
+
+def _covers(have, want, basename=True):
+    """True when path `have` is the same as `want`, a directory above it, or a path inside it, or (with `basename`) a bare file name that ends `want` (a scope path may be spelled by its basename). A `have` that is already a root-relative path, as a `git show` operand is, passes `basename=False`: a root-level `cli.json` is another file than `packages/cli/src/contract/cli.json`."""
+    have = have.strip().removeprefix("./").rstrip("/")
+    if not have or have.startswith("-"):
+        return False
+    return (
+        have == want
+        or want.startswith(have + "/")
+        or have.startswith(want + "/")
+        or (basename and "/" not in have and want.endswith("/" + have))
+    )
+
+
+_NOTE_TRIM = ".,;:!?()[]{}'\"`"
+
+
+def _note_names(text, wanted):
+    """True when a whole word of the note `text` is one of the `wanted` paths, spelled in full, a path inside or above it, or by its basename; a longer file name that merely contains the basename (`data.md` for `a.md`) is another file."""
+    for word in text.split():
+        have = word.strip(_NOTE_TRIM)
+        for want in wanted:
+            if _covers(have, want) or (
+                have and "/" not in want and have.rsplit("/", 1)[-1] == want
+            ):
+                return True
+    return False
+
+
+# The programs that EXECUTE a gate named among their arguments; a program that merely carries the name (echo, grep, cat, a commit message) discharges nothing.
+_GATE_RUNNERS = frozenset(
+    ("npm", "npx", "pnpm", "yarn", "tsx", "node", "bun", "deno", "bash", "sh")
+)
+_ENV_WORD = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+
+
+def _split_operators(command):
+    """`command` cut into segment strings at every UNQUOTED `;`, `&`, `|` and newline (so `&&` and `||` split too), keeping quotes and backslash escapes intact for the word split. A quoted separator stays inside its word. None when a quote is left open."""
+    segments, cur, quote, i = [], [], "", 0
+    text = command or ""
+    escaped = False
+    while i < len(text):
+        ch = text[i]
+        # `was_escaped`: the previous iteration consumed a backslash pair, so a space just appended is part of the word and a `#` after it starts no comment.
+        was_escaped, escaped = escaped, False
+        if quote:
+            if ch == "\\" and quote == '"' and i + 1 < len(text):
+                cur.append(ch)
+                i += 1
+                ch = text[i]
+            elif ch == quote:
+                quote = ""
+            cur.append(ch)
+        elif ch == "\\" and i + 1 < len(text):
+            cur.append(ch)
+            cur.append(text[i + 1])
+            i += 1
+            escaped = True
+        elif ch == "#" and not was_escaped and (not cur or cur[-1].isspace()):
+            # An unquoted `#` at the start of a word is a shell comment: it runs to the end of the line, and nothing in it counts.
+            while i + 1 < len(text) and text[i + 1] != "\n":
+                i += 1
+        elif ch in "'\"":
+            quote = ch
+            cur.append(ch)
+        elif ch in ";&|\n()":
+            segments.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    if quote:
+        return None
+    segments.append("".join(cur))
+    return segments
+
+
+def simple_commands(command):
+    """The simple commands of `command`, each a word list with leading `VAR=value` words dropped, split on unquoted `;`, `&&`, `||`, `|` and `&` (R20261202.3, reviews b7a892fa and 26a8f273). A command that cannot be read (an open quote) yields none, so nothing discharges on it."""
+    segments = _split_operators(command)
+    if segments is None:
+        return []
+    out = []
+    for segment in segments:
+        try:
+            words = shlex.split(segment)
+        except ValueError:
+            return []
+        while words and _ENV_WORD.match(words[0]):
+            words = words[1:]
+        if words:
+            out.append(words)
+    return out
+
+
+def _is_python(word):
+    return bool(re.fullmatch(r"python[0-9.]*", os.path.basename(word)))
+
+
+def _runs_gate(gates, words):
+    """True when simple command `words` executes one of `gates`: the gate is an argument of a runner (npm run, npx, tsx run.ts --only, node, bash), the program itself, or the script or module a python interpreter runs."""
+    if _is_python(words[0]):
+        operands = [w for w in words[1:] if not w.startswith("-")]
+        return any(o.removeprefix("./") in gates for o in operands)
+    # A gate NAMED by a registry id is never a program; only a script path run directly is.
+    if "/" in words[0] and words[0].removeprefix("./") in gates:
+        return True
+    if os.path.basename(words[0]) in _GATE_RUNNERS:
+        return any(w.removeprefix("./") in gates for w in words[1:])
+    return False
+
+
+# The repository this hook runs from: a `git -C <dir>` read counts only inside it.
+_REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+def _toplevel(directory):
+    """The root of the repository `directory` is in: the nearest ancestor holding a `.git` (a submodule has its own), else this repository's root."""
+    here = directory
+    while here != _REPO_ROOT and here != os.path.dirname(here):
+        if os.path.exists(os.path.join(here, ".git")):
+            return here
+        here = os.path.dirname(here)
+    return _REPO_ROOT
+
+
+def _git_show_reads(wanted, words):
+    """True when simple command `words` is `git show` with a `<rev>:<path>` operand whose path covers one of `wanted`."""
+    if os.path.basename(words[0]) != "git":
+        return False
+    # The subcommand is the first word that is not a global option. `-c <k=v>` and flags are skipped; `-C <dir>` counts only for this repository or a path inside it; `--git-dir`, `--work-tree` and `--namespace` read another tree and refuse.
+    i, cwd = 1, os.getcwd()
+    while i < len(words) and words[i].startswith("-"):
+        if words[i] == "-C" and i + 1 < len(words):
+            cwd = os.path.realpath(os.path.join(cwd, words[i + 1]))
+            if os.path.relpath(cwd, _REPO_ROOT).split(os.sep)[0] == "..":
+                return False
+            i += 2
+        elif words[i] == "-c":
+            i += 2
+        elif words[i] in ("--git-dir", "--work-tree", "--namespace") or words[i].startswith(
+            ("--git-dir=", "--work-tree=", "--namespace=")
+        ):
+            return False
+        else:
+            i += 1
+    if i >= len(words) or words[i] != "show":
+        return False
+    top = _toplevel(cwd)
+    for operand in words[i + 1 :]:
+        _rev, sep, path = operand.partition(":")
+        if not sep:
+            continue
+        # git reads `<rev>:<path>` from the repository root, and from the working directory only for `./` and `../`.
+        base = cwd if path.startswith(("./", "../")) else top
+        target = os.path.normpath(os.path.join(base, path))
+        # A `../` that leaves the -C directory's own repository reads nothing git would resolve.
+        if os.path.relpath(target, top).split(os.sep)[0] == "..":
+            continue
+        full = os.path.relpath(target, _REPO_ROOT)
+        if any(_covers(full, want, basename=False) for want in wanted):
+            return True
+    return False
+
+
+def _note_proves(wanted, words):
+    """True when simple command `words` runs `worklist.py` (the script itself, or through python) with `--update` or `--tick` and a text that starts with PROOF and names a path of `wanted`."""
+    if _is_python(words[0]):
+        words = words[1:]
+        while words and words[0].startswith("-"):
+            words = words[1:]
+    if not words or os.path.basename(words[0]) != "worklist.py":
+        return False
+    for i, tok in enumerate(words):
+        if tok in _NOTE_VERBS:
+            text = " ".join(words[i + 3 :])
+            return text.startswith("PROOF") and _note_names(text, wanted)
+    return False
+
+
+def _discharges(wanted, gates, command, scope=None):
+    """True when Bash `command` answers a proof demand over `wanted` paths and `gates`: a shape-cluster diff on the scope (the original rule), and, as an executed simple command (never text inside another command's arguments), a run of one of its gates, a read of the scope through `git show <rev>:<path>`, or a PROOF note on the worklist naming it (R20261202.3)."""
+    # The shape-cluster diff answers the demand only over its `scope`; the instruction's own paths widen the git show and PROOF note routes, never the diff.
+    if _runs_proof_on(wanted if scope is None else scope, command):
+        return True
+    return any(
+        _runs_gate(gates, words) or _git_show_reads(wanted, words) or _note_proves(wanted, words)
+        for words in simple_commands(command)
+    )
+
+
 def proof_evidenced(outstanding, transcript):
-    """True when the lead transcript, AFTER the demand first fired, holds a Bash call that runs a shape-cluster diff on a path named in the demand's `scope`, and whose result came back (R20260924.18). The proof twin of `wl_classsweep.sweep_evidenced`, reading the same harness record.
+    """True when the lead transcript, AFTER the demand first fired, holds a Bash call, with its result back, that answers the demand (R20260924.18, R20261202.3): a shape-cluster diff on a path of the demand's `scope` or of the paths its instruction named, a run of the gate its instruction named, a `git show <rev>:<path>` read of a scope path, or a worklist `--update` or `--tick` whose text starts with PROOF and names one. The proof twin of `wl_classsweep.sweep_evidenced`, reading the same harness record.
 
     Fails toward "not evidenced": a scope naming no path, a call before the demand, another tool, another path, or a call with no result each keep the demand.
     """
     if not isinstance(outstanding, dict) or not transcript:
         return False
-    wanted = scope_paths(outstanding.get("scope") or "")
+    scope = scope_paths(outstanding.get("scope") or "")
+    wanted = [*scope, *[str(p) for p in outstanding.get("paths") or ()]]
+    gates = [str(g) for g in outstanding.get("gates") or ()]
     since = CS.demand_since(outstanding)
     if not wanted or since <= 0:
         return False
-    return CS.ran_after(transcript, since, lambda cmd: _runs_proof_on(wanted, cmd))
+    return CS.ran_after(transcript, since, lambda cmd: _discharges(wanted, gates, cmd, scope))
 
 
 def discharge_if_evidenced(outstanding, transcript, path=None):
@@ -313,9 +545,7 @@ def load_outstanding(path=None):
 
 
 def save_outstanding(payload, prior=None, path=None):
-    PROOF_DEMAND.bank(
-        {"transform_kind": payload["transform_kind"], "scope": payload["scope"]}, prior, path
-    )
+    PROOF_DEMAND.bank(demand_record(payload), prior, path)
 
 
 def clear_outstanding(path=None):
@@ -342,11 +572,7 @@ def apply_verdict(out, outstanding=None, path=None, fixset_files=None, asked=Non
     if kind == "fire":
         if asked == "fresh":
             note = enforce(out, payload, fixset_files, displaced=outstanding)
-            PROOF_DEMAND.displace(
-                {"transform_kind": payload["transform_kind"], "scope": payload["scope"]},
-                head=outstanding,
-                path=path,
-            )
+            PROOF_DEMAND.displace(demand_record(payload), head=outstanding, path=path)
             return "fire", note
         note = enforce(out, payload, fixset_files)
         save_outstanding(payload, outstanding, path)

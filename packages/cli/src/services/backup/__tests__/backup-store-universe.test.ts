@@ -5,9 +5,10 @@
  */
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
+  WK_ACCOUNT_EGRESS_HOST,
   WK_BENCH_ORIGIN,
 } from '@rediacc/shared/config/well-known.generated';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
@@ -32,6 +33,7 @@ vi.mock('../../config/config-resources.js', () => ({
 
 const {
   assertBackupStoreUniverse,
+  expectedAccountServerOrigin,
   LISTING_COMPLETE_MARKER,
   licenseOriginsFromListing,
   withExpectedAccountServer,
@@ -249,5 +251,55 @@ describe('withExpectedAccountServer', () => {
         expect_account_server: 'https://other.example.com',
       })
     ).toEqual({ repository: 'mail' });
+  });
+});
+
+describe('inside the hosted executor, whose account server answers on an internal name', () => {
+  beforeEach(() => {
+    env.server = `http://${WK_ACCOUNT_EGRESS_HOST}`;
+    vi.stubEnv('REDIACC_ACCOUNT_PUBLIC_URL', WK_BENCH_ORIGIN);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('compares and hands renet the public origin, never the internal name', () => {
+    expect(expectedAccountServerOrigin()).toBe(WK_BENCH_ORIGIN);
+    expect(withExpectedAccountServer('backup_snapshot', {}).expect_account_server).toBe(
+      WK_BENCH_ORIGIN
+    );
+  });
+
+  it('passes a licence of its own account server and still refuses one of another', async () => {
+    const own = machineWith(licenseLine(BENCH));
+    await expect(
+      assertBackupStoreUniverse('backup_snapshot', 'hostinger', { repository: 'mail' }, own.sftp)
+    ).resolves.toBeUndefined();
+    const foreign = machineWith(licenseLine(EU));
+    await expect(
+      assertBackupStoreUniverse(
+        'backup_snapshot',
+        'hostinger',
+        { repository: 'mail' },
+        foreign.sftp
+      )
+    ).rejects.toThrow(WK_BENCH_ORIGIN);
+  });
+
+  it('names no origin when the Worker gave none, or gave the internal name, and refuses every licence', async () => {
+    for (const value of ['', `http://${WK_ACCOUNT_EGRESS_HOST}`]) {
+      vi.stubEnv('REDIACC_ACCOUNT_PUBLIC_URL', value);
+      expect(expectedAccountServerOrigin()).toBeUndefined();
+      const own = machineWith(licenseLine(BENCH));
+      await expect(
+        assertBackupStoreUniverse('backup_snapshot', 'hostinger', { repository: 'mail' }, own.sftp)
+      ).rejects.toThrow('backupStoreMismatch');
+    }
+  });
+
+  it('is ignored everywhere else: a computer cannot rename its account server with it', () => {
+    env.server = WK_BENCH_ORIGIN;
+    vi.stubEnv('REDIACC_ACCOUNT_PUBLIC_URL', WK_ACCOUNT_DEFAULT_ORIGIN);
+    expect(expectedAccountServerOrigin()).toBe(WK_BENCH_ORIGIN);
   });
 });

@@ -173,6 +173,38 @@ export class CliRunner {
     return this.exec(['--config', this.configName, ...args]);
   }
 
+  /**
+   * Run `rdc --config <namespace> <args>` with `input` on its stdin, for a value that must not ride
+   * argv (a private key: argv shows in the local and remote process lists, stdin does not).
+   */
+  runWithInput(args: string[], input: string): Promise<CliResult> {
+    return new Promise((resolve) => {
+      const child = spawn(this.bin, [...this.binPrefixArgs, '--config', this.configName, ...args], {
+        env: this.env,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (d: Buffer) => {
+        stdout += d.toString();
+      });
+      child.stderr.on('data', (d: Buffer) => {
+        stderr += d.toString();
+      });
+      child.on('error', (err) => resolve({ code: 1, stdout, stderr: `${stderr}${err.message}` }));
+      child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
+      // A child that exits before reading its stdin (a bad machine name) breaks the pipe: EPIPE lands here, and the 'close' above carries the exit code.
+      child.stdin.on('error', (err: NodeJS.ErrnoException) => {
+        if (err.code !== 'EPIPE') {
+          // Settle first (the later 'close' is then ignored), then stop the child so it does not outlive the run.
+          resolve({ code: 1, stdout, stderr: `${stderr}${err.message}` });
+          child.kill();
+        }
+      });
+      child.stdin.end(input);
+    });
+  }
+
   /** The config namespace this runner drives (for messages and file reads). */
   get config(): string {
     return this.configName;
@@ -209,16 +241,34 @@ export class CliRunner {
 
   /**
    * Create the isolated e2e-cli config (positional name — `config init` takes a
-   * positional, NOT --name). Idempotent-ish: a second init on an existing named
-   * config errors, which callers treat as already-initialised — but see
-   * resetConfig(): a config outliving the fleet is stale, not reusable.
+   * positional, NOT --name). Callers run resetConfig() first: a config outliving
+   * the fleet is stale, not reusable, so an existing name is a failure here.
+   *
+   * Throws unless `config init` exits 0, with its stderr tail: a refused init
+   * writes nothing, and the renetPath pin below then died with a bare ENOENT on
+   * the config file (vm:check 2026-11-27, item #e7bba8d5: POLICY_UNJUDGED).
    */
   async initConfig(sshKeyPath: string): Promise<CliResult> {
-    const result = await this.exec(['config', 'init', this.configName, '--ssh-key', sshKeyPath]);
+    const result = await this.exec([
+      '--config',
+      this.configName,
+      'config',
+      'init',
+      this.configName,
+      '--ssh-key',
+      sshKeyPath,
+    ]);
+    if (result.code !== 0) {
+      throw new Error(
+        `rdc config init ${this.configName} exited ${result.code}: ${result.stderr.slice(-800)}`
+      );
+    }
     // Pin the dev renet as an ABSOLUTE top-level renetPath (host-local field, unencrypted per config sensitivity rules) so the CLI never PATH-guesses and downgrades the fleet to the host's production binary. See create().
     if (this.devRenetPath) {
       const file = CliRunner.configFilePath(this.configName);
-      const cfg = JSON.parse(readFileSync(file, 'utf8')) as { renetPath?: string };
+      const cfg = JSON.parse(readFileSync(file, 'utf8')) as {
+        renetPath?: string;
+      };
       cfg.renetPath = this.devRenetPath;
       writeFileSync(file, `${JSON.stringify(cfg, null, 2)}\n`);
     }

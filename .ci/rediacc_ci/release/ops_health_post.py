@@ -1,10 +1,10 @@
-"""The POST to the ops-health ingest (PLAN-health-checks-local D1, design D-drift), split out of `drift_job` so the step that only posts is not judged by the check timers of the job that runs checks.
+"""The POST to the ops-health ingest (PLAN-health-checks-local D1, design D-drift), a step of its own so a post is not judged by the timers of a job that runs checks (today the weekly `ci.yml` report job).
 
 `--post <verdict.json> --source <name>` sends the verdict to the ops-health Worker (`POST /v1/ingest`, bearer OPS_HEALTH_INGEST_TOKEN). A missing or unreadable verdict file is posted as `red`, because the workflow runs this under `if: always()` and a job that died before it wrote anything must not read as silence. `--post-state <state> --detail <text>` posts without a file (the weekly fleet run's `report-schedule` job).
 
 Exit codes: 0 posted, 1 the ingest refused or was unreachable after the retries, 2 a bad argument, a missing token or a non-https URL.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.release.ops_health_post --post FILE --source drift
+    PYTHONPATH=.ci python3 -m rediacc_ci.release.ops_health_post --post FILE --source ci-weekly
     PYTHONPATH=.ci python3 -m rediacc_ci.release.ops_health_post --post-state red --detail TEXT --source ci-weekly
 """
 
@@ -82,6 +82,27 @@ def _post(
         file=sys.stderr,
     )
     return 1
+
+
+def post(
+    *,
+    source: str,
+    state: str,
+    detail: str,
+    env: Mapping[str, str] | None = None,
+    connect: Connector | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> int:
+    """POST one verdict without a file, for another release step (the emergency mail posts `red` as source `release-smoke`); the exit code of `main`."""
+    return _post(
+        source=source,
+        state=state,
+        detail=detail,
+        at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        env=os.environ if env is None else env,
+        connect=connect or http.client.HTTPSConnection,
+        sleep=sleep or time.sleep,
+    )
 
 
 def _read_verdict(path: pathlib.Path, now: datetime) -> tuple[str, str, str]:

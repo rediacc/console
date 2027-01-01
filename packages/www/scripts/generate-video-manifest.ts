@@ -1,7 +1,14 @@
 #!/usr/bin/env -S npx tsx
 /**
  * Build packages/www/src/data/video-manifest.json from scratch by scanning
- * the local tutorial/solution video files on disk.
+ * the local tutorial video files on disk.
+ *
+ * SOLUTION VIDEOS ARE NOT SCANNED. They are no longer copied into public/: the
+ * growth pipeline's `--publish-www` uploads them straight from its originals
+ * (private/growth/video_pipeline/processing/<slug>/video/) and records each
+ * entry itself, so public/ holds no solution file to scan. The existing
+ * manifest's `solutions` map is carried over unchanged; to rebuild it, re-run
+ * the publish there. The `films` map is carried over the same way.
  *
  * Two uses:
  *   1. One-time backfill (this migration): the 642 files were already synced
@@ -25,11 +32,13 @@
  */
 
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WK_MEDIA_ORIGIN } from '../../shared/src/config/well-known.generated.js';
 import {
+  asSparse,
+  loadManifest,
   type ManifestAsset,
   saveManifest,
   type VideoManifest,
@@ -37,8 +46,8 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WWW_PUBLIC = path.join(__dirname, '../public/assets');
+const MANIFEST_PATH = path.join(__dirname, '../src/data/video-manifest.json');
 const TUTORIALS_DIR = path.join(WWW_PUBLIC, 'tutorials/video');
-const SOLUTIONS_DIR = path.join(WWW_PUBLIC, 'videos/solutions');
 
 function hashFile(filePath: string): { size: number; sha256: string } {
   const buf = readFileSync(filePath);
@@ -86,32 +95,22 @@ function scanTutorials(manifest: VideoManifest): { files: number } {
   return { files };
 }
 
-function scanSolutions(manifest: VideoManifest): { files: number } {
-  let files = 0;
-  if (!statOrNull(SOLUTIONS_DIR)) return { files };
-  for (const lang of listLangDirs(SOLUTIONS_DIR)) {
-    const langDir = path.join(SOLUTIONS_DIR, lang);
-    const entries = readdirSync(langDir);
-    const mp4s = entries.filter((f) => f.endsWith('.mp4') && !f.endsWith('.vertical.mp4'));
-    for (const mp4 of mp4s) {
-      const slug = mp4.slice(0, -'.mp4'.length);
-      const fields: [string, string][] = [
-        ['mp4', `${slug}.mp4`],
-        ['vertical', `${slug}.vertical.mp4`],
-        ['poster', `${slug}.poster.jpg`],
-      ];
-      manifest.solutions[slug] ??= {};
-      manifest.solutions[slug][lang] ??= {};
-      for (const [field, filename] of fields) {
-        const absPath = path.join(langDir, filename);
-        if (!statOrNull(absPath)) continue;
-        const bucketKey = `videos/solutions/${lang}/${filename}`;
-        manifest.solutions[slug][lang][field] = asset(bucketKey, absPath);
-        files++;
-      }
-    }
+/**
+ * The current manifest, or null when there is none (the disaster-recovery case). A manifest that is there but broken
+ * stops the script: the entries carried over exist nowhere else, and writing would lose them.
+ */
+function currentManifest(): VideoManifest | null {
+  if (!existsSync(MANIFEST_PATH)) return null;
+  try {
+    const manifest = loadManifest();
+    if (!asSparse(manifest).solutions) throw new Error('it has no "solutions"');
+    return manifest;
+  } catch (error) {
+    throw new Error(
+      `${MANIFEST_PATH} exists but cannot be used, so nothing was written. Restore it from git, then run this again.`,
+      { cause: error }
+    );
   }
-  return { files };
 }
 
 function statOrNull(p: string) {
@@ -123,22 +122,24 @@ function statOrNull(p: string) {
 }
 
 function main(): void {
+  const current = currentManifest();
   const manifest: VideoManifest = {
     generatedAt: new Date().toISOString(),
     baseUrl: WK_MEDIA_ORIGIN,
     tutorials: {},
-    solutions: {},
+    // Carried over, not rebuilt: see the header (publish.py owns these entries).
+    solutions: current?.solutions ?? {},
+    films: current?.films ?? {},
   };
 
   const t = scanTutorials(manifest);
-  const s = scanSolutions(manifest);
   saveManifest(manifest);
 
   const tutorialCount = Object.keys(manifest.tutorials).length;
   const solutionCount = Object.keys(manifest.solutions).length;
   console.log(
     `Wrote video-manifest.json: ${tutorialCount} tutorials (${t.files} files), ` +
-      `${solutionCount} solutions (${s.files} files)`
+      `${solutionCount} solutions (carried over from the existing manifest)`
   );
 }
 

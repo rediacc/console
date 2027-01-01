@@ -62,22 +62,22 @@ for ip in "$TUTORIAL_MACHINE_IP" "$M2_IP"; do
 done
 # Both workers start as bare cloud images, so each setup is a cold apt install of the essentials, Docker and CRIU, and as the first tutorial in its shard this one pays both. They share nothing, so they run side by side: one setup's time instead of two.
 # The time is the apt mirror's to choose. The bridge's identical install in the same jobs took 101 s on run 36476055403 against 34 s on run 36498407473, and this tutorial spent about 164 s longer outside its push there, near twice that 67 s gap.
-rdc machine setup "$M" &
+rdc machine setup "$M" --yes &
 setup_m1=$!
-rdc machine setup "$M2" &
+rdc machine setup "$M2" --yes &
 setup_m2=$!
 wait "$setup_m1"
 wait "$setup_m2"
 # Reap any orphaned repo state from previous tutorial runs, on both machines:
 # the restored repo lives on $M2 and carries the SOURCE repo's GUID, so a
 # half-finished earlier run leaves an image there that no config row addresses.
-rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
-rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
+rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true
 
 # Restored repo first: it and my-app share one GUID, and deleting the source
 # row first would leave nothing addressing the copy on $M2.
-rdc repo delete my-app-restored --yes 2>/dev/null || true
-rdc repo delete my-app --yes --archive-config -y 2>/dev/null || true
+rdc repo delete my-app-restored --now --yes 2>/dev/null || true
+rdc repo delete my-app --now --yes --archive-config -y 2>/dev/null || true
 rdc repo create my-app --machine "$M" --size 2G
 rdc repo admin template apply my-app --template app-postgres
 rdc repo up my-app --no-start
@@ -131,7 +131,7 @@ run_cmd "rdc repo down my-app --unmount"
 pause 2
 
 section "Step 4: Restore the copy into a live repository"
-run_cmd "rdc backup restore my-app@$M2 --as my-app-restored --machine $M2 --yes"
+run_cmd "rdc backup restore my-app@$M2 --as my-app-restored --machine $M2 --lineage original --yes"
 
 pause 2
 
@@ -159,7 +159,7 @@ end_recording
 # then the source. Archiving my-app's config row drops it from the config, which
 # makes any leftover image on $M2 orphaned for the GUID sweep below.
 rdc repo down my-app-restored --unmount 2>/dev/null || true
-rdc repo delete my-app-restored --yes 2>/dev/null || true
+rdc repo delete my-app-restored --now --yes 2>/dev/null || true
 # my-app is already down and unmounted (step 3 did it on camera); this is only
 # the guard for a run that aborted before reaching that step. Observed on a live
 # run: this teardown leaves an empty /mnt/rediacc/mounts/<guid>/ holding .envrc
@@ -167,5 +167,5 @@ rdc repo delete my-app-restored --yes 2>/dev/null || true
 # (the setup prune above sweeps the images), reported as a product defect rather
 # than papered over with an rm here.
 rdc repo down my-app --unmount 2>/dev/null || true
-rdc repo delete my-app --yes --archive-config -y 2>/dev/null || true
-rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted 2>/dev/null || true
+rdc repo delete my-app --now --yes --archive-config -y 2>/dev/null || true
+rdc machine prune "$M2" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true

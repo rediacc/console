@@ -82,19 +82,39 @@ What can still split the pair: `init` failing before its tag step, or the dispat
 
 `check:ci-workflow-invariants` pins all three sites, their check lists, the PR arm of the job's `if:` and the step order. Locally: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile r2-artifacts -- python3 -m rediacc_ci.release.cd_preflight --phase pr --release-version X.Y.Z`, with the `aws` CLI on `PATH`.
 
+**Legal notice period.** `rediacc_ci.release.legal_notice` refuses a release when a material version of a legal document that a region or the website does not serve yet would take effect less than 30 days from today, because the Terms and the Privacy Policy promise that notice and the mails start only with the release. It runs before the version tag (`release:local` step `legal-notice`, a note and no refusal under `--dry-run`; `cd-release-edge.yml` step `Legal notice period`) and again in `deploy_account` for each shared region and in `deploy_www` for production. An answer it cannot read is a refusal. It also refuses a material version without a `releaseDay`: that is a draft, and no server except a bench mails one. For a region, the versions in origin's newest release tag count as served, so a region whose server is down can take its own fix and a failed one can be tried again later; a region that is late without a tag needs `REDIACC_LEGAL_NOTICE_LATE_REGION="<region>: <reason>"` in the environment of that one deploy, which covers only versions the website publishes already. The dates are set once the release day is known: `PYTHONPATH=.ci python3 -m rediacc_ci.release.legal_dates --release-day YYYY-MM-DD` prints the plan, `--write` applies it. It merges the versions no region and no website serves yet into one per document, effective 35 days after the release day and with that day as `releaseDay`, and lists the archive files that are no longer used without deleting them. The legal pages without a version (`VERSIONLESS_PAGES`: Cookie and Telemetry Policy) move with them, unless the website already shows their date; one with a date that no unpublished version has is a refusal. A release that slips is dated again with the new day. Regions released later than the first need the same 30 days, so release them within the margin.
+
 The `release` PR label sets `publish_stable` on the automatic dispatch. When the merged PR carries the exact label `release` and not `bump-none`, `initialize` records `publish_stable=true` and finalize-release-sentinel dispatches the edge workflow with `-f publish_stable=true`, so the merge publishes to edge AND stable with no soak (operator ruling 2026-09-30). A failed PR lookup still releases, to edge only. The decision lives in `.ci/rediacc_ci/ci/dispatch_release.py`.
+
+### Release notes
+
+**Latest is stable.** The GitHub `Latest` badge names the stable version, and only `.ci/rediacc_ci/release/mark_production.py` moves it (`gh release edit <V> --latest`, called from `cd-release-stable.yml`). An edge Release is created with `--latest=false`, so v4 can exist while Latest names an older stable version. Each edge body carries one line naming the current stable version.
+
+**Source.** The body is built from the `Release-Note:` trailers of the commits in the range (grammar and requirement rule in [ci-gates.md](ci-gates.md) *Commit policy*), not from `--generate-notes`. `.ci/rediacc_ci/release/release_notes.py` reads the console range and, for each submodule, the gitlink delta and the submodule commits inside it, so a note counts once. Notes are deduplicated by normalized text, and `none` notes are counted and never shown.
+
+**Body format.** Three groups, in commit order: Added (`feat`), Fixed (`fix`), Improved (`perf`), with a `!` or `BREAKING CHANGE:` footer prefixing the note with "Breaking:". An empty range reads "No customer-facing changes recorded in this range." The body ends with the stable line and `**Full Changelog**: <repo>/compare/<start tag>...v<V>`. `create_github_release --dry-run` prints the body and the `gh` argv and writes nothing. An existing Release body is never rewritten.
+
+**Start tag.** The range starts at the newest `v*` tag older than the new one that HAS a GitHub Release, read through `gh release list`, never from local tags or the `production` ref.
+
+**Orphan tags.** A tag with no Release is an orphan. It is skipped as a start, its changes fall into the next Release's range, and the body names it. An orphan is never deleted, since submodule tags and pinned artifacts may reference it. A retry run completes the Release of its own version, and `create_github_release` refuses a tag that already exists at a commit other than `GITHUB_SHA`.
+
+**Files on the releases origin.** `publish` renders the notes once and uploads `cli/v<V>/release-notes.json` (`version`, `start_tag`, `orphans`, `groups`, `stable`); the Release body and the www changelog page both read it. `cli/stable/history.json` holds one `{version, promoted_at}` row per stable promote, appended by the soak promote and the `publish_stable` hotfix lane and excluded from the edge-to-stable copy. An edge version E is "in stable since S" for the oldest S in the history with S >= E. Versions older than `since` in `.ci/config/release-notes.json` show no customer notes.
 
 ## Release to Stable (`cd-release-stable.yml`)
 
 ```
-Daily cron: 0 6 * * * UTC
 Manual:     gh workflow run "CD - Release to Stable" -f force=true
+Dry run:    gh workflow run cd-release-stable.yml -f dry_run=true
+Local:      RELEASE_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z npm run release:local -- --channel stable [--dry-run]
 ```
 
-Promotes the current edge release to the CLI stable channel (R2 `cli/stable/`, the package repos and the `:stable` Docker tags); it deploys no Worker. Runs on a daily cron and refuses to promote a version still inside its `SOAK_DAYS` (7) window unless dispatched with `force: true`, which skips the soak check entirely -- there is no partial-skip.
-A completed `CI - Drift` run on `main` also triggers it through `workflow_run`, and that run skips the soak only when the newest scheduled `Console CI` run (at most 8 days old, green or red on drift steps only) contains the edge tag's commit (`rediacc_ci.release.nightly_tested_edge`); an edge that run did not contain, or any failed lookup, falls back to the soak rule. The rollback-label check and every verify job run the same on all three triggers, and a `cd-release-stable` concurrency group queues them rather than running two at once.
+Promotes the current edge release to the CLI stable channel (R2 `cli/stable/`, the package repos and the `:stable` Docker tags); it deploys no Worker. The workflow runs on dispatch only: it has no schedule and no `workflow_run` trigger, so nothing promotes stable by itself. It refuses to promote a version still inside its `SOAK_DAYS` (7) window unless dispatched with `force: true`, which skips the soak check entirely -- there is no partial-skip.
+A dispatch that is not forced skips the soak only when the newest scheduled `Console CI` run (the weekly one, at most 8 days old, green or red on drift steps only) contains the edge tag's commit (`rediacc_ci.release.nightly_tested_edge`); an edge that run did not contain, or any failed lookup, falls back to the soak rule. `dry_run: true` stops the job after "Check soak period" and prints the selection, so no R2, Docker or tag write runs, and `block_unasked_release` admits it without `RELEASE_ASKED`; any other dispatch needs a proven ask. The rollback-label check and every verify job run the same on every dispatch, and a `cd-release-stable` concurrency group queues dispatches rather than running two at once.
+`release:local --channel stable` is the second path: the same promotion from the operator's machine, behind the same soak gate and the same `RELEASE_ASKED` requirement.
 
 ## Enterprise rings (`cd-enterprise-release.yml`)
+
+Every production ring release also compares the company registry with the companies ops-health watches, and exits 1 on a difference (`workers/ops-health/README.md`, Companies). It needs `OPS_HEALTH_READ_TOKEN`, so run it under `--profile ops-health` too.
 
 Company Workers are released ring by ring from a stable-channel version (`agent/plans/PLAN-enterprise-isolation.md`, rulings 9 and 12). The stages, in order, are `bench`, the fast tier (the shared release, with the 7-day soak), then the company rings `canary`, `small`, `medium` and `large`. `rediacc_ci.release.rings` holds the pure `decide`, `rings_run` the runner; a company's ring comes from its machine high-water mark (under 10 is small, under 50 medium, the rest large) unless overridden, pauses hold 24 h after small and 48 h after medium, and a failed company latches a stop until `--resume`. The workflow is dispatch only (inputs `version`, `company`, `resume`, `dry_run`), and only a security order skips pauses or the soak.
 
@@ -113,6 +133,8 @@ npm run release:local -- --channel edge --branch-release [--dry-run]
 `--branch-release` ships the shared edge Workers from a pushed branch head that descends from `origin/main`, and is gated by `RELEASE_ASKED`.
 
 Edge and bench need no ask. A stable deploy always needs `RELEASE_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z`, the minute of the operator's answer in the transcript, enforced by the `block_unasked_release` guard (`ci-gates.md`, *Never push to `main` or cut a release unasked*).
+
+Each real run holds `.ci/cache/release/.run.lock` and, after a green run, prunes the release cache in-process (`cache_prune.prune`, also runnable as `PYTHONPATH=.ci python3 -m rediacc_ci.release.cache_prune`), which keeps the newest release clone and records younger than 14 days, deletes the rest, refuses while a run holds the lock, and prints a `sudo rm -rf` line for any root-owned path it cannot remove.
 
 The version comes from `resolve_version --bump-type` inside the entry, from the labels merged since the last tag (`versioning.md`).
 

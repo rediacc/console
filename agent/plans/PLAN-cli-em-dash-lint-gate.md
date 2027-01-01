@@ -49,7 +49,7 @@ Compacted-At: 2026-09-06T17:30:34Z
 Boxes: 0 attested, 0 open, 0 abandoned
 Epics: none
 Touched: scripts/ci-runner/manifest.ts, package.json, scripts/gates/check-em-dash-surfaces.ts, packages/cli/src/services/config/config-resources-resolve.ts, packages/cli/src/services/cluster/cluster-fork.ts, packages/cli/src/services/cluster/cluster-kube.ts, packages/cli/src/services/cluster/cluster-membership.ts, packages/cli/src/services/cluster/repo-replicate-ops.ts, packages/cli/src/services/repo/prune.ts, packages/cli/src/commands/update.ts, packages/cli/src/services/update/background-updater.ts, packages/cli/src/commands/doctor.ts, packages/cli/src/utils/timeline.ts, packages/cli/src/commands/config/field.ts, packages/cli/src/remote/repository/bashFunctions.ts, packages/cli/src/utils/repo-context-guard.ts, packages/cli/src/utils/process-ancestry.ts, packages/cli/src/services/core/embedded-assets.ts, packages/cli/src/commands/mcp/tools.ts, scripts/gen/sync-translations.ts
-Gates: check:ci-em-dash-surfaces, check:ci-gate-reachability-coverage, check:ci-i18n-cli-help-render, check:ci-i18n-cli-key-usage, check:ci-i18n-placeholders, check:ci-parity, check:i18n, check:i18n:completeness
+Gates: check:ci-em-dash-surfaces, check:ci-gate-reachability-coverage, check:ci-i18n-cli-help-render, check:ci-i18n-cli-key-usage, the retired placeholders gate, the retired parity gate, the retired i18n aggregate, check:i18n:completeness
 Why-Source: author
 Read-History: `git show 629e12f4662163b2e5b78fecaa292abf7354ae6f` recovers the text; `git log --find-object=629e12f4662163b2e5b78fecaa292abf7354ae6f --all` names the commit
 
