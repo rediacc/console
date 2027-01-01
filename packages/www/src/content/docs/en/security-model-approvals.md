@@ -25,7 +25,7 @@ This page covers the passkeys that unlock and approve, the approval modes for da
 | Unlock key | A passkey with PRF: a security key, a phone, iCloud Keychain, Google Password Manager, 1Password | Opens the config |
 | Approval key | Any passkey, Bitwarden included | Signs approvals; never opens the config |
 
-One passkey does both by default when it can unlock. A member or the organization can require a separate approval key. Each member keeps the recovery code and a second unlock key.
+One passkey does both by default when it can unlock. A member or the organization can require a separate approval key. Each member keeps the recovery code. A separate approval key on another device is recommended.
 
 ## Approvals
 
@@ -89,11 +89,11 @@ People compare two codes over a call or in person: the admin types the code of e
 
 | Situation | Recovery |
 |---|---|
-| Lost device | Unlock with the second unlock key, then add a replacement |
-| Lost unlock keys | Unlock with the recovery kit, then enroll a new unlock key |
+| Lost unlock key, separate approval key at hand | Unlock with the recovery kit, remove the lost key with the approval key, then add a new unlock key |
+| Lost unlock key, no approval key | Unlock with the recovery kit and report the key as lost on the **Key slots** page. It can be removed after 3 to 7 days, then add a new unlock key |
 | Lost kit | Regenerate it from a working unlock key; the old printout stops working |
 | Everything lost | An owner or admin re-adds the member |
-| Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for |
+| Last key holder loses everything | Unrecoverable, which is why the recovery kit and a second key holder are asked for |
 | Member removed | Their keys and tokens go at once |
 
 The server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code.

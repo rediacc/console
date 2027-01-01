@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: hu
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Ez az oldal a feloldó és jóváhagyó passkey-ket, a veszélyes parancsok jóv
 | Feloldókulcs | PRF-képes passkey: biztonsági kulcs, telefon, iCloud-kulcskarika, Google Jelszókezelő, 1Password | Megnyitja a konfigurációt |
 | Jóváhagyó kulcs | Bármilyen passkey, a Bitwarden is | Jóváhagyásokat ír alá; sosem nyitja meg a konfigurációt |
 
-Alapértelmezés szerint egy passkey mindkettőt ellátja, ha képes feloldani. Egy tag vagy a szervezet megkövetelhet külön jóváhagyó kulcsot. Minden tag megtartja a helyreállítási kódot és egy második feloldókulcsot.
+Alapértelmezés szerint egy passkey mindkettőt ellátja, ha képes feloldani. Egy tag vagy a szervezet megkövetelhet külön jóváhagyó kulcsot. Minden tag megtartja a helyreállítási kódot. Ajánlott egy külön jóváhagyó kulcs egy másik eszközön.
 
 ## Jóváhagyások
 
@@ -86,11 +86,11 @@ Két kódot hasonlítanak össze telefonon vagy személyesen: az adminisztrátor
 
 | Helyzet | Helyreállítás |
 |---|---|
-| Elveszett eszköz | Oldja fel a konfigurációt a második feloldókulccsal, majd adjon hozzá pótkulcsot |
-| Elveszett feloldókulcsok | Oldja fel a konfigurációt a helyreállítási készlettel, majd regisztráljon új feloldókulcsot |
+| Elveszett feloldókulcs, a külön jóváhagyó kulcs kéznél van | Oldja fel a konfigurációt a helyreállítási készlettel, távolítsa el az elveszett kulcsot a jóváhagyó kulccsal, majd adjon hozzá új feloldókulcsot |
+| Elveszett feloldókulcs, nincs jóváhagyó kulcs | Oldja fel a konfigurációt a helyreállítási készlettel, és a **Kulcshelyek** oldalon jelentse a kulcsot elveszettként. 3–7 nap múlva távolítható el, utána adjon hozzá új feloldókulcsot |
 | Elveszett készlet | Hozza létre újra egy működő feloldókulccsal; a régi kinyomtatott példány ezután nem működik |
 | Minden elveszett | Egy tulajdonos vagy adminisztrátor újra felveszi a tagot |
-| Az utolsó kulcsbirtokos mindent elveszít | Nem állítható helyre, ezért kér a rendszer második feloldókulcsot és második kulcsbirtokost |
+| Az utolsó kulcsbirtokos mindent elveszít | Nem állítható helyre, ezért kér a rendszer helyreállítási készletet és második kulcsbirtokost |
 | Eltávolított tag | A kulcsai és tokenjei azonnal megszűnnek |
 
 A kiszolgáló elutasítja azt a feloldókulcs-törlést, tageltávolítást vagy kilépést, amely után kettőnél kevesebb kulcsbirtokos maradna, és helyreállítási kód sem lenne.

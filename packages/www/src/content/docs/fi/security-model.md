@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: fi
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Turvallisuusmalli
@@ -46,7 +46,7 @@ Palvelin näkee silti metatiedot (konfiguraatioiden tunnisteet, tiimit, versiot,
 
 ## Hyväksynnät ja pääsyavaimet
 
-Jokainen vaarallinen komento vaatii yhden hyväksyntäavaimen kosketuksen, ja organisaatio voi sallia määräaikaisia poikkeuksia. Roolit ja tilat kuvataan sivulla [Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus](/fi/docs/security-model-approvals). Jokainen jäsen säilyttää palautuskoodin ja toisen avausavaimen.
+Jokainen vaarallinen komento vaatii yhden hyväksyntäavaimen kosketuksen, ja organisaatio voi sallia määräaikaisia poikkeuksia. Roolit ja tilat kuvataan sivulla [Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus](/fi/docs/security-model-approvals). Jokainen jäsen säilyttää palautuskoodin. Erillistä hyväksyntäavainta toisella laitteella suositellaan.
 
 ## Käytäntö
 
@@ -62,7 +62,7 @@ Organisaation avaimen vaihtaminen salaa jokaisen konfiguraation uudella avaimell
 
 ## Mitä voidaan palauttaa
 
-Kadonnut laite tai kadonneet avausavaimet voidaan korvata toisella avausavaimella tai palautussarjalla. Omistaja tai ylläpitäjä lisää uudelleen jäsenen, joka on menettänyt kaiken. Jos viimeinen avaimen haltija menettää kaiken, mitään ei voida palauttaa. Katso [palautus](/fi/docs/security-model-approvals#what-is-recoverable).
+Kadonnut laite tai kadonnut avausavain voidaan korvata palautussarjalla. Omistaja tai ylläpitäjä lisää uudelleen jäsenen, joka on menettänyt kaiken. Jos viimeinen avaimen haltija menettää kaiken, mitään ei voida palauttaa. Katso [palautus](/fi/docs/security-model-approvals#what-is-recoverable).
 
 ## Aiheeseen liittyvää
 

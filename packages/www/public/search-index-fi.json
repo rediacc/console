@@ -6364,7 +6364,7 @@
   {
     "id": "search-24882",
     "content": "Käyttöönotto",
-    "body": "Edellytykset: tilin kaksivaiheinen todennus, PRF-tukea tarjoava pääsyavainpalvelu (tai puhelin QR-koodin kautta) sekä Chrome 133+, Edge 133+, Firefox 130+ tai Safari 17+. Avaa portaalin asetuksista Holvi ja napsauta Ota holvi käyttöön. Rekisteröi avausavain ja napsauta Luo konfiguraatiovarasto. Tallenna palautussarja. Käyttöönotto ei valmistu ilman sitä. Lisää toinen avausavain, jotta yhden laitteen katoaminen ei lukitse sinua ulos. Yhdistä CLI: rdc vault enable Komento tulostaa linkin ja parituskoodin. Avaa linkki selaimessa, jossa olet kirjautuneena samalle tilille, vahvista koodi ja avaa lukitus. Lisätietoja on sivulla Rekisteröinti ja synkronointi.",
+    "body": "Edellytykset: tilin kaksivaiheinen todennus, PRF-tukea tarjoava pääsyavainpalvelu (tai puhelin QR-koodin kautta) sekä Chrome 133+, Edge 133+, Firefox 130+ tai Safari 17+. Avaa portaalin asetuksista Holvi ja napsauta Ota holvi käyttöön. Rekisteröi avausavain ja napsauta Luo konfiguraatiovarasto. Tallenna palautussarja. Käyttöönotto ei valmistu ilman sitä. Lisää toiselle laitteelle erillinen hyväksyntäavain, jotta hyväksynnät toimivat edelleen, jos yksi laite katoaa. Yhdistä CLI: rdc vault enable Komento tulostaa linkin ja parituskoodin. Avaa linkki selaimessa, jossa olet kirjautuneena samalle tilille, vahvista koodi ja avaa lukitus. Lisätietoja on sivulla Rekisteröinti ja synkronointi.",
     "excerpt": "Edellytykset: tilin kaksivaiheinen todennus, PRF-tukea tarjoava pääsyavainpalvelu (tai puhelin QR-koodin kautta) sekä Chrome 133+, Edge 133+, Firefox...",
     "category": "Documentation",
     "page": "/fi/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-25810",
     "content": "Pääsyavainten roolit",
-    "body": "| Rooli | Pääsyavain | Tarkoitus | |---|---|---| | Avausavain | PRF-pääsyavain: turva-avain, puhelin, iCloud Keychain, Google Password Manager, 1Password | Avaa konfiguraation | | Hyväksyntäavain | Mikä tahansa pääsyavain, myös Bitwarden | Allekirjoittaa hyväksynnät; ei koskaan avaa konfiguraatiota | Oletuksena yksi pääsyavain hoitaa molemmat, kun sillä voi avata lukituksen. Jäsen tai organisaatio voi vaatia erillisen hyväksyntäavaimen. Jokainen jäsen säilyttää palautuskoodin ja toisen avausavaimen.",
+    "body": "| Rooli | Pääsyavain | Tarkoitus | |---|---|---| | Avausavain | PRF-pääsyavain: turva-avain, puhelin, iCloud Keychain, Google Password Manager, 1Password | Avaa konfiguraation | | Hyväksyntäavain | Mikä tahansa pääsyavain, myös Bitwarden | Allekirjoittaa hyväksynnät; ei koskaan avaa konfiguraatiota | Oletuksena yksi pääsyavain hoitaa molemmat, kun sillä voi avata lukituksen. Jäsen tai organisaatio voi vaatia erillisen hyväksyntäavaimen. Jokainen jäsen säilyttää palautuskoodin. Erillistä hyväksyntäavainta toisella laitteella suositellaan.",
     "excerpt": "| Rooli | Pääsyavain | Tarkoitus | |---|---|---| | Avausavain | PRF-pääsyavain: turva-avain, puhelin, iCloud Keychain, Google Password Manager, 1Passw...",
     "category": "Documentation",
     "page": "/fi/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-25815",
     "content": "Mitä voidaan palauttaa",
-    "body": "Lukituksen avaamisen ja palautuksen reitit | Tilanne | Palautus | |---|---| | Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uusi kadonneen tilalle | | Kadonneet avausavaimet | Avaa lukitus palautussarjalla ja rekisteröi sitten uusi avausavain | | Kadonnut palautussarja | Luo se uudelleen toimivalla avausavaimella; vanha tuloste lakkaa toimimasta | | Kaikki kadonnut | Omistaja tai ylläpitäjä lisää jäsenen uudelleen | | Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään toista avausavainta ja toista avaimen haltijaa | | Jäsen poistettu | Hänen avaimensa ja tunnuksensa poistuvat heti | Palvelin epää avausavaimen poistamisen, jäsenen poistamisen tai jäsenen lähtemisen, jos sen jälkeen jäljelle jäisi alle kaksi avaimen haltijaa eikä palautuskoodia olisi.",
-    "excerpt": "Lukituksen avaamisen ja palautuksen reitit | Tilanne | Palautus | |---|---| | Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uu...",
+    "body": "Lukituksen avaamisen ja palautuksen reitit | Tilanne | Palautus | |---|---| | Kadonnut avausavain, erillinen hyväksyntäavain käsillä | Avaa lukitus palautussarjalla, poista kadonnut avain hyväksyntäavaimella ja lisää sitten uusi avausavain | | Kadonnut avausavain, ei hyväksyntäavainta | Avaa lukitus palautussarjalla ja ilmoita avain kadonneeksi Avainpaikat-sivulla. Sen voi poistaa 3–7 päivän kuluttua, lisää sitten uusi avausavain | | Kadonnut palautussarja | Luo se uudelleen toimivalla avausavaimella; vanha tuloste lakkaa toimimasta | | Kaikki kadonnut | Omistaja tai ylläpitäjä lisää jäsenen uudelleen | | Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään palautussarjaa ja toista avaimen haltijaa | | Jäsen poistettu | Hänen avaimensa ja tunnuksensa poistuvat heti | Palvelin epää avausavaimen poistamisen, jäsenen poistamisen tai jäsenen lähtemisen, jos sen jälkeen jäljelle jäisi alle kaksi avaimen haltijaa eikä palautuskoodia olisi.",
+    "excerpt": "Lukituksen avaamisen ja palautuksen reitit | Tilanne | Palautus | |---|---| | Kadonnut avausavain, erillinen hyväksyntäavain käsillä | Avaa lukitus pa...",
     "category": "Documentation",
     "page": "/fi/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-25836",
     "content": "Hyväksynnät ja pääsyavaimet",
-    "body": "Jokainen vaarallinen komento vaatii yhden hyväksyntäavaimen kosketuksen, ja organisaatio voi sallia määräaikaisia poikkeuksia. Roolit ja tilat kuvataan sivulla Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus. Jokainen jäsen säilyttää palautuskoodin ja toisen avausavaimen.",
+    "body": "Jokainen vaarallinen komento vaatii yhden hyväksyntäavaimen kosketuksen, ja organisaatio voi sallia määräaikaisia poikkeuksia. Roolit ja tilat kuvataan sivulla Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus. Jokainen jäsen säilyttää palautuskoodin. Erillistä hyväksyntäavainta toisella laitteella suositellaan.",
     "excerpt": "Jokainen vaarallinen komento vaatii yhden hyväksyntäavaimen kosketuksen, ja organisaatio voi sallia määräaikaisia poikkeuksia. Roolit ja tilat kuvataa...",
     "category": "Documentation",
     "page": "/fi/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-25840",
     "content": "Mitä voidaan palauttaa",
-    "body": "Kadonnut laite tai kadonneet avausavaimet voidaan korvata toisella avausavaimella tai palautussarjalla. Omistaja tai ylläpitäjä lisää uudelleen jäsenen, joka on menettänyt kaiken. Jos viimeinen avaimen haltija menettää kaiken, mitään ei voida palauttaa. Katso palautus.",
-    "excerpt": "Kadonnut laite tai kadonneet avausavaimet voidaan korvata toisella avausavaimella tai palautussarjalla. Omistaja tai ylläpitäjä lisää uudelleen jäsene...",
+    "body": "Kadonnut laite tai kadonnut avausavain voidaan korvata palautussarjalla. Omistaja tai ylläpitäjä lisää uudelleen jäsenen, joka on menettänyt kaiken. Jos viimeinen avaimen haltija menettää kaiken, mitään ei voida palauttaa. Katso palautus.",
+    "excerpt": "Kadonnut laite tai kadonnut avausavain voidaan korvata palautussarjalla. Omistaja tai ylläpitäjä lisää uudelleen jäsenen, joka on menettänyt kaiken. J...",
     "category": "Documentation",
     "page": "/fi/docs/security-model",
     "fragment": "what-is-recoverable",

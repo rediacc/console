@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: id
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Model keamanan
@@ -46,7 +46,7 @@ Server tetap melihat metadata (id konfigurasi, tim, versi, stempel waktu, ukuran
 
 ## Persetujuan dan passkey
 
-Setiap perintah berbahaya memerlukan satu ketukan pada kunci persetujuan, dan organisasi dapat mengizinkan pengecualian berbatas waktu. Peran dan mode dibahas di [Model keamanan: persetujuan, pergantian kunci, dan pemulihan](/id/docs/security-model-approvals). Setiap anggota menyimpan kode pemulihan dan kunci pembuka kedua.
+Setiap perintah berbahaya memerlukan satu ketukan pada kunci persetujuan, dan organisasi dapat mengizinkan pengecualian berbatas waktu. Peran dan mode dibahas di [Model keamanan: persetujuan, pergantian kunci, dan pemulihan](/id/docs/security-model-approvals). Setiap anggota menyimpan kode pemulihan. Disarankan memiliki kunci persetujuan terpisah di perangkat lain.
 
 ## Kebijakan
 
@@ -62,7 +62,7 @@ Mengganti kunci organisasi mengenkripsi ulang setiap konfigurasi dengan kunci ba
 
 ## Yang dapat dipulihkan
 
-Perangkat yang hilang atau kunci pembuka yang hilang dapat dipulihkan melalui kunci pembuka kedua atau kit pemulihan. Anggota yang kehilangan semuanya ditambahkan kembali oleh pemilik atau admin. Jika pemegang kunci terakhir kehilangan semuanya, tidak ada yang dapat dipulihkan. Lihat [pemulihan](/id/docs/security-model-approvals#what-is-recoverable).
+Perangkat yang hilang atau kunci pembuka yang hilang dapat dipulihkan melalui kit pemulihan. Anggota yang kehilangan semuanya ditambahkan kembali oleh pemilik atau admin. Jika pemegang kunci terakhir kehilangan semuanya, tidak ada yang dapat dipulihkan. Lihat [pemulihan](/id/docs/security-model-approvals#what-is-recoverable).
 
 ## Terkait
 

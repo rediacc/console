@@ -6364,7 +6364,7 @@
   {
     "id": "search-44214",
     "content": "Iestatīšana",
-    "body": "Priekšnosacījumi: kontā ieslēgta divu faktoru autentifikācija, piekļuves atslēgu sniedzējs ar PRF atbalstu (vai tālrunis, izmantojot QR), kā arī Chrome 133+, Edge 133+, Firefox 130+ vai Safari 17+. Portāla iestatījumos atveriet Seifs un noklikšķiniet uz Iestatīt seifu. Reģistrējiet atbloķēšanas atslēgu un noklikšķiniet uz Izveidot krātuvi. Saglabājiet atkopšanas komplektu. Bez tā iestatīšanu nevar pabeigt. Pievienojiet otru atbloķēšanas atslēgu, lai vienas ierīces zaudēšana neliegtu piekļuvi. Savienojiet CLI: rdc vault enable Komanda izdrukā saiti un savienošanas pārī kodu. Atveriet saiti pārlūkā, kurā ir pierakstīts tas pats konts, apstipriniet kodu un atbloķējiet. Sīkāk skatiet Reģistrēšana un sinhronizēšana.",
+    "body": "Priekšnosacījumi: kontā ieslēgta divu faktoru autentifikācija, piekļuves atslēgu sniedzējs ar PRF atbalstu (vai tālrunis, izmantojot QR), kā arī Chrome 133+, Edge 133+, Firefox 130+ vai Safari 17+. Portāla iestatījumos atveriet Seifs un noklikšķiniet uz Iestatīt seifu. Reģistrējiet atbloķēšanas atslēgu un noklikšķiniet uz Izveidot krātuvi. Saglabājiet atkopšanas komplektu. Bez tā iestatīšanu nevar pabeigt. Citā ierīcē pievienojiet atsevišķu apstiprināšanas atslēgu, lai apstiprinājumi darbotos arī tad, ja viena ierīce ir pazaudēta. Savienojiet CLI: rdc vault enable Komanda izdrukā saiti un savienošanas pārī kodu. Atveriet saiti pārlūkā, kurā ir pierakstīts tas pats konts, apstipriniet kodu un atbloķējiet. Sīkāk skatiet Reģistrēšana un sinhronizēšana.",
     "excerpt": "Priekšnosacījumi: kontā ieslēgta divu faktoru autentifikācija, piekļuves atslēgu sniedzējs ar PRF atbalstu (vai tālrunis, izmantojot QR), kā arī Chrom...",
     "category": "Documentation",
     "page": "/lv/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-45142",
     "content": "Piekļuves atslēgu lomas",
-    "body": "| Loma | Piekļuves atslēga | Uzdevums | |---|---|---| | Atbloķēšanas atslēga | Piekļuves atslēga ar PRF: drošības atslēga, tālrunis, iCloud Keychain, Google Password Manager, 1Password | Atver konfigurāciju | | Apstiprināšanas atslēga | Jebkura piekļuves atslēga, arī Bitwarden | Paraksta apstiprinājumus; nekad neatver konfigurāciju | Pēc noklusējuma viena piekļuves atslēga veic abus uzdevumus, ja tā spēj atbloķēt. Dalībnieks vai organizācija var prasīt atsevišķu apstiprināšanas atslēgu. Katrs dalībnieks patur atkopšanas kodu un otru atbloķēšanas atslēgu.",
+    "body": "| Loma | Piekļuves atslēga | Uzdevums | |---|---|---| | Atbloķēšanas atslēga | Piekļuves atslēga ar PRF: drošības atslēga, tālrunis, iCloud Keychain, Google Password Manager, 1Password | Atver konfigurāciju | | Apstiprināšanas atslēga | Jebkura piekļuves atslēga, arī Bitwarden | Paraksta apstiprinājumus; nekad neatver konfigurāciju | Pēc noklusējuma viena piekļuves atslēga veic abus uzdevumus, ja tā spēj atbloķēt. Dalībnieks vai organizācija var prasīt atsevišķu apstiprināšanas atslēgu. Katrs dalībnieks patur atkopšanas kodu. Ieteicama atsevišķa apstiprināšanas atslēga citā ierīcē.",
     "excerpt": "| Loma | Piekļuves atslēga | Uzdevums | |---|---|---| | Atbloķēšanas atslēga | Piekļuves atslēga ar PRF: drošības atslēga, tālrunis, iCloud Keychain,...",
     "category": "Documentation",
     "page": "/lv/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-45147",
     "content": "Ko iespējams atkopt",
-    "body": "Atbloķēšanas un atkopšanas ceļi | Situācija | Atkopšana | |---|---| | Pazaudēta ierīce | Atbloķējiet ar otru atbloķēšanas atslēgu un pēc tam pievienojiet aizstājēju | | Pazaudētas atbloķēšanas atslēgas | Atbloķējiet ar atkopšanas komplektu un pēc tam reģistrējiet jaunu atbloķēšanas atslēgu | | Pazaudēts komplekts | Izveidojiet to no jauna ar derīgu atbloķēšanas atslēgu; vecā izdruka vairs nedarbojas | | Pazaudēts viss | Īpašnieks vai administrators pievieno dalībnieku no jauna | | Pēdējais atslēgas turētājs pazaudē visu | Atkopt nevar, tāpēc tiek prasīta otra atbloķēšanas atslēga un otrs atslēgas turētājs | | Dalībnieks noņemts | Viņa atslēgas un pilnvaras tiek dzēstas uzreiz | Serveris atsaka atbloķēšanas atslēgas dzēšanu, dalībnieka noņemšanu vai dalībnieka aiziešanu, pēc kuras paliktu mazāk par diviem atslēgas turētājiem un nebūtu atkopšanas koda.",
-    "excerpt": "Atbloķēšanas un atkopšanas ceļi | Situācija | Atkopšana | |---|---| | Pazaudēta ierīce | Atbloķējiet ar otru atbloķēšanas atslēgu un pēc tam pievienoj...",
+    "body": "Atbloķēšanas un atkopšanas ceļi | Situācija | Atkopšana | |---|---| | Pazaudēta atbloķēšanas atslēga, atsevišķā apstiprināšanas atslēga ir pie rokas | Atbloķējiet ar atkopšanas komplektu, noņemiet pazaudēto atslēgu ar apstiprināšanas atslēgu un pēc tam pievienojiet jaunu atbloķēšanas atslēgu | | Pazaudēta atbloķēšanas atslēga, apstiprināšanas atslēgas nav | Atbloķējiet ar atkopšanas komplektu un lapā Atslēgu sloti ziņojiet, ka atslēga ir pazaudēta. To var noņemt pēc 3 līdz 7 dienām, pēc tam pievienojiet jaunu atbloķēšanas atslēgu | | Pazaudēts komplekts | Izveidojiet to no jauna ar derīgu atbloķēšanas atslēgu; vecā izdruka vairs nedarbojas | | Pazaudēts viss | Īpašnieks vai administrators pievieno dalībnieku no jauna | | Pēdējais atslēgas turētājs pazaudē visu | Atkopt nevar, tāpēc tiek prasīts atkopšanas komplekts un otrs atslēgas turētājs | | Dalībnieks noņemts | Viņa atslēgas un pilnvaras tiek dzēstas uzreiz | Serveris atsaka atbloķēšanas atslēgas dzēšanu, dalībnieka noņemšanu vai dalībnieka aiziešanu, pēc kuras paliktu mazāk par diviem atslēgas turētājiem un nebūtu atkopšanas koda.",
+    "excerpt": "Atbloķēšanas un atkopšanas ceļi | Situācija | Atkopšana | |---|---| | Pazaudēta atbloķēšanas atslēga, atsevišķā apstiprināšanas atslēga ir pie rokas |...",
     "category": "Documentation",
     "page": "/lv/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-45168",
     "content": "Apstiprinājumi un piekļuves atslēgas",
-    "body": "Katrai bīstamai komandai vajag vienu pieskārienu apstiprināšanas atslēgai, un organizācija var atļaut izņēmumus uz noteiktu laiku. Lomas un režīmi aprakstīti lapā Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana. Katrs dalībnieks patur atkopšanas kodu un otru atbloķēšanas atslēgu.",
+    "body": "Katrai bīstamai komandai vajag vienu pieskārienu apstiprināšanas atslēgai, un organizācija var atļaut izņēmumus uz noteiktu laiku. Lomas un režīmi aprakstīti lapā Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana. Katrs dalībnieks patur atkopšanas kodu. Ieteicama atsevišķa apstiprināšanas atslēga citā ierīcē.",
     "excerpt": "Katrai bīstamai komandai vajag vienu pieskārienu apstiprināšanas atslēgai, un organizācija var atļaut izņēmumus uz noteiktu laiku. Lomas un režīmi apr...",
     "category": "Documentation",
     "page": "/lv/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-45172",
     "content": "Ko iespējams atkopt",
-    "body": "Pazaudētu ierīci vai pazaudētas atbloķēšanas atslēgas var atkopt ar otru atbloķēšanas atslēgu vai atkopšanas komplektu. Dalībnieku, kas pazaudējis visu, īpašnieks vai administrators pievieno no jauna. Ja pēdējais atslēgas turētājs pazaudē visu, atkopt neko nevar. Skatiet atkopšana.",
-    "excerpt": "Pazaudētu ierīci vai pazaudētas atbloķēšanas atslēgas var atkopt ar otru atbloķēšanas atslēgu vai atkopšanas komplektu. Dalībnieku, kas pazaudējis vis...",
+    "body": "Pazaudētu ierīci vai pazaudētu atbloķēšanas atslēgu var atkopt ar atkopšanas komplektu. Dalībnieku, kas pazaudējis visu, īpašnieks vai administrators pievieno no jauna. Ja pēdējais atslēgas turētājs pazaudē visu, atkopt neko nevar. Skatiet atkopšana.",
+    "excerpt": "Pazaudētu ierīci vai pazaudētu atbloķēšanas atslēgu var atkopt ar atkopšanas komplektu. Dalībnieku, kas pazaudējis visu, īpašnieks vai administrators...",
     "category": "Documentation",
     "page": "/lv/docs/security-model",
     "fragment": "what-is-recoverable",

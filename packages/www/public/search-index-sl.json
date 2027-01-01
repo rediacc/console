@@ -6364,7 +6364,7 @@
   {
     "id": "search-59250",
     "content": "Nastavitev",
-    "body": "Pogoji: dvofaktorsko preverjanje pristnosti na uporabniškem računu, ponudnik ključev za dostop s podporo PRF (ali telefon prek kode QR) in Chrome 133+, Edge 133+, Firefox 130+ ali Safari 17+. V nastavitvah portala odprite Trezor in kliknite Nastavi trezor. Registrirajte ključ za odklepanje in kliknite Ustvari shrambo konfiguracij. Shranite komplet za obnovitev. Brez njega se nastavitev ne dokonča. Dodajte drugi ključ za odklepanje, da zaradi izgube ene naprave ne ostanete brez dostopa. Povežite CLI: rdc vault enable Ukaz izpiše povezavo in kodo za seznanitev. Povezavo odprite v brskalniku, prijavljenem v isti uporabniški račun, potrdite kodo in odklenite. Podrobnosti so na strani Vpis in sinhronizacija.",
+    "body": "Pogoji: dvofaktorsko preverjanje pristnosti na uporabniškem računu, ponudnik ključev za dostop s podporo PRF (ali telefon prek kode QR) in Chrome 133+, Edge 133+, Firefox 130+ ali Safari 17+. V nastavitvah portala odprite Trezor in kliknite Nastavi trezor. Registrirajte ključ za odklepanje in kliknite Ustvari shrambo konfiguracij. Shranite komplet za obnovitev. Brez njega se nastavitev ne dokonča. Na drugi napravi dodajte ločen ključ za odobritve, da odobritve delujejo tudi, če eno napravo izgubite. Povežite CLI: rdc vault enable Ukaz izpiše povezavo in kodo za seznanitev. Povezavo odprite v brskalniku, prijavljenem v isti uporabniški račun, potrdite kodo in odklenite. Podrobnosti so na strani Vpis in sinhronizacija.",
     "excerpt": "Pogoji: dvofaktorsko preverjanje pristnosti na uporabniškem računu, ponudnik ključev za dostop s podporo PRF (ali telefon prek kode QR) in Chrome 133+...",
     "category": "Documentation",
     "page": "/sl/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-60178",
     "content": "Vloge ključev za dostop",
-    "body": "| Vloga | Ključ za dostop | Namen | |---|---|---| | Ključ za odklepanje | Ključ za dostop s PRF: varnostni ključ, telefon, iCloud Keychain, Google Password Manager, 1Password | Odpre konfiguracijo | | Ključ za odobritve | Kateri koli ključ za dostop, tudi Bitwarden | Podpisuje odobritve; konfiguracije nikoli ne odpre | Privzeto en ključ za dostop opravlja obe vlogi, kadar zna odklepati. Član ali organizacija lahko zahteva ločen ključ za odobritve. Vsak član hrani obnovitveno kodo in drugi ključ za odklepanje.",
+    "body": "| Vloga | Ključ za dostop | Namen | |---|---|---| | Ključ za odklepanje | Ključ za dostop s PRF: varnostni ključ, telefon, iCloud Keychain, Google Password Manager, 1Password | Odpre konfiguracijo | | Ključ za odobritve | Kateri koli ključ za dostop, tudi Bitwarden | Podpisuje odobritve; konfiguracije nikoli ne odpre | Privzeto en ključ za dostop opravlja obe vlogi, kadar zna odklepati. Član ali organizacija lahko zahteva ločen ključ za odobritve. Vsak član hrani obnovitveno kodo. Priporočljiv je ločen ključ za odobritve na drugi napravi.",
     "excerpt": "| Vloga | Ključ za dostop | Namen | |---|---|---| | Ključ za odklepanje | Ključ za dostop s PRF: varnostni ključ, telefon, iCloud Keychain, Google Pas...",
     "category": "Documentation",
     "page": "/sl/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-60183",
     "content": "Kaj je mogoče obnoviti",
-    "body": "Poti odklepanja in obnovitve | Položaj | Obnovitev | |---|---| | Izgubljena naprava | Odklenite z drugim ključem za odklepanje in nato dodajte nadomestnega | | Izgubljeni ključi za odklepanje | Odklenite s kompletom za obnovitev in nato registrirajte nov ključ za odklepanje | | Izgubljen komplet | Ustvarite ga znova z delujočim ključem za odklepanje; stari izpis neha delovati | | Izgubljeno vse | Lastnik ali skrbnik znova doda člana | | Zadnji imetnik ključa izgubi vse | Ni mogoče obnoviti, zato se zahtevata drugi ključ za odklepanje in drugi imetnik ključa | | Član odstranjen | Njegovi ključi in žetoni takoj prenehajo veljati | Strežnik zavrne brisanje ključa za odklepanje, odstranitev člana ali izstop člana, po katerem bi ostala manj kot dva imetnika ključa in nobene obnovitvene kode.",
-    "excerpt": "Poti odklepanja in obnovitve | Položaj | Obnovitev | |---|---| | Izgubljena naprava | Odklenite z drugim ključem za odklepanje in nato dodajte nadomes...",
+    "body": "Poti odklepanja in obnovitve | Položaj | Obnovitev | |---|---| | Izgubljen ključ za odklepanje, ločen ključ za odobritve pri roki | Odklenite s kompletom za obnovitev, izgubljeni ključ odstranite s ključem za odobritve in nato dodajte nov ključ za odklepanje | | Izgubljen ključ za odklepanje, brez ključa za odobritve | Odklenite s kompletom za obnovitev in na strani Reže za ključe prijavite, da je ključ izgubljen. Odstraniti ga je mogoče po 3 do 7 dneh, nato dodajte nov ključ za odklepanje | | Izgubljen komplet | Ustvarite ga znova z delujočim ključem za odklepanje; stari izpis neha delovati | | Izgubljeno vse | Lastnik ali skrbnik znova doda člana | | Zadnji imetnik ključa izgubi vse | Ni mogoče obnoviti, zato se zahtevata komplet za obnovitev in drugi imetnik ključa | | Član odstranjen | Njegovi ključi in žetoni takoj prenehajo veljati | Strežnik zavrne brisanje ključa za odklepanje, odstranitev člana ali izstop člana, po katerem bi ostala manj kot dva imetnika ključa in nobene obnovitvene kode.",
+    "excerpt": "Poti odklepanja in obnovitve | Položaj | Obnovitev | |---|---| | Izgubljen ključ za odklepanje, ločen ključ za odobritve pri roki | Odklenite s komple...",
     "category": "Documentation",
     "page": "/sl/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-60204",
     "content": "Odobritve in ključi za dostop",
-    "body": "Vsak nevaren ukaz potrebuje en dotik ključa za odobritve, organizacija pa lahko dovoli časovno omejene izjeme. Vloge in načine opisuje Varnostni model: odobritve, menjava ključa in obnovitev. Vsak član hrani obnovitveno kodo in drugi ključ za odklepanje.",
+    "body": "Vsak nevaren ukaz potrebuje en dotik ključa za odobritve, organizacija pa lahko dovoli časovno omejene izjeme. Vloge in načine opisuje Varnostni model: odobritve, menjava ključa in obnovitev. Vsak član hrani obnovitveno kodo. Priporočljiv je ločen ključ za odobritve na drugi napravi.",
     "excerpt": "Vsak nevaren ukaz potrebuje en dotik ključa za odobritve, organizacija pa lahko dovoli časovno omejene izjeme. Vloge in načine opisuje Varnostni model...",
     "category": "Documentation",
     "page": "/sl/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-60208",
     "content": "Kaj je mogoče obnoviti",
-    "body": "Izgubljeno napravo ali izgubljene ključe za odklepanje je mogoče nadomestiti z drugim ključem za odklepanje ali s kompletom za obnovitev. Člana, ki izgubi vse, znova doda lastnik ali skrbnik. Če zadnji imetnik ključa izgubi vse, ni mogoče obnoviti ničesar. Glejte obnovitev.",
-    "excerpt": "Izgubljeno napravo ali izgubljene ključe za odklepanje je mogoče nadomestiti z drugim ključem za odklepanje ali s kompletom za obnovitev. Člana, ki iz...",
+    "body": "Izgubljeno napravo ali izgubljen ključ za odklepanje je mogoče nadomestiti s kompletom za obnovitev. Člana, ki izgubi vse, znova doda lastnik ali skrbnik. Če zadnji imetnik ključa izgubi vse, ni mogoče obnoviti ničesar. Glejte obnovitev.",
+    "excerpt": "Izgubljeno napravo ali izgubljen ključ za odklepanje je mogoče nadomestiti s kompletom za obnovitev. Člana, ki izgubi vse, znova doda lastnik ali skrb...",
     "category": "Documentation",
     "page": "/sl/docs/security-model",
     "fragment": "what-is-recoverable",

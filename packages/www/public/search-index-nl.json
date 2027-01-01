@@ -6364,7 +6364,7 @@
   {
     "id": "search-46362",
     "content": "Instellen",
-    "body": "Vereisten: tweefactorauthenticatie op het account, een passkeyprovider met PRF-ondersteuning (of een telefoon via QR-code) en Chrome 133+, Edge 133+, Firefox 130+ of Safari 17+. Open Kluis in de instellingen van het portaal en klik op De kluis instellen. Registreer een ontgrendelsleutel en klik op Configuratieopslag aanmaken. Bewaar de herstelset. Zonder herstelset wordt de installatie niet voltooid. Voeg een tweede ontgrendelsleutel toe, zodat het verlies van één apparaat u niet buitensluit. Koppel de CLI: rdc vault enable De opdracht toont een link en een koppelcode. Open de link in een browser die met hetzelfde account is ingelogd, bevestig de code en ontgrendel. De details staan in Aanmelden en synchroniseren.",
+    "body": "Vereisten: tweefactorauthenticatie op het account, een passkeyprovider met PRF-ondersteuning (of een telefoon via QR-code) en Chrome 133+, Edge 133+, Firefox 130+ of Safari 17+. Open Kluis in de instellingen van het portaal en klik op De kluis instellen. Registreer een ontgrendelsleutel en klik op Configuratieopslag aanmaken. Bewaar de herstelset. Zonder herstelset wordt de installatie niet voltooid. Voeg op een ander apparaat een aparte goedkeuringssleutel toe, zodat goedkeuringen blijven werken als één apparaat verloren gaat. Koppel de CLI: rdc vault enable De opdracht toont een link en een koppelcode. Open de link in een browser die met hetzelfde account is ingelogd, bevestig de code en ontgrendel. De details staan in Aanmelden en synchroniseren.",
     "excerpt": "Vereisten: tweefactorauthenticatie op het account, een passkeyprovider met PRF-ondersteuning (of een telefoon via QR-code) en Chrome 133+, Edge 133+,...",
     "category": "Documentation",
     "page": "/nl/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-47290",
     "content": "Rollen van passkeys",
-    "body": "| Rol | Passkey | Doel | |---|---|---| | Ontgrendelsleutel | Een passkey met PRF: een beveiligingssleutel, een telefoon, iCloud Keychain, Google Password Manager, 1Password | Opent de configuratie | | Goedkeuringssleutel | Elke passkey, ook Bitwarden | Ondertekent goedkeuringen; opent nooit de configuratie | Standaard doet één passkey beide als die kan ontgrendelen. Een lid of de organisatie kan een aparte goedkeuringssleutel verplichten. Elk lid houdt de herstelcode en een tweede ontgrendelsleutel.",
+    "body": "| Rol | Passkey | Doel | |---|---|---| | Ontgrendelsleutel | Een passkey met PRF: een beveiligingssleutel, een telefoon, iCloud Keychain, Google Password Manager, 1Password | Opent de configuratie | | Goedkeuringssleutel | Elke passkey, ook Bitwarden | Ondertekent goedkeuringen; opent nooit de configuratie | Standaard doet één passkey beide als die kan ontgrendelen. Een lid of de organisatie kan een aparte goedkeuringssleutel verplichten. Elk lid houdt de herstelcode. Een aparte goedkeuringssleutel op een ander apparaat wordt aanbevolen.",
     "excerpt": "| Rol | Passkey | Doel | |---|---|---| | Ontgrendelsleutel | Een passkey met PRF: een beveiligingssleutel, een telefoon, iCloud Keychain, Google Passw...",
     "category": "Documentation",
     "page": "/nl/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-47295",
     "content": "Wat te herstellen is",
-    "body": "Wegen voor ontgrendeling en herstel | Situatie | Herstel | |---|---| | Apparaat kwijt | Ontgrendel met de tweede ontgrendelsleutel en voeg daarna een vervanging toe | | Ontgrendelsleutels kwijt | Ontgrendel met de herstelset en meld daarna een nieuwe ontgrendelsleutel aan | | Herstelset kwijt | Maak een nieuwe met een werkende ontgrendelsleutel; de oude afdruk werkt niet meer | | Alles kwijt | Een eigenaar of beheerder voegt het lid opnieuw toe | | De laatste sleutelhouder verliest alles | Niet te herstellen, daarom wordt om een tweede ontgrendelsleutel en een tweede sleutelhouder gevraagd | | Lid verwijderd | De sleutels en tokens van het lid vervallen meteen | De server weigert het verwijderen van een ontgrendelsleutel, het verwijderen van een lid of het vertrek van een lid als er daarna minder dan twee sleutelhouders en geen herstelcode zouden overblijven.",
-    "excerpt": "Wegen voor ontgrendeling en herstel | Situatie | Herstel | |---|---| | Apparaat kwijt | Ontgrendel met de tweede ontgrendelsleutel en voeg daarna een...",
+    "body": "Wegen voor ontgrendeling en herstel | Situatie | Herstel | |---|---| | Ontgrendelsleutel kwijt, aparte goedkeuringssleutel bij de hand | Ontgrendel met de herstelset, verwijder de verloren sleutel met de goedkeuringssleutel en voeg daarna een nieuwe ontgrendelsleutel toe | | Ontgrendelsleutel kwijt, geen goedkeuringssleutel | Ontgrendel met de herstelset en meld de sleutel als verloren op de pagina Sleutelslots. Na 3 tot 7 dagen kan die worden verwijderd, voeg daarna een nieuwe ontgrendelsleutel toe | | Herstelset kwijt | Maak een nieuwe met een werkende ontgrendelsleutel; de oude afdruk werkt niet meer | | Alles kwijt | Een eigenaar of beheerder voegt het lid opnieuw toe | | De laatste sleutelhouder verliest alles | Niet te herstellen, daarom wordt om de herstelset en een tweede sleutelhouder gevraagd | | Lid verwijderd | De sleutels en tokens van het lid vervallen meteen | De server weigert het verwijderen van een ontgrendelsleutel, het verwijderen van een lid of het vertrek van een lid als er daarna minder dan twee sleutelhouders en geen herstelcode zouden overblijven.",
+    "excerpt": "Wegen voor ontgrendeling en herstel | Situatie | Herstel | |---|---| | Ontgrendelsleutel kwijt, aparte goedkeuringssleutel bij de hand | Ontgrendel me...",
     "category": "Documentation",
     "page": "/nl/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-47316",
     "content": "Goedkeuringen en passkeys",
-    "body": "Elke gevaarlijke opdracht vraagt om één bevestiging met een goedkeuringssleutel, en de organisatie kan uitzonderingen voor een beperkte tijd toestaan. De rollen en modi staan in Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel. Elk lid houdt de herstelcode en een tweede ontgrendelsleutel.",
+    "body": "Elke gevaarlijke opdracht vraagt om één bevestiging met een goedkeuringssleutel, en de organisatie kan uitzonderingen voor een beperkte tijd toestaan. De rollen en modi staan in Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel. Elk lid houdt de herstelcode. Een aparte goedkeuringssleutel op een ander apparaat wordt aanbevolen.",
     "excerpt": "Elke gevaarlijke opdracht vraagt om één bevestiging met een goedkeuringssleutel, en de organisatie kan uitzonderingen voor een beperkte tijd toestaan....",
     "category": "Documentation",
     "page": "/nl/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-47320",
     "content": "Wat te herstellen is",
-    "body": "Een verloren apparaat of verloren ontgrendelsleutels zijn te herstellen met de tweede ontgrendelsleutel of de herstelset. Een lid dat alles kwijt is, wordt opnieuw toegevoegd door een eigenaar of beheerder. Verliest de laatste sleutelhouder alles, dan is niets meer te herstellen. Zie herstel.",
-    "excerpt": "Een verloren apparaat of verloren ontgrendelsleutels zijn te herstellen met de tweede ontgrendelsleutel of de herstelset. Een lid dat alles kwijt is,...",
+    "body": "Een verloren apparaat of een verloren ontgrendelsleutel is te herstellen met de herstelset. Een lid dat alles kwijt is, wordt opnieuw toegevoegd door een eigenaar of beheerder. Verliest de laatste sleutelhouder alles, dan is niets meer te herstellen. Zie herstel.",
+    "excerpt": "Een verloren apparaat of een verloren ontgrendelsleutel is te herstellen met de herstelset. Een lid dat alles kwijt is, wordt opnieuw toegevoegd door...",
     "category": "Documentation",
     "page": "/nl/docs/security-model",
     "fragment": "what-is-recoverable",

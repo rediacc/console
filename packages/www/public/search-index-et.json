@@ -9869,7 +9869,7 @@
   {
     "id": "search-23029",
     "content": "Seadistamine",
-    "body": "Eeltingimused: kaheastmeline autentimine kontol, PRF-toega pääsuvõtme pakkuja (või telefon QR-i kaudu) ning Chrome 133+, Edge 133+, Firefox 130+ või Safari 17+. Ava portaali seadetes Seif ja klõpsa Seadista seif. Registreeri avamisvõti ja klõpsa Loo konfiguratsioonihoidla. Salvesta taastekomplekt. Seadistus ei lõpe ilma selleta. Lisa teine avamisvõti, et ühe seadme kaotamine ei tähendaks väljalukustust. Ühenda CLI: rdc vault enable Käsk prindib lingi ja sidumiskoodi. Ava link brauseris, mis on sisse logitud samale kontole, kinnita kood ja ava. Üksikasjad on lehel Registreerimine ja sünkroonimine.",
+    "body": "Eeltingimused: kaheastmeline autentimine kontol, PRF-toega pääsuvõtme pakkuja (või telefon QR-i kaudu) ning Chrome 133+, Edge 133+, Firefox 130+ või Safari 17+. Ava portaali seadetes Seif ja klõpsa Seadista seif. Registreeri avamisvõti ja klõpsa Loo konfiguratsioonihoidla. Salvesta taastekomplekt. Seadistus ei lõpe ilma selleta. Lisa teise seadmesse eraldi kinnitusvõti, et kinnitused toimiksid ka siis, kui üks seade kaob. Ühenda CLI: rdc vault enable Käsk prindib lingi ja sidumiskoodi. Ava link brauseris, mis on sisse logitud samale kontole, kinnita kood ja ava. Üksikasjad on lehel Registreerimine ja sünkroonimine.",
     "excerpt": "Eeltingimused: kaheastmeline autentimine kontol, PRF-toega pääsuvõtme pakkuja (või telefon QR-i kaudu) ning Chrome 133+, Edge 133+, Firefox 130+ või S...",
     "category": "Documentation",
     "page": "/et/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-23969",
     "content": "Pääsuvõtmete rollid",
-    "body": "| Roll | Pääsuvõti | Otstarve | |---|---|---| | Avamisvõti | Pääsuvõti koos PRF-iga: turvavõti, telefon, iCloud Keychain, Google Password Manager, 1Password | Avab konfiguratsiooni | | Kinnitusvõti | Mis tahes pääsuvõti, Bitwarden kaasa arvatud | Allkirjastab kinnitusi; ei ava kunagi konfiguratsiooni | Üks pääsuvõti teeb vaikimisi mõlemat, kui see saab avada. Liige või organisatsioon võib nõuda eraldi kinnitusvõtit. Iga liige hoiab taastekoodi ja teist avamisvõtit.",
+    "body": "| Roll | Pääsuvõti | Otstarve | |---|---|---| | Avamisvõti | Pääsuvõti koos PRF-iga: turvavõti, telefon, iCloud Keychain, Google Password Manager, 1Password | Avab konfiguratsiooni | | Kinnitusvõti | Mis tahes pääsuvõti, Bitwarden kaasa arvatud | Allkirjastab kinnitusi; ei ava kunagi konfiguratsiooni | Üks pääsuvõti teeb vaikimisi mõlemat, kui see saab avada. Liige või organisatsioon võib nõuda eraldi kinnitusvõtit. Iga liige hoiab taastekoodi. Soovitatav on eraldi kinnitusvõti teises seadmes.",
     "excerpt": "| Roll | Pääsuvõti | Otstarve | |---|---|---| | Avamisvõti | Pääsuvõti koos PRF-iga: turvavõti, telefon, iCloud Keychain, Google Password Manager, 1Pa...",
     "category": "Documentation",
     "page": "/et/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-23974",
     "content": "Mis on taastatav",
-    "body": "Avamise ja taaste teed | Olukord | Taaste | |---|---| | Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus | | Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus avamisvõti | | Kaotatud komplekt | Loo see uuesti töötavast avamisvõtmest; vana väljaprint lakkab töötamast | | Kõik kaotatud | Omanik või administraator lisab liikme uuesti | | Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse teist avamisvõtit ja teist võtmehoidjat | | Liige eemaldatud | Tema võtmed ja tokenid kaovad kohe | Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahkumisest, mis jätaks alles vähem kui kaks võtmehoidjat ja taastekoodi pole.",
-    "excerpt": "Avamise ja taaste teed | Olukord | Taaste | |---|---| | Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus | | Kaotatud avamisvõtmed |...",
+    "body": "Avamise ja taaste teed | Olukord | Taaste | |---|---| | Avamisvõti kadunud, eraldi kinnitusvõti käepärast | Ava taastekomplektiga, eemalda kadunud võti kinnitusvõtmega ja lisa seejärel uus avamisvõti | | Avamisvõti kadunud, kinnitusvõtit pole | Ava taastekomplektiga ja teata võti lehel Võtmepesad kadunuks. Selle saab eemaldada 3 kuni 7 päeva pärast, seejärel lisa uus avamisvõti | | Kaotatud komplekt | Loo see uuesti töötavast avamisvõtmest; vana väljaprint lakkab töötamast | | Kõik kaotatud | Omanik või administraator lisab liikme uuesti | | Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse taastekomplekti ja teist võtmehoidjat | | Liige eemaldatud | Tema võtmed ja tokenid kaovad kohe | Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahkumisest, mis jätaks alles vähem kui kaks võtmehoidjat ja taastekoodi pole.",
+    "excerpt": "Avamise ja taaste teed | Olukord | Taaste | |---|---| | Avamisvõti kadunud, eraldi kinnitusvõti käepärast | Ava taastekomplektiga, eemalda kadunud võt...",
     "category": "Documentation",
     "page": "/et/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-23995",
     "content": "Kinnitused ja pääsuvõtmed",
-    "body": "Iga ohtlik käsk vajab ühte puudutust kinnitusvõtmel ja organisatsioon saab lubada ajastatud erandeid. Rollid ja režiimid on lehel Turvamudel: kinnitused, võtmevahetus ja taaste. Iga liige hoiab taastekoodi ja teist avamisvõtit.",
+    "body": "Iga ohtlik käsk vajab ühte puudutust kinnitusvõtmel ja organisatsioon saab lubada ajastatud erandeid. Rollid ja režiimid on lehel Turvamudel: kinnitused, võtmevahetus ja taaste. Iga liige hoiab taastekoodi. Soovitatav on eraldi kinnitusvõti teises seadmes.",
     "excerpt": "Iga ohtlik käsk vajab ühte puudutust kinnitusvõtmel ja organisatsioon saab lubada ajastatud erandeid. Rollid ja režiimid on lehel Turvamudel: kinnitus...",
     "category": "Documentation",
     "page": "/et/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-23999",
     "content": "Mis on taastatav",
-    "body": "Kaotatud seade või kaotatud avamisvõtmed on taastatavad teise avamisvõtme või taastekomplekti kaudu. Liikme, kes kaotab kõik, lisab uuesti omanik või administraator. Kui viimane võtmehoidja kaotab kõik, ei ole midagi taastatav. Vaata taaste.",
-    "excerpt": "Kaotatud seade või kaotatud avamisvõtmed on taastatavad teise avamisvõtme või taastekomplekti kaudu. Liikme, kes kaotab kõik, lisab uuesti omanik või...",
+    "body": "Kaotatud seade või kaotatud avamisvõti on taastatav taastekomplekti kaudu. Liikme, kes kaotab kõik, lisab uuesti omanik või administraator. Kui viimane võtmehoidja kaotab kõik, ei ole midagi taastatav. Vaata taaste.",
+    "excerpt": "Kaotatud seade või kaotatud avamisvõti on taastatav taastekomplekti kaudu. Liikme, kes kaotab kõik, lisab uuesti omanik või administraator. Kui viiman...",
     "category": "Documentation",
     "page": "/et/docs/security-model",
     "fragment": "what-is-recoverable",

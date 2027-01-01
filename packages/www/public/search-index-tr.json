@@ -9869,7 +9869,7 @@
   {
     "id": "search-65989",
     "content": "Kurulum",
-    "body": "Ön koşullar: hesapta iki aşamalı doğrulama, PRF destekli bir passkey sağlayıcısı (veya QR üzerinden bir telefon) ve Chrome 133+, Edge 133+, Firefox 130+ ya da Safari 17+. Portal ayarlarında Kasa sayfasını açın ve Kasayı kur düğmesine tıklayın. Bir kilit açma anahtarı kaydedin ve Yapılandırma deposu oluştur öğesine tıklayın. Kurtarma kitini kaydedin. Kurulum onsuz tamamlanmaz. İkinci bir kilit açma anahtarı ekleyin; böylece bir cihazın kaybı kilitlenme olmaz. CLI'ı bağlayın: rdc vault enable Komut bir bağlantı ve bir eşleştirme kodu yazdırır. Bağlantıyı aynı hesapla oturum açılmış bir tarayıcıda açın, kodu onaylayın ve kilidi açın. Ayrıntılar Kayıt ve eşitleme sayfasındadır.",
+    "body": "Ön koşullar: hesapta iki aşamalı doğrulama, PRF destekli bir passkey sağlayıcısı (veya QR üzerinden bir telefon) ve Chrome 133+, Edge 133+, Firefox 130+ ya da Safari 17+. Portal ayarlarında Kasa sayfasını açın ve Kasayı kur düğmesine tıklayın. Bir kilit açma anahtarı kaydedin ve Yapılandırma deposu oluştur öğesine tıklayın. Kurtarma kitini kaydedin. Kurulum onsuz tamamlanmaz. Başka bir cihaza ayrı bir onay anahtarı ekleyin; böylece bir cihaz kaybolsa da onaylar çalışmaya devam eder. CLI'ı bağlayın: rdc vault enable Komut bir bağlantı ve bir eşleştirme kodu yazdırır. Bağlantıyı aynı hesapla oturum açılmış bir tarayıcıda açın, kodu onaylayın ve kilidi açın. Ayrıntılar Kayıt ve eşitleme sayfasındadır.",
     "excerpt": "Ön koşullar: hesapta iki aşamalı doğrulama, PRF destekli bir passkey sağlayıcısı (veya QR üzerinden bir telefon) ve Chrome 133+, Edge 133+, Firefox 13...",
     "category": "Documentation",
     "page": "/tr/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-66929",
     "content": "Passkey rolleri",
-    "body": "| Rol | Passkey | Amaç | |---|---|---| | Kilit açma anahtarı | PRF'li bir passkey: bir güvenlik anahtarı, bir telefon, iCloud Keychain, Google Password Manager, 1Password | Yapılandırmayı açar | | Onay anahtarı | Bitwarden dahil herhangi bir passkey | Onayları imzalar; yapılandırmayı asla açmaz | Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir üye veya kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.",
+    "body": "| Rol | Passkey | Amaç | |---|---|---| | Kilit açma anahtarı | PRF'li bir passkey: bir güvenlik anahtarı, bir telefon, iCloud Keychain, Google Password Manager, 1Password | Yapılandırmayı açar | | Onay anahtarı | Bitwarden dahil herhangi bir passkey | Onayları imzalar; yapılandırmayı asla açmaz | Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir üye veya kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Her üye kurtarma kodunu tutar. Başka bir cihazda ayrı bir onay anahtarı bulundurulması önerilir.",
     "excerpt": "| Rol | Passkey | Amaç | |---|---|---| | Kilit açma anahtarı | PRF'li bir passkey: bir güvenlik anahtarı, bir telefon, iCloud Keychain, Google Passwor...",
     "category": "Documentation",
     "page": "/tr/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-66934",
     "content": "Nelerin kurtarılabilir olduğu",
-    "body": "Kilit açma ve kurtarma yolları | Durum | Kurtarma | |---|---| | Kayıp cihaz | İkinci kilit açma anahtarıyla kilidi açın, ardından bir yedek ekleyin | | Kaybolan kilit açma anahtarları | Kurtarma kitiyle kilidi açın, ardından yeni bir kilit açma anahtarı kaydedin | | Kaybolan kit | Çalışan bir kilit açma anahtarından yeniden üretin; eski çıktı çalışmaz | | Her şey kayıp | Bir sahip veya yönetici üyeyi yeniden ekler | | Son anahtar sahibi her şeyi kaybeder | Kurtarılamaz; bu yüzden ikinci bir kilit açma anahtarı ve ikinci bir anahtar sahibi istenir | | Üye kaldırıldı | Anahtarları ve token'ları hemen gider | Sunucu, iki anahtar sahibinden azını ve hiç kurtarma kodu bırakmayacak bir kilit açma anahtarı silmeyi, üye kaldırmayı veya üye ayrılmasını reddeder.",
-    "excerpt": "Kilit açma ve kurtarma yolları | Durum | Kurtarma | |---|---| | Kayıp cihaz | İkinci kilit açma anahtarıyla kilidi açın, ardından bir yedek ekleyin |...",
+    "body": "Kilit açma ve kurtarma yolları | Durum | Kurtarma | |---|---| | Kayıp kilit açma anahtarı, ayrı onay anahtarı elinizde | Kurtarma kitiyle kilidi açın, kayıp anahtarı onay anahtarıyla kaldırın, ardından yeni bir kilit açma anahtarı ekleyin | | Kayıp kilit açma anahtarı, onay anahtarı yok | Kurtarma kitiyle kilidi açın ve anahtarı Anahtar yuvaları sayfasında kayıp olarak bildirin. Anahtar 3 ila 7 gün sonra kaldırılabilir, ardından yeni bir kilit açma anahtarı ekleyin | | Kaybolan kit | Çalışan bir kilit açma anahtarından yeniden üretin; eski çıktı çalışmaz | | Her şey kayıp | Bir sahip veya yönetici üyeyi yeniden ekler | | Son anahtar sahibi her şeyi kaybeder | Kurtarılamaz; bu yüzden kurtarma kiti ve ikinci bir anahtar sahibi istenir | | Üye kaldırıldı | Anahtarları ve token'ları hemen gider | Sunucu, iki anahtar sahibinden azını ve hiç kurtarma kodu bırakmayacak bir kilit açma anahtarı silmeyi, üye kaldırmayı veya üye ayrılmasını reddeder.",
+    "excerpt": "Kilit açma ve kurtarma yolları | Durum | Kurtarma | |---|---| | Kayıp kilit açma anahtarı, ayrı onay anahtarı elinizde | Kurtarma kitiyle kilidi açın,...",
     "category": "Documentation",
     "page": "/tr/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-66955",
     "content": "Onaylar ve passkey'ler",
-    "body": "Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma sayfasındadır. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.",
+    "body": "Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma sayfasındadır. Her üye kurtarma kodunu tutar. Başka bir cihazda ayrı bir onay anahtarı bulundurulması önerilir.",
     "excerpt": "Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar Güvenlik modeli: onaylar, an...",
     "category": "Documentation",
     "page": "/tr/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-66959",
     "content": "Nelerin kurtarılabilir olduğu",
-    "body": "Kayıp bir cihaz veya kaybolan kilit açma anahtarları, ikinci kilit açma anahtarı ya da kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bir üyeyi bir sahip veya yönetici yeniden ekler. Son anahtar sahibi her şeyi kaybederse hiçbir şey kurtarılamaz. Bkz. kurtarma.",
-    "excerpt": "Kayıp bir cihaz veya kaybolan kilit açma anahtarları, ikinci kilit açma anahtarı ya da kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bi...",
+    "body": "Kayıp bir cihaz veya kaybolan bir kilit açma anahtarı, kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bir üyeyi bir sahip veya yönetici yeniden ekler. Son anahtar sahibi her şeyi kaybederse hiçbir şey kurtarılamaz. Bkz. kurtarma.",
+    "excerpt": "Kayıp bir cihaz veya kaybolan bir kilit açma anahtarı, kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bir üyeyi bir sahip veya yönetici...",
     "category": "Documentation",
     "page": "/tr/docs/security-model",
     "fragment": "what-is-recoverable",

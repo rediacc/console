@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: ro
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Această pagină descrie cheile de acces care deblochează și aprobă, modurile
 | Cheie de deblocare | O cheie de acces cu PRF: o cheie de securitate, un telefon, iCloud Keychain, Google Password Manager, 1Password | Deschide configurația |
 | Cheie de aprobare | Orice cheie de acces, inclusiv Bitwarden | Semnează aprobări; nu deschide niciodată configurația |
 
-În mod implicit, o cheie de acces care poate debloca face ambele lucruri. Un membru sau organizația poate cere o cheie de aprobare separată. Fiecare membru păstrează codul de recuperare și o a doua cheie de deblocare.
+În mod implicit, o cheie de acces care poate debloca face ambele lucruri. Un membru sau organizația poate cere o cheie de aprobare separată. Fiecare membru păstrează codul de recuperare. Se recomandă o cheie de aprobare separată pe alt dispozitiv.
 
 ## Aprobări
 
@@ -86,11 +86,11 @@ Două coduri se compară la telefon sau față în față: administratorul intro
 
 | Situație | Recuperare |
 |---|---|
-| Dispozitiv pierdut | Deblocați cu a doua cheie de deblocare, apoi adăugați alta în locul celei pierdute |
-| Chei de deblocare pierdute | Deblocați cu kitul de recuperare, apoi înregistrați o cheie de deblocare nouă |
+| Cheie de deblocare pierdută, cheia de aprobare separată la îndemână | Deblocați cu kitul de recuperare, eliminați cheia pierdută cu cheia de aprobare, apoi adăugați o cheie de deblocare nouă |
+| Cheie de deblocare pierdută, fără cheie de aprobare | Deblocați cu kitul de recuperare și raportați cheia ca pierdută în pagina **Sloturi de chei**. Poate fi eliminată după 3 până la 7 zile, apoi adăugați o cheie de deblocare nouă |
 | Kit pierdut | Regenerați-l cu o cheie de deblocare funcțională; foaia tipărită veche nu mai funcționează |
 | Totul pierdut | Un proprietar sau un administrator adaugă din nou membrul |
-| Ultimul deținător de cheie pierde totul | Nu se mai poate recupera nimic, de aceea se cer o a doua cheie de deblocare și un al doilea deținător de cheie |
+| Ultimul deținător de cheie pierde totul | Nu se mai poate recupera nimic, de aceea se cer kitul de recuperare și un al doilea deținător de cheie |
 | Membru eliminat | Cheile și tokenurile lui sunt șterse imediat |
 
 Serverul refuză ștergerea unei chei de deblocare, eliminarea sau plecarea unui membru dacă ar rămâne mai puțin de doi deținători de cheie și niciun cod de recuperare.

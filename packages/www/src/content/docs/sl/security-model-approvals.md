@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: sl
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Ta stran pokriva ključe za dostop, ki odklepajo in odobravajo, načine odobritv
 | Ključ za odklepanje | Ključ za dostop s PRF: varnostni ključ, telefon, iCloud Keychain, Google Password Manager, 1Password | Odpre konfiguracijo |
 | Ključ za odobritve | Kateri koli ključ za dostop, tudi Bitwarden | Podpisuje odobritve; konfiguracije nikoli ne odpre |
 
-Privzeto en ključ za dostop opravlja obe vlogi, kadar zna odklepati. Član ali organizacija lahko zahteva ločen ključ za odobritve. Vsak član hrani obnovitveno kodo in drugi ključ za odklepanje.
+Privzeto en ključ za dostop opravlja obe vlogi, kadar zna odklepati. Član ali organizacija lahko zahteva ločen ključ za odobritve. Vsak član hrani obnovitveno kodo. Priporočljiv je ločen ključ za odobritve na drugi napravi.
 
 ## Odobritve
 
@@ -86,11 +86,11 @@ Dve kodi se primerjata po telefonu ali osebno: skrbnik vnese kodo vsakega člana
 
 | Položaj | Obnovitev |
 |---|---|
-| Izgubljena naprava | Odklenite z drugim ključem za odklepanje in nato dodajte nadomestnega |
-| Izgubljeni ključi za odklepanje | Odklenite s kompletom za obnovitev in nato registrirajte nov ključ za odklepanje |
+| Izgubljen ključ za odklepanje, ločen ključ za odobritve pri roki | Odklenite s kompletom za obnovitev, izgubljeni ključ odstranite s ključem za odobritve in nato dodajte nov ključ za odklepanje |
+| Izgubljen ključ za odklepanje, brez ključa za odobritve | Odklenite s kompletom za obnovitev in na strani **Reže za ključe** prijavite, da je ključ izgubljen. Odstraniti ga je mogoče po 3 do 7 dneh, nato dodajte nov ključ za odklepanje |
 | Izgubljen komplet | Ustvarite ga znova z delujočim ključem za odklepanje; stari izpis neha delovati |
 | Izgubljeno vse | Lastnik ali skrbnik znova doda člana |
-| Zadnji imetnik ključa izgubi vse | Ni mogoče obnoviti, zato se zahtevata drugi ključ za odklepanje in drugi imetnik ključa |
+| Zadnji imetnik ključa izgubi vse | Ni mogoče obnoviti, zato se zahtevata komplet za obnovitev in drugi imetnik ključa |
 | Član odstranjen | Njegovi ključi in žetoni takoj prenehajo veljati |
 
 Strežnik zavrne brisanje ključa za odklepanje, odstranitev člana ali izstop člana, po katerem bi ostala manj kot dva imetnika ključa in nobene obnovitvene kode.

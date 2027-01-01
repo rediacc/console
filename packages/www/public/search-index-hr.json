@@ -6364,7 +6364,7 @@
   {
     "id": "search-29178",
     "content": "Postavljanje",
-    "body": "Preduvjeti: dvofaktorska autentifikacija na korisničkom računu, pružatelj pristupnih ključeva s podrškom za PRF (ili telefon putem QR koda) te Chrome 133+, Edge 133+, Firefox 130+ ili Safari 17+. Otvorite Trezor u postavkama portala i kliknite Postavi trezor. Registrirajte ključ za otključavanje i kliknite Stvori spremište konfiguracija. Spremite komplet za oporavak. Postavljanje se ne može dovršiti bez njega. Dodajte drugi ključ za otključavanje, kako zbog gubitka jednog uređaja ne biste ostali bez pristupa. Povežite CLI: rdc vault enable Naredba ispisuje poveznicu i kod za uparivanje. Otvorite poveznicu u pregledniku prijavljenom na isti korisnički račun, potvrdite kod i otključajte. Pojedinosti su na stranici Upis i sinkronizacija.",
+    "body": "Preduvjeti: dvofaktorska autentifikacija na korisničkom računu, pružatelj pristupnih ključeva s podrškom za PRF (ili telefon putem QR koda) te Chrome 133+, Edge 133+, Firefox 130+ ili Safari 17+. Otvorite Trezor u postavkama portala i kliknite Postavi trezor. Registrirajte ključ za otključavanje i kliknite Stvori spremište konfiguracija. Spremite komplet za oporavak. Postavljanje se ne može dovršiti bez njega. Na drugom uređaju dodajte zaseban ključ za odobravanje, kako bi odobrenja radila i ako izgubite jedan uređaj. Povežite CLI: rdc vault enable Naredba ispisuje poveznicu i kod za uparivanje. Otvorite poveznicu u pregledniku prijavljenom na isti korisnički račun, potvrdite kod i otključajte. Pojedinosti su na stranici Upis i sinkronizacija.",
     "excerpt": "Preduvjeti: dvofaktorska autentifikacija na korisničkom računu, pružatelj pristupnih ključeva s podrškom za PRF (ili telefon putem QR koda) te Chrome...",
     "category": "Documentation",
     "page": "/hr/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-30106",
     "content": "Uloge pristupnih ključeva",
-    "body": "| Uloga | Pristupni ključ | Namjena | |---|---|---| | Ključ za otključavanje | Pristupni ključ s PRF-om: sigurnosni ključ, telefon, iCloud Keychain, Google Password Manager, 1Password | Otvara konfiguraciju | | Ključ za odobravanje | Bilo koji pristupni ključ, uključujući Bitwarden | Potpisuje odobrenja; nikada ne otvara konfiguraciju | Prema zadanim postavkama jedan pristupni ključ radi oboje kada može otključavati. Član ili organizacija mogu zahtijevati zaseban ključ za odobravanje. Svaki član čuva kod za oporavak i drugi ključ za otključavanje.",
+    "body": "| Uloga | Pristupni ključ | Namjena | |---|---|---| | Ključ za otključavanje | Pristupni ključ s PRF-om: sigurnosni ključ, telefon, iCloud Keychain, Google Password Manager, 1Password | Otvara konfiguraciju | | Ključ za odobravanje | Bilo koji pristupni ključ, uključujući Bitwarden | Potpisuje odobrenja; nikada ne otvara konfiguraciju | Prema zadanim postavkama jedan pristupni ključ radi oboje kada može otključavati. Član ili organizacija mogu zahtijevati zaseban ključ za odobravanje. Svaki član čuva kod za oporavak. Preporučuje se zaseban ključ za odobravanje na drugom uređaju.",
     "excerpt": "| Uloga | Pristupni ključ | Namjena | |---|---|---| | Ključ za otključavanje | Pristupni ključ s PRF-om: sigurnosni ključ, telefon, iCloud Keychain, G...",
     "category": "Documentation",
     "page": "/hr/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-30111",
     "content": "Što se može oporaviti",
-    "body": "Putevi otključavanja i oporavka | Situacija | Oporavak | |---|---| | Izgubljen uređaj | Otključajte drugim ključem za otključavanje, a zatim dodajte zamjenski | | Izgubljeni ključevi za otključavanje | Otključajte kompletom za oporavak, a zatim registrirajte novi ključ za otključavanje | | Izgubljen komplet | Ponovno ga generirajte s pomoću ispravnog ključa za otključavanje; stari ispis prestaje vrijediti | | Sve je izgubljeno | Vlasnik ili administrator ponovno dodaje člana | | Posljednji nositelj ključa izgubi sve | Oporavak nije moguć, zato se traže drugi ključ za otključavanje i drugi nositelj ključa | | Član je uklonjen | Njegovi ključevi i tokeni nestaju odmah | Poslužitelj odbija brisanje ključa za otključavanje, uklanjanje člana ili odlazak člana nakon kojeg bi ostalo manje od dva nositelja ključa i nijedan kod za oporavak.",
-    "excerpt": "Putevi otključavanja i oporavka | Situacija | Oporavak | |---|---| | Izgubljen uređaj | Otključajte drugim ključem za otključavanje, a zatim dodajte z...",
+    "body": "Putevi otključavanja i oporavka | Situacija | Oporavak | |---|---| | Izgubljen ključ za otključavanje, zaseban ključ za odobravanje pri ruci | Otključajte kompletom za oporavak, izgubljeni ključ uklonite ključem za odobravanje, a zatim dodajte novi ključ za otključavanje | | Izgubljen ključ za otključavanje, bez ključa za odobravanje | Otključajte kompletom za oporavak i na stranici Utori za ključeve prijavite da je ključ izgubljen. Može se ukloniti nakon 3 do 7 dana, a zatim dodajte novi ključ za otključavanje | | Izgubljen komplet | Ponovno ga generirajte s pomoću ispravnog ključa za otključavanje; stari ispis prestaje vrijediti | | Sve je izgubljeno | Vlasnik ili administrator ponovno dodaje člana | | Posljednji nositelj ključa izgubi sve | Oporavak nije moguć, zato se traže komplet za oporavak i drugi nositelj ključa | | Član je uklonjen | Njegovi ključevi i tokeni nestaju odmah | Poslužitelj odbija brisanje ključa za otključavanje, uklanjanje člana ili odlazak člana nakon kojeg bi ostalo manje od dva nositelja ključa i nijedan kod za oporavak.",
+    "excerpt": "Putevi otključavanja i oporavka | Situacija | Oporavak | |---|---| | Izgubljen ključ za otključavanje, zaseban ključ za odobravanje pri ruci | Otključ...",
     "category": "Documentation",
     "page": "/hr/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-30132",
     "content": "Odobrenja i pristupni ključevi",
-    "body": "Svaka opasna naredba traži jedan dodir ključa za odobravanje, a organizacija može dopustiti vremenski ograničene iznimke. Uloge i načini opisani su na stranici Sigurnosni model: odobrenja, promjena ključa i oporavak. Svaki član čuva kod za oporavak i drugi ključ za otključavanje.",
+    "body": "Svaka opasna naredba traži jedan dodir ključa za odobravanje, a organizacija može dopustiti vremenski ograničene iznimke. Uloge i načini opisani su na stranici Sigurnosni model: odobrenja, promjena ključa i oporavak. Svaki član čuva kod za oporavak. Preporučuje se zaseban ključ za odobravanje na drugom uređaju.",
     "excerpt": "Svaka opasna naredba traži jedan dodir ključa za odobravanje, a organizacija može dopustiti vremenski ograničene iznimke. Uloge i načini opisani su na...",
     "category": "Documentation",
     "page": "/hr/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-30136",
     "content": "Što se može oporaviti",
-    "body": "Izgubljen uređaj ili izgubljeni ključevi za otključavanje mogu se nadoknaditi drugim ključem za otključavanje ili kompletom za oporavak. Člana koji izgubi sve ponovno dodaje vlasnik ili administrator. Ako posljednji nositelj ključa izgubi sve, ništa se ne može oporaviti. Pogledajte oporavak.",
-    "excerpt": "Izgubljen uređaj ili izgubljeni ključevi za otključavanje mogu se nadoknaditi drugim ključem za otključavanje ili kompletom za oporavak. Člana koji iz...",
+    "body": "Izgubljen uređaj ili izgubljen ključ za otključavanje mogu se nadoknaditi kompletom za oporavak. Člana koji izgubi sve ponovno dodaje vlasnik ili administrator. Ako posljednji nositelj ključa izgubi sve, ništa se ne može oporaviti. Pogledajte oporavak.",
+    "excerpt": "Izgubljen uređaj ili izgubljen ključ za otključavanje mogu se nadoknaditi kompletom za oporavak. Člana koji izgubi sve ponovno dodaje vlasnik ili admi...",
     "category": "Documentation",
     "page": "/hr/docs/security-model",
     "fragment": "what-is-recoverable",

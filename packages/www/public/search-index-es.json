@@ -9869,7 +9869,7 @@
   {
     "id": "search-20881",
     "content": "Puesta en marcha",
-    "body": "Requisitos previos: verificación en dos pasos en la cuenta, un proveedor de passkeys con soporte PRF (o un teléfono mediante QR) y Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+. Abre Bóveda en los ajustes del portal y haz clic en Configurar la bóveda. Registra una clave de desbloqueo y haz clic en Crear almacén de configuración. Guarda el kit de recuperación. La configuración no se completa sin él. Añade una segunda clave de desbloqueo, para que perder un dispositivo no suponga un bloqueo. Conecta la CLI: rdc vault enable El comando muestra un enlace y un código de emparejamiento. Abre el enlace en un navegador con la sesión iniciada en la misma cuenta, confirma el código y desbloquea. Los detalles están en Registro y sincronización.",
+    "body": "Requisitos previos: verificación en dos pasos en la cuenta, un proveedor de passkeys con soporte PRF (o un teléfono mediante QR) y Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+. Abre Bóveda en los ajustes del portal y haz clic en Configurar la bóveda. Registra una clave de desbloqueo y haz clic en Crear almacén de configuración. Guarda el kit de recuperación. La configuración no se completa sin él. Añade una clave de aprobación aparte en otro dispositivo, para que las aprobaciones sigan funcionando si se pierde un dispositivo. Conecta la CLI: rdc vault enable El comando muestra un enlace y un código de emparejamiento. Abre el enlace en un navegador con la sesión iniciada en la misma cuenta, confirma el código y desbloquea. Los detalles están en Registro y sincronización.",
     "excerpt": "Requisitos previos: verificación en dos pasos en la cuenta, un proveedor de passkeys con soporte PRF (o un teléfono mediante QR) y Chrome 133+, Edge 1...",
     "category": "Documentation",
     "page": "/es/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-21821",
     "content": "Roles de las passkeys",
-    "body": "| Rol | Passkey | Finalidad | |---|---|---| | Clave de desbloqueo | Una passkey con PRF: una llave de seguridad, un teléfono, iCloud Keychain, Google Password Manager, 1Password | Abre la configuración | | Clave de aprobación | Cualquier passkey, Bitwarden incluido | Firma las aprobaciones; nunca abre la configuración | Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o la organización pueden exigir una clave de aprobación aparte. Cada miembro conserva el código de recuperación y una segunda clave de desbloqueo.",
+    "body": "| Rol | Passkey | Finalidad | |---|---|---| | Clave de desbloqueo | Una passkey con PRF: una llave de seguridad, un teléfono, iCloud Keychain, Google Password Manager, 1Password | Abre la configuración | | Clave de aprobación | Cualquier passkey, Bitwarden incluido | Firma las aprobaciones; nunca abre la configuración | Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o la organización pueden exigir una clave de aprobación aparte. Cada miembro conserva el código de recuperación. Se recomienda una clave de aprobación aparte en otro dispositivo.",
     "excerpt": "| Rol | Passkey | Finalidad | |---|---|---| | Clave de desbloqueo | Una passkey con PRF: una llave de seguridad, un teléfono, iCloud Keychain, Google...",
     "category": "Documentation",
     "page": "/es/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-21826",
     "content": "Qué se puede recuperar",
-    "body": "Vías de desbloqueo y recuperación | Situación | Recuperación | |---|---| | Dispositivo perdido | Desbloquea con la segunda clave de desbloqueo y después añade un sustituto | | Claves de desbloqueo perdidas | Desbloquea con el kit de recuperación y después registra una clave de desbloqueo nueva | | Kit perdido | Vuelve a generarlo con una clave de desbloqueo operativa; la copia impresa antigua deja de funcionar | | Todo perdido | Un propietario o administrador vuelve a añadir al miembro | | El último titular de claves lo pierde todo | Irrecuperable, por lo que se pide una segunda clave de desbloqueo y un segundo titular de claves | | Miembro eliminado | Sus claves y tokens desaparecen al instante | El servidor rechaza eliminar una clave de desbloqueo, quitar a un miembro o aceptar que un miembro se vaya cuando eso dejaría menos de dos titulares de claves y ningún código de recuperación.",
-    "excerpt": "Vías de desbloqueo y recuperación | Situación | Recuperación | |---|---| | Dispositivo perdido | Desbloquea con la segunda clave de desbloqueo y despu...",
+    "body": "Vías de desbloqueo y recuperación | Situación | Recuperación | |---|---| | Clave de desbloqueo perdida, con una clave de aprobación aparte a mano | Desbloquea con el kit de recuperación, elimina la clave perdida con la clave de aprobación y añade después una clave de desbloqueo nueva | | Clave de desbloqueo perdida, sin clave de aprobación | Desbloquea con el kit de recuperación y declara perdida la clave en la página Ranuras de clave. Se puede eliminar al cabo de 3 a 7 días; después añade una clave de desbloqueo nueva | | Kit perdido | Vuelve a generarlo con una clave de desbloqueo operativa; la copia impresa antigua deja de funcionar | | Todo perdido | Un propietario o administrador vuelve a añadir al miembro | | El último titular de claves lo pierde todo | Irrecuperable, por lo que se piden el kit de recuperación y un segundo titular de claves | | Miembro eliminado | Sus claves y tokens desaparecen al instante | El servidor rechaza eliminar una clave de desbloqueo, quitar a un miembro o aceptar que un miembro se vaya cuando eso dejaría menos de dos titulares de claves y ningún código de recuperación.",
+    "excerpt": "Vías de desbloqueo y recuperación | Situación | Recuperación | |---|---| | Clave de desbloqueo perdida, con una clave de aprobación aparte a mano | De...",
     "category": "Documentation",
     "page": "/es/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-21847",
     "content": "Aprobaciones y passkeys",
-    "body": "Cada comando peligroso necesita una pulsación de una clave de aprobación, y la organización puede permitir excepciones temporales. Los roles y los modos están en Modelo de seguridad: aprobaciones, cambio de clave y recuperación. Cada miembro conserva el código de recuperación y una segunda clave de desbloqueo.",
+    "body": "Cada comando peligroso necesita una pulsación de una clave de aprobación, y la organización puede permitir excepciones temporales. Los roles y los modos están en Modelo de seguridad: aprobaciones, cambio de clave y recuperación. Cada miembro conserva el código de recuperación. Se recomienda una clave de aprobación aparte en otro dispositivo.",
     "excerpt": "Cada comando peligroso necesita una pulsación de una clave de aprobación, y la organización puede permitir excepciones temporales. Los roles y los mod...",
     "category": "Documentation",
     "page": "/es/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-21851",
     "content": "Qué se puede recuperar",
-    "body": "Un dispositivo perdido o unas claves de desbloqueo perdidas se pueden recuperar con la segunda clave de desbloqueo o con el kit de recuperación. Un miembro que lo pierde todo es añadido de nuevo por un propietario o administrador. Si el último titular de claves lo pierde todo, no se puede recuperar nada. Consulta la recuperación.",
-    "excerpt": "Un dispositivo perdido o unas claves de desbloqueo perdidas se pueden recuperar con la segunda clave de desbloqueo o con el kit de recuperación. Un mi...",
+    "body": "Un dispositivo perdido o una clave de desbloqueo perdida se pueden recuperar con el kit de recuperación. Un miembro que lo pierde todo es añadido de nuevo por un propietario o administrador. Si el último titular de claves lo pierde todo, no se puede recuperar nada. Consulta la recuperación.",
+    "excerpt": "Un dispositivo perdido o una clave de desbloqueo perdida se pueden recuperar con el kit de recuperación. Un miembro que lo pierde todo es añadido de n...",
     "category": "Documentation",
     "page": "/es/docs/security-model",
     "fragment": "what-is-recoverable",

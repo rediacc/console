@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ Pré-requisitos: autenticação de dois fatores na conta, um fornecedor de passk
 1. Abra **Cofre** nas definições do portal e clique em **Configurar o cofre**.
 2. Registe uma chave de desbloqueio e clique em **Criar armazenamento de configuração**.
 3. Guarde o **kit de recuperação**. A configuração não termina sem ele.
-4. Adicione uma segunda chave de desbloqueio, para que perder um dispositivo não signifique ficar bloqueado.
+4. Adicione uma chave de aprovação separada noutro dispositivo, para que as aprovações continuem a funcionar se um dispositivo se perder.
 5. Ligue a CLI:
 
 ```bash

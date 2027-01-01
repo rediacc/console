@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: cs
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Tato stránka popisuje přístupové klíče, které odemykají a schvalují, re
 | Odemykací klíč | Přístupový klíč s PRF: bezpečnostní klíč, telefon, iCloud Keychain, Správce hesel Google, 1Password | Otevírá konfiguraci |
 | Schvalovací klíč | Libovolný přístupový klíč, včetně Bitwarden | Podepisuje schválení; konfiguraci nikdy neotevírá |
 
-Ve výchozím nastavení zastává obě úlohy jeden přístupový klíč, pokud umí odemykat. Člen nebo organizace mohou vyžadovat samostatný schvalovací klíč. Každý člen uchovává obnovovací kód a druhý odemykací klíč.
+Ve výchozím nastavení zastává obě úlohy jeden přístupový klíč, pokud umí odemykat. Člen nebo organizace mohou vyžadovat samostatný schvalovací klíč. Každý člen uchovává obnovovací kód. Doporučuje se samostatný schvalovací klíč na jiném zařízení.
 
 ## Schvalování
 
@@ -86,11 +86,11 @@ Dva kódy se porovnávají po telefonu nebo osobně: správce zadá kód každé
 
 | Situace | Obnova |
 |---|---|
-| Ztracené zařízení | Odemkněte druhým odemykacím klíčem a přidejte náhradu |
-| Ztracené odemykací klíče | Odemkněte obnovovací sadou a zaregistrujte nový odemykací klíč |
+| Ztracený odemykací klíč, samostatný schvalovací klíč po ruce | Odemkněte obnovovací sadou, ztracený klíč odeberte schvalovacím klíčem a pak přidejte nový odemykací klíč |
+| Ztracený odemykací klíč, žádný schvalovací klíč | Odemkněte obnovovací sadou a na stránce **Sloty klíčů** nahlaste ztrátu klíče. Odebrat ho lze po 3 až 7 dnech, pak přidejte nový odemykací klíč |
 | Ztracená sada | Vygenerujte ji znovu pomocí funkčního odemykacího klíče; starý výtisk přestane platit |
 | Ztraceno vše | Vlastník nebo správce člena přidá znovu |
-| Poslední držitel klíče ztratí vše | Obnovit nelze, proto vás žádáme o druhý odemykací klíč a druhého držitele klíče |
+| Poslední držitel klíče ztratí vše | Obnovit nelze, proto vás žádáme o obnovovací sadu a druhého držitele klíče |
 | Člen odebrán | Jeho klíče a tokeny zanikají ihned |
 
 Server odmítne odstranění odemykacího klíče, odebrání člena i jeho odchod, pokud by poté zůstali méně než dva držitelé klíče a žádný obnovovací kód.

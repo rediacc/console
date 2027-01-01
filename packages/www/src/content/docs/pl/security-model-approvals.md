@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: pl
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Ta strona opisuje klucze dostępu, które odblokowują i zatwierdzają, tryby za
 | Klucz odblokowujący | Klucz dostępu z PRF: klucz bezpieczeństwa, telefon, pęk kluczy iCloud, Menedżer haseł Google, 1Password | Otwiera konfigurację |
 | Klucz zatwierdzający | Dowolny klucz dostępu, także z Bitwarden | Podpisuje zatwierdzenia; nigdy nie otwiera konfiguracji |
 
-Domyślnie jeden klucz dostępu robi jedno i drugie, jeśli potrafi odblokowywać. Członek lub organizacja może wymagać osobnego klucza zatwierdzającego. Każdy członek przechowuje kod odzyskiwania i drugi klucz odblokowujący.
+Domyślnie jeden klucz dostępu robi jedno i drugie, jeśli potrafi odblokowywać. Członek lub organizacja może wymagać osobnego klucza zatwierdzającego. Każdy członek przechowuje kod odzyskiwania. Zalecany jest osobny klucz zatwierdzający na innym urządzeniu.
 
 ## Zatwierdzenia
 
@@ -86,11 +86,11 @@ Dwa kody porównuje się przez telefon lub osobiście: administrator wpisuje kod
 
 | Sytuacja | Odzyskiwanie |
 |---|---|
-| Utracone urządzenie | Odblokuj drugim kluczem odblokowującym, a potem dodaj zastępczy |
-| Utracone klucze odblokowujące | Odblokuj zestawem odzyskiwania, a potem zarejestruj nowy klucz odblokowujący |
+| Utracony klucz odblokowujący, osobny klucz zatwierdzający pod ręką | Odblokuj zestawem odzyskiwania, usuń utracony klucz kluczem zatwierdzającym, a potem dodaj nowy klucz odblokowujący |
+| Utracony klucz odblokowujący, brak klucza zatwierdzającego | Odblokuj zestawem odzyskiwania i zgłoś utratę klucza na stronie **Sloty kluczy**. Można go usunąć po 3 do 7 dniach, a potem dodaj nowy klucz odblokowujący |
 | Utracony zestaw | Wygeneruj go ponownie za pomocą działającego klucza odblokowującego; stary wydruk przestaje działać |
 | Utracone wszystko | Właściciel lub administrator dodaje członka ponownie |
-| Ostatni posiadacz klucza traci wszystko | Nie do odzyskania, dlatego prosimy o drugi klucz odblokowujący i drugiego posiadacza klucza |
+| Ostatni posiadacz klucza traci wszystko | Nie do odzyskania, dlatego prosimy o zestaw odzyskiwania i drugiego posiadacza klucza |
 | Usunięty członek | Jego klucze i tokeny są natychmiast usuwane |
 
 Serwer odmawia usunięcia klucza odblokowującego, usunięcia członka lub jego odejścia, jeśli zostałoby mniej niż dwóch posiadaczy klucza i żadnego kodu odzyskiwania.

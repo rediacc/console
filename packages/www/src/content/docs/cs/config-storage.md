@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: cs
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Úložiště konfigurací
@@ -30,7 +30,7 @@ Předpoklady: dvoufaktorové ověřování na účtu, poskytovatel přístupový
 1. V nastavení portálu otevřete **Trezor** a klikněte na **Nastavit trezor**.
 2. Zaregistrujte odemykací klíč a klikněte na **Vytvořit úložiště konfigurací**.
 3. Uložte si **obnovovací sadu**. Bez toho se nastavení nedokončí.
-4. Přidejte druhý odemykací klíč, abyste při ztrátě jednoho zařízení nezůstali zamčení.
+4. Přidejte na jiném zařízení samostatný schvalovací klíč, aby schvalování fungovalo i při ztrátě jednoho zařízení.
 5. Připojte CLI:
 
 ```bash

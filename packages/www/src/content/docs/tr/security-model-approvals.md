@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Bu sayfa kilidi açan ve onaylayan passkey'leri, tehlikeli komutlar için onay m
 | Kilit açma anahtarı | PRF'li bir passkey: bir güvenlik anahtarı, bir telefon, iCloud Keychain, Google Password Manager, 1Password | Yapılandırmayı açar |
 | Onay anahtarı | Bitwarden dahil herhangi bir passkey | Onayları imzalar; yapılandırmayı asla açmaz |
 
-Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir üye veya kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
+Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir üye veya kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Her üye kurtarma kodunu tutar. Başka bir cihazda ayrı bir onay anahtarı bulundurulması önerilir.
 
 ## Onaylar
 
@@ -86,11 +86,11 @@ Kuruluş anahtarını değiştirmenin dört etkisi vardır:
 
 | Durum | Kurtarma |
 |---|---|
-| Kayıp cihaz | İkinci kilit açma anahtarıyla kilidi açın, ardından bir yedek ekleyin |
-| Kaybolan kilit açma anahtarları | Kurtarma kitiyle kilidi açın, ardından yeni bir kilit açma anahtarı kaydedin |
+| Kayıp kilit açma anahtarı, ayrı onay anahtarı elinizde | Kurtarma kitiyle kilidi açın, kayıp anahtarı onay anahtarıyla kaldırın, ardından yeni bir kilit açma anahtarı ekleyin |
+| Kayıp kilit açma anahtarı, onay anahtarı yok | Kurtarma kitiyle kilidi açın ve anahtarı **Anahtar yuvaları** sayfasında kayıp olarak bildirin. Anahtar 3 ila 7 gün sonra kaldırılabilir, ardından yeni bir kilit açma anahtarı ekleyin |
 | Kaybolan kit | Çalışan bir kilit açma anahtarından yeniden üretin; eski çıktı çalışmaz |
 | Her şey kayıp | Bir sahip veya yönetici üyeyi yeniden ekler |
-| Son anahtar sahibi her şeyi kaybeder | Kurtarılamaz; bu yüzden ikinci bir kilit açma anahtarı ve ikinci bir anahtar sahibi istenir |
+| Son anahtar sahibi her şeyi kaybeder | Kurtarılamaz; bu yüzden kurtarma kiti ve ikinci bir anahtar sahibi istenir |
 | Üye kaldırıldı | Anahtarları ve token'ları hemen gider |
 
 Sunucu, iki anahtar sahibinden azını ve hiç kurtarma kodu bırakmayacak bir kilit açma anahtarı silmeyi, üye kaldırmayı veya üye ayrılmasını reddeder.

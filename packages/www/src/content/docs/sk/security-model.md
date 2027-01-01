@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: sk
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Bezpečnostný model
@@ -46,7 +46,7 @@ Server stále vidí metadáta (ID konfigurácií, tímy, verzie, časové pečia
 
 ## Schvaľovanie a prístupové kľúče
 
-Každý nebezpečný príkaz vyžaduje jedno potvrdenie schvaľovacím kľúčom a organizácia môže povoliť časovo obmedzené výnimky. Úlohy a režimy opisuje stránka [Bezpečnostný model: schvaľovanie, zmena kľúča a obnova](/sk/docs/security-model-approvals). Každý člen má kód na obnovenie a druhý odomykací kľúč.
+Každý nebezpečný príkaz vyžaduje jedno potvrdenie schvaľovacím kľúčom a organizácia môže povoliť časovo obmedzené výnimky. Úlohy a režimy opisuje stránka [Bezpečnostný model: schvaľovanie, zmena kľúča a obnova](/sk/docs/security-model-approvals). Každý člen má kód na obnovenie. Odporúča sa samostatný schvaľovací kľúč na inom zariadení.
 
 ## Politika
 
@@ -62,7 +62,7 @@ Zmena kľúča organizácie prešifruje všetky konfigurácie a odobratí členo
 
 ## Čo sa dá obnoviť
 
-Stratené zariadenie alebo odomykacie kľúče možno nahradiť pomocou druhého odomykacieho kľúča alebo súpravy na obnovenie. Člena, ktorý stratí všetko, znova pridá vlastník alebo správca. Ak posledný držiteľ kľúča stratí všetko, nedá sa obnoviť nič. Pozrite si [obnovu](/sk/docs/security-model-approvals#what-is-recoverable).
+Stratené zariadenie alebo stratený odomykací kľúč možno nahradiť pomocou súpravy na obnovenie. Člena, ktorý stratí všetko, znova pridá vlastník alebo správca. Ak posledný držiteľ kľúča stratí všetko, nedá sa obnoviť nič. Pozrite si [obnovu](/sk/docs/security-model-approvals#what-is-recoverable).
 
 ## Súvisiace
 

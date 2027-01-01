@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: id
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Penyimpanan Konfigurasi
@@ -30,7 +30,7 @@ Prasyarat: autentikasi dua faktor pada akun, penyedia passkey yang mendukung PRF
 1. Buka **Brankas** di pengaturan portal, lalu klik **Siapkan brankas**.
 2. Daftarkan kunci pembuka, lalu klik **Buat penyimpanan konfigurasi**.
 3. Simpan **kit pemulihan**. Penyiapan tidak selesai tanpanya.
-4. Tambahkan kunci pembuka kedua, agar kehilangan satu perangkat tidak membuat Anda terkunci.
+4. Tambahkan kunci persetujuan terpisah di perangkat lain, agar persetujuan tetap berfungsi jika satu perangkat hilang.
 5. Hubungkan CLI:
 
 ```bash

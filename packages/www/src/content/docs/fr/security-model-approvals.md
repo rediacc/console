@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: fr
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Cette page couvre les passkeys qui déverrouillent et approuvent, les modes d'ap
 | Clé de déverrouillage | Une passkey avec PRF : une clé de sécurité, un téléphone, le trousseau iCloud, Google Password Manager, 1Password | Ouvre la configuration |
 | Clé d'approbation | N'importe quelle passkey, Bitwarden compris | Signe les approbations ; n'ouvre jamais la configuration |
 
-Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrouiller. Un membre ou l'organisation peut exiger une clé d'approbation distincte. Chaque membre conserve le code de récupération et une seconde clé de déverrouillage.
+Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrouiller. Un membre ou l'organisation peut exiger une clé d'approbation distincte. Chaque membre conserve le code de récupération. Une clé d'approbation distincte sur un autre appareil est recommandée.
 
 ## Approbations
 
@@ -86,11 +86,11 @@ Deux codes sont comparés par téléphone ou en personne : l'administrateur sais
 
 | Situation | Récupération |
 |---|---|
-| Appareil perdu | Déverrouiller avec la seconde clé de déverrouillage, puis ajouter un remplaçant |
-| Clés de déverrouillage perdues | Déverrouiller avec le kit de récupération, puis enrôler une nouvelle clé de déverrouillage |
+| Clé de déverrouillage perdue, clé d'approbation distincte disponible | Déverrouiller avec le kit de récupération, supprimer la clé perdue avec la clé d'approbation, puis ajouter une nouvelle clé de déverrouillage |
+| Clé de déverrouillage perdue, aucune clé d'approbation | Déverrouiller avec le kit de récupération et déclarer la clé perdue sur la page **Emplacements de clés**. Elle peut être supprimée après 3 à 7 jours, puis ajouter une nouvelle clé de déverrouillage |
 | Kit perdu | Le régénérer à partir d'une clé de déverrouillage valide ; l'ancienne impression cesse de fonctionner |
 | Tout est perdu | Un propriétaire ou un administrateur ajoute de nouveau le membre |
-| Le dernier détenteur de clés perd tout | Irrécupérable, c'est pourquoi une seconde clé de déverrouillage et un second détenteur de clés sont demandés |
+| Le dernier détenteur de clés perd tout | Irrécupérable, c'est pourquoi le kit de récupération et un second détenteur de clés sont demandés |
 | Membre retiré | Ses clés et ses tokens disparaissent aussitôt |
 
 Le serveur refuse la suppression d'une clé de déverrouillage, le retrait d'un membre ou le départ d'un membre qui laisserait moins de deux détenteurs de clés et aucun code de récupération.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: id
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Halaman ini membahas passkey untuk membuka kunci dan menyetujui, mode persetujua
 | Kunci pembuka | Passkey dengan PRF: kunci keamanan, ponsel, iCloud Keychain, Google Password Manager, 1Password | Membuka konfigurasi |
 | Kunci persetujuan | Passkey apa pun, termasuk Bitwarden | Menandatangani persetujuan; tidak pernah membuka konfigurasi |
 
-Secara default, satu passkey menjalankan keduanya jika dapat membuka kunci. Seorang anggota atau organisasi dapat mewajibkan kunci persetujuan terpisah. Setiap anggota menyimpan kode pemulihan dan kunci pembuka kedua.
+Secara default, satu passkey menjalankan keduanya jika dapat membuka kunci. Seorang anggota atau organisasi dapat mewajibkan kunci persetujuan terpisah. Setiap anggota menyimpan kode pemulihan. Disarankan memiliki kunci persetujuan terpisah di perangkat lain.
 
 ## Persetujuan
 
@@ -86,11 +86,11 @@ Dua kode dicocokkan lewat panggilan atau secara langsung: admin mengetik kode se
 
 | Situasi | Pemulihan |
 |---|---|
-| Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan penggantinya |
-| Kunci pembuka hilang | Buka kunci dengan kit pemulihan, lalu daftarkan kunci pembuka baru |
+| Kunci pembuka hilang, kunci persetujuan terpisah tersedia | Buka kunci dengan kit pemulihan, hapus kunci yang hilang dengan kunci persetujuan, lalu tambahkan kunci pembuka baru |
+| Kunci pembuka hilang, tanpa kunci persetujuan | Buka kunci dengan kit pemulihan dan laporkan kunci itu hilang di halaman **Slot kunci**. Kunci itu dapat dihapus setelah 3 sampai 7 hari, lalu tambahkan kunci pembuka baru |
 | Kit hilang | Buat ulang dari kunci pembuka yang masih berfungsi; cetakan lama tidak berlaku lagi |
 | Semuanya hilang | Pemilik atau admin menambahkan kembali anggota tersebut |
-| Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kunci pembuka kedua dan pemegang kunci kedua |
+| Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kit pemulihan dan pemegang kunci kedua |
 | Anggota dihapus | Kunci dan tokennya langsung hilang |
 
 Server menolak penghapusan kunci pembuka, penghapusan anggota, atau keluarnya anggota yang akan menyisakan kurang dari dua pemegang kunci dan tanpa kode pemulihan.

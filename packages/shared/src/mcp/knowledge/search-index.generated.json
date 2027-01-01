@@ -6778,7 +6778,7 @@
       "title": "Config Storage",
       "heading": "Set up",
       "url": "/en/docs/config-storage#set-up",
-      "text": "Prerequisites: two-factor authentication on the account, a passkey provider with PRF support (or a phone over QR), and Chrome 133+, Edge 133+, Firefox 130+ or Safari 17+.\n\n1. Open **Vault** in the portal settings and click **Set up the vault**.\n2. Register an unlock key and click **Create config store**.\n3. Save the **recovery kit**. Setup does not complete without it.\n4. Add a second unlock key, so losing one device is not a lockout.\n5. Connect the CLI:\n\n```bash\nrdc vault enable\n```\n\nThe command prints a link and a pairing code. Open the link in a browser signed in to the same account, confirm the code and unlock. Details are in [Enrollment and sync](/en/docs/config-storage-sync)."
+      "text": "Prerequisites: two-factor authentication on the account, a passkey provider with PRF support (or a phone over QR), and Chrome 133+, Edge 133+, Firefox 130+ or Safari 17+.\n\n1. Open **Vault** in the portal settings and click **Set up the vault**.\n2. Register an unlock key and click **Create config store**.\n3. Save the **recovery kit**. Setup does not complete without it.\n4. Add a separate approval key on another device, so approvals still work if one device is lost.\n5. Connect the CLI:\n\n```bash\nrdc vault enable\n```\n\nThe command prints a link and a pairing code. Open the link in a browser signed in to the same account, confirm the code and unlock. Details are in [Enrollment and sync](/en/docs/config-storage-sync)."
     },
     {
       "title": "Config Storage",
@@ -9675,7 +9675,7 @@
       "heading": "Security model: approvals, key change and recovery",
       "about": "Why some commands ask for a tap on the passkey, how to allow them for up to 8 hours, what a key change does, and what is recoverable.",
       "url": "/en/docs/security-model-approvals#security-model-approvals-key-change-and-recovery",
-      "text": "This page covers the passkeys that unlock and approve, the approval modes for dangerous commands, the key change and recovery. The wider model is in [Security model](/en/docs/security-model).\n\nPasskey roles: | Role | Passkey | Purpose |\n|---|---|---|\n| Unlock key | A passkey with PRF: a security key, a phone, iCloud Keychain, Google Password Manager, 1Password | Opens the config |\n| Approval key | Any passkey, Bitwarden included | Signs approvals; never opens the config |\n\nOne passkey does both by default when it can unlock. A member or the organization can require a separate approval key. Each member keeps the recovery code and a second unlock key."
+      "text": "This page covers the passkeys that unlock and approve, the approval modes for dangerous commands, the key change and recovery. The wider model is in [Security model](/en/docs/security-model).\n\nPasskey roles: | Role | Passkey | Purpose |\n|---|---|---|\n| Unlock key | A passkey with PRF: a security key, a phone, iCloud Keychain, Google Password Manager, 1Password | Opens the config |\n| Approval key | Any passkey, Bitwarden included | Signs approvals; never opens the config |\n\nOne passkey does both by default when it can unlock. A member or the organization can require a separate approval key. Each member keeps the recovery code. A separate approval key on another device is recommended."
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",
@@ -9731,7 +9731,7 @@
       "title": "Security Model: Approvals, Key Change and Recovery",
       "heading": "What is recoverable",
       "url": "/en/docs/security-model-approvals#what-is-recoverable",
-      "text": "![Unlock and recovery paths](/img/security-unlock-recovery.svg)\n\n| Situation | Recovery |\n|---|---|\n| Lost device | Unlock with the second unlock key, then add a replacement |\n| Lost unlock keys | Unlock with the recovery kit, then enroll a new unlock key |\n| Lost kit | Regenerate it from a working unlock key; the old printout stops working |\n| Everything lost | An owner or admin re-adds the member |\n| Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for |\n| Member removed | Their keys and tokens go at once |\n\nThe server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code."
+      "text": "![Unlock and recovery paths](/img/security-unlock-recovery.svg)\n\n| Situation | Recovery |\n|---|---|\n| Lost unlock key, separate approval key at hand | Unlock with the recovery kit, remove the lost key with the approval key, then add a new unlock key |\n| Lost unlock key, no approval key | Unlock with the recovery kit and report the key as lost on the **Key slots** page. It can be removed after 3 to 7 days, then add a new unlock key |\n| Lost kit | Regenerate it from a working unlock key; the old printout stops working |\n| Everything lost | An owner or admin re-adds the member |\n| Last key holder loses everything | Unrecoverable, which is why the recovery kit and a second key holder are asked for |\n| Member removed | Their keys and tokens go at once |\n\nThe server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code."
     },
     {
       "title": "Security Model: Console, Machines and Browser",
@@ -9823,7 +9823,7 @@
       "title": "Security Model",
       "heading": "Approvals and passkeys",
       "url": "/en/docs/security-model#approvals-and-passkeys",
-      "text": "Each dangerous command needs one tap on an approval key, and the organization can allow timed exceptions. Roles and modes are in [Security model: approvals, key change and recovery](/en/docs/security-model-approvals). Each member keeps the recovery code and a second unlock key.\n\nPolicy: An organization policy, narrowed by a team policy, is the ceiling for what an agent may do. It is stored encrypted, so the server cannot read it. Only owners and admins (and team admins for their team) write it, with 2FA, an elevated session and an approval. Details are in [Security model: agents and policy](/en/docs/security-model-agents#policy)."
+      "text": "Each dangerous command needs one tap on an approval key, and the organization can allow timed exceptions. Roles and modes are in [Security model: approvals, key change and recovery](/en/docs/security-model-approvals). Each member keeps the recovery code. A separate approval key on another device is recommended.\n\nPolicy: An organization policy, narrowed by a team policy, is the ceiling for what an agent may do. It is stored encrypted, so the server cannot read it. Only owners and admins (and team admins for their team) write it, with 2FA, an elevated session and an approval. Details are in [Security model: agents and policy](/en/docs/security-model-agents#policy)."
     },
     {
       "title": "Security Model",
@@ -9835,7 +9835,7 @@
       "title": "Security Model",
       "heading": "What is recoverable",
       "url": "/en/docs/security-model#what-is-recoverable",
-      "text": "A lost device or lost unlock keys are recoverable through the second unlock key or the recovery kit. A member who loses everything is re-added by an owner or admin. If the last key holder loses everything, nothing is recoverable. See [recovery](/en/docs/security-model-approvals#what-is-recoverable)."
+      "text": "A lost device or a lost unlock key is recoverable through the recovery kit. A member who loses everything is re-added by an owner or admin. If the last key holder loses everything, nothing is recoverable. See [recovery](/en/docs/security-model-approvals#what-is-recoverable)."
     },
     {
       "title": "Server Reference: Commands",

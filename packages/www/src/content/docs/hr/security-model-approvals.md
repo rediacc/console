@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: hr
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Ova stranica obuhvaća pristupne ključeve koji otključavaju i odobravaju, nač
 | Ključ za otključavanje | Pristupni ključ s PRF-om: sigurnosni ključ, telefon, iCloud Keychain, Google Password Manager, 1Password | Otvara konfiguraciju |
 | Ključ za odobravanje | Bilo koji pristupni ključ, uključujući Bitwarden | Potpisuje odobrenja; nikada ne otvara konfiguraciju |
 
-Prema zadanim postavkama jedan pristupni ključ radi oboje kada može otključavati. Član ili organizacija mogu zahtijevati zaseban ključ za odobravanje. Svaki član čuva kod za oporavak i drugi ključ za otključavanje.
+Prema zadanim postavkama jedan pristupni ključ radi oboje kada može otključavati. Član ili organizacija mogu zahtijevati zaseban ključ za odobravanje. Svaki član čuva kod za oporavak. Preporučuje se zaseban ključ za odobravanje na drugom uređaju.
 
 ## Odobrenja
 
@@ -86,11 +86,11 @@ Dva se koda uspoređuju telefonski ili osobno: administrator upisuje kod svakog 
 
 | Situacija | Oporavak |
 |---|---|
-| Izgubljen uređaj | Otključajte drugim ključem za otključavanje, a zatim dodajte zamjenski |
-| Izgubljeni ključevi za otključavanje | Otključajte kompletom za oporavak, a zatim registrirajte novi ključ za otključavanje |
+| Izgubljen ključ za otključavanje, zaseban ključ za odobravanje pri ruci | Otključajte kompletom za oporavak, izgubljeni ključ uklonite ključem za odobravanje, a zatim dodajte novi ključ za otključavanje |
+| Izgubljen ključ za otključavanje, bez ključa za odobravanje | Otključajte kompletom za oporavak i na stranici **Utori za ključeve** prijavite da je ključ izgubljen. Može se ukloniti nakon 3 do 7 dana, a zatim dodajte novi ključ za otključavanje |
 | Izgubljen komplet | Ponovno ga generirajte s pomoću ispravnog ključa za otključavanje; stari ispis prestaje vrijediti |
 | Sve je izgubljeno | Vlasnik ili administrator ponovno dodaje člana |
-| Posljednji nositelj ključa izgubi sve | Oporavak nije moguć, zato se traže drugi ključ za otključavanje i drugi nositelj ključa |
+| Posljednji nositelj ključa izgubi sve | Oporavak nije moguć, zato se traže komplet za oporavak i drugi nositelj ključa |
 | Član je uklonjen | Njegovi ključevi i tokeni nestaju odmah |
 
 Poslužitelj odbija brisanje ključa za otključavanje, uklanjanje člana ili odlazak člana nakon kojeg bi ostalo manje od dva nositelja ključa i nijedan kod za oporavak.

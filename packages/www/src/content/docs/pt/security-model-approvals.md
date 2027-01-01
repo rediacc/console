@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: pt
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Esta página trata das passkeys que desbloqueiam e aprovam, dos modos de aprova�
 | Chave de desbloqueio | Uma passkey com PRF: uma chave de segurança, um telemóvel, o iCloud Keychain, o Google Password Manager, o 1Password | Abre a configuração |
 | Chave de aprovação | Qualquer passkey, incluindo o Bitwarden | Assina as aprovações; nunca abre a configuração |
 
-Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um membro ou a organização pode exigir uma chave de aprovação separada. Cada membro guarda o código de recuperação e uma segunda chave de desbloqueio.
+Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um membro ou a organização pode exigir uma chave de aprovação separada. Cada membro guarda o código de recuperação. Recomenda-se uma chave de aprovação separada noutro dispositivo.
 
 ## Aprovações
 
@@ -86,11 +86,11 @@ Dois códigos são comparados por telefone ou pessoalmente: o administrador escr
 
 | Situação | Recuperação |
 |---|---|
-| Dispositivo perdido | Desbloqueie com a segunda chave de desbloqueio e adicione depois uma de substituição |
-| Chaves de desbloqueio perdidas | Desbloqueie com o kit de recuperação e inscreva depois uma nova chave de desbloqueio |
+| Chave de desbloqueio perdida, com uma chave de aprovação separada à mão | Desbloqueie com o kit de recuperação, remova a chave perdida com a chave de aprovação e adicione depois uma nova chave de desbloqueio |
+| Chave de desbloqueio perdida, sem chave de aprovação | Desbloqueie com o kit de recuperação e comunique a perda da chave na página **Slots de chave**. Pode ser removida ao fim de 3 a 7 dias; depois adicione uma nova chave de desbloqueio |
 | Kit perdido | Gere-o de novo a partir de uma chave de desbloqueio que funcione; a impressão antiga deixa de funcionar |
 | Tudo perdido | Um proprietário ou administrador volta a adicionar o membro |
-| O último titular de chave perde tudo | Irrecuperável, e é por isso que se pedem uma segunda chave de desbloqueio e um segundo titular de chave |
+| O último titular de chave perde tudo | Irrecuperável, e é por isso que se pedem o kit de recuperação e um segundo titular de chave |
 | Membro removido | As suas chaves e tokens desaparecem de imediato |
 
 O servidor recusa a eliminação de uma chave de desbloqueio, a remoção de um membro ou a saída de um membro que deixasse menos de dois titulares de chaves e nenhum código de recuperação.

@@ -9869,7 +9869,7 @@
   {
     "id": "search-18733",
     "content": "Set up",
-    "body": "Prerequisites: two-factor authentication on the account, a passkey provider with PRF support (or a phone over QR), and Chrome 133+, Edge 133+, Firefox 130+ or Safari 17+. Open Vault in the portal settings and click Set up the vault. Register an unlock key and click Create config store. Save the recovery kit. Setup does not complete without it. Add a second unlock key, so losing one device is not a lockout. Connect the CLI: rdc vault enable The command prints a link and a pairing code. Open the link in a browser signed in to the same account, confirm the code and unlock. Details are in Enrollment and sync.",
+    "body": "Prerequisites: two-factor authentication on the account, a passkey provider with PRF support (or a phone over QR), and Chrome 133+, Edge 133+, Firefox 130+ or Safari 17+. Open Vault in the portal settings and click Set up the vault. Register an unlock key and click Create config store. Save the recovery kit. Setup does not complete without it. Add a separate approval key on another device, so approvals still work if one device is lost. Connect the CLI: rdc vault enable The command prints a link and a pairing code. Open the link in a browser signed in to the same account, confirm the code and unlock. Details are in Enrollment and sync.",
     "excerpt": "Prerequisites: two-factor authentication on the account, a passkey provider with PRF support (or a phone over QR), and Chrome 133+, Edge 133+, Firefox...",
     "category": "Documentation",
     "page": "/en/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-19673",
     "content": "Passkey roles",
-    "body": "| Role | Passkey | Purpose | |---|---|---| | Unlock key | A passkey with PRF: a security key, a phone, iCloud Keychain, Google Password Manager, 1Password | Opens the config | | Approval key | Any passkey, Bitwarden included | Signs approvals; never opens the config | One passkey does both by default when it can unlock. A member or the organization can require a separate approval key. Each member keeps the recovery code and a second unlock key.",
+    "body": "| Role | Passkey | Purpose | |---|---|---| | Unlock key | A passkey with PRF: a security key, a phone, iCloud Keychain, Google Password Manager, 1Password | Opens the config | | Approval key | Any passkey, Bitwarden included | Signs approvals; never opens the config | One passkey does both by default when it can unlock. A member or the organization can require a separate approval key. Each member keeps the recovery code. A separate approval key on another device is recommended.",
     "excerpt": "| Role | Passkey | Purpose | |---|---|---| | Unlock key | A passkey with PRF: a security key, a phone, iCloud Keychain, Google Password Manager, 1Pass...",
     "category": "Documentation",
     "page": "/en/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-19678",
     "content": "What is recoverable",
-    "body": "Unlock and recovery paths | Situation | Recovery | |---|---| | Lost device | Unlock with the second unlock key, then add a replacement | | Lost unlock keys | Unlock with the recovery kit, then enroll a new unlock key | | Lost kit | Regenerate it from a working unlock key; the old printout stops working | | Everything lost | An owner or admin re-adds the member | | Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for | | Member removed | Their keys and tokens go at once | The server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code.",
-    "excerpt": "Unlock and recovery paths | Situation | Recovery | |---|---| | Lost device | Unlock with the second unlock key, then add a replacement | | Lost unlock...",
+    "body": "Unlock and recovery paths | Situation | Recovery | |---|---| | Lost unlock key, separate approval key at hand | Unlock with the recovery kit, remove the lost key with the approval key, then add a new unlock key | | Lost unlock key, no approval key | Unlock with the recovery kit and report the key as lost on the Key slots page. It can be removed after 3 to 7 days, then add a new unlock key | | Lost kit | Regenerate it from a working unlock key; the old printout stops working | | Everything lost | An owner or admin re-adds the member | | Last key holder loses everything | Unrecoverable, which is why the recovery kit and a second key holder are asked for | | Member removed | Their keys and tokens go at once | The server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code.",
+    "excerpt": "Unlock and recovery paths | Situation | Recovery | |---|---| | Lost unlock key, separate approval key at hand | Unlock with the recovery kit, remove t...",
     "category": "Documentation",
     "page": "/en/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-19699",
     "content": "Approvals and passkeys",
-    "body": "Each dangerous command needs one tap on an approval key, and the organization can allow timed exceptions. Roles and modes are in Security model: approvals, key change and recovery. Each member keeps the recovery code and a second unlock key.",
+    "body": "Each dangerous command needs one tap on an approval key, and the organization can allow timed exceptions. Roles and modes are in Security model: approvals, key change and recovery. Each member keeps the recovery code. A separate approval key on another device is recommended.",
     "excerpt": "Each dangerous command needs one tap on an approval key, and the organization can allow timed exceptions. Roles and modes are in Security model: appro...",
     "category": "Documentation",
     "page": "/en/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-19703",
     "content": "What is recoverable",
-    "body": "A lost device or lost unlock keys are recoverable through the second unlock key or the recovery kit. A member who loses everything is re-added by an owner or admin. If the last key holder loses everything, nothing is recoverable. See recovery.",
-    "excerpt": "A lost device or lost unlock keys are recoverable through the second unlock key or the recovery kit. A member who loses everything is re-added by an o...",
+    "body": "A lost device or a lost unlock key is recoverable through the recovery kit. A member who loses everything is re-added by an owner or admin. If the last key holder loses everything, nothing is recoverable. See recovery.",
+    "excerpt": "A lost device or a lost unlock key is recoverable through the recovery kit. A member who loses everything is re-added by an owner or admin. If the las...",
     "category": "Documentation",
     "page": "/en/docs/security-model",
     "fragment": "what-is-recoverable",

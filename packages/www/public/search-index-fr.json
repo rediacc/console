@@ -9869,7 +9869,7 @@
   {
     "id": "search-27325",
     "content": "Mise en place",
-    "body": "Prérequis : authentification à deux facteurs sur le compte, un fournisseur de passkeys avec prise en charge PRF (ou un téléphone via QR), et Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+. Ouvrez Coffre-fort dans les paramètres du portail et cliquez sur Configurer le coffre-fort. Enregistrez une clé de déverrouillage et cliquez sur Créer le magasin de configuration. Enregistrez le kit de récupération. La mise en place ne se termine pas sans lui. Ajoutez une seconde clé de déverrouillage, pour que la perte d'un appareil ne bloque pas l'accès. Connectez la CLI : rdc vault enable La commande affiche un lien et un code d'appairage. Ouvrez le lien dans un navigateur connecté au même compte, confirmez le code et déverrouillez. Les détails sont dans Enrôlement et synchronisation.",
+    "body": "Prérequis : authentification à deux facteurs sur le compte, un fournisseur de passkeys avec prise en charge PRF (ou un téléphone via QR), et Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+. Ouvrez Coffre-fort dans les paramètres du portail et cliquez sur Configurer le coffre-fort. Enregistrez une clé de déverrouillage et cliquez sur Créer le magasin de configuration. Enregistrez le kit de récupération. La mise en place ne se termine pas sans lui. Ajoutez une clé d'approbation distincte sur un autre appareil, pour que les approbations fonctionnent encore si un appareil est perdu. Connectez la CLI : rdc vault enable La commande affiche un lien et un code d'appairage. Ouvrez le lien dans un navigateur connecté au même compte, confirmez le code et déverrouillez. Les détails sont dans Enrôlement et synchronisation.",
     "excerpt": "Prérequis : authentification à deux facteurs sur le compte, un fournisseur de passkeys avec prise en charge PRF (ou un téléphone via QR), et Chrome 13...",
     "category": "Documentation",
     "page": "/fr/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-28265",
     "content": "Rôles des passkeys",
-    "body": "| Rôle | Passkey | Usage | |---|---|---| | Clé de déverrouillage | Une passkey avec PRF : une clé de sécurité, un téléphone, le trousseau iCloud, Google Password Manager, 1Password | Ouvre la configuration | | Clé d'approbation | N'importe quelle passkey, Bitwarden compris | Signe les approbations ; n'ouvre jamais la configuration | Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrouiller. Un membre ou l'organisation peut exiger une clé d'approbation distincte. Chaque membre conserve le code de récupération et une seconde clé de déverrouillage.",
+    "body": "| Rôle | Passkey | Usage | |---|---|---| | Clé de déverrouillage | Une passkey avec PRF : une clé de sécurité, un téléphone, le trousseau iCloud, Google Password Manager, 1Password | Ouvre la configuration | | Clé d'approbation | N'importe quelle passkey, Bitwarden compris | Signe les approbations ; n'ouvre jamais la configuration | Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrouiller. Un membre ou l'organisation peut exiger une clé d'approbation distincte. Chaque membre conserve le code de récupération. Une clé d'approbation distincte sur un autre appareil est recommandée.",
     "excerpt": "| Rôle | Passkey | Usage | |---|---|---| | Clé de déverrouillage | Une passkey avec PRF : une clé de sécurité, un téléphone, le trousseau iCloud, Goog...",
     "category": "Documentation",
     "page": "/fr/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-28270",
     "content": "Ce qui est récupérable",
-    "body": "Chemins de déverrouillage et de récupération | Situation | Récupération | |---|---| | Appareil perdu | Déverrouiller avec la seconde clé de déverrouillage, puis ajouter un remplaçant | | Clés de déverrouillage perdues | Déverrouiller avec le kit de récupération, puis enrôler une nouvelle clé de déverrouillage | | Kit perdu | Le régénérer à partir d'une clé de déverrouillage valide ; l'ancienne impression cesse de fonctionner | | Tout est perdu | Un propriétaire ou un administrateur ajoute de nouveau le membre | | Le dernier détenteur de clés perd tout | Irrécupérable, c'est pourquoi une seconde clé de déverrouillage et un second détenteur de clés sont demandés | | Membre retiré | Ses clés et ses tokens disparaissent aussitôt | Le serveur refuse la suppression d'une clé de déverrouillage, le retrait d'un membre ou le départ d'un membre qui laisserait moins de deux détenteurs de clés et aucun code de récupération.",
-    "excerpt": "Chemins de déverrouillage et de récupération | Situation | Récupération | |---|---| | Appareil perdu | Déverrouiller avec la seconde clé de déverrouil...",
+    "body": "Chemins de déverrouillage et de récupération | Situation | Récupération | |---|---| | Clé de déverrouillage perdue, clé d'approbation distincte disponible | Déverrouiller avec le kit de récupération, supprimer la clé perdue avec la clé d'approbation, puis ajouter une nouvelle clé de déverrouillage | | Clé de déverrouillage perdue, aucune clé d'approbation | Déverrouiller avec le kit de récupération et déclarer la clé perdue sur la page Emplacements de clés. Elle peut être supprimée après 3 à 7 jours, puis ajouter une nouvelle clé de déverrouillage | | Kit perdu | Le régénérer à partir d'une clé de déverrouillage valide ; l'ancienne impression cesse de fonctionner | | Tout est perdu | Un propriétaire ou un administrateur ajoute de nouveau le membre | | Le dernier détenteur de clés perd tout | Irrécupérable, c'est pourquoi le kit de récupération et un second détenteur de clés sont demandés | | Membre retiré | Ses clés et ses tokens disparaissent aussitôt | Le serveur refuse la suppression d'une clé de déverrouillage, le retrait d'un membre ou le départ d'un membre qui laisserait moins de deux détenteurs de clés et aucun code de récupération.",
+    "excerpt": "Chemins de déverrouillage et de récupération | Situation | Récupération | |---|---| | Clé de déverrouillage perdue, clé d'approbation distincte dispon...",
     "category": "Documentation",
     "page": "/fr/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-28291",
     "content": "Approbations et passkeys",
-    "body": "Chaque commande dangereuse exige un toucher d'une clé d'approbation, et l'organisation peut autoriser des exceptions limitées dans le temps. Les rôles et les modes sont décrits dans Modèle de sécurité : approbations, changement de clé et récupération. Chaque membre conserve le code de récupération et une seconde clé de déverrouillage.",
+    "body": "Chaque commande dangereuse exige un toucher d'une clé d'approbation, et l'organisation peut autoriser des exceptions limitées dans le temps. Les rôles et les modes sont décrits dans Modèle de sécurité : approbations, changement de clé et récupération. Chaque membre conserve le code de récupération. Une clé d'approbation distincte sur un autre appareil est recommandée.",
     "excerpt": "Chaque commande dangereuse exige un toucher d'une clé d'approbation, et l'organisation peut autoriser des exceptions limitées dans le temps. Les rôles...",
     "category": "Documentation",
     "page": "/fr/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-28295",
     "content": "Ce qui est récupérable",
-    "body": "Un appareil perdu ou des clés de déverrouillage perdues sont récupérables par la seconde clé de déverrouillage ou le kit de récupération. Un membre qui perd tout est ajouté de nouveau par un propriétaire ou un administrateur. Si le dernier détenteur de clés perd tout, rien n'est récupérable. Voir la récupération.",
-    "excerpt": "Un appareil perdu ou des clés de déverrouillage perdues sont récupérables par la seconde clé de déverrouillage ou le kit de récupération. Un membre qu...",
+    "body": "Un appareil perdu ou une clé de déverrouillage perdue sont récupérables par le kit de récupération. Un membre qui perd tout est ajouté de nouveau par un propriétaire ou un administrateur. Si le dernier détenteur de clés perd tout, rien n'est récupérable. Voir la récupération.",
+    "excerpt": "Un appareil perdu ou une clé de déverrouillage perdue sont récupérables par le kit de récupération. Un membre qui perd tout est ajouté de nouveau par...",
     "category": "Documentation",
     "page": "/fr/docs/security-model",
     "fragment": "what-is-recoverable",

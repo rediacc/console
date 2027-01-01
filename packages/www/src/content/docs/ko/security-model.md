@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: ko
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 승인과 패스키
 
-위험한 명령마다 승인 키를 한 번 탭해야 하며, 조직은 기간이 있는 예외를 허용할 수 있습니다. 역할과 모드는 [보안 모델: 승인, 키 변경, 복구](/ko/docs/security-model-approvals)에 있습니다. 각 구성원은 복구 코드와 두 번째 잠금 해제 키를 보관합니다.
+위험한 명령마다 승인 키를 한 번 탭해야 하며, 조직은 기간이 있는 예외를 허용할 수 있습니다. 역할과 모드는 [보안 모델: 승인, 키 변경, 복구](/ko/docs/security-model-approvals)에 있습니다. 각 구성원은 복구 코드를 보관합니다. 다른 기기에 별도의 승인 키를 두는 것을 권장합니다.
 
 ## 정책
 
@@ -63,7 +63,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 복구 가능한 것
 
-기기를 잃거나 잠금 해제 키를 잃은 경우는 두 번째 잠금 해제 키나 복구 키트로 복구할 수 있습니다. 모든 것을 잃은 구성원은 소유자나 관리자가 다시 추가합니다. 마지막 키 보유자가 모든 것을 잃으면 아무것도 복구할 수 없습니다. [복구](/ko/docs/security-model-approvals#what-is-recoverable)를 참고하세요.
+기기를 잃거나 잠금 해제 키를 잃은 경우는 복구 키트로 복구할 수 있습니다. 모든 것을 잃은 구성원은 소유자나 관리자가 다시 추가합니다. 마지막 키 보유자가 모든 것을 잃으면 아무것도 복구할 수 없습니다. [복구](/ko/docs/security-model-approvals#what-is-recoverable)를 참고하세요.
 
 ## 관련 문서
 

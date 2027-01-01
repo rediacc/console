@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: fi
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Tällä sivulla käsitellään lukituksen avaavat ja hyväksyvät pääsyavaimet
 | Avausavain | PRF-pääsyavain: turva-avain, puhelin, iCloud Keychain, Google Password Manager, 1Password | Avaa konfiguraation |
 | Hyväksyntäavain | Mikä tahansa pääsyavain, myös Bitwarden | Allekirjoittaa hyväksynnät; ei koskaan avaa konfiguraatiota |
 
-Oletuksena yksi pääsyavain hoitaa molemmat, kun sillä voi avata lukituksen. Jäsen tai organisaatio voi vaatia erillisen hyväksyntäavaimen. Jokainen jäsen säilyttää palautuskoodin ja toisen avausavaimen.
+Oletuksena yksi pääsyavain hoitaa molemmat, kun sillä voi avata lukituksen. Jäsen tai organisaatio voi vaatia erillisen hyväksyntäavaimen. Jokainen jäsen säilyttää palautuskoodin. Erillistä hyväksyntäavainta toisella laitteella suositellaan.
 
 ## Hyväksynnät
 
@@ -86,11 +86,11 @@ Kahta koodia verrataan puhelussa tai kasvotusten: ylläpitäjä kirjoittaa kunki
 
 | Tilanne | Palautus |
 |---|---|
-| Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uusi kadonneen tilalle |
-| Kadonneet avausavaimet | Avaa lukitus palautussarjalla ja rekisteröi sitten uusi avausavain |
+| Kadonnut avausavain, erillinen hyväksyntäavain käsillä | Avaa lukitus palautussarjalla, poista kadonnut avain hyväksyntäavaimella ja lisää sitten uusi avausavain |
+| Kadonnut avausavain, ei hyväksyntäavainta | Avaa lukitus palautussarjalla ja ilmoita avain kadonneeksi **Avainpaikat**-sivulla. Sen voi poistaa 3–7 päivän kuluttua, lisää sitten uusi avausavain |
 | Kadonnut palautussarja | Luo se uudelleen toimivalla avausavaimella; vanha tuloste lakkaa toimimasta |
 | Kaikki kadonnut | Omistaja tai ylläpitäjä lisää jäsenen uudelleen |
-| Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään toista avausavainta ja toista avaimen haltijaa |
+| Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään palautussarjaa ja toista avaimen haltijaa |
 | Jäsen poistettu | Hänen avaimensa ja tunnuksensa poistuvat heti |
 
 Palvelin epää avausavaimen poistamisen, jäsenen poistamisen tai jäsenen lähtemisen, jos sen jälkeen jäljelle jäisi alle kaksi avaimen haltijaa eikä palautuskoodia olisi.

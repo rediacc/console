@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: hr
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Sigurnosni model
@@ -46,7 +46,7 @@ Poslužitelj i dalje vidi metapodatke (ID-ove konfiguracija, timove, verzije, vr
 
 ## Odobrenja i pristupni ključevi
 
-Svaka opasna naredba traži jedan dodir ključa za odobravanje, a organizacija može dopustiti vremenski ograničene iznimke. Uloge i načini opisani su na stranici [Sigurnosni model: odobrenja, promjena ključa i oporavak](/hr/docs/security-model-approvals). Svaki član čuva kod za oporavak i drugi ključ za otključavanje.
+Svaka opasna naredba traži jedan dodir ključa za odobravanje, a organizacija može dopustiti vremenski ograničene iznimke. Uloge i načini opisani su na stranici [Sigurnosni model: odobrenja, promjena ključa i oporavak](/hr/docs/security-model-approvals). Svaki član čuva kod za oporavak. Preporučuje se zaseban ključ za odobravanje na drugom uređaju.
 
 ## Pravila
 
@@ -62,7 +62,7 @@ Promjenom ključa organizacije svaka se konfiguracija šifrira novim ključem, a
 
 ## Što se može oporaviti
 
-Izgubljen uređaj ili izgubljeni ključevi za otključavanje mogu se nadoknaditi drugim ključem za otključavanje ili kompletom za oporavak. Člana koji izgubi sve ponovno dodaje vlasnik ili administrator. Ako posljednji nositelj ključa izgubi sve, ništa se ne može oporaviti. Pogledajte [oporavak](/hr/docs/security-model-approvals#what-is-recoverable).
+Izgubljen uređaj ili izgubljen ključ za otključavanje mogu se nadoknaditi kompletom za oporavak. Člana koji izgubi sve ponovno dodaje vlasnik ili administrator. Ako posljednji nositelj ključa izgubi sve, ništa se ne može oporaviti. Pogledajte [oporavak](/hr/docs/security-model-approvals#what-is-recoverable).
 
 ## Povezano
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: zh
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 审批与通行密钥
 
-每条危险命令都需要点按一次审批密钥，组织可以允许限时的例外。角色和模式见[安全模型：审批、密钥更换与恢复](/zh/docs/security-model-approvals)。每位成员都保留恢复码和第二个解锁密钥。
+每条危险命令都需要点按一次审批密钥，组织可以允许限时的例外。角色和模式见[安全模型：审批、密钥更换与恢复](/zh/docs/security-model-approvals)。每位成员都保留恢复码。建议在另一台设备上备有单独的审批密钥。
 
 ## 策略
 
@@ -63,7 +63,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 
 ## 哪些是可以恢复的
 
-丢失设备或丢失解锁密钥，可以通过第二个解锁密钥或恢复套件恢复。丢失了所有东西的成员，由所有者或管理员重新添加。如果最后一位密钥持有者丢失了所有东西，则无法恢复任何内容。参见[恢复](/zh/docs/security-model-approvals#what-is-recoverable)。
+丢失设备或丢失解锁密钥，可以通过恢复套件恢复。丢失了所有东西的成员，由所有者或管理员重新添加。如果最后一位密钥持有者丢失了所有东西，则无法恢复任何内容。参见[恢复](/zh/docs/security-model-approvals#what-is-recoverable)。
 
 ## 相关内容
 

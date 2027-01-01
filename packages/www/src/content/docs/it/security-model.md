@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: it
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ Il server vede comunque i metadati (id delle configurazioni, team, versioni, tim
 
 ## Approvazioni e passkey
 
-Ogni comando pericoloso richiede un tocco su una chiave di approvazione, e l'organizzazione può consentire eccezioni a tempo. Ruoli e modalità sono in [Modello di sicurezza: approvazioni, cambio della chiave e ripristino](/it/docs/security-model-approvals). Ogni membro conserva il codice di ripristino e una seconda chiave di sblocco.
+Ogni comando pericoloso richiede un tocco su una chiave di approvazione, e l'organizzazione può consentire eccezioni a tempo. Ruoli e modalità sono in [Modello di sicurezza: approvazioni, cambio della chiave e ripristino](/it/docs/security-model-approvals). Ogni membro conserva il codice di ripristino. È consigliata una chiave di approvazione separata su un altro dispositivo.
 
 ## Policy
 
@@ -63,7 +63,7 @@ Cambiare la chiave dell'organizzazione ricifra ogni configurazione, e i membri r
 
 ## Cosa è recuperabile
 
-Un dispositivo perso o chiavi di sblocco perse sono recuperabili tramite la seconda chiave di sblocco o il kit di ripristino. Un membro che perde tutto viene riaggiunto da un proprietario o admin. Se l'ultimo titolare di chiavi perde tutto, nulla è recuperabile. Vedi [ripristino](/it/docs/security-model-approvals#what-is-recoverable).
+Un dispositivo perso o una chiave di sblocco persa sono recuperabili tramite il kit di ripristino. Un membro che perde tutto viene riaggiunto da un proprietario o admin. Se l'ultimo titolare di chiavi perde tutto, nulla è recuperabile. Vedi [ripristino](/it/docs/security-model-approvals#what-is-recoverable).
 
 ## Correlati
 

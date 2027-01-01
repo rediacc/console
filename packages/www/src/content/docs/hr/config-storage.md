@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: hr
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Pohrana konfiguracija
@@ -30,7 +30,7 @@ Preduvjeti: dvofaktorska autentifikacija na korisničkom računu, pružatelj pri
 1. Otvorite **Trezor** u postavkama portala i kliknite **Postavi trezor**.
 2. Registrirajte ključ za otključavanje i kliknite **Stvori spremište konfiguracija**.
 3. Spremite **komplet za oporavak**. Postavljanje se ne može dovršiti bez njega.
-4. Dodajte drugi ključ za otključavanje, kako zbog gubitka jednog uređaja ne biste ostali bez pristupa.
+4. Na drugom uređaju dodajte zaseban ključ za odobravanje, kako bi odobrenja radila i ako izgubite jedan uređaj.
 5. Povežite CLI:
 
 ```bash

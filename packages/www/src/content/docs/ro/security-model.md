@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: ro
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Modelul de securitate
@@ -46,7 +46,7 @@ Serverul vede totuși metadatele (ID-uri de configurații, echipe, versiuni, mar
 
 ## Aprobări și chei de acces
 
-Fiecare comandă periculoasă cere o confirmare cu o cheie de aprobare, iar organizația poate permite excepții limitate în timp. Rolurile și modurile sunt descrise în [Modelul de securitate: aprobări, schimbarea cheii și recuperare](/ro/docs/security-model-approvals). Fiecare membru păstrează codul de recuperare și o a doua cheie de deblocare.
+Fiecare comandă periculoasă cere o confirmare cu o cheie de aprobare, iar organizația poate permite excepții limitate în timp. Rolurile și modurile sunt descrise în [Modelul de securitate: aprobări, schimbarea cheii și recuperare](/ro/docs/security-model-approvals). Fiecare membru păstrează codul de recuperare. Se recomandă o cheie de aprobare separată pe alt dispozitiv.
 
 ## Politică
 
@@ -62,7 +62,7 @@ Schimbarea cheii organizației criptează din nou toate configurațiile, iar mem
 
 ## Ce se poate recupera
 
-Un dispozitiv pierdut sau cheile de deblocare pierdute se recuperează cu a doua cheie de deblocare sau cu kitul de recuperare. Un membru care pierde totul este adăugat din nou de un proprietar sau de un administrator. Dacă ultimul deținător de cheie pierde totul, nu se mai poate recupera nimic. Consultați [recuperarea](/ro/docs/security-model-approvals#what-is-recoverable).
+Un dispozitiv pierdut sau o cheie de deblocare pierdută se recuperează cu kitul de recuperare. Un membru care pierde totul este adăugat din nou de un proprietar sau de un administrator. Dacă ultimul deținător de cheie pierde totul, nu se mai poate recupera nimic. Consultați [recuperarea](/ro/docs/security-model-approvals#what-is-recoverable).
 
 ## Pagini conexe
 

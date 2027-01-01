@@ -6364,7 +6364,7 @@
   {
     "id": "search-11994",
     "content": "Opsætning",
-    "body": "Forudsætninger: tofaktorgodkendelse på kontoen, en udbyder af adgangsnøgler med PRF-understøttelse (eller en telefon via QR) og Chrome 133+, Edge 133+, Firefox 130+ eller Safari 17+. Åbn Boks i portalens indstillinger, og klik på Sæt boksen op. Registrer en oplåsningsnøgle, og klik på Opret konfigurationslager. Gem gendannelsessættet. Opsætningen fuldføres ikke uden det. Tilføj en ekstra oplåsningsnøgle, så du ikke bliver låst ude, hvis du mister en enhed. Forbind CLI'en: rdc vault enable Kommandoen udskriver et link og en parringskode. Åbn linket i en browser, der er logget ind på samme konto, bekræft koden, og lås op. Detaljerne står i Tilmelding og synkronisering.",
+    "body": "Forudsætninger: tofaktorgodkendelse på kontoen, en udbyder af adgangsnøgler med PRF-understøttelse (eller en telefon via QR) og Chrome 133+, Edge 133+, Firefox 130+ eller Safari 17+. Åbn Boks i portalens indstillinger, og klik på Sæt boksen op. Registrer en oplåsningsnøgle, og klik på Opret konfigurationslager. Gem gendannelsessættet. Opsætningen fuldføres ikke uden det. Tilføj en separat godkendelsesnøgle på en anden enhed, så godkendelser stadig virker, hvis en enhed går tabt. Forbind CLI'en: rdc vault enable Kommandoen udskriver et link og en parringskode. Åbn linket i en browser, der er logget ind på samme konto, bekræft koden, og lås op. Detaljerne står i Tilmelding og synkronisering.",
     "excerpt": "Forudsætninger: tofaktorgodkendelse på kontoen, en udbyder af adgangsnøgler med PRF-understøttelse (eller en telefon via QR) og Chrome 133+, Edge 133+...",
     "category": "Documentation",
     "page": "/da/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-12922",
     "content": "Adgangsnøglernes roller",
-    "body": "| Rolle | Adgangsnøgle | Formål | |---|---|---| | Oplåsningsnøgle | En adgangsnøgle med PRF: en sikkerhedsnøgle, en telefon, iCloud-nøglering, Google Adgangskodeadministrator, 1Password | Åbner konfigurationen | | Godkendelsesnøgle | En hvilken som helst adgangsnøgle, også Bitwarden | Signerer godkendelser; åbner aldrig konfigurationen | Én adgangsnøgle klarer som standard begge dele, når den kan låse op. Et medlem eller organisationen kan kræve en separat godkendelsesnøgle. Hvert medlem gemmer gendannelseskoden og en ekstra oplåsningsnøgle.",
+    "body": "| Rolle | Adgangsnøgle | Formål | |---|---|---| | Oplåsningsnøgle | En adgangsnøgle med PRF: en sikkerhedsnøgle, en telefon, iCloud-nøglering, Google Adgangskodeadministrator, 1Password | Åbner konfigurationen | | Godkendelsesnøgle | En hvilken som helst adgangsnøgle, også Bitwarden | Signerer godkendelser; åbner aldrig konfigurationen | Én adgangsnøgle klarer som standard begge dele, når den kan låse op. Et medlem eller organisationen kan kræve en separat godkendelsesnøgle. Hvert medlem gemmer gendannelseskoden. En separat godkendelsesnøgle på en anden enhed anbefales.",
     "excerpt": "| Rolle | Adgangsnøgle | Formål | |---|---|---| | Oplåsningsnøgle | En adgangsnøgle med PRF: en sikkerhedsnøgle, en telefon, iCloud-nøglering, Google...",
     "category": "Documentation",
     "page": "/da/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-12927",
     "content": "Hvad der kan gendannes",
-    "body": "Veje til oplåsning og gendannelse | Situation | Gendannelse | |---|---| | Mistet enhed | Lås op med den ekstra oplåsningsnøgle, og tilføj derefter en erstatning | | Mistede oplåsningsnøgler | Lås op med gendannelsessættet, og tilmeld derefter en ny oplåsningsnøgle | | Mistet sæt | Generer det igen fra en oplåsningsnøgle, der virker; den gamle udskrift holder op med at virke | | Alt er mistet | En ejer eller administrator tilføjer medlemmet igen | | Den sidste nøgleholder mister alt | Kan ikke gendannes, og derfor bedes der om en ekstra oplåsningsnøgle og en ekstra nøgleholder | | Medlem fjernet | Vedkommendes nøgler og tokens forsvinder med det samme | Serveren afviser en sletning af en oplåsningsnøgle, en fjernelse af et medlem eller en udmelding, der ville efterlade færre end to nøgleholdere og ingen gendannelseskode.",
-    "excerpt": "Veje til oplåsning og gendannelse | Situation | Gendannelse | |---|---| | Mistet enhed | Lås op med den ekstra oplåsningsnøgle, og tilføj derefter en...",
+    "body": "Veje til oplåsning og gendannelse | Situation | Gendannelse | |---|---| | Mistet oplåsningsnøgle, separat godkendelsesnøgle ved hånden | Lås op med gendannelsessættet, fjern den mistede nøgle med godkendelsesnøglen, og tilføj derefter en ny oplåsningsnøgle | | Mistet oplåsningsnøgle, ingen godkendelsesnøgle | Lås op med gendannelsessættet, og meld nøglen tabt på siden Nøglepladser. Den kan fjernes efter 3 til 7 dage, tilføj derefter en ny oplåsningsnøgle | | Mistet sæt | Generer det igen fra en oplåsningsnøgle, der virker; den gamle udskrift holder op med at virke | | Alt er mistet | En ejer eller administrator tilføjer medlemmet igen | | Den sidste nøgleholder mister alt | Kan ikke gendannes, og derfor bedes der om gendannelsessættet og en ekstra nøgleholder | | Medlem fjernet | Vedkommendes nøgler og tokens forsvinder med det samme | Serveren afviser en sletning af en oplåsningsnøgle, en fjernelse af et medlem eller en udmelding, der ville efterlade færre end to nøgleholdere og ingen gendannelseskode.",
+    "excerpt": "Veje til oplåsning og gendannelse | Situation | Gendannelse | |---|---| | Mistet oplåsningsnøgle, separat godkendelsesnøgle ved hånden | Lås op med ge...",
     "category": "Documentation",
     "page": "/da/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-12948",
     "content": "Godkendelser og adgangsnøgler",
-    "body": "Hver farlig kommando kræver ét tryk på en godkendelsesnøgle, og organisationen kan tillade tidsbegrænsede undtagelser. Roller og tilstande står i Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse. Hvert medlem gemmer gendannelseskoden og en ekstra oplåsningsnøgle.",
+    "body": "Hver farlig kommando kræver ét tryk på en godkendelsesnøgle, og organisationen kan tillade tidsbegrænsede undtagelser. Roller og tilstande står i Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse. Hvert medlem gemmer gendannelseskoden. En separat godkendelsesnøgle på en anden enhed anbefales.",
     "excerpt": "Hver farlig kommando kræver ét tryk på en godkendelsesnøgle, og organisationen kan tillade tidsbegrænsede undtagelser. Roller og tilstande står i Sikk...",
     "category": "Documentation",
     "page": "/da/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-12952",
     "content": "Hvad der kan gendannes",
-    "body": "En mistet enhed eller mistede oplåsningsnøgler kan gendannes med den ekstra oplåsningsnøgle eller gendannelsessættet. Et medlem, der mister alt, tilføjes igen af en ejer eller administrator. Hvis den sidste nøgleholder mister alt, kan intet gendannes. Se gendannelse.",
-    "excerpt": "En mistet enhed eller mistede oplåsningsnøgler kan gendannes med den ekstra oplåsningsnøgle eller gendannelsessættet. Et medlem, der mister alt, tilfø...",
+    "body": "En mistet enhed eller en mistet oplåsningsnøgle kan gendannes med gendannelsessættet. Et medlem, der mister alt, tilføjes igen af en ejer eller administrator. Hvis den sidste nøgleholder mister alt, kan intet gendannes. Se gendannelse.",
+    "excerpt": "En mistet enhed eller en mistet oplåsningsnøgle kan gendannes med gendannelsessættet. Et medlem, der mister alt, tilføjes igen af en ejer eller admini...",
     "category": "Documentation",
     "page": "/da/docs/security-model",
     "fragment": "what-is-recoverable",

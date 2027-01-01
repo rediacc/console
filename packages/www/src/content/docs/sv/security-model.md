@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: sv
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Säkerhetsmodell
@@ -46,7 +46,7 @@ Servern ser fortfarande metadata (konfigurationernas id, team, versioner, tidsst
 
 ## Godkännanden och passkeys
 
-Varje farligt kommando kräver ett tryck med en godkännandenyckel, och organisationen kan tillåta tidsbegränsade undantag. Roller och lägen beskrivs i [Säkerhetsmodell: godkännanden, nyckelbyte och återställning](/sv/docs/security-model-approvals). Varje medlem sparar återställningskoden och en andra upplåsningsnyckel.
+Varje farligt kommando kräver ett tryck med en godkännandenyckel, och organisationen kan tillåta tidsbegränsade undantag. Roller och lägen beskrivs i [Säkerhetsmodell: godkännanden, nyckelbyte och återställning](/sv/docs/security-model-approvals). Varje medlem sparar återställningskoden. En separat godkännandenyckel på en annan enhet rekommenderas.
 
 ## Policy
 
@@ -62,7 +62,7 @@ Ett byte av organisationsnyckeln krypterar om alla konfigurationer, och borttagn
 
 ## Vad som går att återställa
 
-En förlorad enhet eller förlorade upplåsningsnycklar går att återställa med den andra upplåsningsnyckeln eller återställningskitet. En medlem som förlorar allt läggs till igen av en ägare eller administratör. Om den sista nyckelinnehavaren förlorar allt går ingenting att återställa. Se [återställning](/sv/docs/security-model-approvals#what-is-recoverable).
+En förlorad enhet eller en förlorad upplåsningsnyckel går att återställa med återställningskitet. En medlem som förlorar allt läggs till igen av en ägare eller administratör. Om den sista nyckelinnehavaren förlorar allt går ingenting att återställa. Se [återställning](/sv/docs/security-model-approvals#what-is-recoverable).
 
 ## Relaterat
 

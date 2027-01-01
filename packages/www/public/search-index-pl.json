@@ -6364,7 +6364,7 @@
   {
     "id": "search-48510",
     "content": "Konfiguracja",
-    "body": "Wymagania: uwierzytelnianie dwuskładnikowe na koncie, dostawca kluczy dostępu z obsługą PRF (lub telefon przez kod QR) oraz Chrome 133+, Edge 133+, Firefox 130+ lub Safari 17+. Otwórz Sejf w ustawieniach portalu i kliknij Skonfiguruj sejf. Zarejestruj klucz odblokowujący i kliknij Utwórz magazyn konfiguracji. Zapisz zestaw odzyskiwania. Bez tego konfiguracja się nie zakończy. Dodaj drugi klucz odblokowujący, aby utrata jednego urządzenia nie odcięła ci dostępu. Połącz CLI: rdc vault enable Polecenie wypisuje link i kod parowania. Otwórz link w przeglądarce zalogowanej na to samo konto, potwierdź kod i odblokuj konfigurację. Szczegóły opisuje strona Rejestracja i synchronizacja.",
+    "body": "Wymagania: uwierzytelnianie dwuskładnikowe na koncie, dostawca kluczy dostępu z obsługą PRF (lub telefon przez kod QR) oraz Chrome 133+, Edge 133+, Firefox 130+ lub Safari 17+. Otwórz Sejf w ustawieniach portalu i kliknij Skonfiguruj sejf. Zarejestruj klucz odblokowujący i kliknij Utwórz magazyn konfiguracji. Zapisz zestaw odzyskiwania. Bez tego konfiguracja się nie zakończy. Dodaj osobny klucz zatwierdzający na innym urządzeniu, aby zatwierdzenia działały także po utracie jednego urządzenia. Połącz CLI: rdc vault enable Polecenie wypisuje link i kod parowania. Otwórz link w przeglądarce zalogowanej na to samo konto, potwierdź kod i odblokuj konfigurację. Szczegóły opisuje strona Rejestracja i synchronizacja.",
     "excerpt": "Wymagania: uwierzytelnianie dwuskładnikowe na koncie, dostawca kluczy dostępu z obsługą PRF (lub telefon przez kod QR) oraz Chrome 133+, Edge 133+, Fi...",
     "category": "Documentation",
     "page": "/pl/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-49438",
     "content": "Role kluczy dostępu",
-    "body": "| Rola | Klucz dostępu | Przeznaczenie | |---|---|---| | Klucz odblokowujący | Klucz dostępu z PRF: klucz bezpieczeństwa, telefon, pęk kluczy iCloud, Menedżer haseł Google, 1Password | Otwiera konfigurację | | Klucz zatwierdzający | Dowolny klucz dostępu, także z Bitwarden | Podpisuje zatwierdzenia; nigdy nie otwiera konfiguracji | Domyślnie jeden klucz dostępu robi jedno i drugie, jeśli potrafi odblokowywać. Członek lub organizacja może wymagać osobnego klucza zatwierdzającego. Każdy członek przechowuje kod odzyskiwania i drugi klucz odblokowujący.",
+    "body": "| Rola | Klucz dostępu | Przeznaczenie | |---|---|---| | Klucz odblokowujący | Klucz dostępu z PRF: klucz bezpieczeństwa, telefon, pęk kluczy iCloud, Menedżer haseł Google, 1Password | Otwiera konfigurację | | Klucz zatwierdzający | Dowolny klucz dostępu, także z Bitwarden | Podpisuje zatwierdzenia; nigdy nie otwiera konfiguracji | Domyślnie jeden klucz dostępu robi jedno i drugie, jeśli potrafi odblokowywać. Członek lub organizacja może wymagać osobnego klucza zatwierdzającego. Każdy członek przechowuje kod odzyskiwania. Zalecany jest osobny klucz zatwierdzający na innym urządzeniu.",
     "excerpt": "| Rola | Klucz dostępu | Przeznaczenie | |---|---|---| | Klucz odblokowujący | Klucz dostępu z PRF: klucz bezpieczeństwa, telefon, pęk kluczy iCloud,...",
     "category": "Documentation",
     "page": "/pl/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-49443",
     "content": "Co da się odzyskać",
-    "body": "Ścieżki odblokowania i odzyskiwania | Sytuacja | Odzyskiwanie | |---|---| | Utracone urządzenie | Odblokuj drugim kluczem odblokowującym, a potem dodaj zastępczy | | Utracone klucze odblokowujące | Odblokuj zestawem odzyskiwania, a potem zarejestruj nowy klucz odblokowujący | | Utracony zestaw | Wygeneruj go ponownie za pomocą działającego klucza odblokowującego; stary wydruk przestaje działać | | Utracone wszystko | Właściciel lub administrator dodaje członka ponownie | | Ostatni posiadacz klucza traci wszystko | Nie do odzyskania, dlatego prosimy o drugi klucz odblokowujący i drugiego posiadacza klucza | | Usunięty członek | Jego klucze i tokeny są natychmiast usuwane | Serwer odmawia usunięcia klucza odblokowującego, usunięcia członka lub jego odejścia, jeśli zostałoby mniej niż dwóch posiadaczy klucza i żadnego kodu odzyskiwania.",
-    "excerpt": "Ścieżki odblokowania i odzyskiwania | Sytuacja | Odzyskiwanie | |---|---| | Utracone urządzenie | Odblokuj drugim kluczem odblokowującym, a potem doda...",
+    "body": "Ścieżki odblokowania i odzyskiwania | Sytuacja | Odzyskiwanie | |---|---| | Utracony klucz odblokowujący, osobny klucz zatwierdzający pod ręką | Odblokuj zestawem odzyskiwania, usuń utracony klucz kluczem zatwierdzającym, a potem dodaj nowy klucz odblokowujący | | Utracony klucz odblokowujący, brak klucza zatwierdzającego | Odblokuj zestawem odzyskiwania i zgłoś utratę klucza na stronie Sloty kluczy. Można go usunąć po 3 do 7 dniach, a potem dodaj nowy klucz odblokowujący | | Utracony zestaw | Wygeneruj go ponownie za pomocą działającego klucza odblokowującego; stary wydruk przestaje działać | | Utracone wszystko | Właściciel lub administrator dodaje członka ponownie | | Ostatni posiadacz klucza traci wszystko | Nie do odzyskania, dlatego prosimy o zestaw odzyskiwania i drugiego posiadacza klucza | | Usunięty członek | Jego klucze i tokeny są natychmiast usuwane | Serwer odmawia usunięcia klucza odblokowującego, usunięcia członka lub jego odejścia, jeśli zostałoby mniej niż dwóch posiadaczy klucza i żadnego kodu odzyskiwania.",
+    "excerpt": "Ścieżki odblokowania i odzyskiwania | Sytuacja | Odzyskiwanie | |---|---| | Utracony klucz odblokowujący, osobny klucz zatwierdzający pod ręką | Odblo...",
     "category": "Documentation",
     "page": "/pl/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-49464",
     "content": "Zatwierdzenia i klucze dostępu",
-    "body": "Każde niebezpieczne polecenie wymaga jednego potwierdzenia kluczem zatwierdzającym, a organizacja może dopuścić czasowe wyjątki. Role i tryby opisuje strona Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie. Każdy członek przechowuje kod odzyskiwania i drugi klucz odblokowujący.",
+    "body": "Każde niebezpieczne polecenie wymaga jednego potwierdzenia kluczem zatwierdzającym, a organizacja może dopuścić czasowe wyjątki. Role i tryby opisuje strona Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie. Każdy członek przechowuje kod odzyskiwania. Zalecany jest osobny klucz zatwierdzający na innym urządzeniu.",
     "excerpt": "Każde niebezpieczne polecenie wymaga jednego potwierdzenia kluczem zatwierdzającym, a organizacja może dopuścić czasowe wyjątki. Role i tryby opisuje...",
     "category": "Documentation",
     "page": "/pl/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-49468",
     "content": "Co da się odzyskać",
-    "body": "Po utracie urządzenia lub kluczy odblokowujących dostęp można odzyskać drugim kluczem odblokowującym lub zestawem odzyskiwania. Członka, który stracił wszystko, właściciel lub administrator dodaje ponownie. Jeśli wszystko straci ostatni posiadacz klucza, niczego nie da się odzyskać. Zobacz odzyskiwanie.",
-    "excerpt": "Po utracie urządzenia lub kluczy odblokowujących dostęp można odzyskać drugim kluczem odblokowującym lub zestawem odzyskiwania. Członka, który stracił...",
+    "body": "Po utracie urządzenia lub klucza odblokowującego dostęp można odzyskać zestawem odzyskiwania. Członka, który stracił wszystko, właściciel lub administrator dodaje ponownie. Jeśli wszystko straci ostatni posiadacz klucza, niczego nie da się odzyskać. Zobacz odzyskiwanie.",
+    "excerpt": "Po utracie urządzenia lub klucza odblokowującego dostęp można odzyskać zestawem odzyskiwania. Członka, który stracił wszystko, właściciel lub administ...",
     "category": "Documentation",
     "page": "/pl/docs/security-model",
     "fragment": "what-is-recoverable",

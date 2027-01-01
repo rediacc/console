@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ Sunucu yine de üst veriyi (yapılandırma kimlikleri, ekipler, sürümler, zama
 
 ## Onaylar ve passkey'ler
 
-Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/tr/docs/security-model-approvals) sayfasındadır. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
+Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/tr/docs/security-model-approvals) sayfasındadır. Her üye kurtarma kodunu tutar. Başka bir cihazda ayrı bir onay anahtarı bulundurulması önerilir.
 
 ## Politika
 
@@ -63,7 +63,7 @@ Kuruluş anahtarını değiştirmek her yapılandırmayı yeniden anahtarlar ve 
 
 ## Nelerin kurtarılabilir olduğu
 
-Kayıp bir cihaz veya kaybolan kilit açma anahtarları, ikinci kilit açma anahtarı ya da kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bir üyeyi bir sahip veya yönetici yeniden ekler. Son anahtar sahibi her şeyi kaybederse hiçbir şey kurtarılamaz. Bkz. [kurtarma](/tr/docs/security-model-approvals#what-is-recoverable).
+Kayıp bir cihaz veya kaybolan bir kilit açma anahtarı, kurtarma kiti aracılığıyla kurtarılabilir. Her şeyi kaybeden bir üyeyi bir sahip veya yönetici yeniden ekler. Son anahtar sahibi her şeyi kaybederse hiçbir şey kurtarılamaz. Bkz. [kurtarma](/tr/docs/security-model-approvals#what-is-recoverable).
 
 ## İlgili sayfalar
 

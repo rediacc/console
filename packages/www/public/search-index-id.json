@@ -6364,7 +6364,7 @@
   {
     "id": "search-33474",
     "content": "Penyiapan",
-    "body": "Prasyarat: autentikasi dua faktor pada akun, penyedia passkey yang mendukung PRF (atau ponsel melalui QR), dan Chrome 133+, Edge 133+, Firefox 130+, atau Safari 17+. Buka Brankas di pengaturan portal, lalu klik Siapkan brankas. Daftarkan kunci pembuka, lalu klik Buat penyimpanan konfigurasi. Simpan kit pemulihan. Penyiapan tidak selesai tanpanya. Tambahkan kunci pembuka kedua, agar kehilangan satu perangkat tidak membuat Anda terkunci. Hubungkan CLI: rdc vault enable Perintah ini mencetak tautan dan kode penyandingan. Buka tautan di browser yang sudah masuk ke akun yang sama, konfirmasikan kodenya, lalu buka kunci. Detailnya ada di Pendaftaran dan sinkronisasi.",
+    "body": "Prasyarat: autentikasi dua faktor pada akun, penyedia passkey yang mendukung PRF (atau ponsel melalui QR), dan Chrome 133+, Edge 133+, Firefox 130+, atau Safari 17+. Buka Brankas di pengaturan portal, lalu klik Siapkan brankas. Daftarkan kunci pembuka, lalu klik Buat penyimpanan konfigurasi. Simpan kit pemulihan. Penyiapan tidak selesai tanpanya. Tambahkan kunci persetujuan terpisah di perangkat lain, agar persetujuan tetap berfungsi jika satu perangkat hilang. Hubungkan CLI: rdc vault enable Perintah ini mencetak tautan dan kode penyandingan. Buka tautan di browser yang sudah masuk ke akun yang sama, konfirmasikan kodenya, lalu buka kunci. Detailnya ada di Pendaftaran dan sinkronisasi.",
     "excerpt": "Prasyarat: autentikasi dua faktor pada akun, penyedia passkey yang mendukung PRF (atau ponsel melalui QR), dan Chrome 133+, Edge 133+, Firefox 130+, a...",
     "category": "Documentation",
     "page": "/id/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-34402",
     "content": "Peran passkey",
-    "body": "| Peran | Passkey | Fungsi | |---|---|---| | Kunci pembuka | Passkey dengan PRF: kunci keamanan, ponsel, iCloud Keychain, Google Password Manager, 1Password | Membuka konfigurasi | | Kunci persetujuan | Passkey apa pun, termasuk Bitwarden | Menandatangani persetujuan; tidak pernah membuka konfigurasi | Secara default, satu passkey menjalankan keduanya jika dapat membuka kunci. Seorang anggota atau organisasi dapat mewajibkan kunci persetujuan terpisah. Setiap anggota menyimpan kode pemulihan dan kunci pembuka kedua.",
+    "body": "| Peran | Passkey | Fungsi | |---|---|---| | Kunci pembuka | Passkey dengan PRF: kunci keamanan, ponsel, iCloud Keychain, Google Password Manager, 1Password | Membuka konfigurasi | | Kunci persetujuan | Passkey apa pun, termasuk Bitwarden | Menandatangani persetujuan; tidak pernah membuka konfigurasi | Secara default, satu passkey menjalankan keduanya jika dapat membuka kunci. Seorang anggota atau organisasi dapat mewajibkan kunci persetujuan terpisah. Setiap anggota menyimpan kode pemulihan. Disarankan memiliki kunci persetujuan terpisah di perangkat lain.",
     "excerpt": "| Peran | Passkey | Fungsi | |---|---|---| | Kunci pembuka | Passkey dengan PRF: kunci keamanan, ponsel, iCloud Keychain, Google Password Manager, 1Pa...",
     "category": "Documentation",
     "page": "/id/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-34407",
     "content": "Yang dapat dipulihkan",
-    "body": "Jalur pembukaan kunci dan pemulihan | Situasi | Pemulihan | |---|---| | Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan penggantinya | | Kunci pembuka hilang | Buka kunci dengan kit pemulihan, lalu daftarkan kunci pembuka baru | | Kit hilang | Buat ulang dari kunci pembuka yang masih berfungsi; cetakan lama tidak berlaku lagi | | Semuanya hilang | Pemilik atau admin menambahkan kembali anggota tersebut | | Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kunci pembuka kedua dan pemegang kunci kedua | | Anggota dihapus | Kunci dan tokennya langsung hilang | Server menolak penghapusan kunci pembuka, penghapusan anggota, atau keluarnya anggota yang akan menyisakan kurang dari dua pemegang kunci dan tanpa kode pemulihan.",
-    "excerpt": "Jalur pembukaan kunci dan pemulihan | Situasi | Pemulihan | |---|---| | Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan pengg...",
+    "body": "Jalur pembukaan kunci dan pemulihan | Situasi | Pemulihan | |---|---| | Kunci pembuka hilang, kunci persetujuan terpisah tersedia | Buka kunci dengan kit pemulihan, hapus kunci yang hilang dengan kunci persetujuan, lalu tambahkan kunci pembuka baru | | Kunci pembuka hilang, tanpa kunci persetujuan | Buka kunci dengan kit pemulihan dan laporkan kunci itu hilang di halaman Slot kunci. Kunci itu dapat dihapus setelah 3 sampai 7 hari, lalu tambahkan kunci pembuka baru | | Kit hilang | Buat ulang dari kunci pembuka yang masih berfungsi; cetakan lama tidak berlaku lagi | | Semuanya hilang | Pemilik atau admin menambahkan kembali anggota tersebut | | Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kit pemulihan dan pemegang kunci kedua | | Anggota dihapus | Kunci dan tokennya langsung hilang | Server menolak penghapusan kunci pembuka, penghapusan anggota, atau keluarnya anggota yang akan menyisakan kurang dari dua pemegang kunci dan tanpa kode pemulihan.",
+    "excerpt": "Jalur pembukaan kunci dan pemulihan | Situasi | Pemulihan | |---|---| | Kunci pembuka hilang, kunci persetujuan terpisah tersedia | Buka kunci dengan...",
     "category": "Documentation",
     "page": "/id/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-34428",
     "content": "Persetujuan dan passkey",
-    "body": "Setiap perintah berbahaya memerlukan satu ketukan pada kunci persetujuan, dan organisasi dapat mengizinkan pengecualian berbatas waktu. Peran dan mode dibahas di Model keamanan: persetujuan, pergantian kunci, dan pemulihan. Setiap anggota menyimpan kode pemulihan dan kunci pembuka kedua.",
+    "body": "Setiap perintah berbahaya memerlukan satu ketukan pada kunci persetujuan, dan organisasi dapat mengizinkan pengecualian berbatas waktu. Peran dan mode dibahas di Model keamanan: persetujuan, pergantian kunci, dan pemulihan. Setiap anggota menyimpan kode pemulihan. Disarankan memiliki kunci persetujuan terpisah di perangkat lain.",
     "excerpt": "Setiap perintah berbahaya memerlukan satu ketukan pada kunci persetujuan, dan organisasi dapat mengizinkan pengecualian berbatas waktu. Peran dan mode...",
     "category": "Documentation",
     "page": "/id/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-34432",
     "content": "Yang dapat dipulihkan",
-    "body": "Perangkat yang hilang atau kunci pembuka yang hilang dapat dipulihkan melalui kunci pembuka kedua atau kit pemulihan. Anggota yang kehilangan semuanya ditambahkan kembali oleh pemilik atau admin. Jika pemegang kunci terakhir kehilangan semuanya, tidak ada yang dapat dipulihkan. Lihat pemulihan.",
-    "excerpt": "Perangkat yang hilang atau kunci pembuka yang hilang dapat dipulihkan melalui kunci pembuka kedua atau kit pemulihan. Anggota yang kehilangan semuanya...",
+    "body": "Perangkat yang hilang atau kunci pembuka yang hilang dapat dipulihkan melalui kit pemulihan. Anggota yang kehilangan semuanya ditambahkan kembali oleh pemilik atau admin. Jika pemegang kunci terakhir kehilangan semuanya, tidak ada yang dapat dipulihkan. Lihat pemulihan.",
+    "excerpt": "Perangkat yang hilang atau kunci pembuka yang hilang dapat dipulihkan melalui kit pemulihan. Anggota yang kehilangan semuanya ditambahkan kembali oleh...",
     "category": "Documentation",
     "page": "/id/docs/security-model",
     "fragment": "what-is-recoverable",

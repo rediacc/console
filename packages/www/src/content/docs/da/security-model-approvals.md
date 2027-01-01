@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: da
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Denne side handler om de adgangsnøgler, der låser op og godkender, godkendelse
 | Oplåsningsnøgle | En adgangsnøgle med PRF: en sikkerhedsnøgle, en telefon, iCloud-nøglering, Google Adgangskodeadministrator, 1Password | Åbner konfigurationen |
 | Godkendelsesnøgle | En hvilken som helst adgangsnøgle, også Bitwarden | Signerer godkendelser; åbner aldrig konfigurationen |
 
-Én adgangsnøgle klarer som standard begge dele, når den kan låse op. Et medlem eller organisationen kan kræve en separat godkendelsesnøgle. Hvert medlem gemmer gendannelseskoden og en ekstra oplåsningsnøgle.
+Én adgangsnøgle klarer som standard begge dele, når den kan låse op. Et medlem eller organisationen kan kræve en separat godkendelsesnøgle. Hvert medlem gemmer gendannelseskoden. En separat godkendelsesnøgle på en anden enhed anbefales.
 
 ## Godkendelser
 
@@ -86,11 +86,11 @@ To koder sammenlignes under et opkald eller ansigt til ansigt: administratoren i
 
 | Situation | Gendannelse |
 |---|---|
-| Mistet enhed | Lås op med den ekstra oplåsningsnøgle, og tilføj derefter en erstatning |
-| Mistede oplåsningsnøgler | Lås op med gendannelsessættet, og tilmeld derefter en ny oplåsningsnøgle |
+| Mistet oplåsningsnøgle, separat godkendelsesnøgle ved hånden | Lås op med gendannelsessættet, fjern den mistede nøgle med godkendelsesnøglen, og tilføj derefter en ny oplåsningsnøgle |
+| Mistet oplåsningsnøgle, ingen godkendelsesnøgle | Lås op med gendannelsessættet, og meld nøglen tabt på siden **Nøglepladser**. Den kan fjernes efter 3 til 7 dage, tilføj derefter en ny oplåsningsnøgle |
 | Mistet sæt | Generer det igen fra en oplåsningsnøgle, der virker; den gamle udskrift holder op med at virke |
 | Alt er mistet | En ejer eller administrator tilføjer medlemmet igen |
-| Den sidste nøgleholder mister alt | Kan ikke gendannes, og derfor bedes der om en ekstra oplåsningsnøgle og en ekstra nøgleholder |
+| Den sidste nøgleholder mister alt | Kan ikke gendannes, og derfor bedes der om gendannelsessættet og en ekstra nøgleholder |
 | Medlem fjernet | Vedkommendes nøgler og tokens forsvinder med det samme |
 
 Serveren afviser en sletning af en oplåsningsnøgle, en fjernelse af et medlem eller en udmelding, der ville efterlade færre end to nøgleholdere og ingen gendannelseskode.

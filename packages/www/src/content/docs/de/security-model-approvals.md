@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Diese Seite behandelt die Passkeys, die entsperren und freigeben, die Freigabemo
 | Entsperrschlüssel | Ein Passkey mit PRF: ein Sicherheitsschlüssel, ein Telefon, iCloud-Schlüsselbund, Google Password Manager, 1Password | Öffnet die Config |
 | Freigabeschlüssel | Jeder Passkey, Bitwarden eingeschlossen | Signiert Freigaben, öffnet nie die Config |
 
-Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitglied oder die Organisation kann einen eigenen Freigabeschlüssel verlangen. Jedes Mitglied behält den Recovery-Code und einen zweiten Entsperrschlüssel.
+Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitglied oder die Organisation kann einen eigenen Freigabeschlüssel verlangen. Jedes Mitglied behält den Recovery-Code. Ein eigener Freigabeschlüssel auf einem weiteren Gerät wird empfohlen.
 
 ## Freigaben
 
@@ -86,11 +86,11 @@ Zwei Codes werden am Telefon oder persönlich verglichen: Der Admin gibt den Cod
 
 | Situation | Wiederherstellung |
 |---|---|
-| Verlorenes Gerät | Mit dem zweiten Entsperrschlüssel entsperren, dann einen Ersatz hinzufügen |
-| Verlorene Entsperrschlüssel | Mit dem Recovery-Kit entsperren, dann einen neuen Entsperrschlüssel registrieren |
+| Entsperrschlüssel verloren, eigener Freigabeschlüssel zur Hand | Mit dem Recovery-Kit entsperren, den verlorenen Schlüssel mit dem Freigabeschlüssel entfernen, dann einen neuen Entsperrschlüssel hinzufügen |
+| Entsperrschlüssel verloren, kein Freigabeschlüssel | Mit dem Recovery-Kit entsperren und den Schlüssel auf der Seite **Schlüssel-Slots** als verloren melden. Er kann nach 3 bis 7 Tagen entfernt werden, danach einen neuen Entsperrschlüssel hinzufügen |
 | Verlorenes Kit | Von einem funktionierenden Entsperrschlüssel neu erzeugen, der alte Ausdruck funktioniert nicht mehr |
 | Alles verloren | Ein Owner oder Admin fügt das Mitglied erneut hinzu |
-| Der letzte Schlüsselinhaber verliert alles | Nicht wiederherstellbar, weshalb ein zweiter Entsperrschlüssel und ein zweiter Schlüsselinhaber verlangt werden |
+| Der letzte Schlüsselinhaber verliert alles | Nicht wiederherstellbar, weshalb das Recovery-Kit und ein zweiter Schlüsselinhaber verlangt werden |
 | Mitglied entfernt | Seine Schlüssel und Token verschwinden sofort |
 
 Der Server lehnt das Löschen eines Entsperrschlüssels, das Entfernen eines Mitglieds oder den Austritt eines Mitglieds ab, wenn dadurch weniger als zwei Schlüsselinhaber und kein Recovery-Code übrig blieben.

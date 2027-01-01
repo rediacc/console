@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: sl
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Varnostni model
@@ -46,7 +46,7 @@ Strežnik še vedno vidi metapodatke (ID-je konfiguracij, ekipe, različice, ča
 
 ## Odobritve in ključi za dostop
 
-Vsak nevaren ukaz potrebuje en dotik ključa za odobritve, organizacija pa lahko dovoli časovno omejene izjeme. Vloge in načine opisuje [Varnostni model: odobritve, menjava ključa in obnovitev](/sl/docs/security-model-approvals). Vsak član hrani obnovitveno kodo in drugi ključ za odklepanje.
+Vsak nevaren ukaz potrebuje en dotik ključa za odobritve, organizacija pa lahko dovoli časovno omejene izjeme. Vloge in načine opisuje [Varnostni model: odobritve, menjava ključa in obnovitev](/sl/docs/security-model-approvals). Vsak član hrani obnovitveno kodo. Priporočljiv je ločen ključ za odobritve na drugi napravi.
 
 ## Pravilnik
 
@@ -62,7 +62,7 @@ Menjava ključa organizacije vsako konfiguracijo šifrira z novim ključem, odst
 
 ## Kaj je mogoče obnoviti
 
-Izgubljeno napravo ali izgubljene ključe za odklepanje je mogoče nadomestiti z drugim ključem za odklepanje ali s kompletom za obnovitev. Člana, ki izgubi vse, znova doda lastnik ali skrbnik. Če zadnji imetnik ključa izgubi vse, ni mogoče obnoviti ničesar. Glejte [obnovitev](/sl/docs/security-model-approvals#what-is-recoverable).
+Izgubljeno napravo ali izgubljen ključ za odklepanje je mogoče nadomestiti s kompletom za obnovitev. Člana, ki izgubi vse, znova doda lastnik ali skrbnik. Če zadnji imetnik ključa izgubi vse, ni mogoče obnoviti ničesar. Glejte [obnovitev](/sl/docs/security-model-approvals#what-is-recoverable).
 
 ## Povezane strani
 

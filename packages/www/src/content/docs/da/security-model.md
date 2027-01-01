@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: da
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Sikkerhedsmodel
@@ -46,7 +46,7 @@ Serveren kan stadig se metadata (konfigurations-id'er, teams, versioner, tidsste
 
 ## Godkendelser og adgangsnøgler
 
-Hver farlig kommando kræver ét tryk på en godkendelsesnøgle, og organisationen kan tillade tidsbegrænsede undtagelser. Roller og tilstande står i [Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse](/da/docs/security-model-approvals). Hvert medlem gemmer gendannelseskoden og en ekstra oplåsningsnøgle.
+Hver farlig kommando kræver ét tryk på en godkendelsesnøgle, og organisationen kan tillade tidsbegrænsede undtagelser. Roller og tilstande står i [Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse](/da/docs/security-model-approvals). Hvert medlem gemmer gendannelseskoden. En separat godkendelsesnøgle på en anden enhed anbefales.
 
 ## Politik
 
@@ -62,7 +62,7 @@ Et skift af organisationsnøglen giver alle konfigurationer ny nøgle, og fjerne
 
 ## Hvad der kan gendannes
 
-En mistet enhed eller mistede oplåsningsnøgler kan gendannes med den ekstra oplåsningsnøgle eller gendannelsessættet. Et medlem, der mister alt, tilføjes igen af en ejer eller administrator. Hvis den sidste nøgleholder mister alt, kan intet gendannes. Se [gendannelse](/da/docs/security-model-approvals#what-is-recoverable).
+En mistet enhed eller en mistet oplåsningsnøgle kan gendannes med gendannelsessættet. Et medlem, der mister alt, tilføjes igen af en ejer eller administrator. Hvis den sidste nøgleholder mister alt, kan intet gendannes. Se [gendannelse](/da/docs/security-model-approvals#what-is-recoverable).
 
 ## Relateret
 

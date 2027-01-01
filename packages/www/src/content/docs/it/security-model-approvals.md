@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: it
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Questa pagina tratta le passkey che sbloccano e approvano, le modalità di appro
 | Chiave di sblocco | Una passkey con PRF: una chiave di sicurezza, un telefono, iCloud Keychain, Google Password Manager, 1Password | Apre la configurazione |
 | Chiave di approvazione | Qualsiasi passkey, Bitwarden compreso | Firma le approvazioni; non apre mai la configurazione |
 
-Per impostazione predefinita una passkey svolge entrambi i compiti quando può sbloccare. Un membro o l'organizzazione può richiedere una chiave di approvazione separata. Ogni membro conserva il codice di ripristino e una seconda chiave di sblocco.
+Per impostazione predefinita una passkey svolge entrambi i compiti quando può sbloccare. Un membro o l'organizzazione può richiedere una chiave di approvazione separata. Ogni membro conserva il codice di ripristino. È consigliata una chiave di approvazione separata su un altro dispositivo.
 
 ## Approvazioni
 
@@ -86,11 +86,11 @@ Si confrontano due codici per telefono o di persona: l'admin scrive il codice di
 
 | Situazione | Ripristino |
 |---|---|
-| Dispositivo perso | Sblocca con la seconda chiave di sblocco, poi aggiungi un sostituto |
-| Chiavi di sblocco perse | Sblocca con il kit di ripristino, poi registra una nuova chiave di sblocco |
+| Chiave di sblocco persa, chiave di approvazione separata a disposizione | Sblocca con il kit di ripristino, rimuovi la chiave persa con la chiave di approvazione, poi aggiungi una nuova chiave di sblocco |
+| Chiave di sblocco persa, nessuna chiave di approvazione | Sblocca con il kit di ripristino e segnala la chiave come persa nella pagina **Slot delle chiavi**. Si può rimuovere dopo 3-7 giorni, poi aggiungi una nuova chiave di sblocco |
 | Kit perso | Rigeneralo da una chiave di sblocco funzionante; la vecchia stampa smette di funzionare |
 | Tutto perso | Un proprietario o admin riaggiunge il membro |
-| L'ultimo titolare di chiavi perde tutto | Non recuperabile, ed è per questo che si chiedono una seconda chiave di sblocco e un secondo titolare di chiavi |
+| L'ultimo titolare di chiavi perde tutto | Non recuperabile, ed è per questo che si chiedono il kit di ripristino e un secondo titolare di chiavi |
 | Membro rimosso | Le sue chiavi e i suoi token vengono eliminati subito |
 
 Il server rifiuta l'eliminazione di una chiave di sblocco, la rimozione di un membro o l'uscita di un membro che lascerebbe meno di due titolari di chiavi e nessun codice di ripristino.

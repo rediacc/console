@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: da
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Konfigurationslager
@@ -30,7 +30,7 @@ Forudsætninger: tofaktorgodkendelse på kontoen, en udbyder af adgangsnøgler m
 1. Åbn **Boks** i portalens indstillinger, og klik på **Sæt boksen op**.
 2. Registrer en oplåsningsnøgle, og klik på **Opret konfigurationslager**.
 3. Gem **gendannelsessættet**. Opsætningen fuldføres ikke uden det.
-4. Tilføj en ekstra oplåsningsnøgle, så du ikke bliver låst ude, hvis du mister en enhed.
+4. Tilføj en separat godkendelsesnøgle på en anden enhed, så godkendelser stadig virker, hvis en enhed går tabt.
 5. Forbind CLI'en:
 
 ```bash

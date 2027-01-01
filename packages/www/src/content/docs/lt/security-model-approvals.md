@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: lt
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 | Atrakinimo raktas | Prieigos raktas su PRF: saugos raktas, telefonas, iCloud Keychain, Google Password Manager, 1Password | Atveria konfigūraciją |
 | Tvirtinimo raktas | Bet koks prieigos raktas, taip pat Bitwarden | Pasirašo patvirtinimus; konfigūracijos niekada neatveria |
 
-Pagal numatytuosius nustatymus vienas prieigos raktas atlieka abu vaidmenis, jei juo galima atrakinti. Narys arba organizacija gali reikalauti atskiro tvirtinimo rakto. Kiekvienas narys saugo atkūrimo kodą ir antrą atrakinimo raktą.
+Pagal numatytuosius nustatymus vienas prieigos raktas atlieka abu vaidmenis, jei juo galima atrakinti. Narys arba organizacija gali reikalauti atskiro tvirtinimo rakto. Kiekvienas narys saugo atkūrimo kodą. Rekomenduojama turėti atskirą tvirtinimo raktą kitame įrenginyje.
 
 ## Patvirtinimai
 
@@ -86,11 +86,11 @@ Du kodai palyginami telefonu arba gyvai: administratorius įveda kiekvieno nario
 
 | Situacija | Atkūrimas |
 |---|---|
-| Prarastas įrenginys | Atrakinkite antru atrakinimo raktu ir pridėkite naują raktą vietoj prarastojo |
-| Prarasti atrakinimo raktai | Atrakinkite atkūrimo rinkiniu ir užregistruokite naują atrakinimo raktą |
+| Prarastas atrakinimo raktas, atskiras tvirtinimo raktas po ranka | Atrakinkite atkūrimo rinkiniu, tvirtinimo raktu pašalinkite prarastą raktą, tada pridėkite naują atrakinimo raktą |
+| Prarastas atrakinimo raktas, tvirtinimo rakto nėra | Atrakinkite atkūrimo rinkiniu ir puslapyje **Raktų lizdai** praneškite, kad raktas prarastas. Jį bus galima pašalinti po 3–7 dienų, tada pridėkite naują atrakinimo raktą |
 | Prarastas rinkinys | Sugeneruokite jį iš naujo veikiančiu atrakinimo raktu; senasis spaudinys nustoja galioti |
 | Prarasta viskas | Savininkas ar administratorius prideda narį iš naujo |
-| Paskutinis rakto turėtojas praranda viską | Atkurti neįmanoma, todėl prašoma antro atrakinimo rakto ir antro rakto turėtojo |
+| Paskutinis rakto turėtojas praranda viską | Atkurti neįmanoma, todėl prašoma atkūrimo rinkinio ir antro rakto turėtojo |
 | Narys pašalintas | Jo raktai ir žetonai nustoja galioti iš karto |
 
 Serveris neleidžia ištrinti atrakinimo rakto, pašalinti nario ar nariui išeiti, jei po to liktų mažiau nei du rakto turėtojai ir nebūtų atkūrimo kodo.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: sl
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Shramba konfiguracij
@@ -30,7 +30,7 @@ Pogoji: dvofaktorsko preverjanje pristnosti na uporabniškem računu, ponudnik k
 1. V nastavitvah portala odprite **Trezor** in kliknite **Nastavi trezor**.
 2. Registrirajte ključ za odklepanje in kliknite **Ustvari shrambo konfiguracij**.
 3. Shranite **komplet za obnovitev**. Brez njega se nastavitev ne dokonča.
-4. Dodajte drugi ključ za odklepanje, da zaradi izgube ene naprave ne ostanete brez dostopa.
+4. Na drugi napravi dodajte ločen ključ za odobritve, da odobritve delujejo tudi, če eno napravo izgubite.
 5. Povežite CLI:
 
 ```bash

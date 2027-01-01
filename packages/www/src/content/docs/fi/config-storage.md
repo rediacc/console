@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: fi
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Konfiguraatiovarasto
@@ -30,7 +30,7 @@ Edellytykset: tilin kaksivaiheinen todennus, PRF-tukea tarjoava pääsyavainpalv
 1. Avaa portaalin asetuksista **Holvi** ja napsauta **Ota holvi käyttöön**.
 2. Rekisteröi avausavain ja napsauta **Luo konfiguraatiovarasto**.
 3. Tallenna **palautussarja**. Käyttöönotto ei valmistu ilman sitä.
-4. Lisää toinen avausavain, jotta yhden laitteen katoaminen ei lukitse sinua ulos.
+4. Lisää toiselle laitteelle erillinen hyväksyntäavain, jotta hyväksynnät toimivat edelleen, jos yksi laite katoaa.
 5. Yhdistä CLI:
 
 ```bash

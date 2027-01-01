@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ Server näeb siiski metaandmeid (konfiguratsiooni ID-d, meeskonnad, versioonid, 
 
 ## Kinnitused ja pääsuvõtmed
 
-Iga ohtlik käsk vajab ühte puudutust kinnitusvõtmel ja organisatsioon saab lubada ajastatud erandeid. Rollid ja režiimid on lehel [Turvamudel: kinnitused, võtmevahetus ja taaste](/et/docs/security-model-approvals). Iga liige hoiab taastekoodi ja teist avamisvõtit.
+Iga ohtlik käsk vajab ühte puudutust kinnitusvõtmel ja organisatsioon saab lubada ajastatud erandeid. Rollid ja režiimid on lehel [Turvamudel: kinnitused, võtmevahetus ja taaste](/et/docs/security-model-approvals). Iga liige hoiab taastekoodi. Soovitatav on eraldi kinnitusvõti teises seadmes.
 
 ## Poliitika
 
@@ -63,7 +63,7 @@ Organisatsiooni võtme muutmine krüpteerib iga konfiguratsiooni uue võtmega ja
 
 ## Mis on taastatav
 
-Kaotatud seade või kaotatud avamisvõtmed on taastatavad teise avamisvõtme või taastekomplekti kaudu. Liikme, kes kaotab kõik, lisab uuesti omanik või administraator. Kui viimane võtmehoidja kaotab kõik, ei ole midagi taastatav. Vaata [taaste](/et/docs/security-model-approvals#what-is-recoverable).
+Kaotatud seade või kaotatud avamisvõti on taastatav taastekomplekti kaudu. Liikme, kes kaotab kõik, lisab uuesti omanik või administraator. Kui viimane võtmehoidja kaotab kõik, ei ole midagi taastatav. Vaata [taaste](/et/docs/security-model-approvals#what-is-recoverable).
 
 ## Seotud
 

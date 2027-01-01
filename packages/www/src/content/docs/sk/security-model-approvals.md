@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: sk
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Táto stránka opisuje prístupové kľúče, ktoré odomykajú a schvaľujú, r
 | Odomykací kľúč | Prístupový kľúč s PRF: bezpečnostný kľúč, telefón, iCloud Keychain, Google Password Manager, 1Password | Otvára konfiguráciu |
 | Schvaľovací kľúč | Ľubovoľný prístupový kľúč vrátane Bitwarden | Podpisuje schválenia, konfiguráciu nikdy neotvára |
 
-Predvolene robí obe úlohy jeden prístupový kľúč, ak dokáže odomykať. Člen alebo organizácia môže vyžadovať samostatný schvaľovací kľúč. Každý člen má kód na obnovenie a druhý odomykací kľúč.
+Predvolene robí obe úlohy jeden prístupový kľúč, ak dokáže odomykať. Člen alebo organizácia môže vyžadovať samostatný schvaľovací kľúč. Každý člen má kód na obnovenie. Odporúča sa samostatný schvaľovací kľúč na inom zariadení.
 
 ## Schvaľovanie
 
@@ -86,11 +86,11 @@ Dva kódy sa porovnávajú telefonicky alebo osobne: správca zadá kód každé
 
 | Situácia | Obnova |
 |---|---|
-| Stratené zariadenie | Odomknite druhým odomykacím kľúčom a potom pridajte náhradu |
-| Stratené odomykacie kľúče | Odomknite súpravou na obnovenie a potom zaregistrujte nový odomykací kľúč |
+| Stratený odomykací kľúč, samostatný schvaľovací kľúč poruke | Odomknite súpravou na obnovenie, stratený kľúč odoberte schvaľovacím kľúčom a potom pridajte nový odomykací kľúč |
+| Stratený odomykací kľúč, žiadny schvaľovací kľúč | Odomknite súpravou na obnovenie a na stránke **Sloty kľúčov** nahláste stratu kľúča. Odobrať ho možno po 3 až 7 dňoch, potom pridajte nový odomykací kľúč |
 | Stratená súprava | Vygenerujte ju znova pomocou funkčného odomykacieho kľúča. Starý výtlačok prestane platiť |
 | Stratené všetko | Vlastník alebo správca člena znova pridá |
-| Posledný držiteľ kľúča stratí všetko | Nedá sa obnoviť, preto Rediacc žiada o druhý odomykací kľúč a druhého držiteľa kľúča |
+| Posledný držiteľ kľúča stratí všetko | Nedá sa obnoviť, preto Rediacc žiada o súpravu na obnovenie a druhého držiteľa kľúča |
 | Člen bol odobratý | Jeho kľúče a tokeny sa okamžite zrušia |
 
 Server odmietne odstránenie odomykacieho kľúča, odobratie člena alebo odchod člena, ak by zostali menej ako dvaja držitelia kľúča a žiadny kód na obnovenie.

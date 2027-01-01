@@ -6364,7 +6364,7 @@
   {
     "id": "search-42066",
     "content": "Sąranka",
-    "body": "Ko reikia: įjungto paskyros dviejų veiksnių autentifikavimo, prieigos raktų teikėjo, palaikančio PRF (arba telefono per QR) ir Chrome 133+, Edge 133+, Firefox 130+ arba Safari 17+. Portalo nustatymuose atverkite Seifas ir spustelėkite Nustatyti seifą. Užregistruokite atrakinimo raktą ir spustelėkite Sukurti duomenų saugyklą. Išsaugokite atkūrimo rinkinį. Be to sąranka neužbaigiama. Pridėkite antrą atrakinimo raktą, kad praradus vieną įrenginį prieiga nedingtų. Prijunkite CLI: rdc vault enable Komanda išveda nuorodą ir susiejimo kodą. Atverkite nuorodą naršyklėje, kurioje prisijungta prie tos pačios paskyros, patvirtinkite kodą ir atrakinkite. Išsamiau puslapyje Registravimas ir sinchronizavimas.",
+    "body": "Ko reikia: įjungto paskyros dviejų veiksnių autentifikavimo, prieigos raktų teikėjo, palaikančio PRF (arba telefono per QR) ir Chrome 133+, Edge 133+, Firefox 130+ arba Safari 17+. Portalo nustatymuose atverkite Seifas ir spustelėkite Nustatyti seifą. Užregistruokite atrakinimo raktą ir spustelėkite Sukurti duomenų saugyklą. Išsaugokite atkūrimo rinkinį. Be to sąranka neužbaigiama. Kitame įrenginyje pridėkite atskirą tvirtinimo raktą, kad patvirtinimai veiktų ir praradus vieną įrenginį. Prijunkite CLI: rdc vault enable Komanda išveda nuorodą ir susiejimo kodą. Atverkite nuorodą naršyklėje, kurioje prisijungta prie tos pačios paskyros, patvirtinkite kodą ir atrakinkite. Išsamiau puslapyje Registravimas ir sinchronizavimas.",
     "excerpt": "Ko reikia: įjungto paskyros dviejų veiksnių autentifikavimo, prieigos raktų teikėjo, palaikančio PRF (arba telefono per QR) ir Chrome 133+, Edge 133+,...",
     "category": "Documentation",
     "page": "/lt/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-42994",
     "content": "Prieigos raktų vaidmenys",
-    "body": "| Vaidmuo | Prieigos raktas | Paskirtis | |---|---|---| | Atrakinimo raktas | Prieigos raktas su PRF: saugos raktas, telefonas, iCloud Keychain, Google Password Manager, 1Password | Atveria konfigūraciją | | Tvirtinimo raktas | Bet koks prieigos raktas, taip pat Bitwarden | Pasirašo patvirtinimus; konfigūracijos niekada neatveria | Pagal numatytuosius nustatymus vienas prieigos raktas atlieka abu vaidmenis, jei juo galima atrakinti. Narys arba organizacija gali reikalauti atskiro tvirtinimo rakto. Kiekvienas narys saugo atkūrimo kodą ir antrą atrakinimo raktą.",
+    "body": "| Vaidmuo | Prieigos raktas | Paskirtis | |---|---|---| | Atrakinimo raktas | Prieigos raktas su PRF: saugos raktas, telefonas, iCloud Keychain, Google Password Manager, 1Password | Atveria konfigūraciją | | Tvirtinimo raktas | Bet koks prieigos raktas, taip pat Bitwarden | Pasirašo patvirtinimus; konfigūracijos niekada neatveria | Pagal numatytuosius nustatymus vienas prieigos raktas atlieka abu vaidmenis, jei juo galima atrakinti. Narys arba organizacija gali reikalauti atskiro tvirtinimo rakto. Kiekvienas narys saugo atkūrimo kodą. Rekomenduojama turėti atskirą tvirtinimo raktą kitame įrenginyje.",
     "excerpt": "| Vaidmuo | Prieigos raktas | Paskirtis | |---|---|---| | Atrakinimo raktas | Prieigos raktas su PRF: saugos raktas, telefonas, iCloud Keychain, Googl...",
     "category": "Documentation",
     "page": "/lt/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-42999",
     "content": "Ką galima atkurti",
-    "body": "Atrakinimo ir atkūrimo keliai | Situacija | Atkūrimas | |---|---| | Prarastas įrenginys | Atrakinkite antru atrakinimo raktu ir pridėkite naują raktą vietoj prarastojo | | Prarasti atrakinimo raktai | Atrakinkite atkūrimo rinkiniu ir užregistruokite naują atrakinimo raktą | | Prarastas rinkinys | Sugeneruokite jį iš naujo veikiančiu atrakinimo raktu; senasis spaudinys nustoja galioti | | Prarasta viskas | Savininkas ar administratorius prideda narį iš naujo | | Paskutinis rakto turėtojas praranda viską | Atkurti neįmanoma, todėl prašoma antro atrakinimo rakto ir antro rakto turėtojo | | Narys pašalintas | Jo raktai ir žetonai nustoja galioti iš karto | Serveris neleidžia ištrinti atrakinimo rakto, pašalinti nario ar nariui išeiti, jei po to liktų mažiau nei du rakto turėtojai ir nebūtų atkūrimo kodo.",
-    "excerpt": "Atrakinimo ir atkūrimo keliai | Situacija | Atkūrimas | |---|---| | Prarastas įrenginys | Atrakinkite antru atrakinimo raktu ir pridėkite naują raktą...",
+    "body": "Atrakinimo ir atkūrimo keliai | Situacija | Atkūrimas | |---|---| | Prarastas atrakinimo raktas, atskiras tvirtinimo raktas po ranka | Atrakinkite atkūrimo rinkiniu, tvirtinimo raktu pašalinkite prarastą raktą, tada pridėkite naują atrakinimo raktą | | Prarastas atrakinimo raktas, tvirtinimo rakto nėra | Atrakinkite atkūrimo rinkiniu ir puslapyje Raktų lizdai praneškite, kad raktas prarastas. Jį bus galima pašalinti po 3–7 dienų, tada pridėkite naują atrakinimo raktą | | Prarastas rinkinys | Sugeneruokite jį iš naujo veikiančiu atrakinimo raktu; senasis spaudinys nustoja galioti | | Prarasta viskas | Savininkas ar administratorius prideda narį iš naujo | | Paskutinis rakto turėtojas praranda viską | Atkurti neįmanoma, todėl prašoma atkūrimo rinkinio ir antro rakto turėtojo | | Narys pašalintas | Jo raktai ir žetonai nustoja galioti iš karto | Serveris neleidžia ištrinti atrakinimo rakto, pašalinti nario ar nariui išeiti, jei po to liktų mažiau nei du rakto turėtojai ir nebūtų atkūrimo kodo.",
+    "excerpt": "Atrakinimo ir atkūrimo keliai | Situacija | Atkūrimas | |---|---| | Prarastas atrakinimo raktas, atskiras tvirtinimo raktas po ranka | Atrakinkite atk...",
     "category": "Documentation",
     "page": "/lt/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-43020",
     "content": "Patvirtinimai ir prieigos raktai",
-    "body": "Kiekvienai pavojingai komandai reikia vieno tvirtinimo rakto palietimo, o organizacija gali leisti laikinas išimtis. Vaidmenys ir režimai aprašyti puslapyje Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas. Kiekvienas narys saugo atkūrimo kodą ir antrą atrakinimo raktą.",
+    "body": "Kiekvienai pavojingai komandai reikia vieno tvirtinimo rakto palietimo, o organizacija gali leisti laikinas išimtis. Vaidmenys ir režimai aprašyti puslapyje Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas. Kiekvienas narys saugo atkūrimo kodą. Rekomenduojama turėti atskirą tvirtinimo raktą kitame įrenginyje.",
     "excerpt": "Kiekvienai pavojingai komandai reikia vieno tvirtinimo rakto palietimo, o organizacija gali leisti laikinas išimtis. Vaidmenys ir režimai aprašyti pus...",
     "category": "Documentation",
     "page": "/lt/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-43024",
     "content": "Ką galima atkurti",
-    "body": "Praradus įrenginį ar atrakinimo raktus, atkurti galima antru atrakinimo raktu arba atkūrimo rinkiniu. Viską praradusį narį iš naujo prideda savininkas ar administratorius. Jei viską praranda paskutinis rakto turėtojas, atkurti nieko neįmanoma. Žr. atkūrimas.",
-    "excerpt": "Praradus įrenginį ar atrakinimo raktus, atkurti galima antru atrakinimo raktu arba atkūrimo rinkiniu. Viską praradusį narį iš naujo prideda savininkas...",
+    "body": "Praradus įrenginį ar atrakinimo raktą, atkurti galima atkūrimo rinkiniu. Viską praradusį narį iš naujo prideda savininkas ar administratorius. Jei viską praranda paskutinis rakto turėtojas, atkurti nieko neįmanoma. Žr. atkūrimas.",
+    "excerpt": "Praradus įrenginį ar atrakinimo raktą, atkurti galima atkūrimo rinkiniu. Viską praradusį narį iš naujo prideda savininkas ar administratorius. Jei vis...",
     "category": "Documentation",
     "page": "/lt/docs/security-model",
     "fragment": "what-is-recoverable",

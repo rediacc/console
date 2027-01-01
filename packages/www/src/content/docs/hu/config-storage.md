@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: hu
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Konfigurációtár
@@ -30,7 +30,7 @@ Előfeltételek: kétlépcsős hitelesítés a fiókon, PRF-támogatású passke
 1. Nyissa meg a portál beállításai között a **Széf** oldalt, és kattintson a **Széf beállítása** gombra.
 2. Regisztráljon egy feloldókulcsot, és kattintson a **Konfigurációtár létrehozása** gombra.
 3. Mentse el a **helyreállítási készletet**. A beállítás nélküle nem fejeződik be.
-4. Adjon hozzá egy második feloldókulcsot, hogy egy eszköz elvesztése ne zárja ki Önt.
+4. Adjon hozzá egy külön jóváhagyó kulcsot egy másik eszközön, hogy a jóváhagyások akkor is működjenek, ha az egyik eszköz elvész.
 5. Csatlakoztassa a CLI-t:
 
 ```bash

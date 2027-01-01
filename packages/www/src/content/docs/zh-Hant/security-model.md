@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: zh-Hant
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # 安全模型
@@ -46,7 +46,7 @@ sourceHash: "202e6d7d5c694fd0"
 
 ## 核准與通行密鑰
 
-每個危險指令需要觸碰一次核准金鑰，組織可以允許限時例外。角色與模式請參閱[安全模型：核准、金鑰變更與復原](/zh-Hant/docs/security-model-approvals)。每位成員保有復原碼與第二把解鎖金鑰。
+每個危險指令需要觸碰一次核准金鑰，組織可以允許限時例外。角色與模式請參閱[安全模型：核准、金鑰變更與復原](/zh-Hant/docs/security-model-approvals)。每位成員保有復原碼。建議在另一台裝置上備有獨立的核准金鑰。
 
 ## 政策
 
@@ -62,7 +62,7 @@ sourceHash: "202e6d7d5c694fd0"
 
 ## 哪些可以復原
 
-遺失的裝置或解鎖金鑰，可透過第二把解鎖金鑰或復原套件復原。遺失全部的成員由擁有者或管理員重新加入。若最後一位金鑰持有者遺失全部，就沒有任何東西可以復原。請參閱[復原](/zh-Hant/docs/security-model-approvals#what-is-recoverable)。
+遺失的裝置或解鎖金鑰，可透過復原套件復原。遺失全部的成員由擁有者或管理員重新加入。若最後一位金鑰持有者遺失全部，就沒有任何東西可以復原。請參閱[復原](/zh-Hant/docs/security-model-approvals#what-is-recoverable)。
 
 ## 相關內容
 

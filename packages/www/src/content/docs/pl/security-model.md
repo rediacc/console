@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: pl
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Model bezpieczeństwa
@@ -46,7 +46,7 @@ Serwer nadal widzi metadane (identyfikatory konfiguracji, zespoły, wersje, znac
 
 ## Zatwierdzenia i klucze dostępu
 
-Każde niebezpieczne polecenie wymaga jednego potwierdzenia kluczem zatwierdzającym, a organizacja może dopuścić czasowe wyjątki. Role i tryby opisuje strona [Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie](/pl/docs/security-model-approvals). Każdy członek przechowuje kod odzyskiwania i drugi klucz odblokowujący.
+Każde niebezpieczne polecenie wymaga jednego potwierdzenia kluczem zatwierdzającym, a organizacja może dopuścić czasowe wyjątki. Role i tryby opisuje strona [Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie](/pl/docs/security-model-approvals). Każdy członek przechowuje kod odzyskiwania. Zalecany jest osobny klucz zatwierdzający na innym urządzeniu.
 
 ## Zasady organizacji
 
@@ -62,7 +62,7 @@ Zmiana klucza organizacji szyfruje wszystkie konfiguracje nowymi kluczami, a usu
 
 ## Co da się odzyskać
 
-Po utracie urządzenia lub kluczy odblokowujących dostęp można odzyskać drugim kluczem odblokowującym lub zestawem odzyskiwania. Członka, który stracił wszystko, właściciel lub administrator dodaje ponownie. Jeśli wszystko straci ostatni posiadacz klucza, niczego nie da się odzyskać. Zobacz [odzyskiwanie](/pl/docs/security-model-approvals#what-is-recoverable).
+Po utracie urządzenia lub klucza odblokowującego dostęp można odzyskać zestawem odzyskiwania. Członka, który stracił wszystko, właściciel lub administrator dodaje ponownie. Jeśli wszystko straci ostatni posiadacz klucza, niczego nie da się odzyskać. Zobacz [odzyskiwanie](/pl/docs/security-model-approvals#what-is-recoverable).
 
 ## Powiązane
 

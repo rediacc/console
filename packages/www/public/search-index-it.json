@@ -9869,7 +9869,7 @@
   {
     "id": "search-35917",
     "content": "Configurazione iniziale",
-    "body": "Prerequisiti: autenticazione a due fattori sull'account, un provider di passkey con supporto PRF (o un telefono tramite QR) e Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+. Apri Cassaforte nelle impostazioni del portale e fai clic su Configura la cassaforte. Registra una chiave di sblocco e fai clic su Crea archivio di configurazione. Salva il kit di ripristino. La configurazione non si completa senza di esso. Aggiungi una seconda chiave di sblocco, così perdere un dispositivo non provoca un blocco. Collega la CLI: rdc vault enable Il comando stampa un link e un codice di abbinamento. Apri il link in un browser connesso allo stesso account, conferma il codice e sblocca. Per i dettagli vedi Registrazione e sincronizzazione.",
+    "body": "Prerequisiti: autenticazione a due fattori sull'account, un provider di passkey con supporto PRF (o un telefono tramite QR) e Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+. Apri Cassaforte nelle impostazioni del portale e fai clic su Configura la cassaforte. Registra una chiave di sblocco e fai clic su Crea archivio di configurazione. Salva il kit di ripristino. La configurazione non si completa senza di esso. Aggiungi una chiave di approvazione separata su un altro dispositivo, così le approvazioni funzionano ancora se perdi un dispositivo. Collega la CLI: rdc vault enable Il comando stampa un link e un codice di abbinamento. Apri il link in un browser connesso allo stesso account, conferma il codice e sblocca. Per i dettagli vedi Registrazione e sincronizzazione.",
     "excerpt": "Prerequisiti: autenticazione a due fattori sull'account, un provider di passkey con supporto PRF (o un telefono tramite QR) e Chrome 133+, Edge 133+,...",
     "category": "Documentation",
     "page": "/it/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-36857",
     "content": "Ruoli delle passkey",
-    "body": "| Ruolo | Passkey | Scopo | |---|---|---| | Chiave di sblocco | Una passkey con PRF: una chiave di sicurezza, un telefono, iCloud Keychain, Google Password Manager, 1Password | Apre la configurazione | | Chiave di approvazione | Qualsiasi passkey, Bitwarden compreso | Firma le approvazioni; non apre mai la configurazione | Per impostazione predefinita una passkey svolge entrambi i compiti quando può sbloccare. Un membro o l'organizzazione può richiedere una chiave di approvazione separata. Ogni membro conserva il codice di ripristino e una seconda chiave di sblocco.",
+    "body": "| Ruolo | Passkey | Scopo | |---|---|---| | Chiave di sblocco | Una passkey con PRF: una chiave di sicurezza, un telefono, iCloud Keychain, Google Password Manager, 1Password | Apre la configurazione | | Chiave di approvazione | Qualsiasi passkey, Bitwarden compreso | Firma le approvazioni; non apre mai la configurazione | Per impostazione predefinita una passkey svolge entrambi i compiti quando può sbloccare. Un membro o l'organizzazione può richiedere una chiave di approvazione separata. Ogni membro conserva il codice di ripristino. È consigliata una chiave di approvazione separata su un altro dispositivo.",
     "excerpt": "| Ruolo | Passkey | Scopo | |---|---|---| | Chiave di sblocco | Una passkey con PRF: una chiave di sicurezza, un telefono, iCloud Keychain, Google Pas...",
     "category": "Documentation",
     "page": "/it/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-36862",
     "content": "Cosa è recuperabile",
-    "body": "Percorsi di sblocco e ripristino | Situazione | Ripristino | |---|---| | Dispositivo perso | Sblocca con la seconda chiave di sblocco, poi aggiungi un sostituto | | Chiavi di sblocco perse | Sblocca con il kit di ripristino, poi registra una nuova chiave di sblocco | | Kit perso | Rigeneralo da una chiave di sblocco funzionante; la vecchia stampa smette di funzionare | | Tutto perso | Un proprietario o admin riaggiunge il membro | | L'ultimo titolare di chiavi perde tutto | Non recuperabile, ed è per questo che si chiedono una seconda chiave di sblocco e un secondo titolare di chiavi | | Membro rimosso | Le sue chiavi e i suoi token vengono eliminati subito | Il server rifiuta l'eliminazione di una chiave di sblocco, la rimozione di un membro o l'uscita di un membro che lascerebbe meno di due titolari di chiavi e nessun codice di ripristino.",
-    "excerpt": "Percorsi di sblocco e ripristino | Situazione | Ripristino | |---|---| | Dispositivo perso | Sblocca con la seconda chiave di sblocco, poi aggiungi un...",
+    "body": "Percorsi di sblocco e ripristino | Situazione | Ripristino | |---|---| | Chiave di sblocco persa, chiave di approvazione separata a disposizione | Sblocca con il kit di ripristino, rimuovi la chiave persa con la chiave di approvazione, poi aggiungi una nuova chiave di sblocco | | Chiave di sblocco persa, nessuna chiave di approvazione | Sblocca con il kit di ripristino e segnala la chiave come persa nella pagina Slot delle chiavi. Si può rimuovere dopo 3-7 giorni, poi aggiungi una nuova chiave di sblocco | | Kit perso | Rigeneralo da una chiave di sblocco funzionante; la vecchia stampa smette di funzionare | | Tutto perso | Un proprietario o admin riaggiunge il membro | | L'ultimo titolare di chiavi perde tutto | Non recuperabile, ed è per questo che si chiedono il kit di ripristino e un secondo titolare di chiavi | | Membro rimosso | Le sue chiavi e i suoi token vengono eliminati subito | Il server rifiuta l'eliminazione di una chiave di sblocco, la rimozione di un membro o l'uscita di un membro che lascerebbe meno di due titolari di chiavi e nessun codice di ripristino.",
+    "excerpt": "Percorsi di sblocco e ripristino | Situazione | Ripristino | |---|---| | Chiave di sblocco persa, chiave di approvazione separata a disposizione | Sbl...",
     "category": "Documentation",
     "page": "/it/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-36883",
     "content": "Approvazioni e passkey",
-    "body": "Ogni comando pericoloso richiede un tocco su una chiave di approvazione, e l'organizzazione può consentire eccezioni a tempo. Ruoli e modalità sono in Modello di sicurezza: approvazioni, cambio della chiave e ripristino. Ogni membro conserva il codice di ripristino e una seconda chiave di sblocco.",
+    "body": "Ogni comando pericoloso richiede un tocco su una chiave di approvazione, e l'organizzazione può consentire eccezioni a tempo. Ruoli e modalità sono in Modello di sicurezza: approvazioni, cambio della chiave e ripristino. Ogni membro conserva il codice di ripristino. È consigliata una chiave di approvazione separata su un altro dispositivo.",
     "excerpt": "Ogni comando pericoloso richiede un tocco su una chiave di approvazione, e l'organizzazione può consentire eccezioni a tempo. Ruoli e modalità sono in...",
     "category": "Documentation",
     "page": "/it/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-36887",
     "content": "Cosa è recuperabile",
-    "body": "Un dispositivo perso o chiavi di sblocco perse sono recuperabili tramite la seconda chiave di sblocco o il kit di ripristino. Un membro che perde tutto viene riaggiunto da un proprietario o admin. Se l'ultimo titolare di chiavi perde tutto, nulla è recuperabile. Vedi ripristino.",
-    "excerpt": "Un dispositivo perso o chiavi di sblocco perse sono recuperabili tramite la seconda chiave di sblocco o il kit di ripristino. Un membro che perde tutt...",
+    "body": "Un dispositivo perso o una chiave di sblocco persa sono recuperabili tramite il kit di ripristino. Un membro che perde tutto viene riaggiunto da un proprietario o admin. Se l'ultimo titolare di chiavi perde tutto, nulla è recuperabile. Vedi ripristino.",
+    "excerpt": "Un dispositivo perso o una chiave di sblocco persa sono recuperabili tramite il kit di ripristino. Un membro che perde tutto viene riaggiunto da un pr...",
     "category": "Documentation",
     "page": "/it/docs/security-model",
     "fragment": "what-is-recoverable",

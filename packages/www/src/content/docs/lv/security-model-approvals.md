@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: lv
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 | Atbloķēšanas atslēga | Piekļuves atslēga ar PRF: drošības atslēga, tālrunis, iCloud Keychain, Google Password Manager, 1Password | Atver konfigurāciju |
 | Apstiprināšanas atslēga | Jebkura piekļuves atslēga, arī Bitwarden | Paraksta apstiprinājumus; nekad neatver konfigurāciju |
 
-Pēc noklusējuma viena piekļuves atslēga veic abus uzdevumus, ja tā spēj atbloķēt. Dalībnieks vai organizācija var prasīt atsevišķu apstiprināšanas atslēgu. Katrs dalībnieks patur atkopšanas kodu un otru atbloķēšanas atslēgu.
+Pēc noklusējuma viena piekļuves atslēga veic abus uzdevumus, ja tā spēj atbloķēt. Dalībnieks vai organizācija var prasīt atsevišķu apstiprināšanas atslēgu. Katrs dalībnieks patur atkopšanas kodu. Ieteicama atsevišķa apstiprināšanas atslēga citā ierīcē.
 
 ## Apstiprinājumi
 
@@ -86,11 +86,11 @@ Divus kodus salīdzina pa tālruni vai klātienē: administrators ieraksta katra
 
 | Situācija | Atkopšana |
 |---|---|
-| Pazaudēta ierīce | Atbloķējiet ar otru atbloķēšanas atslēgu un pēc tam pievienojiet aizstājēju |
-| Pazaudētas atbloķēšanas atslēgas | Atbloķējiet ar atkopšanas komplektu un pēc tam reģistrējiet jaunu atbloķēšanas atslēgu |
+| Pazaudēta atbloķēšanas atslēga, atsevišķā apstiprināšanas atslēga ir pie rokas | Atbloķējiet ar atkopšanas komplektu, noņemiet pazaudēto atslēgu ar apstiprināšanas atslēgu un pēc tam pievienojiet jaunu atbloķēšanas atslēgu |
+| Pazaudēta atbloķēšanas atslēga, apstiprināšanas atslēgas nav | Atbloķējiet ar atkopšanas komplektu un lapā **Atslēgu sloti** ziņojiet, ka atslēga ir pazaudēta. To var noņemt pēc 3 līdz 7 dienām, pēc tam pievienojiet jaunu atbloķēšanas atslēgu |
 | Pazaudēts komplekts | Izveidojiet to no jauna ar derīgu atbloķēšanas atslēgu; vecā izdruka vairs nedarbojas |
 | Pazaudēts viss | Īpašnieks vai administrators pievieno dalībnieku no jauna |
-| Pēdējais atslēgas turētājs pazaudē visu | Atkopt nevar, tāpēc tiek prasīta otra atbloķēšanas atslēga un otrs atslēgas turētājs |
+| Pēdējais atslēgas turētājs pazaudē visu | Atkopt nevar, tāpēc tiek prasīts atkopšanas komplekts un otrs atslēgas turētājs |
 | Dalībnieks noņemts | Viņa atslēgas un pilnvaras tiek dzēstas uzreiz |
 
 Serveris atsaka atbloķēšanas atslēgas dzēšanu, dalībnieka noņemšanu vai dalībnieka aiziešanu, pēc kuras paliktu mazāk par diviem atslēgas turētājiem un nebūtu atkopšanas koda.

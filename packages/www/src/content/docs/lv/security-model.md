@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: lv
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Drošības modelis
@@ -46,7 +46,7 @@ Serveris joprojām redz metadatus (konfigurāciju id, komandas, versijas, laiksp
 
 ## Apstiprinājumi un piekļuves atslēgas
 
-Katrai bīstamai komandai vajag vienu pieskārienu apstiprināšanas atslēgai, un organizācija var atļaut izņēmumus uz noteiktu laiku. Lomas un režīmi aprakstīti lapā [Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana](/lv/docs/security-model-approvals). Katrs dalībnieks patur atkopšanas kodu un otru atbloķēšanas atslēgu.
+Katrai bīstamai komandai vajag vienu pieskārienu apstiprināšanas atslēgai, un organizācija var atļaut izņēmumus uz noteiktu laiku. Lomas un režīmi aprakstīti lapā [Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana](/lv/docs/security-model-approvals). Katrs dalībnieks patur atkopšanas kodu. Ieteicama atsevišķa apstiprināšanas atslēga citā ierīcē.
 
 ## Politika
 
@@ -62,7 +62,7 @@ Organizācijas atslēgas maiņa nomaina atslēgu katrai konfigurācijai, un noņ
 
 ## Ko iespējams atkopt
 
-Pazaudētu ierīci vai pazaudētas atbloķēšanas atslēgas var atkopt ar otru atbloķēšanas atslēgu vai atkopšanas komplektu. Dalībnieku, kas pazaudējis visu, īpašnieks vai administrators pievieno no jauna. Ja pēdējais atslēgas turētājs pazaudē visu, atkopt neko nevar. Skatiet [atkopšana](/lv/docs/security-model-approvals#what-is-recoverable).
+Pazaudētu ierīci vai pazaudētu atbloķēšanas atslēgu var atkopt ar atkopšanas komplektu. Dalībnieku, kas pazaudējis visu, īpašnieks vai administrators pievieno no jauna. Ja pēdējais atslēgas turētājs pazaudē visu, atkopt neko nevar. Skatiet [atkopšana](/lv/docs/security-model-approvals#what-is-recoverable).
 
 ## Saistītās lapas
 

@@ -36,7 +36,7 @@ Prerequisites: two-factor authentication on the account, a passkey provider with
 1. Open **Vault** in the portal settings and click **Set up the vault**.
 2. Register an unlock key and click **Create config store**.
 3. Save the **recovery kit**. Setup does not complete without it.
-4. Add a second unlock key, so losing one device is not a lockout.
+4. Add a separate approval key on another device, so approvals still work if one device is lost.
 5. Connect the CLI:
 
 ```bash

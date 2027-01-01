@@ -45,7 +45,7 @@ The server still sees metadata (config ids, teams, versions, timestamps, sizes) 
 
 ## Approvals and passkeys
 
-Each dangerous command needs one tap on an approval key, and the organization can allow timed exceptions. Roles and modes are in [Security model: approvals, key change and recovery](/en/docs/security-model-approvals). Each member keeps the recovery code and a second unlock key.
+Each dangerous command needs one tap on an approval key, and the organization can allow timed exceptions. Roles and modes are in [Security model: approvals, key change and recovery](/en/docs/security-model-approvals). Each member keeps the recovery code. A separate approval key on another device is recommended.
 
 ## Policy
 
@@ -61,7 +61,7 @@ Changing the organization key re-keys every config, and removed members receive 
 
 ## What is recoverable
 
-A lost device or lost unlock keys are recoverable through the second unlock key or the recovery kit. A member who loses everything is re-added by an owner or admin. If the last key holder loses everything, nothing is recoverable. See [recovery](/en/docs/security-model-approvals#what-is-recoverable).
+A lost device or a lost unlock key is recoverable through the recovery kit. A member who loses everything is re-added by an owner or admin. If the last key holder loses everything, nothing is recoverable. See [recovery](/en/docs/security-model-approvals#what-is-recoverable).
 
 ## Related
 

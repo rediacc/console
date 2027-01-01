@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: zh
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 1. 在门户设置中打开**保险库**，点击**设置保险库**。
 2. 注册一个解锁密钥，点击 **创建配置存储**。
 3. 保存**恢复套件**。没有它，设置无法完成。
-4. 添加第二个解锁密钥，这样丢失一台设备时不会被锁在外面。
+4. 在另一台设备上添加单独的审批密钥，这样丢失一台设备时仍可进行审批。
 5. 连接 CLI：
 
 ```bash

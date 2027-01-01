@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: pl
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Magazyn konfiguracji
@@ -30,7 +30,7 @@ Wymagania: uwierzytelnianie dwuskładnikowe na koncie, dostawca kluczy dostępu 
 1. Otwórz **Sejf** w ustawieniach portalu i kliknij **Skonfiguruj sejf**.
 2. Zarejestruj klucz odblokowujący i kliknij **Utwórz magazyn konfiguracji**.
 3. Zapisz **zestaw odzyskiwania**. Bez tego konfiguracja się nie zakończy.
-4. Dodaj drugi klucz odblokowujący, aby utrata jednego urządzenia nie odcięła ci dostępu.
+4. Dodaj osobny klucz zatwierdzający na innym urządzeniu, aby zatwierdzenia działały także po utracie jednego urządzenia.
 5. Połącz CLI:
 
 ```bash

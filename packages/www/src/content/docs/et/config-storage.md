@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ Eeltingimused: kaheastmeline autentimine kontol, PRF-toega pääsuvõtme pakkuja
 1. Ava portaali seadetes **Seif** ja klõpsa **Seadista seif**.
 2. Registreeri avamisvõti ja klõpsa **Loo konfiguratsioonihoidla**.
 3. Salvesta **taastekomplekt**. Seadistus ei lõpe ilma selleta.
-4. Lisa teine avamisvõti, et ühe seadme kaotamine ei tähendaks väljalukustust.
+4. Lisa teise seadmesse eraldi kinnitusvõti, et kinnitused toimiksid ka siis, kui üks seade kaob.
 5. Ühenda CLI:
 
 ```bash

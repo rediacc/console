@@ -6364,7 +6364,7 @@
   {
     "id": "search-9846",
     "content": "Nastavení",
-    "body": "Předpoklady: dvoufaktorové ověřování na účtu, poskytovatel přístupových klíčů s podporou PRF (nebo telefon přes QR kód) a Chrome 133+, Edge 133+, Firefox 130+ nebo Safari 17+. V nastavení portálu otevřete Trezor a klikněte na Nastavit trezor. Zaregistrujte odemykací klíč a klikněte na Vytvořit úložiště konfigurací. Uložte si obnovovací sadu. Bez toho se nastavení nedokončí. Přidejte druhý odemykací klíč, abyste při ztrátě jednoho zařízení nezůstali zamčení. Připojte CLI: rdc vault enable Příkaz vypíše odkaz a párovací kód. Otevřete odkaz v prohlížeči přihlášeném ke stejnému účtu, potvrďte kód a odemkněte. Podrobnosti najdete na stránce Připojení a synchronizace.",
+    "body": "Předpoklady: dvoufaktorové ověřování na účtu, poskytovatel přístupových klíčů s podporou PRF (nebo telefon přes QR kód) a Chrome 133+, Edge 133+, Firefox 130+ nebo Safari 17+. V nastavení portálu otevřete Trezor a klikněte na Nastavit trezor. Zaregistrujte odemykací klíč a klikněte na Vytvořit úložiště konfigurací. Uložte si obnovovací sadu. Bez toho se nastavení nedokončí. Přidejte na jiném zařízení samostatný schvalovací klíč, aby schvalování fungovalo i při ztrátě jednoho zařízení. Připojte CLI: rdc vault enable Příkaz vypíše odkaz a párovací kód. Otevřete odkaz v prohlížeči přihlášeném ke stejnému účtu, potvrďte kód a odemkněte. Podrobnosti najdete na stránce Připojení a synchronizace.",
     "excerpt": "Předpoklady: dvoufaktorové ověřování na účtu, poskytovatel přístupových klíčů s podporou PRF (nebo telefon přes QR kód) a Chrome 133+, Edge 133+, Fire...",
     "category": "Documentation",
     "page": "/cs/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-10774",
     "content": "Role přístupových klíčů",
-    "body": "| Role | Přístupový klíč | Účel | |---|---|---| | Odemykací klíč | Přístupový klíč s PRF: bezpečnostní klíč, telefon, iCloud Keychain, Správce hesel Google, 1Password | Otevírá konfiguraci | | Schvalovací klíč | Libovolný přístupový klíč, včetně Bitwarden | Podepisuje schválení; konfiguraci nikdy neotevírá | Ve výchozím nastavení zastává obě úlohy jeden přístupový klíč, pokud umí odemykat. Člen nebo organizace mohou vyžadovat samostatný schvalovací klíč. Každý člen uchovává obnovovací kód a druhý odemykací klíč.",
+    "body": "| Role | Přístupový klíč | Účel | |---|---|---| | Odemykací klíč | Přístupový klíč s PRF: bezpečnostní klíč, telefon, iCloud Keychain, Správce hesel Google, 1Password | Otevírá konfiguraci | | Schvalovací klíč | Libovolný přístupový klíč, včetně Bitwarden | Podepisuje schválení; konfiguraci nikdy neotevírá | Ve výchozím nastavení zastává obě úlohy jeden přístupový klíč, pokud umí odemykat. Člen nebo organizace mohou vyžadovat samostatný schvalovací klíč. Každý člen uchovává obnovovací kód. Doporučuje se samostatný schvalovací klíč na jiném zařízení.",
     "excerpt": "| Role | Přístupový klíč | Účel | |---|---|---| | Odemykací klíč | Přístupový klíč s PRF: bezpečnostní klíč, telefon, iCloud Keychain, Správce hesel G...",
     "category": "Documentation",
     "page": "/cs/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-10779",
     "content": "Co lze obnovit",
-    "body": "Cesty odemknutí a obnovy | Situace | Obnova | |---|---| | Ztracené zařízení | Odemkněte druhým odemykacím klíčem a přidejte náhradu | | Ztracené odemykací klíče | Odemkněte obnovovací sadou a zaregistrujte nový odemykací klíč | | Ztracená sada | Vygenerujte ji znovu pomocí funkčního odemykacího klíče; starý výtisk přestane platit | | Ztraceno vše | Vlastník nebo správce člena přidá znovu | | Poslední držitel klíče ztratí vše | Obnovit nelze, proto vás žádáme o druhý odemykací klíč a druhého držitele klíče | | Člen odebrán | Jeho klíče a tokeny zanikají ihned | Server odmítne odstranění odemykacího klíče, odebrání člena i jeho odchod, pokud by poté zůstali méně než dva držitelé klíče a žádný obnovovací kód.",
-    "excerpt": "Cesty odemknutí a obnovy | Situace | Obnova | |---|---| | Ztracené zařízení | Odemkněte druhým odemykacím klíčem a přidejte náhradu | | Ztracené odemy...",
+    "body": "Cesty odemknutí a obnovy | Situace | Obnova | |---|---| | Ztracený odemykací klíč, samostatný schvalovací klíč po ruce | Odemkněte obnovovací sadou, ztracený klíč odeberte schvalovacím klíčem a pak přidejte nový odemykací klíč | | Ztracený odemykací klíč, žádný schvalovací klíč | Odemkněte obnovovací sadou a na stránce Sloty klíčů nahlaste ztrátu klíče. Odebrat ho lze po 3 až 7 dnech, pak přidejte nový odemykací klíč | | Ztracená sada | Vygenerujte ji znovu pomocí funkčního odemykacího klíče; starý výtisk přestane platit | | Ztraceno vše | Vlastník nebo správce člena přidá znovu | | Poslední držitel klíče ztratí vše | Obnovit nelze, proto vás žádáme o obnovovací sadu a druhého držitele klíče | | Člen odebrán | Jeho klíče a tokeny zanikají ihned | Server odmítne odstranění odemykacího klíče, odebrání člena i jeho odchod, pokud by poté zůstali méně než dva držitelé klíče a žádný obnovovací kód.",
+    "excerpt": "Cesty odemknutí a obnovy | Situace | Obnova | |---|---| | Ztracený odemykací klíč, samostatný schvalovací klíč po ruce | Odemkněte obnovovací sadou, z...",
     "category": "Documentation",
     "page": "/cs/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-10800",
     "content": "Schvalování a přístupové klíče",
-    "body": "Každý nebezpečný příkaz vyžaduje jedno potvrzení schvalovacím klíčem a organizace může povolit časově omezené výjimky. Role a režimy popisuje stránka Model zabezpečení: schvalování, změna klíče a obnova. Každý člen uchovává obnovovací kód a druhý odemykací klíč.",
+    "body": "Každý nebezpečný příkaz vyžaduje jedno potvrzení schvalovacím klíčem a organizace může povolit časově omezené výjimky. Role a režimy popisuje stránka Model zabezpečení: schvalování, změna klíče a obnova. Každý člen uchovává obnovovací kód. Doporučuje se samostatný schvalovací klíč na jiném zařízení.",
     "excerpt": "Každý nebezpečný příkaz vyžaduje jedno potvrzení schvalovacím klíčem a organizace může povolit časově omezené výjimky. Role a režimy popisuje stránka...",
     "category": "Documentation",
     "page": "/cs/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-10804",
     "content": "Co lze obnovit",
-    "body": "Ztracené zařízení nebo ztracené odemykací klíče lze obnovit pomocí druhého odemykacího klíče nebo obnovovací sady. Člena, který ztratí vše, přidá znovu vlastník nebo správce. Pokud vše ztratí poslední držitel klíče, obnovit nelze nic. Viz obnova.",
-    "excerpt": "Ztracené zařízení nebo ztracené odemykací klíče lze obnovit pomocí druhého odemykacího klíče nebo obnovovací sady. Člena, který ztratí vše, přidá znov...",
+    "body": "Ztracené zařízení nebo ztracený odemykací klíč lze obnovit pomocí obnovovací sady. Člena, který ztratí vše, přidá znovu vlastník nebo správce. Pokud vše ztratí poslední držitel klíče, obnovit nelze nic. Viz obnova.",
+    "excerpt": "Ztracené zařízení nebo ztracený odemykací klíč lze obnovit pomocí obnovovací sady. Člena, který ztratí vše, přidá znovu vlastník nebo správce. Pokud v...",
     "category": "Documentation",
     "page": "/cs/docs/security-model",
     "fragment": "what-is-recoverable",

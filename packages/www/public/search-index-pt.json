@@ -9869,7 +9869,7 @@
   {
     "id": "search-50953",
     "content": "Configurar",
-    "body": "Pré-requisitos: autenticação de dois fatores na conta, um fornecedor de passkeys com suporte PRF (ou um telemóvel por QR) e Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+. Abra Cofre nas definições do portal e clique em Configurar o cofre. Registe uma chave de desbloqueio e clique em Criar armazenamento de configuração. Guarde o kit de recuperação. A configuração não termina sem ele. Adicione uma segunda chave de desbloqueio, para que perder um dispositivo não signifique ficar bloqueado. Ligue a CLI: rdc vault enable O comando imprime uma ligação e um código de emparelhamento. Abra a ligação num navegador com sessão iniciada na mesma conta, confirme o código e desbloqueie. Os detalhes estão em Inscrição e sincronização.",
+    "body": "Pré-requisitos: autenticação de dois fatores na conta, um fornecedor de passkeys com suporte PRF (ou um telemóvel por QR) e Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+. Abra Cofre nas definições do portal e clique em Configurar o cofre. Registe uma chave de desbloqueio e clique em Criar armazenamento de configuração. Guarde o kit de recuperação. A configuração não termina sem ele. Adicione uma chave de aprovação separada noutro dispositivo, para que as aprovações continuem a funcionar se um dispositivo se perder. Ligue a CLI: rdc vault enable O comando imprime uma ligação e um código de emparelhamento. Abra a ligação num navegador com sessão iniciada na mesma conta, confirme o código e desbloqueie. Os detalhes estão em Inscrição e sincronização.",
     "excerpt": "Pré-requisitos: autenticação de dois fatores na conta, um fornecedor de passkeys com suporte PRF (ou um telemóvel por QR) e Chrome 133+, Edge 133+, Fi...",
     "category": "Documentation",
     "page": "/pt/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-51893",
     "content": "Funções das passkeys",
-    "body": "| Função | Passkey | Finalidade | |---|---|---| | Chave de desbloqueio | Uma passkey com PRF: uma chave de segurança, um telemóvel, o iCloud Keychain, o Google Password Manager, o 1Password | Abre a configuração | | Chave de aprovação | Qualquer passkey, incluindo o Bitwarden | Assina as aprovações; nunca abre a configuração | Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um membro ou a organização pode exigir uma chave de aprovação separada. Cada membro guarda o código de recuperação e uma segunda chave de desbloqueio.",
+    "body": "| Função | Passkey | Finalidade | |---|---|---| | Chave de desbloqueio | Uma passkey com PRF: uma chave de segurança, um telemóvel, o iCloud Keychain, o Google Password Manager, o 1Password | Abre a configuração | | Chave de aprovação | Qualquer passkey, incluindo o Bitwarden | Assina as aprovações; nunca abre a configuração | Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um membro ou a organização pode exigir uma chave de aprovação separada. Cada membro guarda o código de recuperação. Recomenda-se uma chave de aprovação separada noutro dispositivo.",
     "excerpt": "| Função | Passkey | Finalidade | |---|---|---| | Chave de desbloqueio | Uma passkey com PRF: uma chave de segurança, um telemóvel, o iCloud Keychain,...",
     "category": "Documentation",
     "page": "/pt/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-51898",
     "content": "O que é recuperável",
-    "body": "Caminhos de desbloqueio e recuperação | Situação | Recuperação | |---|---| | Dispositivo perdido | Desbloqueie com a segunda chave de desbloqueio e adicione depois uma de substituição | | Chaves de desbloqueio perdidas | Desbloqueie com o kit de recuperação e inscreva depois uma nova chave de desbloqueio | | Kit perdido | Gere-o de novo a partir de uma chave de desbloqueio que funcione; a impressão antiga deixa de funcionar | | Tudo perdido | Um proprietário ou administrador volta a adicionar o membro | | O último titular de chave perde tudo | Irrecuperável, e é por isso que se pedem uma segunda chave de desbloqueio e um segundo titular de chave | | Membro removido | As suas chaves e tokens desaparecem de imediato | O servidor recusa a eliminação de uma chave de desbloqueio, a remoção de um membro ou a saída de um membro que deixasse menos de dois titulares de chaves e nenhum código de recuperação.",
-    "excerpt": "Caminhos de desbloqueio e recuperação | Situação | Recuperação | |---|---| | Dispositivo perdido | Desbloqueie com a segunda chave de desbloqueio e ad...",
+    "body": "Caminhos de desbloqueio e recuperação | Situação | Recuperação | |---|---| | Chave de desbloqueio perdida, com uma chave de aprovação separada à mão | Desbloqueie com o kit de recuperação, remova a chave perdida com a chave de aprovação e adicione depois uma nova chave de desbloqueio | | Chave de desbloqueio perdida, sem chave de aprovação | Desbloqueie com o kit de recuperação e comunique a perda da chave na página Slots de chave. Pode ser removida ao fim de 3 a 7 dias; depois adicione uma nova chave de desbloqueio | | Kit perdido | Gere-o de novo a partir de uma chave de desbloqueio que funcione; a impressão antiga deixa de funcionar | | Tudo perdido | Um proprietário ou administrador volta a adicionar o membro | | O último titular de chave perde tudo | Irrecuperável, e é por isso que se pedem o kit de recuperação e um segundo titular de chave | | Membro removido | As suas chaves e tokens desaparecem de imediato | O servidor recusa a eliminação de uma chave de desbloqueio, a remoção de um membro ou a saída de um membro que deixasse menos de dois titulares de chaves e nenhum código de recuperação.",
+    "excerpt": "Caminhos de desbloqueio e recuperação | Situação | Recuperação | |---|---| | Chave de desbloqueio perdida, com uma chave de aprovação separada à mão |...",
     "category": "Documentation",
     "page": "/pt/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-51919",
     "content": "Aprovações e passkeys",
-    "body": "Cada comando perigoso precisa de um toque numa chave de aprovação, e a organização pode permitir exceções temporizadas. As funções e os modos estão em Modelo de segurança: aprovações, mudança de chave e recuperação. Cada membro guarda o código de recuperação e uma segunda chave de desbloqueio.",
+    "body": "Cada comando perigoso precisa de um toque numa chave de aprovação, e a organização pode permitir exceções temporizadas. As funções e os modos estão em Modelo de segurança: aprovações, mudança de chave e recuperação. Cada membro guarda o código de recuperação. Recomenda-se uma chave de aprovação separada noutro dispositivo.",
     "excerpt": "Cada comando perigoso precisa de um toque numa chave de aprovação, e a organização pode permitir exceções temporizadas. As funções e os modos estão em...",
     "category": "Documentation",
     "page": "/pt/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-51923",
     "content": "O que é recuperável",
-    "body": "Um dispositivo perdido ou chaves de desbloqueio perdidas são recuperáveis através da segunda chave de desbloqueio ou do kit de recuperação. Um membro que perca tudo é adicionado de novo por um proprietário ou administrador. Se o último titular de chave perder tudo, nada é recuperável. Consulte recuperação.",
-    "excerpt": "Um dispositivo perdido ou chaves de desbloqueio perdidas são recuperáveis através da segunda chave de desbloqueio ou do kit de recuperação. Um membro...",
+    "body": "Um dispositivo perdido ou uma chave de desbloqueio perdida são recuperáveis através do kit de recuperação. Um membro que perca tudo é adicionado de novo por um proprietário ou administrador. Se o último titular de chave perder tudo, nada é recuperável. Consulte recuperação.",
+    "excerpt": "Um dispositivo perdido ou uma chave de desbloqueio perdida são recuperáveis através do kit de recuperação. Um membro que perca tudo é adicionado de no...",
     "category": "Documentation",
     "page": "/pt/docs/security-model",
     "fragment": "what-is-recoverable",

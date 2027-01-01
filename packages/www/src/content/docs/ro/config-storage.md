@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: ro
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Stocarea configurațiilor
@@ -30,7 +30,7 @@ Cerințe: autentificare cu doi factori pe cont, un furnizor de chei de acces cu 
 1. Deschideți **Seif** în setările portalului și apăsați **Configurați seiful**.
 2. Înregistrați o cheie de deblocare și apăsați **Creare spațiu de configurații**.
 3. Salvați **kitul de recuperare**. Configurarea nu se încheie fără el.
-4. Adăugați o a doua cheie de deblocare, ca pierderea unui dispozitiv să nu vă blocheze accesul.
+4. Adăugați o cheie de aprobare separată pe alt dispozitiv, ca aprobările să funcționeze și dacă pierdeți un dispozitiv.
 5. Conectați CLI-ul:
 
 ```bash

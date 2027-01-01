@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: nl
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Beveiligingsmodel
@@ -46,7 +46,7 @@ De server ziet wel metadata (id's van configuraties, teams, versies, tijdstempel
 
 ## Goedkeuringen en passkeys
 
-Elke gevaarlijke opdracht vraagt om één bevestiging met een goedkeuringssleutel, en de organisatie kan uitzonderingen voor een beperkte tijd toestaan. De rollen en modi staan in [Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel](/nl/docs/security-model-approvals). Elk lid houdt de herstelcode en een tweede ontgrendelsleutel.
+Elke gevaarlijke opdracht vraagt om één bevestiging met een goedkeuringssleutel, en de organisatie kan uitzonderingen voor een beperkte tijd toestaan. De rollen en modi staan in [Beveiligingsmodel: goedkeuringen, sleutelwijziging en herstel](/nl/docs/security-model-approvals). Elk lid houdt de herstelcode. Een aparte goedkeuringssleutel op een ander apparaat wordt aanbevolen.
 
 ## Beleid
 
@@ -62,7 +62,7 @@ Als de organisatiesleutel wijzigt, krijgt elke configuratie nieuwe sleutels en o
 
 ## Wat te herstellen is
 
-Een verloren apparaat of verloren ontgrendelsleutels zijn te herstellen met de tweede ontgrendelsleutel of de herstelset. Een lid dat alles kwijt is, wordt opnieuw toegevoegd door een eigenaar of beheerder. Verliest de laatste sleutelhouder alles, dan is niets meer te herstellen. Zie [herstel](/nl/docs/security-model-approvals#what-is-recoverable).
+Een verloren apparaat of een verloren ontgrendelsleutel is te herstellen met de herstelset. Een lid dat alles kwijt is, wordt opnieuw toegevoegd door een eigenaar of beheerder. Verliest de laatste sleutelhouder alles, dan is niets meer te herstellen. Zie [herstel](/nl/docs/security-model-approvals#what-is-recoverable).
 
 ## Gerelateerd
 

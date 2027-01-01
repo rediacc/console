@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: nl
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Configuratieopslag
@@ -30,7 +30,7 @@ Vereisten: tweefactorauthenticatie op het account, een passkeyprovider met PRF-o
 1. Open **Kluis** in de instellingen van het portaal en klik op **De kluis instellen**.
 2. Registreer een ontgrendelsleutel en klik op **Configuratieopslag aanmaken**.
 3. Bewaar de **herstelset**. Zonder herstelset wordt de installatie niet voltooid.
-4. Voeg een tweede ontgrendelsleutel toe, zodat het verlies van één apparaat u niet buitensluit.
+4. Voeg op een ander apparaat een aparte goedkeuringssleutel toe, zodat goedkeuringen blijven werken als één apparaat verloren gaat.
 5. Koppel de CLI:
 
 ```bash

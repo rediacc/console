@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ Der Server sieht weiterhin Metadaten (Config-IDs, Teams, Versionen, Zeitstempel,
 
 ## Freigaben und Passkeys
 
-Jeder gefährliche Befehl braucht einen Tipp mit einem Freigabeschlüssel, und die Organisation kann zeitlich begrenzte Ausnahmen erlauben. Rollen und Modi stehen unter [Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung](/de/docs/security-model-approvals). Jedes Mitglied behält den Recovery-Code und einen zweiten Entsperrschlüssel.
+Jeder gefährliche Befehl braucht einen Tipp mit einem Freigabeschlüssel, und die Organisation kann zeitlich begrenzte Ausnahmen erlauben. Rollen und Modi stehen unter [Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung](/de/docs/security-model-approvals). Jedes Mitglied behält den Recovery-Code. Ein eigener Freigabeschlüssel auf einem weiteren Gerät wird empfohlen.
 
 ## Richtlinie
 
@@ -63,7 +63,7 @@ Der Wechsel des Organisationsschlüssels verschlüsselt jede Config neu, und ent
 
 ## Was sich wiederherstellen lässt
 
-Ein verlorenes Gerät oder verlorene Entsperrschlüssel lassen sich über den zweiten Entsperrschlüssel oder das Recovery-Kit wiederherstellen. Ein Mitglied, das alles verliert, wird von einem Owner oder Admin erneut hinzugefügt. Verliert der letzte Schlüsselinhaber alles, lässt sich nichts wiederherstellen. Siehe [Wiederherstellung](/de/docs/security-model-approvals#what-is-recoverable).
+Ein verlorenes Gerät oder ein verlorener Entsperrschlüssel lässt sich über das Recovery-Kit wiederherstellen. Ein Mitglied, das alles verliert, wird von einem Owner oder Admin erneut hinzugefügt. Verliert der letzte Schlüsselinhaber alles, lässt sich nichts wiederherstellen. Siehe [Wiederherstellung](/de/docs/security-model-approvals#what-is-recoverable).
 
 ## Verwandte Themen
 

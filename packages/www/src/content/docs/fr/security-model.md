@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: fr
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ Le serveur voit toujours les métadonnées (ID de configuration, équipes, versi
 
 ## Approbations et passkeys
 
-Chaque commande dangereuse exige un toucher d'une clé d'approbation, et l'organisation peut autoriser des exceptions limitées dans le temps. Les rôles et les modes sont décrits dans [Modèle de sécurité : approbations, changement de clé et récupération](/fr/docs/security-model-approvals). Chaque membre conserve le code de récupération et une seconde clé de déverrouillage.
+Chaque commande dangereuse exige un toucher d'une clé d'approbation, et l'organisation peut autoriser des exceptions limitées dans le temps. Les rôles et les modes sont décrits dans [Modèle de sécurité : approbations, changement de clé et récupération](/fr/docs/security-model-approvals). Chaque membre conserve le code de récupération. Une clé d'approbation distincte sur un autre appareil est recommandée.
 
 ## Politique
 
@@ -63,7 +63,7 @@ Changer la clé de l'organisation rechiffre chaque configuration, et les membres
 
 ## Ce qui est récupérable
 
-Un appareil perdu ou des clés de déverrouillage perdues sont récupérables par la seconde clé de déverrouillage ou le kit de récupération. Un membre qui perd tout est ajouté de nouveau par un propriétaire ou un administrateur. Si le dernier détenteur de clés perd tout, rien n'est récupérable. Voir [la récupération](/fr/docs/security-model-approvals#what-is-recoverable).
+Un appareil perdu ou une clé de déverrouillage perdue sont récupérables par le kit de récupération. Un membre qui perd tout est ajouté de nouveau par un propriétaire ou un administrateur. Si le dernier détenteur de clés perd tout, rien n'est récupérable. Voir [la récupération](/fr/docs/security-model-approvals#what-is-recoverable).
 
 ## Voir aussi
 

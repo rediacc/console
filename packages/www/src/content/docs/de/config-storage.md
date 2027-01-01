@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ Voraussetzungen: Zwei-Faktor-Authentifizierung für das Konto, ein Passkey-Anbie
 1. Öffnen Sie **Tresor** in den Portaleinstellungen und klicken Sie auf **Tresor einrichten**.
 2. Registrieren Sie einen Entsperrschlüssel und klicken Sie auf **Konfigurationsspeicher erstellen**.
 3. Speichern Sie das **Recovery-Kit**. Ohne es wird die Einrichtung nicht abgeschlossen.
-4. Fügen Sie einen zweiten Entsperrschlüssel hinzu, damit der Verlust eines Geräts keine Aussperrung bedeutet.
+4. Fügen Sie auf einem weiteren Gerät einen eigenen Freigabeschlüssel hinzu, damit Freigaben auch beim Verlust eines Geräts noch funktionieren.
 5. Verbinden Sie die CLI:
 
 ```bash

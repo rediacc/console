@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: nl
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Deze pagina behandelt de passkeys die ontgrendelen en goedkeuren, de goedkeuring
 | Ontgrendelsleutel | Een passkey met PRF: een beveiligingssleutel, een telefoon, iCloud Keychain, Google Password Manager, 1Password | Opent de configuratie |
 | Goedkeuringssleutel | Elke passkey, ook Bitwarden | Ondertekent goedkeuringen; opent nooit de configuratie |
 
-Standaard doet één passkey beide als die kan ontgrendelen. Een lid of de organisatie kan een aparte goedkeuringssleutel verplichten. Elk lid houdt de herstelcode en een tweede ontgrendelsleutel.
+Standaard doet één passkey beide als die kan ontgrendelen. Een lid of de organisatie kan een aparte goedkeuringssleutel verplichten. Elk lid houdt de herstelcode. Een aparte goedkeuringssleutel op een ander apparaat wordt aanbevolen.
 
 ## Goedkeuringen
 
@@ -86,11 +86,11 @@ Twee codes worden telefonisch of persoonlijk vergeleken: de beheerder typt de co
 
 | Situatie | Herstel |
 |---|---|
-| Apparaat kwijt | Ontgrendel met de tweede ontgrendelsleutel en voeg daarna een vervanging toe |
-| Ontgrendelsleutels kwijt | Ontgrendel met de herstelset en meld daarna een nieuwe ontgrendelsleutel aan |
+| Ontgrendelsleutel kwijt, aparte goedkeuringssleutel bij de hand | Ontgrendel met de herstelset, verwijder de verloren sleutel met de goedkeuringssleutel en voeg daarna een nieuwe ontgrendelsleutel toe |
+| Ontgrendelsleutel kwijt, geen goedkeuringssleutel | Ontgrendel met de herstelset en meld de sleutel als verloren op de pagina **Sleutelslots**. Na 3 tot 7 dagen kan die worden verwijderd, voeg daarna een nieuwe ontgrendelsleutel toe |
 | Herstelset kwijt | Maak een nieuwe met een werkende ontgrendelsleutel; de oude afdruk werkt niet meer |
 | Alles kwijt | Een eigenaar of beheerder voegt het lid opnieuw toe |
-| De laatste sleutelhouder verliest alles | Niet te herstellen, daarom wordt om een tweede ontgrendelsleutel en een tweede sleutelhouder gevraagd |
+| De laatste sleutelhouder verliest alles | Niet te herstellen, daarom wordt om de herstelset en een tweede sleutelhouder gevraagd |
 | Lid verwijderd | De sleutels en tokens van het lid vervallen meteen |
 
 De server weigert het verwijderen van een ontgrendelsleutel, het verwijderen van een lid of het vertrek van een lid als er daarna minder dan twee sleutelhouders en geen herstelcode zouden overblijven.

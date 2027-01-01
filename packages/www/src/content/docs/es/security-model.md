@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: es
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ El servidor sigue viendo los metadatos (ids de configuración, equipos, versione
 
 ## Aprobaciones y passkeys
 
-Cada comando peligroso necesita una pulsación de una clave de aprobación, y la organización puede permitir excepciones temporales. Los roles y los modos están en [Modelo de seguridad: aprobaciones, cambio de clave y recuperación](/es/docs/security-model-approvals). Cada miembro conserva el código de recuperación y una segunda clave de desbloqueo.
+Cada comando peligroso necesita una pulsación de una clave de aprobación, y la organización puede permitir excepciones temporales. Los roles y los modos están en [Modelo de seguridad: aprobaciones, cambio de clave y recuperación](/es/docs/security-model-approvals). Cada miembro conserva el código de recuperación. Se recomienda una clave de aprobación aparte en otro dispositivo.
 
 ## Política
 
@@ -63,7 +63,7 @@ Cambiar la clave de la organización vuelve a cifrar todas las configuraciones, 
 
 ## Qué se puede recuperar
 
-Un dispositivo perdido o unas claves de desbloqueo perdidas se pueden recuperar con la segunda clave de desbloqueo o con el kit de recuperación. Un miembro que lo pierde todo es añadido de nuevo por un propietario o administrador. Si el último titular de claves lo pierde todo, no se puede recuperar nada. Consulta la [recuperación](/es/docs/security-model-approvals#what-is-recoverable).
+Un dispositivo perdido o una clave de desbloqueo perdida se pueden recuperar con el kit de recuperación. Un miembro que lo pierde todo es añadido de nuevo por un propietario o administrador. Si el último titular de claves lo pierde todo, no se puede recuperar nada. Consulta la [recuperación](/es/docs/security-model-approvals#what-is-recoverable).
 
 ## Relacionado
 

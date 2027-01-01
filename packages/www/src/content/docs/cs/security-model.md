@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: cs
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Model zabezpečení
@@ -46,7 +46,7 @@ Server dál vidí metadata (ID konfigurací, týmy, verze, časové značky, vel
 
 ## Schvalování a přístupové klíče
 
-Každý nebezpečný příkaz vyžaduje jedno potvrzení schvalovacím klíčem a organizace může povolit časově omezené výjimky. Role a režimy popisuje stránka [Model zabezpečení: schvalování, změna klíče a obnova](/cs/docs/security-model-approvals). Každý člen uchovává obnovovací kód a druhý odemykací klíč.
+Každý nebezpečný příkaz vyžaduje jedno potvrzení schvalovacím klíčem a organizace může povolit časově omezené výjimky. Role a režimy popisuje stránka [Model zabezpečení: schvalování, změna klíče a obnova](/cs/docs/security-model-approvals). Každý člen uchovává obnovovací kód. Doporučuje se samostatný schvalovací klíč na jiném zařízení.
 
 ## Pravidla
 
@@ -62,7 +62,7 @@ Změna klíče organizace přešifruje každou konfiguraci a odebraní členové
 
 ## Co lze obnovit
 
-Ztracené zařízení nebo ztracené odemykací klíče lze obnovit pomocí druhého odemykacího klíče nebo obnovovací sady. Člena, který ztratí vše, přidá znovu vlastník nebo správce. Pokud vše ztratí poslední držitel klíče, obnovit nelze nic. Viz [obnova](/cs/docs/security-model-approvals#what-is-recoverable).
+Ztracené zařízení nebo ztracený odemykací klíč lze obnovit pomocí obnovovací sady. Člena, který ztratí vše, přidá znovu vlastník nebo správce. Pokud vše ztratí poslední držitel klíče, obnovit nelze nic. Viz [obnova](/cs/docs/security-model-approvals#what-is-recoverable).
 
 ## Související
 

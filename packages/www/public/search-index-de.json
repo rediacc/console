@@ -9869,7 +9869,7 @@
   {
     "id": "search-14437",
     "content": "Einrichten",
-    "body": "Voraussetzungen: Zwei-Faktor-Authentifizierung für das Konto, ein Passkey-Anbieter mit PRF-Unterstützung (oder ein Telefon per QR-Code) sowie Chrome 133+, Edge 133+, Firefox 130+ oder Safari 17+. Öffnen Sie Tresor in den Portaleinstellungen und klicken Sie auf Tresor einrichten. Registrieren Sie einen Entsperrschlüssel und klicken Sie auf Konfigurationsspeicher erstellen. Speichern Sie das Recovery-Kit. Ohne es wird die Einrichtung nicht abgeschlossen. Fügen Sie einen zweiten Entsperrschlüssel hinzu, damit der Verlust eines Geräts keine Aussperrung bedeutet. Verbinden Sie die CLI: rdc vault enable Der Befehl gibt einen Link und einen Kopplungscode aus. Öffnen Sie den Link in einem Browser, der mit demselben Konto angemeldet ist, bestätigen Sie den Code und entsperren Sie. Einzelheiten stehen unter Registrierung und Synchronisierung.",
+    "body": "Voraussetzungen: Zwei-Faktor-Authentifizierung für das Konto, ein Passkey-Anbieter mit PRF-Unterstützung (oder ein Telefon per QR-Code) sowie Chrome 133+, Edge 133+, Firefox 130+ oder Safari 17+. Öffnen Sie Tresor in den Portaleinstellungen und klicken Sie auf Tresor einrichten. Registrieren Sie einen Entsperrschlüssel und klicken Sie auf Konfigurationsspeicher erstellen. Speichern Sie das Recovery-Kit. Ohne es wird die Einrichtung nicht abgeschlossen. Fügen Sie auf einem weiteren Gerät einen eigenen Freigabeschlüssel hinzu, damit Freigaben auch beim Verlust eines Geräts noch funktionieren. Verbinden Sie die CLI: rdc vault enable Der Befehl gibt einen Link und einen Kopplungscode aus. Öffnen Sie den Link in einem Browser, der mit demselben Konto angemeldet ist, bestätigen Sie den Code und entsperren Sie. Einzelheiten stehen unter Registrierung und Synchronisierung.",
     "excerpt": "Voraussetzungen: Zwei-Faktor-Authentifizierung für das Konto, ein Passkey-Anbieter mit PRF-Unterstützung (oder ein Telefon per QR-Code) sowie Chrome 1...",
     "category": "Documentation",
     "page": "/de/docs/config-storage",
@@ -20411,7 +20411,7 @@
   {
     "id": "search-15377",
     "content": "Passkey-Rollen",
-    "body": "| Rolle | Passkey | Zweck | |---|---|---| | Entsperrschlüssel | Ein Passkey mit PRF: ein Sicherheitsschlüssel, ein Telefon, iCloud-Schlüsselbund, Google Password Manager, 1Password | Öffnet die Config | | Freigabeschlüssel | Jeder Passkey, Bitwarden eingeschlossen | Signiert Freigaben, öffnet nie die Config | Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitglied oder die Organisation kann einen eigenen Freigabeschlüssel verlangen. Jedes Mitglied behält den Recovery-Code und einen zweiten Entsperrschlüssel.",
+    "body": "| Rolle | Passkey | Zweck | |---|---|---| | Entsperrschlüssel | Ein Passkey mit PRF: ein Sicherheitsschlüssel, ein Telefon, iCloud-Schlüsselbund, Google Password Manager, 1Password | Öffnet die Config | | Freigabeschlüssel | Jeder Passkey, Bitwarden eingeschlossen | Signiert Freigaben, öffnet nie die Config | Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitglied oder die Organisation kann einen eigenen Freigabeschlüssel verlangen. Jedes Mitglied behält den Recovery-Code. Ein eigener Freigabeschlüssel auf einem weiteren Gerät wird empfohlen.",
     "excerpt": "| Rolle | Passkey | Zweck | |---|---|---| | Entsperrschlüssel | Ein Passkey mit PRF: ein Sicherheitsschlüssel, ein Telefon, iCloud-Schlüsselbund, Goog...",
     "category": "Documentation",
     "page": "/de/docs/security-model-approvals",
@@ -20471,8 +20471,8 @@
   {
     "id": "search-15382",
     "content": "Was sich wiederherstellen lässt",
-    "body": "Entsperr- und Wiederherstellungswege | Situation | Wiederherstellung | |---|---| | Verlorenes Gerät | Mit dem zweiten Entsperrschlüssel entsperren, dann einen Ersatz hinzufügen | | Verlorene Entsperrschlüssel | Mit dem Recovery-Kit entsperren, dann einen neuen Entsperrschlüssel registrieren | | Verlorenes Kit | Von einem funktionierenden Entsperrschlüssel neu erzeugen, der alte Ausdruck funktioniert nicht mehr | | Alles verloren | Ein Owner oder Admin fügt das Mitglied erneut hinzu | | Der letzte Schlüsselinhaber verliert alles | Nicht wiederherstellbar, weshalb ein zweiter Entsperrschlüssel und ein zweiter Schlüsselinhaber verlangt werden | | Mitglied entfernt | Seine Schlüssel und Token verschwinden sofort | Der Server lehnt das Löschen eines Entsperrschlüssels, das Entfernen eines Mitglieds oder den Austritt eines Mitglieds ab, wenn dadurch weniger als zwei Schlüsselinhaber und kein Recovery-Code übrig blieben.",
-    "excerpt": "Entsperr- und Wiederherstellungswege | Situation | Wiederherstellung | |---|---| | Verlorenes Gerät | Mit dem zweiten Entsperrschlüssel entsperren, da...",
+    "body": "Entsperr- und Wiederherstellungswege | Situation | Wiederherstellung | |---|---| | Entsperrschlüssel verloren, eigener Freigabeschlüssel zur Hand | Mit dem Recovery-Kit entsperren, den verlorenen Schlüssel mit dem Freigabeschlüssel entfernen, dann einen neuen Entsperrschlüssel hinzufügen | | Entsperrschlüssel verloren, kein Freigabeschlüssel | Mit dem Recovery-Kit entsperren und den Schlüssel auf der Seite Schlüssel-Slots als verloren melden. Er kann nach 3 bis 7 Tagen entfernt werden, danach einen neuen Entsperrschlüssel hinzufügen | | Verlorenes Kit | Von einem funktionierenden Entsperrschlüssel neu erzeugen, der alte Ausdruck funktioniert nicht mehr | | Alles verloren | Ein Owner oder Admin fügt das Mitglied erneut hinzu | | Der letzte Schlüsselinhaber verliert alles | Nicht wiederherstellbar, weshalb das Recovery-Kit und ein zweiter Schlüsselinhaber verlangt werden | | Mitglied entfernt | Seine Schlüssel und Token verschwinden sofort | Der Server lehnt das Löschen eines Entsperrschlüssels, das Entfernen eines Mitglieds oder den Austritt eines Mitglieds ab, wenn dadurch weniger als zwei Schlüsselinhaber und kein Recovery-Code übrig blieben.",
+    "excerpt": "Entsperr- und Wiederherstellungswege | Situation | Wiederherstellung | |---|---| | Entsperrschlüssel verloren, eigener Freigabeschlüssel zur Hand | Mi...",
     "category": "Documentation",
     "page": "/de/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -20705,7 +20705,7 @@
   {
     "id": "search-15403",
     "content": "Freigaben und Passkeys",
-    "body": "Jeder gefährliche Befehl braucht einen Tipp mit einem Freigabeschlüssel, und die Organisation kann zeitlich begrenzte Ausnahmen erlauben. Rollen und Modi stehen unter Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung. Jedes Mitglied behält den Recovery-Code und einen zweiten Entsperrschlüssel.",
+    "body": "Jeder gefährliche Befehl braucht einen Tipp mit einem Freigabeschlüssel, und die Organisation kann zeitlich begrenzte Ausnahmen erlauben. Rollen und Modi stehen unter Sicherheitsmodell: Freigaben, Schlüsselwechsel und Wiederherstellung. Jedes Mitglied behält den Recovery-Code. Ein eigener Freigabeschlüssel auf einem weiteren Gerät wird empfohlen.",
     "excerpt": "Jeder gefährliche Befehl braucht einen Tipp mit einem Freigabeschlüssel, und die Organisation kann zeitlich begrenzte Ausnahmen erlauben. Rollen und M...",
     "category": "Documentation",
     "page": "/de/docs/security-model",
@@ -20753,8 +20753,8 @@
   {
     "id": "search-15407",
     "content": "Was sich wiederherstellen lässt",
-    "body": "Ein verlorenes Gerät oder verlorene Entsperrschlüssel lassen sich über den zweiten Entsperrschlüssel oder das Recovery-Kit wiederherstellen. Ein Mitglied, das alles verliert, wird von einem Owner oder Admin erneut hinzugefügt. Verliert der letzte Schlüsselinhaber alles, lässt sich nichts wiederherstellen. Siehe Wiederherstellung.",
-    "excerpt": "Ein verlorenes Gerät oder verlorene Entsperrschlüssel lassen sich über den zweiten Entsperrschlüssel oder das Recovery-Kit wiederherstellen. Ein Mitgl...",
+    "body": "Ein verlorenes Gerät oder ein verlorener Entsperrschlüssel lässt sich über das Recovery-Kit wiederherstellen. Ein Mitglied, das alles verliert, wird von einem Owner oder Admin erneut hinzugefügt. Verliert der letzte Schlüsselinhaber alles, lässt sich nichts wiederherstellen. Siehe Wiederherstellung.",
+    "excerpt": "Ein verlorenes Gerät oder ein verlorener Entsperrschlüssel lässt sich über das Recovery-Kit wiederherstellen. Ein Mitglied, das alles verliert, wird v...",
     "category": "Documentation",
     "page": "/de/docs/security-model",
     "fragment": "what-is-recoverable",

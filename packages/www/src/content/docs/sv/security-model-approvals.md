@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: sv
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ Den här sidan tar upp de passkeys som låser upp och godkänner, godkännandel�
 | Upplåsningsnyckel | En passkey med PRF: en säkerhetsnyckel, en telefon, iCloud Keychain, Google Password Manager, 1Password | Öppnar konfigurationen |
 | Godkännandenyckel | Vilken passkey som helst, även Bitwarden | Signerar godkännanden och öppnar aldrig konfigurationen |
 
-Som standard gör en passkey båda om den kan låsa upp. En medlem eller organisationen kan kräva en separat godkännandenyckel. Varje medlem sparar återställningskoden och en andra upplåsningsnyckel.
+Som standard gör en passkey båda om den kan låsa upp. En medlem eller organisationen kan kräva en separat godkännandenyckel. Varje medlem sparar återställningskoden. En separat godkännandenyckel på en annan enhet rekommenderas.
 
 ## Godkännanden
 
@@ -86,11 +86,11 @@ Två koder jämförs i ett samtal eller på plats: administratören skriver in v
 
 | Situation | Återställning |
 |---|---|
-| Förlorad enhet | Lås upp med den andra upplåsningsnyckeln och lägg sedan till en ersättare |
-| Förlorade upplåsningsnycklar | Lås upp med återställningskitet och registrera sedan en ny upplåsningsnyckel |
+| Förlorad upplåsningsnyckel, separat godkännandenyckel till hands | Lås upp med återställningskitet, ta bort den förlorade nyckeln med godkännandenyckeln och lägg sedan till en ny upplåsningsnyckel |
+| Förlorad upplåsningsnyckel, ingen godkännandenyckel | Lås upp med återställningskitet och anmäl nyckeln som förlorad på sidan **Nyckelplatser**. Den kan tas bort efter 3 till 7 dagar, lägg sedan till en ny upplåsningsnyckel |
 | Förlorat kit | Skapa det på nytt med en fungerande upplåsningsnyckel. Den gamla utskriften slutar fungera |
 | Allt förlorat | En ägare eller administratör lägger till medlemmen igen |
-| Den sista nyckelinnehavaren förlorar allt | Går inte att återställa, och därför efterfrågas en andra upplåsningsnyckel och en andra nyckelinnehavare |
+| Den sista nyckelinnehavaren förlorar allt | Går inte att återställa, och därför efterfrågas återställningskitet och en andra nyckelinnehavare |
 | Medlem borttagen | Medlemmens nycklar och tokens försvinner direkt |
 
 Servern nekar att en upplåsningsnyckel tas bort, att en medlem tas bort eller att en medlem lämnar, om det därefter skulle finnas färre än två nyckelinnehavare och ingen återställningskod.

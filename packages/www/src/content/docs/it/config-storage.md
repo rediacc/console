@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ Prerequisiti: autenticazione a due fattori sull'account, un provider di passkey 
 1. Apri **Cassaforte** nelle impostazioni del portale e fai clic su **Configura la cassaforte**.
 2. Registra una chiave di sblocco e fai clic su **Crea archivio di configurazione**.
 3. Salva il **kit di ripristino**. La configurazione non si completa senza di esso.
-4. Aggiungi una seconda chiave di sblocco, così perdere un dispositivo non provoca un blocco.
+4. Aggiungi una chiave di approvazione separata su un altro dispositivo, così le approvazioni funzionano ancora se perdi un dispositivo.
 5. Collega la CLI:
 
 ```bash

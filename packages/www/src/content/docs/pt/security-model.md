@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: pt
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -47,7 +47,7 @@ O servidor continua a ver metadados (ids de configurações, equipas, versões, 
 
 ## Aprovações e passkeys
 
-Cada comando perigoso precisa de um toque numa chave de aprovação, e a organização pode permitir exceções temporizadas. As funções e os modos estão em [Modelo de segurança: aprovações, mudança de chave e recuperação](/pt/docs/security-model-approvals). Cada membro guarda o código de recuperação e uma segunda chave de desbloqueio.
+Cada comando perigoso precisa de um toque numa chave de aprovação, e a organização pode permitir exceções temporizadas. As funções e os modos estão em [Modelo de segurança: aprovações, mudança de chave e recuperação](/pt/docs/security-model-approvals). Cada membro guarda o código de recuperação. Recomenda-se uma chave de aprovação separada noutro dispositivo.
 
 ## Política
 
@@ -63,7 +63,7 @@ Mudar a chave da organização atribui chaves novas a todas as configurações, 
 
 ## O que é recuperável
 
-Um dispositivo perdido ou chaves de desbloqueio perdidas são recuperáveis através da segunda chave de desbloqueio ou do kit de recuperação. Um membro que perca tudo é adicionado de novo por um proprietário ou administrador. Se o último titular de chave perder tudo, nada é recuperável. Consulte [recuperação](/pt/docs/security-model-approvals#what-is-recoverable).
+Um dispositivo perdido ou uma chave de desbloqueio perdida são recuperáveis através do kit de recuperação. Um membro que perca tudo é adicionado de novo por um proprietário ou administrador. Se o último titular de chave perder tudo, nada é recuperável. Consulte [recuperação](/pt/docs/security-model-approvals#what-is-recoverable).
 
 ## Relacionado
 

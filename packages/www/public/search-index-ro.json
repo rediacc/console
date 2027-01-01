@@ -6364,7 +6364,7 @@
   {
     "id": "search-52806",
     "content": "Configurare",
-    "body": "Cerințe: autentificare cu doi factori pe cont, un furnizor de chei de acces cu suport PRF (sau un telefon prin cod QR) și Chrome 133+, Edge 133+, Firefox 130+ sau Safari 17+. Deschideți Seif în setările portalului și apăsați Configurați seiful. Înregistrați o cheie de deblocare și apăsați Creare spațiu de configurații. Salvați kitul de recuperare. Configurarea nu se încheie fără el. Adăugați o a doua cheie de deblocare, ca pierderea unui dispozitiv să nu vă blocheze accesul. Conectați CLI-ul: rdc vault enable Comanda afișează un link și un cod de asociere. Deschideți linkul într-un browser conectat la același cont, confirmați codul și deblocați. Detalii găsiți în Înregistrare și sincronizare.",
+    "body": "Cerințe: autentificare cu doi factori pe cont, un furnizor de chei de acces cu suport PRF (sau un telefon prin cod QR) și Chrome 133+, Edge 133+, Firefox 130+ sau Safari 17+. Deschideți Seif în setările portalului și apăsați Configurați seiful. Înregistrați o cheie de deblocare și apăsați Creare spațiu de configurații. Salvați kitul de recuperare. Configurarea nu se încheie fără el. Adăugați o cheie de aprobare separată pe alt dispozitiv, ca aprobările să funcționeze și dacă pierdeți un dispozitiv. Conectați CLI-ul: rdc vault enable Comanda afișează un link și un cod de asociere. Deschideți linkul într-un browser conectat la același cont, confirmați codul și deblocați. Detalii găsiți în Înregistrare și sincronizare.",
     "excerpt": "Cerințe: autentificare cu doi factori pe cont, un furnizor de chei de acces cu suport PRF (sau un telefon prin cod QR) și Chrome 133+, Edge 133+, Fire...",
     "category": "Documentation",
     "page": "/ro/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-53734",
     "content": "Rolurile cheilor de acces",
-    "body": "| Rol | Cheie de acces | Scop | |---|---|---| | Cheie de deblocare | O cheie de acces cu PRF: o cheie de securitate, un telefon, iCloud Keychain, Google Password Manager, 1Password | Deschide configurația | | Cheie de aprobare | Orice cheie de acces, inclusiv Bitwarden | Semnează aprobări; nu deschide niciodată configurația | În mod implicit, o cheie de acces care poate debloca face ambele lucruri. Un membru sau organizația poate cere o cheie de aprobare separată. Fiecare membru păstrează codul de recuperare și o a doua cheie de deblocare.",
+    "body": "| Rol | Cheie de acces | Scop | |---|---|---| | Cheie de deblocare | O cheie de acces cu PRF: o cheie de securitate, un telefon, iCloud Keychain, Google Password Manager, 1Password | Deschide configurația | | Cheie de aprobare | Orice cheie de acces, inclusiv Bitwarden | Semnează aprobări; nu deschide niciodată configurația | În mod implicit, o cheie de acces care poate debloca face ambele lucruri. Un membru sau organizația poate cere o cheie de aprobare separată. Fiecare membru păstrează codul de recuperare. Se recomandă o cheie de aprobare separată pe alt dispozitiv.",
     "excerpt": "| Rol | Cheie de acces | Scop | |---|---|---| | Cheie de deblocare | O cheie de acces cu PRF: o cheie de securitate, un telefon, iCloud Keychain, Goog...",
     "category": "Documentation",
     "page": "/ro/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-53739",
     "content": "Ce se poate recupera",
-    "body": "Căi de deblocare și recuperare | Situație | Recuperare | |---|---| | Dispozitiv pierdut | Deblocați cu a doua cheie de deblocare, apoi adăugați alta în locul celei pierdute | | Chei de deblocare pierdute | Deblocați cu kitul de recuperare, apoi înregistrați o cheie de deblocare nouă | | Kit pierdut | Regenerați-l cu o cheie de deblocare funcțională; foaia tipărită veche nu mai funcționează | | Totul pierdut | Un proprietar sau un administrator adaugă din nou membrul | | Ultimul deținător de cheie pierde totul | Nu se mai poate recupera nimic, de aceea se cer o a doua cheie de deblocare și un al doilea deținător de cheie | | Membru eliminat | Cheile și tokenurile lui sunt șterse imediat | Serverul refuză ștergerea unei chei de deblocare, eliminarea sau plecarea unui membru dacă ar rămâne mai puțin de doi deținători de cheie și niciun cod de recuperare.",
-    "excerpt": "Căi de deblocare și recuperare | Situație | Recuperare | |---|---| | Dispozitiv pierdut | Deblocați cu a doua cheie de deblocare, apoi adăugați alta î...",
+    "body": "Căi de deblocare și recuperare | Situație | Recuperare | |---|---| | Cheie de deblocare pierdută, cheia de aprobare separată la îndemână | Deblocați cu kitul de recuperare, eliminați cheia pierdută cu cheia de aprobare, apoi adăugați o cheie de deblocare nouă | | Cheie de deblocare pierdută, fără cheie de aprobare | Deblocați cu kitul de recuperare și raportați cheia ca pierdută în pagina Sloturi de chei. Poate fi eliminată după 3 până la 7 zile, apoi adăugați o cheie de deblocare nouă | | Kit pierdut | Regenerați-l cu o cheie de deblocare funcțională; foaia tipărită veche nu mai funcționează | | Totul pierdut | Un proprietar sau un administrator adaugă din nou membrul | | Ultimul deținător de cheie pierde totul | Nu se mai poate recupera nimic, de aceea se cer kitul de recuperare și un al doilea deținător de cheie | | Membru eliminat | Cheile și tokenurile lui sunt șterse imediat | Serverul refuză ștergerea unei chei de deblocare, eliminarea sau plecarea unui membru dacă ar rămâne mai puțin de doi deținători de cheie și niciun cod de recuperare.",
+    "excerpt": "Căi de deblocare și recuperare | Situație | Recuperare | |---|---| | Cheie de deblocare pierdută, cheia de aprobare separată la îndemână | Deblocați c...",
     "category": "Documentation",
     "page": "/ro/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-53760",
     "content": "Aprobări și chei de acces",
-    "body": "Fiecare comandă periculoasă cere o confirmare cu o cheie de aprobare, iar organizația poate permite excepții limitate în timp. Rolurile și modurile sunt descrise în Modelul de securitate: aprobări, schimbarea cheii și recuperare. Fiecare membru păstrează codul de recuperare și o a doua cheie de deblocare.",
+    "body": "Fiecare comandă periculoasă cere o confirmare cu o cheie de aprobare, iar organizația poate permite excepții limitate în timp. Rolurile și modurile sunt descrise în Modelul de securitate: aprobări, schimbarea cheii și recuperare. Fiecare membru păstrează codul de recuperare. Se recomandă o cheie de aprobare separată pe alt dispozitiv.",
     "excerpt": "Fiecare comandă periculoasă cere o confirmare cu o cheie de aprobare, iar organizația poate permite excepții limitate în timp. Rolurile și modurile su...",
     "category": "Documentation",
     "page": "/ro/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-53764",
     "content": "Ce se poate recupera",
-    "body": "Un dispozitiv pierdut sau cheile de deblocare pierdute se recuperează cu a doua cheie de deblocare sau cu kitul de recuperare. Un membru care pierde totul este adăugat din nou de un proprietar sau de un administrator. Dacă ultimul deținător de cheie pierde totul, nu se mai poate recupera nimic. Consultați recuperarea.",
-    "excerpt": "Un dispozitiv pierdut sau cheile de deblocare pierdute se recuperează cu a doua cheie de deblocare sau cu kitul de recuperare. Un membru care pierde t...",
+    "body": "Un dispozitiv pierdut sau o cheie de deblocare pierdută se recuperează cu kitul de recuperare. Un membru care pierde totul este adăugat din nou de un proprietar sau de un administrator. Dacă ultimul deținător de cheie pierde totul, nu se mai poate recupera nimic. Consultați recuperarea.",
+    "excerpt": "Un dispozitiv pierdut sau o cheie de deblocare pierdută se recuperează cu kitul de recuperare. Un membru care pierde totul este adăugat din nou de un...",
     "category": "Documentation",
     "page": "/ro/docs/security-model",
     "fragment": "what-is-recoverable",

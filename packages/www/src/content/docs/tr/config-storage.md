@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ Kilit açma cihaz başınadır. Bir kilit açmadan sonra günlük CLI çalışma
 1. Portal ayarlarında **Kasa** sayfasını açın ve **Kasayı kur** düğmesine tıklayın.
 2. Bir kilit açma anahtarı kaydedin ve **Yapılandırma deposu oluştur** öğesine tıklayın.
 3. **Kurtarma kitini** kaydedin. Kurulum onsuz tamamlanmaz.
-4. İkinci bir kilit açma anahtarı ekleyin; böylece bir cihazın kaybı kilitlenme olmaz.
+4. Başka bir cihaza ayrı bir onay anahtarı ekleyin; böylece bir cihaz kaybolsa da onaylar çalışmaya devam eder.
 5. CLI'ı bağlayın:
 
 ```bash

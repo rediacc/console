@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ Requisitos previos: verificación en dos pasos en la cuenta, un proveedor de pas
 1. Abre **Bóveda** en los ajustes del portal y haz clic en **Configurar la bóveda**.
 2. Registra una clave de desbloqueo y haz clic en **Crear almacén de configuración**.
 3. Guarda el **kit de recuperación**. La configuración no se completa sin él.
-4. Añade una segunda clave de desbloqueo, para que perder un dispositivo no suponga un bloqueo.
+4. Añade una clave de aprobación aparte en otro dispositivo, para que las aprobaciones sigan funcionando si se pierde un dispositivo.
 5. Conecta la CLI:
 
 ```bash

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: sv
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Konfigurationslagring
@@ -30,7 +30,7 @@ Förutsättningar: tvåfaktorsautentisering på kontot, en leverantör av passke
 1. Öppna **Valv** i portalens inställningar och klicka på **Ställ in valvet**.
 2. Registrera en upplåsningsnyckel och klicka på **Skapa konfigurationslager**.
 3. Spara **återställningskitet**. Konfigureringen blir inte klar utan det.
-4. Lägg till en andra upplåsningsnyckel, så att du inte blir utelåst om du förlorar en enhet.
+4. Lägg till en separat godkännandenyckel på en annan enhet, så att godkännanden fortfarande fungerar om en enhet går förlorad.
 5. Anslut CLI:t:
 
 ```bash

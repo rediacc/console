@@ -6364,7 +6364,7 @@
   {
     "id": "search-31326",
     "content": "Beállítás",
-    "body": "Előfeltételek: kétlépcsős hitelesítés a fiókon, PRF-támogatású passkey-szolgáltató (vagy telefon QR-kóddal), valamint Chrome 133+, Edge 133+, Firefox 130+ vagy Safari 17+. Nyissa meg a portál beállításai között a Széf oldalt, és kattintson a Széf beállítása gombra. Regisztráljon egy feloldókulcsot, és kattintson a Konfigurációtár létrehozása gombra. Mentse el a helyreállítási készletet. A beállítás nélküle nem fejeződik be. Adjon hozzá egy második feloldókulcsot, hogy egy eszköz elvesztése ne zárja ki Önt. Csatlakoztassa a CLI-t: rdc vault enable A parancs egy linket és egy párosítókódot ír ki. Nyissa meg a linket egy ugyanazon fiókba bejelentkezett böngészőben, erősítse meg a kódot, és oldja fel a tárat. A részletek a Regisztrálás és szinkronizálás oldalon találhatók.",
+    "body": "Előfeltételek: kétlépcsős hitelesítés a fiókon, PRF-támogatású passkey-szolgáltató (vagy telefon QR-kóddal), valamint Chrome 133+, Edge 133+, Firefox 130+ vagy Safari 17+. Nyissa meg a portál beállításai között a Széf oldalt, és kattintson a Széf beállítása gombra. Regisztráljon egy feloldókulcsot, és kattintson a Konfigurációtár létrehozása gombra. Mentse el a helyreállítási készletet. A beállítás nélküle nem fejeződik be. Adjon hozzá egy külön jóváhagyó kulcsot egy másik eszközön, hogy a jóváhagyások akkor is működjenek, ha az egyik eszköz elvész. Csatlakoztassa a CLI-t: rdc vault enable A parancs egy linket és egy párosítókódot ír ki. Nyissa meg a linket egy ugyanazon fiókba bejelentkezett böngészőben, erősítse meg a kódot, és oldja fel a tárat. A részletek a Regisztrálás és szinkronizálás oldalon találhatók.",
     "excerpt": "Előfeltételek: kétlépcsős hitelesítés a fiókon, PRF-támogatású passkey-szolgáltató (vagy telefon QR-kóddal), valamint Chrome 133+, Edge 133+, Firefox...",
     "category": "Documentation",
     "page": "/hu/docs/config-storage",
@@ -16769,7 +16769,7 @@
   {
     "id": "search-32254",
     "content": "Passkey-szerepek",
-    "body": "| Szerep | Passkey | Cél | |---|---|---| | Feloldókulcs | PRF-képes passkey: biztonsági kulcs, telefon, iCloud-kulcskarika, Google Jelszókezelő, 1Password | Megnyitja a konfigurációt | | Jóváhagyó kulcs | Bármilyen passkey, a Bitwarden is | Jóváhagyásokat ír alá; sosem nyitja meg a konfigurációt | Alapértelmezés szerint egy passkey mindkettőt ellátja, ha képes feloldani. Egy tag vagy a szervezet megkövetelhet külön jóváhagyó kulcsot. Minden tag megtartja a helyreállítási kódot és egy második feloldókulcsot.",
+    "body": "| Szerep | Passkey | Cél | |---|---|---| | Feloldókulcs | PRF-képes passkey: biztonsági kulcs, telefon, iCloud-kulcskarika, Google Jelszókezelő, 1Password | Megnyitja a konfigurációt | | Jóváhagyó kulcs | Bármilyen passkey, a Bitwarden is | Jóváhagyásokat ír alá; sosem nyitja meg a konfigurációt | Alapértelmezés szerint egy passkey mindkettőt ellátja, ha képes feloldani. Egy tag vagy a szervezet megkövetelhet külön jóváhagyó kulcsot. Minden tag megtartja a helyreállítási kódot. Ajánlott egy külön jóváhagyó kulcs egy másik eszközön.",
     "excerpt": "| Szerep | Passkey | Cél | |---|---|---| | Feloldókulcs | PRF-képes passkey: biztonsági kulcs, telefon, iCloud-kulcskarika, Google Jelszókezelő, 1Pass...",
     "category": "Documentation",
     "page": "/hu/docs/security-model-approvals",
@@ -16829,8 +16829,8 @@
   {
     "id": "search-32259",
     "content": "Mi állítható helyre",
-    "body": "Feloldási és helyreállítási útvonalak | Helyzet | Helyreállítás | |---|---| | Elveszett eszköz | Oldja fel a konfigurációt a második feloldókulccsal, majd adjon hozzá pótkulcsot | | Elveszett feloldókulcsok | Oldja fel a konfigurációt a helyreállítási készlettel, majd regisztráljon új feloldókulcsot | | Elveszett készlet | Hozza létre újra egy működő feloldókulccsal; a régi kinyomtatott példány ezután nem működik | | Minden elveszett | Egy tulajdonos vagy adminisztrátor újra felveszi a tagot | | Az utolsó kulcsbirtokos mindent elveszít | Nem állítható helyre, ezért kér a rendszer második feloldókulcsot és második kulcsbirtokost | | Eltávolított tag | A kulcsai és tokenjei azonnal megszűnnek | A kiszolgáló elutasítja azt a feloldókulcs-törlést, tageltávolítást vagy kilépést, amely után kettőnél kevesebb kulcsbirtokos maradna, és helyreállítási kód sem lenne.",
-    "excerpt": "Feloldási és helyreállítási útvonalak | Helyzet | Helyreállítás | |---|---| | Elveszett eszköz | Oldja fel a konfigurációt a második feloldókulccsal,...",
+    "body": "Feloldási és helyreállítási útvonalak | Helyzet | Helyreállítás | |---|---| | Elveszett feloldókulcs, a külön jóváhagyó kulcs kéznél van | Oldja fel a konfigurációt a helyreállítási készlettel, távolítsa el az elveszett kulcsot a jóváhagyó kulccsal, majd adjon hozzá új feloldókulcsot | | Elveszett feloldókulcs, nincs jóváhagyó kulcs | Oldja fel a konfigurációt a helyreállítási készlettel, és a Kulcshelyek oldalon jelentse a kulcsot elveszettként. 3–7 nap múlva távolítható el, utána adjon hozzá új feloldókulcsot | | Elveszett készlet | Hozza létre újra egy működő feloldókulccsal; a régi kinyomtatott példány ezután nem működik | | Minden elveszett | Egy tulajdonos vagy adminisztrátor újra felveszi a tagot | | Az utolsó kulcsbirtokos mindent elveszít | Nem állítható helyre, ezért kér a rendszer helyreállítási készletet és második kulcsbirtokost | | Eltávolított tag | A kulcsai és tokenjei azonnal megszűnnek | A kiszolgáló elutasítja azt a feloldókulcs-törlést, tageltávolítást vagy kilépést, amely után kettőnél kevesebb kulcsbirtokos maradna, és helyreállítási kód sem lenne.",
+    "excerpt": "Feloldási és helyreállítási útvonalak | Helyzet | Helyreállítás | |---|---| | Elveszett feloldókulcs, a külön jóváhagyó kulcs kéznél van | Oldja fel a...",
     "category": "Documentation",
     "page": "/hu/docs/security-model-approvals",
     "fragment": "what-is-recoverable",
@@ -17063,7 +17063,7 @@
   {
     "id": "search-32280",
     "content": "Jóváhagyások és passkey-k",
-    "body": "Minden veszélyes parancshoz egy érintés kell a jóváhagyó kulcson, a szervezet pedig időkorlátos kivételeket engedélyezhet. A szerepek és módok a Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás oldalon olvashatók. Minden tag megtartja a helyreállítási kódot és egy második feloldókulcsot.",
+    "body": "Minden veszélyes parancshoz egy érintés kell a jóváhagyó kulcson, a szervezet pedig időkorlátos kivételeket engedélyezhet. A szerepek és módok a Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás oldalon olvashatók. Minden tag megtartja a helyreállítási kódot. Ajánlott egy külön jóváhagyó kulcs egy másik eszközön.",
     "excerpt": "Minden veszélyes parancshoz egy érintés kell a jóváhagyó kulcson, a szervezet pedig időkorlátos kivételeket engedélyezhet. A szerepek és módok a Bizto...",
     "category": "Documentation",
     "page": "/hu/docs/security-model",
@@ -17111,8 +17111,8 @@
   {
     "id": "search-32284",
     "content": "Mi állítható helyre",
-    "body": "Az elveszett eszköz vagy feloldókulcsok a második feloldókulccsal vagy a helyreállítási készlettel helyreállíthatók. Aki mindent elveszít, azt egy tulajdonos vagy adminisztrátor újra felveszi. Ha az utolsó kulcsbirtokos veszít el mindent, semmi sem állítható helyre. Lásd: helyreállítás.",
-    "excerpt": "Az elveszett eszköz vagy feloldókulcsok a második feloldókulccsal vagy a helyreállítási készlettel helyreállíthatók. Aki mindent elveszít, azt egy tul...",
+    "body": "Az elveszett eszköz vagy feloldókulcs a helyreállítási készlettel helyreállítható. Aki mindent elveszít, azt egy tulajdonos vagy adminisztrátor újra felveszi. Ha az utolsó kulcsbirtokos veszít el mindent, semmi sem állítható helyre. Lásd: helyreállítás.",
+    "excerpt": "Az elveszett eszköz vagy feloldókulcs a helyreállítási készlettel helyreállítható. Aki mindent elveszít, azt egy tulajdonos vagy adminisztrátor újra f...",
     "category": "Documentation",
     "page": "/hu/docs/security-model",
     "fragment": "what-is-recoverable",

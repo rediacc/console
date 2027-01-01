@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: lv
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Konfigurāciju krātuve
@@ -30,7 +30,7 @@ Priekšnosacījumi: kontā ieslēgta divu faktoru autentifikācija, piekļuves a
 1. Portāla iestatījumos atveriet **Seifs** un noklikšķiniet uz **Iestatīt seifu**.
 2. Reģistrējiet atbloķēšanas atslēgu un noklikšķiniet uz **Izveidot krātuvi**.
 3. Saglabājiet **atkopšanas komplektu**. Bez tā iestatīšanu nevar pabeigt.
-4. Pievienojiet otru atbloķēšanas atslēgu, lai vienas ierīces zaudēšana neliegtu piekļuvi.
+4. Citā ierīcē pievienojiet atsevišķu apstiprināšanas atslēgu, lai apstiprinājumi darbotos arī tad, ja viena ierīce ir pazaudēta.
 5. Savienojiet CLI:
 
 ```bash

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "7da3b5461cfb5ed4"
+sourceHash: "5d78d032166fbd28"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -23,7 +23,7 @@ See leht katab pääsuvõtmeid, mis avavad ja kinnitavad, ohtlike käskude kinni
 | Avamisvõti | Pääsuvõti koos PRF-iga: turvavõti, telefon, iCloud Keychain, Google Password Manager, 1Password | Avab konfiguratsiooni |
 | Kinnitusvõti | Mis tahes pääsuvõti, Bitwarden kaasa arvatud | Allkirjastab kinnitusi; ei ava kunagi konfiguratsiooni |
 
-Üks pääsuvõti teeb vaikimisi mõlemat, kui see saab avada. Liige või organisatsioon võib nõuda eraldi kinnitusvõtit. Iga liige hoiab taastekoodi ja teist avamisvõtit.
+Üks pääsuvõti teeb vaikimisi mõlemat, kui see saab avada. Liige või organisatsioon võib nõuda eraldi kinnitusvõtit. Iga liige hoiab taastekoodi. Soovitatav on eraldi kinnitusvõti teises seadmes.
 
 ## Kinnitused
 
@@ -86,11 +86,11 @@ Kahte koodi võrreldakse telefonis või silmast silma: administraator sisestab i
 
 | Olukord | Taaste |
 |---|---|
-| Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus |
-| Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus avamisvõti |
+| Avamisvõti kadunud, eraldi kinnitusvõti käepärast | Ava taastekomplektiga, eemalda kadunud võti kinnitusvõtmega ja lisa seejärel uus avamisvõti |
+| Avamisvõti kadunud, kinnitusvõtit pole | Ava taastekomplektiga ja teata võti lehel **Võtmepesad** kadunuks. Selle saab eemaldada 3 kuni 7 päeva pärast, seejärel lisa uus avamisvõti |
 | Kaotatud komplekt | Loo see uuesti töötavast avamisvõtmest; vana väljaprint lakkab töötamast |
 | Kõik kaotatud | Omanik või administraator lisab liikme uuesti |
-| Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse teist avamisvõtit ja teist võtmehoidjat |
+| Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse taastekomplekti ja teist võtmehoidjat |
 | Liige eemaldatud | Tema võtmed ja tokenid kaovad kohe |
 
 Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahkumisest, mis jätaks alles vähem kui kaks võtmehoidjat ja taastekoodi pole.

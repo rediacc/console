@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: sk
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Úložisko konfigurácií
@@ -30,7 +30,7 @@ Predpoklady: dvojfaktorové overenie v účte, poskytovateľ prístupových kľ�
 1. V nastaveniach portálu otvorte **Trezor** a kliknite na **Nastaviť trezor**.
 2. Zaregistrujte odomykací kľúč a kliknite na **Vytvoriť úložisko konfigurácií**.
 3. Uložte si **súpravu na obnovenie**. Bez nej sa nastavenie nedokončí.
-4. Pridajte druhý odomykací kľúč, aby vás strata jedného zariadenia nezablokovala.
+4. Na inom zariadení pridajte samostatný schvaľovací kľúč, aby schvaľovanie fungovalo aj po strate jedného zariadenia.
 5. Pripojte CLI:
 
 ```bash

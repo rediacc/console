@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: hu
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Biztonsági modell
@@ -46,7 +46,7 @@ A kiszolgáló továbbra is látja a metaadatokat (konfigurációazonosítók, c
 
 ## Jóváhagyások és passkey-k
 
-Minden veszélyes parancshoz egy érintés kell a jóváhagyó kulcson, a szervezet pedig időkorlátos kivételeket engedélyezhet. A szerepek és módok a [Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás](/hu/docs/security-model-approvals) oldalon olvashatók. Minden tag megtartja a helyreállítási kódot és egy második feloldókulcsot.
+Minden veszélyes parancshoz egy érintés kell a jóváhagyó kulcson, a szervezet pedig időkorlátos kivételeket engedélyezhet. A szerepek és módok a [Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás](/hu/docs/security-model-approvals) oldalon olvashatók. Minden tag megtartja a helyreállítási kódot. Ajánlott egy külön jóváhagyó kulcs egy másik eszközön.
 
 ## Irányelv
 
@@ -62,7 +62,7 @@ A szervezeti kulcs cseréje minden konfigurációt új kulccsal titkosít, az el
 
 ## Mi állítható helyre
 
-Az elveszett eszköz vagy feloldókulcsok a második feloldókulccsal vagy a helyreállítási készlettel helyreállíthatók. Aki mindent elveszít, azt egy tulajdonos vagy adminisztrátor újra felveszi. Ha az utolsó kulcsbirtokos veszít el mindent, semmi sem állítható helyre. Lásd: [helyreállítás](/hu/docs/security-model-approvals#what-is-recoverable).
+Az elveszett eszköz vagy feloldókulcs a helyreállítási készlettel helyreállítható. Aki mindent elveszít, azt egy tulajdonos vagy adminisztrátor újra felveszi. Ha az utolsó kulcsbirtokos veszít el mindent, semmi sem állítható helyre. Lásd: [helyreállítás](/hu/docs/security-model-approvals#what-is-recoverable).
 
 ## Kapcsolódó oldalak
 

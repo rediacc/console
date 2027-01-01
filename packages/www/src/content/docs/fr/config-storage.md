@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -31,7 +31,7 @@ Prérequis : authentification à deux facteurs sur le compte, un fournisseur de 
 1. Ouvrez **Coffre-fort** dans les paramètres du portail et cliquez sur **Configurer le coffre-fort**.
 2. Enregistrez une clé de déverrouillage et cliquez sur **Créer le magasin de configuration**.
 3. Enregistrez le **kit de récupération**. La mise en place ne se termine pas sans lui.
-4. Ajoutez une seconde clé de déverrouillage, pour que la perte d'un appareil ne bloque pas l'accès.
+4. Ajoutez une clé d'approbation distincte sur un autre appareil, pour que les approbations fonctionnent encore si un appareil est perdu.
 5. Connectez la CLI :
 
 ```bash

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: lt
-sourceHash: "202e6d7d5c694fd0"
+sourceHash: "3b5fc7f8d9da3501"
 ---
 
 # Saugumo modelis
@@ -46,7 +46,7 @@ Serveris vis tiek mato metaduomenis (konfigūracijų ID, komandas, versijas, lai
 
 ## Patvirtinimai ir prieigos raktai
 
-Kiekvienai pavojingai komandai reikia vieno tvirtinimo rakto palietimo, o organizacija gali leisti laikinas išimtis. Vaidmenys ir režimai aprašyti puslapyje [Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas](/lt/docs/security-model-approvals). Kiekvienas narys saugo atkūrimo kodą ir antrą atrakinimo raktą.
+Kiekvienai pavojingai komandai reikia vieno tvirtinimo rakto palietimo, o organizacija gali leisti laikinas išimtis. Vaidmenys ir režimai aprašyti puslapyje [Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas](/lt/docs/security-model-approvals). Kiekvienas narys saugo atkūrimo kodą. Rekomenduojama turėti atskirą tvirtinimo raktą kitame įrenginyje.
 
 ## Politika
 
@@ -62,7 +62,7 @@ Keičiant organizacijos raktą pakeičiamas kiekvienos konfigūracijos raktas, o
 
 ## Ką galima atkurti
 
-Praradus įrenginį ar atrakinimo raktus, atkurti galima antru atrakinimo raktu arba atkūrimo rinkiniu. Viską praradusį narį iš naujo prideda savininkas ar administratorius. Jei viską praranda paskutinis rakto turėtojas, atkurti nieko neįmanoma. Žr. [atkūrimas](/lt/docs/security-model-approvals#what-is-recoverable).
+Praradus įrenginį ar atrakinimo raktą, atkurti galima atkūrimo rinkiniu. Viską praradusį narį iš naujo prideda savininkas ar administratorius. Jei viską praranda paskutinis rakto turėtojas, atkurti nieko neįmanoma. Žr. [atkūrimas](/lt/docs/security-model-approvals#what-is-recoverable).
 
 ## Susiję puslapiai
 

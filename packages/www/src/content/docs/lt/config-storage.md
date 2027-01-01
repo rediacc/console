@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: lt
-sourceHash: "bd560b202c99658a"
+sourceHash: "3e4b39aca00657ee"
 ---
 
 # Konfigūracijų duomenų saugykla
@@ -30,7 +30,7 @@ Ko reikia: įjungto paskyros dviejų veiksnių autentifikavimo, prieigos raktų 
 1. Portalo nustatymuose atverkite **Seifas** ir spustelėkite **Nustatyti seifą**.
 2. Užregistruokite atrakinimo raktą ir spustelėkite **Sukurti duomenų saugyklą**.
 3. Išsaugokite **atkūrimo rinkinį**. Be to sąranka neužbaigiama.
-4. Pridėkite antrą atrakinimo raktą, kad praradus vieną įrenginį prieiga nedingtų.
+4. Kitame įrenginyje pridėkite atskirą tvirtinimo raktą, kad patvirtinimai veiktų ir praradus vieną įrenginį.
 5. Prijunkite CLI:
 
 ```bash
