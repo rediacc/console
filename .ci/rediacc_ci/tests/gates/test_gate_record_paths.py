@@ -91,13 +91,13 @@ def test_a_real_reader_dropped_from_the_policy_is_reported(tmp_path):
 def test_a_real_listed_width_dropped_is_reported(tmp_path):
     doc = json.loads(WIDTHS.read_text(encoding="utf-8"))
     before = len(doc["widths"])
-    doc["widths"] = [w for w in doc["widths"] if w["file"] != ".ci/rediacc_ci/security/audit.py"]
+    doc["widths"] = [w for w in doc["widths"] if w["file"] != ".ci/rediacc_ci/deploy/r2_promote.py"]
     assert len(doc["widths"]) == before - 1, "the control's subject is no longer a listed width"
     copy = tmp_path / "fixed-widths.json"
     copy.write_text(json.dumps(doc), encoding="utf-8")
     result = _gate("--widths-only", "--widths", str(copy))
     assert result.rc == 1, harness.render_output(result)
-    assert "UNLISTED WIDTH .ci/rediacc_ci/security/audit.py:" in result.err, result.err
+    assert "UNLISTED WIDTH .ci/rediacc_ci/deploy/r2_promote.py:" in result.err, result.err
 
 
 GLOB_CORPUS = [

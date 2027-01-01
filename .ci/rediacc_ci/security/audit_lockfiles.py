@@ -12,8 +12,9 @@ TWO WAYS A CHECK OF A LOCKFILE CAN BE EMPTY, both measured on npm 12.2.3 and bot
 from __future__ import annotations
 
 import json
-import subprocess
 from typing import TYPE_CHECKING
+
+from rediacc_ci.dev import git_bounded
 
 if TYPE_CHECKING:
     import pathlib
@@ -35,9 +36,7 @@ class LockfileError(Exception):
 
 def _git(root: pathlib.Path, *args: str) -> list[str]:
     try:
-        proc = subprocess.run(
-            ["git", "-C", str(root), *args], check=False, capture_output=True, text=True
-        )
+        proc = git_bounded.run(["git", "-C", str(root), *args], capture_output=True, text=True)
     except OSError as exc:
         raise LockfileError("git could not be started: %s" % exc) from exc
     if proc.returncode != 0:
