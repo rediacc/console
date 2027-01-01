@@ -79,6 +79,9 @@ export const FIRST_LOGIN_ERROR_CODES: ReadonlySet<string> = new Set(
  */
 export const PASSKEY_REQUIRED_CODE = 'PASSKEY_REQUIRED';
 
+/** An approval that let nothing in. It is not PASSKEY_REQUIRED, so that nobody is asked again by itself. */
+export const PASS_REFUSED_CODE = 'PASS_REFUSED';
+
 /** The exit codes a caller may retry as is: the network, a rate limit, the API. */
 const RETRYABLE_EXIT_CODES: ReadonlySet<number> = new Set([
   EXIT_CODES.NETWORK_ERROR,
@@ -130,6 +133,7 @@ export function errorToExitCode(code: string): number {
     [ERROR_CODES.BUSY]: EXIT_CODES.BUSY,
     [ERROR_CODES.DETACHED]: EXIT_CODES.DETACHED,
     [PASSKEY_REQUIRED_CODE]: EXIT_CODES.PERMISSION_DENIED,
+    [PASS_REFUSED_CODE]: EXIT_CODES.PERMISSION_DENIED,
     ...FIRST_LOGIN_EXIT_CODES,
   };
   return map[code] ?? EXIT_CODES.GENERAL_ERROR;

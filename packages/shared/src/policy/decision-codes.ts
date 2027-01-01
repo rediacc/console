@@ -14,6 +14,8 @@ export const DECISION_CODES = [
   'POLICY_DENIED',
   /** The policy refuses a change to a grand (root) repo; `allowGrandRepos` does not admit it. */
   'GRAND_REPO_DENIED',
+  /** The same change, which the passkey of this person for exactly this run would let in. */
+  'PASSKEY_REQUIRED',
   /** The policy refuses a cluster or datastore lifecycle operation; `allowClusterOps` is not set. */
   'CLUSTER_OPS_DENIED',
   /** An agent acts where the policy permits it, but no human-set session opt-in covers the target. */

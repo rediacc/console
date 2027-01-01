@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'f0b252a5a7f58dd0';
+export const CLI_CONTRACT_VERSION = '154248a959ffb4ed';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "f0b252a5a7f58dd0",
+  "version": "154248a959ffb4ed",
   "languages": [
     "en"
   ],
@@ -8443,6 +8443,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "size",
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "commands.datastore.resize.sizeOption",
           "label": "New size (for example 200G)"
         },
@@ -8465,7 +8466,8 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "options.datastoreRef",
-          "label": "Datastore ref: name, or name:tag for a fork (for example ds-data or ds-data:exp)"
+          "label": "Datastore ref: name, or name:tag for a fork (for example ds-data or ds-data:exp)",
+          "display": "readable"
         }
       ],
       "hasSubcommands": false,
@@ -11954,6 +11956,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "integer",
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "options.graceDays",
           "label": "Grace period in days for recently archived repos (default: 7)"
         },
@@ -16247,6 +16250,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "size",
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "commands.repo.create.sizeOption",
           "label": "Repository size (e.g., 10G, 100G, 1T)"
         },
@@ -16291,7 +16295,8 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "options.name",
-          "label": "Resource name"
+          "label": "Resource name",
+          "display": "readable"
         }
       ],
       "hasSubcommands": false,
@@ -17392,6 +17397,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "size",
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "commands.repo.resize.sizeOption",
           "label": "New repository size (e.g., 10G, 100G, 1T)"
         },
@@ -19214,6 +19220,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "size",
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.maxQuotaOption",
           "label": "Auto-grow ceiling (e.g. 200G); required for auto-grow"
         },
@@ -19226,6 +19233,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "percent",
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.growThresholdOption",
           "label": "Filesystem used % that triggers a grow (default 85)"
         },
@@ -19237,6 +19245,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.growStepOption",
           "label": "Growth per step: absolute (10G) or percent of quota (20%)"
         },
@@ -19248,6 +19257,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.growWhenFreeBytesOption",
           "label": "Grow when free space falls below this size (e.g. 1G); 0 means one grow step"
         },
@@ -19275,6 +19285,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "integer",
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.trimIntervalOption",
           "label": "Minimum hours between automatic trims (default 24)"
         },
@@ -19286,6 +19297,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.memoryMaxOption",
           "label": "Memory cap of the repository (e.g. 10G, or max to remove); at the cap one of its containers is OOM-killed, nothing outside it"
         },
@@ -19297,6 +19309,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.memoryHighOption",
           "label": "Memory throttle point of the repository (e.g. 8G, or max to remove)"
         },
@@ -19308,6 +19321,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.cpuMaxOption",
           "label": "CPU cap of the repository in cores (4, 2.5) or N%, or max to remove"
         },
@@ -19319,6 +19333,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.ioMaxOption",
           "label": "I/O cap of the repository's device: rbps=,wbps=,riops=,wiops= (any subset, e.g. rbps=200M,wbps=100M; KEY=max removes one), or max"
         },
@@ -19330,6 +19345,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.pidsMaxOption",
           "label": "Process cap of the repository (pids.max), or max to remove"
         },
@@ -19341,6 +19357,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "commands.repo.policy.set.ramVolumeOption",
           "label": "Size of the repository's RAM volume at <mount>/.ram (e.g. 8G, or max to remove); the memory cap must stay 1G above it"
         },
@@ -20900,6 +20917,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "size",
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "commands.repo.resize.sizeOption",
           "label": "New repository size (e.g., 10G, 100G, 1T)"
         },
@@ -26001,6 +26019,10 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "PASSWORD_REFUSED",
+      "origin": "user"
+    },
+    {
+      "code": "PASS_REFUSED",
       "origin": "user"
     },
     {

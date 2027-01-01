@@ -160,6 +160,7 @@ function decisionMessage(
     case 'POLICY_DENIED':
       return t('errors.agent.policyDenied', { command: command.pathKey });
     case 'GRAND_REPO_DENIED':
+    case 'PASSKEY_REQUIRED':
       return t('errors.agent.grandRepoDenied', { command: command.pathKey, name });
     case 'CLUSTER_OPS_DENIED':
       return t('errors.agent.clusterOpsDenied', { command: command.pathKey });

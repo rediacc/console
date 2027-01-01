@@ -328,7 +328,8 @@ export function resolveOptionSensitive(pathKey: string, long: string): boolean {
 
 /**
  * Slots an approval shows in plain (ContractOption.display, ContractPositional.display): the approver of a
- * first login reads the machine, address, port, user and fingerprint the tap is for.
+ * first login reads the machine, address, port, user and fingerprint the tap is for, and the approver of a resize, a
+ * cleanup or a limit reads the number. Only a number or a name belongs here: the account server can read it too.
  */
 const READABLE_SLOTS: ReadonlySet<string> = new Set([
   'machine add <name>',
@@ -338,6 +339,24 @@ const READABLE_SLOTS: ReadonlySet<string> = new Set([
   'machine add --host-key',
   'backup store key set <store>',
   'backup store key remove <store>',
+  'repo resize --size',
+  'repo expand --size',
+  'repo create <name>',
+  'repo create --size',
+  'datastore resize <datastore>',
+  'datastore resize --size',
+  'machine prune --grace-days',
+  'repo policy set --max-quota',
+  'repo policy set --grow-threshold',
+  'repo policy set --grow-step',
+  'repo policy set --grow-when-free-bytes',
+  'repo policy set --trim-interval',
+  'repo policy set --memory-max',
+  'repo policy set --memory-high',
+  'repo policy set --cpu-max',
+  'repo policy set --io-max',
+  'repo policy set --pids-max',
+  'repo policy set --ram-volume',
 ]);
 
 /** Whether an approval shows the value of a slot in plain; `slot` is `--<long>` or `<name>`. */

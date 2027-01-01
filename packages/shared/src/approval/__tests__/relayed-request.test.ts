@@ -9,6 +9,7 @@ import { approvalChallenge, newApprovalNonce } from '../../config-crypto/exec-ap
 import { toBase64Url } from '../../config-crypto/exec-channel.js';
 import {
   checkRelayedReceipt,
+  questionDigest,
   RaiseRelayedRequestSchema,
   relayedNotShowable,
   relayedRunDigest,
@@ -114,13 +115,28 @@ describe('what the page of a relayed request can show', () => {
       positionals: { ref: 'mail@web-1', cmd: 'rm -rf /data' },
     });
     expect(found).toEqual({ reason: 'hidden-value', slots: ['cmd'] });
-    expect(
-      await judge({
-        pathKey: 'machine prune',
-        params: { 'grace-days': '1' },
-        positionals: PRUNE.positionals,
-      })
-    ).toEqual({ reason: 'hidden-value', slots: ['grace-days'] });
+  });
+
+  it('takes a size, a number of days and a limit, and the command line shows them', async () => {
+    const shown: [DigestStep, string][] = [
+      [{ ...PRUNE, params: { 'grace-days': '1' } }, '--grace-days 1'],
+      [{ ...DELETE, pathKey: 'repo resize', params: { size: '20G' } }, '--size 20G'],
+      [{ ...DELETE, pathKey: 'repo policy set', params: { 'cpu-max': '200%' } }, '--cpu-max'],
+      [
+        {
+          pathKey: 'repo create',
+          params: { machine: 'web-1', size: '5G' },
+          positionals: { name: 'mail' },
+        },
+        'repo create mail',
+      ],
+    ];
+    for (const [step, words] of shown) {
+      expect(await judge(step)).toBeNull();
+      const line = summaryCommandLine(getCommand(step.pathKey), await wire(step));
+      expect(line).toContain(words);
+      expect(line).not.toContain('__redacted__');
+    }
   });
 
   it('refuses a value of an option that the contract does not know, even under the name of a secret', async () => {
@@ -130,6 +146,23 @@ describe('what the page of a relayed request can show', () => {
       positionals: DELETE.positionals,
     };
     expect(await judge(odd)).toEqual({ reason: 'hidden-value', slots: ['password'] });
+  });
+
+  it.each([
+    ['repo delete', { ref: '@web-1' }, {}, 'ref'],
+    ['repo delete', { ref: ':trial@web-1' }, {}, 'ref'],
+    ['machine restart-services', { name: 'web-1' }, { repo: '' }, 'repo'],
+  ])('refuses an app that is named by its id: %s %o %o', async (pathKey, rest, options, slot) => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const named = (app: string) => ({
+      pathKey,
+      params: Object.fromEntries(Object.entries(options).map(([key, v]) => [key, `${app}${v}`])),
+      positionals: slot === 'ref' ? { ref: `${app}${(rest as { ref: string }).ref}` } : { ...rest },
+    });
+    expect(await judge(named(id))).toEqual({ reason: 'app-by-id', slots: [slot] });
+    // Control: a name that only begins like one is a name.
+    expect(await judge(named('mail'))).toBeNull();
+    expect(await judge(named(`${id}-copy`))).toBeNull();
   });
 
   it('refuses an app whose machine is not named', async () => {
@@ -186,18 +219,60 @@ describe('the receipt of a relayed request', () => {
     // A receipt that only claims the digest of this run carries a signature over another challenge.
     const other = await relayedRunDigest('b'.repeat(64), RUN);
     expect(await refused({ digest: other }, { digest: other })).toBe('challenge-mismatch');
-    // The receipt of a plain request names neither the organization nor the run.
+    // The receipt of a plain request names neither the organization nor the run, and none names only one of them.
     expect(await refused({}, { orgId: undefined, runRequestId: undefined })).toBe('other-person');
-    expect(await refused({}, { runRequestId: undefined })).toBe('other-run');
+    expect(await refused({}, { runRequestId: undefined })).toBe('malformed');
+    expect(await refused({}, { orgId: undefined })).toBe('malformed');
   });
 
-  it('does not let in the same command that runs without a command service', async () => {
-    const { receipt } = await given();
-    const plain = { digest: 'a'.repeat(64), requesterId: 'device-1', now: 1_000 };
-    expect(await checkActionReceipt(receipt, plain)).toEqual({
-      ok: false,
-      reason: 'digest-mismatch',
+  it('is none for a run without a command service, although digest, device and challenge fit', async () => {
+    const { receipt, challenge } = await given();
+    const expected = { digest: receipt.digest, requesterId: 'device-1', now: 1_000 };
+    const { orgId: _org, runRequestId: _run, ...plain } = receipt;
+    expect(await checkActionReceipt(plain, expected)).toEqual({
+      ok: true,
+      approval: { challenge, nonce: receipt.nonce },
     });
+    expect(await checkActionReceipt(receipt, expected)).toEqual({ ok: false, reason: 'other-run' });
+    expect(await checkActionReceipt({ ...plain, orgId: 'org-1' }, expected)).toEqual({
+      ok: false,
+      reason: 'malformed',
+    });
+  });
+});
+
+describe('a run that answers a question of its command', () => {
+  const QUESTION = 'Delete mail on web-1?';
+  const WITH_YES = { ...DELETE, params: { yes: true } };
+
+  it('is asked for with the digest of the question, and says --yes', async () => {
+    const question = await questionDigest(QUESTION);
+    const taken = async (step: DigestStep, over: object) =>
+      RaiseRelayedRequestSchema.safeParse({ ...(await body(step)), ...over }).success;
+    expect(await taken(WITH_YES, { question })).toBe(true);
+    expect(await taken(WITH_YES, {})).toBe(true);
+    expect(await taken(DELETE, { question })).toBe(false);
+    expect(await taken(WITH_YES, { question: QUESTION })).toBe(false);
+  });
+
+  it('has a digest of its own for each question, and none where no question is answered', async () => {
+    const step = 'a'.repeat(64);
+    const digests = await Promise.all([
+      relayedRunDigest(step, RUN),
+      relayedRunDigest(step, RUN, await questionDigest(QUESTION)),
+      relayedRunDigest(step, RUN, await questionDigest('Delete mail on web-2?')),
+    ]);
+    expect(new Set(digests).size).toBe(3);
+    await expect(relayedRunDigest(step, RUN, QUESTION)).rejects.toThrow(TypeError);
+    await expect(relayedRunDigest(step, RUN, '')).rejects.toThrow(TypeError);
+  });
+
+  it('is refused for a command whose question comes too late or is never put', async () => {
+    const step = { pathKey: 'machine infra push', params: {}, positionals: { machine: 'web-1' } };
+    const parsed = RaiseRelayedRequestSchema.safeParse(await body(step));
+    expect(parsed.error?.issues.map(({ message }) => message)).toEqual([
+      'This command takes no approval for one sending',
+    ]);
   });
 });
 

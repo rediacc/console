@@ -51,7 +51,9 @@ describe('decision table', () => {
 
   it('exercises every verdict and every code', () => {
     expect(new Set(rows.map((r) => r.expect.verdict))).toEqual(new Set(DECISION_VERDICTS));
-    expect(new Set(rows.map((r) => r.expect.code))).toEqual(new Set(DECISION_CODES));
+    // PASSKEY_REQUIRED is the executor's word for a run that it opened (serve/policy.ts); the decision here knows no run.
+    const decided = DECISION_CODES.filter((code) => code !== 'PASSKEY_REQUIRED');
+    expect(new Set(rows.map((r) => r.expect.code))).toEqual(new Set(decided));
   });
 
   it.each(rows.map((r) => [r.id, r] as const))('%s', (_id, row) => {

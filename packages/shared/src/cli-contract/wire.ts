@@ -115,6 +115,14 @@ export const CommandRequestSchema = z.object({
    * (`confirmQuestion` on the result) and changes nothing.
    */
   confirmed: z.boolean().optional(),
+  /**
+   * The digest of the one question (shared approval `questionDigest`) that an approved run answers with yes. It counts only
+   * beside the pass that was approved for it; the command is refused at any other question.
+   */
+  confirmedQuestion: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
 });
 
 type CommandRequest = z.infer<typeof CommandRequestSchema>;

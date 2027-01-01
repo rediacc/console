@@ -379,6 +379,9 @@ export const ActionRequestViewSchema = z.object({
   relayed: z.literal(true).optional(),
   /** The name of the organization, on a relayed request. */
   organization: z.string().optional(),
+  /** On a relayed request the run that it is for, and the digest of the question that it answers: the page signs for both. */
+  runRequestId: RunRequestIdSchema.optional(),
+  question: StepDigestSchema.optional(),
   matchCode: z.string(),
   createdAt: z.string(),
   expiresAt: z.string(),
@@ -423,19 +426,23 @@ type ReceiptAssertion = z.infer<typeof ReceiptAssertionSchema>;
  * The single-use receipt an approved request redeems into (D2). `nonce` and the assertion's challenge make the
  * same `{challenge, nonce}` pair an in-tab tap seals, so `admitRun` and `verifySealedApproval` accept it as one.
  */
-export const ActionReceiptSchema = z.object({
-  requestId: z.string().min(1),
-  digest: StepDigestSchema,
-  userId: z.string().min(1),
-  requesterId: z.string().min(1),
-  /** The organization and the request id of the run: both on the receipt of a relayed request, neither on another. */
-  orgId: z.string().min(1).optional(),
-  runRequestId: RunRequestIdSchema.optional(),
-  nonce: z.string().min(1).regex(BASE64URL),
-  assertion: ReceiptAssertionSchema,
-  /** Epoch milliseconds. */
-  expiresAt: z.number().int().positive(),
-});
+export const ActionReceiptSchema = z
+  .object({
+    requestId: z.string().min(1),
+    digest: StepDigestSchema,
+    userId: z.string().min(1),
+    requesterId: z.string().min(1),
+    /** The organization and the request id of the run: both on the receipt of a relayed request, neither on another. */
+    orgId: z.string().min(1).optional(),
+    runRequestId: RunRequestIdSchema.optional(),
+    nonce: z.string().min(1).regex(BASE64URL),
+    assertion: ReceiptAssertionSchema,
+    /** Epoch milliseconds. */
+    expiresAt: z.number().int().positive(),
+  })
+  .refine((r) => (r.orgId === undefined) === (r.runRequestId === undefined), {
+    message: 'A receipt names both the organization and the run, or neither',
+  });
 type ActionReceipt = z.infer<typeof ActionReceiptSchema>;
 
 export type {
@@ -587,9 +594,11 @@ export function checkActionReceipt(
   receipt: unknown,
   expected: { digest: string; requesterId: string; now: number }
 ): Promise<ReceiptCheck> {
-  return checkReceipt(receipt, expected, (r) =>
-    r.requesterId === expected.requesterId ? null : 'other-requester'
-  );
+  return checkReceipt(receipt, expected, (r) => {
+    // One that names a run was given for that one sending through a command service, whatever digest it states.
+    if (r.runRequestId !== undefined) return 'other-run';
+    return r.requesterId === expected.requesterId ? null : 'other-requester';
+  });
 }
 
 export type ReceiptCheck =

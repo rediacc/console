@@ -67,6 +67,8 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   SECRET_TERMINAL: 'user',
   // A served run that a passkey for exactly this run would let in (utils/approved-run.ts): the person approves it.
   PASSKEY_REQUIRED: 'user',
+  // Its approval was not for this run, was used before, or could not be confirmed in time (services/serve/relayed-send.ts).
+  PASS_REFUSED: 'user',
   LICENSE_REQUIRED: 'user',
   // Refusals of the account server for new work, by the plan and by the number of machines (services/account/licensed-machines.ts).
   NEW_MACHINES_REACHED: 'user',
