@@ -158,7 +158,8 @@ info() {
       - ./data/web:/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      # The image has wget and no curl, and its web server listens on IPv4 alone, where "localhost" can lead to ::1.
+      test: ["CMD", "wget", "--tries=1", "--quiet", "--output-document=/dev/null", "http://127.0.0.1/health"]
       interval: 10s
       timeout: 5s
       retries: 6

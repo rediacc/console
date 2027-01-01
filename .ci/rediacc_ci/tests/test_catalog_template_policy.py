@@ -11,6 +11,8 @@ import pathlib
 import re
 import shlex
 
+import pytest
+
 from rediacc_ci import paths
 from rediacc_ci.well_known import DATASTORE_PATH, ETC_DIR
 
@@ -454,3 +456,40 @@ def test_the_helper_scan_catches_the_tunnel_shapes() -> None:
     ):
         assert helper_refusals(bad), bad
     assert not helper_refusals('  rm -f $f\n  # sudo rm x\n  cat > "$f"\n  echo pseudo\n')
+
+
+# ---------------------------------------------------------------------------- the health check of our own web image
+#
+# The image of the server (Dockerfile, stage web) has wget and no curl, and its nginx listens on IPv4 alone, while "localhost" leads to ::1 in it. A health check with either mistake never passes, and then `repo up` of an own server fails although the server answers.
+
+_WEB_HEALTH = (
+    "Dockerfile",
+    ".ci/docker/service/docker-compose.yml",
+    "packages/cli/templates/elite/docker-compose.yml",
+    # A submodule, which some jobs do not check out.
+    *(
+        name
+        for name in ("private/elite/docker-compose.yml",)
+        if (paths.repo_root() / name).is_file()
+    ),
+)
+
+
+def web_health_refusals(text: str) -> list[str]:
+    """The health checks of a file that ask /health of the web server with curl or under a name."""
+    # The other services of these files have a port of their own, and their images have curl.
+    asked = [x for x in text.splitlines() if re.search(r"https?://[^/:]+/health\b", x)]
+    return [x.strip() for x in asked if "curl" in x or "//127.0.0.1/" not in x]
+
+
+@pytest.mark.parametrize("name", _WEB_HEALTH)
+def test_the_web_server_is_asked_as_its_image_can_answer(name: str) -> None:
+    text = (paths.repo_root() / name).read_text(encoding="utf-8")
+    assert "//127.0.0.1/health" in text, "%s has no health check of the web server any more" % name
+    assert not web_health_refusals(text)
+
+
+def test_the_web_health_scan_catches_both_mistakes() -> None:
+    assert web_health_refusals('  test: ["CMD", "curl", "-f", "http://127.0.0.1/health"]\n')
+    assert web_health_refusals('  test: ["CMD", "wget", "-q", "http://localhost/health"]\n')
+    assert not web_health_refusals('  test: ["CMD", "wget", "-q", "http://127.0.0.1/health"]\n')

@@ -174,9 +174,9 @@ RUN chmod +x /docker-entrypoint.sh && mkdir -p /etc/nginx/certs
 EXPOSE 80 443
 # The Hono account server exposes /health at the root (see app.ts), and
 # nginx is configured to proxy / to the upstream account server.
-# wget --tries=1 prevents the healthcheck from hanging on cold-start nginx.
+# wget --tries=1 prevents the healthcheck from hanging on cold-start nginx, which listens on IPv4 alone, so not "localhost".
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD wget --tries=1 --quiet --output-document=/dev/null http://localhost/health || exit 1
+    CMD wget --tries=1 --quiet --output-document=/dev/null http://127.0.0.1/health || exit 1
 ENTRYPOINT ["/docker-entrypoint.sh"]
 
 # =============================================================================
