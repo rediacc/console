@@ -80,6 +80,21 @@ function carriedConversationKey(
   return fits ? fromBase64(grant.key) : undefined;
 }
 
+/**
+ * Whether the request carries a conversation key cut for another conversation or another owner than `scope`, which is
+ * what the account server named for the turn. The page chose an owner the account does not know, or still holds a
+ * conversation as its own that is somebody else's: nothing of such a turn could be saved. A request with no conversation
+ * key is no mismatch.
+ */
+export function carriesForeignConversationKey(
+  request: Request | undefined,
+  scope: { userId: string; conversationId: string }
+): boolean {
+  const grant = request ? sealedContextOf(request)?.keys?.conversation : undefined;
+  if (!grant) return false;
+  return grant.userId !== scope.userId || grant.conversationId !== scope.conversationId;
+}
+
 /** The CEK generation the request's conversation key was cut at, when it carries one. */
 export function conversationGenerationOf(request: Request | undefined): number | undefined {
   return request ? sealedContextOf(request)?.keys?.conversation?.cekGeneration : undefined;

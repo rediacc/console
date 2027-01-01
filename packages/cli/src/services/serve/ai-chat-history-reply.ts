@@ -86,13 +86,16 @@ type StepReplyExtras = ReplyExtras;
 /**
  * The transcript the recorder seals: each message with an assistant's runs, steps, failure and offers,
  * and the turn's new user message with its author when the account named one for this principal.
- * Earlier user messages were stored by the turns that sent them, with their own authors.
+ * Earlier user messages were stored by the turns that sent them, with their own authors. In a conversation
+ * of another owner they carry this author too: the store keeps what it already holds, so one that it takes now
+ * was written by nobody but this caller, and a message with no author reads as the reader's own.
  */
 export function transcriptOf(
   body: {
     conversationId: string;
     messages: readonly ChatRequestMessage[];
     author?: ChatRequest['author'];
+    conversationOwner?: ChatRequest['conversationOwner'];
   },
   principalUserId?: string
 ): StepTranscriptMessage[] {
@@ -101,9 +104,10 @@ export function transcriptOf(
       ? body.author
       : undefined;
   const last = body.messages.length - 1;
+  const isShared = body.conversationOwner !== undefined;
   return body.messages.map((m, index) =>
     m.role === 'user'
-      ? userTranscriptOf(m, index === last ? author : undefined)
+      ? userTranscriptOf(m, isShared || index === last ? author : undefined)
       : assistantTranscriptOf(body.conversationId, m)
   );
 }

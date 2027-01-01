@@ -168,6 +168,16 @@ describe('aiSealedRelayMiddleware', () => {
     expect(h.seen).toEqual([CHAT, CHAT]);
   });
 
+  it('takes who writes, and the rule about commands typed by hand, from the claims and never from the page', async () => {
+    const h = await harness();
+    const said = { caller: { role: 'member' }, keepsOwnRuns: true };
+    const forged = { ...CHAT, caller: { role: 'owner' }, keepsOwnRuns: false };
+    const summary = await aiSummaryOf(AI_SEALED_ROUTES.chat, forged, getCommand);
+    await send(h, AI_SEALED_ROUTES.chat, forged, { claims: { summary, fields: said } });
+    await send(h, AI_SEALED_ROUTES.chat, forged, { claims: { summary, fields: {} } });
+    expect(h.seen).toEqual([{ ...CHAT, ...said }, CHAT]);
+  });
+
   it('refuses a summary that is not the opened body', async () => {
     const h = await harness();
     const lie = await aiSummaryOf(

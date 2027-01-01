@@ -83,6 +83,9 @@ const CHAT_ACCOUNT_FIELDS = [
   'author',
   'answerer',
   'fix',
+  // Who writes, and whether the organization keeps the commands typed by hand: the relay says both, never the page.
+  'caller',
+  'keepsOwnRuns',
 ] as const;
 
 /**

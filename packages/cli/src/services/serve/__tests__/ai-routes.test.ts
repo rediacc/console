@@ -3534,7 +3534,10 @@ describe('fields only the account server sets (worklist #0b56e178)', () => {
       const mock = textModel();
       const hono = app(withAi('m'), { chat: { createModel: () => mock } });
       // An answerer rides only a turn that answers a card; the screen alone is what this pins.
-      const res = await legChat(hono, { ...CHAT, [field]: value });
+      // A turn in another member's conversation always names its writer.
+      const writer =
+        field === 'conversationOwner' ? { author: { userId: 'user-owner', name: 'Olga' } } : {};
+      const res = await legChat(hono, { ...CHAT, ...writer, [field]: value });
       expect(res.status).toBe(200);
       await lines(res);
       expect(mock.doStreamCalls).toHaveLength(1);

@@ -564,7 +564,7 @@ export function registerAiRoutes(
     try {
       const admitted = await admit(c, ChatRequestSchema, stations);
       const { principal, config, configSessionId } = admitted;
-      const answered = answeredTurn({ cards, heard }, principal, admitted.body);
+      const answered = answeredTurn({ cards, heard, request: c.req.raw }, principal, admitted.body);
       if ('refusal' in answered) return c.json(answered.refusal, answered.status);
       const { body } = answered;
       const opened = await openChat(principal, config, body.grant, configSessionId, c.req.raw);
@@ -602,7 +602,7 @@ export function registerAiRoutes(
     const stations = new TurnStations(c.req.raw, requestTimingOf(c.req.raw.headers));
     const admitted = await admit(c, TaskRequestSchema, stations);
     const { principal, config, configSessionId } = admitted;
-    const answered = answeredTurn({ cards, heard }, principal, admitted.body);
+    const answered = answeredTurn({ cards, heard, request: c.req.raw }, principal, admitted.body);
     if ('refusal' in answered) return c.json(answered.refusal, answered.status);
     const { body } = answered;
     const opened = await openChat(principal, config, body.grant, configSessionId, c.req.raw);
